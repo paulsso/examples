@@ -511,6 +511,7 @@ def demo_spectral_denoise():
 #   tremolo    : multiply by a low-frequency oscillator (amplitude LFO)
 
 def echo(x, delay_s=0.15, feedback=0.4):
+    # One feed-forward tap (an FIR comb): `feedback` is the repeat's gain.
     d = int(SR * delay_s)
     y = x.copy()
     y[d:] += feedback * x[:-d]        # the delayed copy, shifted by slicing
@@ -553,7 +554,8 @@ def demo_effects_chain():
 class StreamingEcho:
     """Echo that works block-by-block: the last `delay` input samples are
     carried across calls, exactly like a real-time plugin's internal state.
-    All buffers are allocated ONCE (Chapter 5's rule)."""
+    The tail is allocated once; process() still allocates a concatenation
+    and temporaries per block (THEORY.md Ch 11 shows a zero-alloc ring)."""
 
     def __init__(self, delay_samples, feedback):
         self.tail = np.zeros(delay_samples)      # last inputs from the past

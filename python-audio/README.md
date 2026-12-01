@@ -33,6 +33,10 @@ pure Python  →  vectorized NumPy  →  right dtypes, no copies
 Every function is documented in [DOCUMENTATION.md](DOCUMENTATION.md), with
 the concepts, the numbers to expect, and pointers to the production
 ecosystem (scipy.signal, librosa, sounddevice, numba).
+[THEORY.md](THEORY.md) is the companion text: derivations (sampling and
+aliasing, quantization and dither, roofline, Z-transform, radix-2 FFT, COLA,
+Gabor uncertainty, Wiener filtering, deadline math, Bessel/Carson), worked
+examples with real output, exercises and test sketches for every chapter.
 
 ## Running
 
@@ -42,6 +46,7 @@ Requires Python 3.10+ and NumPy (the only dependency).
 make deps   # python3 -m pip install -r requirements.txt
 make run    # run all 13 chapters (~2 seconds)
 make solve  # chapters 1–3 solution: A# minor Lorenz attractor
+make theory # THEORY.md worked examples: 118 self-checks, exits nonzero on failure (~5 s)
 make clean  # remove generated audio and caches
 ```
 
@@ -63,6 +68,7 @@ Each run writes to `out/`:
 | `effects.wav` | Ch 10 | the arpeggio through echo → distortion → tremolo |
 | `fm_bell.wav` | Ch 13 | inharmonic FM bell (ratio 1.4, decaying index) |
 | `fm_brass.wav` | Ch 13 | harmonic FM brass: brightness follows the ADSR |
+| `saw_naive.wav` / `saw_polyblep.wav` | `make theory` | 200 → 8000 Hz saw sweep: aliasing (falling tones) vs PolyBLEP |
 
 ## Layout
 
@@ -71,5 +77,7 @@ Each run writes to `out/`:
 | `main.py` | All 13 chapters, one runnable file |
 | `solutions/strange_attractor_saw.py` | Chapters 1–3 solution: Lorenz-tuned A# minor saws |
 | `DOCUMENTATION.md` | Written explanation of every chapter and function |
-| `Makefile` | `run`, `solve`, `deps`, `clean` |
+| `THEORY.md` | Companion text: theory, worked examples, exercises, test sketches per chapter |
+| `theory_examples.py` | The THEORY.md examples, self-checking; `Oscillator`/`Processor` interfaces |
+| `Makefile` | `run`, `solve`, `theory`, `deps`, `clean` |
 | `requirements.txt` | numpy |
