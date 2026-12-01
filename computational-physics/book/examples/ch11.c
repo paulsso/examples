@@ -770,5 +770,37 @@ int main(void)
         CHECK(s1 < s2 && s2 < pi * pi, "Ex 11.26 slopes approach pi^2 from below");
     }
 
+    /* =================================================================== */
+    printf("\n--- Analytic results quoted in the discussion\n");
+    {
+        /* Sec 11.2.1: E_k(h)/(k^2 pi^2/2) = (sin(pi/P)/(pi/P))^2, P = 2 pi/theta points per wavelength */
+        double h = 1.0 / 101, worst = 0;
+        for (int k = 1; k <= 100; k++) {
+            double th = k * pi * h, P = 2 * pi / th;
+            double lat = 2 / (h * h) * pow(sin(th / 2), 2) / (k * k * pi * pi / 2);
+            double poly = pow(sin(pi / P) / (pi / P), 2);
+            if (fabs(lat - poly) > worst) worst = fabs(lat - poly);
+        }
+        printf("Sec 11.2.1: max |lattice ratio - polygon ratio^2| over k = 1..100: %.1e\n", worst);
+        CHECK(worst < 1e-13, "lattice level ratio is the squared polygon ratio");
+
+        /* Sec 11.4.2: Bohr-Sommerfeld for V = x^2/2: int sqrt(2E - x^2) dx = pi E, so E = n + 1/2 */
+        for (int n = 0; n < 4; n++) {
+            double E = n + 0.5, a2 = 2 * E, phase = 0;
+            int M = 2000;                               /* x = sqrt(2E) sin t, midpoint rule in t */
+            for (int i = 0; i < M; i++) {
+                double t = -pi / 2 + (i + 0.5) * pi / M;
+                phase += a2 * cos(t) * cos(t) * pi / M;
+            }
+            printf("Sec 11.4.2: E = %.1f: phase integral %.12f, (n + 1/2) pi = %.12f\n", E, phase, (n + 0.5) * pi);
+            CHECK_CLOSE(phase, (n + 0.5) * pi, 1e-12, "Bohr-Sommerfeld gives the oscillator ladder exactly");
+        }
+
+        /* Sec 11.4.3: band average of q^2/2 over |q| < pi/h is pi^2/(6 h^2) (Simpson, exact for q^2) */
+        double hh = 0.5, qm = pi / hh, avg = (hh / (2 * pi)) * (2 * qm / 6) * (qm * qm / 2 + 0 + qm * qm / 2);
+        printf("Sec 11.4.3: h = 0.5: band average %.12f, pi^2/(6h^2) = %.12f\n", avg, pi * pi / (6 * hh * hh));
+        CHECK_CLOSE(avg, pi * pi / (6 * hh * hh), 1e-14, "DVR diagonal is the band-averaged kinetic energy");
+    }
+
     return book_finish(11);
 }
