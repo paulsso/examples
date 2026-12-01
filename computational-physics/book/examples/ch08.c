@@ -918,6 +918,32 @@ int main(void)
         CHECK_CLOSE(1.892e-3 / 1.758e-8, 1.076e5, 1e-3, "growth 10 -> 25");
         CHECK_CLOSE(log(1.892e-3 / 1.758e-8) / 15, 0.77, 0.005, "average rate t = 10..25");
         CHECK_CLOSE(1e-8 * exp(0.9 * 25), 59, 1.0, "separation after 25 units");
+
+        /* Numbers quoted in the discussion (not in examples). */
+        double sg = 10.0, rh = 28.0;
+        CHECK_CLOSE((sg - 1) * (sg - 1) + 4 * sg * rh, 1201.0, 1e-15,
+                    "discriminant (sigma-1)^2 + 4 sigma rho = 1201");
+        double lo = -3.0, hi = -2.0;                   /* RK4 real-axis bound: R(x) = -1 */
+        for (int it = 0; it < 200; it++) {
+            double mid = 0.5 * (lo + hi);
+            double R = 1 + mid + mid * mid / 2 + mid * mid * mid / 6 + mid * mid * mid * mid / 24;
+            if (fabs(R) > 1) lo = mid; else hi = mid;
+        }
+        double xb = -hi, lfast = -(11.0 + sqrt(1201.0)) / 2;
+        printf("RK4 real-axis bound h|lambda| <= %.3f; with |lambda| = %.2f: h <= %.3f (%.2f x 0.04)\n",
+               xb, -lfast, xb / -lfast, xb / -lfast / 0.04);
+        CHECK_CLOSE(xb, 2.785, 5e-4, "RK4 real-axis stability bound");
+        CHECK_CLOSE(-lfast, 22.83, 5e-3 / 22.83, "fastest rate at the origin");
+        CHECK_CLOSE(xb / -lfast, 0.122, 5e-4, "largest stable RK4 step");
+        CHECK_CLOSE(xb / -lfast / 0.04, 3.0, 0.1, "h = 0.04 is three times inside the bound");
+        CubicRoots c28 = cplus_roots(&L28);
+        double tl = 1 / g_lam[0], tc = 2 * M_PI / c28.im;
+        printf("Lyapunov time 1/lambda_1 = %.3f; spiral period at C+- 2 pi/%.4f = %.3f; ratio %.2f\n",
+               tl, c28.im, tc, tl / tc);
+        CHECK_CLOSE(tl, 1.104, 5e-4, "Lyapunov time");
+        CHECK_CLOSE(tc, 0.616, 5e-4, "spiral period at C+- for rho = 28");
+        CHECK(tl / tc > 1 && tl / tc < 2, "fewer than two turns per Lyapunov time");
+        CHECK_CLOSE(1.5 * 0.5, 0.75, 1e-15, "+50% then -50% leaves three quarters");
     }
 
     return book_finish(8);
