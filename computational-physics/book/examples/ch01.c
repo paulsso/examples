@@ -715,6 +715,16 @@ int main(void)
         printf("2^53 = %.0f, 2^53 + 1 == 2^53: %s\n", t53, (t53 + 1.0 == t53) ? "yes" : "no");
         CHECK(t53 + 1.0 == t53 && t53 - 1.0 != t53, "2^53 + 1 rounds to 2^53");
 
+        /* numbers quoted in the discussion of Section 1.1.2: four-digit decimal
+           arithmetic, 1/3 + 1/3 versus 2/3 (values in units of 1e-4) */
+        {
+            long third = lround(1e4 / 3.0), two_thirds = lround(2e4 / 3.0);
+            printf("4-digit decimal: fl(1/3) = 0.%04ld, fl(1/3) + fl(1/3) = 0.%04ld, fl(2/3) = 0.%04ld\n",
+                   third, 2 * third, two_thirds);
+            CHECK(third == 3333 && 2 * third == 6666 && two_thirds == 6667,
+                  "4-digit decimal: 0.3333 + 0.3333 = 0.6666 differs from fl(2/3) = 0.6667");
+        }
+
         /* single-precision epsilon by halving */
         volatile float fe = 1.0f, one_plus;
         for (;;) { one_plus = 1.0f + fe / 2.0f; if (!(one_plus > 1.0f)) break; fe /= 2.0f; }
