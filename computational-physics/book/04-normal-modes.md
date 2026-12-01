@@ -9,6 +9,15 @@ the **normal modes**, each with its own frequency and fixed shape. Finding
 that basis is the symmetric eigenproblem that
 [Chapter 2](02-linear-algebra.md) solved with Jacobi's method.
 
+A musical picture helps. Strike a bell or a bridge and it does not ring at
+one pitch. It sounds a chord, and each note of the chord is a normal mode:
+a pattern in which every part of the structure moves in step at one
+frequency. The tangled motion you see is these notes played together. A
+small-oscillation problem is solved once you know which notes the
+structure can play (the frequencies) and how loudly the initial push
+plays each one (the modal amplitudes). The rest of the chapter computes
+both.
+
 After this chapter you will be able to write any chain of masses as
 `M q̈ = −K q`, reduce the problem to a symmetric eigenproblem, and read the
 physics from the eigenpairs. When the chain has translation symmetry, the
@@ -27,12 +36,31 @@ returns in [Chapter 12](12-quantum-dynamics.md). From
 [Chapter 5](05-pendulum.md) on, the forces become nonlinear and the modes
 no longer decouple.
 
+The chapter draws on each of the three before it. The table lists the
+tools and where they reappear.
+
+| Earlier result | Where it was met | Its role here |
+|---|---|---|
+| second difference and the modified wavenumber | [§1.3.2](01-floating-point.md#132-richardson-extrapolation-and-the-spectral-view) | the chain's force law and its dispersion relation |
+| eigenpairs of `tridiag(−1, 2, −1)` | [§2.3.1](02-linear-algebra.md#231-the-model-problem-tridiag1-2-1) | the frequencies and shapes of the fixed chain |
+| Jacobi rotations | [§2.4.1](02-linear-algebra.md#241-the-jacobi-method) | the general solver for any chain |
+| Verlet on the oscillator | [§3.2.2](03-ode-integrators.md#322-predicting-the-courses-energy-errors) | the time-step limit and phase error, mode by mode |
+
 ## 4.1 Normal Modes as an Eigenproblem
 
 Every small-oscillation problem has a kinetic energy quadratic in the
 velocities and a potential energy quadratic in the displacements. This sub
 chapter turns that structure into a symmetric matrix and shows how its
 eigenvectors decouple the motion.
+
+Geometrically, a quadratic potential energy is a bowl whose level curves
+are ellipses (ellipsoids in more dimensions). In the coordinates of the
+masses the ellipses are tilted, and that tilt is the coupling. Rotating
+the axes onto the principal axes of the ellipses removes the cross terms,
+and the coupled problem falls apart into one-dimensional ones. Normal
+modes are those principal axes. The one complication is that the kinetic
+energy has its own shape, set by the masses, and both shapes must be
+straightened at once.
 
 ### 4.1.1 From Newton's Equations to M q̈ = −K q
 
@@ -49,8 +77,22 @@ the quadratic one:
 
     V(q) ≈ ½ qᵀ K q,    Kᵢⱼ = ∂²V/∂qᵢ∂qⱼ |₀.
 
-The **stiffness matrix** `K` is a Hessian, so it is symmetric. Stability
-means `qᵀKq ≥ 0` for every `q`: `K` is positive semidefinite. With kinetic
+The cubic and higher terms are dropped. They are smaller than the
+quadratic term by a factor of order the displacement over the scale on
+which the force changes, so the approximation holds for small amplitudes
+and only there. A pendulum swung through a large angle is the standard
+case where it fails, and [Chapter 5](05-pendulum.md) treats it.
+
+The **stiffness matrix** `K` is a Hessian, so it is symmetric. Its entries
+have a direct reading: `−Kᵢⱼ` is the force on mass `i` when mass `j` alone
+is moved by one unit. Symmetry then says that pushing `j` pulls on `i`
+exactly as hard as pushing `i` pulls on `j`, a reciprocity familiar to
+structural engineers. Stability
+means `qᵀKq ≥ 0` for every `q`: `K` is positive semidefinite. In the bowl
+picture, every direction leads uphill or, at worst, along a flat valley
+floor. A flat direction, `qᵀKq = 0` for some `q ≠ 0`, is a motion that
+costs no energy, such as sliding the whole system. Section 4.3 meets one.
+With kinetic
 energy `T = ½ q̇ᵀ M q̇` and a diagonal **mass matrix** `M`, Lagrange's
 equations give
 
@@ -67,6 +109,12 @@ and `b` stores `½κ(q_a − q_b)²`, so it adds `+κ` to two diagonal entries
 and `−κ` to two off-diagonal ones. Finite-element codes assemble their
 stiffness matrices in the same way.
 
+The same matrix is Chapter 1's second difference for `−f″` with unit
+spacing and Chapter 2's model problem (see the table above). A
+chain of springs is a second difference built out of hardware: each mass
+compares its position with the average of its neighbors, and the spring
+force is proportional to the difference.
+
 Try a solution with a fixed shape `v` and a single frequency:
 `q = v cos(ωt + φ)`. Then `q̈ = −ω²q`, and
 
@@ -74,6 +122,17 @@ Try a solution with a fixed shape `v` and a single frequency:
 
 a **generalized eigenproblem**. Nonzero solutions exist only when
 `det(K − ω²M) = 0`, a polynomial equation of degree `N` in `ω²`.
+
+The trial solution works because the equations are linear with
+coefficients that do not depend on time. Time then enters only through
+`q̈`, and `cos(ωt + φ)` is a function whose second derivative is a
+multiple of itself, so the time dependence cancels and leaves an equation
+for the shape alone. This is separation of variables, the same step that
+splits the wave equation into a spatial and a temporal part. It also says
+what a normal mode demands: every mass shares one frequency and one phase,
+reaching its extreme at the same instant. Most shapes do not allow that,
+because the springs would pull different masses at different rates. The
+eigenvalue condition picks out the `N` shapes that do.
 
 **Example 4.1** (two masses between walls). Two unit masses and three unit
 springs give `K = [[2, −1], [−1, 2]]`. Then `(2 − ω²)² − 1 = 0`, so
@@ -92,12 +151,30 @@ mode they move in antiphase. The middle spring stretches by `2q`, which
 adds a force `2q` to the wall spring's `q`, so `ω² = 3`. You can read each
 frequency off from the springs its mode stretches.
 
+This reasoning carries to every chain. A mode in which neighbors move
+together stretches few springs and is slow. A mode in which neighbors
+oppose each other stretches every spring and is fast. Ordering the modes
+by frequency therefore orders them by how often the shape changes sign
+along the chain, a fact [§2.4.2](02-linear-algebra.md#242-sturm-sequences-and-bisection)
+proved exactly for tridiagonal matrices by counting signs.
+
 #### The Mass-Weighted Matrix D
 
 With unequal masses one could diagonalize `M⁻¹K`, but that matrix is not
 symmetric. Symmetry is what guarantees real eigenvalues, orthogonal
-eigenvectors and Jacobi's convergence. To keep it, weight each coordinate
-by the square root of its mass, `q = M^{−1/2} u`. Multiplying
+eigenvectors and Jacobi's convergence. Jacobi's method needs it in a
+concrete way: each step in
+[§2.4.1](02-linear-algebra.md#241-the-jacobi-method) is a rotation
+`JᵀAJ` that zeroes one symmetric pair `a_pq = a_qp`, and a nonsymmetric
+matrix has no such pairs to zero.
+
+To keep the symmetry, weight each coordinate
+by the square root of its mass, `q = M^{−1/2} u`. The idea is to change
+units so that the kinetic energy looks the same in every direction. In
+the new coordinates `T = ½ u̇ᵀu̇`: the displacement of a heavy mass counts
+`√m` times over, and after that every coordinate carries unit mass. The kinetic-energy ellipse has become a circle. A circle looks the
+same in every rotated frame, so the rotations that straighten the
+potential-energy ellipse cannot spoil it. Multiplying
 `M^{1/2} ü = −K M^{−1/2} u` on the left by `M^{−1/2}` gives
 
     ü = −D u,    D = M^{−1/2} K M^{−1/2},    Dᵢⱼ = Kᵢⱼ / √(mᵢ mⱼ).
@@ -110,6 +187,21 @@ orthogonal in the **mass-weighted** inner product,
 `v_aᵀ M v_b = e_aᵀ e_b = δ_ab`, but not in the ordinary one. In the book's
 program, `normal_modes` forms `D` and calls `jacobi_vec`, a version of the
 course's Jacobi routine that also accumulates eigenvectors.
+
+The three ways of writing the same problem compare as follows:
+
+| Form | Symmetric? | Eigenvectors orthogonal in | Solve with |
+|---|---|---|---|
+| `K v = ω² M v` | both sides | `vᵀMv` (mass-weighted) | a generalized solver |
+| `M⁻¹K v = ω² v` | no | no inner product of its own | a general nonsymmetric solver |
+| `D e = ω² e` | yes | `eᵀe` (ordinary) | Jacobi, unchanged |
+
+All three have the same eigenvalues. Only the last fits the tools of
+Chapter 2. The mass-weighted inner product is the kinetic energy in
+disguise: `½ v̇ᵀMv̇` measures a velocity with the masses as weights, and
+two modes are orthogonal when their cross term in the kinetic energy
+vanishes. Orthogonality in this sense is what makes the energy of a
+superposition equal to the sum of the energies of its parts.
 
 **Example 4.2** (unequal masses: symmetric D versus M⁻¹K). Set `m₂ = 2` in
 Example 4.1. The determinant is
@@ -160,6 +252,8 @@ with period `2π/(ω₂ − ω₁) = 128.73`.
 
 This section uses the eigenvectors to change basis, splits the energy into
 modal parts, and explains the time-step limit of Chapter 3's integrators.
+Section 4.1.1 found the modes. Here they become a coordinate system in
+which nothing is coupled.
 
 #### Modal Coordinates and Energy Mode by Mode
 
@@ -174,9 +268,21 @@ orthogonal, the energy separates too:
 
     H = ½ u̇ᵀu̇ + ½ uᵀDu = Σ_k ( ½ ȧ_k² + ½ ω_k² a_k² ) = Σ_k E_k,
 
-and `dE_k/dt = ȧ_k(ä_k + ω_k² a_k) = 0`. A linear system with `N` degrees of
-freedom therefore has `N` conserved quantities. Energy put into a mode stays
-there, so a linear system never thermalizes. Fermi, Pasta and Ulam (1955)
+and `dE_k/dt = ȧ_k(ä_k + ω_k² a_k) = 0`. The middle step deserves a word.
+Because `U` is orthogonal, `u̇ᵀu̇ = ȧᵀUᵀUȧ = ȧᵀȧ`: lengths do not change
+under a rotation, which is the same invariance that kept the Frobenius norm
+fixed under Jacobi's rotations in
+[§2.4.1](02-linear-algebra.md#241-the-jacobi-method). In the potential term
+`uᵀDu = aᵀUᵀDUa = aᵀΩ²a`, and a diagonal matrix has no cross terms. Without
+orthogonality the kinetic energy would pick up cross terms `ȧ_k ȧ_l`, and
+energy could flow between modes through them.
+
+A linear system with `N` degrees of
+freedom therefore has `N` conserved quantities. Think of `N` sealed bank
+accounts with no transfers between them: whatever each held at the start
+it holds forever. Energy put into a mode stays
+there, so a linear system never thermalizes, that is, never shares its
+energy out evenly the way a gas does. Fermi, Pasta and Ulam (1955)
 added a weak nonlinearity to such a chain and expected the energy to spread
 evenly among the modes. It did not. That surprise opened the field of
 nonlinear lattices, which [Chapter 6](06-coupled-systems.md) takes up.
@@ -202,6 +308,11 @@ antisymmetric under reflection of the chain, while the pluck is symmetric,
 so the projection vanishes. Most of the energy goes into the stiffest mode,
 because a sharp, localized displacement is mostly short wavelength.
 
+The amplitudes of modes 1, 3 and 5 are equal in size, yet their
+energies differ, because each energy weights its amplitude by `ω_k²`. As
+with a stiff spring, the same displacement costs more energy in a stiff
+mode.
+
 #### Verlet Acts Mode by Mode
 
 Velocity Verlet from Chapter 3 is written once in the book's program,
@@ -219,17 +330,54 @@ static void verlet_step(AccelFn accel, const void *sys, int n, double h,
 
 For a linear force every operation in the step is linear, so the step
 commutes with `a = Uᵀq`. Running Verlet on the chain is the same as running
-it on each mode `ä_k = −ω_k² a_k` and transforming back. If you eliminate
+it on each mode `ä_k = −ω_k² a_k` and transforming back. (For unit masses
+`u = q`; with unequal masses the same holds in the mass-weighted
+coordinates.) A Verlet step is a sequence of additions, scalings and
+products with `D`, and each can be done before or after the rotation `Uᵀ`
+with the same result. Any integrator built from linear operations on a linear system
+acts mode by mode, which is why the single-oscillator analysis of
+[§3.2](03-ode-integrators.md#32-linear-stability-and-the-oscillator-test)
+is not an idealization but the whole story for coupled linear systems.
+
+Mode by mode, Verlet sees the oscillator `ä = −ω²a`. Rescaling time by
+`ω` turns it into Chapter 3's unit oscillator with step `hω`, so every
+result of Chapter 3 carries over with `h` replaced by the dimensionless
+`hω`. An integrator never sees `h` or `ω` separately, only the fraction of
+a radian the mode turns through in one step.
+
+If you eliminate
 `v`, you get the recurrence `a_{n+1} − 2a_n + a_{n−1} = −h²ω²a_n`, with
 solutions `λⁿ` where `λ² − (2 − h²ω²)λ + 1 = 0`. When the roots are complex
 they are `e^{±iΩh}`, with
 
     cos(Ωh) = 1 − h²ω²/2,   Ω = ω (1 + h²ω²/24 + O(h⁴)).
 
+This is the eigenvalue condition of the Verlet matrix in
+[§3.2.2](03-ode-integrators.md#322-predicting-the-courses-energy-errors),
+`cos θ = 1 − h²/2`, with `h` replaced by `hω`. Look at the recurrence once
+more: its left side is the second difference of
+[§1.3.2](01-floating-point.md#132-richardson-extrapolation-and-the-spectral-view),
+taken in time instead of space. Chapter 1 found that the second difference
+turns `−k²` into `−(4/h²) sin²(kh/2)`. Here the same symbol turns `−Ω²`
+into `−(4/h²) sin²(Ωh/2)`, and setting it equal to `−ω²` is the formula
+above in another form, since `1 − cos x = 2 sin²(x/2)`. Verlet's
+frequency error is Chapter 1's modified wavenumber, read along the time
+axis.
+
 The phase error is second order and grows linearly in time. The shadow
 Hamiltonian of Chapter 3 also carries over. Verlet conserves
 `½v² + ½ω²q²(1 − h²ω²/4)` exactly for each mode, so the true energy
 oscillates by a relative amount of about `h²ω²/4` and never drifts.
+
+| Quantity | One oscillator ([Chapter 3](03-ode-integrators.md)) | Mode `k` of a chain |
+|---|---|---|
+| per-step rotation angle | `cos θ = 1 − h²/2` | `cos(Ω_k h) = 1 − h²ω_k²/2` |
+| relative frequency error | `h²/24` | `h²ω_k²/24` |
+| maximum relative energy error | `h²/4` | `h²ω_k²/4` |
+| stable when | `h < 2` | `hω_k < 2` |
+
+Every entry in the right column depends on the mode, and every one is
+worst for the stiffest mode. The rest of this section follows from that.
 
 **Example 4.4** (exact modal evolution versus velocity Verlet). Pluck mass 1
 of the five-mass chain and integrate to `t = 20`. The reference is the
@@ -247,6 +395,11 @@ energy error stays within the shadow bound set by the stiffest mode,
 `ω_max = 1.931852`. For a linear system, diagonalizing once and evaluating
 cosines is exact and beats any time stepper.
 
+The modal solution reads the answer off a clock face, with no history; a
+time stepper walks there and adds a little phase error at every step.
+Time steppers earn their keep when the force is nonlinear and no fixed
+set of modes exists, from [Chapter 5](05-pendulum.md) on.
+
 #### The Stiffest Mode Sets the Time Step
 
 The two roots multiply to 1. If they are real and distinct, one of them has
@@ -257,6 +410,24 @@ when `hω ≤ 2`. Every mode must satisfy this, so the stiffest mode decides:
 
 This is the Courant–Friedrichs–Lewy (CFL) condition for waves. A finer
 lattice has a higher `ω_max`, so it forces a smaller step.
+
+A convoy of ships sails at the speed of its slowest member. A time
+stepper on a coupled system is the reverse: it must step at the pace of
+its *fastest* member, because a single mode that turns through more than
+two radians per step is unstable, whatever the others do. The slow modes,
+which usually carry the physics of interest, are then resolved with far
+more steps per period than they need. The ratio `ω_max/ω_min` measures
+the waste. Its square is the condition number of `K` that
+[§2.2.1](02-linear-algebra.md#221-norms-and-the-condition-number) computed
+for `tridiag(−1, 2, −1)` and called the stiffness ratio there, and it grows
+like `N²`. The number of steps needed to follow the slowest mode for one
+period therefore grows like `N`.
+
+The bound `hω < 2` is the edge of Verlet's stability interval on the
+imaginary axis, like the boundaries
+[§3.2.1](03-ode-integrators.md#321-the-amplification-factor) located for
+Euler (none) and RK4 (somewhat wider). No explicit method escapes the rule
+that the fastest mode sets the step.
 
 **Example 4.5** (the stiffest mode sets Verlet's time step). For the
 five-mass chain `h_crit = 2/(2 sin(5π/12))`. Run Verlet just below and just
@@ -303,7 +474,9 @@ iteration: `θ = x + x³/24 + 3x⁵/640`. With `x² = 0.03732`, the exact value 
 
 The chain with both ends fixed is the course's own example and the simplest
 exactly solvable case. Its eigenvalues follow from a formula, and its
-eigenvectors form a fast transform.
+eigenvectors form a fast transform. Sub chapter 4.1 needed Jacobi to find
+the modes. Here a symmetry argument finds them by hand, and Jacobi becomes
+the check rather than the method.
 
 ### 4.2.1 Eigenvalues of tridiag(−1, 2, −1)
 
@@ -312,6 +485,12 @@ chain approaches a continuous string.
 
 #### The Standing-Wave Ansatz
 
+The derivation repeats that of
+[§2.3.1](02-linear-algebra.md#231-the-model-problem-tridiag1-2-1), where the
+same matrix served as a test case with known answers. The algebra is the
+same. What is new is the reading: there `λ_k` was a number for checking
+convergence rates, and here `√λ_k` is a pitch you could hear.
+
 A clamped string vibrates in sine shapes, so try `q_j = sin(jθ)`. Then
 `q₀ = 0` holds automatically. The identity
 `sin((j + 1)θ) + sin((j − 1)θ) = 2 sin(jθ) cos θ` gives
@@ -319,14 +498,26 @@ A clamped string vibrates in sine shapes, so try `q_j = sin(jθ)`. Then
     (Kq)_j = −sin((j−1)θ) + 2 sin(jθ) − sin((j+1)θ) = 2(1 − cos θ) sin(jθ),
 
 so the eigenvalue is `2(1 − cos θ) = 4 sin²(θ/2)`, provided the far end also
-holds: `sin((N + 1)θ) = 0`, so `θ = kπ/(N + 1)`. The values `k = 1, …, N`
+holds: `sin((N + 1)θ) = 0`, so `θ = kπ/(N + 1)`. The two boundary
+conditions play different roles. The left wall is satisfied for free,
+because every sine starts at zero. The right wall is what quantizes: only
+sines that fit a whole number of half-wavelengths between the walls
+survive, exactly as for a guitar string. The values `k = 1, …, N`
 are distinct. `k = N + 1` gives the zero vector, and larger `k` repeat
-earlier modes. Hence
+earlier modes, because sampled at integer `j` a sine with a large `θ` is
+indistinguishable from one with a smaller angle. Section 4.3.2 explains
+this repetition as aliasing. Hence
 
     ω_k = 2 sin( kπ / (2(N + 1)) ),   v_k(j) = sin( jkπ/(N + 1) ).
 
 All frequencies lie below 2 (in units of `√(κ/m)`). The lowest mode is a
 single arch. The highest has neighbors in near antiphase.
+
+The count is worth a remark. A continuous string has infinitely many
+modes, one for every whole number of half-wavelengths. A chain of `N`
+masses has exactly `N`, because it has `N` degrees of freedom and the
+eigenvectors must form a basis. The chain keeps the string's low notes,
+slightly flattened, and simply does not have the high ones.
 
 **Example 4.6** (the course's five-mass chain). The book's program calls
 the course's `demo_normal_modes` unchanged. It diagonalizes `K` with
@@ -362,6 +553,24 @@ This is Chapter 1's truncation error in another form. The second difference
 of `sin(kx)`, divided by `a²`, is `−k²(1 − k²a²/12 + …)`, so `ω²` is low by
 `k²a²/12` and `ω` by half of that.
 
+To see the step from `ω²` to `ω`, write `ω² = ω₀²(1 − δ)` with
+`δ = k²a²/12` small. Then `ω = ω₀√(1 − δ) ≈ ω₀(1 − δ/2)`: a square root
+halves a small relative error. For the lowest mode `ka = π/(N + 1)`, so
+`δ/2 = π²/(24(N + 1)²)`, the same error as the `sin(x)/x` expansion
+gives. The two routes agree because they are one calculation:
+[§1.3.2](01-floating-point.md#132-richardson-extrapolation-and-the-spectral-view)
+showed that the second difference replaces `k²` by `(4/a²) sin²(ka/2)`,
+and the chain frequency is the square root of that.
+
+Why is the chain always too *slow*? The second difference measures
+curvature from three points, and a chord drawn across an arch always
+bends less than the arch does. A polygon inscribed in a circle has the
+same flaw: its sides cut corners, so its perimeter falls short of the
+circumference. The spring forces, which respond to the measured
+curvature, are therefore a little weak, and a weaker restoring force
+gives a lower frequency. Making the lattice finer shrinks the corners
+being cut, and the error falls like `a²`.
+
 **Example 4.7** (the continuum limit and its O(1/N²) error). Diagonalize
 chains of 10 to 80 masses with Jacobi:
 
@@ -379,6 +588,20 @@ The scaled error converges to `π²/24`. The chain always vibrates slightly
 too slowly, and the error grows like `k²` for higher modes. The top modes
 have no continuum counterpart at all. They are lattice modes, which
 Section 4.3 explains through the dispersion relation.
+
+| | Continuous string | Chain of `N` masses |
+|---|---|---|
+| number of modes | infinite | `N` |
+| mode shapes | `sin(kπx/L)` | `sin(jkπ/(N + 1))`, the same sines sampled at the masses |
+| frequencies | `kπc/L`, evenly spaced | `2√(κ/m) sin(kπ/(2(N + 1)))`, crowded near the top |
+| highest frequency | none | `2√(κ/m)` |
+| low modes | exact | low by a relative `π²k²/(24(N + 1)²)` |
+
+The mode shapes agree exactly at the masses. All the difference is in the
+frequencies, and it is small for long waves and large for short ones.
+This is the pattern of every discretization in this book: a grid
+represents waves that span many grid points well and those that span only
+a few grid points poorly.
 
 #### Exercises
 
@@ -419,8 +642,17 @@ sum (Exercise 4.7):
     Σ_{j=1}^{N} sin(jkπ/(N+1)) sin(jlπ/(N+1)) = (N + 1)/2 · δ_kl.
 
 So `S_kj = √(2/(N + 1)) sin(jkπ/(N + 1))` is orthogonal. It is also
-symmetric, so `S⁻¹ = S`. This is the **type-I discrete sine transform**
-(DST-I). Strang (1999) shows that each of the classical sine and cosine
+symmetric, so `S⁻¹ = S`. (Orthogonal means `S⁻¹ = Sᵀ`, and symmetric means
+`Sᵀ = S`.) Like a mirror, which undoes itself, the same routine converts
+displacements to amplitudes and back. This
+is the **type-I discrete sine transform**
+(DST-I).
+
+The DST is the discrete cousin of the Fourier sine series that represents
+a plucked string as a sum of harmonics. The series needs infinitely many
+terms and an integral for each coefficient. The DST needs `N` terms, and
+each coefficient is a finite sum, with no approximation, because the
+chain has only `N` modes to begin with. Strang (1999) shows that each of the classical sine and cosine
 transforms is the eigenbasis of a second-difference matrix with particular
 boundary conditions. That is why they appear wherever a Laplacian is
 discretized.
@@ -436,13 +668,23 @@ fixed chain of 5: max |1 - overlap| with sin(jk pi/(N+1)) = 4.4e-16
 
 The overlaps are 1 to two units of machine epsilon. Each eigenvalue is
 simple, so its eigenvector is fixed up to sign, and Jacobi finds it to full
-precision. Demmel and Veselić (1992) showed that Jacobi is often more
+precision. The point is worth stating plainly. Jacobi was given a table of
+numbers and rotated until the off-diagonal entries vanished. It was never
+told that the answer is a sine. The sines appear because the matrix
+contains the symmetry of the chain, and any correct method must find
+them. When a general solver reproduces a closed form to rounding, it
+checks both the solver and the derivation at once. Demmel and Veselić (1992) showed that Jacobi is often more
 accurate than QR-based methods.
 
 #### The Sine Transform of an Initial Condition
 
 The modal amplitudes of any displacement are `a = Sq`. No eigensolver is
-needed, and an FFT of length `2(N + 1)` evaluates `S` in `O(N log N)`. For
+needed, and an FFT of length `2(N + 1)` evaluates `S` in `O(N log N)`.
+
+Jacobi computes the eigenvectors at `O(N³)` cost and then projects; the
+DST uses eigenvectors known in closed form. The first route works for any
+chain, the second only for a uniform one, where it is far cheaper
+(Section 4.4.3). For
 a pluck of mass `j₀` of the five-mass chain,
 `a_k = √(1/3) sin(j₀kπ/6)`. With `j₀ = 3` this gives the `±0.577350` of
 Example 4.3.
@@ -467,6 +709,13 @@ The energies are not: the factor `ω_k²` pushes them toward high `k`, and
 only 1.1% of the energy is in the fundamental. A guitar string plucked near
 the bridge sounds bright for the same reason. Applying `S` twice returns
 `q`, and the result agrees with Jacobi to rounding.
+
+Compare this end pluck with the center pluck of Example 4.3. The center
+pluck sits at a point of mirror symmetry, so it excites only the
+symmetric modes 1, 3 and 5. The end pluck has no such symmetry and
+excites all five. Where the chain is struck decides which notes sound,
+and a guitarist uses this by moving the picking hand: near the middle for
+a mellow tone, near the bridge for a bright one.
 
 #### Exercises
 
@@ -498,6 +747,14 @@ energy in mode 5 and in mode 1.
 Join the last mass to the first. A **ring** has no ends, so every site is
 equivalent, and that symmetry alone fixes the eigenvectors.
 
+The fixed chain was solved by guessing sines and checking. That works,
+but it does not say where the guess came from. The ring answers that
+question. Removing the walls removes the last feature that distinguishes
+one site from another, and a system that looks the same from every site
+must have modes that look the same from every site, up to a phase. Those
+are plane waves. This sub chapter makes the argument precise and then
+reads the physics from the one formula it produces.
+
 ### 4.3.1 Circulant Matrices and the Discrete Fourier Transform
 
 This section shows why the discrete Fourier transform (DFT) diagonalizes
@@ -513,6 +770,23 @@ the eigenvectors of `S`. `Sv = λv` means `v_{j+1} = λv_j`, and wrapping
 around requires `λ^N = 1`:
 
     v_j = e^{ikj},   k = 2πm/N,   λ_m = Σ_j c_j e^{−ikj} = 2 − 2cos k = 4 sin²(k/2).
+
+The step "shares the eigenvectors" deserves its intermediate line. If
+`Sv = λv`, then `S(Kv) = K(Sv) = λ(Kv)`, because `K` and `S` commute. So
+`Kv` is again an eigenvector of `S` with the same eigenvalue `λ`. The `N`
+values `λ = e^{2πim/N}` are distinct, so each eigenvector of `S` is unique
+up to a factor, and `Kv` must be a multiple of `v`. That multiple is the
+eigenvalue of `K`. The argument uses only two facts: `K` commutes with the
+shift, and the shift has distinct eigenvalues. It never looks at the
+entries of `K`, which is why it applies to every translation-invariant
+system, whatever its springs.
+
+A round table makes the idea concrete. Seat `N` identical guests, each
+connected to their neighbors by identical springs, and rotate the table
+by one seat. Nothing observable has changed. A mode is a pattern of
+motion, and rotating a mode must give a mode at the same frequency. The
+plane waves are the patterns that rotation leaves unchanged except for a
+phase `e^{ik}`, so they are the natural modes of the table.
 
 The eigenvectors are the columns of the DFT matrix, and the eigenvalues
 are the DFT of one row. Diagonalizing a circulant costs one FFT.
@@ -537,6 +811,29 @@ a degenerate pair, Jacobi returns an arbitrary real orthonormal basis,
 usually mixtures of `cos kj` and `sin kj`. Compare eigenvalues or
 subspaces, never individual vectors.
 
+A ripple on a circular pond shows why. A standing wave across the pond
+can point in any direction, and every direction gives the same frequency.
+Which direction one calls "the" mode is a choice, not physics. On the ring
+the left- and right-running waves `e^{±ikj}` span a two-dimensional space,
+and any rotation of a basis within it is equally valid. Jacobi picks one
+basis by accident of rounding.
+
+The ring and the fixed chain compare as follows:
+
+| | Fixed chain | Ring |
+|---|---|---|
+| boundary | walls, `q₀ = q_{N+1} = 0` | none, `q_N ≡ q₀` |
+| eigenvectors | standing sines | running plane waves `e^{ikj}` |
+| allowed `k` | `πm/(N + 1)`, `m = 1, …, N` | `2πm/N`, `m = 0, …, N − 1` |
+| zero mode | no | yes, rigid translation |
+| degeneracy | none | `±k` pairs |
+| transform | DST-I | DFT |
+
+The two systems share the bulk law `ω² = 4 sin²(k/2)` and differ only in
+which `k` the ends allow, a point the next topic makes formal. The ring's
+matrix also appears as Exercise 2.12, under
+[§2.3.1](02-linear-algebra.md#231-the-model-problem-tridiag1-2-1).
+
 #### Plane Waves and the Dispersion Relation
 
 Substitute `q_j = e^{i(kj − ωt)}` into `q̈_j = q_{j+1} − 2q_j + q_{j−1}` and
@@ -549,6 +846,35 @@ conditions only select the allowed `k`: `2πm/N` on the ring, and
 `πm/(N + 1)` for the fixed chain, whose sines are sums of `±k` waves. The
 second choice reproduces `ω_m = 2 sin(mπ/(2(N + 1)))`. The curve itself
 belongs to the bulk material.
+
+One way to hold this in mind: the dispersion relation is the menu, and
+the boundary conditions decide which dishes reach the table. A longer
+chain or a different boundary changes the selection, a denser or sparser
+set of points on the same curve, but never the curve.
+
+The formula is also an old acquaintance. It is the symbol of the second
+difference from
+[§1.3.2](01-floating-point.md#132-richardson-extrapolation-and-the-spectral-view),
+`−(4/h²) sin²(kh/2)` with `h = 1`, now carrying physical meaning. In
+Chapter 1 the gap between `4 sin²(k/2)` and `k²` was a truncation error to
+be reduced. Here it is the physics of a lattice. The discretized wave
+equation and the chain of masses are the same equations, so a numerical
+analyst's "numerical dispersion" and a solid-state physicist's "phonon
+dispersion" are one curve seen from two sides. The difference lies in
+which side is the truth. For a crystal the lattice is real and the
+continuum is the approximation.
+
+Time discretization adds a dispersion of its own. Verlet's frequency
+satisfies `cos(Ωh) = 1 − h²ω²/2` (Section 4.1.2), which makes `Ω > ω`:
+time stepping speeds waves up, while the lattice slows them down. For the
+chain at `h = 1`, substituting `ω² = 4 sin²(k/2)` gives
+`cos Ω = 1 − 2 sin²(k/2) = cos k`, so `Ω = k`. The two errors cancel
+exactly, and Verlet on the chain reproduces the continuous string. This
+sheds light on Example 4.5, where the phases at `h = 1.00` are badly
+wrong: they are wrong for the chain precisely because they are right for
+the string. The cancellation is special to a uniform one-dimensional
+chain at this one step, and it does not survive unequal masses or more
+dimensions.
 
 **Example 4.11** (circulant eigenvalues from one row). Compute `λ_m` as the
 DFT of row 0 and check `|Kv − λv|` for all eight plane waves. Only
@@ -597,7 +923,8 @@ the center of mass drifts uniformly.
 ### 4.3.2 Reading the Dispersion Curve
 
 The curve `ω(k)` holds most of a lattice's physics. This section reads its
-periodicity and its slope.
+periodicity and its slope. Section 4.3.1 derived the curve from symmetry;
+here the question is what its shape means for waves that travel.
 
 #### The Brillouin Zone Is a Nyquist Band
 
@@ -610,6 +937,26 @@ and `f + 1/Δt` are indistinguishable, and the Nyquist frequency is
 `1/(2Δt)`. A lattice samples a field at `Δx = a`, so the zone edge `π/a` is
 its Nyquist wavenumber. The same reasoning sets the momentum grid of
 [Chapter 12](12-quantum-dynamics.md)'s split-operator method.
+
+Films show the effect. A wagon wheel in a film can
+appear to turn slowly backward while the wagon speeds forward. The camera
+samples the wheel at discrete times, and a spoke that advances almost one
+full spoke spacing between frames looks the same as one that slipped back
+a little. A lattice samples a wave at discrete places in the same way. A
+wave that advances almost a full `2π` of phase from one site to the next
+looks like a wave that slips back a little, a long wave running the other
+way.
+
+| | Sampled signal | Lattice |
+|---|---|---|
+| sampling step | time step `Δt` | lattice spacing `a` |
+| what is sampled | a function of time | a displacement field in space |
+| indistinguishable | `f` and `f + 1/Δt` | `k` and `k + 2π/a` |
+| fundamental band | `−1/(2Δt) < f ≤ 1/(2Δt)` | `−π/a < k ≤ π/a`, the Brillouin zone |
+
+The fixed chain of Section 4.2.1 showed the same thing without naming it:
+mode numbers above `N + 1` repeated earlier modes, because their sines
+alias onto ones already counted.
 
 **Example 4.12** (wavenumbers alias like sampled frequencies). On the ring
 of 8, compare `k = 7π/4` with `k − 2π = −π/4`:
@@ -625,7 +972,22 @@ The two patterns agree at every site, and both have frequency
 
 #### Group Velocity and the Zone Edge
 
-A signal is a **wave packet**, a sum of plane waves with `k` near `k₀`.
+A pure plane wave fills the whole ring and carries no message: it has no
+beginning or end to watch move. A signal must be localized, and the
+simplest localized signal is made of just two waves. Add
+`cos((k + δ)j − (ω + δω)t)` and `cos((k − δ)j − (ω − δω)t)`. The identity
+`cos A + cos B = 2 cos((A + B)/2) cos((A − B)/2)` gives
+
+    2 cos(kj − ωt) · cos(δ j − δω t).
+
+The first factor is a fast carrier moving at `ω/k`. The second is a slow
+envelope, a pattern of beats, and it moves at `δω/δ`. In the limit of
+small `δ` that ratio is the slope `dω/dk`. This is Exercise 4.2's beat
+again, now spread out in space: there two close frequencies made energy
+slosh back and forth between two masses; here two close wavenumbers make
+energy travel down the chain.
+
+A general **wave packet** is a sum of many plane waves with `k` near `k₀`.
 Expanding `ω(k) ≈ ω₀ + v_g(k − k₀)` turns the packet into a carrier
 `e^{i(k₀j − ω₀t)}` times an envelope that depends only on `j − v_g t`. The
 envelope, and with it the energy, moves at the **group velocity**
@@ -637,6 +999,18 @@ both tend to 1, the sound speed `a√(κ/m)`. At the zone edge `v_g = 0`.
 Neighbors move in antiphase, and `k = ±π` are the same wave
 (Example 4.12), so the mode is a standing wave. In crystals this is Bragg
 reflection.
+
+On a continuous string `ω = ck`, so `v_p = v_g = c` for every
+wavelength. Such a medium is **nondispersive**: a packet keeps its shape,
+which is why a voice sounds the same across a quiet room. On the lattice
+the curve bends over, the two velocities part, and each wavelength
+travels at its own speed. A prism separates colors because glass is
+dispersive for light in the same sense. Chapter 1 met the numerical
+version of the effect in
+[§1.3.2](01-floating-point.md#132-richardson-extrapolation-and-the-spectral-view):
+a difference formula slows short waves, and a simulated pulse trails a
+wake of lagging ripples. On the chain this is not an error but the
+correct behavior of the lattice.
 
 **Example 4.13** (a wave packet travels at the group velocity). On a ring of
 1024 sites, build a right-moving Gaussian packet 30 sites wide from plane
@@ -700,6 +1074,13 @@ is a mechanical **low-pass filter** with cutoff `2√(κ/m)`. An LC ladder is
 the same circuit (Exercise 4.14). Brillouin (1946) treats the mechanical,
 electrical and optical filters together.
 
+The physical reason for the cutoff is a limit on force. The strongest
+restoring force any displacement pattern can produce is the sawtooth's
+`4q` (Exercise 4.6). Drive a mass faster than that force can turn it
+around and its neighbors cannot keep up. The motion is passed on only
+partly, in antiphase, and dies out within a few sites, like a rope shaken
+too fast to carry a wave.
+
 **Example 4.14** (driving above the band edge). Apply a unit force to site 1
 of a 40-mass fixed chain and solve `(K − ω²I)q = e₁` with the course's
 `gauss_solve`. At `ω = 2.5`, `κ/2 = ln(1.25 + 0.75) = ln 2`, so each site
@@ -717,6 +1098,11 @@ Above the band, the amplitude falls by twelve orders of magnitude in 20
 sites. Below it, the far end moves as much as the near end. Driving exactly
 at a mode frequency makes `K − ω²I` singular. That is an undamped resonance,
 and elimination then divides by a pivot that is zero or nearly zero.
+In the language of
+[§2.2.1](02-linear-algebra.md#221-norms-and-the-condition-number), the
+condition number of `K − ω²I` is the largest distance `|λ_k − ω²|` over
+the smallest, and it grows without bound as the drive approaches an
+eigenvalue. Resonance and ill-conditioning are one phenomenon.
 
 #### The Density of States and the Van Hove Singularity
 
@@ -731,6 +1117,15 @@ zone edge `v_g → 0` and `g` diverges like `1/√(2 − ω)`, a **van Hove
 singularity**. Van Hove (1953) showed that one occurs at every stationary
 point of `ω(k)`. Such singularities shape the heat capacity and optical
 spectra of solids.
+
+Picture cars spaced evenly on a road that climbs a hill and levels off
+at the top. Seen from the side, their heights crowd together on the flat
+summit. The wavenumbers are the evenly spaced cars, and `ω(k)` is the
+road's height. Where the curve is flat, many `k` share nearly the same `ω`.
+Chapter 2 saw this flatness from the other side: in
+[§2.3.1](02-linear-algebra.md#231-the-model-problem-tridiag1-2-1) the top
+eigenvalues of `tridiag(−1, 2, −1)` are crowded, which slows the power
+iteration of the section after it.
 
 **Example 4.15** (counting modes: the density of states). Count the modes
 of a ring of 3000 below several frequencies:
@@ -786,6 +1181,10 @@ section counts what symmetry saves.
 ### 4.4.1 The Diatomic Chain
 
 With two masses alternating, the symmetry is translation by two sites.
+The argument of Section 4.3.1 still applies to that shift, but each of its
+eigenspaces now holds two independent vectors, one per mass in the cell,
+so symmetry reduces the problem to a 2×2 block per `k` instead of a single
+number.
 
 #### Acoustic and Optical Branches
 
@@ -813,6 +1212,13 @@ a dipole that couples to light. At `k = π` the root is `|1/m₁ − 1/m₂|`, s
 `ω²_− = 2/m₂` and `ω²_+ = 2/m₁`. At the acoustic top only the heavy atoms
 move, each held by two springs. At the optical bottom only the light atoms
 move. Between them lies the **gap** `(√(2/m₂), √(2/m₁))`.
+
+Think of dancers in couples: in the acoustic branch each couple moves
+together, in the optical branch partners pull against each other. To see
+why a gap opens, set `m₁ = m₂ = 1`. Then `s = 2` and `ω²_± = 2 ± 2cos(k/2)`,
+which is the monatomic curve with its upper half folded back into a zone
+half as wide; at `k = π` both roots equal 2 and there is no gap. Unequal
+masses split this meeting point, and the split is the gap.
 
 **Example 4.16** (the diatomic ring: acoustic and optical branches). Take
 `m₁ = 1`, `m₂ = 2` and 16 cells. Diagonalize the 32×32 matrix `D` with
@@ -914,7 +1320,9 @@ well ([Chapter 11](11-quantum-stationary.md)), but above the continuum
 instead of below. Maradudin, Montroll and Weiss (1963) develop the general
 theory. Localization is measured by the **inverse participation ratio**
 `IPR = Σ u_j⁴` of the normalized mass-weighted eigenvector. It is of order
-1 for a localized mode and of order `1/N` for an extended one.
+1 for a localized mode and of order `1/N` for an extended one. If a mode
+is spread evenly over `n` sites, each `u_j² = 1/n` and `IPR = 1/n`, so
+`1/IPR` counts the sites that take part.
 
 **Example 4.18** (a light impurity binds a mode above the band). In a
 101-mass chain with `m' = 0.5` at the center, theory predicts `ω² = 16/3`
@@ -938,6 +1346,16 @@ For `m' > 1` the formula gives `e^{κ} < 1`. The would-be mode grows away
 from the defect, which is not allowed, so no mode is bound above the band.
 A heavy mass lowers the nearby frequencies and produces at most a
 resonance inside the band.
+
+The Rayleigh quotient of
+[§2.3.2](02-linear-algebra.md#232-power-and-inverse-iteration) gives a
+second argument. In mass-weighted form the top eigenvalue is
+`ω²_max = max qᵀKq / qᵀMq`.
+Increasing one mass decreases no quotient, since it can only enlarge the
+denominators, so the maximum cannot rise; decreasing a mass can only raise
+it. A heavy impurity
+therefore cannot push the top above the band edge, and a light one
+pushes it up.
 
 **Example 4.19** (a heavy impurity stays inside the band). Repeat with
 `m' = 2` and compare with the pure chain, whose top mode is
@@ -993,8 +1411,11 @@ and what symmetry saves.
 Each rotation in `jacobi_eigenvalues` updates two rows and two columns.
 Each updated element costs 4 multiplications and 2 additions, so a
 rotation costs `12N` flops. A sweep visits `N(N − 1)/2` pairs and costs
-about `6N³`. Convergence is quadratic (Chapter 2), so the number of sweeps
-grows only slowly.
+about `6N³`, twice the `3N³` of
+[§2.4.1](02-linear-algebra.md#241-the-jacobi-method), which exploits
+symmetry: the columns are the transposes of the rows, so only the rows
+need updating. Convergence is quadratic
+(Chapter 2), so the number of sweeps grows only slowly.
 
 **Example 4.20** (counting Jacobi's work). Count the rotations actually
 performed on fixed chains, stopping at `off(A) ≤ 10⁻¹⁵ max|Aᵢⱼ|`:
