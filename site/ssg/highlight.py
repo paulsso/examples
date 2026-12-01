@@ -97,3 +97,9 @@ def pygments_css() -> str:
         + keep(dark_forced)
         + "\n"
     )
+
+
+def pygments_light_css() -> str:
+    """Token colours for print (light only), scoped under `.hl`."""
+    css = HtmlFormatter(style="default").get_style_defs(".hl")
+    return "\n".join(l for l in css.splitlines() if ".hl ." in l and ".hl .hll" not in l)

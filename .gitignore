@@ -1,3 +1,5 @@
 # Generated course website (make site)
 /_site/
 __pycache__/
+# PDF books (make pdf)
+/_pdf/

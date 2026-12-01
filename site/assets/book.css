@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Course books (PDF): CSS paged media, rendered by WeasyPrint (site/pdf.py).
+   Same faces as the website: Source Serif 4, Inter, JetBrains Mono.
+   ========================================================================== */
+
+:root {
+  --ink: #1d1c1a;
+  --ink-2: #45433e;
+  --ink-3: #7a766d;
+  --rule: #dcd7ca;
+  --accent: #245a8c;
+  --brick: #9c4127;
+  --code-bg: #f4f2ec;
+  --eq-bg: #eef3f8;
+  /* --serif, --sans and --mono are set by site/ssg/book.py (per-subset font
+     families; see book_font_css). Inter is not used in print: WeasyPrint
+     mis-subsets the variable Inter at some weights. */
+}
+
+/* ---------------------------------------------------------------- pages */
+
+@page {
+  margin: 24mm 22mm 24mm 22mm;
+  @top-left {
+    content: string(course);
+    font: italic 8pt var(--serif); color: #7a766d; vertical-align: bottom; padding-bottom: 4mm;
+  }
+  @top-right {
+    /* blank on the page where a chapter opens */
+    content: string(chapter, first-except);
+    font: 8pt var(--serif); color: #7a766d; vertical-align: bottom; padding-bottom: 4mm;
+  }
+  @bottom-center {
+    content: counter(page);
+    font: 8.5pt var(--serif); color: #7a766d; vertical-align: top; padding-top: 4mm;
+  }
+}
+@page cover { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
+@page front { @top-left { content: none; } @top-right { content: none; } }
+
+html { font-family: var(--serif); font-size: 10pt; line-height: 1.45; color: var(--ink);
+       hyphenate-character: "-"; /* U+2010 is not in every subset */ }
+body { margin: 0; string-set: course attr(data-course); }
+
+/* ----------------------------------------------------------------- cover */
+
+.cover {
+  page: cover;
+  height: 297mm; /* A4; Letter's shorter page simply clips the bottom margin */
+  padding: 60mm 26mm 0;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #fbfaf6 0%, #f1eee5 100%);
+  border-left: 10mm solid var(--accent);
+  break-after: page;
+}
+.cover-site { font: 600 9pt var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brick); margin: 0 0 8mm; }
+.cover-title { font-size: 30pt; line-height: 1.12; font-weight: 650; letter-spacing: -0.015em; margin: 0 0 10mm; text-align: left; hyphens: manual; }
+.cover-summary { font-size: 12.5pt; line-height: 1.5; color: var(--ink-2); max-width: 135mm; margin: 0 0 12mm; text-align: left; }
+.cover-meta, .cover-url, .cover-date { font: 9pt var(--sans); color: var(--ink-3); margin: 0 0 2mm; text-align: left; }
+
+/* -------------------------------------------------------------- contents */
+
+.contents { page: front; break-after: page; }
+.contents-title { font-size: 22pt; font-weight: 650; margin: 0 0 9mm; bookmark-level: 1; bookmark-label: "Contents"; }
+.contents ol { list-style: none; margin: 0; padding: 0; }
+.contents li { display: flex; margin: 0 0 1.6mm; text-align: left; }
+.toc-num { flex: 0 0 9mm; font-variant-numeric: lining-nums tabular-nums; color: var(--brick); }
+.toc-entry { flex: 1; }
+.toc-entry::after { content: leader(". ") target-counter(attr(data-ref url), page); color: var(--ink-3); }
+.contents .toc-plain, .contents .toc-appendix:first-of-type { margin-top: 4mm; }
+.contents .toc-plain:first-child { margin-top: 0; }
+.toc-chapter .toc-entry, .toc-plain .toc-entry { font-size: 10.5pt; }
+.toc-appendix .toc-entry { font-size: 10pt; }
+
+/* -------------------------------------------------------------- divisions */
+
+/* Introduction, chapters, appendices and the bibliography each open a page. */
+.division { break-before: page; }
+.division > h1 {
+  font-size: 22pt; font-weight: 650; letter-spacing: -0.012em; line-height: 1.15;
+  margin: 8mm 0 9mm; padding-bottom: 5mm; border-bottom: 0.6pt solid var(--rule);
+  string-set: chapter attr(data-running);
+  bookmark-level: 1; bookmark-label: attr(data-bookmark);
+}
+.div-label {
+  display: block; margin-bottom: 3mm;
+  font-size: 9pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brick);
+}
+.appendix > h1 { font-size: 19pt; }
+
+h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.2; break-after: avoid; text-align: left; hyphens: manual; }
+h2 { font-size: 14pt; font-weight: 620; margin: 8mm 0 3mm; bookmark-level: 2; }
+h3 { font-size: 11.5pt; font-weight: 640; margin: 5.5mm 0 2mm; bookmark-level: 3; }
+h4 { font-size: 10.5pt; font-weight: 680; margin: 4mm 0 1.5mm; bookmark-level: none; }
+h5, h6 { font-size: 10pt; bookmark-level: none; }
+.appendix h3 { bookmark-level: none; }
+
+/* -------------------------------------------- citations, cross-references */
+
+.cite { white-space: nowrap; color: var(--ink-2); }
+.xref::after { content: " (p.\00a0" target-counter(attr(data-ref url), page) ")"; }
+
+/* ----------------------------------------------------------- bibliography */
+
+.bib-group { font-weight: 650; margin: 5mm 0 2mm; text-align: left; break-after: avoid; }
+ol.bib { list-style: none; margin: 0 0 2mm; padding: 0; }
+ol.bib li { position: relative; padding-left: 10mm; margin: 0 0 1.8mm; text-align: left; hyphens: manual; }
+.bib-n { position: absolute; left: 0; width: 8.5mm; text-align: right; font-variant-numeric: lining-nums tabular-nums; color: var(--ink-2); }
+.url { font-family: var(--mono); font-size: 0.82em; overflow-wrap: anywhere; hyphens: none; }
+
+p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 2.6mm; padding-left: 5.5mm; }
+li { margin: 0.6mm 0; text-align: justify; hyphens: auto; }
+li > p { margin: 1mm 0; }
+strong { font-weight: 650; }
+blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 1.5pt solid var(--rule); color: var(--ink-2); font-style: italic; }
+hr { border: 0; border-top: 0.5pt solid var(--rule); margin: 6mm 0; }
+sup, sub { font-size: 0.72em; line-height: 0; }
+
+
+/* ------------------------------------------------------------ math, code */
+
+.m { font-family: var(--serif); font-variant-numeric: lining-nums; hyphens: none; }
+var.m { font-style: italic; }
+
+code {
+  font-family: var(--mono); font-size: 0.84em; font-variant-ligatures: none;
+  background: var(--code-bg); padding: 0.05em 0.25em; border-radius: 2pt; hyphens: none;
+}
+
+.code {
+  margin: 0 0 3mm; border-radius: 3pt; break-inside: auto;
+  background: var(--code-bg); border: 0.5pt solid var(--rule);
+}
+.code pre {
+  margin: 0; padding: 2.4mm 3mm;
+  font-family: var(--mono); font-size: 7.4pt; line-height: 1.45;
+  white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none;
+}
+.code pre code { background: none; padding: 0; font-size: inherit; }
+.code.out { background: #faf8f3; border-style: dashed; }
+.code.out pre { color: var(--ink-2); }
+
+pre.eq {
+  margin: 0 0 3mm; padding: 1.6mm 0 1.6mm 4mm;
+  font-family: var(--mono); font-size: 7.8pt; line-height: 1.6;
+  white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none;
+  border-left: 1.4pt solid var(--accent); background: var(--eq-bg);
+  break-inside: avoid;
+}
+
+.hl .err { border: 0 !important; background: none !important; }
+
+/* ----------------------------------------------------------------- tables */
+
+.table-wrap { margin: 0 0 3.5mm; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 8pt; font-variant-numeric: tabular-nums; line-height: 1.35; }
+th, td { padding: 1.3mm 2mm; text-align: left; vertical-align: top; border-bottom: 0.4pt solid var(--rule); hyphens: auto; }
+th { font-weight: 650; background: #f3f1ea; border-bottom: 0.7pt solid #cfc9ba; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+td code, th code { font-size: 0.9em; }
+
+/* --------------------------------------------- exercises (always shown) */
+
+details {
+  display: block; margin: 0 0 3.5mm; padding: 2mm 3.5mm 0.5mm;
+  border: 0.5pt solid var(--rule); border-radius: 3pt; background: #fdfcf9;
+}
+details > summary {
+  display: block; list-style: none; margin: 0 0 1.5mm;
+  font: 600 8pt var(--sans); letter-spacing: 0.04em; color: var(--accent);
+}
+details > summary::marker, details > summary::-webkit-details-marker { content: none; display: none; }
+
+/* --------------------------------------------- appendix: source listings */
+
+#appendix-c ~ h2.src-file, h2.src-file {
+  break-before: page; font-family: var(--mono); font-size: 11pt; font-weight: 600;
+  border-top: 0; margin: 0 0 3mm; bookmark-level: 2;
+}
+.src-lines { font: 400 8pt var(--sans); color: var(--ink-3); margin-left: 2mm; }
+.code.src pre { font-size: 6.8pt; line-height: 1.4; padding: 2mm 2.5mm; }
+.code.src .ln { display: block; padding-left: 9mm; text-indent: -9mm; }
+.lnum { display: inline-block; width: 7.5mm; margin-right: 1.5mm; text-align: right; text-indent: 0; color: #a39e93; }
+
+/* Website-only pieces never print. */
+.anchor, .copy-btn { display: none; }

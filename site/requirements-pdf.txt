@@ -1,0 +1,5 @@
+# PDF books (python3 site/pdf.py), on top of requirements.txt.
+# WeasyPrint also needs the Pango text library from the system package
+# manager (Debian/Ubuntu: libpango-1.0-0 libpangoft2-1.0-0; macOS: brew install pango).
+-r requirements.txt
+weasyprint==70.0

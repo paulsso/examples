@@ -57,3 +57,12 @@ make site        # build into _site/ (fails on any broken link or anchor)
 make site-serve  # build and serve on http://localhost:8000
 make site-test   # generator tests, including a crawl of the built site
 ```
+
+Each course is also a typeset PDF textbook: the theory as the main text,
+the code reference as an appendix, and a numbered bibliography (A4, 36–53
+pages):
+
+```bash
+make pdf-deps    # once: WeasyPrint
+make pdf         # -> _pdf/<course>.pdf
+```

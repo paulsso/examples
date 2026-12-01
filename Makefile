@@ -8,13 +8,15 @@
 #   make site-serve      - build it and serve on http://localhost:8000
 #   make site-test       - the site generator's tests (incl. a full link crawl)
 #   make site-deps       - install the generator's two Python dependencies
+#   make pdf             - typeset every course as a PDF book into _pdf/
+#   make pdf-deps        - install WeasyPrint for the PDF books
 # ============================================================================
 
 COURSES := algorithms analog-synthesis c-cpp-patterns c-programming \
            computational-physics cpp-game-engine kubernetes-devsecops \
            kubernetes-web python-audio python-fluids rust-embedded
 
-.PHONY: theory list site site-serve site-test site-deps $(addprefix theory-,$(COURSES))
+.PHONY: theory list site site-serve site-test site-deps pdf pdf-deps $(addprefix theory-,$(COURSES))
 
 theory: $(addprefix theory-,$(COURSES))
 	@echo "All $(words $(COURSES)) courses: theory examples passed."
@@ -37,3 +39,9 @@ site-test:
 
 site-deps:
 	python3 -m pip install -r site/requirements.txt
+
+pdf:
+	python3 site/pdf.py
+
+pdf-deps:
+	python3 -m pip install -r site/requirements-pdf.txt
