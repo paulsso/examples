@@ -132,6 +132,11 @@ def _sidebar(site: "Site", page: Page) -> str:
 
 def _course_menu(site: "Site", page: Page, course: Course) -> str:
     items = [f"<li>{_link(site, page, p.out, p.nav_title)}</li>" for p in course.pages]
+    if course.book:
+        chapters = "".join(f"<li>{_link(site, page, b.out, b.nav_title)}</li>" for b in course.book)
+        open_book = " open" if page in course.book else ""
+        items.insert(1, f'<li><details class="side-src side-book"{open_book}><summary>Book '
+                        f'<span class="count">{len(course.book)}</span></summary><ul>{chapters}</ul></details></li>')
     files = "".join(f"<li>{_link(site, page, s.out, s.nav_title, 'mono')}</li>" for s in course.sources)
     open_attr = " open" if isinstance(page, SourcePage) else ""
     items.append(
@@ -171,11 +176,12 @@ def _rail(page: Page) -> str:
 
 def _article(site: "Site", page: Page) -> str:
     meta = ""
-    if page.course is not None and page.kind in ("overview", "text", "theory"):
+    if page.course is not None and page.kind in ("overview", "text", "theory", "book"):
         bits = [esc(page.course.cfg.lang), f"{page.course.chapters} chapters"]
         if page.meta_line():
             bits.append(esc(page.meta_line()))
-        meta = f'<p class="page-kicker"><span>{esc(page.nav_title)}</span> · {" · ".join(bits)}</p>'
+        kicker = "Book" if page.kind == "book" else page.nav_title
+        meta = f'<p class="page-kicker"><span>{esc(kicker)}</span> · {" · ".join(bits)}</p>'
     toc = _toc_list(page)
     inline_toc = (
         f'<details class="toc-inline"><summary>On this page</summary><nav class="toc" aria-label="On this page (compact)">{toc}</nav></details>'

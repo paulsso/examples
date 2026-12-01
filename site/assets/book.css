@@ -71,6 +71,15 @@ body { margin: 0; string-set: course attr(data-course); }
 .contents .toc-plain:first-child { margin-top: 0; }
 .toc-chapter .toc-entry, .toc-plain .toc-entry { font-size: 10.5pt; }
 .toc-appendix .toc-entry { font-size: 10pt; }
+.contents li.toc-sub { margin: 0 0 0.9mm; }
+.toc-sub .toc-num { flex-basis: 16mm; padding-left: 9mm; color: var(--ink-3); font-size: 9pt; }
+.toc-sub .toc-entry { font-size: 9pt; color: var(--ink-2); }
+.toc-chapter + .toc-sub { margin-top: 0.6mm; }
+.toc-sub + .toc-chapter { margin-top: 3mm; }
+/* Book chapters: sub chapters (h2), sections (h3), topics (h4) */
+.chapter h2 { font-size: 15pt; margin-top: 11mm; }
+.chapter h3 { font-size: 12pt; }
+.chapter h4 { font-size: 10.5pt; font-style: italic; font-weight: 600; }
 
 /* -------------------------------------------------------------- divisions */
 
