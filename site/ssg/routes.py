@@ -8,6 +8,7 @@ import posixpath
 import re
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
+from typing import Protocol
 from urllib.parse import unquote
 
 _EXTERNAL = re.compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//)")
@@ -27,6 +28,15 @@ class LinkRef:
     original: str                # href as written in the source
     target: PurePosixPath | None # resolved site path; None if unresolved
     fragment: str                # '' if none
+
+
+class LinkResolver(Protocol):
+    """Turns an href written in a repository file into the href to emit.
+
+    The website uses RouteTable (relative links between HTML pages); the PDF
+    books use their own policy (in-document anchors, else absolute URLs)."""
+
+    def resolve(self, href: str, src: PurePosixPath, page: PurePosixPath) -> tuple[str, LinkRef | None]: ...
 
 
 @dataclass

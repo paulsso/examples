@@ -15,7 +15,7 @@ from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
 from .highlight import highlight_block
-from .routes import LinkRef, RouteTable
+from .routes import LinkRef, LinkResolver
 from .slug import Slugger
 
 
@@ -155,8 +155,9 @@ def strip_tags(fragment: str) -> str:
 class MarkdownRenderer:
     """Renders one Markdown file at a time against a shared route table."""
 
-    def __init__(self, routes: RouteTable):
+    def __init__(self, routes: LinkResolver, *, heading_anchors: bool = True):
         self.routes = routes
+        self.heading_anchors = heading_anchors  # the "#" permalink after h2–h4 (off for print)
         md = MarkdownIt("commonmark", {"html": True, "typographer": False})
         md.enable(["table", "strikethrough"])
         md.core.ruler.push("heading_ids", self._heading_ids)
@@ -183,7 +184,7 @@ class MarkdownRenderer:
         for i, tok in enumerate(toks):
             if tok.type == "heading_open":
                 text = _plain(toks[i + 1].children).strip()
-                hid = slugger.slug(text)
+                hid = state.env.get("id_prefix", "") + slugger.slug(text)
                 tok.attrSet("id", hid)
                 toks[i + 2].meta["id"] = hid  # heading_close
                 state.env["headings"].append(Heading(int(tok.tag[1]), text, hid))
@@ -229,16 +230,18 @@ class MarkdownRenderer:
             tok.attrSet("class", "ext")
         return self.md.renderer.renderToken(tokens, idx, options, env)
 
-    @staticmethod
-    def _heading_close(tokens, idx, options, env) -> str:
+    def _heading_close(self, tokens, idx, options, env) -> str:
         tok = tokens[idx]
         hid = tok.meta.get("id", "")
-        link = f'<a class="anchor" href="#{hid}" aria-label="Link to this section">#</a>' if tok.tag != "h1" else ""
+        show = self.heading_anchors and tok.tag != "h1"
+        link = f'<a class="anchor" href="#{hid}" aria-label="Link to this section">#</a>' if show else ""
         return f"{link}</{tok.tag}>\n"
 
     # -- public -----------------------------------------------------------------
-    def render(self, text: str, src: PurePosixPath, page: PurePosixPath) -> RenderedMarkdown:
-        env = {"src": src, "page": page, "links": [], "headings": []}
+    def render(self, text: str, src: PurePosixPath, page: PurePosixPath, *, id_prefix: str = "") -> RenderedMarkdown:
+        """Render one file. `id_prefix` namespaces heading ids, for documents
+        that concatenate several files (the PDF books)."""
+        env = {"src": src, "page": page, "links": [], "headings": [], "id_prefix": id_prefix}
         tokens = self.md.parse(text, env)
         body = self.md.renderer.render(tokens, self.md.options, env)
         headings: list[Heading] = env["headings"]

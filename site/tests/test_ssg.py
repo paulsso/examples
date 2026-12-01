@@ -19,7 +19,8 @@ SITE = Path(__file__).resolve().parent.parent
 REPO = SITE.parent
 sys.path.insert(0, str(SITE))
 
-from ssg.build import build  # noqa: E402
+from ssg.book import BookLinks, assemble, book_font_css  # noqa: E402
+from ssg.build import Site, build  # noqa: E402
 from ssg.config import load_config  # noqa: E402
 from ssg.highlight import highlight_block, highlight_file  # noqa: E402
 from ssg.markdown import MarkdownRenderer, inline_code_kind, looks_like_code, typeset_prose  # noqa: E402
@@ -250,6 +251,61 @@ class BuildIntegrationTest(unittest.TestCase):
             text = page.read_text(encoding="utf-8")
             for bad in ('src="http', "fonts.googleapis", "cdn."):
                 self.assertNotIn(bad, text, f"{page} loads a remote resource")
+
+
+class BookTests(unittest.TestCase):
+    """The PDF books: link policy, print fonts, and every book's link integrity."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.config = load_config(SITE / "site.toml")
+        cls.site = Site(REPO, cls.config)
+        cls.site.discover()
+        cls.site.prepare()
+
+    def links(self):
+        parts = {PurePosixPath("python-audio/THEORY.md"): "theory",
+                 PurePosixPath("python-audio/DOCUMENTATION.md"): "text"}
+        return BookLinks(parts, self.site.routes, self.site)
+
+    def test_links_between_parts_stay_inside_the_pdf(self):
+        src, page = PurePosixPath("python-audio/THEORY.md"), PurePosixPath("python-audio/book.html")
+        href, ref = self.links().resolve("DOCUMENTATION.md#chapter-8--the-fft", src, page)
+        self.assertEqual(href, "#text-chapter-8--the-fft")
+        self.assertEqual(ref.fragment, "text-chapter-8--the-fft")
+        self.assertEqual(self.links().resolve("#theory", src, page)[0], "#theory-theory")
+
+    def test_links_elsewhere_become_absolute_website_links(self):
+        src, page = PurePosixPath("python-audio/THEORY.md"), PurePosixPath("python-audio/book.html")
+        base = self.config.base_url
+        self.assertEqual(self.links().resolve("theory_examples.py", src, page),
+                         (f"{base}/python-audio/code/theory_examples.py.html", None))
+        self.assertEqual(self.links().resolve("../rust-embedded/", src, page)[0], f"{base}/rust-embedded/index.html")
+
+    def test_print_fonts_avoid_unicode_range_splits(self):
+        # WeasyPrint draws the wrong glyphs across unicode-range splits (beta printed as A-umlaut).
+        css, stacks = book_font_css()
+        self.assertNotIn("unicode-range", css)
+        self.assertIn("'Source Serif greek'", stacks["Source Serif"])
+        self.assertTrue(stacks["Source Serif"].startswith("'Source Serif latin'"))
+
+    def test_every_book_assembles_without_broken_links(self):
+        for course in self.site.courses:
+            with self.subTest(course=course.dir):
+                book = assemble(self.site, course)
+                self.assertEqual(book.problems, [])
+                for part in ("overview", "text", "theory"):
+                    self.assertIn(f'id="{part}"', book.html)
+                self.assertNotIn("table-of-contents", book.html)
+
+    @unittest.skipUnless(__import__("importlib.util").util.find_spec("weasyprint"), "WeasyPrint not installed")
+    def test_renders_a_real_pdf(self):
+        from ssg.book import render_pdf
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "book.pdf"
+            pages = render_pdf(assemble(self.site, self.site.course("c-programming")), out)
+            self.assertGreater(pages, 20)
+            self.assertTrue(out.read_bytes().startswith(b"%PDF"))
 
 
 if __name__ == "__main__":

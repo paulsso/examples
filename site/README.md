@@ -16,6 +16,33 @@ relative, so it works at a domain root, under a sub-path, or opened straight
 from disk (`file://`, search included). Nothing is fetched from third
 parties: the fonts are vendored in `assets/fonts/`.
 
+## PDF books
+
+`site/pdf.py` typesets each course as a PDF book (WeasyPrint, CSS paged
+media). Each book has:
+
+- a cover and a contents page with page numbers
+- the overview, course text and theory, each chapter opening a page
+- running heads (course · part · chapter), page numbers and PDF bookmarks
+- every exercise's answers printed in full
+
+Links between the parts jump inside the PDF. Links to anything else (other
+courses, source files) point at the website.
+
+```bash
+make pdf-deps                        # once: WeasyPrint (+ the system Pango library)
+make pdf                             # every course -> _pdf/<course>.pdf (~1.5 min)
+python3 site/pdf.py python-audio     # one course
+python3 site/pdf.py --paper letter   # US Letter instead of A4
+python3 site/pdf.py --with-source    # append the source files (much larger, slower)
+```
+
+At A4 the books run 43–59 pages, 50.7 on average (558 pages for all 11
+courses, about 0.5 MB each). The layout is `assets/book.css`; the assembly is
+`ssg/book.py`. For print, each font subset is declared as its own family:
+WeasyPrint draws the wrong glyphs across `unicode-range` splits (β printed
+as Ä). A test guards this.
+
 ## What it produces
 
 | Path | Page |
@@ -103,6 +130,7 @@ typesetting on top:
 | `ssg/markdown.py` | Markdown rendering: anchors, links, math typesetting, search sections |
 | `ssg/highlight.py` | Pygments highlighting and light/dark token colours |
 | `ssg/templates.py` | The page shell: navigation, contents rail, pager, search dialog |
+| `pdf.py`, `ssg/book.py`, `assets/book.css` | PDF books: CLI, assembly and link policy, paged-media layout |
 | `assets/` | `style.css`, `app.js`, vendored fonts (SIL OFL, licences included), favicon |
 | `tests/test_ssg.py` | Unit tests and the end-to-end link crawl |
 

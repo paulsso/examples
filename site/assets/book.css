@@ -1,0 +1,173 @@
+/* ==========================================================================
+   Course books (PDF): CSS paged media, rendered by WeasyPrint (site/pdf.py).
+   Same faces as the website: Source Serif 4, Inter, JetBrains Mono.
+   ========================================================================== */
+
+:root {
+  --ink: #1d1c1a;
+  --ink-2: #45433e;
+  --ink-3: #7a766d;
+  --rule: #dcd7ca;
+  --accent: #245a8c;
+  --brick: #9c4127;
+  --code-bg: #f4f2ec;
+  --eq-bg: #eef3f8;
+  /* --serif, --sans and --mono are set by site/ssg/book.py (per-subset font
+     families; see book_font_css). Inter is not used in print: WeasyPrint
+     mis-subsets the variable Inter at some weights. */
+}
+
+/* ---------------------------------------------------------------- pages */
+
+@page {
+  margin: 24mm 22mm 24mm 22mm;
+  @top-left {
+    content: string(course) " · " string(part);
+    font: 7.5pt var(--sans); color: #7a766d; vertical-align: bottom; padding-bottom: 4mm;
+  }
+  @top-right {
+    content: string(chapter);
+    font: 7.5pt var(--sans); color: #7a766d; vertical-align: bottom; padding-bottom: 4mm;
+  }
+  @bottom-center {
+    content: counter(page);
+    font: 8pt var(--sans); color: #7a766d; vertical-align: top; padding-top: 4mm;
+  }
+}
+@page cover { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
+@page front { @top-left { content: none; } @top-right { content: none; } }
+@page part-start { @top-right { content: none; } }
+
+html { font-family: var(--serif); font-size: 10pt; line-height: 1.45; color: var(--ink);
+       hyphenate-character: "-"; /* U+2010 is not in every subset */ }
+body { margin: 0; string-set: course attr(data-course); }
+
+/* ----------------------------------------------------------------- cover */
+
+.cover {
+  page: cover;
+  height: 297mm; /* A4; Letter's shorter page simply clips the bottom margin */
+  padding: 60mm 26mm 0;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #fbfaf6 0%, #f1eee5 100%);
+  border-left: 10mm solid var(--accent);
+  break-after: page;
+}
+.cover-site { font: 600 9pt var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brick); margin: 0 0 8mm; }
+.cover-title { font-size: 30pt; line-height: 1.12; font-weight: 650; letter-spacing: -0.015em; margin: 0 0 10mm; bookmark-level: none; }
+.cover-summary { font-size: 12.5pt; line-height: 1.5; color: var(--ink-2); max-width: 135mm; margin: 0 0 12mm; }
+.cover-meta { font: 9pt var(--sans); color: var(--ink-3); margin: 0 0 2mm; }
+.cover-url, .cover-date { font: 9pt var(--sans); color: var(--ink-3); margin: 0 0 2mm; }
+.cover-url a { color: var(--accent); text-decoration: none; }
+
+/* -------------------------------------------------------------- contents */
+
+.contents { page: front; break-after: page; }
+.contents h2 { font-size: 20pt; font-weight: 650; margin: 0 0 8mm; bookmark-level: 1; bookmark-label: "Contents"; }
+.contents ol { list-style: none; margin: 0; padding: 0; }
+.contents ol ol { margin: 1.5mm 0 4mm 6mm; }
+.contents li { margin: 0; }
+.contents a { color: var(--ink); text-decoration: none; display: block; }
+.contents a::after { content: leader(". ") target-counter(attr(href url), page); color: var(--ink-3); }
+.toc-part > a { font: 600 10.5pt var(--sans); margin-top: 4mm; }
+.toc-part li a { font-size: 9.5pt; line-height: 1.55; color: var(--ink-2); }
+
+/* ----------------------------------------------------------------- parts */
+
+.part { break-before: page; string-set: part attr(data-label), chapter ""; }
+.part > :is(.part-label, h1) { page: part-start; }
+.part-label {
+  font: 600 8pt var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--brick); margin: 0 0 3mm; bookmark-level: none;
+}
+
+h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.2; break-after: avoid; text-align: left; hyphens: manual; }
+h1 { font-size: 22pt; font-weight: 650; letter-spacing: -0.012em; margin: 0 0 7mm; bookmark-level: 1; }
+h2 { font-size: 15pt; font-weight: 620; margin: 9mm 0 3mm; bookmark-level: 2; string-set: chapter content(text); }
+h3 { font-size: 12pt; font-weight: 640; margin: 6mm 0 2mm; bookmark-level: 3; }
+h4 { font-size: 10.5pt; font-weight: 680; margin: 4mm 0 1.5mm; bookmark-level: none; }
+h5, h6 { bookmark-level: none; }
+
+/* Chapters of the course text and theory each open a page. */
+.part-text h2, .part-theory h2 { break-before: page; margin-top: 0; padding-top: 2mm; border-top: 0.6pt solid var(--rule); }
+.part-overview h2 { border-top: 0.4pt solid var(--rule); padding-top: 3mm; }
+
+p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 2.6mm; padding-left: 5.5mm; }
+li { margin: 0.6mm 0; text-align: justify; hyphens: auto; }
+li > p { margin: 1mm 0; }
+strong { font-weight: 650; }
+blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 1.5pt solid var(--rule); color: var(--ink-2); font-style: italic; }
+hr { border: 0; border-top: 0.5pt solid var(--rule); margin: 6mm 0; }
+sup, sub { font-size: 0.72em; line-height: 0; }
+
+a { color: var(--accent); text-decoration: none; }
+
+/* ------------------------------------------------------------ math, code */
+
+.m { font-family: var(--serif); font-variant-numeric: lining-nums; hyphens: none; }
+var.m { font-style: italic; }
+
+code {
+  font-family: var(--mono); font-size: 0.84em; font-variant-ligatures: none;
+  background: var(--code-bg); padding: 0.05em 0.25em; border-radius: 2pt; hyphens: none;
+}
+
+.code {
+  margin: 0 0 3mm; border-radius: 3pt; break-inside: auto;
+  background: var(--code-bg); border: 0.5pt solid var(--rule);
+}
+.code pre {
+  margin: 0; padding: 2.4mm 3mm;
+  font-family: var(--mono); font-size: 7.4pt; line-height: 1.45;
+  white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none;
+}
+.code pre code { background: none; padding: 0; font-size: inherit; }
+.code.out { background: #faf8f3; border-style: dashed; }
+.code.out pre { color: var(--ink-2); }
+
+pre.eq {
+  margin: 0 0 3mm; padding: 1.6mm 0 1.6mm 4mm;
+  font-family: var(--mono); font-size: 7.8pt; line-height: 1.6;
+  white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none;
+  border-left: 1.4pt solid var(--accent); background: var(--eq-bg);
+  break-inside: avoid;
+}
+
+.hl .err { border: 0 !important; background: none !important; }
+
+/* ----------------------------------------------------------------- tables */
+
+.table-wrap { margin: 0 0 3.5mm; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 8pt; font-variant-numeric: tabular-nums; line-height: 1.35; }
+th, td { padding: 1.3mm 2mm; text-align: left; vertical-align: top; border-bottom: 0.4pt solid var(--rule); hyphens: auto; }
+th { font-weight: 650; background: #f3f1ea; border-bottom: 0.7pt solid #cfc9ba; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+td code, th code { font-size: 0.9em; }
+
+/* --------------------------------------------- exercises (always shown) */
+
+details {
+  display: block; margin: 0 0 3.5mm; padding: 2mm 3.5mm 0.5mm;
+  border: 0.5pt solid var(--rule); border-radius: 3pt; background: #fdfcf9;
+}
+details > summary {
+  display: block; list-style: none; margin: 0 0 1.5mm;
+  font: 600 8pt var(--sans); letter-spacing: 0.04em; color: var(--accent);
+}
+details > summary::marker, details > summary::-webkit-details-marker { content: none; display: none; }
+
+/* --------------------------------------------- appendix: source listings */
+
+.part-source h2.src-file {
+  break-before: page; font-family: var(--mono); font-size: 11pt; font-weight: 600;
+  border-top: 0; margin: 0 0 3mm; bookmark-level: 2;
+}
+.src-lines { font: 400 8pt var(--sans); color: var(--ink-3); margin-left: 2mm; }
+.code.src pre { font-size: 6.8pt; line-height: 1.4; padding: 2mm 2.5mm; }
+.code.src .ln { display: block; padding-left: 9mm; text-indent: -9mm; }
+.lnum { display: inline-block; width: 7.5mm; margin-right: 1.5mm; text-align: right; text-indent: 0; color: #a39e93; }
+
+/* Website-only pieces never print. */
+.anchor, .copy-btn { display: none; }
