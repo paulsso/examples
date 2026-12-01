@@ -36,8 +36,9 @@ spec:
             matchLabels:
               app.kubernetes.io/name: web
 
-      # Ch10: how long between SIGTERM and SIGKILL. Must exceed the app's
-      # drain window plus its longest in-flight request.
+      # Ch10: how long between deletion and SIGKILL. The countdown starts
+      # BEFORE preStop, so it must exceed preStop + the app's drain window
+      # + its longest in-flight request (3 + 3 + ~0 here).
       terminationGracePeriodSeconds: 30
 
       securityContext:             # production hygiene, on by default:

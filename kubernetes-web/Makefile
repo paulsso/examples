@@ -8,6 +8,10 @@
 #     make app-test     - run the demo service locally and verify its whole
 #                         Kubernetes contract: probes, warmup, config from
 #                         env, CPU endpoint, graceful SIGTERM drain
+#     make lint         - cross-object static checks of the manifests
+#                         (tools/manifest_lint.py; stdlib + optional PyYAML)
+#     make theory       - run THEORY.md's self-checking worked examples
+#                         (python3 + numpy; simulations, no cluster)
 #
 #   LIVE DEMO (needs Docker + kind + kubectl on your machine)
 #     make cluster      - create a local kind cluster
@@ -36,6 +40,14 @@ validate:
 .PHONY: app-test
 app-test:
 	python3 app/smoke_test.py
+
+.PHONY: lint
+lint:
+	python3 -B tools/manifest_lint.py manifests
+
+.PHONY: theory
+theory:
+	python3 -B theory_examples.py
 
 # ----------------------------------------------------------------- live demo
 
@@ -114,4 +126,4 @@ down:
 
 .PHONY: clean
 clean:
-	rm -f __pycache__ -r 2>/dev/null || true
+	rm -rf __pycache__ tools/__pycache__ 2>/dev/null || true

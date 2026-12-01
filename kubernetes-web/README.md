@@ -3,7 +3,9 @@
 A course on running **web services that scale** on Kubernetes: from "why an
 orchestrator at all" through zero-downtime rolling deploys, autoscaling
 under load, and surviving node failures and cluster maintenance. The course
-text is [DOCUMENTATION.md](DOCUMENTATION.md).
+text is [DOCUMENTATION.md](DOCUMENTATION.md); its companion
+[THEORY.md](THEORY.md) derives the mathematics underneath each chapter
+(control loops, queueing, CFS, availability) with self-checking examples.
 
 ## Three artifacts, three ways to learn
 
@@ -12,12 +14,15 @@ text is [DOCUMENTATION.md](DOCUMENTATION.md).
 | `app/` — a tiny demo web service | the **workload contract**: statelessness, env config, readiness vs liveness, graceful SIGTERM drain | `make app-test` — locally, no Docker, ~3 s |
 | `manifests/` — chapter-numbered YAML | production-shaped Deployment, Service, HPA, PDB, Ingress, quota — **every field commented** | `make validate` — offline schema check (kubeconform) |
 | `Makefile` — the live runbook | deploy, roll out, roll back, autoscale on a local [kind](https://kind.sigs.k8s.io/) cluster | needs Docker + kind + kubectl on your machine |
+| `THEORY.md` + `theory_examples.py` | the *why*: reconciliation as control, Erlang C, the HPA as a sampled-data controller, CFS throttling, availability math | `make theory` — simulations, python3 + numpy, ~3 s |
 
 ## Quick start (no cluster needed)
 
 ```bash
-make validate    # schema-validate all manifests
+make validate    # schema-validate all manifests (needs kubeconform)
+make lint        # cross-object static checks: PDB vs HPA, quota, refs ...
 make app-test    # verify the app's full Kubernetes contract locally
+make theory      # run every worked example of THEORY.md (self-checking)
 ```
 
 `app-test` proves, in seconds and without any cluster: readiness fails
@@ -63,6 +68,10 @@ make down              # delete the cluster
 | Path | Purpose |
 |---|---|
 | `DOCUMENTATION.md` | **The course text** |
+| `THEORY.md` | Companion text: derivations, worked examples, exercises, test sketches per chapter |
+| `theory_examples.py` | THEORY.md's worked examples, self-checking (`make theory`) |
+| `tools/manifest_lint.py` | Static checker: 16 cross-object rules behind one `Rule` interface (`make lint`) |
+| `tools/miniyaml.py` | Stdlib YAML-subset loader, used when PyYAML is absent |
 | `app/server.py` | The demo service (stdlib Python, ~100 lines) |
 | `app/smoke_test.py` | Verifies the workload contract locally |
 | `app/Dockerfile` | Minimal non-root image |
