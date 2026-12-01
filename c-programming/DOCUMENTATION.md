@@ -5,6 +5,10 @@ organized as twelve **chapters** that take a student from complete beginner to
 advanced C programmer. Each chapter's demo functions are called in order from
 `main`, so running the program (`make run`) walks through the whole course.
 
+> Companion text: [THEORY.md](THEORY.md) — the abstract machine, conversions
+> and undefined behaviour, IEEE 754, layout and aliasing, allocator internals
+> and cache behaviour, with self-checking examples (`make theory`).
+
 Build and run:
 
 ```bash
@@ -75,8 +79,9 @@ value and platform size via `sizeof`. Students learn:
   `%f`, `%zu` for `size_t`).
 - Literal suffixes (`42u`, `1234L`, `3.14f`).
 - `bool` comes from `<stdbool.h>` (C99); `INT_MIN`/`INT_MAX` from `<limits.h>`.
-- Sizes are platform-dependent; only relationships are guaranteed by the
-  standard (e.g. `sizeof(long long) >= 8`).
+- Sizes are platform-dependent; the standard guarantees minimum *ranges*
+  (e.g. `long long` holds at least 64 bits) and an ordering of ranges
+  (`short` ≤ `int` ≤ `long` ≤ `long long`), not byte counts.
 
 ### `demo_operators(void)`
 
@@ -197,7 +202,8 @@ floating point, not truncated integer arithmetic.
 
 In-place reversal with the **two-pointer technique**: indices `i` and `j`
 start at the ends, swap, and move toward each other until they cross. O(n)
-time, O(1) extra space.
+time, O(1) extra space. The early return for `len < 2` matters: with an
+unsigned `size_t`, `len - 1` at `len == 0` wraps to `SIZE_MAX`.
 
 ### `print_int_array(const int *arr, size_t len)`
 
@@ -479,7 +485,11 @@ sorted input (motivating AVL/red-black trees as a follow-on topic).
 - **`bst_print_inorder(const TreeNode *root)`** — left, node, right. For a
   BST this visits values **in sorted order**, which the demo shows.
 - **`bst_height(const TreeNode *root)` → `int`** — recursive
-  `1 + max(left, right)`, empty tree = 0.
+  `1 + max(left, right)`, empty tree = 0. The two recursive results are
+  stored in variables *before* `MAX` sees them: `MAX(bst_height(l),
+  bst_height(r))` evaluates the larger call twice, which is exponential
+  (2^h calls) on a degenerate tree — the macro pitfall of Chapter 12 in
+  disguise.
 - **`bst_free(TreeNode *root)`** — post-order (children before parent) so no
   freed node is ever revisited.
 
@@ -491,7 +501,10 @@ lookup while the load factor stays low.
 
 - **`hash_string(const char *key)` → `unsigned long`** — the **djb2** hash:
   `h = h*33 + c` starting from 5381. Simple and effective for teaching; real
-  systems use stronger functions (FNV-1a, SipHash).
+  systems use stronger functions (FNV-1a, SipHash). Caveat for this table:
+  33 ≡ 1 (mod 16), so `h % 16` is just `(5381 + Σ bytes) % 16` and every
+  anagram lands in the same bucket — a prime bucket count or a final mixing
+  step avoids it (THEORY.md §8).
 - **`hash_init(HashTable *t)`** — NULLs every bucket.
 - **`hash_put(HashTable *t, const char *key, int value)` → `bool`** — if the
   key already exists in its chain the value is **updated in place**;
@@ -664,7 +677,10 @@ arguments they received or their types — hence the explicit `count` parameter
 
 A `static` **local** variable is initialized once and retains its value
 across calls, giving the function private persistent state without a global
-variable. Discussion point: this is not thread-safe.
+variable. Discussion point: this is not thread-safe. The demo calls it in
+three separate statements: inside one `printf(..., next_id(), next_id(),
+next_id())` the argument evaluation order is *unspecified*, and GCC prints
+`3, 2, 1`.
 
 ### `safe_divide(int numerator, int denominator, int *result)` → `bool`
 

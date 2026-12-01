@@ -5,6 +5,8 @@
 #   make          - build the `main` binary (default)
 #   make run      - build and run it
 #   make debug    - build with debug symbols and no optimization
+#   make theory   - build and run theory_examples.c (the self-checking worked
+#                   examples of THEORY.md) under AddressSanitizer + UBSan
 #   make clean    - remove build artifacts and demo output files
 # ============================================================================
 
@@ -46,7 +48,20 @@ run: $(TARGET)
 debug: CFLAGS = -std=c11 -Wall -Wextra -pedantic -g -O0
 debug: clean $(TARGET)
 
+# The theory examples #include main.c (to reach its static functions), so
+# they rebuild whenever either file changes. Same flags as the course, plus
+# the sanitizers; -fno-sanitize-recover makes any UB report a hard failure.
+THEORY_TARGET = theory_examples
+THEORY_CFLAGS = $(CFLAGS) -fsanitize=address,undefined -fno-sanitize-recover=undefined
+
+$(THEORY_TARGET): theory_examples.c $(SRCS)
+	$(CC) $(THEORY_CFLAGS) -o $@ theory_examples.c $(LDLIBS)
+
+.PHONY: theory
+theory: $(THEORY_TARGET)
+	./$(THEORY_TARGET)
+
 # Remove everything the build (and the file I/O demo) can produce.
 .PHONY: clean
 clean:
-	rm -f $(TARGET) course_demo.txt students.bin
+	rm -f $(TARGET) $(THEORY_TARGET) course_demo.txt students.bin
