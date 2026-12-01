@@ -43,11 +43,13 @@ make          # build the `main` binary
 ./main        # run all chapters in order
 make run      # build and run in one step
 make debug    # rebuild with -g -O0 for debugging with gdb
-make clean    # remove the binary
+make theory   # THEORY.md worked examples: -O2 and ASan+UBSan, self-checking
+make clean    # remove the binaries
 ```
 
 The build uses `-std=c++17 -Wall -Wextra -pedantic -pthread` and compiles
-warning-free.
+warning-free. `make theory` uses the same warning flags with `-std=c++20`
+(concepts).
 
 ## Layout
 
@@ -55,4 +57,7 @@ warning-free.
 |---|---|
 | `main.cpp` | All example implementations, organized by chapter |
 | `DOCUMENTATION.md` | Written explanation of every function |
+| [`THEORY.md`](THEORY.md) | Theory companion: homogeneous coordinates, quaternions and SU(2), vtables and devirtualization, cache bandwidth, ECS archetypes, the fixed-timestep loop as sampling, symplectic integrators, SAT/GJK — with exercises and test sketches |
+| `theory_examples.cpp` | Self-checking worked examples for THEORY.md (`make theory`) |
+| `theory_devirt.cpp` | Virtual calls compiled to assembly; `theory_examples` asserts which ones were devirtualized |
 | `Makefile` | Builds the `main` binary |

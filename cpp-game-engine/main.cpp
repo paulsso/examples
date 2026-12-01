@@ -1556,8 +1556,10 @@ static void demo_collision_and_physics(void)
     const float restitution = 0.6f;
     const float dt = 1.0f / 10.0f;              /* big steps to keep output short */
 
+    /* 16 steps = 1.6 s: the drop takes sqrt(2 * 10 / 9.81) = 1.43 s, so the
+     * bounce (step 14) is inside the printed window. */
     std::cout << "bouncing ball (y, vy):";
-    for (int step = 0; step < 12; step++) {
+    for (int step = 0; step < 16; step++) {
         integrate(ball, gravity, dt);
         if (ball.position.y < 0.0f) {           /* hit the floor */
             ball.position.y = 0.0f;
@@ -2148,7 +2150,7 @@ static void run_mini_game(void)
         }
 
         /* 3. COLLISION — grid-exact: same tile means a hit. Asteroids
-         * that reach the bottom row without hitting count as dodged. */
+         * that fall past the bottom row without hitting count as dodged. */
         std::vector<Asteroid> survivors;
         for (const Asteroid& a : asteroids) {
             if (a.y == player_y && a.x == player_x) {
