@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-TARGET_WORDS = (6500, 9000)
+TARGET_WORDS = (11500, 12500)  # a 300–400 page book: ~12k words per chapter
 _FENCE = re.compile(r"^```([^\n`]*)\n(.*?)^```\s*$", re.M | re.S)
 _HEADING = re.compile(r"^(#{1,4}) (.+?)\s*$", re.M)
 

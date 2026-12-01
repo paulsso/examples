@@ -1,7 +1,9 @@
 # Writing a course book
 
-A course book turns a course's theory into a college-level textbook of about
-300 pages (A4, ~350 words per page, so ~100,000 words). It doesn't add
+A course book turns a course's theory into a college-level textbook of
+**300–400 pages** (A4). For a 12-chapter course that's about 12,000 words per
+chapter (as `book_check.py` counts them; running prose sets at ~520 words per
+page, code and output blocks at fewer). It doesn't add
 chapters. It fills out the chapters each course already has: `THEORY.md`
 is the outline, `DOCUMENTATION.md` and the course's code are the material.
 
@@ -143,6 +145,14 @@ make -C <course> book-check CH=3     # one chapter
   chapter. Expand each into teaching text: intermediate steps, intuition,
   figures described in words or as tables, common mistakes, and connections
   to other chapters.
+- **Explanations.** Be generous in the theory: say each idea more than
+  one way. Use *analogies* (a physical or everyday picture of the
+  mathematics), *comparisons* (this method against the one before it, this
+  system against a familiar one, what changes and what doesn't), and
+  *callbacks* to earlier chapters ("the same eigenvalue argument as the
+  oscillator test of §3.2"). Link to the exact section, e.g.
+  `[§3.2](03-ode-integrators.md#32-linear-stability-and-the-oscillator-test)`;
+  the site build checks every anchor.
 - **Voice.** Plain declarative prose in the present tense. No marketing,
   no filler, no "In this chapter we will…" repeated at every level.
 - **Mathematics.** Typeset as in the course text: Unicode math in backticks
