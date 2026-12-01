@@ -716,6 +716,15 @@ static void exercise_answers(void)
         CHECK_CLOSE(n2 * 0.02 / (2 * M_PI), 5.5, 0.05, "5.5 periods");
         CHECK_CLOSE(log2(2.859248e5), 18.1, 0.05, "about 18 doublings in 100 periods");
     }
+    /* Section 3.2.2 discussion: Euler's energy factor (1+h^2)^n ~ e^(n h^2), n h^2 ~ 4 pi. */
+    {
+        double nh2 = 31415 * 0.0004;
+        printf("Euler, 100 periods at h = 0.02: n h^2 = %.5f (4 pi = %.5f), e^(4 pi) = %.4e\n",
+               nh2, 4 * M_PI, exp(4 * M_PI));
+        CHECK(fabs(nh2 - 4 * M_PI) < 1e-3, "n h^2 is very nearly 4 pi");
+        CHECK_CLOSE(exp(4 * M_PI) / 2.87e5, 1.0, 2e-3, "e^(4 pi) = 2.87e5");
+        CHECK(pow(1 + 0.0004, 31415) < exp(nh2), "ln(1 + h^2) < h^2 makes the exact factor smaller");
+    }
     /* RK4 at h = 0.1: steps to lose 1% of the energy. */
     {
         double n1 = log(0.99) / log(1 - pow(0.1, 6) / 72 + pow(0.1, 8) / 576);

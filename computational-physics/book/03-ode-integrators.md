@@ -20,6 +20,23 @@ Hamiltonian problem exactly. That modified problem has a conserved energy,
 the *shadow Hamiltonian*, and its existence is why molecular dynamics and
 planetary codes run symplectic methods for billions of steps.
 
+The chapter continues two threads from [Chapter 1](01-floating-point.md).
+Explicit Euler is the forward difference of
+[§1.3.1](01-floating-point.md#131-truncation-error-and-order) read
+backwards: instead of estimating `y′` from two known values of `y`, it uses
+the known `y′ = f(y)` to produce the next value. Its error is therefore a
+truncation error in exactly the sense of that section, and its order is
+measured with the same halving test. What is new is accumulation: an
+integrator applies its rule thousands or billions of times, each step
+starting from the slightly wrong output of the one before. How errors
+pile up over many steps, and when they cancel instead, is the real
+subject of the chapter.
+
+Picture three pendulum clocks. Euler's swings a little wider at every
+tick; RK4's a little narrower, too slowly to notice in a day but
+certainly in a year; Verlet's ticks very slightly fast, but its swing
+never changes. The chapter turns each picture into a formula.
+
 After this chapter you can measure the order of an integrator, predict
 its long-time energy error, test whether a map is symplectic, and compute
 the shadow Hamiltonian of a splitting method. The stability analysis
@@ -50,6 +67,21 @@ method* replaces `φ_h` by a computable map `Φ_h`. The simplest is
 
     Φ_h(y) = y + h f(y).
 
+The flow is the ideal against which every method is measured, and the
+composition rule says why it is a useful ideal. If we could evaluate `φ_h`
+exactly, a thousand steps of length `h` would land exactly where one step
+of length `1000h` lands: chopping time into pieces would cost nothing.
+Every error in this chapter therefore comes from a single source, the
+difference between `Φ_h` and `φ_h` within one step, and from how later
+steps transport that difference.
+
+Euler's rule is the simplest possible guess at `φ_h`. Picture a hiker in
+fog who can read only the slope under her feet: she reads it, walks a
+fixed distance that way, and repeats. On a curved path she drifts to the
+outside of every bend, because she always follows the direction that was
+right at the *start* of the leg. The better methods are cleverer ways of
+choosing each leg's direction.
+
 Every method has the same signature: take a state and a step, overwrite
 the state. The example program `ch03.c` wraps that function pointer in a
 small struct:
@@ -72,6 +104,15 @@ ask the same question of all five integrators.
 The *local error* of a method at `y` is `‖Φ_h(y) − φ_h(y)‖`, the
 distance after one step from the same starting point. It measures how
 well the map imitates the flow, before any accumulation.
+
+The local error is the truncation error of
+[§1.3.1](01-floating-point.md#131-truncation-error-and-order) in a new
+setting. Write Euler's rule as `(y_{n+1} − y_n)/h = f(y_n)`: the left side
+is the forward difference `D₊`, which differs from `y′` by
+`(h/2)y″ + O(h²)`. Multiplying by `h` gives a one-step error of
+`(h²/2)y″`, as the next example finds; the extra power of `h` appears
+because an integrator multiplies by `h` where a difference formula
+divides.
 
 **Example 3.1** (Euler's local error on y′ = y). Take `y′ = y`, `y(0) = 1`.
 The exact flow gives `e^h = 1 + h + h²/2 + h³/6 + …` and Euler gives `1 + h`,
@@ -99,16 +140,40 @@ expansion of the exact flow is
 
     φ_h(y) = y + h f + (h²/2) f′f + O(h³),
 
-where `f′` is the Jacobian of `f`. Euler matches the first two terms, so
+where `f′` is the Jacobian of `f`. The second-order term comes from the
+chain rule. Since `y′ = f(y)`, differentiating once more gives
+`y″ = f′(y) y′ = f′f`: the acceleration of the solution is the rate at which
+the vector field changes, `f′`, times the velocity with which the solution
+moves through it, `f`. Euler matches the first two terms, so
 its local error is `(h²/2) f′f + O(h³)` and its order is 1. A method with
 `p ≥ 1` is *consistent*. Why `p`, not `p + 1`, is called the order is the
 subject of the next section.
+
+Consistency is the minimum: a method that fails to match even the term
+`h f` approximates a different differential equation and does not
+converge to the right solution however small the step. Matching more
+terms needs more information about `f`, which an explicit method gathers
+by evaluating `f` at several trial points per step; that is where RK4's
+four evaluations go.
 
 The five methods of this chapter are explicit Euler (order 1);
 *symplectic Euler*, which updates `p` first and then uses the new `p` to
 update `q` (order 1); *velocity Verlet* (order 2); classical Runge–Kutta
 *RK4* (order 4); and *Yoshida-4*, a fourth-order composition of Verlet
-steps (section 3.3).
+steps (section 3.3). Their main properties, each established later in the
+chapter, are worth seeing side by side from the start:
+
+| Method | Order | Force evaluations per step | Symplectic | Symmetric |
+|---|---|---|---|---|
+| explicit Euler | 1 | 1 | no | no |
+| symplectic Euler | 1 | 1 | yes | no |
+| velocity Verlet | 2 | 1 (end force reused) | yes | yes |
+| RK4 | 4 | 4 | no | no |
+| Yoshida-4 | 4 | 3 | yes | yes |
+
+Order and cost are the two columns a textbook on general ODE solvers would
+print. The last two columns are the subject of sections 3.3 and 3.4, and
+they will turn out to decide the long-time behaviour more than order does.
 
 **Example 3.2** (Local error order on the pendulum). The pendulum
 `H = p²/2 + 1 − cos q` has no elementary solution, so the exact one-step
@@ -131,6 +196,15 @@ and the time-reversal symmetry of Yoshida-4 (section 3.3.2) makes the `q`
 component of its `h⁵` error term vanish. The remaining `h⁵` part is small,
 the `h⁶` term dominates at these step sizes, and the measurement comes out
 between 5 and 6. Test convergence orders from generic points.
+
+This is the lesson of Example 1.12 and Exercise 1.9 in
+[§1.3.1](01-floating-point.md#measuring-the-order) in a sharper form.
+There the next term in the error expansion nudged the observed order of
+the forward difference above 1 at large `h`. Here the leading term itself
+is accidentally small, so the next term takes over and the measurement
+reports an order the method does not have. The observed order is an
+asymptotic statement about the leading term, and it can only be read off
+where that term dominates.
 
 #### Exercises
 
@@ -189,11 +263,31 @@ transported errors,
     ‖E_N‖ ≤ Σ_{n=1}^{N} e^{L(T − t_n)} ‖ℓ_n‖ ≤ C h^{p+1} Σ_n e^{L(T − t_n)}
           ≈ C h^{p+1} (1/h) ∫₀ᵀ e^{L(T − t)} dt = C (e^{LT} − 1) hᵖ / L.
 
+The second line turns a sum into an integral. The terms
+`e^{L(T − t_n)}` are samples of a smooth function of time at spacing `h`,
+so `h` times their sum is a Riemann sum for `∫₀ᵀ e^{L(T − t)} dt`. Dividing
+by `h` to recover the plain sum is where one power of `h` disappears.
+
+In financial terms, each local error is a deposit on which the flow pays
+compound interest at rate `L` until the final time.
+
 Two lessons follow. First, summing `N = T/h` terms loses one power of
 `h`: local error `O(h^{p+1})` becomes global error `O(hᵖ)`, which is why
-`p` is called the order. Second, `e^{LT}` makes any such generic bound
+`p` is called the order. This is the counting argument behind the
+recursive-summation bound of
+[§1.5.1](01-floating-point.md#recursive-summation), where `n` additions,
+each with an error of at most `u` times the partial sum, gave a total
+bound proportional to `n`. Second, `e^{LT}` makes any such generic bound
 useless over long times. For a chaotic system ([Chapter 8](08-lorenz.md))
-`L` is the largest Lyapunov exponent and the bound is sharp.
+the exponential growth is not an artefact of the estimate: typical errors
+really do grow exponentially, at a rate set by the largest Lyapunov
+exponent, so no bound of this kind can do much better.
+
+The bound also treats every transported error as growing at the worst
+rate and adding with the same sign. The oscillator's flow does not
+amplify errors at all; it rotates them, and whether they then add or
+cancel depends on their direction, which the Lipschitz constant cannot
+see. Sections 3.2 to 3.4 are needed for exactly this reason.
 
 **Example 3.3** (Euler's global error on y′ = y at T = 1). After `N = 1/h`
 steps Euler gives `(1 + h)^{1/h}`, against the exact `e`. Expanding
@@ -221,6 +315,15 @@ To measure `p`, integrate to a fixed time with `h`, `h/2` and `h/4`, and
 take `log₂(E(h/2)/E(h/4))`, from the pair closest to the asymptotic
 regime. The reference must be far more accurate than the smallest error.
 
+This is the halving test of
+[§1.3.1](01-floating-point.md#measuring-the-order), applied to a whole
+trajectory, with the same two limits: higher-order terms distort the
+ratio at large `h`, and accumulated rounding takes over at small `h`. As
+in [§1.3.2](01-floating-point.md#cancelling-the-leading-error-term), a
+known error form `E(h) ≈ Chᵖ` can also be exploited: combining runs at
+`h` and `h/2` cancels the leading term, the idea behind the
+Bulirsch–Stoer method mentioned there.
+
 **Example 3.4** (Global order on the pendulum). Pendulum from
 `(θ₀, p₀) = (1, 0)` to `t = 10`. The reference is RK4 with 2×10⁵ steps.
 By the fourth-order scaling below its truncation error is under 10⁻¹⁸,
@@ -241,6 +344,11 @@ not mean equal errors. Symplectic Euler is about 250 times more accurate
 than explicit Euler at the same cost, and RK4 beats Yoshida-4 by a factor
 of 7. Order says how fast the error falls, not the constant in front, and
 not what happens over much longer times.
+
+On a log–log plot of error against `h` each method is nearly a straight
+line: the order is its slope, the error constant its height. Methods of
+equal order are parallel lines, a constant factor apart; a steeper line
+wins once `h` is small enough, however high it starts.
 
 #### Exercises
 
@@ -287,6 +395,9 @@ The global-error bound cannot say whether an energy error grows or stays
 bounded. For linear problems one step is multiplication by a number or a
 matrix, whose powers are exact. This sub chapter derives the course's
 Euler and RK4 energy errors to all printed digits.
+Where the bound gives only a worst-case growth rate, the linear analysis
+gives the actual rate per step, with its sign. The tool is the eigenvalue
+analysis of [Chapter 2](02-linear-algebra.md).
 
 ### 3.2.1 The Amplification Factor
 
@@ -303,10 +414,38 @@ reproduces the Taylor series of `e^z` through `zᵖ`:
     explicit Euler:  R(z) = 1 + z,
     RK4:             R(z) = 1 + z + z²/2 + z³/6 + z⁴/24.
 
+To see where the polynomial comes from, apply Euler and then the next
+simplest Runge–Kutta step to
+`y′ = λy`. Euler gives `y + hλy = (1 + z)y`. The midpoint method takes a
+half step to `y + (z/2)y`, evaluates the slope there, `λ(1 + z/2)y`, and
+takes the full step with it: `y + z(1 + z/2)y = (1 + z + z²/2)y`. Each stage
+multiplies by `z` once more, so a method with `s` stages produces a
+polynomial of degree `s`, and its coefficients are fixed by the method
+alone, not by `λ` or `h`.
+
+The test equation is less special than it looks. A linear system
+`y′ = Ay` with diagonalizable `A` splits, in its eigenvector basis (as in
+[§2.3.1](02-linear-algebra.md#exact-eigenpairs)), into scalar equations
+`cₖ′ = λₖcₖ`. A Runge–Kutta step, built from sums and products with `A`,
+respects that basis and multiplies each component by `R(hλₖ)`. Near any
+state a nonlinear system behaves like its linearization, with `λₖ` the
+eigenvalues of `f′`. So `y′ = λy` stands for every mode of every system.
+
 After `n` steps `y_n = R(z)ⁿ y₀`. The numerical solution stays bounded
 exactly when `|R(z)| ≤ 1`, and the set of such `z` is the *stability
 region*. A method is stable for a decaying mode (`Re λ < 0`) only if `hλ`
 lies inside it, which limits `h` for stiff problems.
+
+As in power iteration
+([§2.3.2](02-linear-algebra.md#power-iteration)), the mode with the
+largest `|R(hλₖ)|` comes to dominate, whether or not it matters
+physically. A system is *stiff* when a very fast decaying mode, gone
+almost at once in the exact solution, still forces `h|λ|` into the
+stability region for the whole run. The heat equation on a grid is the
+standard case: the extreme eigenvalue of the second difference
+([§1.3.2](01-floating-point.md#the-second-difference-and-the-lattice))
+grows like the inverse square of the grid spacing, so the time step must
+shrink like the square of the spacing.
 
 **Example 3.5** (Stability boundaries of Euler and RK4). Along the
 negative real axis, Euler is stable for `|1 + z| ≤ 1`, so `h|λ| ≤ 2`. For
@@ -350,6 +489,24 @@ Squaring and adding, the `h²` and `h⁴` terms cancel:
 
 For Euler, `|1 + ih|² = 1 + h²`.
 
+Both results have a picture in the complex plane. The exact step rotates
+`w` by the angle `h`. Euler moves a distance `h|w|` along the tangent to
+the circle through `w`, and by Pythagoras lands at distance
+`|w|√(1 + h²)`: a tangent step always lands outside the circle, which is
+why no step is small enough for Euler. RK4's curvature terms make it
+land just inside.
+
+The cancellation in the RK4 formula is no accident, and seeing why tells
+us at which power any method's energy error begins. Because `R` has real
+coefficients, `|R(ih)|² = R(ih)R(−ih)`, which is unchanged when `h` is
+replaced by `−h`: it is an *even* function of `h`, with no odd powers at
+all. A method of order `p` has `R(z) = e^z + O(z^{p+1})`, and
+`e^{ih}e^{−ih} = 1`, so `|R(ih)|² = 1 + O(h^{p+1})`. For RK4 the
+deviation must be at least `O(h⁵)`, and since odd powers are absent it is
+`O(h⁶)`. For Euler the same argument gives `O(h²)`. On the oscillator,
+then, the energy error per step is of the same order as the local error
+when `p + 1` is even, and one order smaller when `p + 1` is odd.
+
 | Method | `R(z)` | `\|R(ih)\|²` | energy after `n` steps |
 |---|---|---|---|
 | explicit Euler | `1 + z` | `1 + h²` | `(1 + h²)ⁿ`, exponential growth |
@@ -358,6 +515,13 @@ For Euler, `|1 + ih|² = 1 + h²`.
 Neither has `|R(ih)| = 1`, so neither conserves the energy or any other
 quadratic invariant. The deviation is set by the first power of `h` at
 which `|R(ih)|²` differs from 1: `h²` for Euler, `h⁶` for RK4.
+
+The amplification factor is the time-domain cousin of the modified
+wavenumber of [§1.3.2](01-floating-point.md#the-modified-wavenumber):
+the method replaces the exact multiplier `e^{−ih}` by `R(−ih)`, as `D₀`
+replaced `ik` by `i sin(kh)/h`. Writing `R(ih) = |R(ih)| e^{iθ}`, the
+modulus is an *amplitude* error, which changes the energy, and `θ − h` a
+*phase* error. The table shows only the amplitude half.
 
 **Example 3.6** (RK4's amplification factor on the imaginary axis). The
 program evaluates `R(ih)` in complex arithmetic and compares with the
@@ -446,6 +610,23 @@ like a weakly damped oscillator, at a rate of about `h⁵/72` per unit
 time. The loss never averages out, and section 3.4 shows what it costs
 over long runs.
 
+The size of Euler's energy factor is easy to understand without a calculator.
+For small `h`, `(1 + h²)ⁿ ≈ e^{nh²}`, and `nh` is the total time, 100
+periods of `2π`. So the exponent is very nearly `nh² = 200πh = 4π`, and
+the energy grows by about `e^{4π} ≈ 2.87×10⁵`. The small difference from the exact
+`2.859×10⁵` comes from `ln(1 + h²)` being slightly less than `h²`. In
+words, Euler's energy grows exponentially in time at a rate equal to the
+step size itself. Halving the step halves the rate, but no step makes it
+zero, and over a long enough run any rate is fatal. RK4's rate of loss,
+`h⁵/72` per unit time, is smaller by many orders of magnitude, but it is
+the same kind of thing: a fixed fractional change per unit time.
+
+RK4's drift resembles the recursive summation of
+[§1.5.1](01-floating-point.md#recursive-summation), where every rounding
+within a binade had the same sign and the errors added linearly. Each
+energy error is tiny, all have the same sign, and nothing cancels them.
+Verlet, next, makes errors that cancel over each oscillation.
+
 #### Verlet's Matrix Is a Rotation in Disguise
 
 Velocity Verlet on the oscillator is also linear. One step, a half kick
@@ -455,15 +636,47 @@ Velocity Verlet on the oscillator is also linear. One step, a half kick
     M = [[1 − h²/2,        h       ],
          [−h(1 − h²/4),  1 − h²/2 ]].
 
+The first row is the drift `q + h(p − (h/2)q)`; the second subtracts
+`(h/2)` times that new position from `p − (h/2)q`.
+
+Verlet has no single amplification factor `R(z)`, but by
+[Chapter 2](02-linear-algebra.md) the long-time behaviour of `Mⁿ` is
+decided by the eigenvalues of `M`, the roots of
+`λ² − (tr M)λ + det M = 0`. Only the trace and determinant are needed.
+
 Its determinant is `(1 − h²/2)² + h²(1 − h²/4) = 1`, and its trace is
 `2 − h²`. A 2×2 matrix with determinant 1 has eigenvalues `λ` and `1/λ`
-with `λ + 1/λ = tr M`. If `|tr M| < 2` they are complex conjugates on the
+with `λ + 1/λ = tr M`. The discriminant of the characteristic polynomial
+is `(tr M)² − 4`, so there are only two cases. If `|tr M| < 2` the
+eigenvalues are complex conjugates; their product is 1 and they have
+equal modulus, so both lie on the
 unit circle, `e^{±iθ}` with `cos θ = 1 − h²/2`. Powers of `M` then stay
 bounded forever: the motion is a rotation in suitably stretched
 coordinates, at a slightly wrong frequency. If `|tr M| > 2`, that is
 `h > 2`, one eigenvalue exceeds 1 in modulus and Verlet blows up. Expanding
 `cos θ = 1 − h²/2` gives `θ = h(1 + h²/24 + O(h⁴))`. The numerical
 oscillator runs fast by a relative amount `h²/24`.
+
+The unstable case is power iteration again. For `h > 2` the eigenvalues
+are real, with product 1, so one of them exceeds 1 in modulus. Exactly as
+in [§2.3.2](02-linear-algebra.md#power-iteration), repeated
+multiplication by `M` amplifies the component along that eigenvector
+until it dominates, and the state grows geometrically by `|λ|max` per
+step. Below `h = 2` there is no dominant eigenvalue, since both have
+modulus 1, and powers of `M` neither grow nor decay.
+
+A genuine rotation, such as the plane rotation `[c s; −s c]` of
+[§2.4.1](02-linear-algebra.md#one-plane-rotation), is orthogonal and
+preserves the circle `q² + p²`. Verlet's `M` is not orthogonal (its
+off-diagonal entries differ in size), but it has the eigenvalues of a
+rotation by `θ`, and section 3.4.1 shows the squeeze of the `q` axis that
+turns it into one. In summary:
+
+| Method on the oscillator | Eigenvalues of one step | Modulus | Long-time energy |
+|---|---|---|---|
+| explicit Euler | `1 ± ih` | `√(1 + h²) > 1` | grows exponentially |
+| RK4 | `R(±ih)` | slightly below 1 | decays slowly, one way |
+| velocity Verlet (`h < 2`) | `e^{±iθ}` | exactly 1 | bounded forever |
 
 **Example 3.8** (Verlet's matrix is a rotation in disguise). At the course's
 step:
@@ -518,6 +731,13 @@ Then confirm numerically that Verlet on the oscillator stays bounded at
 Verlet's matrix had determinant exactly 1 and Euler's did not. That is
 the defining property of methods built to respect Hamiltonian mechanics.
 
+So far every argument has used the linearity of the oscillator: a matrix,
+its eigenvalues, its powers. A pendulum or a planet gives no matrix to
+diagonalize. This sub chapter finds the property that made Verlet's
+eigenvalues sit on the unit circle and shows that it survives for
+nonlinear problems, as a statement about the Jacobian of the step rather
+than about the step itself.
+
 ### 3.3.1 Hamiltonian Flows Preserve Area
 
 Hamiltonian flows have a geometric invariant, linear or not.
@@ -526,7 +746,12 @@ Hamiltonian flows have a geometric invariant, linear or not.
 
 Let `J = [[0, I], [−I, 0]]`, where `I` is the `d×d` identity for `d`
 degrees of freedom. Hamilton's equations read `y′ = J∇H(y)` with
-`y = (q, p)`. A differentiable map `Φ` is *symplectic* if its Jacobian
+`y = (q, p)`. To check, write `∇H = (∂H/∂q, ∂H/∂p)`. Multiplying by `J`
+moves the lower block up and the upper block down with a sign change,
+giving `(∂H/∂p, −∂H/∂q)`, which are the familiar `q′` and `p′`. The matrix
+`J` encodes the antisymmetric pairing of each position with its momentum,
+and everything that follows uses only that pairing. A differentiable map
+`Φ` is *symplectic* if its Jacobian
 `DΦ` satisfies
 
     DΦᵀ J DΦ = J
@@ -541,6 +766,25 @@ Symplecticity is then `det DΦ = 1`: the map preserves *area* in the
 `(q, p)` plane. This is the discrete form of *Liouville's theorem*, which
 says that Hamiltonian flow preserves phase-space volume. A method that
 shrinks area acts like friction; one that expands it pumps in energy.
+
+In fluid terms, the points of the `(q, p)` plane form an
+*incompressible* fluid: a drop of dye can be drawn into a long filament,
+but its area never changes. Euler replaces it by a gas that expands at
+every step, RK4 by one very slightly compressed. A symplectic integrator
+is a different incompressible flow, moving the dye along slightly wrong
+paths.
+
+For a 2×2 linear map the determinant is the product of the eigenvalues
+(the companion of the trace identity used in
+[§2.4.1](02-linear-algebra.md#eigenvectors-invariants-and-cost)), so
+`det M = 1` forces `λ₁λ₂ = 1`: both on the unit circle, or one inside and
+one outside. A symplectic map cannot shrink both directions at once, as
+damping would require. That is why Verlet's stability analysis in
+section 3.2.2 had only two outcomes, bounded or exponentially growing.
+
+Area preservation concerns a patch of initial conditions, not one
+trajectory, and does not by itself conserve any orbit's energy. The link
+between the two is the subject of section 3.4.
 
 **Example 3.9** (Area of a disc of initial conditions). Take 400 points on
 a circle of radius 0.1 around `(1, 0)`, apply 100 oscillator steps of
@@ -569,7 +813,18 @@ the *drift* `q ← q + h∇T(p)`. Each is the exact flow of a Hamiltonian, so
 each is symplectic. In one degree of freedom the kick's Jacobian is
 `[[1, 0], [−hU″(q), 1]]`, with determinant 1. The Jacobian of a
 composition is the product of Jacobians, so any composition of kicks and
-drifts is symplectic too:
+drifts is symplectic too. In one degree of freedom this is the product
+rule for determinants, `det(AB) = det A · det B`: a product of factors
+equal to 1 equals 1.
+
+The kick is the *impulse approximation* of introductory mechanics: a
+bat changes the ball's momentum before the ball has time to move. The
+drift is free flight. A splitting replaces smooth motion by coasts and
+blows, each exact physics for a simpler universe, and approximates only
+in the alternation. RK4 instead averages samples of the full vector
+field; nothing in that average knows the field came from a Hamiltonian,
+so nothing protects the area. The methods built from kicks and drifts
+are:
 
 - *symplectic Euler*: kick by `h`, then drift by `h`;
 - *velocity Verlet*: kick by `h/2`, drift by `h`, kick by `h/2`;
@@ -609,7 +864,13 @@ det of the one-step Jacobian at (q,p) = (2, 0.3), h = 0.1:
   (explicit Euler theory: h^2 cos q = -4.16e-03)
 ```
 
-The three splittings give 1 to within the finite-difference error. RK4
+The three splittings give 1 to within the finite-difference error. That
+error is the trade-off of
+[§1.4](01-floating-point.md#14-roundoff-meets-truncation-the-optimal-step)
+again: Richardson extrapolation has pushed the truncation error of the
+differences far down, and what remains is rounding, the unit roundoff
+divided by the offset. The residues of order 10⁻¹³ for the symplectic
+methods are that floor, not a property of the methods. RK4
 shrinks area by about 6×10⁻¹⁰ per step here. That is tiny, but like the
 energy loss of Example 3.7 it does not average out. Its local error is
 `O(h⁵)`, yet the area defect on the pendulum scales as `h⁶` (Exercise
@@ -670,15 +931,33 @@ stepping forward. Verlet is symmetric. Running its three substeps with
 is equivalent to *time reversibility*: if you flip the momentum, run `N`
 steps, and flip again, you return to the start. Explicit Euler is not
 symmetric, and neither is RK4.
+Euler fails for the reason the foggy hiker of section 3.1.1 drifts: on
+the way back she would use the slope at the end of the outward leg, not
+the start, so she does not retrace her path. Verlet uses the force half
+at each end of the step, so both directions use the same information.
 
 Symmetry has a structural consequence. Write a method as the exact flow
 of a *modified vector field*, `Φ_h = exp(h f̃_h)`, with
 `f̃_h = f + h f₂ + h² f₃ + …`. Symmetry demands
 `Φ_{−h} = exp(−h f̃_{−h}) = Φ_h⁻¹ = exp(−h f̃_h)`, so `f̃_{−h} = f̃_h`: the
-modified field contains only *even* powers of `h`. A symmetric method
-therefore always has even order. Verlet's modified field is
+modified field contains only *even* powers of `h`. To see this term by
+term, write out `f̃_{−h} = f − h f₂ + h² f₃ − h³ f₄ + …` and set it equal
+to `f̃_h = f + h f₂ + h² f₃ + h³ f₄ + …`. The terms with even powers agree
+automatically; each odd one must equal its own negative, so `f₂ = f₄ = … = 0`.
+A symmetric method therefore always has even order: if its first error
+term were at an odd power it would be forbidden, so the order jumps
+straight to the next even number. Verlet's modified field is
 `f + h² f₃ + h⁴ f₅ + …`, with no `h³` term. That is what makes the
 composition below work.
+
+The same mechanism appeared in
+[§1.3.1](01-floating-point.md#the-central-difference). The central
+difference is symmetric under `h → −h`, and its error expansion contained
+only `h²`, `h⁴`, …, while the one-sided forward difference had every power.
+In [§1.3.2](01-floating-point.md#cancelling-the-leading-error-term) that
+evenness let one Richardson step gain two orders at once. Symmetric
+integrators enjoy exactly the same bonus, and the next topic uses it in
+the same way.
 
 **Example 3.11** (Time reversibility of Verlet). Pendulum from `(2, 0)`:
 1000 steps of `h = 0.05`, flip `p`, 1000 more steps, flip `p` again:
@@ -713,6 +992,15 @@ The second condition gives `w₀ = −2^{1/3}w₁`, and the first then gives
 
     w₁ = 1/(2 − 2^{1/3}),    w₀ = −2^{1/3}/(2 − 2^{1/3}).
 
+The negative weight is forced: a sum of cubes of positive numbers is
+positive, so one substep must run backward to cancel the `h³` errors of
+the others. The construction is a cousin of Richardson extrapolation
+([§1.3.2](01-floating-point.md#cancelling-the-leading-error-term)): both
+combine step lengths to cancel the leading term of an even expansion,
+gaining two orders. Richardson *averages* two answers, which destroys
+area preservation; Yoshida *composes* steps, and a composition of
+symplectic maps is symplectic.
+
 The resulting method is symmetric, symplectic and fourth order. The same
 construction was found independently by Forest and Ruth (1990). The price
 is that `w₀ < 0`: the middle substep runs *backward* in time, and the
@@ -734,6 +1022,13 @@ pendulum from (2, 0), max |dH| over t = 100:
 
 Both energy errors are bounded oscillations, and their amplitudes scale
 as `hᵖ` with the method's order.
+
+The modified vector field `f̃_h` has carried this whole section, but so far
+only as a bookkeeping device for the order. The next sub chapter asks
+what it is physically. For a symplectic method the answer turns out to be
+remarkably concrete: `f̃_h` is itself a Hamiltonian vector field, and its
+Hamiltonian is the conserved energy that keeps these error amplitudes
+bounded.
 
 #### Exercises
 
@@ -779,6 +1074,21 @@ cancels, then the next pair, then the outer pair.
 Backward error analysis turns symplecticity, a property of the map,
 into a statement about energy.
 
+The move is the one of
+[§2.1.2](02-linear-algebra.md#backward-error-and-the-residual), where
+Gaussian elimination's `x̂` turned out to be the *exact* solution of a
+slightly perturbed system. A Verlet trajectory is likewise, to an
+exponentially small error, the exact trajectory of a nearby Hamiltonian
+`H̃`. What remains is a question about the problem, as in
+[§1.2.2](01-floating-point.md#122-condition-numbers-and-stable-rewriting):
+how different the motion of `H̃` is from that of `H`. For an orbit that is
+not chaotic, only slightly.
+
+Verlet thus simulates, almost perfectly, a planet in a slightly wrong but
+self-consistent universe, one that obeys Hamiltonian mechanics and so
+has a conserved energy. A non-symplectic method corresponds to no such
+universe, and nothing stops its energy from wandering.
+
 ### 3.4.1 The Modified Hamiltonian
 
 *Backward error analysis* asks not how wrong the numerical solution is,
@@ -790,14 +1100,30 @@ The *Poisson bracket* of two functions on phase space is
 `{F, G} = ∂F/∂q·∂G/∂p − ∂F/∂p·∂G/∂q`. Along the flow of `H`, any function
 `F` changes as `dF/dt = {F, H}`. Define the *Lie derivative*
 `D_H F = {F, H}`. The Taylor series of `F(φ_t(y))` in `t` is then
-`Σ (tᵏ/k!) D_Hᵏ F`, which we write as `e^{tD_H}F`. The exact flow of `H` is
+`Σ (tᵏ/k!) D_Hᵏ F`, which we write as `e^{tD_H}F`.
+
+The notation is less exotic than it looks. For a single variable,
+`e^{t d/dx} F(x) = F(x) + tF′(x) + (t²/2)F″(x) + … = F(x + t)`: the
+exponential of a derivative is a shift, which is Taylor's theorem written
+compactly. `D_H` is the derivative along the flow of `H`, so `e^{tD_H}`
+shifts every function forward along that flow by a time `t`. Working with
+operators rather than with points turns the composition of maps into
+multiplication, and the question "what does Verlet do?" into a question
+about products of exponentials. The exact flow of `H` is
 the operator exponential `e^{tD_H}`, and the kick and drift are
 `e^{hD_U}` and `e^{hD_T}`. Verlet is their product:
 
     Φ_h = e^{(h/2)D_U} e^{hD_T} e^{(h/2)D_U}.
 
 If the operators commuted, this would be `e^{h(D_U + D_T)} = e^{hD_H}`, the
-exact flow. They do not. The *Baker–Campbell–Hausdorff (BCH) formula*
+exact flow. They do not. As for matrices, `e^{A}e^{B} = e^{A+B}` needs
+`AB = BA`. Kick then drift moves the particle with the new momentum;
+drift then kick evaluates the force at the new position. Parallel
+parking is the everyday version: alternating small forward moves and
+turns produces a sideways shift that neither gives alone, second order in
+the moves and equal to their commutator. The formula below collects such extra motions
+into a correction to the Hamiltonian. The *Baker–Campbell–Hausdorff
+(BCH) formula*
 expresses the product of exponentials of non-commuting operators as a
 single exponential of a series of nested commutators. For the symmetric
 product, even powers of `h` drop out. Commutators of Lie derivatives are
@@ -811,6 +1137,12 @@ exponent is again `h` times the Lie derivative of a function:
 `H̃`.** The series generally diverges, but truncated at an optimal order
 it describes the map up to an error `O(e^{−c/h})`, exponentially small in
 `1/h` (Benettin and Giorgilli 1994; Hairer and Lubich 1997).
+
+The corrections are Poisson brackets, so `H̃` is a genuine function on
+phase space; a non-symplectic method also has a modified vector field,
+but not of the form `J∇H̃`, so it conserves nothing. And an error
+`O(e^{−c/h})` per step needs of order `e^{c/h}` steps to matter; halving
+`h` squares that number.
 
 For the pendulum, `T = p²/2` and `U = 1 − cos q`. First `{T, U} = −p sin q`,
 so `{T,{T,U}} = −p·∂(−p sin q)/∂q = p² cos q`. Similarly `{U, T} = p sin q`
@@ -851,6 +1183,15 @@ multiplication. Compare with BCH: here `{T,{T,U}} = p²` and
 This is the same invariant up to a constant factor, which does not matter
 for a conserved quantity.
 
+The exact invariant also finishes the story of the "rotation in disguise"
+from section 3.2.2. In the stretched coordinates `Q₁ = √(1 − h²/4) q` and
+`P₁ = p`, the shadow energy becomes `½(Q₁² + P₁²)`, a circle. A map with
+determinant 1 that preserves a circle is a rotation, so in these
+coordinates Verlet's `M` is an orthogonal matrix like the plane rotations
+of [§2.4.1](02-linear-algebra.md#one-plane-rotation). The disguise is
+nothing more than a squeeze of the `q` axis by a factor that tends to 1 as
+`h → 0`.
+
 Now the course's 1.0×10⁻⁴ follows. From `(1, 0)`,
 `H̃₀ = (1 − h²/4)/2`. Along the orbit, `H − H̃ = h²q²/8`, so
 
@@ -859,6 +1200,12 @@ Now the course's 1.0×10⁻⁴ follows. From `(1, 0)`,
 This swings between `−h²/8` (at `q = 0`) and 0 (at `q = ±1`). Relative to
 `H₀ = ½`, the maximum error is **exactly `h²/4`**, which is 1.000×10⁻⁴ at
 `h = 0.02`.
+
+Picture the orbit as a closed racetrack, the shadow ellipse, measured
+against the true energy circles: twice per lap the track touches the
+circle `H = H₀` and twice it dips inside. The error in `H` is this rise
+and fall, the same on every lap. The course's "bounded FOREVER" is a
+statement about the geometry of two ellipses.
 
 **Example 3.14** (Verlet's exact shadow energy on the oscillator). The
 course's experiment, tracking both `H` and `H̃`:
@@ -879,6 +1226,11 @@ geometric offset between two ellipses, not an accumulation.
 For a nonlinear problem the BCH series does not terminate, so we can only
 correct `H` to some order. The `h²`-corrected `H̃` should be conserved to
 `O(h⁴)` for exponentially long times, against `O(h²)` for `H`.
+
+Unlike the oscillator's quadratic form, the pendulum's series brings new
+nested brackets at every order, and the series can only be truncated.
+Each term included lowers the measured fluctuation by two more powers of
+`h`.
 
 **Example 3.15** (The pendulum's shadow energy). A large-amplitude
 pendulum, `θ₀ = 2` (about 115°), for 10⁵ steps of `h = 0.05`:
@@ -934,7 +1286,11 @@ correction is `O(h)` because symplectic Euler is not symmetric.
 ### 3.4.2 Consequences for Long Simulations
 
 The shadow Hamiltonian explains what symplectic methods do well and what
-they still do badly. Both matter in production codes.
+they still do badly. Both matter in production codes. The test cases now
+move from the oscillator and the pendulum, where everything could be
+checked against formulas, to the Kepler problem, where the large range of
+speeds along an eccentric orbit makes the differences between methods
+visible within a few hundred orbits.
 
 #### Bounded Energy, Growing Phase Error
 
@@ -971,6 +1327,21 @@ oscillator, Example 3.8). For Kepler this appears as a slow rotation of
 the orbit, a *precession*, so the position error still grows linearly in
 time.
 
+Think of two runners on one track, one slightly too fast: neither leaves
+the track, but the gap between them grows lap after lap. A non-symplectic
+method is worse. On Kepler the period depends on the energy, so RK4's
+linear energy drift makes the frequency error grow linearly and the
+phase error, its time integral, grow like `t²`. A symplectic method's
+frequency error is constant and its phase error grows like `t`, the
+general result for integrable Hamiltonian systems (Hairer, Lubich and
+Wanner 2006).
+
+| Long-time behaviour on Kepler | RK4 | Verlet, Yoshida-4 |
+|---|---|---|
+| energy error | drifts linearly | bounded, `O(hᵖ)` |
+| phase (position) error | grows like `t²` | grows like `t` |
+| angular momentum | not conserved | exact to roundoff |
+
 **Example 3.17** (Verlet's orbits precess). The direction of perihelion
 is given by the Runge–Lenz vector `A = p × L − q/|q|`, which is conserved
 by the exact Kepler flow. After 100 orbits of Verlet:
@@ -997,6 +1368,13 @@ respects the symmetry. The drift `q ← q + hp` gives
 therefore conserves `L` up to roundoff. This is a discrete Noether
 theorem.
 
+Physically, neither substep exerts a torque: the kick is a blow along
+the radius, like the pull of a string on a whirled ball, and the drift is
+force-free. Why then is `L` exact while `H` is not? Angular momentum
+comes from rotational symmetry, which every substep respects. Energy
+comes from symmetry under shifts in time, which a time-stepping method
+breaks by its nature; the shadow `H̃` is the best it can do instead.
+
 **Example 3.18** (Angular momentum through kick and drift). One substep
 of a large `h = 0.3` from a generic state:
 
@@ -1019,6 +1397,11 @@ near aphelion. But backward error analysis needs the *same* map at every
 step. If `h_n` depends on the state, the composed map is no longer the
 time-`h` flow of any fixed Hamiltonian. Symplecticity and reversibility
 are both lost, and with them the shadow energy.
+
+Picture it this way: each `h` has its own shadow `H̃_h`, and a run whose
+step changes hops between their energy surfaces. Nothing forces the hops
+to cancel over an orbit, and in general they do not; like the roundings
+of [§1.5.1](01-floating-point.md#recursive-summation), they add up.
 
 **Example 3.19** (Variable step sizes break the shadow). Kepler with
 `h_n = η r_n^{3/2}`, which matches the step to the local orbital
@@ -1047,6 +1430,14 @@ Keplerian motion plus the small planet–planet perturbation. For the
 non-Hamiltonian systems of [Chapter 6](06-coupled-systems.md) and
 [Chapter 8](08-lorenz.md) there is no structure to preserve, and RK4 and
 its adaptive relatives remain the right tools.
+
+The rest of the book applies these tools. In
+[Chapter 4](04-normal-modes.md) a chain of masses is a set of
+independent oscillators, one per eigenvalue of the stiffness matrix of
+[§2.3.1](02-linear-algebra.md#231-the-model-problem-tridiag1-2-1), and
+Verlet's stability limit applies to the fastest. In every case three
+questions recur: what is the order, what does one step do to a linear
+oscillation, and what does the method conserve exactly.
 
 #### Exercises
 
