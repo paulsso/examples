@@ -1,0 +1,6 @@
+# build products of `make` / `make verify`
+main-c
+main-cpp
+main-rust
+out-*.txt
+__pycache__/

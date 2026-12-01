@@ -8,6 +8,8 @@
 #                   language banner (first line), and diff the outputs.
 #                   They must be byte-identical — algorithms are
 #                   language-agnostic; only idioms change.
+#   make theory   - run theory_examples.py: the self-checking worked examples
+#                   of THEORY.md (exits nonzero if any check fails)
 #   make clean    - remove binaries and captured outputs
 # ============================================================================
 
@@ -51,6 +53,11 @@ verify: all
 	diff out-c.txt out-rust.txt
 	diff out-c.txt out-py.txt
 	@echo "VERIFIED: outputs are byte-identical across C, C++, Rust and Python"
+
+# -B: don't leave __pycache__ behind when theory_examples imports main.py
+.PHONY: theory
+theory:
+	$(PYTHON) -B theory_examples.py
 
 .PHONY: clean
 clean:
