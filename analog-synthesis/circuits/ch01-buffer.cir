@@ -9,11 +9,12 @@
 *          +12V
 *           |
 *          [TL072]
-*   Vin----|+ \     Vout
+*   Vin----|+ \
 *          |   >----+---- Vout  (probe)
-*      GND-|− /     |
-*          |       [feedback short: unity gain]
-*         -12V
+*     +----|− /     |
+*     |     |       |
+*     |    -12V     |
+*     +-------------+   feedback short (−in tied to output): unity gain
 *
 * Eurorack conventions encoded in this course:
 *   Rails:     ±12 V
@@ -30,15 +31,12 @@ VDD  vdd 0 DC 12
 VSS  vss 0 DC -12
 VIN  vin 0 AC 1 SIN(0 1 1000)
 
-* Ideal op-amp (voltage-controlled voltage source, high gain)
-EOP amp_out 0 vin 0 1e6
+* Op-amp as a high-gain VCVS: +in = vin, −in = vout (the feedback short).
+* Closed-loop gain = A/(1+A) with A = 1e6 → −8.7 µdB, i.e. 0 dB flat.
+* (No GBW pole here; see DOCUMENTATION.md ch1 for the finite-GBW model.)
+EOP amp_out 0 vin vout 1e6
 ROUT amp_out vout 10
 RLOAD vout 0 100k
-
-* Unity feedback already implicit: non-inverting input = vin, inverting
-* tied to output through ideal short in the EOP model above... for a
-* proper unity buffer, use:
-EBUF vout 0 vin 0 1
 
 .AC DEC 20 10 100k
 .PRINT AC V(vout)

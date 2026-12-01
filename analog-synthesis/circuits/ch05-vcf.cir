@@ -10,15 +10,17 @@
 *
 * Classic analog SVF (Kerwin–Huelsman–Newcomb / Chamberlin):
 *
-*   Audio In --> summer --> [OTA integrator] --> [OTA integrator] --> LP
-*                  ^              |                     |
-*                  |             BP <-------------------+
-*                  +---- Q feedback (resonance)
-*                  +---- HP takeoff
+*              +--------------- −1 · LP ---------------------------+
+*              |  +--------- −(1/Q) · BP ----------+                |
+*              v  v                                |                |
+*   Audio In --> [Σ] --HP--> [OTA ∫ ωc] --BP--+----+--> [OTA ∫ ωc] --LP--+
+*
+*   HP = In − LP − BP/Q,  BP = (ωc/s)·HP,  LP = (ωc/s)·BP
 *
 * Cutoff: f_c = f0 * 2^(CV_cutoff)   [1 V/oct]
-* Resonance: positive feedback around the first integrator; keep Q < ~20
-* in sim to avoid latch-up.
+* Resonance: the −BP/Q damping path into the input summer sets Q; less
+* damping → more resonance (it is negative feedback, unlike the ladder's
+* positive feedback). Keep Q < ~20 in sim to avoid latch-up.
 *
 * Verification: AC sweep → −3 dB near f_c; raise Q → peak at f_c.
 * ============================================================================
@@ -35,12 +37,13 @@ VIN in 0 AC 1
 * For a proper schematic: two LM13700 integrators + TL074 summer.
 * Import LM13700 macromodel from Qucs-S library.
 
-RIN in n1 10k
-* Simplified RLC analogy for AC check of cutoff region:
+* Series-R, series-L, shunt-C RLC analogy for the AC check:
+*   H = 1/(s²LC + sRC + 1),  fn = 1/(2π√LC) = 1 kHz,
+*   Q = √(L/C)/R = 10 kΩ / 14.142 kΩ = 0.7071  (−3 dB at exactly 1 kHz)
+RIN in n1 14.142k
 L1 n1 n2 1.5915
 C1 n2 0 15.915n
-R1 n2 0 1.414k
-* (These L/C give ~1 kHz; replace with OTA integrators on the schematic.)
+* (Replace with OTA integrators on the schematic.)
 
 .AC DEC 40 20 20k
 .PRINT AC V(n2)

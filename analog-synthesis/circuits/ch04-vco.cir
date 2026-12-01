@@ -31,14 +31,15 @@ VSS vss 0 DC -12
 * Control voltage (set for each run: 0, 1, 2 V)
 VCV cv 0 DC 1
 
-* Behavioral oscillator: f = 100 * 2^CV  (matches ch03 expo law)
-* Triangle via SIN+TIME phase; square via comparator
-BFREQ 0 0 V = 100 * (2 ** V(cv))
-* Time-domain sources driven by measured frequency parameter:
-* For SPICE, use a sin source at the expected frequency when CV=1 → 200 Hz
-VTRI tri 0 SIN(0 5 200 0 0 0)
+* Behavioral frequency readout: V(fhz) = 100 * 2^CV  (matches ch03 law)
+* (A source from node 0 to node 0 would be a singular MNA row.)
+BFREQ fhz 0 V = 100 * (2 ** V(cv))
+* Fixed-frequency stand-ins at the CV=1 target (200 Hz, T = 5 ms):
+* true triangle (rise 2.4995 ms + 1 µs top + fall 2.4995 ms = 5 ms),
+* rising while the square is high — same phase as simulate.py.
+VTRI tri 0 PULSE(-5 5 0 2.4995m 2.4995m 1u 5m)
 VSQ  sq  0 PULSE(-5 5 0 1u 1u 2.5m 5m)
 
 .TRAN 1u 20m
-.PRINT TRAN V(tri) V(sq) V(cv)
+.PRINT TRAN V(tri) V(sq) V(cv) V(fhz)
 .END

@@ -27,7 +27,9 @@
 VDD vdd 0 DC 12
 VSS vss 0 DC -12
 
-VIN in 0 SIN(0 1 1000)
+* DC 1 is used only by the .DC sweep (so V(out) traces the gain law);
+* the transient uses the SIN, whose offset is 0.
+VIN in 0 DC 1 SIN(0 1 1000)
 VCV cv 0 DC 2.5
 
 * Behavioral VCA: Vout = Vin * (CV/5)
@@ -37,4 +39,5 @@ RLOAD out 0 10k
 .TRAN 1u 5m
 .PRINT TRAN V(out) V(in) V(cv)
 .DC VCV 0 5 0.25
+.PRINT DC V(out) V(cv)
 .END

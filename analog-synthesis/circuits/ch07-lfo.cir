@@ -25,10 +25,11 @@ VDD vdd 0 DC 12
 VSS vss 0 DC -12
 
 * Example: 1 Hz triangle / square
-VTRI tri 0 SIN(0 5 1 0 0 90) 
-* (phase 90° makes a cosine≈triangle approximation for demo; rebuild as
-* true integrator+Schmitt on the Qucs-S schematic)
-VSQ  sq  0 PULSE(-5 5 0 1m 1m 0.5 1)
+* True triangle: rise 0.4999 s + 0.2 ms top + fall 0.4999 s = 1 s, rising
+* while the square is high (same phase as ch04 / simulate.py). Rebuild as
+* a real integrator + Schmitt on the Qucs-S schematic.
+VTRI tri 0 PULSE(-5 5 0 0.4999 0.4999 0.2m 1)
+VSQ  sq  0 PULSE(-5 5 0 1m 1m 0.499 1)
 
 .TRAN 1m 5
 .PRINT TRAN V(tri) V(sq)
