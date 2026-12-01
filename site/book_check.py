@@ -139,7 +139,9 @@ def check_structure(text: str, n: int, r: Report) -> None:
     stray = re.findall(r"\*\*(?:Example|Exercise) (\d+)\.", prose)
     if any(int(s) != n for s in stray):
         r.errors.append(f"Example/Exercise labels from another chapter: {sorted(set(stray))}")
-    r.words = len(re.findall(r"\w+", re.sub(r"<[^>]+>", " ", text)))
+    # Strip only real HTML tags (<details>, </summary>): a C comparison such as
+    # "a <= b" in a code block must not swallow the text up to the next '>'.
+    r.words = len(re.findall(r"\w+", re.sub(r"</?[A-Za-z][A-Za-z0-9]*(?:\s[^<>]*)?>", " ", text)))
 
 
 def check_outputs(text: str, program: Path, r: Report) -> None:
