@@ -17,8 +17,13 @@ metadata:
   namespace: devsecops
 automountServiceAccountToken: false
 ---
-# The app reads ONE ConfigMap. So the role grants: get, on configmaps,
-# in this namespace. Nothing else — not list, not watch, not secrets.
+# The minimal grant for an app that reads ONE ConfigMap through the API:
+# get, on that configmap, in this namespace. Nothing else — not list, not
+# watch, not secrets. (Note: this Deployment consumes web-config via
+# envFrom, which the KUBELET resolves with its own credentials, and the
+# token is not mounted — so this grant is never exercised. It shows the
+# shape of a least-privilege Role; THEORY.md Chapter 4 computes the true
+# minimum, which here is no Role at all.)
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:

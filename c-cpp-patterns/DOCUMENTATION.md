@@ -1,5 +1,8 @@
 # Patterns & Anti-Patterns in C and C++ — Course Text
 
+> Companion: [THEORY.md](THEORY.md) adds the formal side of each chapter
+> (guarantees, cost models, proofs, measurements); run it with `make theory`.
+
 This is the course. Unlike the mechanics-focused courses in this repository,
 the deliverable here is *judgment*: the ability to recognize recurring shapes
 in C and C++ code, to understand **why the bad shapes keep appearing** (every
@@ -160,7 +163,7 @@ readable, the third makes the signature write-only.
 Reading code means keeping a decoder ring in your head. Transposed
 arguments of the same type (`bool`, `bool`, `bool` or `int width, int
 height`) compile silently. The extreme version killed a spacecraft: the
-Mars Climate Orbiter was lost because one team's pound-seconds met another
+Mars Climate Orbiter was lost because one team's pound-force-seconds met another
 team's newton-seconds in an untyped interface.
 
 ### The patterns
@@ -205,7 +208,8 @@ Functions can no longer be understood (or tested) in isolation; behavior
 depends on invocation order; every global is shared state under concurrency
 (Chapter 11); and C++ adds the **static initialization order fiasco** —
 globals in different translation units initialize in unspecified order, so
-one global depending on another may read garbage before `main`.
+one global depending on another may read it before its constructor has
+run (zero-initialized, not yet constructed) before `main`.
 
 ### The patterns
 
@@ -290,8 +294,9 @@ wherever the optimizer took the assumption.
 
 The bestiary (all in `// UB:` comments): signed overflow, out-of-bounds
 access, dangling pointers/references, uninitialized reads, strict-aliasing
-violations, unsequenced modification (`i = i++` — caught live in the C
-course's development, fittingly), data races.
+violations, unsequenced modification (`i++ + i++`; `i = i++` too in C and
+before C++17, which sequenced the right operand of `=` first — caught live
+in the C course's development, fittingly), data races.
 
 ### Why it exists
 
@@ -455,7 +460,7 @@ destructor isn't `virtual` — is UB (noted, not executed).
   classes get `virtual` destructors, and (a good default) are made
   non-copyable to turn slicing into a compile error.
 - **Small pure interfaces** (`QuackBehavior`) rather than fat base classes
-  with data — closer to what Chapter 7 of the C++ course called the
+  with data — closer to what Chapter 7 of the Rust embedded course called the
   embedded-hal idea: contracts, not taxonomies.
 - **Composition over inheritance** (`Duck` *has a* voice): behavior as a
   swappable component. The demo swaps a duck's voice at runtime — no new
@@ -562,7 +567,7 @@ production.
   on any path.
 - **Structural patterns** (in the text, beyond the demo): immutable data
   needs no synchronization; thread confinement (one owner per datum,
-  Chapter 8/14 of the Rust course made this a compiler guarantee); message
+  Chapter 9 of the Rust embedded course made this a compiler guarantee); message
   passing over shared mutation.
 
 ### Nuance
@@ -608,8 +613,8 @@ program slower everywhere than it needed to be.
 - **Inject dependencies** (`session_expired_good(started, now)`): time,
   randomness, and I/O enter as parameters or interfaces. Production passes
   the real clock; tests pass any moment they like — the demo asserts both
-  sides of the 30-minute boundary deterministically. (The Rust course's
-  seeded RNG and the C++ course's scripted inputs are this same pattern.)
+  sides of the 30-minute boundary deterministically. (The C++ game-engine
+  course's fixed RNG seed and scripted inputs are this same pattern.)
 - **Sensible defaults are not premature optimization**: `reserve()` when
   the size is known, pass-by-`const&` for big objects (measured in
   Chapter 10), moving instead of copying. These are habits, not tuning.

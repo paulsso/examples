@@ -17,8 +17,8 @@
 *              |      |
 *             [op]----+
 *
-* 3) Schmitt trigger (non-inverting, hysteresis ±Vsat/2 with equal R)
-*              Rf
+* 3) Schmitt trigger (non-inverting, −in grounded; Vth = ±Vsat·R1/Rf)
+*        R1    Rf
 *   Vin --/\/--+--/\/--+-- Vout (±Vsat)
 *              |       |
 *             [op]-----+  (positive feedback)
@@ -27,7 +27,8 @@
 *   Vin → op-amp + diode → Vout = max(Vin, 0)
 *
 * Component values for the integrator demo: R=10k, C=10n → τ=100 µs.
-* Schmitt: R1=R2=10k, Vsat≈±10 V → thresholds ≈ ±5 V.
+* Schmitt: R1=10k, Rf=20k, Vsat≈±10 V → thresholds ≈ ±5 V.
+* (Equal R1=Rf would give ±Vsat, i.e. ±10 V.)
 * ============================================================================
 
 .TITLE ch02 op-amp building blocks

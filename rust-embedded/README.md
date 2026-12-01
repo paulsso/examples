@@ -23,6 +23,11 @@ the patterns that define real firmware:
 
 Every function is documented in [DOCUMENTATION.md](DOCUMENTATION.md), with
 explanations of the concepts, the real-hardware equivalents, and pitfalls.
+[THEORY.md](THEORY.md) is the companion text for experts: the theory behind
+each chapter (affine types, niche layout, volatile semantics, Acquire/Release
+happens-before, interrupt latency, CRCs over GF(2), quantization noise,
+CORDIC, scheduling analysis, control loops) with worked examples, exercises
+and test sketches.
 
 ## The simulation trick
 
@@ -46,6 +51,8 @@ make          # build the `main` binary (release profile)
 ./main        # run all chapters in order
 make run      # build and run in one step
 make debug    # dev profile: overflow checks on, debug symbols
+make theory   # build and run the THEORY.md worked examples (self-checking,
+              # exits nonzero on any failed assertion)
 make clean    # remove build artifacts
 ```
 
@@ -57,5 +64,7 @@ The build compiles warning-free.
 |---|---|
 | `src/main.rs` | All example implementations, organized by chapter |
 | `DOCUMENTATION.md` | Written explanation of every function |
+| `THEORY.md` | Companion text: deeper theory, worked examples, exercises, test sketches per chapter |
+| `src/bin/theory_examples.rs` | Self-checking worked examples for THEORY.md (`make theory`) |
 | `Cargo.toml` | Package manifest (no dependencies) |
 | `Makefile` | Wraps cargo; builds the `main` binary |

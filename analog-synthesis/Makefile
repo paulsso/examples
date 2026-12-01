@@ -4,6 +4,7 @@
 # Targets:
 #   make deps   - install Python dependencies (numpy)
 #   make run    - run all chapter simulations + PASS/FAIL scorecard
+#   make theory - run the self-checking THEORY.md worked examples
 #   make clean  - remove generated data and WAV files
 # ============================================================================
 
@@ -19,6 +20,10 @@ deps:
 .PHONY: run
 run:
 	./run.sh
+
+.PHONY: theory
+theory:
+	$(PYTHON) theory_examples.py
 
 .PHONY: clean
 clean:

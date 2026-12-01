@@ -5,6 +5,8 @@
 #   make          - build the `main` binary (default)
 #   make run      - build and run it
 #   make debug    - build with debug symbols and no optimization
+#   make theory   - build and run theory_examples (the THEORY.md worked
+#                   examples, self-checking) at -O2 and under ASan+UBSan
 #   make clean    - remove build artifacts
 # ============================================================================
 
@@ -39,6 +41,32 @@ run: $(TARGET)
 debug: CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic -g -O0 -pthread
 debug: clean $(TARGET)
 
+# ---------------------------------------------------------------------------
+# THEORY.md companion. Same warning flags; C++20 for concepts (Chapter 4).
+# theory_devirt.cpp is only compiled to assembly: theory_examples reads the
+# .s file and asserts which virtual calls the optimizer devirtualized (Ch. 5).
+# The sanitized build shrinks the benchmarks and skips timing assertions.
+# ---------------------------------------------------------------------------
+THEORY_CXXFLAGS = -std=c++20 -Wall -Wextra -pedantic -O2 -pthread
+
+theory_examples: theory_examples.cpp
+	$(CXX) $(THEORY_CXXFLAGS) -o $@ $<
+
+theory_examples-sanitized: theory_examples.cpp
+	$(CXX) -std=c++20 -Wall -Wextra -pedantic -g -O1 -pthread \
+		-fsanitize=address,undefined -fno-sanitize-recover=undefined \
+		-fno-omit-frame-pointer -o $@ $<
+
+theory_devirt.s: theory_devirt.cpp
+	$(CXX) $(THEORY_CXXFLAGS) -S -fno-asynchronous-unwind-tables \
+		-fcf-protection=none -o $@ $<
+
+.PHONY: theory
+theory: theory_examples theory_examples-sanitized theory_devirt.s
+	./theory_examples theory_devirt.s
+	./theory_examples-sanitized theory_devirt.s > /dev/null \
+		&& echo "sanitized theory run (ASan+UBSan): CLEAN"
+
 .PHONY: clean
 clean:
-	rm -f $(TARGET)
+	rm -f $(TARGET) theory_examples theory_examples-sanitized theory_devirt.s

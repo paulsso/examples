@@ -4,6 +4,9 @@ This is a **conceptual, language-agnostic course** about algorithms: what
 problem each one solves, the intuition behind it, its complexity, where it
 runs in real systems, and — just as important — when *not* to use it.
 
+> Companion text: [THEORY.md](THEORY.md) — proofs, derivations, worked
+> examples with real output, and exercises for every chapter (`make theory`).
+
 Every algorithm is implemented **four times** — in C (`main.c`), C++
 (`main.cpp`), Rust (`main.rs`), and Python (`main.py`) — and all four
 programs print **byte-identical output** after their first line.
@@ -106,7 +109,10 @@ the two sides. The work is one O(n) pass per level, O(log n) levels on
 average.
 
 **Cost.** O(n log n) average, O(n²) worst case (sorted input with a bad
-pivot rule), O(log n) stack. In-place, cache-friendly, small constants —
+pivot rule), O(log n) stack on average — but O(n) stack in the worst case
+for this two-sided recursion (sorted input recurses 999 deep for n=1000);
+recursing into the smaller side first and looping on the larger caps it at
+O(log n). In-place, cache-friendly, small constants —
 which is why it wins in practice despite the worst case.
 
 **Use cases.** The backbone of `qsort`, and (as introsort: quicksort +
@@ -267,7 +273,10 @@ heavier machinery).
 grandparent) — one line, same asymptotics as full compression, identical
 in all four languages. The demo's output is structure-independent (only
 booleans), a deliberate choice: internal tree shapes may differ, answers
-may not.
+may not. Note the demo links root-under-root *without* union by rank, so
+the inverse-Ackermann bound above does not apply to it as written: path
+halving alone guarantees O(log n) amortized (Tarjan & van Leeuwen); add
+rank (or size) to get α(n).
 
 ---
 
@@ -387,6 +396,11 @@ identically in all four languages (wrapping 64-bit multiply-add; Python
 masks to 64 bits explicitly) — so all four print the *same* "random"
 sample. Seeded, reproducible randomness is itself a pattern: it makes
 probabilistic code testable (the Rust course used the same trick).
+One caveat the algorithm's proof cannot cover: `state % (i+1)` uses the
+LCG's *low* bits, which have short periods in a power-of-two-modulus LCG.
+Across seeds the resulting inclusion frequencies fail a chi-square
+uniformity test badly (THEORY.md §11); `(state >> 33) % (i+1)` passes. The
+algorithm is uniform; this generator, used this way, is not.
 
 ---
 

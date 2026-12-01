@@ -5,6 +5,9 @@ from "why an orchestrator at all" to zero-downtime deploys, autoscaling,
 and surviving node failures and cluster maintenance. It is built around
 three artifacts you can read, validate, and run:
 
+> Companion text: [THEORY.md](THEORY.md) — the mathematics under each
+> chapter, with worked examples you can run (`make theory`).
+
 - **`app/`** — a tiny demo web service that implements the full contract
   Kubernetes expects from a well-behaved workload (probes, env config,
   graceful shutdown). Its contract is *testable without a cluster*:
@@ -95,8 +98,10 @@ complete contract of a scalable workload:
 - **`/readyz`** — readiness: "should I receive traffic right now?" It
   fails during a startup warmup window and fails again while draining
   after SIGTERM.
-- **`/work`** — burns ~50 ms of CPU: measurable load for the autoscaling
-  demo.
+- **`/work`** — spins the CPU for ~50 ms of *wall-clock* time:
+  measurable load for the autoscaling demo. (It spins on a timer, so a
+  request costs *at most* 50 ms of CPU; under CFS throttling it costs
+  less. THEORY.md Chapter 6 works out what that does to the HPA.)
 - **Graceful shutdown** — on SIGTERM: flip readiness to 503, keep serving
   in-flight requests for `DRAIN_SECONDS`, exit 0. This single behavior is
   what makes zero-downtime deploys (Ch8) and safe node drains (Ch10)
@@ -253,9 +258,9 @@ strategy:
 ```
 
 The choreography for each replacement: new pod starts → warmup (readiness
-503) → readiness passes → endpoints add it → an old pod gets SIGTERM →
-old pod drains gracefully (readiness 503, in-flight requests finish) →
-endpoints remove it → repeat. Every arrow depends on a chapter: probes
+503) → readiness passes → endpoints add it → an old pod is deleted →
+endpoints remove it while its `preStop` sleep runs → SIGTERM → it drains
+gracefully (readiness 503, in-flight requests finish) → repeat. Every arrow depends on a chapter: probes
 (5), graceful shutdown (2/10), endpoint membership (4). **Zero-downtime
 deploys are not a feature you enable; they are the sum of the whole
 contract.**
@@ -320,15 +325,20 @@ for it. Three mechanisms in the manifests:
 - **PodDisruptionBudget** (`05-pdb.yaml`): node drains — upgrades, spot
   reclaims, cluster-autoscaler consolidation — are *voluntary*
   disruptions, and the eviction API respects budgets: with
-  `minAvailable: 2`, a drain that would leave fewer than 2 replicas
-  simply waits. The embedded warning matters: a PDB equal to the replica
-  count makes nodes **undrainable** — a common self-inflicted operations
-  wound.
-- **Graceful termination**, end to end: SIGTERM → app flips readiness and
-  drains (Chapter 2) → `preStop` sleep gives every kube-proxy time to
-  drop the pod from its rules (endpoint propagation is asynchronous!) →
-  `terminationGracePeriodSeconds: 30` bounds the whole affair before
-  SIGKILL. The `preStop`+drain pair closes the classic race where a pod
+  `maxUnavailable: 1`, a drain evicts one replica, waits until its
+  replacement is ready, then evicts the next. The embedded warning
+  matters: a PDB equal to the replica count makes nodes **undrainable** —
+  a common self-inflicted operations wound. With an HPA the replica count
+  that matters is `minReplicas`: `minAvailable: 2` with an HPA floor of 2
+  blocks every drain once load is gone, which is why the manifest uses
+  `maxUnavailable` (valid at every scale).
+- **Graceful termination**, end to end: the pod is deleted → the
+  endpoints controller starts removing it (endpoint propagation is
+  asynchronous!) while the kubelet runs the `preStop` sleep, giving every
+  kube-proxy time to drop the pod from its rules → only then SIGTERM →
+  app flips readiness and drains (Chapter 2) →
+  `terminationGracePeriodSeconds: 30` bounds the whole affair, preStop
+  included, before SIGKILL. The `preStop`+drain pair closes the classic race where a pod
   stops listening while some node still routes to it.
 
 ---

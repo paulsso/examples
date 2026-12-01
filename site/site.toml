@@ -1,0 +1,44 @@
+# Site configuration for the course website (python3 site/build.py).
+# Course titles and summaries come from each course's README.md; this file
+# only says how to group and label them.
+
+[site]
+name = "edu.paulsson.dev"
+tagline = "Courses in physics, signals, systems and infrastructure, with the theory worked out and every quoted number checked by a program."
+# Absolute origin, used only for sitemap.xml, canonical and Open Graph URLs.
+# Every link inside the site is relative, so the output also works from a
+# sub-path or straight off the disk (file://).
+base_url = "https://edu.paulsson.dev"
+# Optional: a public repository URL. When set, source pages get a
+# "view in repository" link. Example: "https://github.com/<owner>/<repo>"
+repo_url = ""
+repo_branch = "main"
+
+[[tracks]]
+title = "Physics & signals"
+blurb = "Numerical physics, fluids, digital audio and analog circuits: the same oscillators, spectra and integrators seen from four sides."
+courses = [
+  { dir = "computational-physics", short = "Computational physics", lang = "C" },
+  { dir = "python-fluids",         short = "Fluid dynamics",        lang = "Python" },
+  { dir = "python-audio",          short = "Audio processing",      lang = "Python" },
+  { dir = "analog-synthesis",      short = "Analog synthesis",      lang = "Python · SPICE" },
+]
+
+[[tracks]]
+title = "Systems programming"
+blurb = "From the C abstract machine to engines and firmware: what the machine does, and the judgment to write code that survives contact with it."
+courses = [
+  { dir = "algorithms",      short = "Algorithms",         lang = "C · C++ · Rust · Python" },
+  { dir = "c-programming",   short = "C programming",      lang = "C" },
+  { dir = "c-cpp-patterns",  short = "C/C++ patterns",     lang = "C · C++" },
+  { dir = "cpp-game-engine", short = "C++ game engine",    lang = "C++" },
+  { dir = "rust-embedded",   short = "Embedded Rust",      lang = "Rust" },
+]
+
+[[tracks]]
+title = "Infrastructure"
+blurb = "Kubernetes as a control system and as an attack surface: queueing, feedback loops, reachability and policy as code."
+courses = [
+  { dir = "kubernetes-web",       short = "Kubernetes for web services", lang = "YAML · Python" },
+  { dir = "kubernetes-devsecops", short = "Kubernetes DevSecOps",        lang = "YAML · Python" },
+]

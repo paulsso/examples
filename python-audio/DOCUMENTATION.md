@@ -1,5 +1,8 @@
 # High Performance Python for Audio Processing — Documentation
 
+> Companion text: [THEORY.md](THEORY.md) has the derivations, worked examples
+> (self-checking, `make theory`), exercises and test sketches for every chapter.
+
 This course teaches **high performance Python** using **audio processing**
 as the domain. Every chapter processes real signal data, *measures* it, and
 then makes it faster. Audio is the ideal teaching domain for performance
@@ -19,6 +22,7 @@ pure Python  →  vectorized NumPy  →  right dtypes, no copies
 make deps   # pip install numpy (the only dependency)
 make run    # run all 13 chapters (~2 s), writes out/*.wav
 make solve  # chapters 1–3 solution: A# minor Lorenz attractor
+make theory # THEORY.md worked examples, self-checking (~5 s)
 make clean  # remove generated audio
 ```
 
@@ -117,7 +121,7 @@ solved separately in [`solutions/strange_attractor_saw.py`](solutions/strange_at
 ## Foundations project — A# minor Lorenz attractor
 
 Lives in [`solutions/strange_attractor_saw.py`](solutions/strange_attractor_saw.py)
-so the 12-chapter course file stays a teaching walkthrough. Run it with
+so the 13-chapter course file stays a teaching walkthrough. Run it with
 `make solve` (or `python3 solutions/strange_attractor_saw.py`).
 
 ### `demo_attractor_foundations()`
@@ -170,8 +174,10 @@ NumPy — this kernel is `cumsum` plus wrap, more arithmetic than
 Chapter 3's `signal * 0.5`, so the ratio is smaller than that chapter's
 ~100× poster. Then a **break-even sweep** over
 `n ∈ {10³, 10⁴, 10⁵, 10⁶}` on a constant-A#4 saw prints the smallest *n*
-where NumPy wins — usually the first size in that list; the lesson is
-that the crossover is a few thousand samples, not millions.
+where NumPy wins — always the first size in that list; the lesson is
+that the crossover is around a hundred samples (fixed ufunc overhead of a
+few µs against ~60 ns per interpreted sample), not millions. THEORY.md
+fits both costs and predicts the crossover.
 
 ---
 
@@ -182,8 +188,11 @@ that the crossover is a few thousand samples, not millions.
 For big arrays, performance is often **memory bandwidth**: how many bytes
 stream through the cache. The chapter measures 5M samples as float64
 (40 MB), float32 (20 MB), and int16 (10 MB), then times the same
-gain+offset on float64 vs float32 — roughly half the bytes, roughly half
-the time (~7.8 ms vs ~2.7 ms measured).
+gain+offset on float64 vs float32 — half the bytes, and *at least* half the
+time (~7.8 ms vs ~2.7 ms measured, ~2.9×). The excess over 2× is allocation:
+the 40 MB float64 result is above glibc's 32 MiB mmap ceiling, so every call
+page-faults fresh memory, while the 20 MB float32 result is recycled
+(THEORY.md, Chapter 4).
 
 Audio practice encoded here:
 
@@ -192,10 +201,12 @@ Audio practice encoded here:
 - **Store in int16** — the WAV format; conversion must `np.clip` first
   (61.7% of the deliberately-too-loud demo signal clips — visible in the
   output, audible in real life).
-- **The silent promotion trap**: multiplying a float32 array by a Python
-  float (float64) promotes the whole result to float64. The demo's
-  `np.float32(0.5)` scalars are not pedantry — they keep the pipeline in
-  32 bits.
+- **The silent promotion trap**: multiplying a float32 array by a NumPy
+  float64 *scalar* — `np.float64(0.5)`, or a value indexed out of a float64
+  array such as `gains[i]` — promotes the whole result to float64 under
+  NumPy 2's NEP 50 rules. A bare Python float (`a32 * 0.5`) is "weak" and
+  does *not* promote. The demo's explicit `np.float32(0.5)` scalars make the
+  intent visible and stay float32 whatever the scalar's origin.
 
 ---
 
@@ -266,8 +277,10 @@ running total — wins both dimensions. All three are verified to agree with
 
 The one-pole IIR filter `y[i] = y[i-1] + α(x[i] − y[i-1])` has a feedback
 dependency: sample i needs sample i−1's *output*. That is the one loop
-shape NumPy cannot vectorize — there is no array expression for it. The
-honest options, in order: keep the Python loop if it's fast enough
+shape NumPy cannot vectorize *elementwise* — there is no single ufunc
+expression for it. (A linear recurrence is still an associative scan:
+THEORY.md, Chapter 7, vectorizes it in blocks with one matmul, ~15× faster
+than the loop.) The honest options, in order: keep the Python loop if it's fast enough
 (measured ~7 ms for 200k samples), `scipy.signal.lfilter` (C loop),
 `numba.njit` (JIT-compile the loop as-is, typically ~100×), Cython, or a C
 extension — which is where this repository's C course connects.
@@ -293,8 +306,10 @@ micro-optimizing** — no amount of vectorization rescues the wrong big-O.
 The second half *uses* the tool: `np.fft.rfft` on the chord, find the
 three strongest spectral peaks (with a small exclusion zone around each to
 skip spectral leakage), and recover the notes: 440.1, 554.5, 659.5 Hz
-against true values 440.0, 554.37, 659.25 — the difference is exactly the
-bin resolution SR/n = 1.35 Hz, which the output explains.
+against true values 440.0, 554.37, 659.25 — each estimate is the nearest
+bin centre on a grid of SR/n = 1.35 Hz, so the error is at most half a bin
+(here 0.08–0.20 Hz). Interpolating between bins recovers the frequencies to
+~0.01 Hz (THEORY.md, Chapter 8).
 
 ---
 
@@ -332,7 +347,10 @@ clearly audible. The RNG is seeded, so the result is reproducible.
 Three classic effects, each a couple of vectorized lines:
 
 - **`echo(x, delay, feedback)`** — add a delayed, attenuated copy:
-  `y[d:] += 0.4 * x[:-d]`. The "delay line" is an index shift.
+  `y[d:] += 0.4 * x[:-d]`. The "delay line" is an index shift. Despite the
+  parameter name this is a single feed-forward tap (one repeat, an FIR
+  comb); a true feedback echo `y[n] = x[n] + g·y[n−d]` repeats forever and
+  is covered in THEORY.md, Chapter 10.
 - **`distortion(x, drive)`** — waveshaping: push the signal through
   `tanh`. Any nonlinear function bends the waveform and adds harmonics;
   tanh soft-clips like an overdriven amplifier.
@@ -361,7 +379,11 @@ audibly glitches.
   which usually falls in a *previous* block — so the last `delay` input
   samples are carried in `self.tail` between calls, exactly like a
   plugin's internal state.
-- **Buffers allocated once** in `__init__` (Chapter 5's rule).
+- **The tail is allocated once** in `__init__`. `process()` itself still
+  allocates — `np.concatenate` plus two temporaries per block — which is
+  fine at this speed but breaks Chapter 5's rule in spirit; THEORY.md,
+  Chapter 11, rebuilds it as a zero-allocation ring buffer and measures the
+  difference.
 
 The demo processes 4.8 s of audio in 413 blocks and reports what real-time
 engineers actually watch: not the average but the **worst block**
@@ -422,7 +444,9 @@ Three knobs, all musical:
 The formula is one NumPy expression (`index` may be a scalar or a
 per-sample array). Measured on 1 s / 44,100 samples of a stationary
 4:1 tone (`fc=800`, `fm=200`, `I=2.5`): the pure-Python loop vs
-`fm_osc` — tens to hundreds of ×, results identical with `np.allclose`.
+`fm_osc` — roughly an order of magnitude (~8–9× measured), results
+identical with `np.allclose`. The speedup is smaller than Chapter 3's
+because both versions spend most of their time inside `sin`.
 
 Chapter 8's FFT is the spectrum ruler. Energy is measured at the
 predicted bins `fc ± k·fm` (200, 400, 600, 800, 1000, 1200, 1400 Hz)
@@ -439,8 +463,8 @@ Two instruments, both closed-form:
   envelope. `out/fm_brass.wav`.
 
 FM is the algorithmic counterpart of Chapter 8: additive synthesis of the
-same spectrum would sum `I+1` sines weighted by Bessel `Jn(I)`. Two
-sines plus a multiply replace that sum.
+same spectrum would sum about `2(I+1)+1` sines (both sides of the carrier)
+weighted by Bessel `Jn(I)`. Two sines plus a multiply replace that sum.
 
 ---
 

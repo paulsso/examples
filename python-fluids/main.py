@@ -115,7 +115,7 @@ def demo_discrete_fluids():
         q_new = [0.0] * n
         for i in range(1, n):
             q_new[i] = q[i] - cfl * (q[i] - q[i - 1])
-        q_new[0] = q_new[n - 1]  # periodic
+        q_new[0] = q[0] - cfl * (q[0] - q[n - 1])  # periodic: upwind neighbor of 0 is n-1
         q = q_new
     gen_ms = (perf_counter() - t0) * 1000.0
 
@@ -143,7 +143,7 @@ def demo_discrete_fluids():
 # CHAPTER 2 — THE COST OF PURE PYTHON
 # ===========================================================================
 # Every Python bytecode op costs ~10–100 ns of interpreter overhead. A 2D
-# 5-point Laplacian over a 256² grid does ~65k cells × that tax. Measure it.
+# 5-point Laplacian over a 128² grid does ~16k cells × that tax. Measure it.
 
 def demo_interpreter_tax():
     n = 128
@@ -278,7 +278,8 @@ def demo_dtypes():
     print(f"5-point stencil float64 : {ms64:6.2f} ms")
     print(f"5-point stencil float32 : {ms32:6.2f} ms  "
           f"(fewer bytes → less time; ratio varies)")
-    print("note the float32 scalar: a bare `4.0` would promote back to f64")
+    print("note: a bare Python `4.0` stays float32 (NumPy 2 'weak' scalars); a")
+    print("float64 ARRAY, or np.float64(4.0) under NumPy 2, promotes to float64")
 
 
 # ===========================================================================
@@ -564,6 +565,12 @@ def project_spectral(u: np.ndarray, v: np.ndarray, dx: float):
     ny, nx = u.shape
     ky = 2.0 * np.pi * np.fft.fftfreq(ny, d=dx)[:, None]
     kx = 2.0 * np.pi * np.fft.rfftfreq(nx, d=dx)[None, :]
+    # Nyquist modes: d/dx of (-1)^j has no real representation on the grid,
+    # so their derivative symbol must be zero (else div survives there).
+    if ny % 2 == 0:
+        ky[ny // 2, 0] = 0.0
+    if nx % 2 == 0:
+        kx[0, -1] = 0.0
     # div_hat = i kx û + i ky v̂
     # div̂ = i kx û + i ky v̂;  ∇²p = div ⇒ −k² p̂ = div̂ ⇒ p̂ = −div̂/k²
     div_hat = 1j * kx * uy_hat + 1j * ky * vy_hat
@@ -613,8 +620,8 @@ def demo_projection():
 # CHAPTER 10 — A SIMULATION PIPELINE (LID-DRIVEN CAVITY LITE)
 # ===========================================================================
 # Classic CFD benchmark: unit square, top lid u=U, other walls no-slip.
-# We run a simplified vorticity–streamfunction / viscous Burgers-like
-# velocity update with Jacobi pressure projection (Dirichlet-friendly).
+# We run a simplified primitive-variable (u, v, p) fractional step: viscous
+# Burgers-like velocity update, then a Jacobi pressure projection.
 
 def lid_driven_step(u, v, p, dt, dx, nu, lid_u, pressure_iters=40):
     """One fractional-step: viscous + lid BC, then pressure projection (Jacobi)."""

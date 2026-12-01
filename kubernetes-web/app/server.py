@@ -12,7 +12,7 @@
 #    - /readyz   readiness — "should this pod receive traffic RIGHT NOW?"
 #                 * fails during a startup warmup window
 #                 * fails while draining after SIGTERM
-#    - /work     burns ~50 ms of CPU — load for the HPA demo
+#    - /work     spins the CPU for ~50 ms wall-clock — load for the HPA demo
 #    - graceful shutdown: on SIGTERM it starts failing readiness (so the
 #      endpoint controller removes it from Services), keeps serving
 #      in-flight requests for DRAIN_SECONDS, then exits 0
@@ -72,7 +72,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._reply(200, {"status": "ready"})
 
         elif self.path == "/work":
-            # ~50 ms of CPU per request: measurable load for the HPA demo.
+            # Spin for ~50 ms of wall-clock time: measurable CPU load for
+            # the HPA demo (at most 50 ms of CPU; less if CFS throttles us).
             t0 = time.perf_counter()
             spins = 0
             while time.perf_counter() - t0 < 0.05:

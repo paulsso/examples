@@ -6,8 +6,9 @@
 # kubeconform passes it happily, because schema validation checks SHAPE,
 # not POLICY. That gap is the reason DevSecOps pipelines add a policy
 # layer: `make audit-bad` runs tools/audit.py against this file and
-# catches every problem; the Pod Security Admission labels and the CEL
-# admission policy in manifests/ would each reject it at the API server.
+# catches every problem; the CEL admission policy in manifests/ rejects
+# it at the API server, and the Pod Security Admission labels would
+# reject its pods (PSA enforces on pods and only warns on Deployments).
 #
 # Every violation is numbered; tools/audit.py reports the matching rule.
 # ============================================================================

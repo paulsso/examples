@@ -1,5 +1,8 @@
 # Advanced Computational Physics in C — Course Text
 
+> Companion text: [THEORY.md](THEORY.md) — derivations, error analysis,
+> exercises and self-checking worked examples (`make theory`).
+
 This course progresses from **linear systems** through **coupled nonlinear
 systems** into **chaos**, and finishes with simulations in **information
 theory**, **thermodynamics**, and **quantum mechanics**. C is the engine
@@ -263,8 +266,13 @@ The experiment: a Gaussian wave packet with energy E = 2 hits a barrier
 with V₀ = 2 — **exactly its own energy**. Classically the outcome is
 certain reflection. The quantum result: the packet **splits** —
 T = 0.457 transmitted, R = 0.543 reflected, T + R = 1 to 10⁻⁶ (for a
-plane wave at E = V₀ the analytic transmission is 1/(1+(k₀w/2)²) = 0.500;
-the packet's energy spread accounts for the shift). The final |ψ|² in
+plane wave at E = V₀ the analytic transmission is 1/(1+(k₀w/2)²) = 0.500.
+The packet's energy spread does *not* explain the shift — averaged over
+the packet the continuum value rises to 0.503. The cause is the lattice:
+the test x ∈ [0, 1] selects 11 grid points, a barrier 1.1 wide, and the
+exact transmission of the discretized Hamiltonian averaged over the
+packet is 0.4573, which Crank–Nicolson reproduces to 3×10⁻⁷; see
+THEORY.md §12). The final |ψ|² in
 out/tunnel.dat shows two humps with the barrier between them: one
 particle, probability flowed *through* the classically forbidden region.
 
@@ -293,7 +301,7 @@ particle, probability flowed *through* the classically forbidden region.
 | Ising C-peak | T = 2.25 | Tc = 2.2692 (Onsager) |
 | Oscillator E₀ | 0.49969 | 0.5 |
 | CN norm drift | < 10⁻¹² | 0 (unitarity) |
-| Tunneling T at E=V₀ | 0.457 | 0.5 (plane wave) |
+| Tunneling T at E=V₀ | 0.457 | 0.5 (plane wave, w = 1); 0.4573 (exact lattice, packet-averaged) |
 
 ## Suggested Course Progression
 

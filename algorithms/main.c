@@ -364,8 +364,8 @@ static void reservoir_sample(int stream_len, int k, int *out)
  * ===========================================================================
  * Insight: the maximum number of leading zero bits seen in hashed items
  * estimates log2 of the distinct count. 256 registers each track their own
- * maximum; the harmonic mean combines them. ~2% typical error here in 256
- * BYTES of state — regardless of whether the stream has thousands or
+ * maximum; the harmonic mean combines them. Standard error 1.04/sqrt(256)
+ * = 6.5% (this demo lands at -2.6%) in 256 BYTES of state — regardless of whether the stream has thousands or
  * billions of distinct items. This is Redis's PFCOUNT.
  */
 #define HLL_M 256 /* registers; 8 index bits */

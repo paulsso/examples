@@ -1,5 +1,9 @@
 # C++ Game Engine Course — Documentation
 
+> Companion: [THEORY.md](THEORY.md) adds the math and the measurements behind
+> each chapter (quaternions, vtables, cache bandwidth, symplectic
+> integrators, SAT/GJK); run its examples with `make theory`.
+
 This document explains every function and class implemented in `main.cpp`.
 The code is organized as fifteen **chapters** that take a student from
 beginner C++ to the advanced techniques used in real game engines — with one
@@ -714,13 +718,17 @@ render**:
 2. **Update** — asteroids spawn on even frames at columns drawn from
    `std::mt19937` seeded with 42, and everything falls one row.
 3. **Collision** — grid-exact: an asteroid on the player's tile is a hit;
-   one that reaches the bottom row is dodged. Survivors are kept via the
+   one that falls past the bottom row is dodged. Survivors are kept via the
    collect-then-swap pattern (`std::move` into the vector — Chapter 6).
 4. **Render** — through `IRenderer` (Chapter 12), with a score line drawn
    as text.
 
 The fixed seed plus scripted inputs make every run identical — the same
-determinism that powers game replays and daily-challenge modes, and the
+determinism that powers game replays and daily-challenge modes. (One caveat
+for cross-platform replays: `std::mt19937`'s output sequence is fixed by the
+standard, but `std::uniform_int_distribution`'s mapping is not, so libstdc++,
+libc++ and MSVC can draw different columns from the same seed; replay
+systems write their own mapping.) This is the
 capstone lesson of the course: **deterministic simulation + abstracted
 platform = a portable, testable engine**.
 

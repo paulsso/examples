@@ -4,6 +4,7 @@
 # Targets:
 #   make run    - run the course (default target)
 #   make solve  - run the chapters 1-3 foundations solution
+#   make theory - run the self-checking THEORY.md worked examples
 #   make deps   - install the single dependency (numpy)
 #   make clean  - remove generated audio and caches
 # ============================================================================
@@ -17,6 +18,10 @@ run:
 .PHONY: solve
 solve:
 	$(PYTHON) solutions/strange_attractor_saw.py
+
+.PHONY: theory
+theory:
+	$(PYTHON) theory_examples.py
 
 .PHONY: deps
 deps:

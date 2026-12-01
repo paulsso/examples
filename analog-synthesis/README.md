@@ -4,7 +4,9 @@ An intermediate course that builds **Eurorack-style analog modules** —
 a **VCO**, **VCF**, **VCA**, and **LFO** — in open-source circuit
 simulation. Schematics ship as SPICE netlists for [Qucs-S](https://ra3xdh.ru/qucs/);
 a Python educational simulator always runs offline and prints a
-PASS/FAIL scorecard. The course text is [DOCUMENTATION.md](DOCUMENTATION.md).
+PASS/FAIL scorecard. The course text is [DOCUMENTATION.md](DOCUMENTATION.md);
+[THEORY.md](THEORY.md) is the companion with derivations, worked examples,
+exercises and test sketches for every chapter.
 
 **Audience:** you already know voltage/current, passives, and the idea of
 an op-amp or transistor. We skip Ohm's-law primers and start at signal
@@ -37,6 +39,7 @@ Requires Python 3.10+ and NumPy. Qucs-S is optional for GUI schematics.
 ```bash
 make deps   # python3 -m pip install -r requirements.txt
 make run    # all chapters → scorecard + out/*.dat + out/voice.wav
+make theory # THEORY.md worked examples (theory_examples.py, self-checking)
 make clean  # remove generated data
 ```
 
@@ -66,7 +69,9 @@ best-effort batch SPICE pass after the Python scorecard.
 | `verify.py` | Thin entry point → `simulate.main()` |
 | `circuits/chNN-*.cir` | SPICE netlists for Qucs-S / ngspice |
 | `DOCUMENTATION.md` | Full course text (theory, design choices, Ch 9–10) |
-| `run.sh` / `Makefile` | `run`, `deps`, `clean` |
+| [`THEORY.md`](THEORY.md) | Companion: derivations, worked examples, exercises, test sketches |
+| `theory_examples.py` | Self-checking THEORY.md examples (`make theory`) |
+| `run.sh` / `Makefile` | `run`, `theory`, `deps`, `clean` |
 | `requirements.txt` | numpy |
 
 ## Relationship to other courses in this repo

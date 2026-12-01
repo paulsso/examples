@@ -429,6 +429,7 @@ static double array_average(const int *arr, size_t len)
  */
 static void array_reverse(int *arr, size_t len)
 {
+    if (len < 2) return;            /* len - 1 would wrap to SIZE_MAX at 0 */
     for (size_t i = 0, j = len - 1; i < j; i++, j--) {
         int tmp = arr[i];
         arr[i] = arr[j];
@@ -1504,11 +1505,15 @@ static void bst_print_inorder(const TreeNode *root)
  * bst_height
  * ----------
  * Height = 1 + max(height(left), height(right)); empty tree is 0.
+ * The two recursive results go into variables first: MAX() would evaluate
+ * the larger call TWICE, making this exponential on a degenerate tree.
  */
 static int bst_height(const TreeNode *root)
 {
     if (root == NULL) return 0;
-    return 1 + MAX(bst_height(root->left), bst_height(root->right));
+    int left = bst_height(root->left);
+    int right = bst_height(root->right);
+    return 1 + MAX(left, right);
 }
 
 /*
@@ -2268,8 +2273,13 @@ static void demo_variadic(void)
 
 static void demo_static_and_macros(void)
 {
+    /* Three separate statements: in printf(.., next_id(), next_id(), ..)
+     * the argument evaluation order is unspecified (GCC prints 3, 2, 1). */
+    int id1 = next_id();
+    int id2 = next_id();
+    int id3 = next_id();
     printf("next_id() three times: %d, %d, %d (static keeps state)\n",
-           next_id(), next_id(), next_id());
+           id1, id2, id3);
     printf("MAX(3, 7) = %d, MIN(3, 7) = %d\n", MAX(3, 7), MIN(3, 7));
 
     int arr[] = { 1, 2, 3, 4, 5, 6, 7 };

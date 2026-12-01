@@ -26,7 +26,8 @@ VDD vdd 0 DC 12
 VSS vss 0 DC -12
 
 * Behavioral chain matching simulate.py chapter 8
-VVCO vco 0 SIN(0 1 220)
+* 220 Hz triangle, ±1 V (T = 4.54545 ms ≈ 2 × 2.27272 ms + 1 ns)
+VVCO vco 0 PULSE(-1 1 0 2.27272m 2.27272m 1n 4.54545m)
 * Crude 1st-order LP stand-in for the VCF (~800 Hz)
 R1 vco vcf 2k
 C1 vcf 0 100n

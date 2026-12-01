@@ -5,16 +5,19 @@
 # to take the service below the budget. Without one, a routine node
 # upgrade can evict every replica at once.
 #
-# minAvailable must be LESS than normal replica count, or drains block
+# minAvailable must be LESS than the LOWEST replica count, or drains block
 # forever — a PDB of minAvailable: N with N replicas makes nodes
-# undrainable (a real and common outage-of-operations bug).
+# undrainable (a real and common outage-of-operations bug). With an HPA
+# the lowest count is minReplicas (2 here), so minAvailable: 2 would
+# block every drain once load is gone. maxUnavailable: 1 allows exactly
+# one eviction at a time at ANY scale the HPA picks.
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: web
   namespace: web-course
 spec:
-  minAvailable: 2
+  maxUnavailable: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: web

@@ -7,6 +7,10 @@
 #   make audit-bad   - the same audit against examples/insecure-deployment.yaml
 #                      (catches every violation; the target EXPECTS failure)
 #   make gate        - validate + audit: the full CI gate in one target
+#   make audit-extended - audit with the extended profile (adds secrets-in-
+#                      env, RBAC wildcard and default-deny rules)
+#   make theory      - run THEORY.md's self-checking worked examples
+#                      (python3 + numpy; models, no cluster)
 #
 # LIVE DEMO (needs Docker + kind + kubectl on your machine):
 #   make cluster     - kind cluster
@@ -36,6 +40,14 @@ audit-bad:
 	  (echo "ERROR: the insecure example passed the audit!"; exit 1) || \
 	  echo "audit correctly REJECTED the insecure example (exit 1 blocks CI)"
 
+.PHONY: audit-extended
+audit-extended:
+	python3 -B tools/audit.py --profile extended manifests
+
+.PHONY: theory
+theory:
+	python3 -B theory_examples.py
+
 .PHONY: gate
 gate: validate audit
 	@echo "pipeline gate: PASSED (schemas valid, policies satisfied)"
@@ -55,9 +67,11 @@ deploy:
 status:
 	kubectl -n $(NS) get all,networkpolicy,role,rolebinding,resourcequota
 
-# Both enforcement layers reject the insecure example live:
-#  - Pod Security Admission (namespace labels) rejects the POD
+# Both enforcement layers judge the insecure example live:
 #  - the ValidatingAdmissionPolicy (CEL) rejects the DEPLOYMENT
+#  - Pod Security Admission (namespace labels) only WARNS on workload
+#    objects; it enforces on PODS, so it would reject the pods if the
+#    Deployment ever got through (THEORY.md Chapter 7)
 .PHONY: psa-test
 psa-test:
 	-kubectl apply -f examples/insecure-deployment.yaml

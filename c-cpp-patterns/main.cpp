@@ -543,7 +543,7 @@ static std::uint32_t float_bits(float f)
 static void demo_undefined_behavior()
 {
     anti("the bestiary (in comments + docs): signed overflow, dangling");
-    std::cout << "    pointers, uninitialized reads, out-of-bounds, i = i++ ...\n";
+    std::cout << "    pointers, uninitialized reads, out-of-bounds, i++ + i++ ...\n";
 
     good("signed overflow — pre-check instead of 'add and hope':");
     int sum = 0;
@@ -999,7 +999,8 @@ static void demo_design_for_change()
 {
     anti("hidden clock — the function's result depends on when tests run:");
     std::cout << "    session_expired_bad(0) = " << session_expired_bad(0)
-              << " (true today; what does the unit test assert?)\n";
+              << " (steady_clock epoch = boot on Linux: depends on uptime;\n"
+              << "    what does the unit test assert?)\n";
 
     good("inject time — deterministic in production AND tests:");
     long start = 1000;

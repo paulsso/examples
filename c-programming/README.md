@@ -18,7 +18,10 @@ file, `main.c`, organized into twelve chapters:
 12. **Advanced Topics** — variadic functions, macros, `static` state, error handling, generic (`void *`) programming
 
 Every function is documented in [DOCUMENTATION.md](DOCUMENTATION.md), with
-explanations of the concepts, idioms, and pitfalls it teaches.
+explanations of the concepts, idioms, and pitfalls it teaches. The companion
+[THEORY.md](THEORY.md) goes deeper, chapter by chapter: the abstract machine,
+conversions and undefined behaviour, IEEE 754, layout and aliasing, allocator
+internals, cache behaviour, with self-checking worked examples and exercises.
 
 ## Building and running
 
@@ -29,6 +32,7 @@ make          # build the `main` binary
 ./main        # run all chapters in order
 make run      # build and run in one step
 make debug    # rebuild with -g -O0 for debugging with gdb
+make theory   # build + run the THEORY.md examples under ASan/UBSan
 make clean    # remove the binary and demo output files
 ```
 
@@ -40,4 +44,6 @@ The build uses `-std=c11 -Wall -Wextra -pedantic` and compiles warning-free.
 |---|---|
 | `main.c` | All example implementations, organized by chapter |
 | `DOCUMENTATION.md` | Written explanation of every function |
+| `THEORY.md` | Companion text: deeper theory, worked examples, exercises |
+| `theory_examples.c` | Self-checking examples behind THEORY.md (`make theory`); includes `main.c` to test its functions |
 | `Makefile` | Builds the `main` binary |

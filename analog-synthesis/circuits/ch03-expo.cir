@@ -15,17 +15,18 @@
 * network cancels Vt's temperature dependence — critical on a real module.
 *
 * ASCII:
-*                 +12V
-*                  |
-*                 [Iref]
-*                  |
-*            +-----+-----+
-*            |           |
-*           Q1          Q2  ← matched NPN (2N3904 or CA3046)
-*            |           |
-*           GND       Iout → to VCO integrator charge current
-*            ^
-*           CV (scaled)
+*                      Iref (op-amp servo)       Iout (sunk from the
+*                         |                        |    VCO core)
+*                         C                        C
+*   −CV·18 mV/V ------ B Q1   ← matched NPN →   Q2 B ------ GND
+*   (inverting summer     E                        E
+*    + tempco divider)    |                        |
+*                         +-----------+------------+
+*                                     |
+*                       common-emitter node (moved by the servo)
+*
+*   Iout/Iref = exp((Vbe2 − Vbe1)/Vt) = exp(CV·18 mV/V / Vt) = 2^(CV / 1 V);
+*   the saturation current Is cancels between the matched pair.
 *
 * Verification: sweep CV 0..5 V; Iout(n+1)/Iout(n) ≈ 2.00 for ΔCV = 1 V.
 * ============================================================================
@@ -40,7 +41,10 @@ VSS vss 0 DC -12
 VCV cv 0 DC 0
 BIout iout 0 I = 10u * (2 ** V(cv))
 Rsens iout 0 1k
+* The B source pulls current out of node iout, so V(iout) = −1k·Iout
+* (−10 mV at CV=0 … −320 mV at CV=5). Print the node voltage: a
+* current-type B source has no branch current for I(...) in ngspice.
 
 .DC VCV 0 5 0.25
-.PRINT DC I(BIout) V(cv)
+.PRINT DC V(iout) V(cv)
 .END

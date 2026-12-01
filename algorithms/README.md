@@ -3,7 +3,9 @@
 A **conceptual, language-agnostic course** on algorithms: the problem each
 solves, the central insight, the complexity, the real-world systems that run
 it, and when *not* to use it. The course text is
-[DOCUMENTATION.md](DOCUMENTATION.md).
+[DOCUMENTATION.md](DOCUMENTATION.md); its companion
+[THEORY.md](THEORY.md) adds proofs, derivations, worked examples and
+exercises for every chapter.
 
 Twelve algorithms — **ten classics and two novel** streaming/probabilistic
 ones — each implemented **four times**: in C, C++, Rust, and Python.
@@ -49,6 +51,7 @@ Requires `gcc`, `g++`, `rustc`, `python3`, and `make`.
 make          # build the C, C++ and Rust binaries
 make run      # run all four implementations in sequence
 make verify   # diff the four outputs — must be byte-identical
+make theory   # run the self-checking worked examples of THEORY.md
 make clean    # remove binaries and captured outputs
 ```
 
@@ -59,6 +62,8 @@ All compiled builds are warning-free (`-Wall -Wextra -pedantic` for C/C++).
 | File | Purpose |
 |---|---|
 | `DOCUMENTATION.md` | **The course text** — concepts, use cases, trade-offs |
+| `THEORY.md` | Companion text — proofs, derivations, worked examples, exercises |
+| `theory_examples.py` | Self-checking examples behind THEORY.md (`make theory`, needs numpy) |
 | `main.c` | C implementation (fixed arrays, explicit memory) |
 | `main.cpp` | C++ implementation (STL containers and algorithms) |
 | `main.rs` | Rust implementation (slices, explicit wrapping arithmetic) |

@@ -1,5 +1,8 @@
 # High Performance Python for Fluid Dynamics — Documentation
 
+> Companion text: [THEORY.md](THEORY.md) — the numerical analysis behind each
+> chapter, exercises, and self-checking worked examples (`make theory`).
+
 This course teaches **high performance Python** using **fluid dynamics**
 as the domain. Every chapter updates real grid fields, *measures* it, and
 then makes it faster. Fluids are ideal for performance work: grids are
@@ -54,7 +57,9 @@ The domain fundamentals, deliberately in pure Python:
   for `c > 0`: `q_i ← q_i − CFL·(q_i − q_{i−1})` where `CFL = c·Δt/Δx`.
 - **CFL condition**: `|c|·Δt/Δx ≤ 1` or the scheme is unstable / non-monotone.
 - **Check**: a Gaussian bump centered at 0.3 should arrive near
-  `0.3 + c·T` after time `T` (numerical diffusion shifts/spreads it a bit).
+  `0.3 + c·T` after time `T`. Upwind's numerical diffusion spreads it
+  (here its variance doubles and the peak drops ~29%) but does not shift
+  it: the mean moves exactly at `c` (THEORY.md §1).
 
 Writes `out/advection1d.csv`. Later chapters use NumPy; this chapter is
 why the speedups feel earned.
@@ -103,8 +108,10 @@ CFD grids are often **memory-bandwidth bound**. float64 is NumPy’s default;
 float32 halves traffic. Production codes often keep float64 for elliptic
 residuals / pressure and use float32 for transport where acceptable.
 
-Trap: writing `4.0` (Python float → float64) next to a float32 array
-**promotes** the whole expression back to float64. Use `np.float32(4.0)`.
+Trap: mixing a float32 array with a **float64 array** (or, under NumPy 2,
+an `np.float64` scalar) promotes the whole expression back to float64. A
+bare Python `4.0` does *not* promote (it is a "weak" scalar under NEP 50);
+`np.float32(4.0)` makes the intent explicit.
 
 ---
 
@@ -135,8 +142,10 @@ stable under a CFL limit — the classic “get something moving” scheme.
 ### `demo_fluids_toolbox()`
 
 Diffuses a `(1,1)` sine mode and compares to the analytic decay
-`exp(−ν·2π²t)` on the interior (edges use Neumann, so expect a small
-relative error). Advects a Gaussian blob and writes PPM snapshots.
+`exp(−ν·2π²t)` on the interior. The ~6.5% error comes entirely from the
+Neumann-copy edges (the mode satisfies Dirichlet conditions); with
+Dirichlet walls FTCS matches to ~3×10⁻⁵ (THEORY.md §6). Advects a Gaussian
+blob and writes PPM snapshots.
 
 ---
 
@@ -181,11 +190,15 @@ Writes `out/poisson_fft.ppm`.
 ### `project_spectral(u, v, dx)` / `divergence`
 
 Chorin / Stam idea: given any velocity, solve `∇²p = ∇·u`, then
-`u ← u − ∇p`. The result is (discretely) divergence-free — the constraint
-that makes the flow **incompressible**.
+`u ← u − ∇p`. The result is divergence-free with respect to the
+*spectral* divergence — the constraint that makes the flow
+**incompressible**. (A different discrete divergence, e.g. central
+differences, does not vanish on a general projected field; Nyquist-frequency
+derivatives must be zeroed. See THEORY.md §9.)
 
 Demo starts from a deliberately divergent field and shows `max|∇·u|`
-collapse after one projection.
+collapse after one projection. The test field `u = sin(2πx)` is a pure
+gradient, so the projection removes it entirely.
 
 ---
 
@@ -201,8 +214,10 @@ A compact **fractional-step** cavity:
 4. Correct `u ← u* − Δt ∇p`; re-apply BCs
 
 This is a *teaching* cavity (coarse grid, heavy numerical diffusion), not
-a publication-grade Ghia benchmark — but it produces a sensible speed
-field and a mid-plane profile.
+a publication-grade Ghia benchmark. Its 80 steps reach only t ≈ 0.05 of a
+viscous time L²/ν = 10 (Re = 10), so the speed field and mid-plane profile
+show the lid's boundary layer spinning up, not the steady vortex.
+THEORY.md §10 runs a steady Re = 100 cavity against Ghia et al. (1982).
 
 Writes `out/cavity_speed.ppm` and `out/cavity_u_mid.csv`.
 

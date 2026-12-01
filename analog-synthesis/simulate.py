@@ -165,8 +165,8 @@ def chapter_2() -> None:
     )
 
     # --- Schmitt trigger: hysteresis thresholds ---
-    # Non-inverting Schmitt with R1=R2 → thresholds at ±Vsat/2 for Vin through R
-    # Classic: Vth = ± Vsat * Rf/(R1+Rf). With equal divider from ±10 V sat → ±5 V.
+    # Non-inverting Schmitt (Vin via R1 into +, Rf from output to +, − grounded):
+    # Vth = ± Vsat * R1/Rf. R1=10k, Rf=20k from ±10 V sat → ±5 V.
     vsat = 10.0
     v_high, v_low = vsat / 2.0, -vsat / 2.0
     # Sweep Vin slowly and record transitions
@@ -214,10 +214,11 @@ def chapter_2() -> None:
 # Chapter 3 — Exponential converter (1 V/octave)
 # ---------------------------------------------------------------------------
 
-def expo_current(cv: float, i0: float = 10e-6, v_scale: float = 1.0 / math.log(2)) -> float:
+def expo_current(cv: float, i0: float = 10e-6, v_scale: float = 1.0) -> float:
     """
     Ideal expo converter: Iout = I0 * 2^(CV / V_scale) with V_scale = 1 V/oct.
     Real circuits use Iout ∝ exp(Vbe/Vt); the resistor network sets 1 V/oct.
+    (Equivalently I0 * exp(CV * ln2 / V_scale) — don't mix the two forms.)
     """
     return i0 * (2.0 ** (cv / v_scale))
 
@@ -455,7 +456,7 @@ def chapter_6() -> None:
         bool(np.all(np.diff(gains) >= -1e-15)),
         f"gains = {[f'{g:.2f}' for g in gains]}",
     )
-    # Dynamic range: 0 V ≈ muted (−60 dB floor), 5 V = unity
+    # Dynamic range: 0 V ≈ muted (dB clamped at a −120 dB floor), 5 V = unity
     check(
         "ch6: CV=0 muted, CV=5 V ≈ unity",
         gains[0] < 1e-5 and abs(gains[-1] - 1.0) < 1e-9,
@@ -476,7 +477,7 @@ def chapter_6() -> None:
 
 def chapter_7() -> None:
     print("\n=== Chapter 7 — LFO (sub-audio VCO core) ===")
-    # Same triangle core, scaled: rate knob sets f from 0.1 Hz to 20 Hz
+    # Same triangle core, scaled: rate knob spans ~0.05–30 Hz; test 0.1–20 Hz
     rates = np.array([0.1, 1.0, 10.0, 20.0])
     measured = []
     for f in rates:

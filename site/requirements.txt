@@ -1,0 +1,4 @@
+# Build-time dependencies of the site generator (python3 site/build.py).
+# Pinned to the versions the build and its tests were verified with.
+markdown-it-py==4.3.0
+Pygments==2.21.0

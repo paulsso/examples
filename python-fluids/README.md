@@ -32,6 +32,10 @@ pure Python  →  vectorized NumPy  →  right dtypes, no copies
 Every function is documented in [DOCUMENTATION.md](DOCUMENTATION.md), with
 the concepts, the numbers to expect, and pointers to the production
 ecosystem (scipy.fft, JAX, PyFR, OpenFOAM bindings, Numba).
+[THEORY.md](THEORY.md) is the companion: Navier–Stokes and Re, von Neumann
+stability, solver convergence theory and multigrid, Helmholtz–Hodge, the
+Ghia cavity benchmark, and diffusion as imaginary-time Schrödinger, with
+self-checking worked examples.
 
 ## Running
 
@@ -40,6 +44,7 @@ Requires Python 3.10+ and NumPy (the only dependency).
 ```bash
 make deps   # python3 -m pip install -r requirements.txt
 make run    # run all 12 chapters
+make theory # THEORY.md's worked examples (self-checking, ~11 s)
 make clean  # remove generated fields and caches
 ```
 
@@ -67,7 +72,9 @@ or convert: `magick out/cavity_speed.ppm out/cavity_speed.png`.
 |---|---|
 | `main.py` | All 12 chapters, one runnable file |
 | `DOCUMENTATION.md` | Written explanation of every chapter and function |
-| `Makefile` | `run`, `deps`, `clean` |
+| `THEORY.md` | Companion: derivations, stability/convergence analysis, exercises, test sketches |
+| `theory_examples.py` | THEORY.md's worked examples, self-checking (`make theory`) |
+| `Makefile` | `run`, `theory`, `deps`, `clean` |
 | `requirements.txt` | numpy |
 
 ## Sibling course
