@@ -13,6 +13,8 @@
 #include "../../main.c"
 #undef main
 
+#include <float.h>
+
 #include "book_check.h"
 
 /* ---------------------------------------------------------------------------
@@ -820,6 +822,48 @@ int main(void)
         CHECK_CLOSE(q_dh / (63 / (2.0 * (1L << 20))), 1.34, 0.004, "quoted 1.34 times the floor");
         CHECK_CLOSE(two_n_d, 84.7, 0.002, "quoted 2nD = 84.7");
         CHECK(fabs((two_n_d - 63) / sqrt(126.0) - 2.0) < 0.15, "about two standard deviations");
+
+        /* 9.1 intro: twenty questions on (1/2, 1/4, 1/8, 1/8) */
+        double qs = 0.5 * 1 + 0.25 * 2 + 0.125 * 3 + 0.125 * 3;
+        printf("9.1: average number of questions for (1/2,1/4,1/8,1/8) = %.4f\n", qs);
+        CHECK_CLOSE(qs, 1.75, 1e-15, "quoted 1.75 questions");
+
+        /* 9.1.1: 1 - sum p^2 is not additive */
+        double g1 = 1 - 2 * 0.25, g2 = 1 - 4 * 0.0625;
+        printf("9.1.1: 1 - sum p^2: one fair coin %.4f, two independent fair coins %.4f\n", g1, g2);
+        CHECK_CLOSE(g1, 0.5, 1e-15, "quoted 1/2");
+        CHECK_CLOSE(g2, 0.75, 1e-15, "quoted 3/4, not 1");
+
+        /* 9.1.2: three-fold repetition code on the BSC */
+        double f = 0.1, prep = 3 * f * f * (1 - f) + f * f * f;
+        printf("9.1.2: majority of three on BSC(0.1): error %.4f at rate 1/3\n", prep);
+        CHECK_CLOSE(prep, 0.028, 1e-12, "quoted 0.028");
+        CHECK(1.0 / 3.0 < 1 - h2(0.1), "repetition rate below capacity");
+
+        /* 9.2.2: chi^2 approximation to the Sanov rate at a = 0.6 */
+        double quad = 2 * 0.1 * 0.1;
+        printf("9.2.2: 2(a - 1/2)^2 = %.4f vs D(0.6||0.5) = %.6f\n", quad, kl_bern(0.6, 0.5));
+        CHECK_CLOSE(quad, 0.02, 1e-15, "quoted 0.02");
+        CHECK(quad < kl_bern(0.6, 0.5), "quadratic below exact rate");
+        CHECK_CLOSE(log(1.2) * 0.6 + 0.4 * log(0.8), log(2.0) + 0.6 * log(0.6) + 0.4 * log(0.4), 1e-15,
+                    "D(a||1/2) = ln 2 - S(a)");
+
+        /* 9.3.1: energy and entropy parts of Example 9.11 */
+        double E2b[2] = { 0, 1 }, pe[2];
+        boltzmann(E2b, 2, 1.0, pe);
+        double dE = 0.5 - pe[1], dS = LN2 - entropy_nats(pe, 2);
+        printf("9.3.1: uniform vs eq: energy excess %.6f, T * entropy excess %.6f, net %.6f\n",
+               dE, dS, dE - dS);
+        CHECK_CLOSE(dE, 0.231059, 5e-7, "quoted energy excess 0.231059");
+        CHECK_CLOSE(dS, 0.110944, 5e-7, "quoted entropy excess 0.110944");
+        CHECK_CLOSE(dE - dS, 0.120115, 5e-7, "net equals T D = 0.120115");
+
+        /* 9.4.2: bits per decimal digit, and the 53 bits of a double */
+        printf("9.4.2: log2(10) = %.4f bits per decimal digit; double significand = %d bits\n",
+               log2(10.0), DBL_MANT_DIG);
+        CHECK_CLOSE(log2(10.0), 3.32, 5e-3, "quoted 3.32 bits");
+        CHECK(DBL_MANT_DIG == 53, "53-bit significand");
+        CHECK_CLOSE(log(1e16) / LN2, 53.0, 0.5, "1e-16 error reaches order one in about 53 steps");
     }
 
     return book_finish(9);

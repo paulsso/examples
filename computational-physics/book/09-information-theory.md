@@ -23,6 +23,16 @@ reads the logistic map of [Chapter 7](07-logistic-map.md) as a stream of
 bits: at `r = 4` it manufactures one bit per iteration, its Lyapunov exponent
 `λ = ln 2` expressed in bits.
 
+The formula `−Σ p log p` turns up in three settings in this book, under
+three names, and much of the chapter's work is to show that it is one
+quantity:
+
+| Setting | The distribution is over | Entropy measures | Where |
+|---|---|---|---|
+| Communication | symbols of a message | bits needed per symbol | Sections 9.1–9.2 |
+| Statistical mechanics | microstates at temperature `T` | thermodynamic `S`, in nats | Section 9.3, [Chapter 10](10-ising.md) |
+| Dynamics | symbol sequences of an orbit | bits produced per step | Section 9.4, [Chapters 7](07-logistic-map.md) and [8](08-lorenz.md) |
+
 After this chapter you will be able to compute entropies and divergences
 with the right units, use the free-energy identity to reason about the
 convergence of the Monte Carlo dynamics of [Chapter 10](10-ising.md),
@@ -36,6 +46,14 @@ own functions where they exist.
 Entropy takes a probability distribution and returns a number. This sub
 chapter defines it, explains its logarithmic form, and extends it to pairs of
 variables, where it measures how much one tells us about the other.
+
+Keep the game of twenty questions in mind throughout. One player picks an
+outcome according to `p`; the other must identify it with yes/no
+questions. With the best strategy the average number of questions is close
+to the entropy in bits. For probabilities `½, ¼, ⅛, ⅛`, ask "is it the
+first?", then "the second?", then "the third?": the likely outcome is
+settled at once, and the average is 1.75 questions, the entropy of the
+distribution. It comes back as a code in Example 9.7.
 
 ### 9.1.1 Shannon Entropy
 
@@ -53,6 +71,26 @@ quantity `−log pᵢ` is the **surprisal** of outcome `i`: a certain event
 carries none, a rare one carries a lot, and entropy is the average surprisal.
 With `log₂` the unit is the **bit**; with `ln` it is the **nat**, and
 `1 bit = ln 2 ≈ 0.693 nats`. This chapter uses both and always says which.
+
+The base of the logarithm only chooses the unit. Since `log_b x = ln x/ln b`,
+changing the base rescales every entropy by the same factor, as converting
+metres to feet rescales every length. Bits suit yes/no questions and
+computer memory; nats suit calculus and the thermodynamics of Section 9.3
+([Notation and conventions](00-introduction.md#notation-and-conventions)).
+
+The surprisal also explains why a logarithm appears at all. Surprise should
+add up over independent events: two independent fair coins both showing
+heads is two bits of news, one per coin, yet its probability `¼` is the
+*product* of the separate probabilities. The logarithm is the function that
+turns products into sums.
+
+Entropy differs from the familiar measure of spread, the variance, in one
+essential way: it sees only the probabilities, never the *values* of the
+outcomes. Relabel the faces of a die as `1, 2, 3, 4, 5, 1000` and the
+variance explodes, while the entropy stays `log₂ 6`. Entropy measures how
+hard the outcome is to guess, not how far apart the outcomes lie. That is
+why it applies equally to coin faces, spin configurations and words of a
+symbol sequence, none of which needs a numerical value.
 
 Every term is non-negative, so `H ≥ 0`, with equality only when one outcome
 is certain; and `H ≤ log n`, with equality for the uniform distribution
@@ -90,6 +128,19 @@ is mostly heads and can be compressed to about 0.469 bits per toss, which is
 Shannon's operational meaning of `H`: the minimum average number of binary
 digits per symbol needed to encode a long message.
 
+A short counting argument lies behind the compression claim. In `n` tosses
+of the 90/10 coin the number of tails is close to `0.1n`, with relative
+fluctuations of order `1/√n`. Every sequence with exactly that composition
+has the same probability,
+
+    0.9^{0.9n} · 0.1^{0.1n} = 2^{n(0.9 log₂ 0.9 + 0.1 log₂ 0.1)} = 2^{−n H₂(0.1)},
+
+and since these *typical* sequences carry almost all the probability, there
+are about `2^{nH}` of them, and numbering them takes `nH` bits. This is the
+**asymptotic equipartition property**. A physicist will recognise
+Boltzmann's `S = ln W`: entropy is the logarithm of the number of states
+actually visited.
+
 #### Why −Σ p log p: Shannon's Axioms
 
 Why this formula and not, say, `1 − Σpᵢ²`? Shannon required a measure
@@ -110,6 +161,15 @@ outcomes into blocks of size `nᵢ` gives `K log N = H(p) + Σpᵢ K log nᵢ`,
 hence the formula; continuity extends it to all `p`. A consequence is
 **additivity**: for independent `X` and `Y`, `H(X, Y) = H(X) + H(Y)`, the
 property that makes thermodynamic entropy extensive.
+
+The rival `1 − Σpᵢ²`, the probability that two independent draws differ,
+shows what goes wrong without grouping. It is continuous, largest for the
+uniform distribution, and a perfectly good index of diversity. But it does
+not add: one fair coin gives `½`, and two independent fair coins give `¾`
+rather than `1`. A measure that does not add over independent subsystems
+cannot serve as a thermodynamic entropy, nor count the bits of a message.
+Grouping is the axiom that enforces additivity, and additivity is what
+singles out the logarithm.
 
 **Example 9.2** (The grouping axiom). For `p = (½, ¼, ¼)`, first choose
 between outcome 1 and "the rest" (1 bit), then half of the time make a second
@@ -169,6 +229,14 @@ zero entries is the numerical form of the convention.
 Two variables can share uncertainty. The shared part, the mutual
 information, limits how fast a noisy channel can transmit data.
 
+A figure helps, here drawn in words: two overlapping discs. The area of the
+left disc is `H(X)`, that of the right disc `H(Y)`, and that of their union
+`H(X, Y)`. The overlap is the mutual information `I(X; Y)`. The part of the
+left disc outside the overlap is `H(X | Y)`, what is still unknown about `X`
+after `Y` is seen, and likewise on the right. Every identity of this
+section can be read off the figure (for three variables the picture breaks
+down, since the central region can be negative).
+
 #### Chain Rule and Conditional Entropy
 
 For a pair `(X, Y)` with joint distribution `p(x, y)`, the **joint entropy**
@@ -184,6 +252,14 @@ Writing `p(x, y) = p(x) p(y | x)` inside the logarithm of `H(X, Y)` gives the
 
 which is grouping again: reveal `X`, then `Y` given `X`. Repeated, it gives
 `H(X₁, …, X_k) = Σⱼ H(Xⱼ | X₁, …, Xⱼ₋₁)`, the identity behind Section 9.4.
+
+The conditional entropy is an *average* over `x`, and the averaging
+matters. For one particular `x` the remaining uncertainty `H(Y | X = x)` can
+exceed `H(Y)`, as when a forecast of "unsettled weather" makes tomorrow
+harder to guess than the long-run climate did. On average, though,
+knowledge never hurts: `H(Y | X) ≤ H(Y)`, with equality only for independent
+variables. The difference is the mutual information below, and Exercise 9.5
+shows that it is a relative entropy and therefore never negative.
 
 **Example 9.3** (Entropies of a noisy channel). The **binary symmetric
 channel** (BSC) transmits a bit `X` and outputs `Y = X` with probability 0.9,
@@ -217,6 +293,19 @@ If `P(X = 1) = q`, then `P(Y = 1) = q(1 − f) + (1 − q)f`, and `H(Y) ≤ 1`
 with equality exactly when `q = ½`. Hence
 
     C = 1 − H₂(f),    C(0.1) = 0.5310 bits per use.
+
+It is tempting to say that a channel which delivers 90% of the bits
+correctly carries 0.9 bits per use. But the receiver does not know *which*
+bits were flipped, and locating the errors costs `H₂(0.1)` bits per use out
+of the one bit sent. A channel that marked its lost bits as unreadable, an
+erasure channel, would indeed carry 0.9 bits per use.
+
+The coding theorem is also stronger than it first looks. The obvious
+defence against noise is to send each bit three times and take a majority
+vote. That lowers the error rate from 0.1 to `3f²(1 − f) + f³ = 0.028`, but
+cuts the rate to a third of a bit per use, and more repetition drives the
+rate to zero along with the error. Shannon showed that long block codes can
+push the error to zero at any fixed rate below 0.531.
 
 **Example 9.4** (Capacity of the binary symmetric channel). The course's
 `demo_information` computes `I = H(X) + H(Y) − H(X, Y)` for the uniform
@@ -279,10 +368,23 @@ The second central quantity compares two distributions. It appears in
 coding, statistics, large deviations and, as Section 9.3 shows,
 thermodynamics.
 
+Entropy answered "how uncertain is `p`?". Relative entropy answers "how
+wrong is `q` as a description of `p`?": a mismatch between two
+distributions, which vanishes when they agree. Exercise 9.5 met one
+instance, the mutual information, which measures how far a joint
+distribution is from the product of its marginals.
+
 ### 9.2.1 Definition and Gibbs' Inequality
 
 The relative entropy measures how surprised, on average, we are by data from
 `p` if we believe `q`.
+
+Picture a weather forecaster whose model gives probabilities `q`, in a
+climate whose true frequencies are `p`. Each day she is charged her
+surprisal `−log qᵢ` for the weather that occurs; a forecaster with the true
+model would be charged `−log pᵢ`. The relative entropy is her average excess
+charge per day, and Gibbs' inequality below says it cannot be negative: on
+average no model beats the truth.
 
 #### Jensen's Inequality and Gibbs' Inequality
 
@@ -314,6 +416,14 @@ static double kl_nats(const double *p, const double *q, int n)
 }
 ```
 
+Jensen's inequality has a simple picture: the chord joining two points of a
+concave curve such as `log` lies below the curve, so the average of the
+logarithms is at most the logarithm of the average.
+
+The infinite value when `qᵢ = 0 < pᵢ` is not a technicality. A model that
+declares an outcome impossible is refuted by a single occurrence of it, and
+the infinite surprisal says exactly that.
+
 **Example 9.5** (Gibbs' inequality for two coins). Let `p` be the fair coin
 and `q` the 90/10 coin. Then `D(p ‖ q) = ½ ln(25/9)` and
 `D(q ‖ p) = 0.9 ln 1.8 + 0.1 ln 0.2`. The program also draws 100,000 random
@@ -331,6 +441,13 @@ No pair gives a negative divergence, and the ratio never drops below 1. That
 is **Pinsker's inequality** `D(p ‖ q) ≥ ½‖p − q‖₁²` (nats), a quantitative
 Gibbs inequality: a small divergence forces closeness in total variation.
 
+The two measures complement each other. The total variation distance
+`½‖p − q‖₁` is a true distance, bounded by 1: the largest difference between
+the probabilities that `p` and `q` give to any single event. Relative entropy
+is not a distance, but it has the operational meanings of Sections 9.2.2
+and 9.3, and Pinsker's inequality converts a bound on it into a bound on the
+other.
+
 #### Asymmetry, Not a Metric
 
 Example 9.5 shows `D(p ‖ q) ≠ D(q ‖ p)`, so KL is not a distance. It also
@@ -344,6 +461,12 @@ triangle inequality just as `(a + b)² > a² + b²`. The quadratic form
 `Σδᵢ²/pᵢ` is the Fisher information metric: KL is locally the square of a
 genuine Riemannian distance between distributions.
 
+The weights `1/pᵢ` measure each change `δᵢ` relative to `pᵢ`: the same
+absolute change matters more for a rare outcome. The vibrating chain of
+[Chapter 4](04-normal-modes.md#the-mass-weighted-matrix-d) used the same
+device, rescaling each displacement by `√mᵢ` so that the kinetic energy
+became a plain sum of squares; here each change is rescaled by `1/√pᵢ`.
+
 **Example 9.6** (The triangle inequality fails). Take Bernoulli
 distributions with success probabilities `a = 0.1`, `b = 0.5`, `c = 0.9`.
 The second line checks the quadratic form for a coin perturbed by
@@ -356,11 +479,19 @@ small perturbation: D(0.5+1e-3 || 0.5) = 2.0000e-06, chi^2/2 = 2.0000e-06
 ```
 
 The direct route, `0.8 ln 9`, costs exactly twice the route via the midpoint,
-as for a squared distance. The asymmetry matters when fitting. Minimising
+as for a squared distance. A spring behaves the same way: the energy stored
+grows as the square of the stretch, so two half-stretches together store
+half the energy of one full stretch.
+
+The asymmetry matters when fitting. Minimising
 `D(p ‖ q)` over a model `q`, as maximum likelihood does, punishes `q` for
 being small where `p` has mass, so the fit spreads to cover all of `p`.
 Minimising `D(q ‖ p)`, as mean-field theory does (Section 9.3.1), punishes
-mass where `p` is small, so the fit locks onto one mode.
+mass where `p` is small, so the fit locks onto one mode. Fitting a single
+Gaussian to a distribution with two well-separated humps shows the
+difference plainly. The first choice gives a broad Gaussian straddling both
+humps, with much of its mass in the empty valley between them. The second
+gives a narrow Gaussian sitting on one hump and ignoring the other.
 
 #### Exercises
 
@@ -413,6 +544,20 @@ wrong `q` has `ℓᵢ = −log₂ qᵢ` and expected length, the **cross-entropy
 since `−log qᵢ = −log pᵢ + log(pᵢ/qᵢ)`. The divergence is the average number
 of extra bits per symbol paid for believing `q` when the truth is `p`.
 
+A picture makes this concrete. Draw all binary strings as a tree: the root
+branches into `0` and `1`, each of those into two more, and so on. A prefix
+code picks codewords of which none lies below another, and a codeword of
+length `ℓ` claims the subtree beneath it, a fraction `2^{−ℓ}` of the tree.
+The Kraft inequality says the claims cannot exceed the whole tree. Short
+codewords are expensive, so they should go to the commonest symbols; Morse
+code follows the same principle, giving the commonest English letter, E, a
+single dot.
+
+A code built for the wrong distribution misspends this budget, and the
+excess `D(p ‖ q)` is charged on every symbol sent, like a currency-exchange
+fee. A compressor tuned to English text and applied to French loses in just
+this way.
+
 **Example 9.7** (The price of the wrong code). For `p = (½, ¼, ⅛, ⅛)` the
 code `0, 10, 110, 111` achieves `H(p) = 1.75` bits. A code designed for the
 uniform `q` uses two bits per symbol:
@@ -439,6 +584,28 @@ distribution of `n` independent samples from `q` lands in a set `A` decays as
 Relative entropy is the **large-deviation rate**. For the coin the minimiser
 is the boundary point and the rate is `D(a ‖ ½)`.
 
+The minimisation picks the *least unlikely* way for the rare event to
+happen. Many empirical distributions lie in `A`, but their probabilities
+differ exponentially, so the total is dominated by the one closest to `q` in
+relative entropy, as a sum of exponentials is dominated by its largest
+term. For the coin, "60% heads or more" almost always happens with very
+nearly 60% heads: overshooting costs more exponent.
+
+For the coin the rate can also be seen directly. Stirling's formula gives
+`C(n, an) ≈ e^{n S(a)}` up to a prefactor, with `S(a)` the entropy of an
+`a`-coin in nats, and multiplying by `2^{−n} = e^{−n ln 2}` leaves the
+exponent `S(a) − ln 2 = −D(a ‖ ½)`. The large-deviation rate is the entropy
+lost by fixing the fraction of heads, the same counting as the typical
+sequences of Example 9.1.
+
+Sanov's formula extends the central limit theorem, which describes
+deviations of order `1/√n` with probabilities of order one, to deviations of
+fixed size. Near the mean the two agree: by the χ² form of Section 9.2.1,
+`D(a ‖ ½) ≈ 2(a − ½)²`, so `e^{−nD} ≈ e^{−2n(a − ½)²}`, the Gaussian tail
+with the variance `1/(4n)` of the sample fraction. At `a = 0.6` the
+quadratic gives 0.02 against the exact 0.020136; the gap widens with the
+deviation, which is where the Gaussian approximation to a tail fails.
+
 The prefactor can be found by hand here. Stirling's formula applied to the
 largest term `C(n, an) 2^{−n}` gives `e^{−nD}/√(2πn a(1 − a))`. Successive
 terms shrink by `(n − k)/(k + 1) ≈ (1 − a)/a = ρ`, so the tail is a geometric
@@ -464,7 +631,12 @@ P(at least 60% heads in n fair flips); D(0.6||0.5) = 0.020136 nats
 The rate `−ln P/n` approaches `D` from above, but slowly: the prefactor
 shifts it by roughly `ln n/(2n)`, and at `n = 10⁴` the excess over `D` is
 still almost 2%. The refined formula is accurate to 0.2% there, with an error
-falling like `1/n`.
+falling like `1/n`. Working in logarithms is the lesson of
+[§1.1.2](01-floating-point.md#112-the-rounding-model), where a probability
+built as a product of many small factors drifts out of the normal range of
+doubles. Here the factors
+`C(n, k)` and `2^{−n}` leave the range of doubles separately long before
+their product would, and far in the tail the product itself underflows.
 
 #### Exercises
 
@@ -508,6 +680,16 @@ For densities, `D(p ‖ q) = ∫ p ln(p/q) dx`. Unlike the differential entropy
 relative entropy is invariant under smooth changes of variable and stays
 non-negative.
 
+The reason fits in one line. Under a change of variable `x = g(u)` both
+densities pick up the same Jacobian factor `|g′(u)|`, which cancels in the
+ratio `p/q`, like a ratio of two prices quoted in the same currency. The
+differential entropy has no second density to cancel against: measuring `x`
+in millimetres instead of metres adds `ln 1000` to it. A density cut into
+cells of width `h` has a discrete entropy close to `−∫ p ln p dx − ln h`,
+which grows without bound as `h → 0`: a real number drawn from a density
+carries infinitely many bits. Section 9.4 shows a chaotic map reading them
+out one at a time.
+
 #### Deriving the Closed Form
 
 Let `p = N(μ₁, σ₁²)` and `q = N(μ₂, σ₂²)`. Then
@@ -521,6 +703,14 @@ Average over `p`. The second term gives `−½`. For the third, write
     D(N(μ₁,σ₁²) ‖ N(μ₂,σ₂²)) = ln(σ₂/σ₁) + (σ₁² + (μ₁ − μ₂)²)/(2σ₂²) − ½.
 
 For equal widths this is `(Δμ)²/(2σ²)`, the χ² form of Section 9.2.1.
+
+The closed form splits into two penalties that can be read separately. With
+`x = σ₁²/σ₂²`, the width terms combine to `½(x − 1 − ln x)`, which is
+non-negative by the inequality `ln x ≤ x − 1` of Exercise 9.7 and vanishes
+only for equal widths. The mean term `(μ₁ − μ₂)²/(2σ₂²)` measures the shift
+in units of the *model's* width `σ₂`: a shift that is large compared with
+the model's spread is a large surprise to the model. That denominator is
+what makes the two directions of Example 9.9 so different.
 
 **Example 9.9** (KL between two Gaussians). The program discretises both
 densities on `[−20, 20]` with cells of width `h = 10⁻³`, applies `kl_nats` to
@@ -547,6 +737,19 @@ for a Gaussian of width `σ` this behaves like `e^{−2π²σ²/h²}`. It is the
 aliasing argument of [Chapter 4](04-normal-modes.md) applied to quadrature,
 surveyed by Trefethen and Weideman (2014).
 
+The pendulum chapter met the same phenomenon for a periodic integrand
+([§5.3.2](05-pendulum.md#532-spectral-accuracy-of-the-rectangle-rule)).
+A Gaussian on the whole line behaves like a periodic function here: it has
+no endpoints, so the Euler–Maclaurin endpoint corrections that produce the
+`h²` error of the trapezoid rule are absent.
+
+| Integrand | Equal-spaced rule | Error |
+|---|---|---|
+| smooth, on an interval with endpoints | trapezoid or midpoint | `O(h²)` |
+| smooth and periodic, over one period | rectangle (Chapter 5) | geometric in `1/h` |
+| smooth, decaying fast on the whole line | midpoint (this section) | like `e^{−2π²σ²/h²}` for a Gaussian |
+| with a kink or integrable singularity | any | algebraic in `h` |
+
 **Example 9.10** (Spectral accuracy of the midpoint sum). The same divergence
 with coarse cells:
 
@@ -562,7 +765,8 @@ with coarse cells:
 
 Halving `h` from 1.0 to 0.5 takes the error from `3 × 10⁻⁸` to below
 rounding, where the `h²` law of the centred differences of
-[Chapter 1](01-floating-point.md) would gain a factor of 4. The real dangers are a
+[§1.3.1](01-floating-point.md#131-truncation-error-and-order) would gain a
+factor of 4. The real dangers are a
 truncated domain and integrands with kinks or singularities, such as the
 arcsine density of Section 9.4, for which convergence is only algebraic.
 
@@ -606,6 +810,11 @@ In a system at temperature `T`, relative entropy is, up to the factor `T`,
 the free energy above equilibrium. We use `k_B = 1`, so temperature is in
 energy units and entropy `S` in nats, as in [Chapter 10](10-ising.md).
 
+Until now the distributions have described messages and samples; from here
+they describe a physical system. Temperature acts as an exchange rate:
+multiplying nats by `T` converts them into energy, as a currency rate
+converts foreign money into local money.
+
 ### 9.3.1 The Variational Principle
 
 In contact with a heat bath, a system occupies microstate `i` of energy `Eᵢ`
@@ -613,6 +822,12 @@ with the Boltzmann probability `p_eq,i = e^{−Eᵢ/T}/Z`, where
 `Z = Σᵢ e^{−Eᵢ/T}` is the partition function. Jaynes (1957) argued that this
 is the maximum-entropy distribution for a given mean energy. The identity
 below makes that statement exact.
+
+Jaynes's argument reads statistical mechanics as inference: knowing only
+the mean energy, choose the distribution of largest entropy with that mean.
+Lagrange multipliers for normalisation and mean energy, as in Exercise 9.1
+with one more constraint, give `ln pᵢ = −α − βEᵢ`, the Boltzmann form, with
+`β = 1/T` the multiplier of the energy constraint.
 
 #### Nonequilibrium Free Energy
 
@@ -631,6 +846,11 @@ that is,
 
 The identity is exact for every `p` and needs nothing but the definitions.
 
+In words: the free energy of any distribution exceeds the equilibrium value
+by `T` times its relative entropy from the Boltzmann distribution. The
+energy term favours the ground state, the entropy term favours spreading
+over all states, and the Boltzmann distribution is the exact compromise.
+
 **Example 9.11** (Free energy of a two-level system). Two states with
 energies `0` and `1` at `T = 1`; compare `p = (½, ½)` with equilibrium. By
 hand, `F[p] = ½ − ln 2` and `F_eq = −ln(1 + e^{−1})`:
@@ -643,6 +863,10 @@ F[uniform] = -0.193147   F_eq = -0.313262   T*D(p||p_eq) = 0.120115
 
 The difference `0.120115` is the divergence. The uniform distribution has
 more entropy than equilibrium but pays more in energy than it gains in `TS`.
+The bookkeeping can be checked by hand. The uniform distribution's mean
+energy, `½`, exceeds the equilibrium value `0.268941` by `0.231059`. Its
+entropy, `ln 2`, exceeds the equilibrium entropy by `0.110944` nats, worth
+`0.110944` in energy at `T = 1`. The net cost is the difference, `0.120115`.
 
 #### Boltzmann Minimises F
 
@@ -653,7 +877,18 @@ inequality. Physically, `T·D(p ‖ p_eq)` is the maximum work extractable as a
 system prepared in `p` relaxes in contact with the bath; KL prices the
 nonequilibrium resource. Mean-field theory restricts `p` to a tractable
 family, such as independent spins, and minimises `F[p]` within it, which
-selects the member closest to `p_eq` in `D(p ‖ p_eq)`.
+selects the member closest to `p_eq` in `D(p ‖ p_eq)`. That is the
+mode-seeking direction of Section 9.2.1, and it shows: below the transition
+of the Ising model of [Chapter 10](10-ising.md) the best product
+distribution describes one of the two magnetised states, not their
+symmetric mixture.
+
+The work interpretation also runs backwards: preparing `p` from
+equilibrium costs at least `T·D(p ‖ p_eq)`. Erasing one bit of memory, a
+two-state memory with equal energies taken from the uniform distribution to
+a definite state, raises `D` from 0 to `ln 2` and so costs at least `T ln 2`
+of work. This is **Landauer's principle** (Landauer, 1961), the
+thermodynamic price of forgetting.
 
 **Example 9.12** (The variational principle, tested). Draw 16 energies in
 `[0, 3]`, set `T = 1.3`, and test the identity on 1000 random distributions
@@ -697,6 +932,9 @@ above the ground state. The divergence itself grows like `1/(2T)`.
 A Monte Carlo simulation, such as the Metropolis algorithm of
 [Chapter 10](10-ising.md), produces a sequence of distributions
 `p₀, p₁, p₂, …` approaching `p_eq`. Relative entropy measures the progress.
+Section 9.3.1 showed where the system ends up; this section shows how it
+gets there, and why it cannot turn back. Both tools are already familiar:
+eigenvalues give the rate, and Gibbs' inequality gives the direction.
 
 #### Stochastic Matrices and Stationary Distributions
 
@@ -714,6 +952,21 @@ Detailed balance has a spectral consequence. With `Π = diag(π)`, the matrix
 [Chapter 2](02-linear-algebra.md) computes reliably. One eigenvalue is 1;
 the others satisfy `|λ| ≤ 1`, and the second-largest modulus `|λ₂|` sets the
 speed of convergence.
+
+The symmetrisation is the trick that produced the mass-weighted matrix
+`D = M^{−1/2} K M^{−1/2}` of
+[Chapter 4](04-normal-modes.md#the-mass-weighted-matrix-d), with `√πᵢ` in
+place of the masses. There too the eigenvectors of the original matrix are
+orthogonal in a weighted inner product, with weights `mᵢ` there and `1/πᵢ`
+here (Exercise 9.19).
+
+Iterating `p_{t+1} = pₜP` is the power iteration of
+[§2.3.2](02-linear-algebra.md#232-power-and-inverse-iteration) applied to
+`Pᵀ`. The dominant eigenvalue is 1, with eigenvector `π`, and the other
+components of `p₀` decay like `λₖᵗ`, the slowest with ratio `|λ₂|`. In
+Chapter 2 we wanted the eigenvector and the convergence was the cost; here
+the eigenvector is known, and the convergence *is* the physics: the
+thermalisation of the simulation.
 
 **Example 9.13** (A Metropolis chain on an energy ladder). Six levels
 `Eᵢ = i`, `i = 0, …, 5`, at `T = 1.5`. From level `i`, propose `i ± 1` with
@@ -747,9 +1000,30 @@ is the **H-theorem** for Monte Carlo dynamics and the second law stated as an
 information inequality. It is `F`, not `S`, that is monotone; at fixed
 temperature `S` can fall (Exercise 9.20).
 
+The data-processing inequality has an everyday form: a photocopy of a
+photocopy never sharpens the image. A stochastic step blurs the difference
+between the current distribution and equilibrium, and since equilibrium is
+unchanged by the blur, the distribution must drift towards it.
+
+Compare Boltzmann's H-theorem for a dilute gas, which needed the assumption
+of molecular chaos and drew the reversibility objection: Hamiltonian
+dynamics preserves phase-space volume
+([§6.1.2](06-coupled-systems.md#612-conserved-quantities-and-phase-space-volume)),
+so the fine-grained entropy of an isolated system cannot change. The same
+holds for a deterministic, invertible step: a permutation matrix that
+preserves `π` only relabels states of equal probability and leaves
+`D(pₜ ‖ π)` constant. The Markov chain decreases `D` because its transitions
+are genuinely random. In a simulation the arrow of time is put in by hand,
+through the random-number generator.
+
 Near equilibrium, `pₜ − π ≈ cλ₂ᵗv₂` for the slowest mode, and the χ² form
 `D ≈ ½Σ(pₜ − π)ᵢ²/πᵢ` gives `D ∝ λ₂^{2t}`: successive divergences have ratio
-`λ₂²`.
+`λ₂²`. The squaring has the same origin as the quadratic accuracy of the
+Rayleigh quotient in
+[§2.3.2](02-linear-algebra.md#232-power-and-inverse-iteration). `D` is a
+quadratic function of the deviation near its minimum, so it converges with
+the square of the deviation's rate, as the eigenvalue estimate of
+Example 2.14 converged with the square of the vector's rate.
 
 **Example 9.14** (The H-theorem on the ladder). Start at the top level,
 `p₀ = (0, 0, 0, 0, 0, 1)`, and iterate with `markov_step`:
@@ -773,7 +1047,10 @@ program checks that `D` falls at each of the 60 steps, and the late-time
 ratio matches `λ₂²` to four digits; the residual is the next mode, not yet
 extinct. The thermalisation period of a Monte Carlo run, of order
 `1/(1 − |λ₂|)` steps, is exactly the wait for this divergence to become
-negligible.
+negligible. The same spectral gap returns in Chapter 10 from the other
+side, as the autocorrelation time of samples taken after equilibrium has
+been reached
+([§10.4.1](10-ising.md#1041-autocorrelation-and-error-bars)).
 
 #### Exercises
 
@@ -823,6 +1100,18 @@ until they become visible. This sub chapter measures that production for the
 logistic map `x ↦ r x(1 − x)` of [Chapter 7](07-logistic-map.md), and asks
 how much of a measured entropy is sampling noise.
 
+A physical picture helps. A baker kneading dough stretches it to twice its
+length and folds it back, over and over; two raisins that start close
+together soon sit on opposite sides of the loaf. The logistic map at
+`r = 4` is this baker in one dimension: by the tent-map conjugacy of
+[§7.4.2](07-logistic-map.md#742-the-map-at-r--4) each step stretches by two
+and folds at `x = ½`, reading off the next binary digit of the initial
+condition. An observer who sees only which half the point is in receives a
+fresh bit at each step, buried in the initial condition below any precision
+the observer could have specified. Chapter 7 measured this as the Lyapunov exponent of
+[§7.4.1](07-logistic-map.md#741-definition-and-periodic-orbits); here it is
+measured as information.
+
 ### 9.4.1 Block Entropies and the Entropy Rate
 
 To apply Shannon's theory to an orbit, we turn the real numbers `xₜ` into
@@ -851,6 +1140,10 @@ for (long i = 0; i < n + k - 1; i++) {
 }
 ```
 
+Symbolisation keeps one bit of `xₜ` per step, like a lamp that shows only
+whether the point is left or right of centre. Section 9.4.2 shows that, for
+the right cut, this crude device loses nothing in the long run.
+
 **Example 9.15** (The course's entropy rate). `H_8/8` at a chaotic and a
 periodic parameter, with the Lyapunov exponent of Chapter 7 from
 `lyapunov_logistic`:
@@ -869,6 +1162,22 @@ initial condition per step. At `r = 3.2` the orbit settles on the 2-cycle
 points lie above ½, so the stream is all ones and `H_k = 0` even before
 dividing by `k`. That is a coincidence of this parameter, not a property of
 periodic orbits.
+
+The three parameters used in this sub chapter sample the regimes of the
+bifurcation diagram of
+[§7.1.2](07-logistic-map.md#712-period-doubling-and-the-bifurcation-diagram).
+The next two examples fill in the middle row:
+
+| `r` | attractor | Lyapunov exponent | entropy rate `h` | excess entropy `C` |
+|---|---|---|---|---|
+| 3.2 | 2-cycle | negative | 0 | 0 (both points give symbol 1) |
+| 3.5 | 4-cycle | negative | 0 | 2 bits |
+| 4.0 | chaotic, arcsine density | `ln 2` | 1 bit per step | 0 |
+
+A negative exponent means no information is produced, whatever the symbols
+look like; the excess entropy records only how much must be learned to find
+the phase of the cycle. The table anticipates Pesin's identity of
+Section 9.4.2: the entropy rate follows the positive part of the exponent.
 
 #### Two Estimators and the Excess Entropy
 
@@ -890,6 +1199,14 @@ Feldman, 2003). Then
 
 so the block average converges like `1/k`, polluted by `C`, while the
 conditional estimator converges much faster.
+
+A taxi meter is a good model. A ride costs a fixed flag-drop fee `C` plus
+`h` per kilometre, so a ride of `k` kilometres costs `H_k = C + hk`. The
+total divided by the distance, `H_k/k`, overstates the rate on a short ride
+and approaches `h` only like `1/k`. The price of one more kilometre,
+`H_{k+1} − H_k`, is `h` exactly once the meter is running. The excess
+entropy is the flag-drop fee: a one-time charge for learning where in its
+pattern the process is.
 
 **Example 9.16** (Two estimators of the entropy rate). Both estimators at
 `k = 8` with `n = 2 × 10⁵` words:
@@ -995,6 +1312,14 @@ can be traced uniquely. A cut at, say, `x = 0.3` leaves the critical point
 inside a cell, where the points `½ ± δ` share symbol and image and cannot be
 told apart.
 
+In the language of the twenty questions of Section 9.1, the cut is the
+question asked at every step, and a generating partition is one whose
+answers eventually pin the point down. The cut at the critical point says
+which monotone branch the orbit used, and a branch can be followed
+backwards uniquely. A cut at `0.3` asks a question whose answer is partly
+predictable from earlier answers; part of each question is wasted, and the
+measured entropy rate falls short.
+
 At `r = 4` the conjugacy `x = sin²(πy/2)` turns the map into the **tent map**
 `y ↦ 1 − |1 − 2y|`, because `4 sin²(πy/2) cos²(πy/2) = sin²(πy)`. The tent
 map stretches each half of `[0, 1]` uniformly over the whole interval, so it
@@ -1002,7 +1327,17 @@ preserves the uniform measure, and the cut `x = ½` becomes `y = ½`. Each
 `k`-word is an interval of `y` of length exactly `2^{−k}`, so the symbols are
 independent fair bits, a **Bernoulli shift**, with `H_k = k`. Transforming
 the uniform density of `y` back to `x` gives the arcsine density
-`ρ(x) = 1/(π√(x(1 − x)))`.
+`ρ(x) = 1/(π√(x(1 − x)))`, the invariant density measured in
+[§7.4.2](07-logistic-map.md#the-invariant-density).
+
+A deterministic map that emits independent fair bits may sound
+paradoxical, but the book's xorshift* generator
+([Introduction](00-introduction.md#notation-and-conventions)) does the same
+on purpose. The difference lies in the supply of bits: the tent map draws on
+an initial condition of unlimited precision, a generator recycles a finite
+state, and a floating-point tent map dies once the binary digits of its
+starting value are used up
+([§7.4.3](07-logistic-map.md#743-floating-point-and-shadowing)).
 
 **Example 9.18** (The bit shift at r = 4). The program counts the 256
 eight-symbol words over `2²²` steps, compares each frequency with `1/256`
@@ -1035,6 +1370,29 @@ Ruelle's inequality `h_KS ≤ Σλᵢ⁺` holds. In bits per step, `h = λ/ln 2`
 the Lorenz system of [Chapter 8](08-lorenz.md) it predicts about 1.3 bits per
 unit time.
 
+Pesin's identity can be read as a budget. An initial condition known to
+`b` bits supports prediction for about `b/h` steps, after which every known
+bit has been used; the prediction horizon `ln(Δ/δ₀)/λ₁` of
+[§8.2.3](08-lorenz.md#823-predictability-and-finite-time-exponents) is the
+same statement in other units. Each extra decimal digit of accuracy is
+`log₂ 10 ≈ 3.32` bits, and at `h = λ/ln 2` bits per unit time it buys
+`ln 10/λ` more time, the fixed return on better data of Chapter 8. For the
+logistic map at `r = 4`, the 53 bits of a double last about 53 steps, as
+Exercise 7.19 found.
+
+Why only the positive exponents? A contracting direction makes
+distinguishable states indistinguishable: it destroys information about the
+past but creates no uncertainty about the future. The Lorenz spectrum of
+[§8.3](08-lorenz.md#83-the-lyapunov-spectrum) shows the split: `λ₁ > 0`
+produces the 1.3 bits per unit time, the zero exponent along the flow
+nothing, and the negative `λ₃` makes the sum negative, the volume
+contraction behind the fractal dimension of
+[§8.3.3](08-lorenz.md#833-exact-constraints). Ruelle's inequality is strict
+when the invariant measure is not smooth along the unstable directions, for
+instance on the chaotic set of the transient chaos of
+[§8.4.1](08-lorenz.md#841-below-the-hopf-point-ρ--20), which orbits leave:
+part of the stretching then goes into escape rather than into information.
+
 **Example 9.19** (Pesin's identity across the chaotic band). The program
 compares `λ/ln 2` from `lyapunov_logistic` with `h_12` from `2²²` words:
 
@@ -1051,7 +1409,10 @@ Agreement is within 3%. For `r < 4` the estimate lies above `λ/ln 2`, as it
 must since `h_k` decreases toward `h`: the symbol process has long memory,
 and words of length 12 do not yet capture it. At `r = 4` it lies slightly
 *below*, because `2¹³` word types counted from `2²²` samples bias the
-plug-in estimate low. Choosing `k` balances these opposite errors.
+plug-in estimate low. Choosing `k` balances these opposite errors. The
+comparison tests two independent computations against each other: `λ` comes
+from derivatives along one orbit, `h_12` from symbol statistics that never
+look at a derivative.
 
 #### Exercises
 
@@ -1079,13 +1440,21 @@ equals `½` at `x = ½`. Example 9.21 uses it for exact bin masses.
 
 Every entropy in this sub chapter was estimated from a finite sample. The
 resulting bias also gives a criterion for comparing histograms with theory.
+Every experimentalist knows that a finite sample brings random error; the
+twist here is that the error of an entropy estimate is also systematic,
+always in the same direction.
 
 #### The Plug-in Estimator Is Biased Low
 
 The **plug-in estimator** uses observed frequencies `p̂ᵢ = nᵢ/n` and
 computes `Ĥ = H(p̂)`. Since `H` is concave, Jensen gives
 `E[H(p̂)] ≤ H(E[p̂]) = H(p)`: fluctuations make a sample look more ordered
-than its source. Writing `p̂ᵢ = pᵢ + δᵢ`, with multinomial moments
+than its source. A small opinion poll shows the effect. Ask ten people a
+question with eight possible answers and some answers will receive no votes
+at all, so opinion looks more concentrated than it is; a large poll fills
+in the missing answers and the apparent order fades.
+
+Writing `p̂ᵢ = pᵢ + δᵢ`, with multinomial moments
 `E[δᵢ] = 0` and `E[δᵢ²] = pᵢ(1 − pᵢ)/n`, and expanding to second order,
 
     E[Ĥ] ≈ H − Σᵢ E[δᵢ²]/(2pᵢ) = H − (B − 1)/(2n)   nats,
@@ -1093,6 +1462,14 @@ than its source. Writing `p̂ᵢ = pᵢ + δᵢ`, with multinomial moments
 with `B` the number of bins of positive probability. In bits the bias is
 `(B − 1)/(2n ln 2)`; adding it back is the **Miller–Madow correction**.
 Paninski (2003) analyses better estimators.
+
+The bias has a familiar cousin. The sample variance `(1/n)Σ(xᵢ − x̄)²` of
+[§1.5.2](01-floating-point.md#152-mean-and-variance) underestimates the true
+variance by the factor `(n − 1)/n`, because the sample mean is fitted to the
+same data and sits closer to them than the true mean does. The plug-in
+entropy errs for the same reason: the sample is less surprising under its
+own frequencies than under the true ones. Both corrections count fitted
+parameters: one mean, or `B − 1` independent frequencies.
 
 **Example 9.20** (The plug-in entropy estimator is biased low). `n = 100`
 samples from the uniform distribution on 8 bins (3 bits), averaged over
@@ -1120,6 +1497,10 @@ of `n` samples from the *correct* density never gives `D = 0`, so a
 comparison of empirical and theoretical densities is meaningful only
 relative to this floor.
 
+Every measuring instrument has such a floor: a radio receiver hisses with
+its antenna disconnected. `(B − 1)/(2n)` is the hiss of a histogram, and
+more bins make it louder.
+
 **Example 9.21** (The noise floor of a density comparison). The program
 histograms `2²⁰` iterates at `r = 4` in 64 bins and compares with the exact
 arcsine masses `(2/π)[arcsin √((b+1)/64) − arcsin √(b/64)]`. It then
@@ -1139,7 +1520,12 @@ orbit's histogram is indistinguishable from the arcsine density at this
 sample size. Two caveats keep this honest: consecutive iterates are
 correlated, so the multinomial model is only approximate; and a
 floating-point orbit is not a true orbit, though it stays statistically
-faithful by the shadowing property of [Chapter 7](07-logistic-map.md).
+faithful by the shadowing property of
+[§7.4.3](07-logistic-map.md#743-floating-point-and-shadowing). The first
+caveat is the one Example 8.12 met for finite-time Lyapunov exponents in
+[§8.2.3](08-lorenz.md#823-predictability-and-finite-time-exponents):
+correlated samples carry less independent information than their number
+suggests ([§10.4.1](10-ising.md#1041-autocorrelation-and-error-bars)).
 
 #### Exercises
 
@@ -1189,6 +1575,8 @@ infinite, and the forward divergence is dominated by a nominal floor of
   Wiley, 2006.
 - E. T. Jaynes, *Information Theory and Statistical Mechanics*, Physical
   Review, 1957.
+- R. Landauer, *Irreversibility and Heat Generation in the Computing
+  Process*, IBM Journal of Research and Development, 1961.
 - I. N. Sanov, *On the Probability of Large Deviations of Random Variables*,
   Matematicheskii Sbornik, 1957.
 - R. R. Bahadur and R. Ranga Rao, *On Deviations of the Sample Mean*, Annals
