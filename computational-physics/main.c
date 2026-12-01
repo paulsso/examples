@@ -195,8 +195,9 @@ static void gauss_solve(double *A, double *b, double *x, int n)
     }
 }
 
-/* Cyclic Jacobi: repeatedly zero the largest off-diagonal element with a
- * plane rotation; the diagonal converges to the eigenvalues. Simple,
+/* Cyclic Jacobi: sweep over every off-diagonal pair (p,q) in row order,
+ * zeroing each with a plane rotation; the diagonal converges (quadratically,
+ * once off-diagonals are small) to the eigenvalues. Simple,
  * robust, and perfectly accurate for the symmetric matrices physics
  * produces. Eigenvalues are returned sorted ascending. */
 static void jacobi_eigenvalues(double *A, int n, double *eig)
@@ -422,7 +423,7 @@ static void demo_pendulum(void)
         if (fabs(T_sim - T_ell) > 1e-4 * T_ell) all_ok = 0;
     }
     check("simulated periods match elliptic integrals to 0.01%", all_ok);
-    printf("the linear approximation is already 10%% wrong at theta0 = 2 —\n"
+    printf("the linear approximation is already 33%% wrong at theta0 = 2 —\n"
            "nonlinearity is not a small correction\n");
 }
 
@@ -752,7 +753,7 @@ static void demo_information(void)
           rate_periodic < 0.3);
     printf("Pesin's identity in action: entropy rate ~ lambda/ln2 = %.3f —\n"
            "the Lyapunov exponent of Ch7 IS an information rate\n",
-           log(2.0) / log(2.0));
+           lyapunov_logistic(4.0) / log(2.0));   /* Ch7's measured lambda */
 }
 
 /* ===========================================================================
@@ -935,7 +936,9 @@ static void demo_quantum_dynamics(void)
     const int n = 800;
     const double L = 80.0, h = L / n, dt = 0.005;
     const double x0 = -15.0, k0 = 2.0, sigma = 2.0;
-    const double V0 = 2.0, bar_lo = 0.0, bar_hi = 1.0;   /* V0 = E = k0^2/2 */
+    /* V0 = E = k0^2/2. On this h = 0.1 grid the test x in [0, 1] selects
+     * 11 points, so the LATTICE barrier is 1.1 wide (see THEORY.md §12). */
+    const double V0 = 2.0, bar_lo = 0.0, bar_hi = 1.0;
 
     double complex *psi = malloc((size_t)n * sizeof(double complex));
     double complex *rhs = malloc((size_t)n * sizeof(double complex));

@@ -5,7 +5,9 @@ nonlinear systems** into **chaos**, finishing with simulations in
 **information theory**, **thermodynamics**, and **quantum mechanics**.
 C is the engine; bash and Python provide the supporting scripts
 (orchestration and ASCII plotting). The course text is
-[DOCUMENTATION.md](DOCUMENTATION.md).
+[DOCUMENTATION.md](DOCUMENTATION.md); [THEORY.md](THEORY.md) is the
+companion with derivations, error analysis, exercises and self-checking
+worked examples.
 
 **The discipline: every chapter verifies itself against exact analytic
 results** — the program is a physics test suite with 34 PASS/FAIL checks
@@ -14,6 +16,7 @@ and a final scorecard, deterministic on every run (seeded RNG).
 ```bash
 make run     # all 12 chapters in ~0.3 s -> scorecard: 34/34 checks passed
 ./run.sh     # the same, plus ASCII renders of the data
+make theory  # THEORY.md's worked examples -> theory scorecard: 85/85
 make clean
 ```
 
@@ -47,9 +50,11 @@ wave packet split in two by a barrier it classically could not cross.
 |---|---|
 | `main.c` | All 12 chapters, C11 + libm only (~1100 lines) |
 | `DOCUMENTATION.md` | The course text: theory, methods, verified numbers |
+| `THEORY.md` | Companion: derivations, error analysis, exercises, test sketches |
+| `theory_examples.c` | THEORY.md's worked examples, self-checking (`make theory`) |
 | `plot.py` | Stdlib-Python ASCII density plotter for `out/*.dat` |
 | `run.sh` | bash orchestration: build → run → render |
-| `Makefile` | `run`, `plots`, `debug`, `clean` |
+| `Makefile` | `run`, `plots`, `theory`, `debug`, `clean` |
 
 Natural units (ħ = m = 1) throughout. Requires `gcc`, `make`, `python3`,
 `bash` — nothing else.
