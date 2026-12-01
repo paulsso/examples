@@ -1305,6 +1305,11 @@ int main(void)
                tauE16, 100 * sqrt(4 * tauE16 / 4000));
         CHECK(sqrt(4 * tauE16 / 4000) > 0.1 && sqrt(4 * tauE16 / 4000) < 0.2, "about 15%%");
         /* 10.24: window bias */
+        /* discussion: open 4x4 lattice has L^2 - (L-2)^2 border sites; Gray code 7 -> 8 */
+        printf("discussion: border sites of an open 4x4 lattice = %d of 16; binary 0111 -> 1000 changes %d bits\n",
+               16 - 2 * 2, __builtin_popcount(7 ^ 8));
+        CHECK(16 - (4 - 2) * (4 - 2) == 12, "12 of 16 sites on the border");
+        CHECK(__builtin_popcount(7 ^ 8) == 4, "binary counter 7 -> 8 flips four bits");
         printf("window bias: e^-6 = %.4f\n", exp(-6.0));
         CHECK_CLOSE(exp(-6.0), 0.0025, 5e-5, "e^-6");
         /* 10.25: L = 64 cost */
