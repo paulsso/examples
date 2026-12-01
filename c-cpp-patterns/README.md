@@ -53,16 +53,21 @@ make            # build the `main` binary
 make run        # build and run in one step
 make debug      # rebuild with -g -O0 for debugging
 make sanitize   # ASan+UBSan build and run — must be clean
+make theory     # THEORY.md worked examples: -O2 and ASan+UBSan, self-checking
 make clean      # remove binaries
 ```
 
 The build uses `-std=c++17 -Wall -Wextra -pedantic -pthread` and compiles
-warning-free.
+warning-free. `make theory` uses the same warning flags with `-std=c++23`
+(its Chapter 2 measures `std::expected`), so it needs g++ 13 or newer.
 
 ## Layout
 
 | File | Purpose |
 |---|---|
 | `DOCUMENTATION.md` | **The course text** — concepts, causes, costs, nuance |
+| [`THEORY.md`](THEORY.md) | Theory companion: exception-safety guarantees, error-handling cost models, UB and the as-if rule, Liskov substitution, rule of 0/3/5 — with exercises and test sketches |
+| `theory_examples.cpp` | Self-checking worked examples for THEORY.md (`make theory`) |
+| `theory_ub.cpp` | UB snippets compiled to assembly; `theory_examples` asserts what the optimizer deleted |
 | `main.cpp` | Runnable side-by-side demonstrations |
 | `Makefile` | Builds the `main` binary; includes a sanitizer target |

@@ -9,6 +9,9 @@
 #                   Sanitizers are part of the course's message (Chapter 6):
 #                   warnings catch bugs at compile time, sanitizers catch
 #                   the rest at test time.
+#   make theory   - build and run theory_examples (the THEORY.md worked
+#                   examples, self-checking) at -O2 and again under
+#                   ASan+UBSan; also emits the Chapter 6 assembly it inspects
 #   make clean    - remove build artifacts
 # ============================================================================
 
@@ -42,6 +45,38 @@ sanitize:
 		-o $(TARGET)-sanitized $(SRCS)
 	./$(TARGET)-sanitized > /dev/null && echo "sanitized run: CLEAN"
 
+# ---------------------------------------------------------------------------
+# THEORY.md companion. Same warning flags as the course build; the standard
+# is C++23 because Chapter 2 measures std::expected. theory_ub.cpp is only
+# ever compiled to assembly: the examples binary reads the two .s files and
+# asserts which instructions the optimizer deleted (Chapter 6).
+# ---------------------------------------------------------------------------
+THEORY_CXXFLAGS = -std=c++23 -Wall -Wextra -pedantic -O2 -pthread
+THEORY_ASMFLAGS = -std=c++23 -Wall -Wextra -pedantic -O2 -S \
+                  -fno-asynchronous-unwind-tables -fcf-protection=none
+THEORY_DIALECT  = -fwrapv -fno-strict-aliasing -fno-delete-null-pointer-checks
+
+theory_examples: theory_examples.cpp
+	$(CXX) $(THEORY_CXXFLAGS) -o $@ $<
+
+theory_examples-sanitized: theory_examples.cpp
+	$(CXX) -std=c++23 -Wall -Wextra -pedantic -g -O1 -pthread \
+		-fsanitize=address,undefined -fno-sanitize-recover=undefined \
+		-fno-omit-frame-pointer -o $@ $<
+
+theory_ub.s: theory_ub.cpp
+	$(CXX) $(THEORY_ASMFLAGS) -o $@ $<
+
+theory_ub_dialect.s: theory_ub.cpp
+	$(CXX) $(THEORY_ASMFLAGS) $(THEORY_DIALECT) -o $@ $<
+
+.PHONY: theory
+theory: theory_examples theory_examples-sanitized theory_ub.s theory_ub_dialect.s
+	./theory_examples theory_ub.s theory_ub_dialect.s
+	./theory_examples-sanitized theory_ub.s theory_ub_dialect.s > /dev/null \
+		&& echo "sanitized theory run (ASan+UBSan): CLEAN"
+
 .PHONY: clean
 clean:
-	rm -f $(TARGET) $(TARGET)-sanitized
+	rm -f $(TARGET) $(TARGET)-sanitized theory_examples theory_examples-sanitized \
+		theory_ub.s theory_ub_dialect.s
