@@ -1108,6 +1108,54 @@ static void exercise_answers(void)
         CHECK(k == 52, "52 halvings");
         CHECK_CLOSE(nextafter(2.0, 4.0) - 2.0, 4.4e-16, 0.05e-16, "spacing of doubles near 2");
     }
+
+    printf("\n--- Numbers quoted in the discussion\n");
+
+    /* Example 2.1 discussion: x3 = 0.5 - 2^-53 is one ulp of 0.5's binade
+     * below 0.5, i.e. two of the finer ticks of [1/4, 1/2). */
+    {
+        double A[16], b[4], x[4];
+        const double x_true[4] = { 1.0, -2.0, 0.5, 3.0 };
+        matvec(A4, 4, x_true, b);
+        memcpy(A, A4, sizeof A);
+        gauss_solve(A, b, x, 4);
+        double up = nextafter(0.5, 1.0) - 0.5, down = 0.5 - nextafter(0.5, 0.0);
+        printf("Ex 2.1: 0.5 - x3 = %.3e; spacing above 0.5 %.3e, below %.3e\n",
+               0.5 - x[2], up, down);
+        CHECK(up == ldexp(1.0, -53) && down == ldexp(1.0, -54), "spacings 2^-53 above, 2^-54 below 0.5");
+        CHECK(0.5 - x[2] == up && 0.5 - x[2] == 2 * down, "x3 is one coarse tick, two fine ticks below 0.5");
+    }
+
+    /* Example 2.7 discussion: the perturbation changes b2 - b1 by 2e-8,
+     * relatively 2e-4, the same relative change as in x. */
+    {
+        double d = 1e-4, pert = 1e-8;
+        double diff0 = (2 + d) - 2, diff1 = (2 + d - pert) - (2 + pert);
+        double chg = fabs(diff1 - diff0);
+        printf("Ex 2.7: b2 - b1 changes by %.3e, relatively %.3e\n", chg, chg / diff0);
+        CHECK_CLOSE(chg, 2e-8, 1e-6, "b2 - b1 changes by 2e-8");
+        CHECK_CLOSE(chg / diff0, 2e-4, 1e-6, "relative change 2e-4");
+    }
+
+    /* Example 2.12 discussion: lambda_2 is roughly four times lambda_1. */
+    {
+        double r = laplacian_eig(2, 10) / laplacian_eig(1, 10);
+        printf("Ex 2.12: lambda_2/lambda_1 = %.4f\n", r);
+        CHECK(r > 3.8 && r < 4.0, "lambda_2 roughly 4 lambda_1");
+    }
+
+    /* Section 2.2.2 discussion: the Hilbert solve's growth factor is of order 1. */
+    {
+        int n = 12;
+        double *LU = xcalloc((size_t)n * n, sizeof *LU);
+        int perm[12];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) LU[i * n + j] = 1.0 / (i + j + 1);
+        lu_factor(LU, n, perm);
+        printf("Hilbert n = 12: growth factor rho = %.4f\n", g_growth);
+        CHECK(g_growth <= 2.0, "Hilbert growth factor of order 1");
+        free(LU);
+    }
 }
 
 int main(void)

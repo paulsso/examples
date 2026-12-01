@@ -4,11 +4,13 @@ Almost every computation in this book ends in linear algebra: implicit time step
 
 This chapter asks two questions about such routines. **How accurate is the answer?** [Chapter 1](01-floating-point.md) showed that each floating-point operation commits a relative error of about `ε = 2⁻⁵² ≈ 2.2×10⁻¹⁶`. A linear solve performs about `(2/3)n³` operations, yet for most matrices the answer is good to nearly full precision, while for some it is wrong in every digit. Two ideas explain the difference: the *backward stability* of an algorithm and the *conditioning* of a problem. **How fast does an eigenvalue method converge?** Each rate, from linear to cubic, can be predicted from the spectrum.
 
+The first question is the matrix version of a distinction drawn in [§1.2.2](01-floating-point.md#122-condition-numbers-and-stable-rewriting). There, `1 − cos x` was a well-conditioned problem ruined by a bad formula, while `(1 + 10⁻¹⁵) − 1` was an ill-conditioned problem that no formula could rescue. A linear solve can fail in either way, and the two failures need opposite cures. A useful picture is a lever. The algorithm decides how hard the rounding errors push on the data; the problem decides how long the lever arm is between the data and the answer. A backward-stable algorithm pushes with a force of about `ε`, and the condition number `κ` is the length of the arm. The answer moves by about `κε`, and no amount of care in the pushing can shorten the arm. Sub chapters 2.1 and 2.2 measure the push and the arm separately.
+
 After this chapter you can solve `Ax = b` with partial pivoting and say why it works, bound the error of the result by the condition number, predict and measure the convergence rate of the standard eigenvalue iterations, and find any eigenvalue of a symmetric tridiagonal matrix by counting signs. The model problem throughout is tridiag(−1, 2, −1), the discrete second derivative, whose eigenvalues are known exactly. It is the stiffness matrix of [Chapter 4](04-normal-modes.md)'s chain and the kinetic energy of [Chapter 11](11-quantum-stationary.md)'s particle in a box.
 
 ## 2.1 Solving Ax = b: Gaussian Elimination and Its Stability
 
-Gaussian elimination is still the right algorithm for a dense linear system. We write it as a factorization, add pivoting, count the cost, and state the theorem that makes it trustworthy.
+Gaussian elimination is still the right algorithm for a dense linear system. We write it as a factorization, add pivoting, count the cost, and state the theorem that makes it trustworthy. The method is the one taught in school for two or three unknowns; what changes for a large matrix is that every one of its roughly `(2/3)n³` operations rounds, and we need a reason to believe the errors do not pile up.
 
 ### 2.1.1 Elimination as a Factorization
 
@@ -19,6 +21,10 @@ Elimination reduces `A` to upper-triangular form and then solves from the bottom
 In step `k`, for each row `i > k` we subtract `l_ik = a_ik/a_kk` times row `k` from row `i`, zeroing the entry below the pivot `a_kk`. That is multiplication on the left by a unit lower-triangular matrix `L_k`: the identity with `−l_ik` in column `k` below the diagonal. After `n − 1` steps `L_{n−1}⋯L_1 A = U` is upper triangular. Each `L_k` is inverted by flipping the signs of its multipliers, and the product of the inverses collects the multipliers in place:
 
     A = LU,   L = unit lower triangular with entries l_ik below the diagonal.
+
+Why do the multipliers land in `L` unchanged, when a product of matrices usually mixes its factors' entries? Write `L_k⁻¹ = I + l_k e_kᵀ`, with `l_k` the column vector holding `l_{k+1,k}, …, l_{nk}` and zeros above. Then `L = L_1⁻¹L_2⁻¹⋯L_{n−1}⁻¹`, and every cross term contains `e_jᵀ l_k` with `j < k`, which is zero because `l_k` has nothing in rows `1, …, k`. The product is therefore `I + Σ_k l_k e_kᵀ`: the columns of multipliers simply sit side by side. (In the other order, `L_{n−1}⋯L_1`, the cross terms do not vanish, which is why we collect the *inverses*.)
+
+Read `A = LU` as a recipe card: `L` records *which* row operations turn `A` into `U`, the expensive part, which depends only on `A`. Any new right-hand side is processed by replaying the recorded operations on it, which is exactly forward substitution.
 
 Then `Ax = b` takes two triangular solves: forward substitution `Ly = b` (`y_i = b_i − Σ_{j<i} l_ij y_j`) and back substitution `Ux = y` (`x_i = (y_i − Σ_{j>i} u_ij x_j)/u_ii`). The factorization does not depend on `b`, so inverse iteration below and the Crank–Nicolson propagator of [Chapter 12](12-quantum-dynamics.md) factor once and solve many times. The course's `gauss_solve` applies the row operations to `b` as it goes (forward substitution on the fly) and then back-substitutes.
 
@@ -38,7 +44,7 @@ x = (1, -2, 0.49999999999999989, 3)
 max |x - x_true| = 1.11e-16   max |b - A x| = 8.88e-16
 ```
 
-Three components are exact. The third is `0.5 − 2⁻⁵³`, an error of `ε/2 = 1.11×10⁻¹⁶`, the "1.1×10⁻¹⁶" quoted in the course text.
+Three components are exact. The third is `0.5 − 2⁻⁵³`, an error of `ε/2 = 1.11×10⁻¹⁶`, the "1.1×10⁻¹⁶" quoted in the course text. Doubles between ½ and 1 are spaced `2⁻⁵³` apart, and those just below ½ half as far ([§1.1.1](01-floating-point.md#111-representing-real-numbers)), so the solver missed by one tick of the ruler at the scale of 0.5 (two of the finer ticks below it). That is close to the best one can hope for, and a useful benchmark for what "accurate" will mean below. The residual `b − Ax̂` is of the order of one ulp of the entries of `b`, for the same reason.
 
 #### Partial Pivoting
 
@@ -63,6 +69,8 @@ partial pivoting:      x = (1.000000000000000, 1.000000000000000)
 
 The matrix is harmless (inverse entries of order 1); the failure belongs to the algorithm. Section 2.2 meets the opposite case.
 
+Follow the lost information step by step. The entry `a₂₂ = 1` is the only place the matrix records that the second row differs from a multiple of the first. Subtracting `10²⁰` times the first row adds `−10²⁰` to it, and at that magnitude the doubles are spaced far more than 1 apart, so the 1 is absorbed, exactly as `10¹⁶ + 1` rounded back to `10¹⁶` in Example 1.2. The same happens to `b₂ = 2`. The system the computer now holds has forgotten the second equation's own coefficients. Back substitution then computes `1 − x₂` with `x₂ = 1`, a subtraction of equal numbers, and divides the resulting zero by `10⁻²⁰`: the catastrophic cancellation of [§1.2.1](01-floating-point.md#121-catastrophic-cancellation), with the damage done one step earlier, at the rounding. The picture is a truck scale used to weigh a letter: the scale is accurate to its own resolution, but the letter is below it. Pivoting chooses the order of operations so that a large quantity is never added to a small one that still matters.
+
 #### The Cost of LU
 
 Count floating-point operations ("flops"). At step `k` there are `m = n − k` rows below the pivot; each needs one division and `m` multiply–subtract pairs, so the step costs `m + 2m²`. Summing over `m = 1, …, n − 1`,
@@ -70,6 +78,17 @@ Count floating-point operations ("flops"). At step `k` there are `m = n − k` r
     flops(LU) = n(n−1)/2 + (n−1)n(2n−1)/3 = (2/3)n³ − n²/2 − n/6.
 
 Forward substitution with unit `L` costs `n(n−1)` flops and back substitution `n²`. So factoring is `O(n³)` and each further solve `O(n²)`.
+
+The sum is easy to see geometrically. Step `k` updates an `m × m` block, and as `k` advances the blocks shrink like the layers of a stepped pyramid with square cross-sections. The volume of a pyramid of height `n` on an `n × n` base is `n³/3`, and each updated entry costs two flops, which gives the leading `(2/3)n³`. The scalings are what matter in practice:
+
+| task | flops (leading term) | doubling `n` multiplies the cost by |
+|---|---|---|
+| factor `A = LU` | `(2/3)n³` | 8 |
+| one solve with a stored `LU` | `2n²` | 4 |
+| form `A⁻¹` explicitly | `2n³` | 8 |
+| tridiagonal elimination | `O(n)` | 2 |
+
+The last row anticipates the Thomas algorithm of [§12.2.2](12-quantum-dynamics.md#1222-solving-the-implicit-step-the-thomas-algorithm): when the matrix has only three nonzero diagonals, each step touches a constant number of entries, and the pyramid collapses to a line. Exploiting the zeros of a matrix changes the cost far more than any tuning of the dense loop.
 
 **Example 2.3** (counting the flops of LU). The program's `lu_factor` counts every division and multiply–subtract on random matrices:
 
@@ -111,6 +130,8 @@ Rounding errors are proportional to the intermediate entries `a_ij^{(k)}`, so wh
 
     ρ = max_{i,j,k} |a_ij^{(k)}| / max_{i,j} |a_ij|.
 
+The reason is the standard model of [§1.1.2](01-floating-point.md#112-the-rounding-model): every operation commits a relative error of at most `u`, so the *absolute* error committed when an entry is updated is about `u` times the size of that entry. If the intermediate entries stay comparable to those of `A`, the errors are comparable to rounding the data once. If they grow far beyond the data, so does the absolute error, while the answer is still made from numbers of the original size. `ρ` is the gain of an amplifier placed between the rounding noise and the result.
+
 With `|l_ik| ≤ 1`, one step gives `|a_ij − l_ik a_kj| ≤ |a_ij| + |a_kj|`, at most doubling the largest entry, so `ρ ≤ 2ⁿ⁻¹`. Wilkinson (1961) showed the bound is attained by the matrix with ones on the diagonal, −1 below it, and ones in the last column.
 
 **Example 2.4** (Wilkinson's matrix: growth factor 2^(n-1)). For `n = 4`,
@@ -141,6 +162,10 @@ Wilkinson's (1961) central theorem says what elimination with partial pivoting c
 
 with `c` a modest constant. Such an algorithm is **backward stable**: its answer is exactly right for data that differ from the given data by about the rounding error. Data are rarely known better than that.
 
+The idea is not new to the reader. A single correctly rounded operation is backward stable in the strongest sense: `fl(a + b) = (a + b)(1 + δ)` is the *exact* sum of `a(1 + δ)` and `b(1 + δ)`. The recursive-summation bound of [§1.5.1](01-floating-point.md#151-adding-many-numbers) says the same about a long sum: the computed `ŝₙ` is the exact sum of terms each perturbed by a relative amount of at most `(n − 1)u`. Wilkinson's theorem extends this way of thinking from a sum to the whole of elimination. Instead of chasing each rounding error forward to the answer, which quickly becomes hopeless, it pushes all of them *back* onto the data, where they can be compared with the uncertainty that the data have anyway.
+
+An everyday picture: a driver who delivers exactly to the house one number away from the written address. On most streets that house is next door; on an ill-conditioned street it is across town. Backward stability is a statement about the driver, conditioning about the street.
+
 The **backward error** of any approximate solution can be measured afterwards. Rigal and Gaches (1967) showed that the smallest relative perturbation of `A` for which `x̂` is exact is
 
     η(x̂) = ‖r‖ / (‖A‖ ‖x̂‖),   r = b − A x̂.
@@ -159,6 +184,16 @@ kappa_1(A) = 9.47e+04   forward error = 6.60e-13   (kappa*eps = 2.10e-11)
 ```
 
 The growth factor 20 is below `n^{2/3} ≈ 34` and fifty-eight orders below the bound. The backward error is `2.4ε`: `x̂` solves a system whose matrix differs from `A` in the sixteenth digit. The forward error is a thousand times larger, but below `κε`, with `κ` the condition number of the next section.
+
+The three printed quantities answer three different questions, and it helps to keep them apart:
+
+| quantity | question it answers | who controls it | Example 2.5 |
+|---|---|---|---|
+| growth factor `ρ` | how much did intermediate entries grow? | the algorithm (pivoting) | 20.20 |
+| backward error `η` | for how nearby a matrix is `x̂` exact? | the algorithm, through `ρ` | `2.44ε` |
+| forward error | how far is `x̂` from `x_true`? | the algorithm *and* the problem | `6.60×10⁻¹³` |
+
+Only the first two can be computed without knowing the answer, which is why they are what a production solver reports. The forward error can be estimated from them once the condition number is known, and that is the bridge to Section 2.2.
 
 #### Exercises
 
@@ -198,6 +233,8 @@ No; its forward error is `5.3×10⁻¹⁰`. The residual is itself computed in f
 
 Backward stability says the algorithm answered a nearby question exactly. Whether that answer is close to the true one depends on the problem alone.
 
+[§1.2.2](01-floating-point.md#122-condition-numbers-and-stable-rewriting) defined the condition number of a scalar function, `κ_f = |x f′(x)/f(x)|`, as relative output change per relative input change. Solving `Ax = b` is a function too, from `(A, b)` to `x`. Two things change: sizes of vectors need a norm, and since a vector can be perturbed in many directions, the condition number is the *worst* amplification over all of them. The rule of thumb of Example 1.8 survives unchanged: relative error ≈ condition number × relative input error.
+
 ### 2.2.1 Norms and the Condition Number
 
 To call a perturbation "small" we need sizes for vectors and matrices.
@@ -205,6 +242,10 @@ To call a perturbation "small" we need sizes for vectors and matrices.
 #### Vector and Matrix Norms
 
 A **vector norm** is a length: positive for `x ≠ 0`, `‖αx‖ = |α|‖x‖`, and the triangle inequality. Common ones are `‖x‖₁ = Σ|x_i|`, `‖x‖₂ = (Σx_i²)^{1/2}` and `‖x‖_∞ = max|x_i|`. Each induces a **matrix norm**, the largest stretching factor `‖A‖ = max_{x≠0} ‖Ax‖/‖x‖`, so that `‖Ax‖ ≤ ‖A‖‖x‖` and `‖AB‖ ≤ ‖A‖‖B‖`. In practice `‖A‖₁` is the largest absolute column sum, `‖A‖_∞` the largest row sum, and `‖A‖₂` the largest singular value, which for symmetric `A` is `max|λ|`. The **Frobenius norm** `‖A‖_F = (Σa_ij²)^{1/2}` is not induced, but is cheap and invariant under orthogonal transformations, which the Jacobi method of Section 2.4.1 relies on. Also `‖A‖₂ ≤ ‖A‖_F` and `‖A‖₂ ≤ (‖A‖₁‖A‖_∞)^{1/2}`.
+
+The vector norms measure distance in a city three ways: as the crow flies (`‖x‖₂`), by taxicab, block by block (`‖x‖₁`), and by the longest single leg (`‖x‖_∞`). They never disagree wildly, `‖x‖_∞ ≤ ‖x‖₂ ≤ ‖x‖₁ ≤ n‖x‖_∞`, a factor that hardly matters next to "16 digits minus `log₁₀ κ`", so we use whichever is cheapest: `‖·‖₁` and `‖·‖_∞` for computing, `‖·‖₂` for theory.
+
+Picture an induced norm by what `A` does to the unit ball. In the 2-norm the unit circle becomes an ellipse, and `‖A‖₂` is its longest semi-axis. Submultiplicativity then needs no algebra: `B` stretches by at most `‖B‖`, then `A` by at most `‖A‖`. And `‖A⁻¹‖₂` is one over the *shortest* semi-axis, so `κ₂` below is the ratio of the two axes.
 
 **Example 2.6** (four norms of the 4x4 matrix). For Example 2.1's matrix the column sums are 6, 8, 9, 5, so `‖A‖₁ = 9`, and by symmetry `‖A‖_∞ = 9`. The squared entries sum to exactly 100, so `‖A‖_F = 10`. The matrix is symmetric and strictly diagonally dominant with positive diagonal, hence positive definite, and `‖A‖₂` is its largest eigenvalue, from `jacobi_eigenvalues`:
 
@@ -219,7 +260,7 @@ The eigenvalues sum to the trace 18 and their squares to `‖A‖_F² = 100`; bo
 
 #### The Condition Number and the Perturbation Bound
 
-If `Ax = b` and `A(x + δx) = b + δb`, then `δx = A⁻¹δb`, so `‖δx‖ ≤ ‖A⁻¹‖‖δb‖`. Dividing by `‖x‖ ≥ ‖b‖/‖A‖`,
+If `Ax = b` and `A(x + δx) = b + δb`, then `δx = A⁻¹δb`, so `‖δx‖ ≤ ‖A⁻¹‖‖δb‖`. For a *relative* error we divide by `‖x‖`, and need a lower bound on it: from `b = Ax`, `‖b‖ ≤ ‖A‖‖x‖`, that is `‖x‖ ≥ ‖b‖/‖A‖`. Dividing,
 
     ‖δx‖/‖x‖ ≤ ‖A‖‖A⁻¹‖ · ‖δb‖/‖b‖ = κ(A) · ‖δb‖/‖b‖.
 
@@ -228,6 +269,8 @@ The **condition number** `κ(A) = ‖A‖‖A⁻¹‖ ≥ 1` is the worst-case a
     ‖x̂ − x‖/‖x‖ ≲ κ(A) · ‖δA‖/‖A‖ ~ κ(A) · n · ε.
 
 The algorithm controls the backward error; the problem, through `κ`, decides how much reaches the answer. **Expect to lose about log₁₀ κ of a double's 16 digits.** The bound is attained when `δb` lies along the direction `A⁻¹` stretches most.
+
+In words, `κ` combines two worst cases, one per inequality: `x` along the direction `A` stretches most (a large `b` from a modest `x`), and `δb` along the direction it stretches *least* (a large `δx` from a small `δb`). In the ellipse picture, `b` sits at the end of the long axis and its error points along the short one. For a symmetric matrix these directions are eigenvectors and `κ₂ = |λ|_max/|λ|_min`. Compare the condition number of subtraction in [§1.2.2](01-floating-point.md#122-condition-numbers-and-stable-rewriting), `κ = (|a| + |b|)/|a − b|`, large when the answer is a small difference of large data. Example 2.7 is that subtraction in disguise.
 
 **Example 2.7** (a nearly singular 2x2 system amplifies kappa). Let `A` have rows `(1, 1)` and `(1, 1 + δ)` with `δ = 10⁻⁴`. Then `A⁻¹` is `1/δ` times the matrix with rows `(1 + δ, −1)` and `(−1, 1)`, so `κ_∞ = (2 + δ)²/δ = 40004`. With `b = (2, 2 + δ)` the solution is `(1, 1)`. Perturb `b` by `10⁻⁸·(1, −1)`, the worst direction:
 
@@ -240,13 +283,17 @@ kappa_inf = (2 + delta)^2/delta = 40004.0
 
 A change in the ninth digit of `b` moves the fourth digit of `x`, amplified by exactly `κ_∞`. Even the unperturbed solve is off by `2×10⁻¹²`, within a small factor of `κε ≈ 9×10⁻¹²`.
 
+Two pictures explain the amplification. Geometrically, each equation is a line in the `(x₁, x₂)` plane, and here the two lines are nearly parallel, meeting at an angle of order `δ`; shifting one sideways by a hair slides the crossing point far along both, like the junction of two nearly parallel roads. Algebraically, subtracting the first equation from the second gives `δ·x₂ = b₂ − b₁`: the unknown comes from a difference of nearly equal data, divided by a small number. The perturbation changed `b₂ − b₁ = 10⁻⁴` by `2×10⁻⁸`, a relative change of `2×10⁻⁴`, exactly the change seen in `x`. This is the cancellation of [§1.2.1](01-floating-point.md#121-catastrophic-cancellation) inside the matrix, and no algorithm can avoid it: the information is not in the data.
+
 #### The Condition Number of the Model Problem
 
 For a symmetric positive-definite matrix `κ₂ = λ_max/λ_min`. With the eigenvalues `λ_k = 4 sin²(kπ/(2(n+1)))` of tridiag(−1, 2, −1), derived in Section 2.3.1, and `λ_n = 4 cos²(π/(2(n+1)))`,
 
     κ₂ = cot²(π/(2(n+1))) ≈ 4(n+1)²/π².
 
-The condition number grows like the square of the number of grid points, as for any discretized `−d²/dx²`, whose eigenvalues run from about `π²/L²` to `4/h²`. The same ratio is the **stiffness ratio** limiting explicit time steps in [Chapter 3](03-ode-integrators.md), and the squared ratio of highest to lowest frequency in [Chapter 4](04-normal-modes.md). In the 1-norm there is also a closed form: `(A⁻¹)_ij = i(n+1−j)/(n+1)` for `i ≤ j`, its column sums are `j(n+1−j)/2`, and with `‖A‖₁ = 4` this gives `κ₁ = n(n+2)/2` for even `n`.
+The condition number grows like the square of the number of grid points, as for any discretized `−d²/dx²`, whose eigenvalues run from about `π²/L²` to `4/h²`.
+
+Both ends of that range have a physical reading. The smallest eigenvalue belongs to the smoothest mode, half a sine wave across the whole interval, whose curvature is gentle and independent of the grid. The largest belongs to a mode close to the sawtooth `(−1)ʲ`, on which the second difference takes its extreme value `−4/h²`, as Example 1.15 measured in [§1.3.2](01-floating-point.md#132-richardson-extrapolation-and-the-spectral-view). Refining the grid leaves the smooth end alone and pushes the rough end up like `1/h²`, and their ratio is `κ`. The same ratio is the **stiffness ratio** limiting explicit time steps in [Chapter 3](03-ode-integrators.md), and the squared ratio of highest to lowest frequency in [Chapter 4](04-normal-modes.md). In the 1-norm there is also a closed form: `(A⁻¹)_ij = i(n+1−j)/(n+1)` for `i ≤ j`, its column sums are `j(n+1−j)/2`, and with `‖A‖₁ = 4` this gives `κ₁ = n(n+2)/2` for even `n`.
 
 **Example 2.8** (condition number of tridiag(-1, 2, -1)). `κ₂` from Jacobi's eigenvalues and `κ₁` from an LU-computed inverse, against the formulas:
 
@@ -289,6 +336,19 @@ All computed values match. The asymptotic form is high by a relative `(2/3)x²`,
 
 The Hilbert matrix `H_ij = 1/(i + j + 1)` (indices from 0) is the Gram matrix `∫₀¹ xⁱxʲ dx` of the monomials, so it appears whenever a polynomial is fitted by least squares in the basis 1, x, x², …. Its columns become nearly parallel, and its condition number grows like `(1 + √2)^{4n} ≈ e^{3.53n}` up to an algebraic factor. It is the standard demonstration that a stable algorithm can return a useless answer.
 
+Why do the columns become parallel? Plotted on [0, 1], `x⁸` and `x⁹` both hug zero and rise steeply near `x = 1`: to the eye they are the same curve. Fitting coefficients in this basis is like fixing a ship's position from two bearings taken from almost the same spot; a small error in either bearing moves the fix a long way. It is Example 2.7's nearly parallel lines again, in `n` dimensions.
+
+Set this beside Wilkinson's matrix of Section 2.1.2. Each fails, but for opposite reasons:
+
+| | Wilkinson's `W`, `n = 60` | Hilbert `H`, `n = 12` |
+|---|---|---|
+| condition number | `κ₁ = 60`, harmless | `κ₁ ≈ 4×10¹⁶`, hopeless |
+| growth factor | `2⁵⁹`, enormous | of order 1 |
+| backward error | large: the algorithm failed | at roundoff: the algorithm succeeded |
+| cure | a better algorithm (complete pivoting, QR) | a better formulation of the problem |
+
+This is [§1.2.2](01-floating-point.md#122-condition-numbers-and-stable-rewriting)'s distinction between an unstable algorithm (`1 − cos x`) and an ill-conditioned problem (the subtraction `(1 + 10⁻¹⁵) − 1`), now for matrices.
+
 #### Forward Error Tracks κ·ε
 
 **Example 2.9** (Hilbert systems: forward and backward error). Solve `Hx = H·1`, whose solution is all ones, by LU with partial pivoting. The table gives `κ₁(H)` from the LU-computed inverse, the forward error `max|x̂_i − 1|`, its ratio to `κε`, and the backward error `‖b − Hx̂‖_∞/(‖H‖_∞‖x̂‖_∞)`:
@@ -324,6 +384,8 @@ d ln(kappa)/dn from n = 4 to 12: 3.500   asymptotic 4 ln(1 + sqrt 2) = 3.5255
 
 The rule is pessimistic by about one digit (the factor 0.05 above) and gets the trend exactly. Each extra row costs `3.5/ln 10 ≈ 1.5` digits; by `n = 12` none is left. The cure is a better formulation, such as an orthogonal polynomial basis, not a better solver.
 
+The rule is Example 1.8's: a double carries about 16 digits ([§1.1.1](01-floating-point.md#111-representing-real-numbers)), the problem's conditioning spends `log₁₀ κ` of them before the solver runs, and the rest reach the answer. In an orthogonal basis such as the Legendre polynomials shifted to [0, 1], the Gram matrix is diagonal and `κ` modest: the same polynomial, asked for in better coordinates. The modal coordinates of [Chapter 4](04-normal-modes.md#412-decoupling-modal-coordinates-and-energy) make the same move.
+
 #### Exercises
 
 **Exercise 2.10.** The inverse of the 4 × 4 Hilbert matrix is
@@ -353,6 +415,8 @@ When `κ ≈ 1/ε = 4.50×10¹⁵`. Exactly, `κ₁(H₁₁) = 1.23×10¹⁵` an
 
 Eigenvalues are roots of a degree-`n` polynomial, with no formula for `n ≥ 5`, so every eigenvalue algorithm is iterative. The simplest multiply a vector by `A` or `(A − σI)⁻¹` again and again, at rates fixed by ratios of eigenvalues, so we first need a matrix whose eigenvalues we know.
 
+Elimination finishes in a fixed number of operations; an eigenvalue iteration produces a sequence, and the questions become how fast it converges and to what. An eigenvector is a direction that `A` does not turn, only stretches by `λ`. Any vector is a mixture of such directions, and each application of `A` multiplies each component by its own `λ`. The methods below differ only in the matrix they apply, and hence in which component wins and how quickly.
+
 ### 2.3.1 The Model Problem: tridiag(−1, 2, −1)
 
 The matrix with 2 on the diagonal and −1 beside it is `h²` times the discrete `−d²/dx²` with zero boundary values. It is symmetric positive definite, with closed-form eigenpairs.
@@ -369,6 +433,8 @@ using `sin(a−b) + sin(a+b) = 2 sin a cos b`. The first and last rows lack a ne
 
 The eigenvectors are standing waves with `k − 1` sign changes, the modes of a string fixed at both ends, mutually orthogonal, with `|v_k|² = (n+1)/2`.
 
+This calculation has been done once already, in another guise. [§1.3.2](01-floating-point.md#132-richardson-extrapolation-and-the-spectral-view) applied the second difference `D₂` to a Fourier mode and found the symbol `−(4/h²) sin²(kh/2)`. Our matrix is `−h²D₂`, so on a sine wave its symbol is `4 sin²(θ/2)`, with `θ` the phase advance per grid point (`θ = kh` in Chapter 1, where `k` is a wavenumber, not an index): the eigenvalue formula is the modified wavenumber of Chapter 1, multiplied by `h²`. What the matrix adds are the walls. On an infinite lattice every `θ` is allowed; with `v₀ = v_{n+1} = 0`, only waves that fit a whole number of half-wavelengths between the walls survive, exactly as a guitar string fixed at both ends only sounds its harmonics. The boundary conditions *quantize* `θ`, and the continuous symbol becomes a discrete spectrum. The same algebra with periodic boundaries gives Exercise 2.12.
+
 **Example 2.11** (exact eigenpairs of tridiag(-1, 2, -1)). For `n = 3`, `θ = π/4, π/2, 3π/4` give `2 − √2, 2, 2 + √2`, the values `main.c` checks `jacobi_eigenvalues` against. For `n = 10` the program checks the formula directly:
 
 ```text
@@ -379,7 +445,7 @@ n = 10, max |A v_k - lambda_k v_k| over all k: 3.1e-15
         max |v_k . v_l|, k != l:              2.7e-15
 ```
 
-Both are at roundoff: every rate below can be compared with exact eigenvalues.
+Both are at roundoff: every rate below can be compared with exact eigenvalues. The model problem is a calibrated test bench, like the reference source on which a voltmeter is checked: any disagreement with a formula points at the method, not the matrix.
 
 #### The Shape of the Spectrum
 
@@ -404,6 +470,8 @@ lambda_1/lambda_2 = 0.255168   lambda_9/lambda_10 = 0.939658
 ```
 
 The continuum form is good to 0.7 % at `k = 1` and off by 19 % at `k = 5`. The two ratios are the convergence factors of the next section. At the bottom the eigenvalues are well separated in ratio (0.255); at the top they are close (0.940), because `4 sin²(kπ/22)` is flat near `k = n`. That flatness is the zero group velocity at the Brillouin-zone edge in [Chapter 4](04-normal-modes.md), whose chain frequencies are `ω_k = √λ_k`.
+
+Every iteration in Section 2.3.2 feels this asymmetry. Near the bottom `λ_k` grows like `k²`, so neighbours differ by a large *factor* (the second is roughly four times the first); near the top they pile up below 4 and differ by a small fraction. Methods that compare eigenvalues by ratio separate the bottom easily and the top only with difficulty. On the guitar string, the low harmonics are well apart in pitch, while the highest lattice modes, neighbouring masses nearly in antiphase, all sound almost the same note.
 
 #### Exercises
 
@@ -435,6 +503,8 @@ Let `A` be symmetric with orthonormal eigenvectors `v_j`, labelled so that `|λ_
 
 All but the first term decay, the slowest like `|λ_{n−1}/λ_n|^k`. **Power iteration** normalizes after each product and estimates the eigenvalue with the **Rayleigh quotient** `R(v) = vᵀAv/vᵀv`. The vector converges linearly with factor `|λ_{n−1}/λ_n|`; the eigenvalue, as shown next, with its square.
 
+Think of the components `c_j` as savings accounts, each multiplied by its own growth factor `λ_j` once per step. Whatever the starting balances, the account with the largest factor eventually holds almost all the money. How soon depends not on the factors themselves but on their *ratio*: two accounts with nearly equal factors stay comparable for a long time, while a factor twice as large as the next halves the rival's relative share at every step. Power iteration is this experiment, and `|λ_{n−1}/λ_n|` is the ratio of the two best factors. Normalizing changes nothing in the direction; it only keeps `λ_n^k` inside the exponent range of a double ([§1.1.1](01-floating-point.md#111-representing-real-numbers)). The assumption `c_n ≠ 0` (an empty account never grows) is harmless in floating point, where rounding seeds a tiny component along `v_n`. The same mechanism returns in [§8.2.2](08-lorenz.md#822-benettins-renormalization): Benettin's rescaled separation vector is power iteration on the linearized Lorenz flow, and the Gram–Schmidt step of [§8.3.2](08-lorenz.md#832-gramschmidt-and-the-qr-method) extracts more than one direction.
+
 **Example 2.13** (power iteration on tridiag(-1, 2, -1), n = 10). From a seeded random start, the error `|R(v) − λ₁₀|` and its ratio at step 60:
 
 ```text
@@ -453,6 +523,8 @@ Write `v = v_n + e` with `e ⊥ v_n`. Since `v_nᵀAe = λ_n v_nᵀe = 0`, we ha
 
 The eigenvalue error is **quadratic** in the vector error. Equivalently, `∇R = 2(Av − R(v)v)/vᵀv` vanishes at eigenvectors: `R` is stationary there. For `v = cos φ v_n + sin φ v_{n−1}`, exactly `R = λ_n − (λ_n − λ_{n−1}) sin²φ`.
 
+The picture is a hilltop: near the summit of a rounded hill, a sideways step of length `d` lowers one's height by an amount proportional to `d²`, because the ground is level at the top. `R` is a landscape over directions, the eigenvectors are its summits, valleys and saddles, and an angle error `φ` costs about `φ²` times the gap. Symmetry enters through the cross term: `v_nᵀAe` vanished because `v_n` is also a *left* eigenvector. For nonsymmetric `A` the error is linear in `e`, as Section 2.3.3 will use.
+
 **Example 2.14** (the eigenvalue error is the square of the vector error). From the same run, the angle `φ` to the exact `v₁₀`:
 
 ```text
@@ -466,7 +538,18 @@ The vector converges with factor 0.9397, the eigenvalue with its square, and the
 
 #### Inverse Iteration and Shifts
 
+Power iteration can only find the eigenvalue of largest magnitude, and Example 2.13 showed that even that may take hundreds of steps. Both limitations are removed by applying power iteration to a different matrix with the same eigenvectors.
+
 `(A − σI)⁻¹` has the same eigenvectors and eigenvalues `1/(λ_j − σ)`, dominated by the `λ_J` **closest to the shift** `σ`. Power iteration on it, **inverse iteration**, converges to `v_J` with vector factor `|λ_J − σ|/|λ_K − σ|` (`λ_K` the second closest) and eigenvalue factor its square; a good shift makes it as small as we like. We never form the inverse: factor `A − σI = LU` once and do two `O(n²)` triangular solves per step.
+
+The shift is the dial of a radio: the station nearest the dial comes through loudest, the more so the closer the dial. Inversion turns "nearest to `σ`" into "largest", the only thing power iteration can find, and factoring once to solve many times is the use of `A = LU` promised in Section 2.1.1. The three iterations of this sub chapter compare as follows (`λ_J` the target, `λ_K` the next closest to the shift):
+
+| | power | inverse, fixed `σ` | Rayleigh quotient (2.3.3) |
+|---|---|---|---|
+| matrix applied | `A` | `(A − σI)⁻¹` | `(A − σ_k I)⁻¹`, new `σ_k` each step |
+| finds | `λ` largest in magnitude | `λ` nearest `σ` | some nearby `λ` |
+| cost per step | one product, `O(n²)` | two triangular solves, `O(n²)` | a new LU, `O(n³)` |
+| eigenvalue error factor | `(λ_{n−1}/λ_n)²` | `((λ_J − σ)/(λ_K − σ))²` | shrinks every step (cubic) |
 
 **Example 2.15** (inverse iteration for the smallest eigenvalue). With `σ = 0`, the predicted eigenvalue factor is `(λ₁/λ₂)² = 0.0651`:
 
@@ -512,6 +595,8 @@ Using the current Rayleigh quotient as the shift gives a method that accelerates
 
 **Rayleigh-quotient iteration** (RQI) repeats: `σ_k = R(v_k)`; solve `(A − σ_k I)w = v_k`; `v_{k+1} = w/‖w‖`. As `σ_k` approaches an eigenvalue, `A − σ_k I` becomes nearly singular, which is the point: `w` is then huge and almost exactly along the eigenvector (Exercise 2.17). Each step needs a new factorization. Convergence is measured by the residual `‖Av − σv‖`, zero exactly at an eigenpair.
 
+At first sight RQI does what Section 2.2 warned against: it solves systems whose condition number grows without bound. But the error of an ill-conditioned solve is amplified along the direction `A − σ_k I` stretches least, which is the eigenvector we want. The solve gets the *size* of `w` wrong and its *direction* right, and normalization discards the size. Compared with inverse iteration, RQI pays a new factorization per step for a rate that improves every step; for a tridiagonal matrix that factorization costs only `O(n)`.
+
 **Example 2.16** (Rayleigh-quotient iteration). From `v_j = 1 + 0.3 sin(3j)`, normalized:
 
 ```text
@@ -531,6 +616,8 @@ Let `v_k = v_J + e_k`, `e_k ⊥ v_J`, `δ = ‖e_k‖`. By stationarity `|σ_k �
     ‖e_{k+1}‖ ≤ C ‖e_k‖³.
 
 Correct digits roughly **triple** per step. For nonsymmetric `A`, `R` is not stationary, the shift error is `O(δ)`, and convergence is only quadratic: symmetry buys an order.
+
+In words: one power of `δ` comes from the vector itself and two from the shift, which stationarity makes accurate to twice the vector's digits. Newton's method for a scalar equation, by comparison, squares its error and doubles its digits per step.
 
 **Example 2.17** (measuring the order of convergence). If `r_{k+1} ≈ C r_k^p`, then `r_{k+1}/r_k³` tends to a constant for `p = 3`, and `log r_{k+1}/log r_k → p`:
 
@@ -571,6 +658,8 @@ Two methods that find all eigenvalues: the cyclic Jacobi method, the course's `j
 
 Jacobi (1846) devised the method for the secular equations of celestial mechanics. The idea is direct: apply orthogonal similarity transformations that each kill one off-diagonal pair, and repeat.
 
+Compare it with elimination. Both zero out entries one at a time, but elimination uses row operations with arbitrary multipliers, which change the eigenvalues and can amplify errors through the growth factor. Jacobi uses rotations, which preserve the eigenvalues (they are similarity transformations, `A → JᵀAJ` with `Jᵀ = J⁻¹`) and lengths (`κ₂(J) = 1`, Exercise 2.9), so no growth factor can arise. The price is that a rotation, unlike an elimination step, cannot make a zero stay zero: the iteration never finishes, it only converges.
+
 #### One Plane Rotation
 
 A **plane rotation** `J(p, q, φ)` is the identity except for the block `[c s; −s c]` in rows and columns `p, q`, with `c = cos φ`, `s = sin φ`. It is orthogonal, so `A' = JᵀAJ` has the same eigenvalues and the same Frobenius norm. Only rows and columns `p, q` change, and
@@ -587,11 +676,15 @@ double c = 1.0 / sqrt(t * t + 1.0);
 double s = t * c;
 ```
 
-(The naive `−θ + √(θ² + 1)` cancels catastrophically for large `θ`.) Now follow the Frobenius norm. Let `off(A)² = Σ_{i≠j} a_ij²`. The `p, q` block is transformed orthogonally, so `a'_pp² + a'_qq² = a_pp² + a_qq² + 2a_pq²`, and the other diagonal entries are untouched. Hence
+(The naive `−θ + √(θ² + 1)` cancels catastrophically for large `θ`.) This is the quadratic-formula trap of Exercise 1.7 in [§1.2.2](01-floating-point.md#122-condition-numbers-and-stable-rewriting), and the cure is the same: compute the root without subtraction, here by multiplying numerator and denominator by `θ + √(θ² + 1)`, the step that Vieta's product rule performed there.
+
+For a 2 × 2 positive-definite `[a b; b d]`, the level curves of `a x² + 2b xy + d y²` are ellipses with axes along the eigenvectors, and `b` measures their tilt. The rotation turns the coordinate axes onto the ellipse's axes. In `n` dimensions it does so in one plane only, and the next rotation, in another plane, tilts the first slightly again. Now follow the Frobenius norm. Let `off(A)² = Σ_{i≠j} a_ij²`. The `p, q` block is transformed orthogonally, so `a'_pp² + a'_qq² = a_pp² + a_qq² + 2a_pq²`, and the other diagonal entries are untouched. Hence
 
     off(A')² = off(A)² − 2a_pq².
 
 Each rotation moves exactly `2a_pq²` onto the diagonal.
+
+The Frobenius norm is a conserved quantity that rotations only redistribute. Picture `a_ij²` grains of sand on each entry. A rotation sweeps the grains of the pair `(p, q)` onto the diagonal and shuffles, without changing their total, those of the other entries in rows and columns `p`, `q`. The diagonal's share only grows, so `off(A)` decreases at every rotation.
 
 **Example 2.18** (one Jacobi rotation). A seeded random symmetric 8 × 8 matrix (entries uniform in [−1, 1]); one rotation on its largest off-diagonal entry:
 
@@ -621,6 +714,8 @@ ratios off_{k+1}/off_k^2: 0.11 0.03 0.04
 
 The first sweeps make modest progress; then the exponents go −2 → −5 → −11 → −16, roughly doubling, until roundoff stops it. The ratios `off_{k+1}/off_k²` stay bounded.
 
+Early on, the off-diagonal entries are as large as the gaps, the angles are large, and each rotation spoils much of its predecessors' work, like the first passes at tidying a very untidy room. Once they are small compared with the gaps, the fill-in is of second order and each sweep squares the remaining disorder. RQI showed the same pattern in Example 2.17; Jacobi converges on all eigenvalues at once, quadratically, RQI on one, cubically.
+
 #### Eigenvectors, Invariants and Cost
 
 Accumulating `V = J₁J₂⋯` gives the eigenvectors as columns, since `VᵀAV = Λ` means `AV = VΛ`. The trace and the Frobenius norm are invariant, so `Σλ_i = Σa_ii` and `Σλ_i² = ‖A‖_F²` are free checks.
@@ -638,6 +733,8 @@ trace 0.292296273284   sum of eigenvalues 0.292296273284
 Orthogonality, residual and both invariants hold to roundoff.
 
 Jacobi is not fast: a rotation costs `O(n)`, a sweep `O(n³)` (about `3n³` flops exploiting symmetry, double with eigenvectors), and 5–10 sweeps are needed, an order of magnitude more than the production route: Householder reduction to tridiagonal form (`(4/3)n³` flops), then QR, divide-and-conquer or MRRR on the tridiagonal matrix (LAPACK's `dsyev`, `dsyevd`, `dsyevr`). Jacobi survives because its rotations on disjoint pairs parallelize trivially and because, as Demmel and Veselić (1992) showed, it computes even tiny eigenvalues of *graded* matrices to high relative accuracy, where tridiagonalization does not.
+
+For this course's matrices, from the five-mass chain to the hundred-point particle in a box, the cost is irrelevant and Jacobi's simplicity wins: a few dozen lines, no special cases, two free invariant checks. [§4.4.3](04-normal-modes.md#443-what-it-costs-jacobi-versus-fourier) counts its work and shows how symmetry replaces it when the eigenvectors are known in advance, as the sines of Section 2.3.1 are.
 
 #### Exercises
 
@@ -661,13 +758,17 @@ Start from `V = I`; after each rotation update columns `p, q` of `V` as the code
 
 For a symmetric tridiagonal `T` (diagonal `d_i`, off-diagonal `e_i`) the number of eigenvalues below any `x` can be counted exactly in `O(n)` operations. Counting plus bisection finds any eigenvalue we like.
 
+Counting is easier than locating. A census can say how many people are shorter than a mark on a doorframe without measuring anyone: ask "taller or shorter?" and tally. One pass of elimination is that census for eigenvalues, and unlike the iterations above it depends on nothing but signs.
+
 #### Sylvester's Law of Inertia and the LDLᵀ Pivots
 
 Factor `T − xI = LDLᵀ`, `L` unit lower bidiagonal. This is elimination without pivoting, and the pivots `D = diag(q_i)` obey
 
     q_1 = d_1 − x,   q_i = d_i − x − e_{i−1}²/q_{i−1}.
 
-**Sylvester's law of inertia**: congruent matrices `M` and `SMSᵀ` (`S` nonsingular) have the same numbers of positive, negative and zero eigenvalues. `T − xI` is congruent to `D`, whose eigenvalues are the pivots, and its own eigenvalues are `λ_i − x`. So the number of negative `q_i` is the number of eigenvalues below `x`. Since `q_i = p_i/p_{i−1}`, with `p_i` the leading principal minors of `T − xI`, it is also the number of sign changes in `1, p_1(x), …, p_n(x)`, the classical **Sturm sequence**.
+**Sylvester's law of inertia**: congruent matrices `M` and `SMSᵀ` (`S` nonsingular) have the same numbers of positive, negative and zero eigenvalues. `T − xI` is congruent to `D`, whose eigenvalues are the pivots, and its own eigenvalues are `λ_i − x`. So the number of negative `q_i` is the number of eigenvalues below `x`.
+
+Why does congruence preserve signs? The number of negative eigenvalues of `M` is the dimension of the largest subspace on which `Q(y) = yᵀMy` is negative, and `y = Sᵀz` turns `Q` into `zᵀ(SMSᵀ)z`, the same form in new coordinates. A nonsingular change of coordinates can shear those subspaces but not change their dimension. Similarity preserves eigenvalues; congruence only their signs, which is all we need. Here `S = L⁻¹`, so `D = L⁻¹(T − xI)L⁻ᵀ`, and elimination is the change of coordinates. Since `q_i = p_i/p_{i−1}`, with `p_i` the leading principal minors of `T − xI`, it is also the number of sign changes in `1, p_1(x), …, p_n(x)`, the classical **Sturm sequence**.
 
 ```c
 static int sturm_count(const double *d, const double *e, int n, double x)
@@ -700,6 +801,8 @@ One eigenvalue below 1.5, two below 2.5. (At `x = 1` or 3, eigenvalues of the le
 
 If `count(a) ≤ k < count(b)`, the `(k+1)`-th eigenvalue is in `[a, b)`. Count at the midpoint, keep the bracketing half, repeat: `⌈log₂(W/w)⌉` steps of `O(n)` each reduce width `W` to `w`. A starting interval comes from **Gershgorin's theorem**: each eigenvalue lies within `Σ_{j≠i}|a_ij|` of some `a_ii`, which for the model problem gives [0, 4]. Bisection is slow but cannot fail, and finds each eigenvalue independently.
 
+Bisection is the game of "higher or lower": each count is one yes-or-no question, and each answer halves the interval, adding one correct binary digit to the eigenvalue. A double has a 53-bit significand ([§1.1.1](01-floating-point.md#111-representing-real-numbers)), so for eigenvalues of order 1 about fifty questions exhaust the precision the format can hold, whatever the matrix. Compare power iteration, whose step count depended on an eigenvalue ratio and was hopeless for the top of the model spectrum (Exercise 2.14): bisection's linear rate of one bit per step is fixed and modest, but it is the same for every eigenvalue, close neighbours included.
+
 **Example 2.22** (bisection for all ten eigenvalues). The model problem with `n = 10`, from [0, 4] to width `10⁻¹⁵·max(1, |hi|)`:
 
 ```text
@@ -708,7 +811,7 @@ Sturm bisection, all 10 eigenvalues: max error 8.9e-16
 bisection steps per eigenvalue: 52   log2(4/1e-15) = 51.8
 ```
 
-All ten agree with `4 sin²(kπ/22)` to `8.9×10⁻¹⁶`, in 52 halvings each, as `log₂(4/10⁻¹⁵) = 51.8` predicts. Production codes bracket by counting, then switch to a faster iteration.
+All ten agree with `4 sin²(kπ/22)` to `8.9×10⁻¹⁶`, in 52 halvings each, as `log₂(4/10⁻¹⁵) = 51.8` predicts. Production codes bracket by counting, then switch to a faster iteration. The two families complement each other: counting is safe and slow, RQI fast but unpredictable in its target (Example 2.16). A few bisection steps isolate one eigenvalue in an interval that contains no other, and a fast iteration started inside it can no longer wander off.
 
 #### The Count Is the Node Theorem
 
@@ -731,6 +834,10 @@ particle in a box, n = 100 grid points:
 ```
 
 The three counts agree; the energies fall between the levels 4.93, 19.7, 44.4, 78.9 and 123.4. Quantization, in this view, is the node count jumping by one each time `E` crosses a level, exactly when the solution at the right wall changes sign.
+
+Elimination records pivots row by row; shooting records the solution point by point; both march from the left wall to the right. Each pivot is, up to a positive factor, the ratio of two successive shooting values, so a negative pivot is a sign change, a node: the algebraist's inertia and the physicist's node count are one fact. [§11.4.2](11-quantum-stationary.md#1142-the-node-theorem-and-sturm-counting) uses it to find quantum levels by bisection on the node count, without ever forming a matrix.
+
+Looking back, one question organizes the chapter: what happens to each eigen-direction? The condition number is a ratio of stretchings, the iterations converge at ratios of eigenvalues, Jacobi rotates towards the eigenbasis, and the Sturm count tallies eigenvalues below a line. [§3.2.1](03-ode-integrators.md#321-the-amplification-factor) asks the same question of one integrator step, and the answer decides stability.
 
 #### Exercises
 
