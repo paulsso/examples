@@ -6,6 +6,9 @@ every one of those decisions into something a **pipeline enforces
 automatically**, so security scales with the fleet instead of with the
 security team's headcount.
 
+> Companion text: [THEORY.md](THEORY.md) — the theory under each chapter,
+> with worked examples you can run (`make theory`).
+
 The through-line: *a security rule that lives in a wiki is a suggestion;
 a rule that fails the build is a control.* Every chapter therefore ends in
 one of three enforcement points, all present in this directory:
@@ -372,9 +375,14 @@ Turning "we're secure" into evidence:
 
 When runtime detection fires, the Kubernetes-native IR sequence:
 
-1. **Isolate, don't delete.** A one-line NetworkPolicy selecting the
-   pod cuts it off from everything (deny all both directions). Cordon
-   the node if node compromise is possible.
+1. **Isolate, don't delete.** NetworkPolicies are additive — a deny-all
+   policy cannot cut flows that another policy allows — so isolation is
+   two moves: relabel the pod (it leaves its ReplicaSet, its Service and
+   every label-scoped allow; the ReplicaSet starts a clean replacement)
+   and select it with a deny-all NetworkPolicy. Namespace-wide allows
+   such as `allow-dns` (`podSelector: {}`) still match it unless they
+   exclude quarantined pods (THEORY.md Chapter 12). Cordon the node if
+   node compromise is possible.
 2. **Preserve**: `kubectl get pod -o yaml`, logs, `kubectl debug`
    with an ephemeral forensics container (the pod's own filesystem is
    read-only — which *preserved the evidence*), node-level container
