@@ -10,6 +10,9 @@
 #   make debug    - build the dev profile (overflow checks ON — Rust's debug
 #                   builds panic on integer overflow, catching arithmetic
 #                   bugs that release builds wrap silently)
+#   make theory   - build and run src/bin/theory_examples.rs, the
+#                   self-checking worked examples of THEORY.md (exits
+#                   nonzero if any assertion fails)
 #   make clean    - remove build artifacts
 # ============================================================================
 
@@ -27,6 +30,13 @@ $(TARGET): src/main.rs Cargo.toml
 .PHONY: run
 run: $(TARGET)
 	./$(TARGET)
+
+# The THEORY.md companion: a second binary target, built offline (the course
+# has no dependencies, so cargo never needs the network).
+.PHONY: theory
+theory:
+	$(CARGO) build --release --offline --bin theory_examples
+	./target/release/theory_examples
 
 # Dev profile: debug symbols and overflow checks, for use with gdb/lldb.
 .PHONY: debug

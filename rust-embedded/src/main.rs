@@ -705,7 +705,7 @@ fn demo_heapless() {
     println!();
     println!("pop when empty -> {:?}", rx.pop());
     println!(
-        "the whole buffer is {} bytes of .bss — RAM budget known at link time",
+        "the whole buffer is {} bytes, fixed at compile time (stack here; .bss as a static)",
         std::mem::size_of::<RingBuffer<4>>()
     );
 }
@@ -763,6 +763,7 @@ fn demo_interrupts() {
     println!("main observed tick {last_seen} while the 'ISR' was still firing");
 
     timer.join().unwrap();
+    assert_eq!(TICK_COUNT.load(Ordering::Relaxed), 50, "lost an ISR update");
     println!(
         "after ISR finished: TICK_COUNT = {} (exactly 50 — no lost updates)",
         TICK_COUNT.load(Ordering::Relaxed)
@@ -899,8 +900,8 @@ fn demo_state_machines() {
 const FRAME_START: u8 = 0x7E;
 const MAX_PAYLOAD: usize = 16;
 
-/// Parser states — one enum variant per protocol phase. The `expected`
-/// and `received` counters live INSIDE the variant that needs them.
+/// Parser states — one enum variant per protocol phase. The `remaining`
+/// counter lives INSIDE the variant that needs it.
 enum ParserState {
     Idle,                       // hunting for 0x7E
     Length,                     // next byte is the payload length
@@ -980,7 +981,8 @@ fn spi_transfer_byte(byte: u8, device: &mut ShiftRegisterDevice) {
     for bit_index in (0..8).rev() {
         let mosi = (byte >> bit_index) & 1 == 1; // set data line
         device.on_rising_edge(mosi); // raise clock: device samples
-        // (clock falls here; mode 0 devices ignore the falling edge)
+        // (clock falls here; in mode 0 that is the edge on which the next
+        // bit is shifted out, so the device samples only on rising edges)
     }
 }
 
@@ -1040,7 +1042,9 @@ impl Fix {
         Fix(v << Self::SHIFT)
     }
 
-    /// From a ratio: (num/den) with rounding to nearest. How constants
+    /// From a ratio: (num/den) with rounding to nearest (for positive
+    /// ratios — integer division truncates toward zero, so a negative
+    /// ratio would need the half-LSB subtracted instead). How constants
     /// like 0.61 enter fixed-point code without any float in sight.
     fn from_ratio(num: i32, den: i32) -> Fix {
         Fix(((num as i64 * Self::ONE as i64 + (den as i64 / 2)) / den as i64) as i32)
@@ -1064,7 +1068,7 @@ impl Fix {
 }
 
 /// ADC-to-millivolts in pure integers: (raw * vref_mv) / full_scale.
-/// Widen to i64 BEFORE multiplying — 4095 * 3300 already exceeds u16.
+/// Widen to u64 BEFORE multiplying — 4095 * 3300 already exceeds u16.
 fn adc_to_millivolts(raw: u16, vref_mv: u32) -> u32 {
     (raw as u64 * vref_mv as u64 / 4095) as u32
 }
@@ -1161,10 +1165,13 @@ impl<B: I2cBus> Tmp102<B> {
     /// Reads the temperature register and converts to millicelsius.
     /// raw * 0.0625 °C = raw * 62.5 m°C = raw * 625 / 10 — integer math
     /// (Chapter 12), and `?` propagates bus errors (Chapter 3).
+    /// The 12-bit value is TWO'S COMPLEMENT (the TMP102 reads down to
+    /// -55 °C): reassemble the left-justified 16-bit word as i16, then an
+    /// arithmetic shift right by 4 sign-extends it.
     fn read_millicelsius(&mut self) -> Result<i32, BusError> {
         let mut rx = [0u8; 2];
         self.bus.write_read(self.address, &[0x00], &mut rx)?;
-        let raw = ((rx[0] as u16) << 4) | ((rx[1] as u16) >> 4);
+        let raw = i16::from_be_bytes(rx) >> 4;
         Ok(raw as i32 * 625 / 10)
     }
 }
