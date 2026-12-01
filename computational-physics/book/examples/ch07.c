@@ -784,6 +784,14 @@ int main(void)
         printf("r_2 = %.6f\n", r2);
         /* Section 7.1.2: the 2-cycle is born at r = 3, discriminant (r - 3)(r + 1) */
         CHECK((3.0 - 3) * (3.0 + 1) == 0.0, "2-cycle born at r = 3");
+        /* Section 7.1.2 text: the 2-cycle is born with multiplier +1 = (-1)^2 */
+        {
+            double rb = 3.0, xb = (rb + 1) / (2 * rb);   /* x+ = x- = 2/3 at birth */
+            double mub = (rb * (1 - 2 * xb)) * (rb * (1 - 2 * xb));
+            printf("2-cycle multiplier at birth (r = 3): %.6f (4 + 2r - r^2 = %.6f)\n", mub, 4 + 2 * rb - rb * rb);
+            CHECK_CLOSE(mub, 1.0, 1e-14, "2-cycle born with multiplier +1");
+            CHECK_CLOSE(4 + 2 * rb - rb * rb, 1.0, 1e-14, "4 + 2r - r^2 = 1 at r = 3");
+        }
         /* Exercise 7.4: superstable 3-cycle parameter */
         double R3c = superstable_newton_map(&LOGISTIC, 3.83, 3, NULL, NULL);
         printf("superstable 3-cycle: r = %.10f\n", R3c);
