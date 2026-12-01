@@ -96,6 +96,7 @@ class TypesettingTests(unittest.TestCase):
             "f": "var", "x′": "var",
             "J_n(β)": "math", "Δt·Δf ≥ 1/(4π)": "math", "O(n log n)": "math",
             "x(t + T/2) = -x(t)": "math", "2^k": "math", "1/(n+1)": "math",
+            "ℓ_n = O(h^{p+1})": "math", "e^{Lt}": "math", "ℏω": "math",
             "PhaseOscillator": "code", "make theory": "code", "u32::MAX >> (32 − WIDTH)": "code",
             "f(x) == f(x)": "code", "a *= 0.5": "code", "-O2 -S": "code", "-1L < 1u": "code",
             "if (x + 1 < x)": "code", "i++": "code", "width() == w ∧ height() == w": "code",
@@ -109,6 +110,7 @@ class TypesettingTests(unittest.TestCase):
         self.assertEqual(typeset_prose("ε^{1/2}"), "ε<sup>1/2</sup>")
         self.assertEqual(typeset_prose("x_{k−c}"), "x<sub>k−c</sub>")
         self.assertEqual(typeset_prose("2^k and n^2"), "2<sup>k</sup> and n<sup>2</sup>")
+        self.assertEqual(typeset_prose("Σ_{n=1}^{N}"), "Σ<sub>n=1</sub><sup>N</sup>")
         self.assertEqual(typeset_prose("a ^ b"), "a ^ b")  # XOR with spaces: untouched
         self.assertEqual(typeset_prose("make_range"), "make_range")  # identifiers: untouched
 
