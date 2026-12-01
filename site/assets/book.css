@@ -22,21 +22,21 @@
 @page {
   margin: 24mm 22mm 24mm 22mm;
   @top-left {
-    content: string(course) " · " string(part);
-    font: 7.5pt var(--sans); color: #7a766d; vertical-align: bottom; padding-bottom: 4mm;
+    content: string(course);
+    font: italic 8pt var(--serif); color: #7a766d; vertical-align: bottom; padding-bottom: 4mm;
   }
   @top-right {
-    content: string(chapter);
-    font: 7.5pt var(--sans); color: #7a766d; vertical-align: bottom; padding-bottom: 4mm;
+    /* blank on the page where a chapter opens */
+    content: string(chapter, first-except);
+    font: 8pt var(--serif); color: #7a766d; vertical-align: bottom; padding-bottom: 4mm;
   }
   @bottom-center {
     content: counter(page);
-    font: 8pt var(--sans); color: #7a766d; vertical-align: top; padding-top: 4mm;
+    font: 8.5pt var(--serif); color: #7a766d; vertical-align: top; padding-top: 4mm;
   }
 }
 @page cover { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
 @page front { @top-left { content: none; } @top-right { content: none; } }
-@page part-start { @top-right { content: none; } }
 
 html { font-family: var(--serif); font-size: 10pt; line-height: 1.45; color: var(--ink);
        hyphenate-character: "-"; /* U+2010 is not in every subset */ }
@@ -54,43 +54,59 @@ body { margin: 0; string-set: course attr(data-course); }
   break-after: page;
 }
 .cover-site { font: 600 9pt var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brick); margin: 0 0 8mm; }
-.cover-title { font-size: 30pt; line-height: 1.12; font-weight: 650; letter-spacing: -0.015em; margin: 0 0 10mm; bookmark-level: none; }
-.cover-summary { font-size: 12.5pt; line-height: 1.5; color: var(--ink-2); max-width: 135mm; margin: 0 0 12mm; }
-.cover-meta { font: 9pt var(--sans); color: var(--ink-3); margin: 0 0 2mm; }
-.cover-url, .cover-date { font: 9pt var(--sans); color: var(--ink-3); margin: 0 0 2mm; }
-.cover-url a { color: var(--accent); text-decoration: none; }
+.cover-title { font-size: 30pt; line-height: 1.12; font-weight: 650; letter-spacing: -0.015em; margin: 0 0 10mm; text-align: left; hyphens: manual; }
+.cover-summary { font-size: 12.5pt; line-height: 1.5; color: var(--ink-2); max-width: 135mm; margin: 0 0 12mm; text-align: left; }
+.cover-meta, .cover-url, .cover-date { font: 9pt var(--sans); color: var(--ink-3); margin: 0 0 2mm; text-align: left; }
 
 /* -------------------------------------------------------------- contents */
 
 .contents { page: front; break-after: page; }
-.contents h2 { font-size: 20pt; font-weight: 650; margin: 0 0 8mm; bookmark-level: 1; bookmark-label: "Contents"; }
+.contents-title { font-size: 22pt; font-weight: 650; margin: 0 0 9mm; bookmark-level: 1; bookmark-label: "Contents"; }
 .contents ol { list-style: none; margin: 0; padding: 0; }
-.contents ol ol { margin: 1.5mm 0 4mm 6mm; }
-.contents li { margin: 0; }
-.contents a { color: var(--ink); text-decoration: none; display: block; }
-.contents a::after { content: leader(". ") target-counter(attr(href url), page); color: var(--ink-3); }
-.toc-part > a { font: 600 10.5pt var(--sans); margin-top: 4mm; }
-.toc-part li a { font-size: 9.5pt; line-height: 1.55; color: var(--ink-2); }
+.contents li { display: flex; margin: 0 0 1.6mm; text-align: left; }
+.toc-num { flex: 0 0 9mm; font-variant-numeric: lining-nums tabular-nums; color: var(--brick); }
+.toc-entry { flex: 1; }
+.toc-entry::after { content: leader(". ") target-counter(attr(data-ref url), page); color: var(--ink-3); }
+.contents .toc-plain, .contents .toc-appendix:first-of-type { margin-top: 4mm; }
+.contents .toc-plain:first-child { margin-top: 0; }
+.toc-chapter .toc-entry, .toc-plain .toc-entry { font-size: 10.5pt; }
+.toc-appendix .toc-entry { font-size: 10pt; }
 
-/* ----------------------------------------------------------------- parts */
+/* -------------------------------------------------------------- divisions */
 
-.part { break-before: page; string-set: part attr(data-label), chapter ""; }
-.part > :is(.part-label, h1) { page: part-start; }
-.part-label {
-  font: 600 8pt var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--brick); margin: 0 0 3mm; bookmark-level: none;
+/* Introduction, chapters, appendices and the bibliography each open a page. */
+.division { break-before: page; }
+.division > h1 {
+  font-size: 22pt; font-weight: 650; letter-spacing: -0.012em; line-height: 1.15;
+  margin: 8mm 0 9mm; padding-bottom: 5mm; border-bottom: 0.6pt solid var(--rule);
+  string-set: chapter attr(data-running);
+  bookmark-level: 1; bookmark-label: attr(data-bookmark);
 }
+.div-label {
+  display: block; margin-bottom: 3mm;
+  font-size: 9pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brick);
+}
+.appendix > h1 { font-size: 19pt; }
 
 h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.2; break-after: avoid; text-align: left; hyphens: manual; }
-h1 { font-size: 22pt; font-weight: 650; letter-spacing: -0.012em; margin: 0 0 7mm; bookmark-level: 1; }
-h2 { font-size: 15pt; font-weight: 620; margin: 9mm 0 3mm; bookmark-level: 2; string-set: chapter content(text); }
-h3 { font-size: 12pt; font-weight: 640; margin: 6mm 0 2mm; bookmark-level: 3; }
+h2 { font-size: 14pt; font-weight: 620; margin: 8mm 0 3mm; bookmark-level: 2; }
+h3 { font-size: 11.5pt; font-weight: 640; margin: 5.5mm 0 2mm; bookmark-level: 3; }
 h4 { font-size: 10.5pt; font-weight: 680; margin: 4mm 0 1.5mm; bookmark-level: none; }
-h5, h6 { bookmark-level: none; }
+h5, h6 { font-size: 10pt; bookmark-level: none; }
+.appendix h3 { bookmark-level: none; }
 
-/* Chapters of the course text and theory each open a page. */
-.part-text h2, .part-theory h2 { break-before: page; margin-top: 0; padding-top: 2mm; border-top: 0.6pt solid var(--rule); }
-.part-overview h2 { border-top: 0.4pt solid var(--rule); padding-top: 3mm; }
+/* -------------------------------------------- citations, cross-references */
+
+.cite { white-space: nowrap; color: var(--ink-2); }
+.xref::after { content: " (p.\00a0" target-counter(attr(data-ref url), page) ")"; }
+
+/* ----------------------------------------------------------- bibliography */
+
+.bib-group { font-weight: 650; margin: 5mm 0 2mm; text-align: left; break-after: avoid; }
+ol.bib { list-style: none; margin: 0 0 2mm; padding: 0; }
+ol.bib li { position: relative; padding-left: 10mm; margin: 0 0 1.8mm; text-align: left; hyphens: manual; }
+.bib-n { position: absolute; left: 0; width: 8.5mm; text-align: right; font-variant-numeric: lining-nums tabular-nums; color: var(--ink-2); }
+.url { font-family: var(--mono); font-size: 0.82em; overflow-wrap: anywhere; hyphens: none; }
 
 p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
 ul, ol { margin: 0 0 2.6mm; padding-left: 5.5mm; }
@@ -101,7 +117,6 @@ blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 1.5pt solid var(--
 hr { border: 0; border-top: 0.5pt solid var(--rule); margin: 6mm 0; }
 sup, sub { font-size: 0.72em; line-height: 0; }
 
-a { color: var(--accent); text-decoration: none; }
 
 /* ------------------------------------------------------------ math, code */
 
@@ -160,7 +175,7 @@ details > summary::marker, details > summary::-webkit-details-marker { content: 
 
 /* --------------------------------------------- appendix: source listings */
 
-.part-source h2.src-file {
+#appendix-c ~ h2.src-file, h2.src-file {
   break-before: page; font-family: var(--mono); font-size: 11pt; font-weight: 600;
   border-top: 0; margin: 0 0 3mm; bookmark-level: 2;
 }

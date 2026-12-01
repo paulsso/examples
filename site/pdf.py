@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Typeset each course as a PDF book.
+"""Typeset each course as a PDF textbook.
 
     python3 site/pdf.py                        # every course -> _pdf/<course>.pdf
     python3 site/pdf.py python-audio rust-embedded
-    python3 site/pdf.py --with-source          # append the source files
+    python3 site/pdf.py --with-source          # add the source files as Appendix C
     python3 site/pdf.py --paper letter
 
-Each book has a cover, a contents page with page numbers, the course
-overview, the course text and the theory companion, with running heads,
-page numbers and PDF bookmarks. Links between those parts jump inside the
-PDF; links to anything else point at the website (base_url in site.toml).
+The theory is the main text: Introduction and Chapters 1..N, then
+Appendix A (running the course), Appendix B (code reference) and a numbered
+Bibliography. The PDF has no hyperlinks: references inside the book print as
+"(p. 41)", and web pages, other courses and the source code are cited as
+bibliography entries "[n]" with their URLs in print.
 Needs WeasyPrint: pip install -r site/requirements-pdf.txt
 """
 

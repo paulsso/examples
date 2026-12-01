@@ -18,30 +18,46 @@ parties: the fonts are vendored in `assets/fonts/`.
 
 ## PDF books
 
-`site/pdf.py` typesets each course as a PDF book (WeasyPrint, CSS paged
-media). Each book has:
+`site/pdf.py` typesets each course as a textbook (WeasyPrint, CSS paged
+media):
 
-- a cover and a contents page with page numbers
-- the overview, course text and theory, each chapter opening a page
-- running heads (course · part · chapter), page numbers and PDF bookmarks
-- every exercise's answers printed in full
+| Book | From |
+|---|---|
+| Cover, Contents (with page numbers) | |
+| Introduction, Chapters 1…N | `THEORY.md`, the main text. Each `##` is a chapter; sections before the first numbered chapter form the Introduction |
+| Appendix A — Running the course | `README.md` |
+| Appendix B — Code reference | `DOCUMENTATION.md`, the functions the course uses |
+| Appendix C — Source files | the course's files (only with `--with-source`) |
+| Bibliography | `THEORY.md`'s "Further reading", numbered, then the online resources cited |
 
-Links between the parts jump inside the PDF. Links to anything else (other
-courses, source files) point at the website.
+Chapters open on a new page, with running heads, page numbers and PDF
+bookmarks. Exercise answers are printed in full.
+
+**No hyperlinks.** Every link in the Markdown becomes one of three things:
+- **A reference inside the book**, printed as "Appendix B (p. 44)". File
+  names in the prose become book parts: `DOCUMENTATION.md` is Appendix B,
+  `THEORY.md` is "this book".
+- **A citation `[n]`** of a bibliography entry, for web pages, other courses
+  and the course's own source code. The entry prints its URL.
+- **Plain text**, for anything else.
+
+Authors named in the prose ("Onsager (1944)", "Kahan's summation") are
+cited at their first mention in each chapter. The match needs either the
+author's surname next to the entry's year, or a surname that is unique in
+the bibliography. The rule is `Bibliography.autocite` in `ssg/book.py`.
 
 ```bash
 make pdf-deps                        # once: WeasyPrint (+ the system Pango library)
 make pdf                             # every course -> _pdf/<course>.pdf (~1.5 min)
 python3 site/pdf.py python-audio     # one course
 python3 site/pdf.py --paper letter   # US Letter instead of A4
-python3 site/pdf.py --with-source    # append the source files (much larger, slower)
+python3 site/pdf.py --with-source    # add the source files (much larger, slower)
 ```
 
-At A4 the books run 43–59 pages, 50.7 on average (558 pages for all 11
-courses, about 0.5 MB each). The layout is `assets/book.css`; the assembly is
-`ssg/book.py`. For print, each font subset is declared as its own family:
-WeasyPrint draws the wrong glyphs across `unicode-range` splits (β printed
-as Ä). A test guards this.
+At A4 the books run 36–53 pages, 45.8 on average. The layout is
+`assets/book.css`; the assembly is `ssg/book.py`. For print, each font
+subset is declared as its own family, because WeasyPrint draws the wrong
+glyphs across `unicode-range` splits (β printed as Ä). A test guards this.
 
 ## What it produces
 

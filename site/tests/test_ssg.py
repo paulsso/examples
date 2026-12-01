@@ -19,6 +19,7 @@ SITE = Path(__file__).resolve().parent.parent
 REPO = SITE.parent
 sys.path.insert(0, str(SITE))
 
+import ssg.book as book_mod  # noqa: E402
 from ssg.book import BookLinks, assemble, book_font_css  # noqa: E402
 from ssg.build import Site, build  # noqa: E402
 from ssg.config import load_config  # noqa: E402
@@ -254,7 +255,7 @@ class BuildIntegrationTest(unittest.TestCase):
 
 
 class BookTests(unittest.TestCase):
-    """The PDF books: link policy, print fonts, and every book's link integrity."""
+    """The PDF books: structure, citations instead of hyperlinks, print fonts."""
 
     @classmethod
     def setUpClass(cls):
@@ -262,25 +263,55 @@ class BookTests(unittest.TestCase):
         cls.site = Site(REPO, cls.config)
         cls.site.discover()
         cls.site.prepare()
+        cls.books = {c.dir: assemble(cls.site, c) for c in cls.site.courses}
 
-    def links(self):
-        parts = {PurePosixPath("python-audio/THEORY.md"): "theory",
-                 PurePosixPath("python-audio/DOCUMENTATION.md"): "text"}
-        return BookLinks(parts, self.site.routes, self.site)
+    def resolve(self, href, src="python-audio/THEORY.md"):
+        links = BookLinks("python-audio", self.site.routes)
+        return links.resolve(href, PurePosixPath(src), PurePosixPath("python-audio/book.html"))[0]
 
-    def test_links_between_parts_stay_inside_the_pdf(self):
-        src, page = PurePosixPath("python-audio/THEORY.md"), PurePosixPath("python-audio/book.html")
-        href, ref = self.links().resolve("DOCUMENTATION.md#chapter-8--the-fft", src, page)
-        self.assertEqual(href, "#text-chapter-8--the-fft")
-        self.assertEqual(ref.fragment, "text-chapter-8--the-fft")
-        self.assertEqual(self.links().resolve("#theory", src, page)[0], "#theory-theory")
+    def test_links_inside_the_book_become_cross_references(self):
+        self.assertEqual(self.resolve("DOCUMENTATION.md#chapter-8--the-fft"), "xref:ref-chapter-8--the-fft")
+        self.assertEqual(self.resolve("DOCUMENTATION.md"), "xref:appendix-b")
+        self.assertEqual(self.resolve("#two-interfaces"), "xref:two-interfaces")
+        self.assertEqual(self.resolve("THEORY.md#further-reading", "python-audio/README.md"), "xref:bibliography")
 
-    def test_links_elsewhere_become_absolute_website_links(self):
-        src, page = PurePosixPath("python-audio/THEORY.md"), PurePosixPath("python-audio/book.html")
-        base = self.config.base_url
-        self.assertEqual(self.links().resolve("theory_examples.py", src, page),
-                         (f"{base}/python-audio/code/theory_examples.py.html", None))
-        self.assertEqual(self.links().resolve("../rust-embedded/", src, page)[0], f"{base}/rust-embedded/index.html")
+    def test_links_elsewhere_become_citations(self):
+        self.assertEqual(self.resolve("theory_examples.py"), "site:python-audio/code/theory_examples.py.html")
+        self.assertEqual(self.resolve("../rust-embedded/"), "site:rust-embedded/index.html")
+        self.assertEqual(self.resolve("https://example.org/x"), "url:https://example.org/x")
+        self.assertTrue(self.resolve("no-such-file.md").startswith("missing:"))
+
+    def test_surnames_from_references(self):
+        cases = {
+            'C. E. Shannon, "Communication in the Presence of Noise", <em>Proc. IRE</em>, 1949.': ["Shannon"],
+            "J. O. Smith III, <em>Introduction to Digital Filters</em>, 2007.": ["Smith"],
+            "B. A. Davey and H. A. Priestley, <em>Introduction to Lattices and Order</em> (2002).": ["Davey", "Priestley"],
+            'W. E. Vesely et al., <em>Fault Tree Handbook</em> (1981).': ["Vesely"],
+            "<em>The Kubernetes documentation</em>, 2024.": [],
+        }
+        for entry, surnames in cases.items():
+            with self.subTest(entry=entry):
+                self.assertEqual(book_mod.parse_surnames(entry), surnames)
+
+    def test_autocite_first_mention_per_chapter_and_never_in_code(self):
+        bib = book_mod.Bibliography()
+        bib.add_work('L. Onsager, "Crystal statistics", <em>Phys. Rev.</em>, 1944.', "")
+        bib.add_work('W. Kahan, "Further remarks on reducing truncation errors", 1965.', "")
+        out = bib.autocite("<p>Onsager's exact solution (1944) agrees. Onsager again. "
+                           "<code>Kahan</code> in code, then Kahan's summation.</p>")
+        self.assertEqual(out.count("[1]"), 1)
+        self.assertIn("(1944)\u00a0<span class=\"cite\">[1]</span>", out)
+        self.assertIn("<code>Kahan</code> in code", out)
+        self.assertIn("Kahan's\u00a0<span class=\"cite\">[2]</span> summation", out)
+
+    def test_file_names_become_book_parts(self):
+        self.assertEqual(book_mod.name_files("<p>DOCUMENTATION.md explains what; see <code>README.md</code>.</p>"),
+                         "<p>Appendix B explains what; see Appendix A.</p>")
+        self.assertEqual(book_mod.name_files("<p>THEORY.md is long. Every number in THEORY.md.</p>"),
+                         "<p>This book is long. Every number in this book.</p>")
+        self.assertIn("THEORY.md", book_mod.name_files("<pre>see THEORY.md</pre>"))
+        self.assertEqual(book_mod.name_files("<p>This companion explains why; the companion matrix stays.</p>"),
+                         "<p>This book explains why; the companion matrix stays.</p>")
 
     def test_print_fonts_avoid_unicode_range_splits(self):
         # WeasyPrint draws the wrong glyphs across unicode-range splits (beta printed as A-umlaut).
@@ -289,22 +320,32 @@ class BookTests(unittest.TestCase):
         self.assertIn("'Source Serif greek'", stacks["Source Serif"])
         self.assertTrue(stacks["Source Serif"].startswith("'Source Serif latin'"))
 
-    def test_every_book_assembles_without_broken_links(self):
-        for course in self.site.courses:
-            with self.subTest(course=course.dir):
-                book = assemble(self.site, course)
+    def test_every_book_is_theory_first_with_no_hyperlinks(self):
+        for cdir, book in self.books.items():
+            with self.subTest(course=cdir):
                 self.assertEqual(book.problems, [])
-                for part in ("overview", "text", "theory"):
-                    self.assertIn(f'id="{part}"', book.html)
-                self.assertNotIn("table-of-contents", book.html)
+                self.assertNotIn("<a ", book.html)
+                kinds = [d.kind for d in book.divisions]
+                self.assertEqual(kinds[-1], "bibliography")
+                self.assertEqual(kinds[-3:-1], ["appendix", "appendix"])
+                chapters = [d for d in book.divisions if d.label.startswith("Chapter")]
+                self.assertEqual(len(chapters), self.site.course(cdir).chapters)
+                self.assertEqual([int(d.label.split()[1]) for d in chapters], list(range(1, len(chapters) + 1)))
+                self.assertLess(kinds.index("chapter"), kinds.index("appendix"))
+                self.assertGreater(len(book.bibliography.entries), 10)
+                self.assertNotIn("further-reading", book.html)
 
     @unittest.skipUnless(__import__("importlib.util").util.find_spec("weasyprint"), "WeasyPrint not installed")
-    def test_renders_a_real_pdf(self):
-        from ssg.book import render_pdf
+    def test_renders_a_real_pdf_without_hyperlinks(self):
+        from weasyprint import HTML
+        from ssg.build import ASSETS
+        document = HTML(string=self.books["c-programming"].html, base_url=str(ASSETS) + "/").render()
+        self.assertGreater(len(document.pages), 20)
+        # WeasyPrint's own record of link annotations (internal and external), page by page.
+        self.assertEqual(sum(len(page.links) for page in document.pages), 0)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "book.pdf"
-            pages = render_pdf(assemble(self.site, self.site.course("c-programming")), out)
-            self.assertGreater(pages, 20)
+            document.write_pdf(out)
             self.assertTrue(out.read_bytes().startswith(b"%PDF"))
 
 
