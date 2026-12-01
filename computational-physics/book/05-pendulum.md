@@ -2,6 +2,18 @@
 
 Every chapter so far has been linear at heart: rounding analysis, linear systems, integrators tested on the harmonic oscillator, and the normal modes of a chain all obey superposition, and any motion is a sum of independent sinusoids. The plane pendulum, `θ̈ = −sin θ`, is the first system in the book where that principle fails. Its period depends on its amplitude, its motion is no longer a sum of a few sines, and between swinging and whirling lies a special orbit, the separatrix, on which the period is infinite.
 
+A side-by-side comparison makes the change concrete. The left column is the oscillator of [Chapter 4](04-normal-modes.md#small-oscillations-about-equilibrium), where every frequency was the square root of an eigenvalue and did not care how far the system was displaced:
+
+| | harmonic oscillator `θ̈ = −θ` | pendulum `θ̈ = −sin θ` |
+|---|---|---|
+| period | `2π` at every amplitude | `4K(k)`, growing with amplitude |
+| motion | `θ₀ cos t`, a single frequency | Jacobi `sn`, all odd harmonics |
+| equilibria | one center | a center and a saddle |
+| orbits in the phase plane | nested ellipses | librations, rotations and a separatrix |
+| superposition | holds | fails |
+
+The oscillator is the pendulum's small-angle limit, so the left column is the first term of every expansion in this chapter. It pays to ask, at each step, which properties of the oscillator survive the nonlinearity. Conservation of energy and of phase-space area survive, so the integrator analysis of [Chapter 3](03-ode-integrators.md) still applies. Amplitude-independence of the period and the single frequency do not.
+
 The pendulum is also exactly solvable, which makes it the ideal place to test numerical methods against the truth. Its period is `T = 4K(k)`, a complete elliptic integral with `k = sin(θ₀/2)`, and its motion is a Jacobi elliptic function. Computing `K` well brings in three beautiful ideas of numerical analysis: Gauss's arithmetic–geometric mean, which doubles the number of correct digits at every step; the spectral accuracy of the humble rectangle rule on periodic integrands; and the link between complex singularities and the rate at which Fourier coefficients decay.
 
 After this chapter you will be able to derive the period from energy conservation, compute it to full precision in five iterations, explain how fast each quadrature rule converges and why, expand the period in the amplitude by two routes, analyse the divergence at the separatrix, and evaluate the exact solution. The chapter builds on [Chapter 3](03-ode-integrators.md) (integrators) and [Chapter 1](01-floating-point.md) (rounding); its tools return in [Chapter 6](06-coupled-systems.md), where coupled oscillators lose exact solvability, and in [Chapter 12](12-quantum-dynamics.md), where spectral accuracy reappears. In the course program, `demo_pendulum()` checks the central fact, `T = 4K`, with `pendulum_period()` and `elliptic_K()`; `book/examples/ch05.c` reuses both.
@@ -20,11 +32,13 @@ The tangential component of Newton's second law reads `mLθ̈ = −mg sin θ`, s
 
     θ̈ = −(g/L) sin θ.
 
+The mass has cancelled, so a heavy bob and a light one on the same rod swing alike. The ratio `g/L` plays the part that `k/m` plays for a mass on a spring: in both cases it is a stiffness divided by an inertia, and its square root is the small-oscillation frequency, just as the eigenvalues of `D = M^{−1/2}KM^{−1/2}` were squared frequencies in [§4.1.1](04-normal-modes.md#411-from-newtons-equations-to-m-q--k-q).
+
 For small angles `sin θ ≈ θ`, and the equation becomes the harmonic oscillator with angular frequency `ω₀ = √(g/L)` and period `T₀ = 2π/ω₀`. Measuring time in units of `1/ω₀`, that is setting `τ = ω₀t`, removes every parameter:
 
     d²θ/dτ² = −sin θ.
 
-From here on we write `t` for the dimensionless time and `θ̈ = −sin θ`. The linear period is then `T₀ = 2π`, and every period we compute is a pure number; multiplying by `1/ω₀` converts it back to seconds. This *nondimensionalization* shows that all pendulums are the same pendulum: only the amplitude `θ₀` distinguishes one motion from another.
+From here on we write `t` for the dimensionless time and `θ̈ = −sin θ`. The linear period is then `T₀ = 2π`, and every period we compute is a pure number; multiplying by `1/ω₀` converts it back to seconds. This *nondimensionalization* shows that all pendulums are the same pendulum: only the amplitude `θ₀` distinguishes one motion from another. Nondimensionalization works like the scale bar of a map: a map drawn in units of its scale bar serves for every territory of the same shape, and a period computed in units of `1/ω₀` serves for every pendulum. A long pendulum is a slowed-down recording of a short one released from the same angle, played back at the speed set by `√(g/L)`.
 
 **Example 5.1** (dimensionless time). Take `L = 1 m` and `g = 9.81 m/s²`. Convert the dimensionless period at `θ₀ = 2` (from Section 5.2.1) to seconds and compare with RK4 applied to the dimensional equation:
 
@@ -39,17 +53,19 @@ The two routes agree to seven digits: the scaling is exact. At `θ₀ = 2` (abou
 
 #### Energy and Hamiltonian Structure
 
-Multiply `θ̈ = −sin θ` by `θ̇` and integrate once:
+Multiply `θ̈ = −sin θ` by `θ̇` and integrate once. This is the step that turns Newton's second law into the work–energy theorem, since force times velocity is power. The chain rule supplies both middle terms below, `d(θ̇²/2)/dt = θ̇θ̈` and `d(−cos θ)/dt = θ̇ sin θ`:
 
     d/dt (θ̇²/2 − cos θ) = θ̇θ̈ + sin θ θ̇ = θ̇(θ̈ + sin θ) = 0.
 
-So `E = θ̇²/2 − cos θ`, the mechanical energy in units of `mgL`, is constant. The bottom has `E = −1` and the top `E = +1`.
+So `E = θ̇²/2 − cos θ`, the mechanical energy in units of `mgL`, is constant. The bottom has `E = −1` and the top `E = +1`. A useful picture is a contour map. Draw `E` as a landscape over the plane of `θ` and `θ̇`; conservation of energy says that the state walks along a contour line and never climbs or descends. All of the dynamics is then encoded in the shape of that landscape, which Section 5.1.2 maps out.
 
 With `q = θ` and `p = θ̇` this is a *Hamiltonian system* with `H(q, p) = p²/2 − cos q`:
 
     q̇ = ∂H/∂p = p,    ṗ = −∂H/∂q = −sin q.
 
 The flow conserves `H` and, by Liouville's theorem, preserves area in the `(q, p)` plane. As [Chapter 3](03-ode-integrators.md) showed (see also Hairer, Lubich and Wanner 2006), a *symplectic* integrator such as velocity Verlet preserves area exactly and conserves a nearby "shadow" Hamiltonian, so its energy error stays bounded for exponentially long times. A non-symplectic method such as RK4 has a tiny but systematic energy drift.
+
+The two invariants act at different levels. Energy is one number per orbit. Area preservation is a property of the flow as a whole: a small blob of neighbouring initial conditions is stretched and sheared as it moves, but its area never changes. [§3.3.1](03-ode-integrators.md#331-hamiltonian-flows-preserve-area) showed that a one-step map preserves area exactly when the determinant of its Jacobian is 1, and Example 3.10 measured that determinant on this very pendulum. [§3.4.1](03-ode-integrators.md#the-pendulums-shadow) then computed what Verlet conserves instead of `H`: the shadow Hamiltonian `H̃ = H + h²(p² cos q/12 − sin² q/24) + O(h⁴)`.
 
 **Example 5.2** (energy along RK4 and Verlet orbits). Integrate from `θ₀ = 2`, `θ̇ = 0` with step `h = 0.1` for `10⁵` steps using both methods and record the energy error `E − E₀`:
 
@@ -63,6 +79,8 @@ theta0 = 2, h = 0.1
 ```
 
 RK4's error is negative and grows in proportion to `t`: it is slightly dissipative. Verlet's error is more than a hundred times larger at first, because Verlet is only second order, but it never grows. At this step RK4 stays more accurate until about `t ≈ 2.6×10⁴`, where its drift reaches Verlet's oscillation; for long runs of Hamiltonian systems the bounded error wins.
+
+Both behaviours are the ones [§3.2.2](03-ode-integrators.md#322-predicting-the-courses-energy-errors) derived exactly for the linear oscillator, where RK4 multiplies the energy by `|R(ih)|² = 1 − h⁶/72 + …` at every step and acts like a weakly damped oscillator. On the pendulum there is no single amplification factor, because a step is no longer multiplication by a fixed matrix, but the character of the error is the same: a slow leak that always runs one way. Verlet's error is of a different kind. It is the fixed offset between the true energy contour and the shadow contour that Verlet follows exactly, the same effect that Example 3.15 measured at this amplitude. A tyre with a slow puncture and a wheel that is slightly out of round make a fair analogy: the puncture is unnoticeable on a short trip but leaves you stranded on a long one, while the wobble is felt from the first metre and never gets worse.
 
 #### Exercises
 
@@ -96,12 +114,16 @@ Because `E` is conserved, each orbit lies on a level curve of `H`, and the shape
 
 #### Fixed Points and Their Linearization
 
-An *equilibrium* (fixed point) is a state where the vector field vanishes: `p = 0` and `sin q = 0`, so `q* = 0` (hanging down) or `q* = π` (balanced upright). Linearizing about it, the Jacobian of the vector field `(p, −sin q)` is
+Physically the two equilibria are a marble at the bottom of a bowl and a pencil balanced on its tip. Both are at rest with no net force, but a small nudge returns the marble and topples the pencil. Linearization makes that difference quantitative.
+
+An *equilibrium* (fixed point) is a state where the vector field vanishes: `p = 0` and `sin q = 0`, so `q* = 0` (hanging down) or `q* = π` (balanced upright). Linearizing about it, the Jacobian of the vector field `(p, −sin q)`, whose first row holds the derivatives of `q̇ = p` with respect to `q` and `p` and whose second row those of `ṗ = −sin q`, is
 
     J = [ 0        1 ]
         [ −cos q*  0 ],
 
-and its eigenvalues satisfy `λ² = −cos q*`. At the bottom, `cos q* = 1` and `λ = ±i`: small motions are oscillations with unit frequency, and the fixed point is a *center*. At the top, `cos q* = −1` and `λ = ±1`: one direction grows like `e^{t}` and the other decays like `e^{−t}`. This is a *saddle*, with unstable eigenvector `(1, 1)` and stable eigenvector `(1, −1)`. In the normal modes of [Chapter 4](04-normal-modes.md) all eigenvalues were imaginary; here one fixed point has real ones.
+and its eigenvalues, the roots of `det(J − λI) = λ² + cos q* = 0`, satisfy `λ² = −cos q*`. Only the entry `∂(−sin q)/∂q = −cos q` depends on which fixed point we are at. At the bottom, `cos q* = 1` and `λ = ±i`: small motions are oscillations with unit frequency, and the fixed point is a *center*. At the top, `cos q* = −1` and `λ = ±1`: one direction grows like `e^{t}` and the other decays like `e^{−t}`. This is a *saddle*, with unstable eigenvector `(1, 1)` and stable eigenvector `(1, −1)`. In the normal modes of [Chapter 4](04-normal-modes.md) all eigenvalues were imaginary; here one fixed point has real ones.
+
+The comparison with Chapter 4 can be made exact. Linearizing `θ̈ = −sin θ` about `q*` gives `ε̈ = −(cos q*) ε` for the displacement `ε = q − q*`, a one-mass version of `M q̈ = −K q` with stiffness `cos q*`. At the bottom the stiffness is `+1`, positive as the stability condition of [§4.1.1](04-normal-modes.md#small-oscillations-about-equilibrium) requires. At the top it is `−1`: a spring that pushes away from equilibrium. A negative stiffness gives `ω² < 0`, an imaginary frequency, and `e^{±iωt}` turns into `e^{±t}`. In the language of [§3.2.1](03-ode-integrators.md#321-the-amplification-factor), the bottom is the oscillator test `y′ = ±iy` on the imaginary axis, and the top is Dahlquist's test equation `y′ = λy` with real `λ = ±1`: one decaying mode and one growing one.
 
 **Example 5.3** (linearization at the two equilibria). The program builds `J` by central differences and takes `λ = tr/2 ± √(tr²/4 − det)`:
 
@@ -121,7 +143,9 @@ Since `−1 ≤ −cos q ≤ 1`, the energy classifies every motion (Strogatz 20
 - `E > 1`: *rotation*, whirling over the top in one direction; `p` never vanishes.
 - `E = 1`: the *separatrix*, the boundary between the two families.
 
-On the separatrix, `p²/2 = 1 + cos q = 2cos²(q/2)`, so `p = ±2cos(q/2)`. This orbit leaves the saddle at `q = −π` and arrives at the saddle at `q = π`, which is the same physical point. An orbit that connects a saddle to itself is called *homoclinic*. To solve for `q(t)` on the upper branch, set `u = q/2`, so `u̇ = cos u`, and integrate:
+The separatrix acts like the ridge of a watershed: two raindrops that land a few centimetres apart on either side of the ridge end up in different oceans. Two pendulums started with energies just below and just above 1 do qualitatively different things forever, one swinging back and forth, the other going round and round.
+
+On the separatrix, `p²/2 = 1 + cos q = 2cos²(q/2)`, so `p = ±2cos(q/2)`. This orbit leaves the saddle at `q = −π` and arrives at the saddle at `q = π`, which is the same physical point. An orbit that connects a saddle to itself is called *homoclinic*. The angles `−π` and `π` describe the same position because `θ` is an angle: the natural phase space is a cylinder, the `(q, p)` plane rolled up so that the lines `q = −π` and `q = π` are glued together. On the cylinder each branch of the separatrix is a loop that leaves the single saddle point and returns to it, and each rotation is a loop that winds once around the cylinder. To solve for `q(t)` on the upper branch, set `u = q/2`. Then `u̇ = q̇/2 = p/2 = cos u`, an equation whose variables separate, `du/cos u = dt`, and integrating both sides gives
 
     ∫ du / cos u = ln(sec u + tan u) = ln tan(π/4 + u/2) = t.
 
@@ -142,7 +166,7 @@ start (0, 2), E = 1.0; RK4 h = 1e-3 vs theta = 4 arctan(e^t) - pi:
   t = 20.0  theta = 3.1415926317  exact 3.1415926453  pi - theta = 8.245e-09  error -1.4e-08
 ```
 
-The error is at rounding level at `t = 5` and then grows by a factor of about 150 every five time units, which is `e⁵`: a growth rate of exactly 1, the unstable eigenvalue of the saddle. Any error along the unstable direction is amplified like `eᵗ`, so the computed orbit inevitably peels away from the separatrix. This is the book's first glimpse of *sensitive dependence on initial conditions*, here confined to one orbit; in [Chapter 8](08-lorenz.md) it covers a whole attractor.
+The error is at rounding level at `t = 5` and then grows by a factor of about 150 every five time units, which is `e⁵`: a growth rate of exactly 1, the unstable eigenvalue of the saddle. Any error along the unstable direction is amplified like `eᵗ`, so the computed orbit inevitably peels away from the separatrix. This is the book's first glimpse of *sensitive dependence on initial conditions*, here confined to one orbit; in [Chapter 8](08-lorenz.md) it covers a whole attractor. The seed of the error is rounding: [§1.1.2](01-floating-point.md#112-the-rounding-model) showed that every operation commits a relative error of at most `u`, and here each such error with a component along the unstable eigenvector `(1, 1)` is amplified rather than forgotten. Near a center, errors are carried around with the orbit without exponential growth; near a saddle, they grow exponentially.
 
 #### Exercises
 
@@ -164,7 +188,7 @@ The error is at rounding level at `t = 5` and then grows by a factor of about 15
 
 ## 5.2 The Period as an Elliptic Integral
 
-Energy conservation reduces the motion to a single quadrature, whose singular integrand a change of variables turns into the elliptic integral `K(k)`.
+Energy conservation reduces the motion to a single quadrature, whose singular integrand a change of variables turns into the elliptic integral `K(k)`. Turning a differential equation into an integral in this way is called *reduction to quadrature*. It works because the pendulum has one degree of freedom and one conserved quantity: the energy fixes the speed at every angle, and the elapsed time is then a sum of distance divided by speed.
 
 ### 5.2.1 From Energy to K(k)
 
@@ -172,11 +196,13 @@ For a libration of amplitude `θ₀ < π`, the fall from `θ₀` to `0` takes a 
 
 #### The Quarter-Period Integral
 
+Why a quarter? The equation is unchanged under time reversal, `t → −t`, and under reflection, `θ → −θ`. Time reversal makes the rise from `0` to `θ₀` a mirror image of the fall from `θ₀` to `0`, and reflection makes the half swing on the negative side a copy of the one on the positive side, so a full period consists of four identical legs.
+
 At the turning point `θ̇ = 0`, so `E = −cos θ₀`. Energy conservation then gives `θ̇²/2 − cos θ = −cos θ₀`, that is `|θ̇| = √(2(cos θ − cos θ₀))`. Since `dt = dθ/|θ̇|`,
 
     T/4 = ∫₀^{θ₀} dθ / √(2(cos θ − cos θ₀)).
 
-The integrand blows up where the pendulum stops. Since `cos θ − cos θ₀ ≈ sin θ₀ (θ₀ − θ)` near `θ₀`, the singularity is `(θ₀ − θ)^{−1/2}`: integrable, but disastrous for quadrature rules that assume smoothness.
+The integrand blows up where the pendulum stops. Since `cos θ − cos θ₀ ≈ sin θ₀ (θ₀ − θ)` near `θ₀`, the singularity is `(θ₀ − θ)^{−1/2}`: integrable, but disastrous for quadrature rules that assume smoothness. A ball thrown straight up behaves the same way at the top of its flight. It moves very slowly there and spends a long time per centimetre, yet the total time is finite, because its speed vanishes only like the square root of the distance to the apex. The time per unit angle, `1/|θ̇|`, is infinite at the turning point; the total time is not.
 
 **Example 5.5** (quadrature against the turning-point singularity). Apply the midpoint rule with `N` equal subintervals directly to the integral above, at `θ₀ = 1`:
 
@@ -192,7 +218,7 @@ theta0 = 1, midpoint rule in theta on the quarter-period integral:
   exact 4K(sin 0.5) = 6.69997566; sqrt(10) = 3.162
 ```
 
-Each tenfold increase of `N` reduces the error by only `√10 = 3.162`: the error is proportional to `N^{−1/2}`. The reason is the last subinterval, of width `Δ = θ₀/N`. There the exact integral of `(θ₀ − θ)^{−1/2}` is `2√Δ`, while the midpoint sample gives `Δ·(Δ/2)^{−1/2} = √2·√Δ`. The mismatch is `O(√Δ)`: a hundred thousand evaluations buy three digits.
+Each tenfold increase of `N` reduces the error by only `√10 = 3.162`: the error is proportional to `N^{−1/2}`. The reason is the last subinterval, of width `Δ = θ₀/N`. There the exact integral of `(θ₀ − θ)^{−1/2}` is `2√Δ`, while the midpoint sample gives `Δ·(Δ/2)^{−1/2} = √2·√Δ`. The mismatch is `O(√Δ)`: a hundred thousand evaluations buy three digits. In the terms of [§1.3.1](01-floating-point.md#measuring-the-order), the observed order is `p = 1/2`. On a smooth integrand the same midpoint rule is second order, and ten times as many points would buy two digits instead of half of one. Nothing is wrong with the rule; its error analysis assumes bounded derivatives, and the turning point violates that assumption at one end of the interval.
 
 #### The Substitution sin(θ/2) = k sin φ
 
@@ -200,7 +226,7 @@ The cure is a change of variables that absorbs the singularity. Use the half-ang
 
     cos θ − cos θ₀ = 2(sin²(θ₀/2) − sin²(θ/2)).
 
-Now define the *modulus* `k = sin(θ₀/2)` and a new variable `φ` by `sin(θ/2) = k sin φ`. As `θ` runs from `0` to `θ₀`, `φ` runs from `0` to `π/2`. Then
+Now define the *modulus* `k = sin(θ₀/2)` and a new variable `φ` by `sin(θ/2) = k sin φ`. As `θ` runs from `0` to `θ₀`, `φ` runs from `0` to `π/2`. The new variable has a simple meaning. For small amplitude `sin(θ/2) ≈ θ/2` and `k ≈ θ₀/2`, so the substitution reads `θ ≈ θ₀ sin φ`: `φ` is the phase angle of the harmonic oscillator, the angle on the reference circle whose projection is the motion. Equal steps in `φ` place points densely near the turning point, where the pendulum lingers, and sparsely near the bottom, where it moves fast. That is exactly the allocation a singular integrand needs. Then
 
     cos θ − cos θ₀ = 2k²(1 − sin²φ) = 2k² cos²φ.
 
@@ -213,6 +239,8 @@ Putting the pieces together, the factor `2k cos φ` cancels between numerator an
     T/4 = ∫₀^{π/2} dφ / √(1 − k² sin²φ) ≡ K(k),
 
 so `T = 4K(k)` (Landau and Lifshitz 1976), with `K` the *complete elliptic integral of the first kind*. Its integrand is smooth for `k < 1`. Two checks: as `k → 0`, `K → π/2` and `T → 2π = T₀`; as `θ₀ → π`, `k → 1` and the integrand becomes `1/cos φ`, whose integral diverges, so the period becomes infinite on the separatrix.
+
+The substitution is the integral counterpart of the stable rewritings of [§1.2.2](01-floating-point.md#122-condition-numbers-and-stable-rewriting): the quantity is unchanged, but a form that is hard to evaluate becomes one that is easy. In Chapter 1 the enemy was cancellation; here it is a singularity, and the change of variables removes it analytically, before a single number is computed.
 
 **Example 5.6** (period against amplitude). The program evaluates `T = 4K(k)` with the AGM of Section 5.3.1 and checks every value against a 2048-point rectangle rule:
 
@@ -227,6 +255,8 @@ so `T = 4K(k)` (Landau and Lifshitz 1976), with `K` the *complete elliptic integ
 ```
 
 At `θ₀ = 0.1` the period is 0.06% longer than `2π`; the small-angle approximation is excellent. At `θ₀ = 2` the true period is 33% longer than `T₀`, and at `θ₀ = 3` it is 2.57 times the linear one.
+
+The table records the failure of *isochronism*, the independence of the period from the amplitude. Every normal mode of [Chapter 4](04-normal-modes.md#modal-coordinates-and-energy-mode-by-mode) oscillates at its own fixed frequency however strongly it is excited, which is why a linear system can be decomposed once and for all. The pendulum's frequency depends on how far it swings. This is why a pendulum clock gains or loses time when the swing of its pendulum changes, and why clockmakers keep that swing small and steady. The growth is gentle at first and violent near `θ₀ = π`: the column `T/T₀` changes by a few percent up to `θ₀ = 1` and then climbs steeply.
 
 #### Exercises
 
@@ -248,7 +278,7 @@ At `θ₀ = 0.1` the period is 0.06% longer than `2π`; the small-angle approxim
 
 ### 5.2.2 Checking the Elliptic Formula by Simulation
 
-The course verifies `T = 4K(k)` by brute force: integrate the motion and time it. The test repays a careful error analysis.
+The course verifies `T = 4K(k)` by brute force: integrate the motion and time it. The test repays a careful error analysis. Timing a simulated motion is a measurement in the experimental sense, with systematic errors from three sources: the integrator, the location of the event between two steps, and the clock itself. This section separates them.
 
 #### The Course's Measurement
 
@@ -287,11 +317,11 @@ static double elliptic_K(double k)     /* AGM: K = pi / (2 * AGM(1, k')) */
   3.0      16.1555393724       16.1555393724      +9.97e-13         +2.49e-14
 ```
 
-The course checks agreement to 0.01%; the actual agreement is `10⁻¹³` to `10⁻¹²`. A loose tolerance hides how good a method is. Most of what remains is not truncation error at all. `pendulum_period()` advances its clock with `t += dt`, and tens of thousands of rounded additions accumulate an error of order `10⁻¹²` ([Chapter 1](01-floating-point.md)). Computing the elapsed time as `n·dt` instead, the last column, brings the agreement down to `10⁻¹⁴`.
+The course checks agreement to 0.01%; the actual agreement is `10⁻¹³` to `10⁻¹²`. A loose tolerance hides how good a method is. Most of what remains is not truncation error at all. `pendulum_period()` advances its clock with `t += dt`, and tens of thousands of rounded additions accumulate an error of order `10⁻¹²` ([Chapter 1](01-floating-point.md)). Computing the elapsed time as `n·dt` instead, the last column, brings the agreement down to `10⁻¹⁴`. This is the drift of [§1.5.1](01-floating-point.md#151-adding-many-numbers), where adding the same small constant over and over to a growing sum went wrong by far more than a single rounding error: `10⁻⁴` is not exactly representable, and each addition to a growing clock rounds in the same direction for long stretches.
 
 #### Error Budget of the Timing Method
 
-Two approximations enter: the RK4 trajectory, with global error `O(dt⁴)`, and the interpolation of the crossing. Linear interpolation has error `−(dt²/2) s(1 − s) θ̈`, with `s ∈ [0, 1]` the fractional position in the step. At the crossing `θ̈ = −sin 0 = 0`, so the error is only `O(dt³)`, with a prefactor that depends on `s`. A *cubic Hermite* interpolant, which also uses the velocities at both ends of the step, is accurate to `O(dt⁴)` and isolates the integrator's error.
+A clock that ticks only once per step has to read the crossing time between two ticks, and interpolation is that reading between the tick marks. Two approximations enter: the RK4 trajectory, with global error `O(dt⁴)`, and the interpolation of the crossing. Linear interpolation has error `−(dt²/2) s(1 − s) θ̈`, with `s ∈ [0, 1]` the fractional position in the step. At the crossing `θ̈ = −sin 0 = 0`, so the error is only `O(dt³)`, with a prefactor that depends on `s`. Geometrically the crossing is an inflection point of `θ(t)`: the curve is nearly straight there, so a straight chord fits it unusually well. The bottom is a lucky choice of event. Timing the crossing of any other angle, where `θ̈ ≠ 0`, would leave an interpolation error of `O(dt²)`, far larger than the integrator's `O(dt⁴)`. A *cubic Hermite* interpolant, which also uses the velocities at both ends of the step, is accurate to `O(dt⁴)` and isolates the integrator's error.
 
 **Example 5.8** (error budget of the timing method). At `θ₀ = 1`, compare both crossing rules over a range of steps:
 
@@ -308,6 +338,8 @@ theta0 = 3 at dt = 1e-4: 40389 RK4 steps for a quarter period
 ```
 
 With the Hermite crossing the error falls by 16 per halving of `dt`, the signature of a fourth-order method. With linear interpolation the error jumps around and changes sign, as the `s`-dependent term mixes in; it stays below `dt³`. At `dt = 10⁻⁴` both truncation errors are far below the rounding floor of Example 5.7. Five AGM steps are vastly cheaper than the 40,389 RK4 steps a quarter period takes at `θ₀ = 3`.
+
+The Hermite column is the observed-order test of [§3.1.2](03-ode-integrators.md#measuring-the-global-order) applied to a derived quantity. A ratio of 16 per halving means order 4, the global order of RK4: once the event is located accurately enough not to spoil it, the measured period inherits the integrator's order.
 
 #### Exercises
 
@@ -329,7 +361,7 @@ Near the crossing time `t*`, `θ(t) ≈ θ̇*(t − t*) + θ⃛*(t − t*)³/6`.
 
 ## 5.3 Computing K(k): the AGM and Spectral Quadrature
 
-Two ways to evaluate `K(k)` to full precision, the arithmetic–geometric mean and the rectangle rule, both converge astonishingly fast. This sub chapter explains why.
+Two ways to evaluate `K(k)` to full precision, the arithmetic–geometric mean and the rectangle rule, both converge astonishingly fast. This sub chapter explains why. The two are very different in spirit. The AGM is an iteration on two numbers that has, on its face, nothing to do with integrals; the rectangle rule is the most naive quadrature imaginable. Each turns out to exploit a hidden structure of `K`, an invariance in the first case and periodicity with analyticity in the second.
 
 ### 5.3.1 The Arithmetic–Geometric Mean
 
@@ -337,7 +369,7 @@ For positive `a₀ ≥ b₀` the *arithmetic–geometric mean* (AGM) iteration i
 
     aₙ₊₁ = (aₙ + bₙ)/2,    bₙ₊₁ = √(aₙbₙ).
 
-By the inequality of arithmetic and geometric means, `bₙ ≤ bₙ₊₁ ≤ aₙ₊₁ ≤ aₙ`, so `aₙ` decreases, `bₙ` increases, and both converge to a common limit `M(a₀, b₀)`.
+By the inequality of arithmetic and geometric means, `bₙ ≤ bₙ₊₁ ≤ aₙ₊₁ ≤ aₙ`, so `aₙ` decreases, `bₙ` increases, and both converge to a common limit `M(a₀, b₀)`. The inequality has a geometric picture. A rectangle with sides `a` and `b` has the same perimeter as the square of side `(a + b)/2` and the same area as the square of side `√(ab)`. Of all rectangles with a given perimeter the square has the largest area, so `√(ab) ≤ (a + b)/2`, with equality only when the rectangle already is a square.
 
 #### Gauss's Identity
 
@@ -345,7 +377,7 @@ Define
 
     I(a, b) = ∫₀^{π/2} dφ / √(a² cos²φ + b² sin²φ).
 
-Gauss found that `I` is unchanged by one AGM step. Proof: first, `t = b tan φ` turns the integral into `I(a, b) = ∫₀^∞ dt / √((a² + t²)(b² + t²))`, which is half the same integral over the whole real line. Then substitute `t = (x − ab/x)/2`, which maps `x ∈ (0, ∞)` onto `t ∈ (−∞, ∞)`. With `a₁ = (a + b)/2` and `b₁ = √(ab)`, direct expansion gives
+Gauss found that `I` is unchanged by one AGM step. It helps to think of `I` as a conserved quantity of the iteration, the way `H` is conserved by the pendulum's flow: each step moves the pair `(a, b)` but leaves `I(a, b)` fixed, and at the end of the iteration, where `a = b`, the integral is trivial. The strategy is the one already used for the period itself: find what does not change, then evaluate it where that is easy. Proof: first, `t = b tan φ` turns the integral into `I(a, b) = ∫₀^∞ dt / √((a² + t²)(b² + t²))`, which is half the same integral over the whole real line. Then substitute `t = (x − ab/x)/2`, which maps `x ∈ (0, ∞)` onto `t ∈ (−∞, ∞)`. With `a₁ = (a + b)/2` and `b₁ = √(ab)`, direct expansion gives
 
     t² + a₁² = (x² + a²)(x² + b²)/(4x²),    t² + b₁² = (x + ab/x)²/4,
     dt = (x + ab/x) dx/(2x),
@@ -354,7 +386,7 @@ and the integrand becomes `2 dx/√((x² + a²)(x² + b²))`. Hence `I(a₁, b�
 
     K(k) = π / (2 M(1, k′)).
 
-For the pendulum, `k′ = cos(θ₀/2)`.
+For the pendulum, `k′ = √(1 − sin²(θ₀/2)) = cos(θ₀/2)`. Computing it as a cosine, rather than from `k` by the square root, avoids the cancellation that Exercise 5.11 exposes.
 
 **Example 5.9** (Gauss's identity checked). Two independent values are known in closed form: `K(0) = π/2` and the lemniscatic case `K(1/√2) = Γ(1/4)²/(4√π)`. The program also evaluates `I(1, 0.25)` and `I(0.625, 0.5)`, which are related by one AGM step, by a 256-point rectangle rule:
 
@@ -375,6 +407,16 @@ Let `eₙ = aₙ − bₙ` be the gap. Then
 
 using `√a − √b = (a − b)/(√a + √b)`. Near convergence `aₙ ≈ bₙ ≈ M`, so `eₙ₊₁ ≈ eₙ²/(8M)`: the gap is squared at every step. This is *quadratic convergence*, the same rate as Newton's method; the number of correct digits doubles per iteration.
 
+Quadratic convergence is easiest to appreciate against the rates met earlier in the book:
+
+| process | the error per step is | correct digits per step |
+|---|---|---|
+| bisection ([§2.4.2](02-linear-algebra.md#242-sturm-sequences-and-bisection)) | halved | grow by one bit |
+| AGM, Newton's method | squared | double |
+| Rayleigh-quotient iteration ([§2.3.3](02-linear-algebra.md#233-rayleigh-quotient-iteration)) | cubed | triple |
+
+A linearly convergent method such as bisection gains a fixed number of digits per step, so the cost grows in proportion to the number of digits wanted. A quadratically convergent one needs only a handful of steps once it is close, and each further step doubles what it has. The catch is the phrase "once it is close": the squaring law holds near the limit, and the first steps from a poor start can be slow, as the next example shows.
+
 **Example 5.10** (quadratic convergence of the AGM). The hardest case in the course is `θ₀ = 3`, where `k′ = cos 1.5 = 0.0707` and `a₀/b₀ ≈ 14`:
 
 ```text
@@ -392,7 +434,7 @@ The first step only reduces the gap from 0.93 to 0.27, as the means start far ap
 
 #### Brent–Salamin: π from the AGM
 
-The same iteration powers the fastest known algorithms for `π`. Brent (1976) and Salamin (1976) independently combined the AGM with Legendre's relation between elliptic integrals of the first and second kind into the iteration
+The same iteration powers the fastest known algorithms for `π`. The key is *Legendre's relation*, an identity that links `K`, its companion `E` (the complete elliptic integral of the second kind) and their complementary values to `π/2`. Both `K` and `E` can be computed by the AGM, so `π` can be too, and it inherits the quadratic convergence. Brent (1976) and Salamin (1976) independently combined the AGM with Legendre's relation between elliptic integrals of the first and second kind into the iteration
 
     a₀ = 1,  b₀ = 1/√2,  t₀ = 1/4,  p₀ = 1,
     aₙ₊₁ = (aₙ + bₙ)/2,  bₙ₊₁ = √(aₙbₙ),
@@ -456,6 +498,8 @@ For a periodic function this coincides with the trapezoid rule, because the two 
 
 The inner sum is 1 when `N` divides `m` and 0 otherwise. So the rule returns `π(c₀ + c_N + c_{−N} + c_{2N} + …)`, and its error is the sum of the *aliased* coefficients `c_{±N}, c_{±2N}, …`: the high frequencies that the grid cannot distinguish from a constant, exactly as in the sampling of a signal.
 
+The wagon wheels in old films show the same effect: a wheel turning at nearly a multiple of the frame rate seems to stand still, because the camera always catches it in the same position. Sampling `N` times per period, the rectangle rule cannot tell `e^{2iNφ}` from the constant 1, so it counts `c_N` as part of the mean. [§4.3.2](04-normal-modes.md#the-brillouin-zone-is-a-nyquist-band) met the identical fact in space: on a lattice, wavenumbers that differ by `2π` give the same displacements at every site.
+
 **Example 5.12** (the rectangle rule for K). The program measures the error against the AGM value at `θ₀ = 1` and `θ₀ = 3`:
 
 ```text
@@ -472,9 +516,23 @@ The inner sum is 1 when `N` divides `m` and 0 otherwise. So the rule returns `π
 
 At `θ₀ = 1`, eight points give ten digits and sixteen points give all of them. At `θ₀ = 3` convergence starts slowly, then the error is roughly squared at each doubling of `N` (`1.2×10⁻²`, `9.5×10⁻⁵`, `7.8×10⁻⁹`): it falls geometrically in `N`. This is *spectral* (exponential) convergence, in contrast to the `N^{−2}` that the Euler–Maclaurin formula gives on a non-periodic interval; on a periodic function all its endpoint corrections cancel (Trefethen and Weideman 2014).
 
+The reason is worth stating in words. The trapezoid rule's error on an interval comes from the ends: the Euler–Maclaurin formula writes it as a series in `h²`, `h⁴`, … whose coefficients are differences of the odd derivatives of `f` between the two endpoints. On a periodic function the two endpoints are the same point, so every term of the series vanishes, and what remains, the aliased coefficients, is smaller than any power of `h`. A running track has no ends to correct for. The quadrature rates of this chapter line up as follows:
+
+| integrand and rule | error with `N` points | what limits it |
+|---|---|---|
+| midpoint in `θ` (Example 5.5) | `∝ N^{−1/2}` | square-root singularity at the turning point |
+| trapezoid, smooth non-periodic integrand | `∝ N^{−2}` | endpoint terms of Euler–Maclaurin |
+| rectangle, periodic integrand in `φ` | `≈ e^{−2dN}` | complex singularity at distance `d` |
+
+The first two rates are algebraic, powers of `N`, and the observed-order test of [§1.3.1](01-floating-point.md#measuring-the-order) measures them. The last has no order at all: its error falls faster than any power of `1/N`, and the observed order computed from successive doublings keeps increasing as `N` grows.
+
 #### The Analyticity Strip
 
 How fast do the coefficients `cₘ` decay? If `f` extends to an analytic function in the strip `|Im φ| < d`, one can shift the contour of the Fourier integral `cₘ = (1/π)∫ f(φ) e^{−2imφ} dφ` to `Im φ = −d′` for any `d′ < d`, which multiplies the integrand by `e^{−2md′}`. So `|cₘ| ≲ e^{−2md}`, and the rectangle rule error is about `e^{−2dN}`.
+
+The factor comes from the exponential. On the shifted line `φ = x − id′` the Fourier factor becomes `e^{−2im(x − id′)} = e^{−2imx} e^{−2md′}`, whose modulus is `e^{−2md′}` for `m > 0` (for `m < 0`, shift the other way). Cauchy's theorem guarantees that the shift does not change the integral as long as no singularity is crossed, and periodicity makes the contributions of the two vertical sides of the shifted rectangle cancel. The wider the strip, the further the contour can be pushed and the faster the coefficients decay.
+
+One can think of the strip width as a hidden smoothness budget. Nothing on the real axis reveals it: at `θ₀ = 3` the integrand is finite and infinitely differentiable for every real `φ`. But its singularities sit just off the axis, like rocks just below a calm water surface, and they decide how many Fourier modes are needed to describe it.
 
 The integrand is singular where `k² sin²φ = 1`, which has no real solution for `k < 1`. Off the axis, `sin(π/2 + iy) = cosh y`, so the nearest singularities are at
 
@@ -498,7 +556,7 @@ The plain ratio of measured to predicted error drifts downward, but multiplied b
 
 #### Gauss–Legendre versus the Rectangle Rule
 
-*Gauss–Legendre* quadrature puts `N` nodes at the roots of the Legendre polynomial `P_N` and is exact for polynomials of degree `2N − 1`. For an analytic function its error is about `ρ^{−2N}`, where `ρ` measures the largest *Bernstein ellipse* (foci at the interval's ends, semi-axes summing to `ρ` half-lengths) inside which the function is analytic; see Trefethen (2013).
+*Gauss–Legendre* quadrature puts `N` nodes at the roots of the Legendre polynomial `P_N` and is exact for polynomials of degree `2N − 1`. For an analytic function its error is about `ρ^{−2N}`, where `ρ` measures the largest *Bernstein ellipse* (foci at the interval's ends, semi-axes summing to `ρ` half-lengths) inside which the function is analytic; see Trefethen (2013). Each rule is optimal for a particular class of functions. Gauss–Legendre integrates polynomials exactly, so its error is set by how well a polynomial approximates the integrand on the interval, which the Bernstein ellipse measures. The rectangle rule integrates trigonometric polynomials exactly, so its error is set by how well a short Fourier series approximates the integrand, which the strip measures. Which rule wins depends on which assumption the integrand satisfies.
 
 **Example 5.14** (Gauss–Legendre against the rectangle rule). At `θ₀ = 1`, compare the rectangle rule with Gauss–Legendre applied to a full period `[0, π]` and to the quarter period `[0, π/2]`:
 
@@ -535,7 +593,7 @@ On a full period Gauss–Legendre is much worse: the singularity at `π/2 + id` 
 
 ## 5.4 Beyond Small Oscillations: Series, Separatrix and the Exact Solution
 
-We now extract the two limits of the elliptic integral, small amplitude and the separatrix, and then write down the motion itself.
+We now extract the two limits of the elliptic integral, small amplitude and the separatrix, and then write down the motion itself. The elliptic integral contains everything, but in a form that hides the physics at the two ends. Near `θ₀ = 0` we want the corrections to the harmonic oscillator, in powers of the amplitude; near `θ₀ = π` we want the law by which the period blows up. Each limit has its own expansion and its own method, and the exact solution then shows what the motion looks like in between.
 
 ### 5.4.1 The Small-Amplitude Series
 
@@ -547,7 +605,7 @@ Expand the integrand with the binomial series `(1 − x)^{−1/2} = Σₙ C(2n, 
 
     K(k) = (π/2) Σₙ [C(2n, n)/4ⁿ]² k^{2n} = (π/2)(1 + k²/4 + 9k⁴/64 + 25k⁶/256 + …).
 
-Since `T/T₀ = 4K/(2π) = K/(π/2)`, the bracket is `T/T₀` as a series in `k²`. To express it in `θ₀`, substitute `k² = sin²(θ₀/2) = θ₀²/4 − θ₀⁴/48 + …`, so `k⁴ = θ₀⁴/16 + …`. Collecting powers,
+Since `T/T₀ = 4K/(2π) = K/(π/2)`, the bracket is `T/T₀` as a series in `k²`. The modulus `k` is natural for the mathematics, but an experimenter measures the amplitude `θ₀`, and a physicist wants the departure from the oscillator's `2π` in terms of that amplitude. To express it in `θ₀`, substitute `k² = sin²(θ₀/2) = θ₀²/4 − θ₀⁴/48 + …`, so `k⁴ = θ₀⁴/16 + …`. Collecting powers,
 
     T/T₀ = 1 + (1/4)(θ₀²/4 − θ₀⁴/48) + (9/64)(θ₀⁴/16) + …
          = 1 + θ₀²/16 + (−1/192 + 9/1024) θ₀⁴ + …
@@ -558,6 +616,8 @@ because `−1/192 + 9/1024 = (−16 + 27)/3072`. Carrying the same bookkeeping f
     T/T₀ = 1 + θ₀²/16 + 11θ₀⁴/3072 + 173θ₀⁶/737280 + 22931θ₀⁸/1321205760 + …
 
 The first correction, `θ₀²/16`, is the classic statement that the pendulum is not *isochronous* (amplitude-independent) beyond lowest order: at 10° (`θ₀ = 0.175`) the period is already 0.19% long.
+
+The sign of the correction has a simple explanation. Since `sin θ < θ` for `0 < θ < π`, the pendulum's restoring force is weaker than that of the linear spring with the same small-angle stiffness: the pendulum is a *softening* spring. A weaker pull means a slower swing, and the larger the amplitude, the more of each swing is spent where the spring is soft. A hardening spring, whose force grows faster than linearly, would carry the opposite sign and a period that shrinks with amplitude.
 
 **Example 5.15** (the small-amplitude series). At `θ₀ = 0.5`:
 
@@ -573,11 +633,17 @@ The terms fall by factors of 60 to 70, and the residual after the `θ₀⁶` ter
 
 Suppose we did not know `K`. Expanding `sin θ ≈ θ − θ³/6` gives the *Duffing-type* equation `θ̈ + θ − θ³/6 = 0`. A naive expansion `θ = θ₀ cos t + θ₀³θ₃(t) + …` fails: the cubic term contains `cos³t = (3cos t + cos 3t)/4`, which drives `θ₃` at its own resonant frequency and produces a *secular term* `t sin t` that grows without bound. The true motion is periodic, with a shifted frequency.
 
-The Lindstedt–Poincaré method builds the frequency shift in from the start. Let `τ = ωt` with `ω = 1 + θ₀²ω₂ + …` and `θ = θ₀θ₁(τ) + θ₀³θ₃(τ) + …`. The equation becomes `ω²θ″ + θ − θ³/6 = 0`, with primes for `d/dτ`. At order `θ₀`: `θ₁″ + θ₁ = 0`, so `θ₁ = cos τ`. At order `θ₀³`:
+The secular term is the mathematics of pushing a child on a swing in time with its natural frequency: a force at the resonant frequency feeds the motion steadily, and the response grows linearly in time. Here, though, the push is the motion's own nonlinearity, and the true motion does not grow. What has gone wrong is the expansion. A slightly shifted frequency, expanded in powers of the shift, produces exactly such a term:
+
+    cos((1 + ε)t) = cos t − εt sin t + O(ε²t²).
+
+The term `εt sin t` is not real growth. It is a phase error written in the wrong form, valid only while `εt ≪ 1`. The same thing happened to Verlet in [§3.4.2](03-ode-integrators.md#bounded-energy-growing-phase-error): a frequency that is off by `O(h²)` shows up as a position error that grows linearly in time, although the energy stays bounded.
+
+The Lindstedt–Poincaré method builds the frequency shift in from the start. Let `τ = ωt` with `ω = 1 + θ₀²ω₂ + …` and `θ = θ₀θ₁(τ) + θ₀³θ₃(τ) + …`. The equation becomes `ω²θ″ + θ − θ³/6 = 0`, with primes for `d/dτ`. At order `θ₀`: `θ₁″ + θ₁ = 0`, so `θ₁ = cos τ`. At order `θ₀³`, the factor `ω² = 1 + 2θ₀²ω₂ + …` contributes `2ω₂θ₁″` and the cubic term contributes `θ₁³/6`. With `θ₁″ = −cos τ` and `cos³τ = (3cos τ + cos 3τ)/4`, the equation for the correction is
 
     θ₃″ + θ₃ = −2ω₂θ₁″ + θ₁³/6 = (2ω₂ + 1/8) cos τ + (1/24) cos 3τ.
 
-The `cos τ` term is resonant and would produce a secular term, so its coefficient must vanish: `ω₂ = −1/16`. Hence `ω = 1 − θ₀²/16` and `T/T₀ = 1/ω ≈ 1 + θ₀²/16`, in agreement with the elliptic series. Inverting the series of the previous topic, the exact frequency is `ω = 1 − θ₀²/16 + θ₀⁴/3072 + …`, since `1/256 − 11/3072 = 1/3072`. (A fourth-order Lindstedt calculation that reproduced this would need the `θ⁵/120` term of `sin θ` as well.)
+The `cos τ` term is resonant and would produce a secular term, so its coefficient must vanish: `ω₂ = −1/16`. In words, the method spends the freedom in `ω` on keeping the expansion periodic, and the condition that removes the resonance is precisely what fixes the frequency shift. Hence `ω = 1 − θ₀²/16` and `T/T₀ = 1/ω ≈ 1 + θ₀²/16`, in agreement with the elliptic series. Inverting the series of the previous topic, the exact frequency is `ω = 1 − θ₀²/16 + θ₀⁴/3072 + …`, since `1/256 − 11/3072 = 1/3072`. (A fourth-order Lindstedt calculation that reproduced this would need the `θ⁵/120` term of `sin θ` as well.)
 
 **Example 5.16** (Lindstedt–Poincaré frequency). Compare the exact `ω = 2π/T` with `1 − θ₀²/16`, and divide the residual by the predicted `θ₀⁴/3072`:
 
@@ -617,7 +683,7 @@ As `θ₀ → π` the period diverges logarithmically, a direct consequence of t
 
 #### The Logarithmic Divergence
 
-Write `δ = π − θ₀`. Then `k′ = cos(θ₀/2) = sin(δ/2) ≈ δ/2 → 0`. Using `K = ∫₀^{π/2} dφ/√(cos²φ + k′² sin²φ)`, add and subtract `∫₀^{π/2} sin φ dφ/√(cos²φ + k′²)`. With `c = cos φ`, the subtracted integral is `∫₀¹ dc/√(c² + k′²) = arcsinh(1/k′) ≈ ln(2/k′)`. The remainder has a finite limit at `k′ = 0`:
+Write `δ = π − θ₀`. Then `k′ = cos(θ₀/2) = sin(δ/2) ≈ δ/2 → 0`. Using `K = ∫₀^{π/2} dφ/√(cos²φ + k′² sin²φ)`, add and subtract `∫₀^{π/2} sin φ dφ/√(cos²φ + k′²)`. With `c = cos φ`, the subtracted integral is `∫₀¹ dc/√(c² + k′²) = arcsinh(1/k′) ≈ ln(2/k′)`, since `arcsinh x = ln(x + √(x² + 1)) ≈ ln 2x` for large `x`. The subtraction is chosen so that the subtracted integrand has the same `1/√(cos²φ + k′²)` behaviour near `φ = π/2` as the original but can be integrated in closed form. The remainder has a finite limit at `k′ = 0`:
 
     ∫₀^{π/2} (1 − sin φ)/cos φ dφ = ∫₀^{π/2} cos φ/(1 + sin φ) dφ = ln 2.
 
@@ -626,6 +692,8 @@ So `K ≈ ln(2/k′) + ln 2 = ln(4/k′)`, and
     T ≈ 4 ln(4/k′) ≈ 4 ln(8/δ).
 
 Halving `δ` adds only `4 ln 2 ≈ 2.8` to the period.
+
+A logarithm is the slowest of the common divergences, and this one is the inverse of the exponential approach to the saddle found in Example 5.4. There the distance to the top shrank by a factor `e` per unit time, so getting a factor `e` closer costs one unit of time. Read backwards: starting a factor `e` closer to the top buys about one more unit of time near it on each leg of the swing. The contrast with the oscillator of [Chapter 4](04-normal-modes.md) is stark. Its period is the same for every amplitude, while the pendulum's can be made as long as we like by starting close enough to the top.
 
 **Example 5.17** (the logarithmic divergence).
 
@@ -641,7 +709,7 @@ The relative error of the asymptotic formula falls by about a hundred per factor
 
 #### Exponential Escape from the Top
 
-Where does the time go? Near the top, write `ε = π − θ`. Then `ε̈ = −θ̈ = sin θ = sin ε ≈ ε`: the linearization at the saddle, with exponents `±1`. Released from rest at `ε₀`, the solution is `ε = ε₀ cosh t`, and the time to reach a fixed distance `ε₁` is
+Where does the time go? Near the top, write `ε = π − θ`. Then `ε̈ = −θ̈ = sin θ = sin ε ≈ ε`: the linearization at the saddle, with exponents `±1`. The general solution of `ε̈ = ε` is `Aeᵗ + Be^{−t}`; released from rest at `ε₀`, the two exponentials enter equally, `A = B = ε₀/2`, so the solution is `ε = ε₀ cosh t`, and the time to reach a fixed distance `ε₁` is
 
     t = arccosh(ε₁/ε₀) ≈ ln(2ε₁/ε₀).
 
@@ -660,7 +728,7 @@ released from rest at pi - eps0, time to reach pi - 0.01 (RK4, h = 1e-3):
   ln 1000 = 6.907755
 ```
 
-The escape times match `arccosh(0.01/ε₀)` to about `2×10⁻⁶`, a small effect of the neglected `−ε³/6` term near `ε = 0.01`, and the increments converge to `ln 1000`. The first increment is slightly larger because `arccosh x` approaches `ln 2x` only for large `x`. The program integrates in the variable `ε` rather than `θ` for a reason explored in Exercise 5.18.
+The escape times match `arccosh(0.01/ε₀)` to about `2×10⁻⁶`, a small effect of the neglected `−ε³/6` term near `ε = 0.01`, and the increments converge to `ln 1000`. The first increment is slightly larger because `arccosh x` approaches `ln 2x` only for large `x`. The program integrates in the variable `ε` rather than `θ` for a reason explored in Exercise 5.18. In short, it is the lesson of [§1.2.1](01-floating-point.md#121-catastrophic-cancellation): a small quantity stored as the difference of two large ones, `π − θ`, inherits the rounding errors of the large ones.
 
 #### Exercises
 
@@ -694,7 +762,17 @@ The substitution that gave the period also gives the motion, through the Jacobi 
 
 #### Jacobi Elliptic Functions
 
-The *incomplete* elliptic integral `F(φ, k) = ∫₀^φ dψ/√(1 − k² sin²ψ)` has an inverse, the *amplitude* `φ = am(u, k)`, and the Jacobi function `sn u = sin am u` (with `cn u = cos am u`). At `k = 0`, `sn u = sin u`; at `k = 1`, `sn u = tanh u`. `sn` has real period `4K`, imaginary period `2iK′` with `K′ = K(k′)`, and poles at `u = iK′ + 2mK + 2niK′`.
+The *incomplete* elliptic integral `F(φ, k) = ∫₀^φ dψ/√(1 − k² sin²ψ)` has an inverse, the *amplitude* `φ = am(u, k)`, and the Jacobi function `sn u = sin am u` (with `cn u = cos am u`). At `k = 0`, `sn u = sin u`; at `k = 1`, `sn u = tanh u`. `sn` has real period `4K`, imaginary period `2iK′` with `K′ = K(k′)`, and poles at `u = iK′ + 2mK + 2niK′`. The table sets `sn` beside the sine it generalizes:
+
+| | `sin u` | `sn(u, k)` |
+|---|---|---|
+| inverse of | `∫₀ˣ dt/√(1 − t²)` | `∫₀ˣ dt/√((1 − t²)(1 − k²t²))` |
+| real period | `2π` | `4K(k)` |
+| imaginary period | none | `2iK′` |
+| poles | none | at `iK′ + 2mK + 2niK′` |
+| limits | | `sin u` at `k = 0`, `tanh u` at `k = 1` |
+
+The first row explains why `sn` is the right generalization. The arcsine integral measures time along the harmonic oscillator's swing, and the elliptic integral (with `t = sin ψ` it becomes `F`) measures time along the pendulum's; each function is the inverse, giving position as a function of time. A function with two independent periods, one real and one imaginary, is called *doubly periodic*. The imaginary period is invisible on the real axis, but the next topic shows that it fixes the spectrum. The limit `k = 1` is the separatrix: there `sin(θ/2) = tanh t`, exactly the solution `q = 4 arctan(eᵗ) − π` of Exercise 5.4, and the real period has become infinite.
 
 Repeating Section 5.2.1 with upper limit `φ` shows that the time from the bottom to the angle with `sin(θ/2) = k sin φ` is `F(φ, k)`, so `sin(θ/2) = k sn(t′, k)` with `t′` measured from the bottom. Released from rest at `θ₀` at `t = 0`, the pendulum reaches the bottom at `t = K`, and time-reversal symmetry gives
 
@@ -730,6 +808,8 @@ The pendulum's motion has frequency `ω = π/(2K)` and contains all its odd harm
 
 with the *nome* `q = e^{−πK′/K}`. Only odd harmonics appear because `θ(t + T/2) = −θ(t)`.
 
+Why do harmonics appear at all? Feed a pure tone `θ = θ₀ cos ωt` into the restoring force: `sin θ ≈ θ − θ³/6` contains `cos³ωt = (3cos ωt + cos 3ωt)/4`, a component at three times the frequency, the same identity that produced the secular term in Lindstedt's method. At the next order the new harmonic mixes with the old ones and generates higher harmonics still. A guitar amplifier driven into distortion does the same to a pure note, and a distortion that is odd, as `sin θ` is, produces only odd harmonics. A linear system cannot do this: in [§4.1.2](04-normal-modes.md#412-decoupling-modal-coordinates-and-energy) energy put into a mode stayed in that mode forever, and no new frequencies were ever created.
+
 The decay rate has the same origin as in Section 5.3.2, now in the time domain. The poles of `sn(K − t)` lie a distance `K′` from the real `t` axis, so the coefficient of frequency `(2n + 1)ω` decays like `e^{−(2n+1)ωK′} = q^{n+1/2}`. For small amplitude `q ≈ k²/16 ≈ θ₀²/64` and the motion is nearly sinusoidal; as `θ₀ → π`, `q → 1` and the spectrum broadens without limit.
 
 **Example 5.20** (the Fourier spectrum of θ(t)). Sample the sn solution at 256 points over one period at `θ₀ = 2`, take the discrete cosine coefficients, and compare with the series:
@@ -748,6 +828,8 @@ nome from k' alone: lambda + 2 lambda^5 + 15 lambda^9 = 0.076357
 ```
 
 The DFT coefficients agree with the closed form to `10⁻¹²`, the even harmonics vanish, and the ratio of successive odd harmonics approaches `−q`. The nome computed from `K′/K` also matches the rapidly converging series `q = λ + 2λ⁵ + 15λ⁹ + …` with `λ = (1 − √k′)/(2(1 + √k′))`.
+
+The chapter ends where it began, with the comparison against the oscillator. Every property of the harmonic oscillator has a pendulum counterpart that reduces to it as `θ₀ → 0`: `2π` becomes `4K(k)`, `sin` becomes `sn`, the single spectral line becomes a comb of odd harmonics decaying like `q^{n+1/2}`, and the single center acquires a saddle and a separatrix. Two numerical lessons run alongside. First, the rate at which a method converges is set by the singularities of what it approximates: a turning point on the real axis, a branch point at distance `d` in the complex `φ` plane, or poles at `Im t = ±K′`. Second, exact solutions are worth having even when we can simulate, because they let us measure what an integrator does to a nonlinear problem down to the last digit. In [Chapter 6](06-coupled-systems.md) exact solutions run out, and the tools of this chapter, energy conservation, period timing and perturbation theory, change from checks into the main means of analysis.
 
 #### Exercises
 
