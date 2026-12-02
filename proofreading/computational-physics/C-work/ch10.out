@@ -1,0 +1,158 @@
+
+--- Example 10.1: energies and local fields on the 4x4 torus
+N = 16, bonds = 32, E(all up) = -32, E(checkerboard) = 32
+dE over all states and sites: -8: 0.0625, -4: 0.2500, +0: 0.3750, +4: 0.2500, +8: 0.0625
+
+--- Example 10.2: partition function of the 3x3 torus at T = 2
+ln Z = 9.9251503709, F/N = -2.2055889713
+<E>/N direct = -1.76767847, -dlnZ/dbeta / N = -1.76767847
+C/N as variance = 0.51966271, as dU/dT = 0.51966271
+
+--- Example 10.3: density of states of the 4x4 torus
+  E    g(E)
+ -32       2
+ -24      32
+ -20      64
+ -16     424
+ -12    1728
+  -8    6688
+  -4   13568
+   0   20524
+sum of g(E) = 65536, max |g(E) - g(-E)| = 0
+
+--- Example 10.4: exact specific-heat peak of the 4x4 torus
+C/N peak 0.8165 at T = 2.4390 (7.5% above Tc = 2.2692)
+<E>/N at T = 2.5: -1.379116
+
+--- Example 10.5: cancellation in <E^2> - <E>^2
+  T     Var(E)       <E^2>/Var   rel. error: float naive  double naive  float two-pass
+ 1.0  3.7455e-01   2.727e+03     4.3e-04       2.7e-13         4.5e-08
+ 0.7  1.1309e-02   9.054e+04     3.8e-03       6.4e-11         5.0e-08
+ 0.5  1.1541e-04   8.873e+06     5.8e-02       2.0e-09         6.4e-08
+
+--- Example 10.6: a single spin in a field: the two-state chain
+Boltzmann pi_up = 0.731059; Metropolis stationary pi_up = 0.731059, lambda_2 = -0.367879
+Glauber stationary pi_up = 0.731059, lambda_2 = 0.0e+00
+after 10 Metropolis steps from 'down': |p - pi| = 3.319e-05 = |lambda_2|^10 x 0.731059
+
+--- Example 10.7: detailed balance on the 3x3 torus, every pair of states
+random-site Metropolis: max |pi_i P_ij - pi_j P_ji| = 3.4e-21, max |(pi P)_j - pi_j| = 5.6e-17
+random-site Glauber (heat bath): max |pi_i P_ij - pi_j P_ji| = 3.4e-21, max |(pi P)_j - pi_j| = 5.6e-17
+
+--- Example 10.8: the Metropolis acceptance table
+dE:          -8      -4       0       4       8
+T = 2.00:  1.00000 1.00000 1.00000 0.13534 0.01832
+T = Tc:    1.00000 1.00000 1.00000 0.17157 0.02944
+
+--- Example 10.9: a sequential sweep: global but not detailed balance
+sequential sweep (9 sites in order): global balance error 3.9e-16, detailed-balance violation 2.5e-03
+
+--- Example 10.10: Metropolis and heat bath against the exact 4x4 energy
+exact <E>/N at T = 2.5: -1.379116
+Metropolis <E>/N = -1.37645 +- 0.00294 (+0.9 sigma), acceptance 0.222, tau_E = 2.72 sweeps
+Glauber    <E>/N = -1.37255 +- 0.00318 (+2.1 sigma), acceptance 0.166, tau_E = 3.15 sweeps
+
+--- Example 10.11: high-temperature expansion of the 4x4 torus
+even subgraphs: 131072 = 2^17; n_0..n_8 = 1 0 0 0 24 0 128 0 876
+T = 2.5: ln Z (loop expansion) = 14.561093023844, ln Z (g(E)) = 14.561093023844
+
+--- Example 10.12: Kramers-Wannier duality and the self-dual point
+K = 0.3 -> K* = 0.6166791594, sinh(2K) sinh(2K*) = 1.000000000000000
+Kc = 0.4406867935, Tc = 2.2691853142, sinh(2/Tc) = 1.000000000000000, tanh Kc = 0.4142135624 = sqrt2 - 1
+domain-wall polygons g(-32+2k)/2 for k = 0, 4, 6, 8: 1 16 32 212
+
+--- Example 10.13: Onsager's internal energy
+u(2.0) = -1.745565, u(Tc) = -1.414214 = -sqrt2, u(3.0) = -0.817310
+-beta f from the double integral at T = 3.0: 0.815883 (ln 2 = 0.693147 at T = inf)
+32x32 Metropolis T = 2.0: <E>/N = -1.7472 +- 0.0023, Onsager -1.7456
+32x32 Metropolis T = 3.0: <E>/N = -0.8169 +- 0.0020, Onsager -0.8173
+
+--- Example 10.14: spontaneous magnetization and beta = 1/8
+T = 2.0: <|M|> (32x32 Metropolis) = 0.9131, Onsager-Yang = 0.9113
+M(T): T = 1.5 0.9865, 2.0 0.9113, 2.2 0.7848, 2.26 0.6134
+d ln M / d ln(1 - T/Tc) at 1 - T/Tc ~ 1e-6: 0.12500
+
+--- Example 10.15: the course's 16x16 temperature scan
+   T    <|M|>/N   <E>/N     C/N   Onsager M   Onsager u
+ 1.50   0.9863   -1.9500  0.2116    0.9865     -1.9511
+ 1.75   0.9626   -1.8769  0.3949    0.9640     -1.8800
+ 2.00   0.9162   -1.7510  0.6279    0.9113     -1.7456
+ 2.25   0.7532   -1.4944  1.3895    0.6719     -1.4631
+ 2.50   0.3782   -1.1199  0.9980    0.0000     -1.1061
+ 2.75   0.2267   -0.9352  0.5615    0.0000     -0.9348
+ 3.00   0.1721   -0.8177  0.3887    0.0000     -0.8173
+ 3.25   0.1519   -0.7292  0.3103    0.0000     -0.7293
+ 3.50   0.1244   -0.6575  0.2520    0.0000     -0.6601
+C peak on the grid at T = 2.25; Tc = 2.2692
+
+--- Example 10.16: exact finite-size specific-heat peaks, L = 3, 4, 5
+ L   T_peak   (T_peak - Tc) L   C_peak
+ 3   2.4765   0.6219            0.6533
+ 4   2.4390   0.6791            0.8165
+ 5   2.4106   0.7069            0.9396
+dC_peak/d ln L (L = 4 -> 5) = 0.552; Onsager amplitude 8 Kc^2 / pi = 0.4945
+
+--- Example 10.17: Binder cumulant crossings
+U at T = 1.5: 0.6625 0.6640 0.6648;  at T = 5: 0.3114 0.2079 0.1414  (L = 3, 4, 5)
+U at Tc: 0.6201 0.6172 0.6155
+crossings: U3 = U4 at T = 2.1693 (-4.40%), U4 = U5 at T = 2.2125 (-2.50%)
+compare C peaks: +7.5% (L = 4), +6.2% (L = 5)
+
+--- Example 10.18: testing the autocorrelation estimator on AR(1)
+phi = 0.9: tau_int estimated 9.49, exact (1+phi)/(2(1-phi)) = 9.50
+error of mean: naive 0.0023, blocking 0.0098, ratio^2 = 18.3 = 2 tau
+
+--- Example 10.19: an honest error bar for the 4x4 energy
+1e6 sweeps: <E>/N = -1.378412, exact -1.379116, deviation 0.000704
+tau_int(E) = 2.67 sweeps; naive error 0.000563, corrected 0.001300, blocking 0.001412
+
+--- Example 10.20: how noisy is the course's specific heat?
+16x16, T = 2.25, 20 runs of 2000 + 4000 sweeps: C/N = 1.447, run-to-run spread 0.108 (7.5%)
+tau_int(E) = 22.3, tau_int((E-<E>)^2) = 8.4 sweeps, <dE^4>/<dE^2>^2 = 2.82
+predicted relative error sqrt((k - 1) 2 tau_sq / n) = 8.7%; crude sqrt(4 tau_E / n) = 14.9%
+
+--- Example 10.21: exact relaxation times from the spectral gap (3x3)
+   T     lambda_M (odd)     tau_M   lambda_E (even)   tau_E   (tau in sweeps)
+ 1.500  0.9998545546    763.88   0.9324035536    1.588
+ 2.269  0.9963484188     30.37   0.9443440686    1.940
+ 3.000  0.9864237910      8.13   0.9347415932    1.646
+tau_M(1.5) / exp(12/1.5) = 0.256
+
+--- Example 10.22: critical slowing down of Metropolis
+tau_int(|M|) at Tc: L = 8: 9.7 sweeps, L = 16: 39.1 sweeps
+z = log2(tau16 / tau8) = 2.01 (literature 2.17)
+independent samples in 4000 sweeps at L = 16: 4000 / (2 tau) = 51
+
+--- Example 10.23: Wolff against exact enumeration (4x4, T = 2.5)
+<E>/N = -1.37812 +- 0.00134, exact -1.379116
+mean cluster size 10.4792; exact <M^2>/N = 10.4772; MC <M^2>/N = 10.4701
+
+--- Example 10.24: Wolff at Tc: critical slowing down removed
+Wolff tau_int(|M|) at Tc: L = 8: 0.57, L = 16: 0.64, L = 32: 0.75 sweeps
+Metropolis / Wolff at L = 16: 61 x
+
+--- Exercise answers
+10.1: E_max(3x3) = 6 = 2N - 4L
+10.2: Var(E) at T = inf (4x4) = 32.000000 = 2N, S/N = 0.693147
+10.5: 2^25 = 33554432, 2^36 = 6.872e+10
+10.4: C/N(T = 0.5) exact 2.885256e-05, two-level 64/T^2 e^{-8/T} = 2.880900e-05, ratio 1.0015
+10.8: a(0): Metropolis 1.0, Glauber 0.5
+10.11: n_6 = 32 + 2 x 4 x (4 x 3) = 128
+10.10: Kc = ln(1 + sqrt2)/2 = 0.4406868
+10.12: 8 sqrt2 Kc = 4.9858; M / (8 sqrt2 Kc t)^(1/8) at t = 1e-7: 1.000000
+10.13: 16x16 at T = 2.25 (Wolff, 4e4 sweeps): u = -1.5082 +- 0.0010, |M| = 0.7679 +- 0.0009
+       finite-size shift u_16 - u_inf = -0.0451, |M|_16 - M_inf = 0.0960; course run error in u ~ 0.0168
+10.9: sd of E/N (4x4, T = 2.5) = 0.563; error from 1e6 sweeps with tau = 2.67: 0.0013
+10.12: M(0.99 Tc) = 0.6859, leading form 0.6874
+Binder U(T = inf, L = 5) = 0.02667 = 2/75
+10.15: Tc from L = 4, 5 peaks with a 1/L shift: 2.297 (1.2% off)
+10.16: phi = 0.9: tau_exp = 9.49, tau_int = 9.50
+10.17: crude sqrt(4 tau_E / n) with tau_E = 22.3: 15%
+discussion: border sites of an open 4x4 lattice = 12 of 16; binary 0111 -> 1000 changes 4 bits
+window bias: e^-6 = 0.0025
+10.18: tau(64) ~ 39 x 4^2.17 = 791 sweeps; 1000 samples ~ 1.6e+06 sweeps
+       spin updates 6.5e+09; L = 256 vs 64: 4^4.17 = 324
+10.19: e^(4L/T) for L = 16, T = 1.5: 3.4e+18
+10.22-10.23: p_add at T = 5: 0.330, at Tc: 0.5858 = 2 - sqrt2
+
+Chapter 10 examples: 162 checks passed, 0 failed

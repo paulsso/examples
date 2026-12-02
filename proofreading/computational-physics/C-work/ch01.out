@@ -1,0 +1,182 @@
+
+--- Example 1.1: anatomy of a double
+0.1 is stored as 0.1000000000000000055511151
+frexp: 0.1 = 0.80000000000000004 x 2^-3
+integer significand: 0.1 = 7205759403792794 x 2^-56
+stored - 1/10 = 5.5511e-18, relative 5.5511e-17 = 0.5000 u
+
+--- Example 1.2: ulps across the scales
+     x        ulp(x)       ulp(x)/x
+    1e+00   2.2204e-16   2.2204e-16
+    1e+06   1.1642e-10   1.1642e-16
+    1e+09   1.1921e-07   1.1921e-16
+    1e+16   2.0000e+00   2.0000e-16
+    1e+18   1.2800e+02   1.2800e-16
+
+--- Example 1.3: machine epsilon by halving
+machine_epsilon() = 2.220446e-16 = 2^-52
+1 + eps   > 1: yes
+1 + eps/2 > 1: no (a tie, rounded to the even neighbour 1)
+decimal digits: 53 log10(2) = 15.95
+
+--- Example 1.4: measuring the rounding error delta
+random pairs: 1000000, exact sums: 89184
+max |delta|/u: addition 0.999987, multiplication 0.999137
+
+--- Example 1.5: 0.1 + 0.2 versus 0.3
+0.1 + 0.2       = 0.30000000000000004441
+0.3             = 0.29999999999999998890
+difference      = 5.5511e-17 = 2^-54 = ulp(0.3)
+
+--- Example 1.6: (1 + 1e-15) - 1
+fl(1 + 1e-15) - 1 = 1.110223e-15 = 5 eps
+1e-15 / eps        = 4.5036  (rounds to the nearest integer)
+relative error     = 11.02%
+
+--- Example 1.7: the Sterbenz lemma
+x - y exact for y/2 <= x <= 2y: 1000000 of 1000000
+x - y exact for 4y  <= x <  8y: 317340 of 1000000
+
+--- Example 1.8: the condition number of a subtraction
+kappa = (|a| + |b|)/|a - b| = 2.0000e+15
+bound kappa u               = 0.2220
+bound with b exact          = 0.1110
+observed relative error     = 0.1102
+
+--- Example 1.9: 1 - cos x for small x
+x = 1e-8: naive 1 - cos x = 0.000000e+00, 2 sin^2(x/2) = 5.000000e-17
+series x^2/2 - x^4/24     = 5.000000e-17
+problem condition number x sin x / (1 - cos x) = 2.000000
+
+--- Example 1.10: forward difference, first order
+h = 1e-03: error 4.2083e-04   (h/2) sin 1 = 4.2074e-04
+h = 5e-04: error 2.1039e-04   (h/2) sin 1 = 2.1037e-04
+ratio 2.00 (theory 2)
+
+--- Example 1.11: central difference, second order
+h = 1e-03: error 9.0050e-08   (h^2/6) cos 1 = 9.0050e-08
+h = 5e-04: error 2.2513e-08   (h^2/6) cos 1 = 2.2513e-08
+ratio 4.00 (theory 4)
+
+--- Example 1.12: measuring the order
+    h       p(forward)  p(central)  p(Richardson)
+  0.2000      1.0264      1.9978      3.9987
+  0.1000      1.0143      1.9995      3.9997
+  0.0500      1.0074      1.9999      3.9999
+  0.0250      1.0038      2.0000      4.0004
+  0.0125      1.0019      2.0000      4.0073
+
+--- Example 1.13: Richardson extrapolation
+h = 0.1: central error 9.0005e-04, Richardson error -1.1253e-07
+predicted -h^4 f^(5)/480 = -1.1256e-07
+
+--- Example 1.14: the modified wavenumber
+   kh      D0 e^ikx / (ik e^ikx)   sin(kh)/kh
+  0.1000   +0.998334 +0.0e+00i       0.998334
+  0.5000   +0.958851 -2.2e-17i       0.958851
+  1.0000   +0.841471 -4.3e-17i       0.841471
+  1.5708   +0.636620 -0.0e+00i       0.636620
+  2.5000   +0.239389 -2.7e-17i       0.239389
+  3.1416   +0.000000 +2.9e-32i       0.000000
+1% error at kh = 0.2453: 25.6 points per wavelength
+
+--- Example 1.15: the second difference and the lattice
+   kh     D2 cos(kx)/cos(kx)   -(4/h^2) sin^2(kh/2)   -k^2
+  0.1000          -0.9992            -0.9992      -1.0000
+  1.0000         -91.9395           -91.9395    -100.0000
+  2.0000        -283.2294          -283.2294    -400.0000
+  3.1416        -400.0000          -400.0000    -986.9604
+sawtooth (-1)^j: D0 gives 0.0, D2/f gives -400.0 = -4/h^2
+
+--- Example 1.16: the optimal forward step
+model E(h) = (h/2)|f''| + 2u|f|/h at x = 1
+closed form: h* = 2.1073e-08, E* = 1.7733e-08
+numerical minimum of the model: h = 2.1073e-08, E = 1.7733e-08
+
+--- Example 1.17: the optimal central step
+model E(h) = (h^2/6)|f'''| + u|f|/h at x = 1
+closed form: h* = 8.0349e-06, E* = h*^2 |f'''|/2 = 1.7441e-11
+numerical minimum of the model: h = 8.0349e-06, E = 1.7441e-11
+
+--- Example 1.18: the general law h* ~ u^(1/(p+1))
+  p   h* = (u/p)^(1/(p+1))   E*          u^(p/(p+1))
+  1   1.054e-08              2.107e-08   1.054e-08
+  2   3.815e-06              4.366e-11   2.310e-11
+  4   4.883e-04              2.842e-13   1.723e-13
+  6   4.070e-03              3.182e-14   2.112e-14
+
+--- Example 1.19: the V-shaped error curve at x = 1
+     h        forward     central     Richardson
+  1e-01   4.294e-02   9.001e-04   1.125e-07
+  1e-03   4.208e-04   9.005e-08   3.542e-14
+  1e-05   4.207e-06   1.114e-11   1.106e-11
+  1e-07   4.183e-08   1.943e-10   9.345e-10
+  1e-09   5.254e-08   2.970e-09   7.698e-08
+  1e-11   1.169e-06   1.169e-06   1.169e-06
+  1e-13   7.339e-04   1.788e-04   9.190e-04
+
+--- Example 1.20: error averaged over x: measured optimum versus model
+mean |error| over x in [0.5, 1.5):
+forward : best h = 1.00e-08 (model 2.98e-08), best error = 4.45e-09 (model 2.40e-08)
+central : best h = 5.62e-06 (model 1.01e-05), best error = 3.19e-12 (model 2.65e-11)
+Richardson: best h = 1.78e-03 (~eps^(1/5) = 7.40e-04), best error = 2.95e-14
+
+--- Example 1.21: the complex-step derivative
+f(x) = e^x / sqrt(sin^3 x + cos^3 x),  f'(1.5) = 4.053427893898620
+    h        central rel. error   complex-step rel. error
+  1e-04    1.323e-08            1.323e-08
+  1e-08    8.356e-09            0.000e+00
+  1e-30    1.000e+00            0.000e+00
+  1e-200    1.000e+00            2.191e-16
+sin at x = 1, h = 1e-30: complex step - cos 1 = -1.1e-16 = -1 ulp(cos 1)
+
+--- Example 1.22: forward-mode automatic differentiation
+dual numbers: f(1.5) = 4.497780053946162, f'(1.5) = 4.053427893898620
+relative error of f' = 0.0e+00
+
+--- Example 1.23: recursive summation of 1e7 copies of 0.1
+naive sum = 999999.9998389754, error 1.61e-04
+bound (n-1) u sum|x| = 1.11e-03
+error in units of ulp(1e6) = 1383191
+
+--- Example 1.24: Kahan compensated summation
+Kahan sum = 1000000.0000000000, error 0.00e+00
+exact sum of the stored terms = 1e6 + 5.551e-11, which rounds to 1e6
+
+--- Example 1.25: pairwise summation
+pairwise sum = 1000000.0000000000, error 0.00e+00
+bound ceil(log2 n) u sum|x| = 2.66e-09
+
+--- Example 1.26: the one-pass variance goes negative
+variance of 1e9 + {4,7,13,16} (exact 22.5): naive -128.000
+<x^2> ~ 1.000e+18, ulp(<x^2>) = 128
+condition of the final subtraction 2<x>^2/var = 8.89e+16, 1/u = 9.01e+15
+
+--- Example 1.27: Welford's update
+Welford 22.500000, two-pass 22.500000
+  k   x_k - 1e9   mean - 1e9   M2
+  1           4       4.0000    0.000
+  2           7       5.5000    4.500
+  3          13       8.0000   42.000
+  4          16      10.0000   90.000
+
+--- Exercise answers
+2^53 = 9007199254740992, 2^53 + 1 == 2^53: yes
+4-digit decimal: fl(1/3) = 0.3333, fl(1/3) + fl(1/3) = 0.6666, fl(2/3) = 0.6667
+float epsilon = 1.192093e-07 (2^-23), 7.22 digits
+(1 + 1e-16) - 1 = 0 (1e-16 = 0.450 eps rounds down)
+x = 1e-10: log(1 + x) relative error 8.274e-08, log1p(x) relative error 0.000e+00
+(1 + x) - 1 = 1.0000000827403710e-10 (the argument log actually sees)
+quadratic: naive small root 7.4505805969e-09, stable c/x1 1.0000000000e-08
+forward-difference floor 2 sqrt(u) = 2.11e-08
+(1 + 1e-3) - 1 = 9.99999999999889866e-04, relative step error 1.10e-13
+model h* with eps / with u: forward 1.4142, central 1.2599
+h = 1e-11: [sin(1+h) - sin 1]/ulp = 48666, [sin 1 - sin(1-h)]/ulp = 48666
+h = 7e-12: forward error 4.341e-06, Richardson error 1.681e-05
+4th-order stencil: 1% error at kh = 0.7527, 8.35 points per wavelength
+forward-difference Richardson: error ratio 3.98 when h halves
+sum 1/k^2, n = 1e6: forward error 4.4e-14, backward error 0.0e+00
+kappa u for the shifted variance = 9.9
+condition of the variance itself sqrt(1 + mean^2/var) = 2.11e+08
+
+Chapter 1 examples: 180 checks passed, 0 failed

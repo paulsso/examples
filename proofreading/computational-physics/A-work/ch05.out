@@ -1,0 +1,174 @@
+
+--- Example 5.1: dimensionless time
+L = 1 m, g = 9.81 m/s^2: omega0 = 3.1321 1/s, T0 = 2.0061 s
+theta0 = 2: dimensionless T = 8.3498, times 1/omega0 = 2.6659 s
+dimensional RK4 (h = 1e-4 s) measures T = 2.6659 s
+
+--- Example 5.2: energy along RK4 and Verlet orbits
+theta0 = 2, h = 0.1
+        t      RK4: E - E0    Verlet: max|E - E0| so far
+      100      -1.027e-05      2.706e-03
+     1000      -1.020e-04      2.706e-03
+    10000      -1.024e-03      2.706e-03
+
+--- Example 5.3: linearization at the two equilibria
+theta* = 0   J = [+0.000 +1.000; -1.000 +0.000]  det +1.000000  lambda = +-1.000000 i
+theta* = pi  J = [+0.000 +1.000; +1.000 +0.000]  det -1.000000  lambda = +-1.000000
+
+--- Example 5.4: riding the separatrix
+start (0, 2), E = 1.0; RK4 h = 1e-3 vs theta = 4 arctan(e^t) - pi:
+  t =  5.0  theta = 3.1146412735  exact 3.1146412735  pi - theta = 2.695e-02  error -5.3e-15
+  t = 10.0  theta = 3.1414110539  exact 3.1414110539  pi - theta = 1.816e-04  error -6.2e-13
+  t = 15.0  theta = 3.1415914299  exact 3.1415914300  pi - theta = 1.224e-06  error -9.2e-11
+  t = 20.0  theta = 3.1415926317  exact 3.1415926453  pi - theta = 8.245e-09  error -1.4e-08
+
+--- Example 5.5: quadrature against the turning-point singularity
+theta0 = 1, midpoint rule in theta on the quarter-period integral:
+       N    T estimate      error     error ratio
+      10    6.11114358   5.888e-01   
+     100    6.51349333   1.865e-01   3.158
+    1000    6.64099617   5.898e-02   3.162
+   10000    6.68132444   1.865e-02   3.162
+  100000    6.69407762   5.898e-03   3.162
+  exact 4K(sin 0.5) = 6.69997566; sqrt(10) = 3.162
+
+--- Example 5.6: period against amplitude
+  theta0      k = sin(theta0/2)   T = 4K(k)     T/T0
+  0.1000      0.049979             6.287115    1.000625
+  1.0000      0.479426             6.699976    1.066334
+  1.5708      0.707107             7.416299    1.180341
+  2.0000      0.841471             8.349753    1.328904
+  3.0000      0.997495            16.155539    2.571234
+
+--- Example 5.7: the course's simulated periods
+  theta0   pendulum_period()   4*elliptic_K()    rel. difference   with t = n*dt
+  0.1      6.2871145493       6.2871145493      -1.08e-13         -8.77e-15
+  1.0      6.6999756644       6.6999756644      -1.04e-13         -4.00e-15
+  2.0      8.3497529269       8.3497529269      -4.44e-15         +4.88e-15
+  3.0      16.1555393724       16.1555393724      +9.97e-13         +2.49e-14
+
+--- Example 5.8: error budget of the timing method
+theta0 = 1, error of the measured period:
+    dt        linear crossing   cubic Hermite crossing   Hermite ratio
+  0.10000    -5.862e-05        +3.901e-06
+  0.05000    +2.461e-07        +2.411e-07               16.18
+  0.02500    +1.247e-08        +1.500e-08               16.07
+  0.01250    +3.028e-10        +9.356e-10               16.04
+  0.00625    -9.954e-11        +5.843e-11               16.01
+theta0 = 3 at dt = 1e-4: 40389 RK4 steps for a quarter period
+
+--- Example 5.9: Gauss's identity checked
+K(0)       = 1.570796326794897   pi/2 = 1.570796326794897
+K(1/sqrt2) = 1.854074677301372   Gamma(1/4)^2/(4 sqrt(pi)) = 1.854074677301372
+I(1, 0.25) = 2.801206084665205   I(0.625, 0.5) = 2.801206084665205   pi/(2 AGM) = 2.801206084665204
+
+--- Example 5.10: quadratic convergence of the AGM
+k = sin(1.5), k' = 0.070737: |a_n - b_n| = 9.3e-01 2.7e-01 2.3e-02 1.7e-04 9.8e-09   (5 iterations)
+  n   a_n - b_n          (a-b)^2/(2(sqrt a + sqrt b)^2) from step n-1
+  1   2.694039e-01       2.694039e-01
+  2   2.332179e-02       2.332179e-02
+  3   1.748137e-04       1.748137e-04
+  4   9.822055e-09       9.822055e-09
+  5   0.000000e+00       3.100676e-17
+
+--- Example 5.11: Brent-Salamin: pi from the AGM
+  n   pi_n                  pi_n - pi
+  1   3.1405792505221686    -1.01e-03
+  2   3.1415926462135428    -7.38e-09
+  3   3.1415926535897940    +8.88e-16
+  4   3.1415926535897940    +8.88e-16
+
+--- Example 5.12: the rectangle rule for K
+   N    theta0=1      theta0=3
+    4   1.66e-05      3.01e+00
+    8   2.15e-10      9.24e-01
+   16   0.00e+00      1.78e-01
+   32   4.44e-16      1.24e-02
+   64   6.66e-16      9.47e-05
+  128   4.44e-16      7.75e-09
+  256   0.00e+00      8.88e-16
+
+--- Example 5.13: the singularity distance sets the rate
+singularity distance d = arccosh(1/k): 1.3652 (theta0=1), 0.0709 (theta0=3)
+  N    theta0=3 error   exp(-2dN)    ratio   ratio*sqrt(N)
+   16  1.78e-01         1.04e-01     1.72    6.88
+   32  1.24e-02         1.07e-02     1.16    6.55
+   64  9.47e-05         1.15e-04     0.82    6.58
+  128  7.75e-09         1.33e-08     0.59    6.62
+
+--- Example 5.14: Gauss-Legendre against the rectangle rule
+theta0 = 1, error in K with N nodes:
+   N    rectangle [0,pi)   Gauss-Legendre [0,pi]   Gauss-Legendre [0,pi/2]
+    4   1.66e-05           1.01e-03                3.67e-06
+    8   2.15e-10           1.43e-06                5.24e-13
+   16   0.00e+00           3.62e-12                0.00e+00
+rate per node:  0.0652            0.2078 (rho 2.194)       0.0582 (rho 4.147)
+per evaluation: 0.0043
+
+--- Example 5.15: the small-amplitude series
+theta0 = 0.5: T/T0 = 1.015852531101, series to theta^6 = 1.015852461921 (diff 6.9e-08, next term 6.8e-08)
+  term by term: 1  1.562500e-02  2.237956e-04  3.666348e-06
+
+--- Example 5.16: Lindstedt-Poincare frequency
+  theta0   omega = 2pi/T     1 - theta0^2/16   residual*3072/theta0^4
+  0.800    0.960124818983    0.960000000000   0.9361
+  0.400    0.990008204290    0.990000000000   0.9845
+  0.200    0.997500518832    0.997500000000   0.9962
+  0.100    0.999375032521    0.999375000000   0.9990
+  0.050    0.999843752034    0.999843750000   0.9998
+
+--- Example 5.17: the logarithmic divergence
+  delta = pi - theta0     T = 4K          4 ln(8/delta)     T/(4 ln(8/delta)) - 1
+  1e-01               17.53823371     17.52810654       +5.78e-04
+  1e-02               26.73860569     26.73844691       +5.94e-06
+  1e-04               45.15912769     45.15912765       +8.39e-10
+
+--- Example 5.18: exponential escape from the top
+released from rest at pi - eps0, time to reach pi - 0.01 (RK4, h = 1e-3):
+  eps0     escape time    arccosh(0.01/eps0)   increase
+  1e-03    2.993225       2.993223
+  1e-06    9.903490       9.903488            6.910264
+  1e-09    16.811245       16.811243            6.907755
+  1e-12    23.719000       23.718998            6.907755
+  ln 1000 = 6.907755
+
+--- Example 5.19: the exact solution through Jacobi sn
+theta0 = 2: theta(t) = 2 arcsin(k sn(K - t, k)), K = 2.0874382317
+  t =  5.0   RK4 -1.6841244366   sn formula -1.6841244366
+  t = 10.0   RK4 +0.7131481806   sn formula +0.7131481806
+  t = 15.0   RK4 +0.6369476486   sn formula +0.6369476486
+  t = 20.0   RK4 -1.6445675165   sn formula -1.6445675165
+  max |difference| over 0 < t <= 20: 4.9e-14
+
+--- Example 5.20: the Fourier spectrum of theta(t)
+theta0 = 2: K = 2.087438, K' = 1.709198, nome q = exp(-pi K'/K) = 0.076357
+  n    b_n (DFT)        +-8 q^(n/2)/(n(1+q^n))   b_n/b_(n-2)
+   1   +2.053795e+00    +2.053795e+00
+   3   -5.624000e-02    -5.624000e-02          -0.0274
+   5   +2.577717e-03    +2.577717e-03          -0.0458
+   7   -1.405902e-04    -1.405902e-04          -0.0545
+   9   +8.349434e-06    +8.349434e-06          -0.0594
+  11   -5.216190e-07    -5.216190e-07          -0.0625
+nome from k' alone: lambda + 2 lambda^5 + 15 lambda^9 = 0.076357
+
+--- Exercise answers
+1 m pendulum at 90 degrees: T = 2.3678 s (T/T0 = 1.18034)
+h 0.1 -> 0.05 over t = 1000: RK4 drift ratio 32.03, Verlet amplitude ratio 4.00
+RK4 drift rate 1.020e-07 per unit time reaches the Verlet level 2.706e-03 at t = 2.65e+04
+dt = 1e-2: theta0 = 3.1 takes 526 steps, T = 21.0392, error -1.1e-08 (theta0 = 1: 5.9e-10)
+AGM(1, k') at theta0 = pi - 1e-8 (k' = 5.0e-09): 8 iterations
+theta0 = 3: q = 0.294, odd harmonics for 1e-12: ln(1e12)/ln(1/q) = 22.6
+10 degrees: theta0 = 0.175, T/T0 - 1 = 0.1907%, theta0^2/16 = 0.1904%
+rotation, E = 2: 2K(1/kappa)/kappa = 3.3132763405, RK4 = 3.3132763405
+K(0.1) = 1.574745561517, series to k^6 = 1.574745560333
+  difference 1.184e-09, next term (pi/2)(1225/16384)k^8 = 1.174e-09
+delta = 1e-3: separatrix crossing 2 ln cot(delta/4) = 16.588099, half period = 17.974395, diff = 1.386295, 2 ln 2 = 1.386294
+theta0 = 0.2: q = 6.260441e-04, k^2/16 = 6.229194e-04
+theta0 = 0.2: b3/b1 = -2.0881e-04, -theta0^2/192 = -2.0833e-04
+theta0 = 3.14: d = 7.963e-04, N ~ ln(1e15)/(2d) = 21686; error at N = 32768: 3.3e-12
+delta = 0.1: K = 4.384558429, ln(4/k') = 4.382443336, with (L-1)k'^2/4: 4.384555602
+escape from 1e-12: in eps 23.719000, in theta 23.726988 (error 8.0e-03)
+theta0 = 1, N = 32: rectangle 4.4e-16, Gauss-Legendre 6.7e-16
+theta0 = 3, course dt = 1e-4: relative error 1.0e-12
+
+Chapter 5 examples: 114 checks passed, 0 failed

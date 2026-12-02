@@ -1,0 +1,244 @@
+
+--- Example 7.1: three kinds of orbit
+   n     r = 2.8     r = 3.2     r = 3.9
+    0    0.200000    0.200000    0.200000
+    1    0.448000    0.512000    0.624000
+    2    0.692429    0.799539    0.915034
+    3    0.596319    0.512884    0.303214
+    4    0.674023    0.799469    0.823973
+    5    0.615205    0.513019    0.565661
+  100    0.642857    0.799455    0.925874
+  101    0.642857    0.513045    0.267664
+fixed point 1 - 1/r at r = 2.8: 0.642857
+
+--- Example 7.2: linear and quadratic convergence to the fixed point
+r = 2.8, multiplier f'(x*) = 2 - r = -0.8
+  n =  5  e_n = -2.765e-02  e_n/e_(n-1) = -0.887265
+  n = 10  e_n = +8.279e-03  e_n/e_(n-1) = -0.769889
+  n = 20  e_n = +8.998e-04  e_n/e_(n-1) = -0.796838
+  n = 40  e_n = +1.039e-05  e_n/e_(n-1) = -0.799964
+r = 2.0, superstable: e_(n+1) = -2 e_n^2
+  n = 0  e_n = -3.000e-01
+  n = 1  e_n = -1.800e-01
+  n = 2  e_n = -6.480e-02
+  n = 3  e_n = -8.398e-03
+  n = 4  e_n = -1.411e-04
+  n = 5  e_n = -3.979e-08
+  n = 6  e_n = -3.164e-15
+
+--- Example 7.3: the 2-cycle at r = 3.2
+x+ = 0.799455  x- = 0.513045
+f(x+) = 0.513045  f(x-) = 0.799455
+multiplier f'(x+) f'(x-) = 0.160000  (4 + 2r - r^2 = 0.160000)
+
+--- Example 7.4: R_1 = 1 + sqrt(5)
+roots of r^3 - 4r^2 + 8: 2, 3.2360679775, -1.2360679775
+R_1 = 3.2360679775 = 2 phi (golden ratio phi = 1.6180339887)
+orbit of 1/2 at R_1: 0.5 -> 0.8090169944 -> 0.5000000000
+
+--- Example 7.5: where the 2-cycle loses stability
+r_2 = 1 + sqrt(6) = 3.449490, multiplier there -1.000000
+  r = 3.44  4 + 2r - r^2 = -0.9536  attractor period 2
+  r = 3.46  4 + 2r - r^2 = -1.0516  attractor period 4
+ordering: r_1 = 3 < R_1 = 3.2361 < r_2 = 3.4495 < R_2 = 3.4986
+
+--- Example 7.6: periods across the bifurcation diagram
+     r     period   lambda
+  2.800       1   -0.2231
+  3.200       2   -0.9163
+  3.500       4   -0.8725
+  3.560       8   -0.0771
+  3.567      16   -0.1169
+  3.600    none   +0.1832
+  3.700    none   +0.3552
+  3.835       3   -0.3097
+  3.900    none   +0.4952
+  4.000    none   +0.6931
+
+--- Example 7.7: the period-3 window
+window opens at r = 1 + sqrt(8) = 3.828427
+r = 3.835: period 3, cycle 0.152074 0.494514 0.958635
+multiplier of the 3-cycle: -0.394972
+r = 3.820 (just below the window): period none
+
+--- Example 7.8: the course's bisection
+R1 = 3.236068, R2 = 3.498562, R3 = 3.554641
+delta_3 = (R2 - R1)/(R3 - R2) = 4.6808  (limit 4.6692)
+g_3 at the bracket ends: +0.0047, -0.0070
+
+--- Example 7.9: forward-mode dg/dr against a finite difference
+  n   g_n(3.5)        dg/dr forward    dg/dr central    rel. diff
+  1  -0.11718750   -0.54687500     -0.54687500     1.1e-10
+  2  +0.00089769   +0.62906599     +0.62906599     4.7e-11
+  3  +0.00088380   +0.60950594     +0.60950594     2.2e-10
+  4  +0.00088421   +0.61036977     +0.61036977     3.2e-10
+
+--- Example 7.10: Newton's method: good and bad starting guesses
+n = 4, extrapolated guess 3.566623590:
+  step 1: -4.403e-05
+  step 2: +2.399e-07
+  step 3: +7.137e-12
+  step 4: +1.568e-16
+  -> 3.566667379856
+  |s_(k+1)| / s_k^2: 123.8, 124.0
+n = 4, guess 3.56 -> 3.554640862769 (that is R_3)
+n = 4, guess 3.50 -> 3.498561699328 (that is R_2)
+
+--- Example 7.11: the Feigenbaum table
+  n   R_n (superstable)     delta_n     alpha_n
+   0  2.000000000000           
+   1  3.236067977500              -2.65474
+   2  3.498561699328   4.708943   -2.53184
+   3  3.554640862769   4.680771   -2.50872
+   4  3.566667379856   4.662960   -2.50411
+   5  3.569243531637   4.668404   -2.50316
+   6  3.569795293750   4.668954   -2.50296
+   7  3.569913465422   4.669157   -2.50292
+   8  3.569938774233   4.669191   -2.50291
+   9  3.569944194608   4.669199   -2.50291
+  10  3.569945355486   4.669201   -2.50291
+  11  3.569945604111   4.669201   -2.50291
+  12  3.569945657359   4.669203
+
+--- Example 7.12: extrapolating to the accumulation point
+R_12                     = 3.5699456574   error 1.5e-08
+geometric, known delta   = 3.5699456719   error 1.6e-14
+Aitken from R_10..R_12   = 3.5699456719   error 2.1e-14
+literature r_inf         = 3.5699456719
+
+--- Example 7.13: the precision wall
+  n   delta_n (double)   delta_n (long double)   |R_n(double) - R_n(long)|
+  11  4.669201           4.669202                3.3e-15
+  12  4.669203           4.669202                1.2e-14
+  13  4.669213           4.669202                4.3e-14
+  14  4.669177           4.669202                3.6e-14
+  15  4.669179           4.669202                3.3e-14
+  16  4.664783           4.669199                7.4e-14
+  17  4.688751           4.669216                2.9e-15
+spacing R_14 - R_13 = 2.4e-09
+
+--- Example 7.14: the orbit scaling alpha
+  n   d_n = f^(2^(n-1))(1/2) - 1/2 at R_n     d_n / d_(n+1)
+  1   +3.090170e-01                          -2.65474
+  2   -1.164018e-01                          -2.53184
+  3   +4.597521e-02                          -2.50872
+  4   -1.832618e-02                          -2.50411
+  5   +7.318431e-03                          -2.50316
+  6   -2.923675e-03                          -2.50296
+  7   +1.168087e-03                          -2.50292
+  8   -4.666897e-04                          -2.50291
+
+--- Example 7.15: universality: the sine map
+  n   R_n (sine map)      delta_n     alpha_n
+   0  0.500000000000           
+   1  0.777733766172              -2.59070
+   2  0.846382171707   4.045742   -2.52138
+   4  0.864694180746   4.645182   -2.50370
+   6  0.865538661605   4.668106   -2.50294
+   8  0.865577406206   4.669151   -2.50291
+  10  0.865579183383   4.669199   -2.50291
+  12  0.865579264900   4.669202
+
+--- Example 7.16: a quartic maximum: a different class
+  n   R_n (quartic map)   delta_n     alpha_n
+   0  0.500000000000           
+   1  0.909586256698              -1.76391
+   2  0.960781249408   8.000514   -1.70621
+   4  0.968472852008   7.330015   -1.69138
+   6  0.968616607467   7.289698   -1.69039
+   8  0.968619314164   7.285140   -1.69031
+  10  0.968619365166   7.284725   -1.69030
+  11  0.968619366011   7.284696
+literature (z = 4): delta = 7.284686, alpha = -1.690303
+
+--- Example 7.17: iterate twice, rescale: the fixed-point function
+  n   c_n = f^(2^n)(1/2) - 1/2   c_n/c_(n+1)   G_n(1)      G_n(0.5)   curvature
+  0   +3.924864e-01              -2.49280      -0.401155   0.649711   -1.4012
+  2   +6.259245e-02              -2.50340      -0.399457   0.625082   -1.5278
+  4   +9.988594e-03              -2.50293      -0.399532   0.625041   -1.5277
+  6   +1.594448e-03              -2.50291      -0.399535   0.625046   -1.5276
+  8   +2.545192e-04              -2.50291      -0.399535   0.625046   -1.5276
+1/alpha = -0.399535; quartic coefficient of G_8: 0.1048
+
+--- Example 7.18: the scaling amplitude (R_inf - R_n) delta^n
+  n   logistic    sine map
+   4  1.55818     0.42068
+   5  1.55825     0.42077
+   6  1.55826     0.42078
+   7  1.55826     0.42079
+   8  1.55827     0.42079
+   9  1.55827     0.42079
+  10  1.55827     0.42079
+  11  1.55827     0.42079
+
+--- Example 7.19: the course's Lyapunov exponents and the separation of twin orbits
+lyapunov_logistic: lambda(3.2) = -0.9163, lambda(3.9) = 0.4958, lambda(4.0) = 0.693146
+r = 3.9, |x_n - y_n| from 1e-10: 1.0e-10 3.0e-09 1.4e-07 7.9e-05 1.6e-02 1.4e-01
+growth rate between n = 10 and 30: 0.509 per step
+
+--- Example 7.20: exact exponents on cycles
+r = 2.5:   time average -0.693147, ln|2 - r| = -0.693147
+r = 3.2:   time average -0.916291, (1/2) ln|4 + 2r - r^2| = -0.916291
+r = 3.835: (1/3) ln|multiplier| = -0.309647 (multiplier -0.394972)
+           time average over 200000 steps -0.309655, over 200001 steps -0.309647
+
+--- Example 7.21: a superstable parameter: lambda = -infinity, almost
+lambda(R_3) = -3.95
+closest approach to 1/2 on the computed cycle: 2.2e-16
+sum of ln|f'| over the other seven cycle points: 2.498
+predicted lambda = (2.498 + ln(2 R_3 * 2.2e-16)) / 8 = -3.95
+
+--- Example 7.22: r = 4 is conjugate to the tent map
+max |f(h(y)) - h(T(y))| on 1001 points: 7.2e-16
+lambda(4) = 0.693147 (ln 2 = 0.693147), from 2e6 iterations
+
+--- Example 7.23: the invariant density at r = 4
+  bin          orbit     exact
+  [0.0,0.1)   0.20602   0.20483
+  [0.1,0.2)   0.09034   0.09033
+  [0.2,0.3)   0.07373   0.07384
+  ...
+  [0.9,1.0)   0.20448   0.20483
+largest deviation over all bins: 1.2e-03
+integral of rho ln|f'| (midpoint, 1e6 points) = 0.693148
+
+--- Example 7.24: how much of the chaotic range is chaotic
+r in [3.570, 4.000], step 0.001: 387 of 431 values have lambda > 0
+largest lambda on the grid: 0.6931 at r = 4.000
+
+--- Example 7.25: the tent map dies in floating point
+x0 = 0.31415926 = (odd integer) / 2^54
+tent map orbit reaches 0 after 55 steps (prediction K + 1 = 55)
+
+--- Example 7.26: twin orbits at r = 4: wrong trajectories, right statistics
+  n    |x_n - y_n|
+   0   1.00e-12
+  10   4.31e-10
+  20   1.38e-07
+  30   1.52e-04
+  40   4.08e-01
+  50   2.37e-01
+  60   7.20e-02
+separation first exceeds 0.1 at n = 37 (log2(0.1/1e-12) = 36.5)
+lambda from x: 0.693146   from y: 0.693145   ln 2: 0.693147
+
+--- Exercise answers
+r = 2.9: 132 iterations to go from 1e-3 to 1e-9 (ln 1e-6 / ln 0.9 = 131.1)
+r_2 = 3.449490
+2-cycle multiplier at birth (r = 3): 1.000000 (4 + 2r - r^2 = 1.000000)
+superstable 3-cycle: r = 3.8318740553
+slope-1.999 tent map: orbit alive after 1e6 steps (y = 0.018463), lambda = 0.692647
+sine map R_1 = 0.777734
+steps for 1e-16 to grow to 1 at lambda = ln 2: 53.2
+delta_n - delta: n=6 -2.5e-04, n=8 -1.1e-05, n=10 -4.9e-07
+ratios per two doublings: 23.4, 21.8
+doublings gained by 11 more bits: ln 2048 / ln delta = 4.95
+quadratic ansatz: alpha = -1 - sqrt3 = -2.732051, b = alpha/2 = -1.366025
+d_1 = (sqrt5 - 1)/4 = 0.309017
+r = 4.1 escape interval: (0.4219, 0.5781)
+delta_3 relative error: 0.25%
+first Newton step / (R_4 - R_3) = 0.37%
+smallest bin probability: 0.0641
+3-cycle bias over 200000 steps: -7.8e-06
+
+Chapter 7 examples: 149 checks passed, 0 failed

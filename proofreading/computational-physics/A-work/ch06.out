@@ -1,0 +1,144 @@
+
+--- Example 6.1: Fixed points of Lotka-Volterra
+(x, y) = (1, 1): J = [[0, -1], [1, 0]], trace 0.0, det 1.0, eigenvalues +-1.0000 i
+(x, y) = (0, 0): J = [[1, 0], [0, -1]], trace 0.0, det -1.0, eigenvalues +1.0000, -1.0000
+linear period at (1, 1): 2 pi / 1 = 6.283185
+
+--- Example 6.2: The Van der Pol origin is a repeller
+mu = 0.1: eigenvalues 0.050000 +- 0.998749i  (mu/2 = 0.05, sqrt(1 - mu^2/4) = 0.998749)
+RK4 from x = 0.01: maxima grow at rate 0.0500 per unit time, spacing 6.291
+linear theory: rate 0.0500, damped period 2 pi / 0.998749 = 6.291
+mu = 3:   eigenvalues 2.618034 and 0.381966 (unstable node)
+
+--- Example 6.3: The Lotka-Volterra invariant
+grad V . f at 1000 random points: max relative size 3.5e-16
+orbit through (2, 1): V0 = 3 - ln 2 = 2.306853
+turning points from x - ln x = V0 - 1: x = 0.406376 and x = 2.000000
+RK4, h = 1e-3, t = 40: x in [0.406376, 2.000000], y in [0.406376, 2.000000]
+
+--- Example 6.4: Phase-space area in two coordinate systems
+flow map over t = 3 from (x, y) = (2, 1); now at (0.412854, 0.869495)
+det D Phi in (x, y): 0.1794872502   x(t) y(t) / (x0 y0) = 0.1794872502
+det D Phi in (q, p): 1.0000000000
+
+--- Example 6.5: The same flow in two sets of variables
+at (x, y) = (2, 0.5): x'/x = 0.500000, y'/y = 1.000000
+at (q, p) = (ln 0.5, ln 2): p' = 0.500000, q' = 1.000000
+V(x, y) = 2.500000000000   H(q, p) = 2.500000000000
+
+--- Example 6.6: Explicit Euler loses positivity, leapfrog cannot
+explicit Euler, h = 0.1, from (2, 1): after 560 steps V has grown
+  from 2.3069 to 29.55 and y = 31.619 > 1 + 1/h = 11; step 561 gives x = -4.4441
+leapfrog in (q, p), h = 0.1, 10^6 steps: min x = 0.406005, max |H - H0| = 1.27e-03
+
+--- Example 6.7: Small cycles have period 2 pi
+x0 = 1.001: E = H - 2 = 4.9967e-07, measured T = 6.28318583
+2 pi = 6.28318531, T - 2 pi = 5.23e-07, 2 pi E / 6 = 5.23e-07
+
+--- Example 6.8: The period grows with the energy
+   x0      E = H - 2    T (RK4)     2 pi (1 + E/6)   (T/2pi - 1)/E
+  1.10   0.004690   6.288097   6.288096         0.1667
+  1.25   0.026856   6.311341   6.311309         0.1669
+  1.50   0.094535   6.382568   6.382182         0.1673
+  2.00   0.306853   6.608483   6.604521         0.1687
+  3.00   0.901388   7.258792   7.227116         0.1723
+x0 = 2: dA/dE from enclosed areas = 6.608486
+
+--- Example 6.9: Invariant error over a long run, equal work
+max |H - H0|, t = 0-200 vs 1800-2000, from (x, y) = (2, 1):
+  leapfrog h = 0.05: 3.17e-04 -> 3.17e-04   (late/early 1.00)
+  RK4      h = 0.2:  6.46e-04 -> 6.20e-03   (late/early 9.60)
+
+--- Example 6.10: Leapfrog's shadow Hamiltonian
+leapfrog, t = 0-2000     max |H - H0|   max |H~ - H~0|
+  h = 0.1                1.274e-03      4.358e-06
+  h = 0.05               3.172e-04      2.711e-07
+  ratio                  4.02          16.08
+RK4 h = 0.2: H - H0 = -1.579e-03, -3.139e-03, -6.202e-03 at t = 500, 1000, 2000
+
+--- Example 6.11: One cycle attracts everything
+mu = 2, RK4 h = 1e-3, max |x| over t = 80-100:
+  x0 = 0.01 -> amplitude 2.019891
+  x0 = 0.50 -> amplitude 2.019891
+  x0 = 3.00 -> amplitude 2.019891
+  x0 = 6.00 -> amplitude 2.019891
+  (h = 5e-4 check: 2.019891)
+
+--- Example 6.12: Energy pumped in and drained out over one cycle
+mu = 0.1: T = 6.287111  pumped +0.520093  drained -0.520093  net +1.1e-09
+  small-mu prediction: +-3 sqrt(3) mu = +-0.519615
+mu = 2.0: T = 7.629874  pumped +13.711201  drained -13.711201  net +8.9e-08
+
+--- Example 6.13: The averaged amplitude equation
+mu = 0.1, x0 = 0.5:   t     r = sqrt(x^2 + x'^2)   averaged r(t)
+                        10   0.7668                0.7834
+                        20   1.1246                1.1490
+                        30   1.5349                1.5132
+                        40   1.8178                1.7714
+                        50   1.9091                1.9060
+                        60   1.9547                1.9638
+max difference 0.0463 (averaging error is O(mu))
+
+--- Example 6.14: Weakly nonlinear period and amplitude
+mu = 0.1: period 6.287111 (2 pi (1 + mu^2/16) = 6.287112), amplitude 2.000104
+   mu     (T/2pi - 1)/mu^2   (amp - 2)/mu^2
+  0.05   0.06250            0.0104
+  0.10   0.06248            0.0104
+  0.20   0.06243            0.0103
+
+--- Example 6.15: Time spent on the slow manifold
+int_1^2 (x - 1/x) dx: Simpson 0.8068528194, exact 3/2 - ln 2 = 0.8068528194
+leading period (3 - 2 ln 2) mu = 1.613706 mu
+mu = 40: fraction of the period with |y - F(x)| < 0.1: 0.9963
+
+--- Example 6.16: Relaxation period and the Airy correction
+first zero of Ai(-x) by series + bisection: a1 = 2.33810741
+Van der Pol relaxation regime (T vs (3 - 2 ln 2) mu + 3 a1 mu^(-1/3)):
+  mu =   10: T = 19.0784   leading 16.1371   two-term 19.3928   (rel. err 1.65e-02)
+  mu =   20: T = 34.6823   leading 32.2741   two-term 34.8582   (rel. err 5.07e-03)
+  mu =   40: T = 66.5014   leading 64.5482   two-term 66.5992   (rel. err 1.47e-03)
+remainder T - two-term: -0.3144, -0.1759, -0.0979 (ratios 0.56, 0.56)
+
+--- Example 6.17: Floquet multipliers of the Van der Pol cycle
+mu = 0.1: T = 6.287111, multipliers 1.000000 and 0.533069
+   det M = 5.330693e-01, exp(int div dt) = 5.330693e-01
+   averaging: exp(-2 pi mu) = 0.533488
+mu = 1.0: T = 6.663287, multipliers 1.000000 and 0.000860
+   det M = 8.596951e-04, exp(int div dt) = 8.596951e-04
+
+--- Example 6.18: The monodromy matrix of a center is a shear
+x0 = 2 (T = 6.608483): M = [[1.000000, -1.072537], [0.000000, 1.000000]]
+   det M = 1.0000000000, trace M = 2.0000000000
+   dT/dE = 1.072538; predicted M - I = [[0.000000, -1.072538], [0.000000, 0.000000]]
+
+--- Example 6.19: Two error sources in a measured period
+harmonic oscillator, RK4 h = 0.1, crossings of x = 0.5:
+   exact RK4 period 2 pi h / arg R(ih) = 6.283190524 (2 pi (1 + h^4/120) = 6.283190543)
+     1 cycles: T = 6.282981362, T - T_RK4 = -2.09e-04, T - 2 pi = -2.04e-04
+    10 cycles: T = 6.283183634, T - T_RK4 = -6.89e-06, T - 2 pi = -1.67e-06
+   100 cycles: T = 6.283191043, T - T_RK4 = +5.19e-07, T - 2 pi = +5.74e-06
+
+--- Example 6.20: The course's Chapter 6 run
+Lotka-Volterra over t = 40: prey cycles between 0.406 and 2.000
+conserved quantity V drift: 3.27e-15 (relative)
+  [PASS] LV invariant conserved to 1e-8 by RK4
+Van der Pol limit cycle: amplitude 2.0199 from x0=0.01, 2.0199 from x0=6.0
+  [PASS] both initial conditions converge to the SAME limit cycle
+  [PASS] limit-cycle amplitude is ~2 (theory for moderate mu): got 2.01989, expected 2 (tol 0.05)
+RK4 invariant drift at t = 40 vs step (relative):
+  h = 0.0500: 3.608e-08
+  h = 0.0250: 1.833e-09   (ratio 19.7)
+  h = 0.0125: 1.014e-10   (ratio 18.1)
+
+--- Exercise answers
+LV a = 2, c = 0.5: linear period 2 pi / sqrt(ac) = 6.283185
+Euler: y = 11 + 1e-9, h = 0.1 -> x_next = -1.000e-10
+(T/2pi - 1 - E/6)/E^2 at E = 0.00121, 0.00469: 0.0069, 0.0069
+Rayleigh mu = 0.1: max |x'| on the cycle 2.0001
+averaged growth 0.01 -> 1.9 at mu = 0.1: e^(-mu t) = 2.70e-06, t = 128.2
+VdP mu = 100: two-term 162.88, simulated 162.84
+pump integral for x = 2 cos t: 5.196152 (3 sqrt 3 = 5.196152)
+VdP origin: mu = 1.99 Im = 0.0999; mu = 2.01 Im = 0.0000
+linearized averaged equation at r = 2: d/dr[(mu r/2)(1 - r^2/4)] = -1.000 mu
+
+Chapter 6 examples: 131 checks passed, 0 failed

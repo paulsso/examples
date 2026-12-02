@@ -1,0 +1,162 @@
+
+--- Example 2.1: gauss_solve on a 4x4 system
+b = A x_true = (9, -10, -4, 9.5)
+x = (1, -2, 0.49999999999999989, 3)
+max |x - x_true| = 1.11e-16   max |b - A x| = 8.88e-16
+
+--- Example 2.2: a tiny pivot with and without pivoting
+exact (to 20 digits):  x = (1.000000000000000, 1.000000000000000)
+no pivoting:           x = (0.000000000000000, 1.000000000000000)
+partial pivoting:      x = (1.000000000000000, 1.000000000000000)
+
+--- Example 2.3: counting the flops of LU
+    n     flops counted   2n^3/3 - n^2/2 - n/6   ratio to 2n^3/3
+    10            615            615            0.9225
+   100         661650         661650            0.9925
+   400       42586600       42586600            0.9981
+
+--- Example 2.4: Wilkinson's matrix: growth factor 2^(n-1)
+    n   growth factor   2^(n-1)
+    5   1.600000e+01   1.600000e+01
+   10   5.120000e+02   5.120000e+02
+   20   5.242880e+05   5.242880e+05
+   40   5.497558e+11   5.497558e+11
+
+--- Example 2.5: backward error of a random 200x200 solve
+growth factor rho = 20.20   (bound 2^199 = 8.0e+59)
+backward error eta = |r|/(|A| |x|) = 5.41e-16 = 2.44 eps
+kappa_1(A) = 9.47e+04   forward error = 6.60e-13   (kappa*eps = 2.10e-11)
+
+--- Example 2.6: four norms of the 4x4 matrix
+|A|_1 = 9   |A|_inf = 9   |A|_F = 10   |A|_2 = lambda_max = 7.855635
+eigenvalues: 1.812163 3.783823 4.548378 7.855635
+kappa_2 = lambda_max/lambda_min = 4.3349   kappa_1 = 5.9143
+
+--- Example 2.7: a nearly singular 2x2 system amplifies kappa
+x = (0.999999999998, 1.000000000002)   perturbed x = (1.00020001, 0.99980000)
+relative change in b 5.000e-09, in x 2.000e-04, amplification 40004.0
+kappa_inf = (2 + delta)^2/delta = 40004.0
+
+--- Example 2.8: condition number of tridiag(-1, 2, -1)
+    n   kappa_2 (Jacobi)   cot^2(pi/2(n+1))   4(n+1)^2/pi^2   kappa_1   n(n+2)/2
+   10          48.3742          48.3742         49.0395      60.0         60
+  100        4133.6429        4133.6429       4134.3096    5100.0       5100
+
+--- Example 2.9: Hilbert systems: forward and backward error
+   n    kappa_1(H)   forward err   err/(kappa*eps)   backward err
+   4   2.837e+04    6.114e-13      9.704e-02         5.33e-17
+   6   2.907e+07    5.260e-10      8.149e-02         0.00e+00
+   8   3.387e+10    4.188e-07      5.569e-02         1.63e-16
+  10   3.535e+13    3.184e-04      4.056e-02         7.58e-17
+  12   3.832e+16    3.561e-01      4.186e-02         2.19e-16
+
+--- Example 2.10: digits lost and the growth rate of kappa
+   n   log10(kappa)   correct digits   16 - log10(kappa)
+   4       4.45          12.21            11.55
+   6       7.46           9.28             8.54
+   8      10.53           6.38             5.47
+  10      13.55           3.50             2.45
+  12      16.61           0.45            -0.61
+d ln(kappa)/dn from n = 4 to 12: 3.500   asymptotic 4 ln(1 + sqrt 2) = 3.5255
+
+--- Example 2.11: exact eigenpairs of tridiag(-1, 2, -1)
+n = 3, jacobi_eigenvalues: 0.585786 2.000000 3.414214
+        2 - sqrt 2, 2, 2 + sqrt 2: 0.585786 2.000000 3.414214
+n = 10, max |A v_k - lambda_k v_k| over all k: 3.1e-15
+        max |v_k . v_l|, k != l:              2.7e-15
+
+--- Example 2.12: the shape of the spectrum, n = 10
+   k   lambda_k    (k pi/11)^2   gap to next
+   1   0.081014    0.081567     0.236479
+   2   0.317493    0.326268     0.372786
+   3   0.690279    0.734103     0.478891
+   4   1.169170    1.305072     0.546200
+   5   1.715370    2.039174     0.569259
+   6   2.284630    2.936411     0.546200
+   7   2.830830    3.996782     0.478891
+   8   3.309721    5.220287     0.372786
+   9   3.682507    6.606925     0.236479
+  10   3.918986    8.156698
+lambda_1/lambda_2 = 0.255168   lambda_9/lambda_10 = 0.939658
+
+--- Example 2.13: power iteration on tridiag(-1, 2, -1), n = 10
+eigenvalue error at steps 0, 20, 40, 60: 2.00e+00 8.07e-02 9.26e-03 7.96e-04
+power iteration: error ratio per step 0.883304, theory (lam9/lam10)^2 = 0.882957
+
+--- Example 2.14: the eigenvalue error is the square of the vector error
+step 60: sin(angle to v_10) = 5.802e-02   eigenvalue error = 7.960e-04
+vector error ratio per step 0.939843, theory lam9/lam10 = 0.939658
+eigenvalue error / sin^2(angle) = 0.23648, theory lam10 - lam9 = 0.23648
+
+--- Example 2.15: inverse iteration for the smallest eigenvalue
+eigenvalue error at steps 0..4: 1.6e+00 2.1e-02 1.9e-04 3.4e-06 1.1e-07
+inverse iteration: error ratio per step 0.06506, theory (lam1/lam2)^2 = 0.06511
+
+--- Example 2.16: Rayleigh-quotient iteration
+Rayleigh-quotient iteration residuals |Av - sigma v|: 8.2e-01 1.9e-01 1.6e-02 1.2e-05 6.2e-15
+shifts sigma_k: 0.3666902905 0.1314838581 0.0814426307 0.0810140530 0.0810140528
+converged to lambda_1 = 4 sin^2(1 pi/22) = 0.0810140528
+start vector: overlap with v_1 = 0.9110
+
+--- Example 2.17: measuring the order of convergence
+  k   r_k        r_{k+1}/r_k^3   log r_{k+1} / log r_k
+  0   8.24e-01      0.335         8.663
+  1   1.88e-01      2.427         2.470
+  2   1.61e-02      2.816         2.749
+  3   1.17e-05      3.847         2.881
+
+--- Example 2.18: one Jacobi rotation
+largest off-diagonal entry a_25 = -0.967216
+off(A)^2 before 22.321919, after 20.450907, drop 1.871012 = 2 a_pq^2 = 1.871012
+Frobenius norm before 4.912039821782023, after 4.912039821782023
+new a_pq = 1.1e-16
+
+--- Example 2.19: cyclic Jacobi converges quadratically
+Jacobi on a random 8x8 symmetric matrix, off(A) per sweep:
+  4.7e+00 1.8e+00 5.2e-01 3.0e-02 2.6e-05 2.8e-11 4.5e-16
+sweeps 6, rotations 168 (= sweeps x n(n-1)/2 = 168)
+ratios off_{k+1}/off_k^2: 0.11 0.03 0.04
+
+--- Example 2.20: eigenvectors and invariants
+eigenvalues: -2.5254 -1.8349 -1.0230 -0.1624 0.0591 0.8718 1.9499 2.9573
+max |V^T V - I| = 1.6e-15   max |A V - V Lambda| = 2.7e-15
+trace 0.292296273284   sum of eigenvalues 0.292296273284
+|A|_F^2 24.128135210772   sum of squares 24.128135210772
+
+--- Example 2.21: a Sturm count by hand, n = 3
+x = 1.5: pivots 0.5000 -1.5000 1.1667  -> 1 negative
+x = 2.5: pivots -0.5000 1.5000 -1.1667  -> 2 negative
+
+--- Example 2.22: bisection for all ten eigenvalues
+Sturm bisection, all 10 eigenvalues: max error 8.9e-16
+bisection steps per eigenvalue: 52   log2(4/1e-15) = 51.8
+
+--- Example 2.23: Sturm count = number of nodes
+particle in a box, n = 100 grid points:
+     E    negative pivots   nodes of psi_E   levels n^2 pi^2/2 below E
+      3         0                 0                 0
+     30         2                 2                 2
+     60         3                 3                 3
+    150         5                 5                 5
+
+--- Exercise answers
+Ex 2.2: det A = 245.000000000000
+Ex 2.5: Wilkinson n=60: kappa_1 = 60.0, forward error = 0.32
+Ex 2.8: kappa_2(n=100) = 4133.6
+Ex 2.10: |H4|_1 = 2.083333, |H4^-1|_1 = 13620, kappa_1 = 28375, max|H H^-1 - I| = 5.7e-14
+Ex 2.11: kappa_1(H_11) = 1.23e+15, kappa_1(H_12) = 4.12e+16, 1/eps = 4.50e+15
+Ex 2.12: periodic n=6: 0.000000 1.000000 1.000000 3.000000 3.000000 4.000000
+Ex 2.14: n=100 rate (lam99/lam100)^2 = 0.998549, steps for 1e-10: 15863
+Ex 2.15: lambda_5 = 1.7154, lambda_6 = 2.2846, eigenvalue rate (0.1746)^2 = 0.0305
+Ex 2.18: cubic from 0.1 reaches 1e-15 in 3 steps (quadratic: 4)
+Ex 2.19: n=8 bound per rotation 0.98198, per n(n-1)/2 rotations 0.6010
+Ex 2.22: count below 100 = 4; lattice E_4 = 78.855, E_5 = 123.122
+Ex 2.23: halvings of [0,4] to width 1e-15: 52
+
+--- Numbers quoted in the discussion
+Ex 2.1: 0.5 - x3 = 1.110e-16; spacing above 0.5 1.110e-16, below 5.551e-17
+Ex 2.7: b2 - b1 changes by 2.000e-08, relatively 2.000e-04
+Ex 2.12: lambda_2/lambda_1 = 3.9190
+Hilbert n = 12: growth factor rho = 1.0000
+
+Chapter 2 examples: 173 checks passed, 0 failed

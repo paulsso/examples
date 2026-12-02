@@ -1,0 +1,139 @@
+
+--- Example 11.1: Natural units for an electron in a 1 nm box
+energy unit hbar^2/(m L^2) = 0.0762 eV
+E_1 = (pi^2/2) x unit = 0.3760 eV   h^2/(8 m L^2) = 0.3760 eV
+
+--- Example 11.2: The 3x3 box Hamiltonian
+h = 1/4, H = 16 tridiag(-1/2, 1, -1/2)
+  E_1: Jacobi 4.686292   lattice 4.686292   continuum 4.934802
+  E_2: Jacobi 16.000000   lattice 16.000000   continuum 19.739209
+  E_3: Jacobi 27.313708   lattice 27.313708   continuum 44.413220
+
+--- Example 11.3: The course's box levels
+n = 100 interior points, h = 1/101
+  E_1 = 4.9344   exact = 4.9348   relative error -8.06e-05
+  E_2 = 19.7328   exact = 19.7392   relative error -3.22e-04
+  E_3 = 44.3810   exact = 44.4132   relative error -7.25e-04
+
+--- Example 11.4: The oscillator ladder from a matrix
+V = x^2/2 on [-8, 8], n = 160, h = 0.09938
+  E_0 = 0.4997   exact 0.5   O(h^2) formula 0.4997
+  E_1 = 1.4985   exact 1.5   O(h^2) formula 1.4985   spacing 0.9988
+  E_2 = 2.4960   exact 2.5   O(h^2) formula 2.4960   spacing 0.9975
+  E_3 = 3.4923   exact 3.5   O(h^2) formula 3.4923   spacing 0.9963
+
+--- Example 11.5: Eigenvectors: sin(k pi x), orthonormal, k - 1 nodes
+  k = 1: |<v_k, sin(k pi x)>| = 1.000000000000013   nodes = 0
+  k = 2: |<v_k, sin(k pi x)>| = 1.000000000000014   nodes = 1
+  k = 3: |<v_k, sin(k pi x)>| = 1.000000000000014   nodes = 2
+  k = 4: |<v_k, sin(k pi x)>| = 1.000000000000012   nodes = 3
+  max |Q^T Q - I| over all 100 eigenvectors: 2.9e-14
+
+--- Example 11.6: Jacobi, lattice formula and continuum
+box E_1: Jacobi 4.9344043394  lattice formula 4.9344043394  continuum 4.9348022005
+box E_2: Jacobi 19.7328436402  lattice formula 19.7328436402  continuum 19.7392088022
+box E_3: Jacobi 44.3810013680  lattice formula 44.3810013680  continuum 44.4132198049
+
+--- Example 11.7: The leading error -pi^4 h^2 k^4/24
+  k = 1: leading error -0.000398   actual -0.000398   ratio 1.0000
+  k = 2: leading error -0.006366   actual -0.006365   ratio 0.9999
+  k = 3: leading error -0.032228   actual -0.032218   ratio 0.9997
+
+--- Example 11.8: How much of the spectrum is trustworthy
+levels within 1% of k^2 pi^2/2: k = 1..11 of 100  (estimate sqrt(0.12)/(pi h) = 11.1)
+top level: lattice 20397.1   continuum 49348.0   ratio 0.4133   (4/pi^2 = 0.4053)
+
+--- Example 11.9: Finite differences below, finite elements above
+  E_1: FD 4.9344043  FEM 4.9352001  continuum 4.9348022  (FD+FEM)/2 error +1.3e-08
+  E_2: FD 19.7328436  FEM 19.7455756  continuum 19.7392088  (FD+FEM)/2 error +8.2e-07
+  E_3: FD 44.3810014  FEM 44.4454569  continuum 44.4132198  (FD+FEM)/2 error +9.3e-06
+
+--- Example 11.10: The h^4/12 term of the second difference
+  h = 0.10: error 8.3361e-04   h^2/12 8.3333e-04   h^2/12 + h^4/360 8.3361e-04
+  h = 0.05: error 2.0835e-04   h^2/12 2.0833e-04   h^2/12 + h^4/360 2.0835e-04
+
+--- Example 11.11: Numerov's local and global error on psi'' = -psi
+  h = 0.10: local error -4.161e-09 (-h^6/240 = -4.167e-09)   global error at x = 10: -1.636e-06
+  h = 0.05: local error -6.508e-11 (-h^6/240 = -6.510e-11)   global error at x = 10: -1.022e-07
+  local ratio 63.9 (2^6 = 64)   global ratio 16.0 (2^4 = 16)
+
+--- Example 11.12: The end value psi(7) changes sign at E_0
+  E = 0.400: psi(7) = +5.440e+09
+  E = 0.499: psi(7) = +3.299e+07
+  E = 0.501: psi(7) = -3.267e+07
+  E = 0.600: psi(7) = -1.949e+09
+  e^{x^2/2} growth from 0 to 7: e^24.5 = 4.37e+10
+
+--- Example 11.13: Numerov's stability limit and phase error
+  h^2 k = 5.9: (1 - 5a)/(1 + a) = -0.97765   max |r| = 1.0000
+  h^2 k = 6.1: (1 - 5a)/(1 + a) = -1.02210   max |r| = 1.2335
+  h sqrt(k) = 0.50: phase per step 0.5000657862   error 6.579e-05   phi^5/480 = 6.510e-05
+  h sqrt(k) = 0.25: phase per step 0.2500020396   error 2.040e-06   phi^5/480 = 2.035e-06
+
+--- Example 11.14: Numerov shooting for the oscillator
+harmonic oscillator E_0..E_3, Numerov shooting on [-7,7]:
+  E_0: h=0.1 0.499999608832   h=0.05 0.499999975577   errors 3.91e-07 2.44e-08
+  E_1: h=0.1 1.499997260729   h=0.05 1.499999829025   errors 2.74e-06 1.71e-07
+  E_2: h=0.1 2.499990212035   h=0.05 2.499999389300   errors 9.79e-06 6.11e-07
+  E_3: h=0.1 3.499975320217   h=0.05 3.499998460819   errors 2.47e-05 1.54e-06
+
+--- Example 11.15: Fourth order against second order
+  FD (Sturm bisection) E_3: h=0.1 3.49216962  h=0.05 3.49804576   order 2.00
+  Numerov E_3 order 4.00
+  at h = 0.1: FD error 7.83e-03, Numerov error 2.47e-05, ratio 317
+
+--- Example 11.16: Nodes of the shooting solution count the levels below E
+  E = 0.3: Numerov nodes 0   FD Sturm count 0   exact 0
+  E = 1.0: Numerov nodes 1   FD Sturm count 1   exact 1
+  E = 2.0: Numerov nodes 2   FD Sturm count 2   exact 2
+  E = 3.0: Numerov nodes 3   FD Sturm count 3   exact 3
+  E = 4.2: Numerov nodes 4   FD Sturm count 4   exact 4
+
+--- Example 11.17: Bisection on the node count finds level n
+  n = 0: node bisection on [0, 20] E = 0.4999999756   sign bisection 0.4999999756   error 2.4e-08
+  n = 5: node bisection on [0, 20] E = 5.4999943546   sign bisection 5.4999943546   error 5.6e-06
+  n = 9: node bisection on [0, 20] E = 9.4999716594   sign bisection 9.4999716594   error 2.8e-05
+
+--- Example 11.18: Grid points for E_3 to 1e-6
+  FD: C2 = 25/32, h = 1.13e-03, 14143 points, error 1.00e-06
+  Numerov: C4 = 0.247, h = 0.0449, 313 points, error 9.86e-07
+  FD needs 45 times as many points
+
+--- Example 11.19: Sinc DVR: exponential convergence
+  h = 1.00 (15 points): E_0..E_3 = 0.4998047213 1.5029890675 2.4713823376 3.6005120303   max error 1.0e-01
+  h = 0.75 (19 points): E_0..E_3 = 0.4999998830 1.5000036129 2.4999389094 3.5005254122   max error 5.3e-04
+  h = 0.50 (29 points): E_0..E_3 = 0.5000000000 1.5000000000 2.5000000000 3.5000000000   max error 3.5e-12
+
+--- Exercise answers
+Ex 11.1: E_2 - E_1 = 1.128 eV, wavelength 1099 nm
+Ex 11.2: trace 48, sum of levels 48.000000000000
+Ex 11.4: n = 50: E_1 error -0.001560, leading term -0.001560
+Ex 11.6: V(8) = 32, psi_0(8)/psi_0(0) = e^-32 = 1.3e-14
+Ex 11.7: sum sin^2 = 50.5000000000, cross sum -5.1e-15
+Ex 11.8: residual after leading term 1.283e-08, pi^6 h^4/720 = 1.283e-08
+Ex 11.10: theta = 0.3464, points per wavelength 2 pi/theta = 18.1
+Ex 11.16: k_max = 41, h < sqrt(6/k_max) = 0.3825
+Ex 11.17: e^49 = 1.91e+21
+Ex 11.19: FD ladder second difference -0.001254, -h^2/8 = -0.001250; E_3 formula 3.4921875 vs 3.4921696
+Ex 11.20: lambda = 0.1
+  E_0: Numerov 0.559146   first-order PT 0.5750
+  E_1: Numerov 1.769503   first-order PT 1.8750
+  E_2: Numerov 3.138624   first-order PT 3.4750
+  E_3: Numerov 4.628883   first-order PT 5.3750
+Ex 11.21: Richardson E_3 = 3.500000003526, error 3.5e-09
+Ex 11.22: e^-24.5 = 2.3e-11; E_0 walls at 7: 0.499999975577, at 8: 0.499999975577
+Ex 11.23: Sturm count below 100: 4; floor(sqrt(200)/pi) = 4; lattice E_4 = 78.9, E_5 = 123.1
+Ex 11.25: a = 2 (barrier 2.0): E_0 0.90040675  E_1 - E_0 = 4.7846e-02;  FD h = 0.1: E_0 error 9.3e-04, splitting 4.7752e-02
+Ex 11.25: a = 3 (barrier 4.5): E_0 0.97013086  E_1 - E_0 = 1.0738e-04;  FD h = 0.1: E_0 error 1.1e-03, splitting 1.0888e-04
+Ex 11.25: splitting ratio 446; e^{(4/3)(9 - 4)} = 786
+Ex 11.26: slopes of -ln(error) against 1/h^2: 6.8, 8.5 (pi^2 = 9.87)
+
+--- Analytic results quoted in the discussion
+Sec 11.2.1: max |lattice ratio - polygon ratio^2| over k = 1..100: 4.4e-16
+Sec 11.4.2: E = 0.5: phase integral 1.570796326795, (n + 1/2) pi = 1.570796326795
+Sec 11.4.2: E = 1.5: phase integral 4.712388980385, (n + 1/2) pi = 4.712388980385
+Sec 11.4.2: E = 2.5: phase integral 7.853981633974, (n + 1/2) pi = 7.853981633974
+Sec 11.4.2: E = 3.5: phase integral 10.995574287564, (n + 1/2) pi = 10.995574287564
+Sec 11.4.3: h = 0.5: band average 6.579736267393, pi^2/(6h^2) = 6.579736267393
+
+Chapter 11 examples: 156 checks passed, 0 failed

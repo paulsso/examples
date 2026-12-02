@@ -1,0 +1,149 @@
+
+--- Example 4.1: two masses between walls
+K = [[2, -1], [-1, 2]]
+omega^2 = 1.000000 3.000000   omega = 1.000000 1.732051
+mode 1 shape (0.707107, 0.707107)   mode 2 shape (0.707107, -0.707107)
+
+--- Example 4.2: unequal masses: symmetric D versus M^-1 K
+M^-1 K off-diagonals: -1.00 and -0.50 (not symmetric)
+D off-diagonals: -0.707107 and -0.707107
+omega^2 = 0.633975 2.366025   roots of 2w^4 - 6w^2 + 3: 0.633975 2.366025
+q1 . q2 = 0.204124   q1^T M q2 = 5.6e-17
+
+--- Example 4.3: modal decomposition of a center pluck
+ k   omega_k    a_k        E_k
+ 1  0.517638  +0.577350  0.044658
+ 2  1.000000  +0.000000  0.000000
+ 3  1.414214  -0.577350  0.333333
+ 4  1.732051  +0.000000  0.000000
+ 5  1.931852  +0.577350  0.622008
+sum a_k^2 = 1.000000000000000   sum E_k = 1.000000000000000   (1/2) q^T K q = 1.0
+
+--- Example 4.4: exact modal evolution versus velocity Verlet
+h = 0.02: max |q - q_exact| = 6.966e-04   max |dE/E| = 2.379e-04
+h = 0.01: max |q - q_exact| = 1.741e-04   max |dE/E| = 5.949e-05
+error ratio 4.000 (second order: 4)   bound h^2 w_max^2/4 at h = 0.01: 9.330e-05
+
+--- Example 4.5: the stiffest mode sets Verlet's time step
+omega_max = 1.931852   h_crit = 2/omega_max = 1.035276
+h = 1.00: max |q| over 200 steps = 1.000
+h = 1.07: max |q| over 200 steps = 6.2e+43   growth per step 1.6763 (theory 1.6763)
+
+--- Example 4.6: the course's five-mass chain
+chain of 5 masses: computed vs analytic frequencies
+  mode 1: omega = 0.517638  exact = 0.517638
+  mode 2: omega = 1.000000  exact = 1.000000
+  mode 3: omega = 1.414214  exact = 1.414214
+  mode 4: omega = 1.732051  exact = 1.732051
+  mode 5: omega = 1.931852  exact = 1.931852
+  [PASS] all 5 normal-mode frequencies match theory
+max |omega - 2 sin(k pi/12)| = 5.6e-16
+
+--- Example 4.7: the continuum limit and its O(1/N^2) error
+   N   omega_1 (N+1)/pi   rel. error    error*(N+1)^2
+  10   0.9966048394    3.3952e-03    0.410814
+  20   0.9990677585    9.3224e-04    0.411118
+  40   0.9997553817    2.4462e-04    0.411203
+  80   0.9999373227    6.2677e-05    0.411226
+limit pi^2/24 = 0.411234
+
+--- Example 4.8: Jacobi eigenvectors are the DST-I basis
+fixed chain of 5: max |1 - overlap| with sin(jk pi/(N+1)) = 4.4e-16
+
+--- Example 4.9: the sine transform of an end pluck
+ k    a_k (DST)   E_k = w_k^2 a_k^2 / 2
+ 1    0.288675    0.011165
+ 2    0.500000    0.125000
+ 3    0.577350    0.333333
+ 4    0.500000    0.375000
+ 5    0.288675    0.155502
+sum E_k = 1.000000000000000   |DST(DST(q)) - q| = 2.2e-16   |a_DST - a_Jacobi| = 5.0e-16
+
+--- Example 4.10: the ring of eight
+ring of 8: omega^2 = 0.0000 0.5858 0.5858 2.0000 2.0000 3.4142 3.4142 4.0000
+zero mode |omega^2| = 2.6e-17, its shape deviates from uniform 1/sqrt(8) by 3.9e-16
+max |omega^2 - 4 sin^2(pi m/8)| = 4.4e-15
+
+--- Example 4.11: circulant eigenvalues from one row
+ m   lambda_m = DFT of row 0   2 - 2 cos(2 pi m/8)
+ 0   +0.000000000000        0.000000000000
+ 1   +0.585786437627        0.585786437627
+ 2   +2.000000000000        2.000000000000
+ 3   +3.414213562373        3.414213562373
+ 4   +4.000000000000        4.000000000000
+max |K v - lambda v| over all plane waves = 9.3e-15
+
+--- Example 4.12: wavenumbers alias like sampled frequencies
+k = 7pi/4 and k - 2pi = -pi/4: max |cos(k j) - cos((k-2pi) j)| = 3.1e-15
+omega(7pi/4) = 0.765367   omega(-pi/4) = 0.765367
+
+--- Example 4.13: a wave packet travels at the group velocity
+  k0      v_g = cos(k0/2)   measured    phase velocity omega/k
+  1.5708  0.707107          0.706861    0.900316
+  2.8000  0.169967          0.169908    0.703893
+
+--- Example 4.14: driving above the band edge
+omega = 2.5: q_{j+1}/q_j for j = 1..5: -0.250000 -0.250000 -0.250000 -0.250000 -0.250000
+  q_20/q_1 = -3.6380e-12   (-1/4)^19 = -3.6380e-12
+  kappa = 2 arccosh(omega/2) = 1.386294 = 2 ln 2: 1.386294
+omega = 1.0: max |q| on sites 1-10 = 1.0000, on sites 31-40 = 1.0000
+
+--- Example 4.15: counting modes: the density of states
+ omega    fraction below (ring of 3000)   G = (2/pi) arcsin(omega/2)
+ 1.0000   0.333667                        0.333333
+ 1.4142   0.500000                        0.500000
+ 1.9000   0.797667                        0.797835
+ 1.9800   0.909667                        0.909893
+modes in the top 1% of the band [1.98, 2]: 0.0901 of all modes
+
+--- Example 4.16: the diatomic ring: acoustic and optical branches
+diatomic ring (m = 1, 2; 16 cells): acoustic top 1.000000, optical bottom 1.414214, optical top 1.732051
+  gap (1.0000, 1.4142) = (sqrt(2/m2), sqrt(2/m1)); max |omega^2 - theory| = 3.1e-14
+  eigenvalues strictly inside the gap: 0 of 32
+
+--- Example 4.17: a stop band: driving inside the gap
+omega^2 = 1.5 (omega = 1.224745, inside the gap (1, 1.414214))
+cell-to-cell ratio q_{n+1}/q_n on the light sites: -0.500000 -0.500000 -0.500000 -0.500000 -0.500000
+cos k = -1.2500, so k = pi + i kappa with cosh kappa = 1.2500, e^-kappa = 0.500000
+
+--- Example 4.18: a light impurity binds a mode above the band
+N = 101, center mass 0.5: omega_top^2 = 5.3333333333 (theory 16/3 = 5.3333333333)
+  omega_top = 2.309401 > 2;  q_{c+1}/q_c = -0.3333333333 (theory -1/3)
+  inverse participation ratio = 0.488889 (theory 0.275/0.75^2 = 0.488889)
+
+--- Example 4.19: a heavy impurity stays inside the band
+N = 101, center mass 2: omega_top = 1.999070 < 2,  IPR = 0.014563
+pure chain:             omega_top = 1.999763,      IPR = 0.014706 (sine mode: 3/(2(N+1)) = 0.014706)
+
+--- Example 4.20: counting Jacobi's work
+   N   sweeps   rotations    flops = 12 N x rotations   6 N^3 x sweeps
+  10   6           270       3.240e+04                  3.600e+04
+  20   7          1330       3.192e+05                  3.360e+05
+  40   9          7020       3.370e+06                  3.456e+06
+  80   10         31600       3.034e+07                  3.072e+07
+N = 1000, 10 sweeps: 6e+10 flops;  N log2 N = 9966
+
+--- Example 4.21: block-diagonalizing the diatomic ring by symmetry
+32x32 Jacobi: 4960 rotations;  16 blocks of 2x2: 16 closed-form solves
+max |omega^2(Jacobi) - omega^2(blocks)| = 3.1e-14
+
+--- Exercise answers
+4.1  omega^2 = 0.585786 2.000000 3.414214
+4.2  omega = 1.000000 1.048809  beat period 128.73
+4.3  max |q|: h = 1.03 -> 0.971, h = 1.04 -> 6.4e+164
+4.4  Omega/omega - 1 = 0.001562   h^2 w^2/24 = 0.001555
+4.5  smallest N with rel. error < 1e-3: 20
+4.8  E_5 = 0.15550  E_1 = 0.011165
+4.9  ring of 6: 0.0000 1.0000 1.0000 3.0000 3.0000 4.0000
+4.11 phase velocity at k = pi: 0.6366
+4.12 v_g(3pi/2) = -0.7071
+4.13 integral of g = 0.999999999992   fraction above 1.9 = 0.20217
+4.14 omega_c = 63246 rad/s  f_c = 10066 Hz
+4.15 SSH gap: (1.000000, 1.414214)
+     equal springs 0.75: gap 1.3e-15
+4.16 v_cell = 0.408248  1/sqrt(6) = 0.408248
+4.17 omega^2 = 9.142857 omega = 3.023716 ratio = -0.142857
+4.19 Jacobi ~ 6e+10 flops, FFT ~ 9966, ratio ~ 6e+06
+4.20 |zero mode| = 2.6e-17  eps*||K|| = 8.9e-16
+
+Chapter 4 examples: 130 checks passed, 0 failed

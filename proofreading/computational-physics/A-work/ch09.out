@@ -1,0 +1,163 @@
+
+--- Example 9.1: Fair and biased coins
+H(fair coin)   = 1.0000 bits
+H(90/10 coin)  = 0.4690 bits = 0.3251 nats
+max of H2(p) on a grid of 999 points: 1.0000 bits at p = 0.500
+
+--- Example 9.2: The grouping axiom
+H(1/2,1/4,1/4) = 1.50000 bits;  H2(1/2) + (1/2) H(1/2,1/2) = 1.50000
+H(0.5,0.3,0.2) = 1.48548 bits;  H2(0.5) + 0.5 H(0.6,0.4)   = 1.48548
+
+--- Example 9.3: Entropies of a noisy channel
+p(x,y) = 0.45 0.05 0.05 0.45
+H(X) = 1.0000  H(Y) = 1.0000  H(X,Y) = 1.4690 bits
+H(Y|X) = H(X,Y) - H(X) = 0.4690 bits = H2(0.1)
+
+--- Example 9.4: Capacity of the binary symmetric channel
+uniform input: I(X;Y) = 0.5310 bits (analytic 1 - H2(0.1) = 0.5310)
+  P(X=1)    I(X;Y)
+  0.1       0.2111
+  0.2       0.3578
+  0.3       0.4558
+  0.5       0.5310
+
+--- Example 9.5: Gibbs' inequality for two coins
+D(fair || 90/10) = 0.5108 nats
+D(90/10 || fair) = 0.3681 nats
+100000 random pairs on 5 outcomes: min D = 7.40e-04, min D/(||p-q||^2/2) = 1.013
+
+--- Example 9.6: The triangle inequality fails
+D(a||c) = 1.7578   D(a||b) + D(b||c) = 0.3681 + 0.5108 = 0.8789 nats
+small perturbation: D(0.5+1e-3 || 0.5) = 2.0000e-06, chi^2/2 = 2.0000e-06
+
+--- Example 9.7: The price of the wrong code
+H(p) = 1.7500 bits (code 0, 10, 110, 111)
+expected length with the uniform 2-bit code = 2.0000 bits
+excess = 0.2500 bits = D(p||q)/ln 2 = 0.2500 bits
+
+--- Example 9.8: Sanov's theorem for coin flips
+P(at least 60% heads in n fair flips); D(0.6||0.5) = 0.020136 nats
+      n    -ln(P)/n    exact/refined
+    100    0.035598    0.8720
+   1000    0.022715    0.9811
+  10000    0.020507    0.9980
+
+--- Example 9.9: KL between two Gaussians
+KL(N(0.3,1) || N(-0.5,1.7)) = 0.3143652753 nats (closed form 0.3143652753); reverse = 0.734372
+
+--- Example 9.10: Spectral accuracy of the midpoint sum
+  cell width h    |D_h - D|
+  2.0             1.98e-02
+  1.6             9.37e-04
+  1.0             3.07e-08
+  0.8             1.29e-12
+  0.5             0.00e+00
+
+--- Example 9.11: Free energy of a two-level system
+p_eq = (0.731059, 0.268941)
+F[uniform] = -0.193147   F_eq = -0.313262   T*D(p||p_eq) = 0.120115
+
+--- Example 9.12: The variational principle, tested
+1000 random p: max |F[p] - F_eq - T KL(p||p_eq)| = 2.0e-15, min KL = 2.931e-01
+
+--- Example 9.13: A Metropolis chain on an energy ladder
+T = 1.5, levels E = 0..5, pi = Boltzmann:
+  pi = 0.4957 0.2545 0.1307 0.0671 0.0344 0.0177
+  max |row sum - 1| = 0.0e+00   max |pi P - pi| = 5.6e-17   max detailed-balance defect = 2.8e-17
+  eigenvalues of P: 1.0000 0.8638 0.6016 0.2433 -0.1150 -0.3772
+  second-largest modulus |lambda_2| = 0.8638
+
+--- Example 9.14: The H-theorem on the ladder
+    t    D(p_t || pi) [nats]
+    0    4.035196e+00
+    1    3.008715e+00
+    2    2.371933e+00
+    5    1.165220e+00
+   10    3.182321e-01
+   20    2.152938e-02
+   40    7.032177e-05
+   60    2.032547e-07
+D(61)/D(60) at t = 60: 0.746256   |lambda_2|^2 = 0.746195
+
+--- Example 9.15: The course's entropy rate
+H_8/8 at r = 4.0: 1.000 bits/step;  at r = 3.2: 0.000 bits/step
+Lyapunov exponent at r = 4: 0.693146, lambda/ln 2 = 1.000 bits/step
+r = 3.2 two-cycle: 0.5130 and 0.7995, both >= 1/2, so every symbol is 1
+
+--- Example 9.16: Two estimators of the entropy rate
+symbolic dynamics, partition at x = 1/2, n = 2e5:
+   r     H_8/8    h_8 = H_9 - H_8
+  4.0   0.9999   0.9991
+  3.5   0.2500   0.0000
+  3.2   0.0000   0.0000
+
+--- Example 9.17: Excess entropy of the 4-cycle
+r = 3.5 attracting 4-cycle: 0.5009 0.8750 0.3828 0.8269
+   k   H_k     H_k/k   h_k = H_{k+1} - H_k
+   1   0.8113  0.8113  0.6887
+   2   1.5000  0.7500  0.5000
+   3   2.0000  0.6667  0.0000
+   4   2.0000  0.5000  0.0000
+   5   2.0000  0.4000  0.0000
+   6   2.0000  0.3333  0.0000
+   7   2.0000  0.2857  0.0000
+   8   2.0000  0.2500  0.0000
+   9   2.0000  0.2222  0.0000
+excess entropy C = lim (H_k - k h) = 2.0000 bits
+
+--- Example 9.18: The bit shift at r = 4
+8-blocks seen: 256 of 256; max relative deviation from 1/256 = 0.0189 (one-sigma noise 0.0078)
+cut at x = 0.3 (not generating): h_10 = 0.7737 bits/step < 1
+
+--- Example 9.19: Pesin's identity across the chaotic band
+   r     lambda/ln2   h_12 (n = 2^22)   difference
+  3.7    0.5123       0.5257            +0.0133
+  3.8    0.6236       0.6321            +0.0085
+  3.9    0.7152       0.7205            +0.0053
+  4.0    1.0000       0.9993            -0.0007
+
+--- Example 9.20: The plug-in entropy estimator is biased low
+uniform on 8 bins, n = 100, 20000 trials: mean plug-in H = 2.9487 bits
+true H = 3 bits; bias = 0.0513; Miller-Madow (B-1)/(2n ln2) = 0.0505
+
+--- Example 9.21: The noise floor of a density comparison
+KL(empirical || invariant density), 64 bins, 2^20 samples = 4.04e-05 nats (pure sampling noise predicts (B-1)/2n = 3.00e-05)
+i.i.d. arcsine samples, n = 2^14, 400 trials: mean KL = 1.907e-03 (floor 1.923e-03, ratio 0.992)
+
+--- Exercise answers
+Ex 9.2: H(die) = 2.5850 bits, H(sum of two dice) = 3.2744 bits
+Ex 9.4: max over inputs of I = 0.5310 bits = 1 - H2(0.1)
+Ex 9.5: D(p(x,y) || p(x)p(y)) = 0.5310 bits
+Ex 9.6: P(X=1) = 0.2: P(Y=1) = 0.26, H2(0.26) = 0.8267, I = 0.3578 bits
+Ex 9.9: ||p-q||_1^2/2 = 0.32 <= 0.5108 and 0.3681
+Ex 9.11: L = 2.6250 bits, D = 0.8750 bits
+Ex 9.12: D(0.7||0.5) = 0.082283 nats, exp(-1000 D) = 1.84e-36, exact P = 8.83e-38
+Ex 9.14: reverse closed form = 0.734372 nats
+Ex 9.17: T = 0.01: T*D(uniform || p_eq) = 0.493069 (direct 0.493069)
+Ex 9.20: S from 1.7918 to 1.3307 nats while F decreases monotonically
+Ex 9.21: C = H_8 - 8 h_8 = 2.0000 bits
+Ex 9.22: iid 90/10 coin: H_k = k * 0.4690, C = 0
+Ex 9.24: int ln|4 cos(pi theta)| d theta = 0.693147 (ln 2 = 0.693147)
+Ex 9.26: (B-1)/(2 D) = 315000 samples
+Ex 9.28: nominal floor (B-1)/2n for 4096 bins, 1024 samples = 1.9995 nats
+Ex 9.12: prefactor 1/((1-3/7) sqrt(2 pi 1000 0.21)) = 0.0482
+Ex 9.15: predicted ratio 3.72e-07, observed 1.55e-06
+Ex 9.23: r = 3.2, cut at 0.65: H_1 = 1.0000, H_5 = 1.0000 bits
+
+--- Numbers quoted in the discussion
+9.6: D(a||c) / (D(a||b) + D(b||c)) = 2.000000000000
+9.2: two dice as ordered pair: 5.17 bits
+9.8: (rate - D)/D at n = 1e4 = 0.0184; ln n/(2n)/D = 0.0229
+9.13: spectral gap 1 - |lambda_2| = 0.1362
+9.14: -ln pi_5 = 4.0352
+9.18: max deviation / sigma = 2.41; cut-0.3 deficit = 0.226
+9.19: Lorenz lambda/ln 2 = 1.31 bits per unit time
+9.21: D/floor = 1.34, 2nD = 84.7, sqrt(126) = 11.22, z = 1.93
+9.1: average number of questions for (1/2,1/4,1/8,1/8) = 1.7500
+9.1.1: 1 - sum p^2: one fair coin 0.5000, two independent fair coins 0.7500
+9.1.2: majority of three on BSC(0.1): error 0.0280 at rate 1/3
+9.2.2: 2(a - 1/2)^2 = 0.0200 vs D(0.6||0.5) = 0.020136
+9.3.1: uniform vs eq: energy excess 0.231059, T * entropy excess 0.110944, net 0.120115
+9.4.2: log2(10) = 3.3219 bits per decimal digit; double significand = 53 bits
+
+Chapter 9 examples: 155 checks passed, 0 failed

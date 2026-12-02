@@ -1,0 +1,21 @@
+ch1 L384 -> 3.3.2: symmetric integrator (Verlet) even-power error expansion
+ch1 L403 -> 3.1.2: ODE order tested by halving
+ch1 L475 -> 3.3.1: Richardson combination offsets 1e-3 and 5e-4 for Jacobian of one-step map
+ch1 L501 -> 4.3.2: Brillouin zone / 2 pts per wavelength
+ch1 L509 -> 11.2.1 lattice spectrum (2/h^2) sin^2
+ch1 L525 -> 12.1.2: top eigenvalue sets explicit Euler blowup
+ch1 L624 -> 8.3.1: p=2 balance chooses FD offset for tangent dynamics check
+ch1 L815 -> 5.2.2: simulation clock t+=dt drifts vs t=n*dt
+ch1 L317 -> 10.1.2: Ising variance well-conditioned problem ruined by bad formula
+ch1 L919 -> 10.1.2: measures one-pass vs Welford contrast on Ising energy
+ch1 L204 -> 2.2.1 kappa(A); L306 -> 2.1.2 backward stable; L511 -> 2.3.1 model problem
+ch1 L745 -> 7.2.1 Newton with dual numbers dg/dr
+intro: ch5 AGM ~5 iterations; ch6 V drift 3e-15, VdP amp 2.020; ch8 0.898 vs 0.906; ch12 deps on ch4
+ch2 L29 -> ch12 CN "factor once and solve many times"
+ch2 L91 -> 12.2.2 Thomas
+ch2 L506 -> 8.2.2 Benettin = power iteration; 8.3.2 Gram-Schmidt
+ch2 L737 -> 4.4.3 Jacobi vs Fourier cost
+ch2 L838 -> 11.4.2 node theorem bisection
+ch2 L840 -> 3.2.1 amplification factor
+ch2 L387 -> 4.1.2 modal coordinates
+ch3 L1430: "non-Hamiltonian systems of Ch6 and Ch8: no structure to preserve, RK4 right tool" vs ch6 LV Hamiltonian in log vars -> check ch6

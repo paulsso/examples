@@ -1,0 +1,188 @@
+00-introduction.md:11:## What computational physics is
+00-introduction.md:36:## Why this book
+00-introduction.md:67:## The thread through the twelve chapters
+00-introduction.md:101:## Who this book is for
+00-introduction.md:126:## How the book is organised
+00-introduction.md:163:## A roadmap
+00-introduction.md:270:## Dependencies between chapters
+00-introduction.md:304:## How to use the code
+00-introduction.md:372:## Why this discipline matters
+00-introduction.md:414:## Notation and conventions
+00-introduction.md:502:## Further reading
+01-floating-point.md:11:## 1.1 The Double-Precision Number System
+01-floating-point.md:17:### 1.1.1 Representing Real Numbers
+01-floating-point.md:121:### 1.1.2 The Rounding Model
+01-floating-point.md:200:## 1.2 Cancellation and Conditioning
+01-floating-point.md:206:### 1.2.1 Catastrophic Cancellation
+01-floating-point.md:257:### 1.2.2 Condition Numbers and Stable Rewriting
+01-floating-point.md:337:## 1.3 Finite-Difference Derivatives
+01-floating-point.md:343:### 1.3.1 Truncation Error and Order
+01-floating-point.md:441:### 1.3.2 Richardson Extrapolation and the Spectral View
+01-floating-point.md:545:## 1.4 Roundoff Meets Truncation: the Optimal Step
+01-floating-point.md:551:### 1.4.1 The Error Model
+01-floating-point.md:644:### 1.4.2 The Experiment
+01-floating-point.md:706:### 1.4.3 Derivatives Without Subtraction
+01-floating-point.md:788:## 1.5 Summation and Statistics
+01-floating-point.md:794:### 1.5.1 Adding Many Numbers
+01-floating-point.md:874:### 1.5.2 Mean and Variance
+01-floating-point.md:941:## Further reading
+02-linear-algebra.md:11:## 2.1 Solving Ax = b: Gaussian Elimination and Its Stability
+02-linear-algebra.md:15:### 2.1.1 Elimination as a Factorization
+02-linear-algebra.md:123:### 2.1.2 Growth Factor and Backward Stability
+02-linear-algebra.md:232:## 2.2 Conditioning: When the Problem Is the Problem
+02-linear-algebra.md:238:### 2.2.1 Norms and the Condition Number
+02-linear-algebra.md:335:### 2.2.2 The Hilbert Matrix
+02-linear-algebra.md:414:## 2.3 Eigenvalues by Iteration
+02-linear-algebra.md:420:### 2.3.1 The Model Problem: tridiag(−1, 2, −1)
+02-linear-algebra.md:494:### 2.3.2 Power and Inverse Iteration
+02-linear-algebra.md:590:### 2.3.3 Rayleigh-Quotient Iteration
+02-linear-algebra.md:653:## 2.4 Jacobi Rotations and Sturm Sequences
+02-linear-algebra.md:657:### 2.4.1 The Jacobi Method
+02-linear-algebra.md:757:### 2.4.2 Sturm Sequences and Bisection
+02-linear-algebra.md:868:## Further reading
+03-ode-integrators.md:48:## 3.1 One-Step Methods and Their Errors
+03-ode-integrators.md:55:### 3.1.1 The One-Step Map and Its Local Error
+03-ode-integrators.md:247:### 3.1.2 From Local to Global Error
+03-ode-integrators.md:392:## 3.2 Linear Stability and the Oscillator Test
+03-ode-integrators.md:402:### 3.2.1 The Amplification Factor
+03-ode-integrators.md:574:### 3.2.2 Predicting the Course's Energy Errors
+03-ode-integrators.md:729:## 3.3 Symplectic Integrators
+03-ode-integrators.md:741:### 3.3.1 Hamiltonian Flows Preserve Area
+03-ode-integrators.md:920:### 3.3.2 Building Higher Order by Composition
+03-ode-integrators.md:1072:## 3.4 Backward Error Analysis and Shadow Hamiltonians
+03-ode-integrators.md:1092:### 3.4.1 The Modified Hamiltonian
+03-ode-integrators.md:1286:### 3.4.2 Consequences for Long Simulations
+03-ode-integrators.md:1480:## Further reading
+04-normal-modes.md:49:## 4.1 Normal Modes as an Eigenproblem
+04-normal-modes.md:65:### 4.1.1 From Newton's Equations to M q̈ = −K q
+04-normal-modes.md:251:### 4.1.2 Decoupling: Modal Coordinates and Energy
+04-normal-modes.md:473:## 4.2 The Fixed-End Chain and the Sine Transform
+04-normal-modes.md:481:### 4.2.1 Eigenvalues of tridiag(−1, 2, −1)
+04-normal-modes.md:631:### 4.2.2 Mode Shapes: the DST-I Basis
+04-normal-modes.md:745:## 4.3 The Periodic Ring: Translation Invariance and Dispersion
+04-normal-modes.md:758:### 4.3.1 Circulant Matrices and the Discrete Fourier Transform
+04-normal-modes.md:923:### 4.3.2 Reading the Dispersion Curve
+04-normal-modes.md:1059:### 4.3.3 Beyond the Band: Filters and the Density of States
+04-normal-modes.md:1175:## 4.4 Two Atoms per Cell, Defects, and Cost
+04-normal-modes.md:1181:### 4.4.1 The Diatomic Chain
+04-normal-modes.md:1297:### 4.4.2 Impurities and Localized Modes
+04-normal-modes.md:1404:### 4.4.3 What It Costs: Jacobi versus Fourier
+04-normal-modes.md:1491:## Further reading
+05-pendulum.md:21:## 5.1 The Pendulum Equation and Its Phase Portrait
+05-pendulum.md:25:### 5.1.1 From Newton's Law to a Hamiltonian System
+05-pendulum.md:111:### 5.1.2 Equilibria, Linearization and the Separatrix
+05-pendulum.md:189:## 5.2 The Period as an Elliptic Integral
+05-pendulum.md:193:### 5.2.1 From Energy to K(k)
+05-pendulum.md:279:### 5.2.2 Checking the Elliptic Formula by Simulation
+05-pendulum.md:362:## 5.3 Computing K(k): the AGM and Spectral Quadrature
+05-pendulum.md:366:### 5.3.1 The Arithmetic–Geometric Mean
+05-pendulum.md:475:### 5.3.2 Spectral Accuracy of the Rectangle Rule
+05-pendulum.md:594:## 5.4 Beyond Small Oscillations: Series, Separatrix and the Exact Solution
+05-pendulum.md:598:### 5.4.1 The Small-Amplitude Series
+05-pendulum.md:680:### 5.4.2 Near the Separatrix
+05-pendulum.md:759:### 5.4.3 The Exact Solution and Its Spectrum
+05-pendulum.md:852:## Further reading
+06-coupled-systems.md:21:## 6.1 Phase-Plane Analysis of Two-Dimensional Flows
+06-coupled-systems.md:27:### 6.1.1 Fixed Points and Linearization
+06-coupled-systems.md:121:### 6.1.2 Conserved Quantities and Phase-Space Volume
+06-coupled-systems.md:194:## 6.2 Lotka–Volterra as a Hamiltonian System
+06-coupled-systems.md:198:### 6.2.1 Canonical Logarithmic Variables
+06-coupled-systems.md:285:### 6.2.2 Period of the Cycles
+06-coupled-systems.md:373:### 6.2.3 Long-Time Invariant Error: Leapfrog versus RK4
+06-coupled-systems.md:437:## 6.3 The Van der Pol Oscillator and Limit Cycles
+06-coupled-systems.md:443:### 6.3.1 Limit Cycles and Nonlinear Damping
+06-coupled-systems.md:510:### 6.3.2 Weakly Nonlinear Regime: Averaging
+06-coupled-systems.md:600:### 6.3.3 Relaxation Oscillations
+06-coupled-systems.md:675:## 6.4 Stability of Periodic Orbits and the Numerical Toolkit
+06-coupled-systems.md:679:### 6.4.1 Floquet Multipliers of a Limit Cycle
+06-coupled-systems.md:765:### 6.4.2 Measuring Periods and Monitoring Invariants
+06-coupled-systems.md:840:## Further reading
+07-logistic-map.md:11:## 7.1 The Logistic Map as a Dynamical System
+07-logistic-map.md:17:### 7.1.1 Maps, Fixed Points and Stability
+07-logistic-map.md:110:### 7.1.2 Period Doubling and the Bifurcation Diagram
+07-logistic-map.md:272:## 7.2 Computing the Superstable Parameters
+07-logistic-map.md:284:### 7.2.1 Root Finding on gₙ(r)
+07-logistic-map.md:393:### 7.2.2 The Feigenbaum Table
+07-logistic-map.md:505:## 7.3 Universality and Renormalization
+07-logistic-map.md:511:### 7.3.1 Universality Across Maps
+07-logistic-map.md:611:### 7.3.2 The Renormalization Operator
+07-logistic-map.md:693:## 7.4 Lyapunov Exponents
+07-logistic-map.md:697:### 7.4.1 Definition and Periodic Orbits
+07-logistic-map.md:774:### 7.4.2 The Map at r = 4
+07-logistic-map.md:854:### 7.4.3 Floating Point and Shadowing
+07-logistic-map.md:916:## Further reading
+08-lorenz.md:11:## 8.1 The Lorenz Model
+08-lorenz.md:15:### 8.1.1 The Equations and Their Symmetries
+08-lorenz.md:100:### 8.1.2 Fixed Points and Their Stability
+08-lorenz.md:183:### 8.1.3 Integrating the Flow
+08-lorenz.md:274:## 8.2 Sensitive Dependence and the Largest Exponent
+08-lorenz.md:280:### 8.2.1 The Butterfly Effect
+08-lorenz.md:346:### 8.2.2 Benettin's Renormalization
+08-lorenz.md:413:### 8.2.3 Predictability and Finite-Time Exponents
+08-lorenz.md:480:## 8.3 The Lyapunov Spectrum
+08-lorenz.md:497:### 8.3.1 Tangent Dynamics
+08-lorenz.md:565:### 8.3.2 Gram–Schmidt and the QR Method
+08-lorenz.md:673:### 8.3.3 Exact Constraints
+08-lorenz.md:761:## 8.4 The Spectrum Away from ρ = 28
+08-lorenz.md:771:### 8.4.1 Below the Hopf Point: ρ = 20
+08-lorenz.md:822:### 8.4.2 A Periodic Window: ρ = 160
+08-lorenz.md:874:## Further reading
+09-information-theory.md:44:## 9.1 Entropy as a Measure of Uncertainty
+09-information-theory.md:58:### 9.1.1 Shannon Entropy
+09-information-theory.md:227:### 9.1.2 Joint Entropy, Conditional Entropy and Mutual Information
+09-information-theory.md:365:## 9.2 Relative Entropy
+09-information-theory.md:377:### 9.2.1 Definition and Gibbs' Inequality
+09-information-theory.md:529:### 9.2.2 Coding and Large Deviations
+09-information-theory.md:676:### 9.2.3 Relative Entropy Between Gaussians
+09-information-theory.md:807:## 9.3 Relative Entropy Is Free Energy
+09-information-theory.md:818:### 9.3.1 The Variational Principle
+09-information-theory.md:930:### 9.3.2 The H-Theorem for Markov Chains
+09-information-theory.md:1095:## 9.4 Entropy Rates and Chaos
+09-information-theory.md:1115:### 9.4.1 Block Entropies and the Entropy Rate
+09-information-theory.md:1298:### 9.4.2 Kolmogorov–Sinai Entropy and Pesin's Identity
+09-information-theory.md:1439:### 9.4.3 Sampling Noise and Estimation Bias
+09-information-theory.md:1566:## Further reading
+10-ising.md:20:## 10.1 The Ising Model and Exact Thermodynamics
+10-ising.md:24:### 10.1.1 Spins, Bonds and the Boltzmann Weight
+10-ising.md:103:### 10.1.2 Exact Enumeration of Small Lattices
+10-ising.md:217:## 10.2 Markov Chain Monte Carlo
+10-ising.md:223:### 10.2.1 Markov Chains and Detailed Balance
+10-ising.md:325:### 10.2.2 Implementing the Sweep
+10-ising.md:416:## 10.3 The Phase Transition
+10-ising.md:420:### 10.3.1 Duality and the Critical Point
+10-ising.md:491:### 10.3.2 Onsager's Exact Solution
+10-ising.md:585:### 10.3.3 Finite-Size Scaling
+10-ising.md:648:## 10.4 Statistical Errors and Critical Slowing Down
+10-ising.md:652:### 10.4.1 Autocorrelation and Error Bars
+10-ising.md:721:### 10.4.2 Critical Slowing Down
+10-ising.md:789:### 10.4.3 Cluster Algorithms
+10-ising.md:870:## Further reading
+11-quantum-stationary.md:25:## 11.1 The Schrödinger Equation as a Matrix Eigenproblem
+11-quantum-stationary.md:29:### 11.1.1 From Differential Operator to Matrix
+11-quantum-stationary.md:115:### 11.1.2 Solving It with Jacobi
+11-quantum-stationary.md:220:## 11.2 Exactness on the Lattice: Dispersion of the Discrete Kinetic Energy
+11-quantum-stationary.md:226:### 11.2.1 The Lattice Spectrum in Closed Form
+11-quantum-stationary.md:320:### 11.2.2 Error Structure and the Sign of the Error
+11-quantum-stationary.md:410:## 11.3 Numerov's Method
+11-quantum-stationary.md:416:### 11.3.1 Deriving a Fourth-Order Three-Term Recursion
+11-quantum-stationary.md:497:### 11.3.2 Implementation and Stability
+11-quantum-stationary.md:614:## 11.4 Shooting, Nodes, and Choosing a Method
+11-quantum-stationary.md:618:### 11.4.1 Shooting with Bisection
+11-quantum-stationary.md:684:### 11.4.2 The Node Theorem and Sturm Counting
+11-quantum-stationary.md:785:### 11.4.3 Which Tool When
+11-quantum-stationary.md:860:## Further reading
+12-quantum-dynamics.md:11:## 12.1 The Time-Dependent Schrödinger Equation on a Lattice
+12-quantum-dynamics.md:15:### 12.1.1 From the Partial Differential Equation to a Linear System
+12-quantum-dynamics.md:110:### 12.1.2 Why Explicit Methods Fail
+12-quantum-dynamics.md:204:## 12.2 Crank–Nicolson: a Cayley Transform
+12-quantum-dynamics.md:214:### 12.2.1 Unitarity and Unconditional Stability
+12-quantum-dynamics.md:297:### 12.2.2 Solving the Implicit Step: the Thomas Algorithm
+12-quantum-dynamics.md:381:### 12.2.3 Crank–Nicolson Commutes with H
+12-quantum-dynamics.md:463:## 12.3 The Split-Operator Method
+12-quantum-dynamics.md:478:### 12.3.1 Strang Splitting and the Fast Fourier Transform
+12-quantum-dynamics.md:559:### 12.3.2 The Splitting Error and the Verlet Connection
+12-quantum-dynamics.md:641:## 12.4 Transmission Through a Barrier
+12-quantum-dynamics.md:645:### 12.4.1 The Analytic Rectangular Barrier
+12-quantum-dynamics.md:726:### 12.4.2 Wave Packets as Broadband Probes
+12-quantum-dynamics.md:804:### 12.4.3 What the Course's 0.457 Is
+12-quantum-dynamics.md:895:## Further reading
