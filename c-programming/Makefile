@@ -5,6 +5,9 @@
 #   make          - build the `main` binary (default)
 #   make run      - build and run it
 #   make debug    - build with debug symbols and no optimization
+#   make book-check [CH=3] - build the book's example programs (with the
+#                   sanitizers), run them, and check every chapter's structure
+#                   and quoted outputs
 #   make theory   - build and run theory_examples.c (the self-checking worked
 #                   examples of THEORY.md) under AddressSanitizer + UBSan
 #   make clean    - remove build artifacts and demo output files
@@ -65,3 +68,17 @@ theory: $(THEORY_TARGET)
 .PHONY: clean
 clean:
 	rm -f $(TARGET) $(THEORY_TARGET) course_demo.txt students.bin
+
+# ---------------------------------------------------------------------------
+# The book (book/NN-*.md): one self-checking example program per chapter,
+# built like the theory examples: course flags plus ASan and UBSan.
+BOOK_SRCS := $(wildcard book/examples/ch[0-9][0-9].c)
+BOOK_BINS := $(patsubst book/examples/%.c,book/examples/build/%,$(BOOK_SRCS))
+
+book/examples/build/%: book/examples/%.c book/examples/book_check.h $(SRCS)
+	@mkdir -p $(dir $@)
+	$(CC) $(THEORY_CFLAGS) -Ibook/examples -o $@ $< $(LDLIBS)
+
+.PHONY: book-check
+book-check: $(if $(CH),book/examples/build/ch$(shell printf '%02d' $(CH)),$(BOOK_BINS))
+	python3 ../site/book_check.py c-programming $(if $(CH),--chapter $(CH))
