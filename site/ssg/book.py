@@ -109,14 +109,16 @@ class Bibliography:
 
     # -- building -------------------------------------------------------------
     def add_work(self, entry_html: str, group: str) -> BibEntry | None:
-        key = re.sub(r"[^a-z0-9]", "", strip_tags(entry_html).lower())[:80]
-        if key in self._by_key:  # the same work listed again (e.g. by two chapters)
-            return self._by_key[key]
         entry = BibEntry(len(self.entries) + 1, entry_html.strip(), group)
-        self._by_key[key] = entry
         entry.surnames = parse_surnames(entry.html)
         m = _YEAR.search(strip_tags(entry.html))
         entry.year = m.group(1) if m else ""
+        keys = work_keys(entry)
+        for key in keys:  # the same work listed again (e.g. by two chapters, worded differently)
+            if key in self._by_key:
+                return self._by_key[key]
+        for key in keys:
+            self._by_key[key] = entry
         self.entries.append(entry)
         return entry
 
@@ -193,6 +195,22 @@ class Bibliography:
         if group is not None:
             out.append("</ol>")
         return "".join(out)
+
+
+def work_keys(entry: BibEntry) -> list[str]:
+    """Keys under which two listings of a reference count as the same work.
+
+    The whole text, normalized; and, when the entry has authors, a year and an
+    italic title, (first author, year, italic title): two chapters often cite one
+    book with different punctuation, publisher details or comments. Editions
+    differ in year, so they stay separate entries."""
+    norm = lambda s: re.sub(r"[^a-z0-9]", "", strip_tags(s).lower())  # noqa: E731
+    keys = [norm(entry.html)[:80]]
+    title = re.search(r"<em>(.*?)</em>", entry.html, re.S)
+    if entry.surnames and entry.year and title:
+        t = re.sub(r"\bVol(?:ume|\.)\s*", "vol", title.group(1), flags=re.I)  # "Vol. 3" = "Volume 3"
+        keys.append(f"{entry.surnames[0].lower()}|{entry.year}|{norm(t)}")
+    return keys
 
 
 def parse_surnames(entry_html: str) -> list[str]:
@@ -421,7 +439,10 @@ def assemble(site: Site, course: Course, *, with_source: bool = False, paper: st
     theory = rendered.get("THEORY.md", "")
     m = _FURTHER_READING.search(theory)
     if m:
-        bib.load_further_reading(m.group(0))
+        # With book chapters, THEORY.md is not printed and each chapter lists its
+        # own reading; THEORY.md's list would only add second copies of those works.
+        if not chapters:
+            bib.load_further_reading(m.group(0))
         theory = theory[: m.start()] + theory[m.end():]
 
     def finish(fragment: str) -> str:
