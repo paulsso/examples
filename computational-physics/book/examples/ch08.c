@@ -888,8 +888,8 @@ int main(void)
         printf("anticorrelation-corrected std of a 500-unit mean: %.3f\n", sc);
         CHECK_CLOSE(sc, 0.027, 5e-4, "corrected std");
 
-        printf("optimal central-difference eps ~ u^(1/3) = %.2e\n", cbrt(DBL_EPSILON));
-        CHECK_CLOSE(cbrt(DBL_EPSILON), 6.06e-6, 5e-9, "cube root of epsilon");
+        printf("optimal central-difference eps ~ u^(1/3) = %.2e (u = 2^-53)\n", cbrt(DBL_EPSILON / 2));
+        CHECK_CLOSE(cbrt(DBL_EPSILON / 2), 4.8e-6, 0.05e-6, "cube root of the unit roundoff");
 
         printf("sum-rule bias ratio h = 0.01 -> 0.0025: %.1f (h^4 predicts 256)\n", g_bias[0] / g_bias[2]);
         CHECK_CLOSE(g_bias[0] / g_bias[2], 259.5, 0.05, "bias ratio");

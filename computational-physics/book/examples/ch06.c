@@ -937,6 +937,20 @@ static void exercise_answers(void)
         printf("Euler: y = 11 + 1e-9, h = 0.1 -> x_next = %.3e\n", xn);
         CHECK(xn < 0, "threshold 1 + 1/h");
     }
+    /* Exercise 6.9: RK4's secular drift scales as t h^5 (ratio ~32 per halving) */
+    {
+        double dr[2];
+        const double hs[2] = { 0.2, 0.1 };
+        for (int k = 0; k < 2; k++) {
+            double y[2] = { 0.0, log(2.0) }, H0 = lv_H(&LV_QP, y);
+            long n = lround(2000 / hs[k]);
+            for (long i = 0; i < n; i++) RK4.step(&RK4, &LV_QP, y, hs[k]);
+            dr[k] = lv_H(&LV_QP, y) - H0;
+        }
+        printf("RK4 drift at t = 2000: h = 0.2 %.3e, h = 0.1 %.3e, ratio %.1f (2^5 = 32)\n",
+               dr[0], dr[1], dr[0] / dr[1]);
+        CHECK(dr[0] / dr[1] > 28 && dr[0] / dr[1] < 36, "RK4 drift O(t h^5): ratio about 32");
+    }
     /* next coefficient of T(E)/2pi = 1 + E/6 + c2 E^2 */
     {
         double E1 = lv_energy_x0(1.05), E2 = lv_energy_x0(1.1);

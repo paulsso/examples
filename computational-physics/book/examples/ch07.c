@@ -778,6 +778,14 @@ int main(void)
         printf("r = 2.9: %d iterations to go from 1e-3 to 1e-9 (ln 1e-6 / ln 0.9 = %.1f)\n",
                n, log(1e-6) / log(0.9));
         CHECK(abs(n - 131) <= 2, "about 131 iterations");
+        /* the linear model alone already needs 132 whole steps, and starting
+           below x* (error -1e-3) also takes 132: the quadratic term changes nothing */
+        int nlin = 0, nneg = 0;
+        for (double e = 1e-3; e > 1e-9; e *= 0.9) nlin++;
+        x = xs - 1e-3;
+        while (fabs(x - xs) > 1e-9) { x = log_f(r, x); nneg++; }
+        printf("r = 2.9: linear model %d steps, start below x* %d steps\n", nlin, nneg);
+        CHECK(n == 132 && nlin == 132 && nneg == 132, "132 steps: linear model, from above and from below");
         /* Exercise 7.3: r_2 = 1 + sqrt6 from multiplier -1 */
         double r2 = 1 + sqrt(6.0);
         CHECK_CLOSE(r2 * r2 - 2 * r2 - 5, 0.0, 1e-14, "r_2 solves r^2 - 2r - 5 = 0");

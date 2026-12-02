@@ -554,11 +554,11 @@ Jacobi's formula gives `d(det M)/dt = det M · tr(M⁻¹Ṁ) = det M · tr(M⁻�
 
 </details>
 
-**Exercise 8.18.** What `ε` minimizes the error of the central difference in Example 8.13? Take `u ≈ 2.2×10⁻¹⁶`.
+**Exercise 8.18.** What `ε` minimizes the error of the central difference in Example 8.13? Take `u ≈ 1.1×10⁻¹⁶`.
 
 <details><summary>Answer</summary>
 
-Truncation `~ε²|φ'''|/6` balances round-off `~u|φ|/ε` at `ε ~ u^{1/3} = 6.06×10⁻⁶` ([Chapter 1](01-floating-point.md)), so `10⁻⁶` is near optimal.
+Truncation `~ε²|φ'''|/6` balances round-off `~u|φ|/ε` at `ε ~ u^{1/3} ≈ 4.8×10⁻⁶` ([Chapter 1](01-floating-point.md)), so `10⁻⁶` is near optimal.
 
 </details>
 
@@ -770,7 +770,7 @@ The signs of the exponents classify attractors: all negative for a fixed point, 
 
 ### 8.4.1 Below the Hopf Point: ρ = 20
 
-For `ρ < ρ_H = 24.74` the points `C±` are stable spirals. Between `ρ ≈ 13.93`, where a homoclinic orbit of the origin creates a chaotic invariant set, and `ρ ≈ 24.06`, that set does not attract: orbits wander chaotically for a while, then fall onto `C+` or `C−`. This is **transient chaos**, or preturbulence (Kaplan and Yorke 1979; Yorke and Yorke 1979). A pinball game is a fair picture: the ball bounces unpredictably among the bumpers, but sooner or later it finds the drain, and the only question is how long it plays and which drain it takes.
+For `ρ < ρ_H = 24.74` the points `C±` are stable spirals. Between `ρ ≈ 13.93`, where a homoclinic orbit of the origin creates a chaotic invariant set, and `ρ ≈ 24.06`, that set does not attract: orbits wander chaotically for a while, then fall onto `C+` or `C−`. This is **transient chaos**, or preturbulence, the name given in Kaplan and Yorke's 1979 paper *Preturbulence: a regime observed in a fluid flow model of Lorenz* (see also Yorke and Yorke 1979). A pinball game is a fair picture: the ball bounces unpredictably among the bumpers, but sooner or later it finds the drain, and the only question is how long it plays and which drain it takes.
 
 #### Transient Chaos
 
@@ -851,7 +851,7 @@ multipliers: 1, 0.248705, 5.770e-07
 ln|mu2|/T = -1.2069   ln|mu3|/T = -12.4598   (QR spectrum: -1.2082  -12.4591)
 ```
 
-The orbit closes to `2×10⁻¹⁰` after one period and crosses the plane four times on the way. The characteristic polynomial of `M` vanishes at `μ = 1` to `10⁻¹¹`, confirming the neutral multiplier independently. The other two multipliers give `−1.2069` and `−12.4598`, within `10⁻³` of the QR spectrum, the size of a finite run's `O(1/T)` bias. Two different algorithms give the same exponents.
+The orbit closes to `2×10⁻¹⁰` after one period and crosses the plane four times on the way. The characteristic polynomial of `M` vanishes at `μ = 1` to `10⁻¹¹`, confirming the neutral multiplier independently. The other two multipliers give `−1.2069` and `−12.4598`, within about `10⁻³` of the QR spectrum, the size of a finite run's `O(1/T)` bias. Two different algorithms give the same exponents.
 
 #### Exercises
 
@@ -879,6 +879,7 @@ The slow direction dominates: `ln(10⁶)/|ln μ₂| = 13.82/1.391 = 9.93` period
 - I. Shimada and T. Nagashima, *A numerical approach to ergodic problem of dissipative dynamical systems*, Progress of Theoretical Physics, 1979.
 - G. Benettin, L. Galgani, A. Giorgilli and J.-M. Strelcyn, *Lyapunov characteristic exponents for smooth dynamical systems and for Hamiltonian systems; a method for computing all of them*, Meccanica, 1980.
 - J. L. Kaplan and J. A. Yorke, *Chaotic behavior of multidimensional difference equations*, Lecture Notes in Mathematics 730, Springer, 1979.
+- J. L. Kaplan and J. A. Yorke, *Preturbulence: a regime observed in a fluid flow model of Lorenz*, Communications in Mathematical Physics, 1979.
 - J. A. Yorke and E. D. Yorke, *Metastable chaos: the transition to sustained chaotic behavior in the Lorenz model*, Journal of Statistical Physics, 1979.
 - C. Sparrow, *The Lorenz Equations: Bifurcations, Chaos, and Strange Attractors*, Springer, 1982.
 - P. Grassberger and I. Procaccia, *Characterization of strange attractors*, Physical Review Letters, 1983.

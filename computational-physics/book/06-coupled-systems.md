@@ -30,7 +30,7 @@ Near a fixed point a nonlinear system looks linear, and the eigenvalues of that 
 
 #### Autonomous Systems and the Phase Plane
 
-An *autonomous* system `ẏ = f(y)` has a right-hand side with no explicit time dependence. For `y ∈ ℝ²`, the space of states is the *phase plane*. Solutions of a smooth ODE are unique, so exactly one *trajectory* passes through each point and two trajectories never cross. The Poincaré–Bendixson theorem (Strogatz (2015)) turns this into a strong statement: a bounded planar orbit can only approach a fixed point or a closed orbit, so there is no chaos in two dimensions.
+An *autonomous* system `ẏ = f(y)` has a right-hand side with no explicit time dependence. For `y ∈ ℝ²`, the space of states is the *phase plane*. Solutions of a smooth ODE are unique, so exactly one *trajectory* passes through each point and two trajectories never cross. The Poincaré–Bendixson theorem (Strogatz 2015) turns this into a strong statement: a bounded planar orbit can only approach a fixed point or a closed orbit, so there is no chaos in two dimensions.
 
 Picture a weather map of wind arrows that never change, with a trajectory as the path of a dust grain carried by the wind. A grain passing a given point always continues the same way, so paths cannot cross, and in the plane a closed orbit is a fence that nothing crosses. An orbit that wandered forever would have to weave between its own earlier passes, and in two dimensions there is no room to do so. In three dimensions an orbit can pass over itself, and [Chapter 8](08-lorenz.md) shows what follows.
 
@@ -82,7 +82,7 @@ By the Hartman–Grobman theorem, the linearization predicts the local nonlinear
 
 Hyperbolicity is a robustness condition. Where the linear part has a definite rate of growth or decay, the much smaller nonlinear terms near the fixed point bend the orbits but cannot reverse the verdict. At a center the rate is exactly zero, a knife-edge like a perfectly level table on which the smallest tilt decides where a marble rolls. In `ẍ + x = −εẋ³` the energy `E = (x² + ẋ²)/2` obeys `dE/dt = −εẋ⁴ ≤ 0`, a loss the linearization cannot see.
 
-The Van der Pol oscillator (van der Pol (1926)), `ẍ − μ(1 − x²)ẋ + x = 0`, becomes the system `ẋ = v`, `v̇ = μ(1 − x²)v − x`. At its only fixed point, the origin, `J = [[0, 1], [−1, μ]]`, so `τ = μ` and `Δ = 1`.
+The Van der Pol oscillator (van der Pol 1926), `ẍ − μ(1 − x²)ẋ + x = 0`, becomes the system `ẋ = v`, `v̇ = μ(1 − x²)v − x`. At its only fixed point, the origin, `J = [[0, 1], [−1, μ]]`, so `τ = μ` and `Δ = 1`.
 
 Compare the damped pendulum of Exercise 5.5, linearized at the bottom: `θ̈ + γθ̇ + θ = 0`, with `J = [[0, 1], [−1, −γ]]`. The Van der Pol origin has the same matrix with `γ = −μ`. Near the origin, Van der Pol is a damped oscillator run with negative friction: the damping term puts energy in instead of taking it out.
 
@@ -270,7 +270,7 @@ At `t ≈ 56` Euler predicts a negative number of prey. Leapfrog with the same s
 
 <details><summary>Answer</summary>
 
-`x_{n+1} = x_n(1 + h − hy_n) < 0` if and only if `y_n > 1 + 1/h`. For `h = 0.1`, `y_n = 11 + 10⁻⁹` already gives `x_{n+1} = −10⁻¹⁰`. No fixed `h` is safe. Euler raises `V` on every cycle, so `y_max` eventually passes any threshold.
+`x_{n+1} = x_n(1 + h − hy_n) < 0` if and only if `y_n > 1 + 1/h`. For `h = 0.1`, `y_n = 11 + 10⁻⁹` already gives `x_{n+1} = −10⁻¹⁰ x_n < 0`. No fixed `h` is safe. Euler raises `V` on every cycle, so `y_max` eventually passes any threshold.
 
 </details>
 
@@ -329,7 +329,7 @@ A running track gives the picture. Think of the nested orbits as lanes, numbered
 
 To compute `A(E)`, define `w` by `e^u − u − 1 = w²/2`, with `w` taking the sign of `u`. The orbit `H − 2 = E` becomes the circle `w_q² + w_p² = 2E` of radius `R = √(2E)`. Inverting the series with `u = w + bw² + cw³ + …` and matching powers gives `b = −1/6` and `c = 1/36`, so `du/dw = 1 − w/3 + w²/12 + …`. The area `A = ∬ u′(w_q) u′(w_p) dw_q dw_p` over the disk loses every odd term by symmetry. With `∬ w_q² = πR⁴/4`,
 
-    A = πR² + 2 · (1/12) · πR⁴/4 + O(R⁶) = 2πE + (π/3)E² + O(E³),
+    A = πR² + 2 · (1/12) · πR⁴/4 + O(R⁶) = 2πE + (π/6)E² + O(E³),
 
     T(E) = 2π (1 + E/6 + E²/144 + O(E³)).
 
@@ -397,7 +397,7 @@ By backward error analysis ([Chapter 3](03-ode-integrators.md); Hairer, Lubich a
 
     H̃ = H − (h²/24) U′(q)² T″(p) + (h²/12) T′(p)² U″(q) + O(h⁴).
 
-This is the formula of [§3.4.1](03-ode-integrators.md#341-the-modified-hamiltonian) written for a general kinetic energy. With `T = p²/2` it reduces to the `H + h²(p²U″/12 − U′²/24)` of Exercise 3.19, whose pendulum case is `p² cos q/12 − sin² q/24`. For the oscillator this is `H − h²q²/24 + h²p²/12`. For LV, `U′ = e^q − 1`, `U″ = e^q`, `T′ = e^p − 1` and `T″ = e^p`. The leapfrog orbit lies on a level set of `H̃`, so `H − H₀` is a bounded `O(h²)` oscillation and cannot grow. RK4 conserves no modified invariant. Its `O(h⁵)` defect per step has a definite sign along a given orbit family, so the defects add coherently: after `t/h` steps the drift is `O(t h⁴)`, linear in time.
+This is the formula of [§3.4.1](03-ode-integrators.md#341-the-modified-hamiltonian) written for a general kinetic energy. With `T = p²/2` it reduces to the `H + h²(p²U″/12 − U′²/24)` of Exercise 3.19, whose pendulum case is `p² cos q/12 − sin² q/24`. For the oscillator this is `H − h²q²/24 + h²p²/12`. For LV, `U′ = e^q − 1`, `U″ = e^q`, `T′ = e^p − 1` and `T″ = e^p`. The leapfrog orbit lies on a level set of `H̃`, so `H − H₀` is a bounded `O(h²)` oscillation and cannot grow. RK4 conserves no modified invariant. The `O(h⁵)` part of its per-step defect averages out over each cycle, leaving only a bounded `O(h⁴)` wobble, but the next part, `O(h⁶)` per step, has a definite sign along a given orbit family, so it adds coherently: after `t/h` steps the drift is `O(t h⁵)`, linear in time (compare [§3.2.2](03-ode-integrators.md#322-predicting-the-courses-energy-errors) and Exercise 5.3).
 
 In words: leapfrog computes the right orbit of a slightly wrong ecosystem, one whose rules differ from Lotka–Volterra's by `O(h²)`. That ecosystem is wrong but self-consistent, with its own invariant `H̃` and its own closed cycles, so its populations cannot drift away. RK4 simulates no consistent system, and nothing stops its errors from piling up in one direction.
 
@@ -414,15 +414,15 @@ RK4 h = 0.2: H - H0 = -1.579e-03, -3.139e-03, -6.202e-03 at t = 500, 1000, 2000
 
 Halving `h` divides the `H` error by 4 and the `H̃` error by 16, the size of the `O(h⁴)` term we left out. At `h = 0.05`, `H̃` is conserved over a thousand times better than `H`. RK4's drift is negative and doubles each time `t` doubles.
 
-What leapfrog does not fix is the timing. The shadow cycles have slightly wrong periods, so the populations peak a little early or late, and this phase error grows linearly in time, like the precession of Verlet's Kepler orbits in Example 3.17 (section 6.4.1 explains why). The sizes of the booms and busts stay right while their dates drift.
+What leapfrog does not fix is the timing. The shadow cycles have slightly wrong periods, so the populations peak a little early or late, and this phase error grows linearly in time, like the precession of Verlet's Kepler orbits in Example 3.17 (Section 6.4.1 explains why). The sizes of the booms and busts stay right while their dates drift.
 
 #### Exercises
 
-**Exercise 6.9.** Explain why RK4's invariant error must grow, even though the drift per step is `O(h⁵)`.
+**Exercise 6.9.** Explain why RK4's invariant error must grow, even though the defect per step is tiny.
 
 <details><summary>Answer</summary>
 
-The local defects have the same sign along a cycle (RK4 is consistently dissipative on this orbit family), so they add coherently: error ≈ steps × defect `∝ t h⁴`. A non-symplectic method has no shadow Hamiltonian to bound the sum. Example 6.10 shows the drift doubling from `t = 1000` to `t = 2000`.
+The sign-definite part of the local defect, `O(h⁶)` per step once the `O(h⁵)` part has averaged out over a cycle, has the same sign along every cycle (RK4 is consistently dissipative on this orbit family), so it adds coherently: error ≈ steps × defect `∝ t h⁵` (halving `h` divides the drift by about 32). A non-symplectic method has no shadow Hamiltonian to bound the sum. Example 6.10 shows the drift doubling from `t = 1000` to `t = 2000`.
 
 </details>
 
@@ -448,7 +448,7 @@ A *limit cycle* is an *isolated* closed orbit. Neighbouring orbits are not close
 
 No linear system has a limit cycle. If `y(t)` is a periodic solution of `ẏ = Ay`, so is `c y(t)` for every `c`, so periodic orbits come in continuous families. A linear equation cannot prefer one size of oscillation to another, because it treats every scaled copy of a solution the same way. A preferred amplitude needs a mechanism that treats small and large oscillations differently, and only a nonlinearity can supply one. No Hamiltonian system has an attracting one (6.1.2). The Van der Pol divergence `μ(1 − x²)` changes sign: the flow expands area near the origin and contracts it far away. That is what Liouville's argument demands of an attractor. The flow must be compressible somewhere, and the net contraction around the cycle decides how strongly it attracts (6.4.1).
 
-Liénard's theorem (Liénard (1928); Strogatz (2015)) settles existence and uniqueness. Write the equation as `ẍ + f(x)ẋ + g(x) = 0`, with `g` odd and `g(x) > 0` for `x > 0`, and `f` even. Suppose `F(x) = ∫₀ˣ f` has a single positive zero `a`, is negative on `(0, a)`, and is positive and increasing to `∞` beyond `a`. Then there is exactly one limit cycle, and it is stable. For Van der Pol, `g = x`, `f = μ(x² − 1)`, `F = μ(x³/3 − x)` and `a = √3`, so the theorem applies for every `μ > 0`. For `μ < 0`, time reversal maps the system to `+μ`, and the cycle becomes a repeller.
+Liénard's theorem (Liénard 1928; Strogatz 2015) settles existence and uniqueness. Write the equation as `ẍ + f(x)ẋ + g(x) = 0`, with `g` odd and `g(x) > 0` for `x > 0`, and `f` even. Suppose `F(x) = ∫₀ˣ f` has a single positive zero `a`, is negative on `(0, a)`, and is positive and increasing to `∞` beyond `a`. Then there is exactly one limit cycle, and it is stable. For Van der Pol, `g = x`, `f = μ(x² − 1)`, `F = μ(x³/3 − x)` and `a = √3`, so the theorem applies for every `μ > 0`. For `μ < 0`, time reversal maps the system to `+μ`, and the cycle becomes a repeller.
 
 The conditions read naturally in terms of energy. `F(x)` is the damping accumulated between 0 and `x`. Negative `F` on `(0, a)` pumps up small oscillations, and a positive, increasing `F` beyond `a` drains large ones, the more the larger they are.
 
@@ -520,7 +520,7 @@ Write `x = r cos θ` and `ẋ = −r sin θ` with `θ = t + φ`, where `r(t)` an
     ṙ = −h sin θ = μ r sin²θ (1 − r² cos²θ),
     r φ̇ = −h cos θ = μ r sin θ cos θ (1 − r² cos²θ).
 
-Both rates are `O(μ)`, so over one turn of `θ` the variables `r` and `φ` barely change. The *method of averaging* of Krylov and Bogoliubov (Bogoliubov and Mitropolsky (1961)) replaces the rates by their averages over `θ`:
+Both rates are `O(μ)`, so over one turn of `θ` the variables `r` and `φ` barely change. The *method of averaging* of Krylov and Bogoliubov (Bogoliubov and Mitropolsky 1961) replaces the rates by their averages over `θ`:
 
     ṙ = (μ r/2)(1 − r²/4),    φ̇ = O(μ²).
 
@@ -552,7 +552,7 @@ The averaged curve tracks the growth from 0.5 to 2. The deviations stay below `�
 
 #### Frequency Correction at Second Order
 
-Since `φ̇ = 0` at first order, the frequency correction is second order. Second-order averaging, or the Lindstedt–Poincaré method (Nayfeh and Mook (1979)), gives `ω = 1 − μ²/16 + O(μ⁴)`:
+Since `φ̇ = 0` at first order, the frequency correction is second order. Second-order averaging, or the Lindstedt–Poincaré method (Nayfeh and Mook 1979), gives `ω = 1 − μ²/16 + O(μ⁴)`:
 
     T = 2π (1 + μ²/16 + O(μ⁴)).
 
@@ -652,7 +652,7 @@ Van der Pol relaxation regime (T vs (3 - 2 ln 2) mu + 3 a1 mu^(-1/3)):
 remainder T - two-term: -0.3144, -0.1759, -0.0979 (ratios 0.56, 0.56)
 ```
 
-The value of `a₁` matches the tabulated 2.33810741 (Abramowitz and Stegun (1964)). At `μ = 10` the leading term alone is 15% low. The Airy term reduces the error to 1.7% there and to 0.15% at `μ = 40`. The remainder roughly halves each time `μ` doubles, as next terms of order `ln μ/μ` and `1/μ` should.
+The value of `a₁` matches the tabulated 2.33810741 (Abramowitz and Stegun 1964). At `μ = 10` the leading term alone is 15% low. The Airy term reduces the error to 1.7% there and to 0.15% at `μ = 40`. The remainder roughly halves each time `μ` doubles, as next terms of order `ln μ/μ` and `1/μ` should.
 
 #### Exercises
 
@@ -684,7 +684,7 @@ Linearizing about a periodic orbit gives a matrix eigenproblem of the kind studi
 
 Think of a car on a racetrack, observed each time it passes the start line. A small deviation from the racing line at one pass becomes some other deviation at the next. For small deviations the relation is linear, and the matrix that describes it, the *lap map*, decides everything: whether deviations grow, shrink or persist from lap to lap. The monodromy matrix defined below is that lap map.
 
-Let `y*(t)` have period `T`. Perturbations obey the variational equation `δ̇ = J(y*(t))δ`. Its fundamental matrix `Φ(t)` satisfies `Φ̇ = JΦ` with `Φ(0) = I`, and after one period `δ(T) = Mδ(0)`, where `M = Φ(T)` is the *monodromy matrix*. Its eigenvalues are the *Floquet multipliers* (Guckenheimer and Holmes (1983)). Two facts always hold. First, the velocity `f(y*(0))` has multiplier 1, because a shift along the orbit is a shift in time (Exercise 6.18). Second, `det M = exp(∮ ∇·f dt)` by the Abel–Liouville formula. In the plane this fixes the second multiplier:
+Let `y*(t)` have period `T`. Perturbations obey the variational equation `δ̇ = J(y*(t))δ`. Its fundamental matrix `Φ(t)` satisfies `Φ̇ = JΦ` with `Φ(0) = I`, and after one period `δ(T) = Mδ(0)`, where `M = Φ(T)` is the *monodromy matrix*. Its eigenvalues are the *Floquet multipliers* (Guckenheimer and Holmes 1983). Two facts always hold. First, the velocity `f(y*(0))` has multiplier 1, because a shift along the orbit is a shift in time (Exercise 6.18). Second, `det M = exp(∮ ∇·f dt)` by the Abel–Liouville formula. In the plane this fixes the second multiplier:
 
     λ₂ = exp( μ ∮ (1 − x²) dt )   (Van der Pol).
 

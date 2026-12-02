@@ -4,7 +4,7 @@ The previous chapters integrated differential equations, approximating smooth fl
 
 The course's `demo_logistic` in `main.c` computes three results, and they organize the chapter. The first is the bifurcation diagram, written to `out/bifurcation.dat`. The second is Feigenbaum's `δ`, computed from the *superstable parameters* `Rₙ`. The third is the Lyapunov exponent `λ`, the mean rate at which nearby orbits separate. It is negative on periodic attractors, positive in chaos, and exactly `ln 2` at `r = 4`, where the map is a disguised bit shift.
 
-By the end of the chapter the reader can do five things: compute superstable parameters of any one-hump map to near machine precision, extract and extrapolate `δ` and `α`, explain why these constants are universal, compute Lyapunov exponents and check them against exact values, and judge when a floating-point orbit can be trusted. Cycle multipliers are the one-dimensional case of the Jacobian eigenvalues of [Chapter 2](02-linear-algebra.md) and the amplification factors of [Chapter 3](03-ode-integrators.md). The Lyapunov exponent becomes the Lorenz system's spectrum in [Chapter 8](08-lorenz.md) and an entropy rate in [Chapter 9](09-information-theory.md). Feigenbaum's renormalization uses the same mathematics as the Ising model's critical exponents in [Chapter 10](10-ising.md).
+By the end of the chapter the reader can do five things: compute superstable parameters of any one-hump map to near machine precision, extract and extrapolate `δ` and `α`, explain why these constants are universal, compute Lyapunov exponents and check them against exact values, and judge when a floating-point orbit can be trusted. Cycle multipliers are the one-dimensional case of the Jacobian eigenvalues of [Chapter 2](02-linear-algebra.md) and the amplification factors of [Chapter 3](03-ode-integrators.md). The Lyapunov exponent becomes the Lorenz system's spectrum in [Chapter 8](08-lorenz.md) and an entropy rate in [Chapter 9](09-information-theory.md). Feigenbaum's renormalization is the one-dimensional prototype of the renormalization-group theory of critical points, whose exponents [Chapter 10](10-ising.md) meets for the Ising model.
 
 The logistic map plays the role in chaos that the fruit fly plays in genetics: it is not realistic, but it is cheap and breeds fast, and what is learned from it holds for far more complicated organisms. Questions that are hard to settle for the Lorenz flow of [Chapter 8](08-lorenz.md) can be settled here to near machine precision.
 
@@ -103,7 +103,7 @@ At `r = 2.8` the ratio is `−0.887` at `n = 5`, while the quadratic term still 
 
 <details><summary>Answer</summary>
 
-`|μ| = 0.9`, so `n ≈ ln(10⁻⁶)/ln 0.9 = 131.1`. Iterating takes 132 steps, one more than the estimate, because the quadratic term slows the start.
+`|μ| = 0.9`, so `n ≈ ln(10⁻⁶)/ln 0.9 = 131.1`. Iterating takes 132 steps: the estimate 131.1 rounded up to a whole number of steps; the quadratic term, which alternately helps and hurts because the error changes sign, makes no difference to the count.
 
 </details>
 
@@ -345,6 +345,7 @@ static double orbit_g(const HumpMap *M, double r, long m, double *dgdr)
 ```
 
 The agreement, `~10⁻¹⁰`, is the accuracy of the central difference itself: its rounding error is `ε/h ≈ 10⁻¹⁰`. For `n = 1` the hand result `dg₁/dr = (r/4)(1 − r/4) + r(1 − r/2)/4 = −0.546875` is reproduced to the last bit.
+
 #### Newton's Method and the Extrapolated Guess
 
 Newton's iteration `r ← r − gₙ/gₙ′` converges quadratically: successive steps obey `s_{k+1} ≈ C s_k²`. As Section 7.1.1 showed, that is because the Newton map has a superstable fixed point at a simple root. But `gₙ` has many roots. Wherever `½` lies on a cycle of period dividing `2ⁿ`, `gₙ` vanishes, so `gₙ(Rₖ) = 0` for all `k ≤ n`. Each root has its own basin of attraction under the Newton map, and near the accumulation point these basins are narrow and interleaved.
@@ -355,7 +356,7 @@ Newton's method is a hiker in fog who sees only the slope underfoot. Where the g
 
 where `δ_{n−1}` is the latest ratio of spacings. In words: take the last step of the sequence, shrink it by the latest ratio, and add it on. It is the same assumption of geometric shrinking that Section 7.2.2 uses to extrapolate to the end of the cascade, used here to predict only the next term.
 
-**Example 7.10** (Newton's method: good and bad starting guesses). Find `R₄` from the extrapolated guess and from two naive guesses.
+**Example 7.10** (Newton's method: good and bad starting guesses). Find `R₄` from the extrapolated guess (the program uses `δ₃ ≈ 4.68`) and from two naive guesses.
 
 ```text
 --- Example 7.10: Newton's method: good and bad starting guesses
@@ -498,7 +499,7 @@ Let `a = R_{n−1} − R_{n−2}` and `b = Rₙ − R_{n−1}`. Then `Rₙ + b/(
 
 <details><summary>Answer</summary>
 
-`ln 2¹¹ / ln δ = 4.95`, so about five. Double precision degrades from `n ≈ 13` (where `δ₁₃` is off by `10⁻⁵`), so long double should hold until `n ≈ 18`. That fits Example 7.13.
+`ln 2¹¹ / ln δ = 4.95`, so about five. Double precision degrades from `n ≈ 13` (where `δ₁₃` is off by `10⁻⁵`), so long double should degrade about five levels later, near `n ≈ 17–18`. In Example 7.13 the long-double `δ₁₇` is off by `1.4×10⁻⁵`, about four levels later than double, consistent with the estimate given the noisy threshold.
 
 </details>
 
@@ -586,7 +587,7 @@ A quartic maximum, `f_r(x) = r[1 − (2x − 1)⁴]`, is flat to fourth order at
 literature (z = 4): delta = 7.284686, alpha = -1.690303
 ```
 
-The route to chaos is still period doubling, but `δ → 7.2847` and `α → −1.6903`, the known values for a quartic maximum. The order `z` of the maximum (`f ≈ f(x_c) − c|x − x_c|^z`) labels the universality class, much as dimension and symmetry label the classes of critical phenomena in [Chapter 10](10-ising.md). So any physical system whose once-per-cycle return map has a smooth quadratic maximum must show `δ = 4.669`, whether it is a convection cell or a driven nonlinear circuit. Experiments on both confirmed this soon after Feigenbaum's prediction.
+The route to chaos is still period doubling, but `δ → 7.2847` and `α → −1.6903`, the known values for a quartic maximum. The order `z` of the maximum (`f ≈ f(x_c) − c|x − x_c|^z`) labels the universality class, much as dimension and symmetry label the universality classes of critical phenomena (the Ising exponents of [Chapter 10](10-ising.md) are those of one such class). So any physical system whose once-per-cycle return map has a smooth quadratic maximum must show `δ = 4.669`, whether it is a convection cell or a driven nonlinear circuit. Experiments on both confirmed this soon after Feigenbaum's prediction.
 
 The *return map* is the bridge from flows to maps. Record where a trajectory crosses a surface that a periodic orbit crosses once per cycle. A limit cycle becomes a fixed point of this map, and its nontrivial Floquet multipliers ([§6.4.1](06-coupled-systems.md#641-floquet-multipliers-of-a-limit-cycle)) become that fixed point's multipliers; the trivial multiplier 1 disappears, because the map skips the motion along the orbit. A period doubling of the flow is a Floquet multiplier passing through `−1`, exactly the flip of Section 7.1.2. When the return map contracts strongly in all directions but one, it is nearly a one-hump map, and this chapter's theory applies to the flow. [Chapter 8](08-lorenz.md) returns to flows and finds Floquet multipliers again in a periodic window of the Lorenz system.
 
@@ -653,7 +654,7 @@ A mountain pass makes this geometric. A ball released on the ridge rolls into th
 
     r_∞ − Rₙ ≈ A δ⁻ⁿ,
 
-with a universal ratio `δ` and a family-dependent amplitude `A`. In words: after `n` renormalizations the superstable `2ⁿ`-cycle at `Rₙ` becomes a superstable *fixed point*, one condition that is the same for every `n`. So the distance from the ridge, multiplied `n` times by `δ`, must equal one fixed distance. How the family's path crosses the ridge goes into `A`; the rate `δ` belongs to the pass, which every family shares. The decaying eigenvalues cause the corrections seen in `δₙ`. This is renormalization in Wilson's sense. Coarse-graining drives the system to a fixed point, and the single relevant direction plays the role of `T − T_c` in [Chapter 10](10-ising.md).
+with a universal ratio `δ` and a family-dependent amplitude `A`. In words: after `n` renormalizations the superstable `2ⁿ`-cycle at `Rₙ` becomes a superstable *fixed point*, one condition that is the same for every `n`. So the distance from the ridge, multiplied `n` times by `δ`, must equal one fixed distance. How the family's path crosses the ridge goes into `A`; the rate `δ` belongs to the pass, which every family shares. The decaying eigenvalues cause the corrections seen in `δₙ`. This is renormalization in Wilson's sense. Coarse-graining drives the system to a fixed point, and the single relevant direction plays the role of `T − T_c` for the Ising model of [Chapter 10](10-ising.md), whose finite-size scaling uses `T − T_c` the same way ([§10.3.3](10-ising.md#1033-finite-size-scaling)).
 
 **Example 7.18** (the scaling amplitude (r_∞ − Rₙ)δⁿ). Compute `(r_∞ − Rₙ)δⁿ` for both quadratic maps.
 
