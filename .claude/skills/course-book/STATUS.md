@@ -8,23 +8,24 @@ Last updated when this skill was added (December 2026).
 |---|---|---|---|---|---|
 | computational-physics | 12 + Introduction | 149,565 | 305 | 67 findings, 66 accepted | #16 |
 | c-programming | 12 + Introduction | 150,386 | 370 | 52 findings, all accepted | #17 |
-| cpp-game-engine | 15 + Introduction | 157,795 | 374 | 88 findings, all accepted (6 formatting nits optional) | #18 |
+| cpp-game-engine | 15 + Introduction | 157,795 | 374 | 88 findings, all accepted (6 formatting nits optional) | #18, #19 |
 
 PR #18 also fixed the PDF bibliography for every book:
 - With book chapters, THEORY.md's reading list no longer feeds the bibliography.
 - A work listed by two chapters becomes one entry when the first author,
   year and italic title agree.
 
-## Open at the time of writing
+## Since then
 
-- **PR #19, open and NOT merged** (branch `ccr-7db3b10f-ribepf`): fixes the
-  cpp-game-engine course-code bugs that the book found, and brings
-  THEORY.md, DOCUMENTATION.md and the book in line. It also contains this
-  skill.
-  - Every check passed.
-  - The merge was blocked by the permission check because the user had not
-    yet said to merge this PR. Ask the user before merging.
-  - Check its state first: `gh api repos/paulsso/examples/pulls/19 --jq '.state, .merged'`.
+- **PR #19 (merged):** fixed the cpp-game-engine course-code bugs the book
+  found (arena alignment, object pool checks, `EventBus::dispatch`
+  re-entrancy and cycles, `draw_text` overflow, empty `Animation`, `Player`
+  bounds, `ThreadPool` constructor, and in `theory_examples.cpp` the
+  `Subscription` self-move, `slerp` and the FNV basis), without unit tests
+  as asked. THEORY.md, DOCUMENTATION.md and the book were brought in line:
+  where examples teach a bug, they run a `first_version::` copy of the
+  original code.
+- This skill was merged in PR #20. Nothing is open.
 - **c-programming and computational-physics course code** were never
   reviewed for bugs the way cpp-game-engine's was. Their books document the
   issues their writers found. Fix course code only if the user asks.
