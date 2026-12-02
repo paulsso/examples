@@ -41,6 +41,7 @@
 #include <cstdint>              /* std::uint32_t and friends                */
 #include <cstddef>              /* std::size_t                              */
 #include <functional>           /* std::function — type-erased callbacks    */
+#include <limits>               /* std::numeric_limits — overflow guards     */
 #include <iomanip>              /* std::setprecision, std::setw             */
 #include <iostream>             /* std::cout                                */
 #include <memory>               /* std::unique_ptr, std::shared_ptr         */
@@ -225,16 +226,18 @@ int TextureHandle::next_id_ = 1;
 class Player {
 public:
     explicit Player(std::string name, int max_hp)
-        : name_(std::move(name)), hp_(max_hp), max_hp_(max_hp) {}
+        : name_(std::move(name)), hp_(std::max(0, max_hp)), max_hp_(std::max(0, max_hp)) {}
 
+    /* Negative amounts are ignored: "damage -5" must not heal past
+     * max_hp, nor "heal -5" deal damage. Both keep 0 <= hp <= max_hp. */
     void take_damage(int amount)
     {
-        hp_ = std::max(0, hp_ - amount);
+        if (amount > 0) hp_ = amount >= hp_ ? 0 : hp_ - amount;
     }
 
     void heal(int amount)
     {
-        hp_ = std::min(max_hp_, hp_ + amount);
+        if (amount > 0) hp_ = amount >= max_hp_ - hp_ ? max_hp_ : hp_ + amount;
     }
 
     bool is_alive() const { return hp_ > 0; }
@@ -830,8 +833,8 @@ static void demo_move_and_smart_pointers(void)
  * ===========================================================================
  * "Fast" is a requirement, not a hope. Engines avoid general-purpose heap
  * allocation on the hot path (it's slow and fragments memory) using custom
- * allocators, and lay data out for the CPU cache, which is ~100x faster
- * than main memory.
+ * allocators, and lay data out for the CPU cache: a cache hit is tens of
+ * times faster than a trip to main memory (about 70x in THEORY.md's run).
  */
 
 /*
@@ -841,6 +844,11 @@ static void demo_move_and_smart_pointers(void)
  * allocate() just advances an offset (with alignment); there is NO
  * per-object free — reset() reclaims everything at once. Perfect for
  * per-frame scratch data: allocate all frame, reset once at frame end.
+ *
+ * It aligns the ADDRESS, not just the offset: new[] guarantees only
+ * __STDCPP_DEFAULT_NEW_ALIGNMENT__ (16 on x86-64), so rounding the offset
+ * alone would misplace an alignas(64) type. The size checks are written
+ * as subtractions so that a huge request cannot wrap around.
  */
 class ArenaAllocator {
 public:
@@ -852,21 +860,30 @@ public:
     ArenaAllocator(const ArenaAllocator&) = delete;
     ArenaAllocator& operator=(const ArenaAllocator&) = delete;
 
-    /* Round the offset up to `alignment`, hand out the slot, bump. */
+    /* Round the next ADDRESS up to `alignment` (a power of two), hand
+     * out the slot, bump. Returns nullptr when it doesn't fit. */
     void* allocate(std::size_t size, std::size_t alignment)
     {
-        std::size_t aligned = (offset_ + alignment - 1) & ~(alignment - 1);
-        if (aligned + size > capacity_) {
+        if (alignment == 0 || (alignment & (alignment - 1)) != 0) {
+            return nullptr;                     /* not a power of two */
+        }
+        const auto next = reinterpret_cast<std::uintptr_t>(buffer_ + offset_);
+        const std::size_t padding = static_cast<std::size_t>(-next & (alignment - 1));
+        if (padding > capacity_ - offset_ || size > capacity_ - offset_ - padding) {
             return nullptr;                     /* arena exhausted */
         }
+        const std::size_t aligned = offset_ + padding;
         offset_ = aligned + size;
-        return buffer_ + aligned;
+        return buffer_ + aligned;               /* derived from buffer_ */
     }
 
-    /* Typed convenience wrapper. */
+    /* Typed convenience wrapper; n * sizeof(T) must not wrap. */
     template <typename T>
     T* alloc_array(std::size_t n)
     {
+        if (n > std::numeric_limits<std::size_t>::max() / sizeof(T)) {
+            return nullptr;
+        }
         return static_cast<T*>(allocate(n * sizeof(T), alignof(T)));
     }
 
@@ -886,6 +903,11 @@ private:
  * list, so acquire/release never touch the heap. Bullets, particles and
  * audio voices — anything spawned and destroyed constantly — live in
  * pools in real engines.
+ *
+ * acquire() hands out a freshly value-initialized T, so a recycled bullet
+ * does not remember its previous life. release() checks its argument: a
+ * pointer from elsewhere, or a slot released twice, is refused (returns
+ * false) instead of corrupting the free list.
  */
 template <typename T, std::size_t Capacity>
 class ObjectPool {
@@ -906,20 +928,34 @@ public:
         if (free_.empty()) return nullptr;
         std::size_t index = free_.back();
         free_.pop_back();
+        live_[index] = true;
+        slots_[index] = T{};                    /* a fresh object, not the last user's */
         return &slots_[index];
     }
 
-    /* release: O(1). Pointer arithmetic recovers the slot index. */
-    void release(T* object)
+    /* release: O(1). std::less gives a total order even for pointers into
+     * other arrays, where the built-in < and - are undefined; then pointer
+     * arithmetic recovers the slot index. */
+    bool release(const T* object)
     {
+        std::less<const T*> before;
+        if (before(object, slots_.data()) || !before(object, slots_.data() + Capacity)) {
+            return false;                       /* not one of ours */
+        }
         std::size_t index = static_cast<std::size_t>(object - slots_.data());
+        if (!live_[index]) {
+            return false;                       /* already released */
+        }
+        live_[index] = false;
         free_.push_back(index);
+        return true;
     }
 
     std::size_t available() const { return free_.size(); }
 
 private:
     std::array<T, Capacity> slots_{};
+    std::array<bool, Capacity> live_{};
     std::vector<std::size_t> free_;
 };
 
@@ -1319,9 +1355,14 @@ struct Event {
  * subscribe(): registers a callback (any lambda or function, thanks to
  * std::function's type erasure) for one event type.
  * publish():   appends the event to a queue — nothing runs yet.
- * dispatch():  drains the queue, invoking every subscriber of each
- *              event's type. Deferring keeps callbacks from firing in
- *              the middle of another system's update.
+ * dispatch():  delivers the events queued so far, invoking every
+ *              subscriber of each event's type. Deferring keeps callbacks
+ *              from firing in the middle of another system's update.
+ *
+ * Handlers may publish and subscribe while dispatch() runs. Events they
+ * publish wait for the NEXT dispatch() (so a ping-pong cycle advances one
+ * hop per frame instead of spinning forever), and handlers they add are
+ * called from the next event on.
  */
 class EventBus {
 public:
@@ -1339,12 +1380,20 @@ public:
 
     void dispatch()
     {
-        while (!queue_.empty()) {
-            Event event = queue_.front();
-            queue_.pop();
+        std::queue<Event> now;
+        now.swap(queue_);                       /* double buffer */
+        while (!now.empty()) {
+            Event event = now.front();
+            now.pop();
             auto it = subscribers_.find(event.type);
             if (it == subscribers_.end()) continue;
-            for (const Handler& handler : it->second) {
+            /* A reference to the mapped vector survives a rehash (an
+             * iterator would not), and an index loop over the original size
+             * survives push_back; each handler is copied before it runs,
+             * because a push_back may move the one we are executing. */
+            std::vector<Handler>& handlers = it->second;
+            for (std::size_t i = 0, n = handlers.size(); i < n; i++) {
+                Handler handler = handlers[i];
                 handler(event);
             }
         }
@@ -1631,8 +1680,14 @@ public:
 
     void draw_text(int x, int y, const std::string& text) override
     {
-        for (std::size_t i = 0; i < text.size(); i++) {
-            draw_glyph(x + static_cast<int>(i), y, text[i]);
+        if (y < 0 || y >= framebuffer_.height()) return;
+        /* Work in 64 bits so x + i cannot overflow, and visit only the
+         * glyphs that land on screen. */
+        const long long first = std::max(0LL, -static_cast<long long>(x));
+        const long long last = std::min(static_cast<long long>(text.size()),
+                                        static_cast<long long>(framebuffer_.width()) - x);
+        for (long long i = first; i < last; i++) {
+            framebuffer_.at(static_cast<int>(x + i), y) = text[static_cast<std::size_t>(i)];
         }
     }
 
@@ -1672,6 +1727,7 @@ struct Animation {
 
     void update(float dt)
     {
+        if (frames.empty() || !(seconds_per_frame > 0.0f)) return;   /* nothing to animate */
         elapsed += dt;
         while (elapsed >= seconds_per_frame) {
             elapsed -= seconds_per_frame;
@@ -1679,7 +1735,7 @@ struct Animation {
         }
     }
 
-    char current() const { return frames[index]; }
+    char current() const { return frames.empty() ? ' ' : frames[index]; }
 };
 
 /*
@@ -1957,22 +2013,20 @@ class ThreadPool {
 public:
     explicit ThreadPool(std::size_t thread_count)
     {
-        for (std::size_t i = 0; i < thread_count; i++) {
-            workers_.emplace_back([this] { worker_loop(); });
+        /* If starting a thread throws, the destructor will not run, and
+         * destroying joinable std::threads calls std::terminate: stop and
+         * join the ones already started, then let the exception go on. */
+        try {
+            for (std::size_t i = 0; i < thread_count; i++) {
+                workers_.emplace_back([this] { worker_loop(); });
+            }
+        } catch (...) {
+            stop_and_join();
+            throw;
         }
     }
 
-    ~ThreadPool()
-    {
-        {
-            std::lock_guard<std::mutex> lock(mutex_);
-            stopping_ = true;
-        }
-        work_available_.notify_all();
-        for (std::thread& worker : workers_) {
-            worker.join();
-        }
-    }
+    ~ThreadPool() { stop_and_join(); }
 
     ThreadPool(const ThreadPool&) = delete;
     ThreadPool& operator=(const ThreadPool&) = delete;
@@ -1995,6 +2049,18 @@ public:
     }
 
 private:
+    void stop_and_join()
+    {
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            stopping_ = true;
+        }
+        work_available_.notify_all();
+        for (std::thread& worker : workers_) {
+            worker.join();
+        }
+    }
+
     void worker_loop()
     {
         for (;;) {
@@ -2092,9 +2158,11 @@ static void demo_job_system(void)
  * CHAPTER 15 — MINI GAME: EVERYTHING TOGETHER
  * ===========================================================================
  * "Asteroid Dodge": asteroids fall down the screen, the player dodges.
- * One small playable simulation using the chapters together:
- *   math (Ch3), Grid & renderer (Ch4/12), fixed-step updates (Ch9),
- *   input actions (Ch10), collision (Ch11), seeded RNG for determinism.
+ * One small playable simulation using the chapters together: the
+ *   renderer (Ch12) on Grid (Ch4), one update per frame on integer tiles
+ *   (the fixed-step idea of Ch9 in its simplest form), raw key characters
+ *   as input (Ch10 shows how to map them to actions), grid collision
+ *   (Ch11), and a seeded RNG for determinism.
  * The input is a scripted keystroke sequence so the run is reproducible
  * headlessly — swap it for real keyboard reads and it's interactive.
  */

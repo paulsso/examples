@@ -130,7 +130,8 @@ Simulates owning a GPU texture:
 
 Encapsulation in a plain gameplay class: state (`hp_`) is private and can
 only change through methods that enforce the rules — `take_damage` clamps at
-0, `heal` clamps at max. **`const` methods** (`is_alive`, `hp`, `name`)
+0, `heal` clamps at max, and both ignore negative amounts, so
+`0 <= hp <= max_hp` always holds (a negative `max_hp` is treated as 0). **`const` methods** (`is_alive`, `hp`, `name`)
 promise not to modify the object; the compiler enforces the promise, letting
 them be called through const references.
 
@@ -328,19 +329,23 @@ is chosen.
 
 "Fast" is an engineering requirement. General-purpose `new`/`malloc` is slow
 and fragments memory, so engines allocate from custom allocators on the hot
-path — and lay data out for the CPU cache, which is roughly two orders of
-magnitude faster than main memory.
+path — and lay data out for the CPU cache: a cache hit is tens of times
+faster than a trip to main memory (about 70× in THEORY.md's measurement).
 
 ### `class ArenaAllocator`
 
 The simplest, fastest allocator: one big block and a **bump pointer**.
 
-- **`allocate(size, alignment)`** — rounds the offset up to the required
-  alignment with the classic bit trick
-  `(offset + align - 1) & ~(align - 1)`, hands out the slot, bumps the
-  offset. Returns `nullptr` when exhausted.
+- **`allocate(size, alignment)`** — rounds the next *address* (not just the
+  offset) up to the alignment with the classic bit trick, here as padding
+  `-address & (align - 1)`; hands out the slot and bumps the offset.
+  Aligning the address matters because `new unsigned char[]` guarantees only
+  16-byte alignment on x86-64, so rounding the offset alone would misplace an
+  `alignas(64)` type. Returns `nullptr` when exhausted, when `alignment` is
+  not a power of two, or when `size` is too large; the fit test is written
+  as subtractions so a huge `size` cannot wrap around.
 - **`alloc_array<T>(n)`** — typed wrapper deriving size and alignment from
-  `T`.
+  `T`; returns `nullptr` if `n * sizeof(T)` would overflow.
 - **`reset()`** — frees *everything* in O(1) by zeroing the offset. There is
   deliberately no per-object free: arenas suit per-frame scratch data —
   allocate all frame, reset once at frame end.
@@ -352,10 +357,16 @@ The simplest, fastest allocator: one big block and a **bump pointer**.
 Pre-allocates `Capacity` objects in a `std::array` and recycles them through
 a **free list** of slot indices:
 
-- **`acquire()`** — O(1): pops a free index, returns a pointer to that slot;
-  `nullptr` when exhausted (running out of bullets is handled, not fatal).
-- **`release(T*)`** — O(1): pointer arithmetic (`object - slots_.data()`)
-  recovers the slot index, which is pushed back onto the free list.
+- **`acquire()`** — O(1): pops a free index, resets that slot to a fresh
+  `T{}` (a recycled bullet does not remember its previous life) and returns
+  a pointer to it; `nullptr` when exhausted (running out of bullets is
+  handled, not fatal).
+- **`release(const T*)`** — O(1): checks that the pointer is one of the
+  pool's slots (with `std::less`, which orders any two pointers, where the
+  built-in `<` and `-` on unrelated pointers are undefined) and that the slot
+  is in use; then pointer arithmetic (`object - slots_.data()`) recovers the
+  slot index, which is pushed back onto the free list. Returns `false`, and
+  changes nothing, for a foreign pointer or a double release.
 - **`available()`** — free slots remaining.
 
 Bullets, particles, audio voices — anything spawned and destroyed constantly
@@ -454,7 +465,8 @@ alpha = accumulator / dt;
 render(lerp(previous_state, current_state, alpha));
 ```
 
-- The 34 ms frame runs 3 physics steps to catch up; the 8 ms frame runs 0
+- The 34 ms frame runs 3 physics steps: its 34 ms plus the 16 ms carried
+  over in the accumulator pay for three 16.7 ms steps; the 8 ms frame runs 0
   and just re-renders. Physics always sees exactly `dt` — deterministic
   regardless of frame rate.
 - **`alpha`** measures how far into the *next* step the frame landed; the
@@ -487,10 +499,16 @@ two ints keep the pattern in plain sight.
   erasure* accepts lambdas, free functions, or bound member functions
   uniformly — the **observer pattern**.
 - **`publish(const Event&)`** — appends to a queue; *nothing runs yet*.
-- **`dispatch()`** — drains the queue, invoking every subscriber of each
-  event's type. Deferred delivery means callbacks never fire in the middle
-  of another system's update — events are processed at one controlled point
-  in the frame.
+- **`dispatch()`** — delivers the events queued so far, invoking every
+  subscriber of each event's type. Deferred delivery means callbacks never
+  fire in the middle of another system's update — events are processed at
+  one controlled point in the frame.
+- Handlers may publish and subscribe while `dispatch()` runs. The queue is
+  swapped into a local first (*double buffering*), so events published by
+  handlers wait for the next `dispatch()`: a ping-pong cycle advances one hop
+  per frame instead of looping forever. The handler list is walked by index
+  over its original size, through a reference (which, unlike an iterator,
+  survives a rehash of the map), and each handler is copied before it runs.
 
 The demo has audio, UI and quest systems subscribing independently; combat
 publishes without knowing any of them exist.
@@ -575,7 +593,9 @@ character **framebuffer**:
 - **`draw_glyph(x, y, char)`** — writes one cell, silently **clipping**
   off-screen draws via `in_bounds` (renderers never crash on out-of-view
   geometry).
-- **`draw_text(x, y, string)`** — a row of glyphs.
+- **`draw_text(x, y, string)`** — a row of glyphs, clipped like
+  `draw_glyph`; it computes the visible range in 64-bit arithmetic, so no
+  `x` overflows and clipped glyphs cost nothing.
 - **`present()`** — flushes the buffer to stdout in one pass, framed by a
   border. Draw calls mutate the off-screen buffer; only `present` shows it —
   **double buffering**, the same architecture as a GPU swap chain, in ASCII.
@@ -586,7 +606,8 @@ Flipbook animation: cycles through glyph frames at `seconds_per_frame`,
 driven by the frame **delta time** — never by frame count, or the game
 animates faster on faster machines (the classic beginner mistake). The
 `while` loop in `update` handles frames long enough to skip several
-animation frames.
+animation frames. An animation with no frames (or a non-positive
+`seconds_per_frame`) does nothing, and its `current()` is a blank.
 
 ### `draw_scene(IRenderer&, int hero_x, char hero_glyph)`
 
@@ -664,7 +685,10 @@ animation, particles and streaming all become jobs.
 
 ~60 lines containing the heart of every production job system:
 
-- **Constructor** — spawns N workers, each running `worker_loop`.
+- **Constructor** — spawns N workers, each running `worker_loop`. If starting
+  a thread throws, it stops and joins the workers already started before
+  rethrowing (the destructor of a half-built object never runs, and
+  destroying a joinable `std::thread` would call `std::terminate`).
 - **`submit(std::function<void()>)`** — pushes a job under the mutex and
   wakes one sleeping worker (`notify_one`).
 - **`wait_idle()`** — blocks until the queue is empty **and** no job is
@@ -675,8 +699,8 @@ animation, particles and streaming all become jobs.
   `active_jobs_` under the lock; **runs the job outside the lock** (holding
   it would serialize all workers); then decrements and notifies `all_done_`
   when everything is finished.
-- **Destructor** — sets the stop flag under the lock, wakes all workers,
-  joins every thread. Workers drain remaining jobs before exiting.
+- **Destructor** — (`stop_and_join`) sets the stop flag under the lock,
+  wakes all workers, joins every thread. Workers drain remaining jobs before exiting.
 - Copying is deleted; threads and mutexes are not copyable resources.
 
 Two condition variables separate the two directions of signaling: workers
