@@ -1,0 +1,162 @@
+
+--- Example 15.1: The course's game, captured
+frame 12 (input 'a'):
++--------------------------+
+| dodged:3 hits:0          |
+|                          |
+|                   *      |
+|                          |
+|                  *       |
+|                          |
+|     *       @            |
++--------------------------+
+final score — dodged: 3, hits: 0. Same seed + same inputs = same result: deterministic!
+frames printed: 12, bytes of output: 3477, second run identical: yes
+
+--- Example 15.2: The replica, frame by frame
+frame key player spawn alive dodged hits
+    1   .      12     8     1      0    0
+    2   .      12     -     1      0    0
+    3   a      10    19     2      0    0
+    4   d      12     -     2      0    0
+    5   d      14    22     3      0    0
+    6   .      14     -     3      0    0
+    7   d      16     4     3      1    0
+    8   d      18     -     3      1    0
+    9   a      16    17     3      2    0
+   10   .      16     -     3      2    0
+   11   a      14    18     3      3    0
+   12   a      12     -     3      3    0
+replica's 12 rendered frames equal run_mini_game's byte for byte: yes
+
+--- Example 15.3: Collect-then-swap versus erase in place
+26 frames, heap allocations: collect-then-swap 75, reused scratch 6, std::erase_if 3
+frames where the move adopted the survivors' buffer: 26
+
+--- Example 15.4: Counting draw calls through a decorator
+clear 12, draw_glyph 42, draw_text 12, present 12
+
+--- Example 15.5: The order of operations is a rule
+26-frame script, input first: dodged 9 hits 1; input last: dodged 10 hits 0
+
+--- Example 15.6: Snapshots: state plus generator
+sizeof(std::mt19937) = 5000 bytes, sizeof(GameState) = 40 bytes
+resume at frame 11 with copied state and engine: frames 11-26 identical: yes
+resume with copied state but the live engine: first mismatch at frame 11
+
+--- Example 15.7: FNV-1a, checked against its published vectors
+fnv1a("") = cbf29ce484222325, fnv1a("a") = af63dc4c8601ec8c, fnv1a("foobar") = 85944171f73967e8
+26-frame replay, seed 42: frame 1 76407cde23d00e2e, frame 26 1128703b89de245d
+second replay: all 26 per-frame hashes identical: yes
+
+--- Example 15.8: The engine's sequence is fixed by the standard
+default-seeded mt19937, 10000th output: 4123659995
+default-seeded mt19937_64, 10000th output: 9981545732273789042
+mt19937(42), first output: 1608637542
+
+--- Example 15.9: Three mappings from one stream
+draw   raw output   library  multiply-shift  modulo
+   1   1608637542         8               8       6
+   2   3421126067        19              19      11
+   3   4083286876        22              22       4
+   4    787846414         4               4      22
+   5   3143890026        17              17      18
+   6   3348747335        18              18      23
+   7   2571218620        14              14       4
+   8   2563451924        14              14      20
+libstdc++ agrees with multiply-shift on 100000 of 100000 draws, with modulo on 0 of 8
+
+--- Example 15.10: Modulo bias, measured exactly
+2^32 = 24 * 178956970 + 16: columns 0-15 have 178956971 preimages, columns 16-23 have 178956970
+relative bias of the favoured columns: 5.59e-09; rejection rate: 3.73e-09
+8-bit analogue: 256 = 24 * 10 + 16, counts 11 (column 0) vs 10 (column 23)
+
+--- Example 15.11: Same contents, different iteration order
+order A: 6 5 4 3 2 1
+order B: 1 2 3 4 5 6
+float sum in iteration order: A 8.0, B 7.0; equal maps: yes
+sum over sorted keys: A 7.0, B 7.0
+
+--- Example 15.12: Jobs finish in any order; combine by index
+8 jobs on 4 workers; fold in slot order 01234567: 52364160.0
+fold in completion order 01235647: 52364164.0; 01237456: 52364156.0
+of all 40320 completion orders, 27808 give the slot-order bits
+
+--- Example 15.13: Addition is not associative
+(0.1 + 0.2) + 0.3 = 0.60000000000000009
+0.1 + (0.2 + 0.3) = 0.59999999999999998
+
+--- Example 15.14: A million floats, four orders
+serial    52321624.0
+4-chunk   52345312.0
+pairwise  52364160.0
+Kahan     52364160.0
+exact sum of the float inputs 52364160.9171; of the decimals 0.1*(i%1000): 52364160.0
+
+--- Example 15.15: Observed errors against the textbook bounds
+serial:   |error|    42536.9  bound  3490940.5
+pairwise: |error|        0.9  bound       62.4
+
+--- Example 15.16: Fused multiply-add changes the bits
+a*b + c         = 0
+std::fma(a,b,c) = 5.5511151231257827e-17 (2^-54 = 5.5511151231257827e-17)
+
+--- Example 15.17: What a vectorizer's reassociation does
+serial 52321624.0 (bits 4c479756), 4 interleaved lanes 52364232.0 (bits 4c47c0f2), 4 chunks 52345312.0
+FLT_EVAL_METHOD = 0, float is IEC 559: yes
+
+--- Example 15.18: One ulp, amplified
+step  separation
+   0  5.551e-17
+  10  3.866e-14
+  20  4.545e-11
+  30  4.323e-08
+  40  8.747e-05
+  50  2.887e-02
+  60  8.593e-02
+separation first exceeds 0.1 at step 51; mean growth per step over 40 steps: 0.702 (ln 2 = 0.693)
+
+--- Example 15.19: One flipped key splits the history
+first mismatch at frame 6; frames that differ: 21 of 26
+final: original dodged 10 hits 0 player 12; flipped dodged 10 hits 1 player 10
+
+--- Example 15.20: A desync that heals itself
+inputs of frames 9-10: "a." versus ".a"
+final hashes equal: yes; per-frame check: first mismatch at frame 9, frames that differ: 1
+at frame 9 the player stands at x = 16 on one machine and x = 18 on the other
+
+--- Example 15.21: A replay file is a seed and the keys
+replay file: 38 bytes (4 magic + 4 seed + 4 count + 26 keys); loads: yes
+played back: per-frame hashes equal the recording: yes
+the same 26 frames as full state snapshots: 992 bytes
+
+--- Example 15.22: Finding the first differing field
+frame 6, machine A: player_x 14 dodged 0 hits 0 asteroids 3
+first differing field: player_x = 14 on A, 12 on B
+
+--- Example 15.23: Two peers in lockstep
+input delay 3 frames, latency 2 frames: 29 frames each, stalls 0, hashes agree: yes
+peer B built with a modulo mapping: desync detected at frame 1
+bandwidth: 1 byte of input per frame = 60 B/s at 60 Hz, an 8-byte hash per frame adds 480 B/s
+
+--- Example 15.24: Fixed point: order stops mattering
+tenths: serial 523641600, 8 jobs folded 01234567 523641600, folded 01237456 523641600
+as a decimal: 52364160.0 in every order
+
+--- Example 15.25: Asteroid Dodge on the engine's subsystems
+ECS + EventBus + arena version, 26 frames: dodged 9, hits 1, shake events 1
+live entities 3, peak arena use 16 bytes, per-frame hashes equal step(): yes
+
+--- Example 15.26: The whole engine under test
+PASS Replay.BitIdentical
+PASS Replay.DesyncDetectedAtFrame
+PASS Rng.StandardSequence
+PASS ReplayFile.RoundTrip
+PASS Engine.MatchesStepFunction
+5/5 tests passed
+
+--- Exercise answers
+Ex 15.3: single-key changes that produce a hit: 0 of 24
+Ex 15.8: hash of "a" from the truncated basis: 44bd8ad473cd9906
+
+Chapter 15 examples: 115 checks passed, 0 failed

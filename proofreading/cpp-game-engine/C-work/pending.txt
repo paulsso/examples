@@ -1,0 +1,16 @@
+08:276 §4.3.1 used a hash map for the texture registry?
+08:321 Example 4.16 = operator[] trap in asset registry?
+08:374 §7.1.2 pointer chase
+08:885 §10.1.2 event bus std::function<void(const Event&)>
+08:1224 §7.2.3 ObjectPool recycles slots, stale reference problem
+08:823 §5.3.2 devirtualization
+08:1027 §6.2.3 ; 08:1091 §6.4.1 ; 08:442 §2.1.2
+08:592 C book Chapter 11 flag words (unverifiable)
+09:1320 §4.3.3 'policy style' — is that where ch04 explains policies?
+09:25/920 lerp from §3.2.2; 09:237 §3.3.1 affine; 09:977 §3.4.3 slerp; 09:340/759 §11.2.1/§11.2.3 shadow energy; 09:408 §11.4.1; 09:735 §11.4.2 stiff contacts; 09:1391 §15.4.1 replays; 09:54 §10.4
+10:960 §2.4.1 rule of three; 10:1021 §6.2.1 rule of five; 10:396 §5.4.1 variant closed set of enemies; 10:354 §3.1.1 Vec2; 10:681 §12.3.2; ch03/11/13/15 use std distributions: check any portability claims
+11:1212 ch15 player moves two tiles per frame?; 11:1034 §15.2.2 random numbers you can replay; 11:1188 §5.1.3 slicing
+12:818 §4.2.1 Grid one flat vector; 12:722 §2.3.1 members in declaration order; 12:957 §6.2.2 rule of zero; 12:369 §5.3.3 '9 ns mispredicted'; 12:739 §15.2.2 seed 42; 12:838 §7.1.1
+13:82 §1.4.1 namespaces units
+14:1057 §7.1.3 9.1 GB/s & 130 ns; 14:882 §15.3.1 summation order; 14:38 §15.2.3 iteration order/hidden inputs
+INTRO pending vs ch1-7: describe(2.5) ambiguity; int& struct sizeof 8; Vec2 by value one SSE reg; Player invariant 130 dmg; log +tex +snd -snd -tex; Mat3 point (1,0,1)->(100,51), dir (1,0,0)->(0,1); q=-1 at 2pi; slerp .25, nlerp .2030-.2866; VectorSpace/InnerProductSpace; string not vector space; lerp(0.0,10.0,0.25)==2.5; Circle 16 bytes area() offset 16; 7.32 vs 2.91 ns 18 cycles; 2.5x; three owners; 0 copies 0 moves [dcl.init]; const move 1 copy; 64MB copy 34.06 ms move 0.04us; 1.8 ns 16KB 129.8 ns 64MB 9.1 GB/s 18 lines; 32-byte particle 29 bytes fields 64 vs 24 bytes 2.67x 3.09x

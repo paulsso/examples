@@ -1,0 +1,126 @@
+
+--- Example 11.1: Boxes as two corners
+sizeof: Vec2 8, AABB 16, CircleShape 12, Body 16
+aggregate: yes, trivially copyable: yes
+player [0,2]x[0,2] vs wall [1.5,4]x[0,4]: overlap
+player vs box sharing the edge x = 2:  apart
+
+--- Example 11.2: The least-penetration push
+push_right 4.00  push_left 0.50  push_down 4.00  push_up 2.00
+aabb_penetration -> (-0.50, 0.00)
+after the push: player [-0.50,1.50], overlap no
+
+--- Example 11.3: Sliding versus sticking
+6 frames of (+0.5, -0.5) into a floor at y = 0
+least-penetration push: x = 3.00, y = 0.00 (6 pushes)
+undo-the-move:          x = 0.00, y = 0.20
+
+--- Example 11.4: Circles by squared distance
+bomb r=3 at (0,0), crate r=1.5 at (4,0): |d|^2 = 16.00, (r1+r2)^2 = 20.25 -> hit
+crate moved to (4.5,0), exactly touching: miss
+
+--- Example 11.5: Circle against box by clamping
+bomb: closest point (1.5, 0.0), distance^2 2.25 < 9 -> hit
+circle r=1.2 at (5,5): closest (4.0, 4.0), distance 1.414 -> miss
+  but its bounding box overlaps the wall: yes
+
+--- Example 11.6: One step, two orders
+after one step of 0.1 s from rest at y = 10:
+  semi-implicit (course): y = 9.90190, vy = -0.981
+  explicit Euler:         y = 10.00000, vy = -0.981
+  exact:                  y = 9.95095, vy = -0.981
+
+--- Example 11.7: The course's collision demo
+player vs wall overlap: yes
+resolve by pushing player (-0.50, 0.00) (least-penetration axis)
+bomb blast hits crate: yes
+bomb blast hits wall : yes
+bouncing ball (y, vy): (9.90, -0.98) (9.71, -1.96) (9.41, -2.94) (9.02, -3.92) (8.53, -4.91) (7.94, -5.89) (7.25, -6.87) (6.47, -7.85) (5.59, -8.83) (4.60, -9.81) (3.53, -10.79) (2.35, -11.77) (1.07, -12.75) (0.00, 8.24) (0.73, 7.26) (1.35, 6.28)
+closed form: y13 = 1.07, first y < 0 at step 14 (t = 1.4 s), exact landing 1.43 s
+lead over the exact fall at t = 1.4 s: 0.69 m = g h t / 2; rebound 0.6 * 13.734 = 8.24
+
+--- Example 11.8: Each method is a matrix
+explicit Euler       [[1.000000, 0.100000], [-0.100000, 1.000000]]  det 1.010000  rho 1.0049875621
+semi-implicit Euler  [[0.990000, 0.100000], [-0.100000, 1.000000]]  det 1.000000  rho 1.0000000000
+velocity Verlet      [[0.995000, 0.100000], [-0.099750, 0.995000]]  det 1.000000  rho 1.0000000000
+RK4                  [[0.995004, 0.099833], [-0.099833, 0.995004]]  det 1.000000  rho 0.9999999931
+
+--- Example 11.9: The stability edge
+semi-implicit Euler: rho(hw = 1.9) = 1.000000, rho(hw = 2.1) = 1.877328
+explicit Euler:      rho(hw = 0.01) = 1.000050
+20 steps from x = 1: max|x| = 3.2021 at hw = 1.9 (bound 3.2026), 6.327e+05 at hw = 2.1
+at 60 Hz: stiffest stable w = 2/h = 120 rad/s (19.1 Hz); Nyquist pi/h = 188.5 rad/s (30 Hz)
+
+--- Example 11.10: Energy over a long run
+oscillator w = 1, h = 0.1, from (x, v) = (1, 0): |E/E0 - 1|
+method                  n = 1e3    n = 1e5 max n <= 1e3
+explicit Euler         2.10e+04         --     2.10e+04
+semi-implicit Euler    4.26e-02   1.75e-02     5.26e-02
+velocity Verlet        5.52e-04   2.37e-03     2.50e-03
+RK4                    1.39e-05   1.39e-03     1.39e-05
+
+--- Example 11.11: The shadow Hamiltonian
+H~ = v^2 + w^2 x^2 - h w^2 x v: max drift over 1e5 steps 2.05e-14
+E/E0 - 1 over 1e5 steps: max +5.2632e-02 (h/(2-h) = 5.2632e-02), min -4.7619e-02 (-h/(2+h) = -4.7619e-02)
+
+--- Example 11.12: Order is not everything
+Verlet: min E/E0 - 1 = -2.5000e-03 (-h^2/4 = -2.5000e-03), max <= 0
+RK4:    |E/E0 - 1| = 1.387e-05 at 1e3 (1e3 h^6/72 = 1.389e-05), 1.386e-03 at 1e5 (1e5 h^6/72 = 1.389e-03)
+RK4's loss first exceeds Verlet's worst error h^2/4 at n = 180451 (18/h^4 = 180000)
+
+--- Example 11.13: A separating axis between two triangles
+bounding boxes [0,2]^2 and [1,3]^2 overlap; SAT overlap -0.2828 on axis (0.7071, 0.7071)
+separated: yes; GJK agrees: yes
+
+--- Example 11.14: SAT reproduces aabb_penetration
+SAT: overlap 0.50 along (1, 0); aabb_penetration: (-0.50, 0.00)
+
+--- Example 11.15: The Minkowski difference of two boxes
+16 differences -> hull of 4 vertices: (-4.0, -4.0) (0.5, -4.0) (0.5, 2.0) (-4.0, 2.0)
+origin depth inside A - B: 0.50
+
+--- Example 11.16: SAT and Minkowski agree
+3000 random convex polygon pairs (1072 overlapping): SAT == Minkowski on 3000
+SAT depth == origin depth in A - B on 1072/1072; hull has n + m vertices in 3000/3000
+
+--- Example 11.17: Support functions
+square support(1, 0.3) = (2, 2); disc r=3 support(1, 1) = (2.1213, 2.1213)
+sizeof: Polygon 32 (vptr + vector), Disc 32 (vptr + V2 + double)
+s_A(d) - s_B(-d) matches the brute-force maximum over 12 differences in 1000/1000 directions
+
+--- Example 11.18: GJK on random pairs
+3000 polygon pairs: SAT == GJK on 3000, GJK iterations <= 5 (mean 1.72)
+disc vs polygon: GJK agrees with the exact distance on 3000/3000, iterations <= 5
+
+--- Example 11.19: A bullet through a wall
+600 units/s at 60 Hz = 10 units per step; bullet 1 wide, wall 2 thick
+1 substep:  no hit in 6 frames (tunnelled from x = 43 to x = 53)
+4 substeps: hit at substep 19 (displacement 2.5 < 3)
+
+--- Example 11.20: Time of impact by the slab method
+bullet [43,44] moving +10 against wall [50,52]: t = 0.600, contact at x = 50.0, normal (-1, 0)
+unit box moving (8, 4) toward [5,9]x[2,9]: t = 0.500, normal (-1, 0); moving (8, -4): miss
+
+--- Example 11.21: Resting contact never rests
+after 310 steps: y = 0.00, vy = 0.3679, floor contacts in the last 10 steps: 10
+fixed point of v -> 0.6 (g h - v): v* = e g h / (1 + e) = 0.3679
+with 'if rebound < g h then rest': asleep at step 46 after 5 contacts
+
+--- Example 11.22: Stiff springs and substeps
+w = 150 rad/s at 60 Hz: h w = 2.50, rho = 4.0000, max|x| over 1 s = 1.77e+36
+2 substeps: h w = 1.250, max|x| over 1 s = 1.2810 (bound 1/sqrt(1 - (h w)^2/4) = 1.2810)
+
+--- Exercise answers
+Ex 11.2: aabb_penetration = (0.00, -0.10)
+Ex 11.4: depth 0.50 along (1, 0)
+Ex 11.7: explicit y13 = 2.3482, closed form 2.3482
+Ex 11.8: floor reached in step 86 (t = 1.4333 s)
+Ex 11.9: after 12 steps (2.35, -11.77), bounces 0
+Ex 11.11: energy doubles after 70 steps (ln 2 / ln 1.01 = 69.66)
+Ex 11.14: band [-2.4390e-02, 2.5641e-02]
+Ex 11.16: normalized -0.2828, raw -0.8000
+Ex 11.20: capsule vs polygon, GJK agrees on 2000/2000
+Ex 11.24: t = 0.6667, normal (0, -1)
+Ex 11.25: v* = 0.0613, simulated 0.0613
+
+Chapter 11 examples: 122 checks passed, 0 failed

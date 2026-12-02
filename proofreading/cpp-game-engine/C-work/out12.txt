@@ -1,0 +1,237 @@
+
+--- Example 12.1: draw_scene through an IRenderer&
+frame 1:
++----------------------+
+| score: 120           |
+|                      |
+|                      |
+|    T    |            |
+| ==================== |
++----------------------+
+frame 2:
++----------------------+
+| score: 120           |
+|                      |
+|                      |
+|    T       /         |
+| ==================== |
++----------------------+
+frame 3:
++----------------------+
+| score: 120           |
+|                      |
+|                      |
+|    T          -      |
+| ==================== |
++----------------------+
+same draw_scene() would run on an OpenGL/SDL backend implementing IRenderer
+
+--- Example 12.2: An abstract class with a virtual destructor
+is_abstract<IRenderer>             1
+has_virtual_destructor<IRenderer>  1
+is_final<ConsoleRenderer>          1
+sizeof(IRenderer)        8  (one vptr)
+sizeof(Grid<char>)       32  (int, int, std::vector<char>)
+sizeof(ConsoleRenderer)  40  (vptr + Grid<char>)
+unique_ptr<IRenderer> owns a 20x5 ConsoleRenderer
+
+--- Example 12.3: Clipping is part of the contract
++------------+
+| @......... |
+| ......scor |
+| lo........ |
++------------+
+
+--- Example 12.4: The vtable slots behind IRenderer
+sizeof(void (IRenderer::*)()) = 16
+clear      vtable byte offset 16  (slot 2)
+draw_glyph vtable byte offset 24  (slot 3)
+draw_text  vtable byte offset 32  (slot 4)
+present    vtable byte offset 40  (slot 5)
+width      vtable byte offset 48  (slot 6)
+height     vtable byte offset 56  (slot 7)
+
+--- Example 12.5: Fine versus coarse draw calls
+15-character message: 15 draw_glyph calls, or 1 draw_text call
+80x25 screen cell by cell: 2000 calls per frame, 120000 per second at 60 Hz
+
+--- Example 12.6: A counting decorator around draw_scene
+clear 1  draw_glyph 22  draw_text 1  present 1  width 21  height 22
+virtual calls through the interface: 68
+
+--- Example 12.7: What the game asked for versus what the backend drew
++------------------+
+| **.............. |
+| ..***........... |
+| .....***........ |
+| ........***..... |
+| ...........***.. |
+| ================ |
++------------------+
+draw_glyph calls seen by the decorator: 43 (visible 32, clipped 11)
+cells showing '*': 14, cells showing '=': 16
+
+--- Example 12.8: Stacking decorators: a camera inside a counter
++----------------------+
+|  120                 |
+|                      |
+|                      |
+|   |                  |
+| ==============       |
++----------------------+
+calls counted: 68 (the camera changes where, not how many)
+
+--- Example 12.9: A recording renderer
+25 calls recorded; the first three and the last four:
+  clear ' '
+  glyph 0 4 '='
+  glyph 1 4 '='
+  ...
+  glyph 3 3 'T'
+  glyph 8 3 '|'
+  text 0 0 "score: 120"
+  present
+
+--- Example 12.10: A golden-frame test
+golden vs same input:    identical
+golden vs changed glyph: row 3 column 8: expected '|', got '/'
+golden frame: 175 bytes
+
+--- Example 12.11: A null renderer for a headless server
+after 1003 frames: headless hero_x 3, glyph index 3, bytes printed 0
+after 1003 frames: console  hero_x 3, glyph index 3, bytes printed 175525
+
+--- Example 12.12: The framebuffer is a row-major Grid<char>
+cells: 100, bytes of glyph storage: 100
+(3,3) is element 63 = 3*20 + 3; (19,4) is element 99
+one row down is 20 elements away; one column right is 1
+
+--- Example 12.13: Forgetting to clear leaves trails
+without clear():
++----------------------+
+| .................... |
+| ........@..@..@..... |
+| .................... |
++----------------------+
+with clear() before the last frame:
++----------------------+
+| .................... |
+| ..............@..... |
+| .................... |
++----------------------+
+
+--- Example 12.14: A torn frame
+  ........#...
+  ........#...
+  .....#......
+  .....#......
+  .....#......
+
+--- Example 12.15: Double buffering: draw to the back, swap on present
+  front ........#...   back .....#......
+  front ........#...   back .....#......
+  front ........#...   back .....#......
+  front ........#...   back .....#......
+  front ........#...   back .....#......
+frames presented 2, torn rows observed 0, buffers exchanged without copying: yes
+
+--- Example 12.16: Animation driven by time, not by frame count
+fps   frames in 1 s   advances by time   advances by frame count
+ 30              30                 10                         5
+ 60              60                 10                        10
+144             144                 10                        24
+
+--- Example 12.17: A long frame advances several animation frames
+after one 0.35 s frame: index 3, glyph '\', leftover 0.050 s
+with 'if' instead of 'while': index 1, leftover 0.250 s (behind by 2 frames)
+
+--- Example 12.18: The animation phase stays small, so float is enough
+animation advances in one hour: 36000 (exact 36000)
+a float clock t += 1/60 after one hour reads 3597.207 s (exact 3600 s)
+float spacing for values in [0.0625, 0.125): 7.45e-09 s; in [2048, 4096): 0.000244 s
+
+--- Example 12.19: Stepping x and rounding y leaves gaps on steep lines
+(0,0)-(7,2) 8 pixels: (0,0) (1,0) (2,1) (3,1) (4,1) (5,1) (6,2) (7,2)
+(0,0)-(2,7) 3 pixels: (0,0) (1,4) (2,7)
+8-connected: yes / no
+
+--- Example 12.20: The midpoint decision variable for (0,0)-(15,5)
+ x:   0   1   2   3   4   5   6   7
+ d:  -5   5 -15  -5   5 -15  -5   5
+ y:   0   0   1   1   1   2   2   2
+step: E   NE  E   E   NE  E   E
+
+--- Example 12.21: Bresenham's line in the framebuffer
++------------------+
+| **.............. |
+| ..***........... |
+| .....***........ |
+| ........***..... |
+| ...........***.. |
+| ..............** |
++------------------+
+pixels per row: 2 3 3 3 3 2
+first-octant lines in a 13x13 box: 91
+identical to the all-octant line(): 63 with E on a tie, 91 with NE on a tie
+
+--- Example 12.22: An exhaustive property test
+625 lines: pixel count != max(|dx|,|dy|)+1: 0, gaps: 0, pixels > 0.5 from the ideal line: 0, a->b differs from b->a: 224
+
+--- Example 12.23: A tie broken two ways
+(0,0)->(4,1):          (0,0) (1,0) (2,1) (3,1) (4,1)
+(4,1)->(0,0) reversed: (0,0) (1,0) (2,0) (3,1) (4,1)
++-------+
+| **b.. |
+| ..a** |
++-------+
+cells lit by the two directions together: 6 (one line needs 5)
+
+--- Example 12.24: Canonical endpoints make lines symmetric
+625 lines: pixel count != max(|dx|,|dy|)+1: 0, gaps: 0, pixels > 0.5 from the ideal line: 0, a->b differs from b->a: 0
+
+--- Example 12.25: Two triangles sharing an edge: the top-left rule
+inclusive (e >= 0)  drawn twice  8   never drawn  0   exactly once 56
+exclusive (e > 0)   drawn twice  0   never drawn  8   exactly once 56
+top-left rule       drawn twice  0   never drawn  0   exactly once 64
+
+--- Example 12.26: Point sampling makes a thin object flicker
+frame:                0    1    2    3    4    5    6    7
+pixels lit:           0    1    1    0    0    1    1    0
+total coverage:    0.40 0.40 0.40 0.40 0.40 0.40 0.40 0.40
+
+--- Example 12.27: Supersampled coverage of a one-pixel-wide line
++----------------------+
+|                      |
+|                      |
+|   %*-                |
+|    -*%*-             |
+|       -*%*-          |
+|          -*%*-       |
+|             -*%*-    |
+|                -*%   |
+|                      |
+|                      |
++----------------------+
+area of the stroke L + pi/4 = 16.597
+samples per pixel   sum of coverage   error
+   16 ( 4x4 )               17.000    +2.4%
+   64 ( 8x8 )               16.438    -1.0%
+  256 (16x16)               16.750    +0.9%
+ 1024 (32x32)               16.574    -0.1%
+
+--- Exercise answers
+12.2: 32 40
+12.4: 41 42 42 128
+12.5: 64
+12.7: 68
+12.8: 0 1
+12.11: 2295
+12.12: 47
+12.14: .A...C
+12.16: 2 1
+12.19: 9
+12.20: 1 1 1
+12.21: 224
+12.23: 0.40
+
+Chapter 12 examples: 94 checks passed, 0 failed

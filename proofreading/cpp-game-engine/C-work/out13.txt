@@ -1,0 +1,192 @@
+
+--- Example 13.1: GridPos, Vec2 and the tile index
+sizeof(GridPos) 8, alignof 4; sizeof(Vec2) 8, alignof 4
+GridPos is an aggregate: yes; GridPos{} = (0, 0)
+10x6 map: tile (8, 1) -> index 18 -> (8, 1)
+
+--- Example 13.2: The demo map as a graph
+tiles 60, walls 4, open (vertices) 56
+edges: horizontal 46 + vertical 46 = 92; sum of degrees 184 = 2 x 92
+
+--- Example 13.3: BFS distances from S
+   2  1  2  3  4  # 12 13 14 15
+   1  0  1  2  3  # 11 12 13 14
+   2  1  2  3  4  # 10 11 12 13
+   3  2  3  4  5  #  9 10 11 12
+   4  3  4  5  6  7  8  9 10 11
+   5  4  5  6  7  8  9 10 11 12
+reached 56 tiles; distance to G (8, 1) = 13; farthest tile 15 steps
+
+--- Example 13.4: BFS layers and the reconstructed path
+layer sizes: 1 4 6 6 6 4 2 2 2 3 4 5 5 3 2 1  (sum 56)
+path: 14 tiles, 13 steps
+  .....#....
+  .S***#..G.
+  ....*#..*.
+  ....*#..*.
+  ....*****.
+  ..........
+
+--- Example 13.5: A distance field from G guides every agent
+  15 14 13 12 11  #  3  2  1  2
+  14 13 12 11 10  #  2  1  0  1
+  13 12 11 10  9  #  3  2  1  2
+  12 11 10  9  8  #  4  3  2  3
+  11 10  9  8  7  6  5  4  3  4
+  12 11 10  9  8  7  6  5  4  5
+agent at (1, 1): 13 steps downhill, A* says 13
+agent at (0, 5): 12 steps downhill, A* says 12
+agent at (3, 0): 12 steps downhill, A* says 12
+agent at (9, 4): 4 steps downhill, A* says 4
+
+--- Example 13.6: Steps versus cost through a swamp
+BFS (fewest steps): 7 steps, cost 15
+  ....~~....
+  .S******G.
+  ....~~....
+  ....~~....
+  ..........
+  ..........
+Dijkstra (least cost): 13 steps, cost 13
+  ....~~....
+  .S**~~**G.
+  ...*~~*...
+  ...*~~*...
+  ...****...
+  ..........
+
+--- Example 13.7: Dijkstra by hand on five nodes
+pop A@0  relax: B=4 C=1
+pop C@1  relax: B=3 D=6
+pop B@3  relax: D=4
+pop B@4  stale (dist[B] = 3), skip
+pop D@4  relax: E=7
+pop D@6  stale (dist[D] = 4), skip
+pop E@7  relax:
+final: A 0, B 3, C 1, D 4, E 7; 7 pushes, 2 stale pops
+
+--- Example 13.8: std::priority_queue: max-heap by default, min-heap with std::greater
+default (std::less):   (5,2,1) (5,1,7) (3,9,9) (3,0,4)
+with std::greater<T3>: (3,0,4) (3,9,9) (5,1,7) (5,2,1)
+
+--- Example 13.9: Lazy deletion, counted
+96x96, 25% walls: 6974 open tiles
+Dijkstra, unit costs  pushes  6924 = expanded  6924 + stale    0 + left    0
+A* Manhattan, unit    pushes  2799 = expanded  2505 + stale    0 + left  294
+Dijkstra, enter cost  pushes  6924 = expanded  6923 + stale    0 + left    1
+Dijkstra, climb cost  pushes  7414 = expanded  6921 + stale  492 + left    1
+
+--- Example 13.10: Structured bindings copy out of top()
+after pop: f 7, x 1, y 1; heap now holds 1
+sizeof tuple<int,int,int> 12, tuple<double,int,int> 16, tuple<double,int,int,int> 24
+
+--- Example 13.11: The course's find_path_astar on the demo map
+A* found a path of 14 tiles:
+  .....#....
+  .S***#**G.
+  ....*#*...
+  ....*#*...
+  ....***...
+  ..........
+goal inside the wall: 0 tiles; start == goal: 1 tile
+
+--- Example 13.12: Reduced costs under Manhattan distance
+directed edges: 92 with c' = 0, 92 with c' = 2, 0 other
+path: true cost 13, h(S) 7, h(G) 0, reduced cost 6 = 13 - 7 + 0
+
+--- Example 13.13: Which heuristics are consistent and admissible?
+zero           inconsistent edges     0   inadmissible tiles     0
+Euclidean      inconsistent edges     0   inadmissible tiles     0
+octile         inconsistent edges     0   inadmissible tiles     0
+Manhattan      inconsistent edges     0   inadmissible tiles     0
+2 x Manhattan  inconsistent edges 10473   inadmissible tiles  6923
+(20946 directed edges checked)
+
+--- Example 13.14: Expansions on the 96x96 map
+Dijkstra (h=0)       cost 190, expanded 6924
+A* Manhattan         cost 190, expanded 2505
+weighted A* (2x)     cost 220, expanded 343
+weighted: cost +15.8%, 7.3x fewer expansions than A*, 20.2x fewer than Dijkstra
+
+--- Example 13.15: Breaking ties on f
+prefer low g   empty grid: expanded  9216   random grid: expanded  2505
+by (x, y)      empty grid: expanded  9216   random grid: expanded  2505
+prefer high g  empty grid: expanded   191   random grid: expanded   323
+
+--- Example 13.16: Weighted A*: the speed/quality dial
+w = 1.00  cost 190 (1.000 C*, bound 1.00 C*)  expanded  2505
+w = 1.25  cost 192 (1.011 C*, bound 1.25 C*)  expanded   346
+w = 1.50  cost 202 (1.063 C*, bound 1.50 C*)  expanded   292
+w = 2.00  cost 220 (1.158 C*, bound 2.00 C*)  expanded   343
+w = 3.00  cost 224 (1.179 C*, bound 3.00 C*)  expanded   321
+w = 5.00  cost 236 (1.242 C*, bound 5.00 C*)  expanded   312
+
+--- Example 13.17: The course's Guard
+player at x = 10.0
+player at x = 5.0
+  guard: Patrol -> Chase (player distance 5.0)
+player at x = 3.0
+player at x = 1.0
+  guard: Chase -> Attack (player distance 1.0)
+  guard: swings sword!
+player at x = 0.5
+  guard: swings sword!
+player at x = 9.0
+  guard: Attack -> Patrol (player distance 7.0)
+states after each tick: PCCAAP
+
+--- Example 13.18: The same machine as a std::variant
+  Patrol -> Chase at d = 5.0
+  Chase -> Attack at d = 1.0
+  Attack -> Patrol at d = 7.0
+states: PCCAAP; most swings counted in one Attack visit: 1
+sizeof: GuardState 4, variant<Patrol, Chase, Attack> 8, variant_npos == size_t(-1)
+
+--- Example 13.19: Chatter at a single threshold
+player hovering near 6 m (noisy): Patrol<->Chase transitions 47 with one threshold, 3 with enter<5.5 / leave>6.5
+noise-free signal crosses 6 m 3 times in 600 ticks
+
+--- Example 13.20: Transitions against band width
+band 6 -/+ 0.00 (width 0.0 sigma): 47 transitions
+band 6 -/+ 0.05 (width 0.7 sigma): 25 transitions
+band 6 -/+ 0.10 (width 1.3 sigma): 21 transitions
+band 6 -/+ 0.20 (width 2.7 sigma):  7 transitions
+band 6 -/+ 0.30 (width 4.0 sigma):  3 transitions
+band 6 -/+ 0.50 (width 6.7 sigma):  3 transitions
+band 6 -/+ 0.70 (width 9.3 sigma):  3 transitions
+
+--- Example 13.21: A guard with two hysteresis bands
+802 ticks: approach 10 m -> 0.5 m at 0.025 m/tick, hold, retreat; noise sigma 0.15 m
+single thresholds (6, 1.5):      24 transitions
+bands (6/7 and 1.5/2):            4 transitions: Chase Attack Chase Patrol
+
+--- Example 13.22: Following a path in world space
+13 tiles at 2 tiles/s, dt = 1/60 s: exact arithmetic needs 13 / (2/60) = 390 ticks
+arrive when len <= step:          391 ticks, last tick moved 5.7e-06 tiles
+arrive when len <= step + 0.001:  390 ticks
+both end at (8.50, 1.50), the centre of G (8, 1)
+
+--- Example 13.23: Time-slicing a search across frames
+budget  250 expansions/frame: done in frame 11, cost 190, expanded 2505
+budget  500 expansions/frame: done in frame  6, cost 190, expanded 2505
+budget 1000 expansions/frame: done in frame  3, cost 190, expanded 2505
+budget 5000 expansions/frame: done in frame  1, cost 190, expanded 2505
+
+--- Exercise answers
+open 96x96 grid edges 18240
+5x5 from centre: farthest 4, 8 tiles at distance 2
+10x10 from corner: pushes 100 (mark on push) vs 181 (mark on pop)
+negative edge: Dijkstra B = 2, true B = 1
+C-B = 3: B 4, D 5, E 8; 6 pushes, 1 stale
+max-heap bug on the demo map: path of 17 steps (shortest is 13)
+demo map Dijkstra pushes 54 <= 185
+Euclidean A*: cost 190, expanded 6155
+octile on 8-connected grid: 0 inconsistent moves
+20x10 empty, high-g ties: expanded 29 = 20 + 10 - 1
+random 96x96 maps: 277 of 400 have a path; 35 have an isolated corner
+P(some corner isolated) = 1 - (15/16)^2 = 0.1211
+guard_state_name(GuardState(3)) = unknown
+flat 6 m + noise: 311 transitions plain, 0 with the band
+13 tiles at 3 tiles/s: 260 ticks; budget 1000 -> 3 frames
+
+Chapter 13 examples: 190 checks passed, 0 failed

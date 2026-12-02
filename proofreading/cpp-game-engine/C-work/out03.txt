@@ -1,0 +1,142 @@
+
+--- Example 3.1: What kind of type Vec2 is
+sizeof(Vec2) = 8, alignof(Vec2) = 4
+aggregate: yes, trivially copyable: yes, standard layout: yes
+trivially default constructible: no
+Vec2{} = (0, 0), Vec2{3} = (3, 0), Vec2 d; gives (0, 0)
+
+--- Example 3.2: Length and normalization
+length of (3, 4) = 5.00, normalized = (0.60, 0.80), |normalized| = 1.0000000
+Vec2{}.normalized() = (0, 0)
+
+--- Example 3.3: The course's demo_game_math
+pos += vel * dt      -> (11.50, 4.50)
+length of (3.00, 4.00)   = 5.00
+normalized           = (0.60, 0.80)
+dot(facing, to_enemy) = 0.70 (> 0: enemy is in front)
+cross2d(facing, to_enemy) = 0.70 (> 0: enemy is to the left)
+lerp((0,0),(10,20), 0.25) = (2.50, 5.00)
+clampf(15, 0, 10) = 10.00
+2 * dir = (6.00, 8.00) (scalar * vector works too)
+local point (1.00, 0.00) -> world (100.00, 52.00)  (scaled x2, rotated 90deg, moved to (100,50))
+
+--- Example 3.4: operator<< and sticky stream state
+(3, 4) and (0.1, 2.5)
+(3.00, 4.00) (3.00, 4.00)
+
+--- Example 3.5: Value semantics and the C spelling
+a = (1, 2), b = (3, 4)
+C: (11.5, 4.5)  C++: (11.5, 4.5)  sizeof 8 vs 8
+
+--- Example 3.6: Is the enemy in front?
+dot = 0.70, |to_enemy| = 0.9899, cos = 0.7071, angle = 45.0 deg
+inside a 60 deg view cone (cos > 0.8660)? no; behind enemy: dot = -0.50
+
+--- Example 3.7: Left or right, and the area of a triangle
+cross2d: (0.7, 0.7) -> 0.70, (0.7, -0.7) -> -0.70
+triangle (0,0),(4,0),(0,3): signed area 6.0 counter-clockwise, -6.0 clockwise
+
+--- Example 3.8: Flipping y flips the sign
+y-up:   dot 0.70, cross2d +0.70
+y-down: dot 0.70, cross2d -0.70
+dragon after 1 s: (10, 8); gravity velocity after 1 s: (0, -9.81)
+
+--- Example 3.9: Two ways to lerp
+lerp((0,0),(10,20),0.25) = (2.50, 5.00)
+a = 1, b = 1e-8, t = 1: a + (b - a)t = 0, (1 - t)a + tb = 1e-08, std::lerp = 1e-08
+
+--- Example 3.10: clampf at the edges
+clampf(15, 0, 10) = 10, clampf(-3, 0, 10) = 0, clampf(7.5, 0, 10) = 7.5
+clampf(NaN, 0, 10) = 0, clampf(5, 10, 0) = 10
+
+--- Example 3.11: Ninety degrees in float
+deg_to_rad(90) = 1.57079637, pi_v<float>/2 = 1.57079637, equal: yes
+cos = -4.371139e-08, sin = 1.000000
+
+--- Example 3.12: Points and directions
+double: T*R maps point (1,0,1) -> (100.00, 51.00), direction (1,0,0) -> (0.00, 1.00)
+float:  T*R maps point (1,0,1) -> (100.00, 51.00), direction (1,0,0) -> (-0.00, 1.00)
+cos(pi/2) = 6.123e-17 in double, -4.371e-08 in float
+M(P) - M(Q) = (-5.00, 2.00), M applied to P - Q as a direction = (-5.00, 2.00)
+
+--- Example 3.13: Inside Mat3
+sizeof(Mat3) = 36, aggregate: yes, trivially copyable: yes
+[   -0.00   -2.00  100.00 ]
+[    2.00   -0.00   50.00 ]
+[    0.00    0.00    1.00 ]
+m[0][0] = -8.742e-08
+
+--- Example 3.14: T*R*S versus S*R*T
+T*R*S: (1,0) -> (100.00, 52.00)
+S*R*T: (1,0) -> (-100.00, 202.00)
+one at a time, S then R then T: (100.00, 52.00)
+
+--- Example 3.15: Rotations commute, affine maps do not
+|T*R - R*T|_max = 1.00
+|R(0.3)R(0.4) - R(0.7)|_max = 6.0e-08 (float), |e^0.3i e^0.4i - e^0.7i| = 1.1e-16 (double)
+
+--- Example 3.16: A turret on a tank
+barrel tip at (9.29, 7.71), aiming (-0.71, 0.71)
+
+--- Example 3.17: M times its rigid inverse
+|M * rigid_inverse(M) - I|_max = 0.00e+00 (double), 0.00e+00 (float)
+1000 random rigid transforms (double): worst 2.84e-14
+
+--- Example 3.18: World to view
+camera at (100,50) facing +y: world (100,51) -> view (1.00, 0.00), world (90,50) -> view (0.00, 10.00)
+
+--- Example 3.19: The shortcut needs an orthogonal R
+with scale 2: rigid_inverse residual 15.00, affine_inverse residual 0.0e+00
+M * rigid_inverse(M): diagonal 4.00 4.00, translation (-15.00, 0.00)
+
+--- Example 3.20: Two Euler triples, one rotation
+pitch 90: |E(30,90,10) - E(50,90,30)|_max = 1.1e-16
+pitch  0: |E(30, 0,10) - E(50, 0,30)|_max = 0.326
+
+--- Example 3.21: Hamilton's rules
+i*i = -1, j*j = -1, k*k = -1, i*j*k = -1 (real parts; vector parts 0)
+i*j = +1k, j*i = -1k
+1000 random pairs: | |pq| / (|p||q|) - 1 | <= 4.4e-16
+
+--- Example 3.22: Rotation by conjugation
+q = (0.7071, 0, 0, 0.7071) rotates (1,0,0) to (0.000, 1.000, 0.000)
+1000 random pairs: |R(ba)v - R(b)R(a)v| <= 1.78e-15
+
+--- Example 3.23: Unit quaternions are SU(2)
+U(k) = [ -1i  0 ; 0  +1i ]
+1000 random pairs: |U(ab) - U(a)U(b)| <= 2.48e-16, |det U - 1| <= 4.44e-16, |U U^H - I| <= 4.44e-16
+
+--- Example 3.24: Turning by 2pi and 4pi
+rotate by 2pi about z: q = (-1.000, 0.000k), vector moved by 6.28e-16; by 4pi: q = (1.000, -0.000k)
+
+--- Example 3.25: Commuting rotations, anticommuting spinors
+R_y(pi)R_x(pi) = -1.000k, R_x(pi)R_y(pi) = 1.000k: same SO(3) rotation, spinors differ by a sign
+both send (1,2,3) to (-1.000, -2.000, 3.000)
+
+--- Example 3.26: Antipodal quaternions, one rotation
+q(n, 1) = (0.8776, 0.1598, 0.3196, 0.3196)
+q(-n, 2pi - 1) = (-0.8776, -0.1598, -0.3196, -0.3196)
+|q + q'| = 1.4e-16, rotated vectors differ by 5.0e-16; pi about n and -n: 5.1e-16
+
+--- Example 3.27: slerp against nlerp
+2.5 rad in 10 steps: slerp step 0.2500..0.2500 rad, nlerp step 0.2030..0.2866 rad
+nlerp fastest / slowest = 1.41
+
+--- Example 3.28: The short way round
+a.b = -0.9689; rotation swept with the flip 0.5000 rad, without it 5.7832 rad
+
+--- Example 3.29: Drift off the unit sphere in float
+after 1000000 products: | |q| - 1 | = 1.69e-02 (max 1.69e-02); renormalized every step: max 1.24e-07
+unit roundoff u = 5.96e-08; sqrt(N) u = 5.96e-05, N u = 5.96e-02
+
+--- Exercise answers
+3.2: |(1e-30,1e-30)| naive 0, hypot 1.41421e-30
+3.5: (a += a) += a gives (3, 6)
+3.6: angle 158.2 deg, |e| = 0.5385
+3.10: R(360 deg)(1,0) = (1.0000000, 1.748e-07), distance 1.75e-07
+3.13: R*T maps (1,0) to (-50.00, 101.00)
+3.14: N = 1000: 18000 vs 6054 multiplications
+3.25: nlerp angular speed peaks at t = 0.500 (2.8859 rad per unit t; slerp 2.5)
+3.25: at the ends 1.8980 rad per unit t
+
+Chapter 3 examples: 145 checks passed, 0 failed

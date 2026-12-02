@@ -1,0 +1,108 @@
+Chapter 14 worked examples
+
+--- Example 14.1: Four threads, four private slots
+partials: 338350 2348350 6358350 12368350
+total = 21413400, formula 400*401*801/6 = 21413400
+
+--- Example 14.2: joinable() and std::jthread
+default-constructed: joinable=0; running: joinable=1; after join: joinable=0
+value written by the thread, read after join: 42
+std::jthread joined in its destructor: frames = 3
+
+--- Example 14.3: A shared counter: atomic and mutex
+8 threads x 10000 increments: atomic 80000, mutex-protected int 80000
+
+--- Example 14.4: Lock-free atomics and a CAS loop
+sizeof(std::atomic<long>) = 8, alignof = 8
+always lock-free: int 1, long 1, void* 1, Triple(12 B) 0, Quad(16 B) 0
+atomic maximum of 4000 scores via compare_exchange_weak: 999
+
+--- Example 14.5: Message passing with release and acquire
+consumer saw the complete payload in 200 of 200 rounds
+
+--- Example 14.6: The store-buffering test under seq_cst
+trials 20000, outcome r1 == 0 && r2 == 0 observed 0 times
+
+--- Example 14.7: Relaxed loads respect one variable's order
+reader's values never decreased: yes; final value 200000
+
+--- Example 14.8: A vector shared under std::lock_guard
+20 ids after sorting: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19
+
+--- Example 14.9: A producer and a consumer on a condition variable
+consumer received 100 items, sum 5050 (100*101/2 = 5050)
+
+--- Example 14.10: Submitting jobs to the course's ThreadPool
+100 jobs ran: 100; sum of job indices 4950 (99*100/2 = 4950)
+
+--- Example 14.11: wait_idle() as the frame barrier
+frame 1 positions: 0 1 2 3 4 5 6 7
+frame 2 positions: 0 2 4 6 8 10 12 14
+frame 3 positions: 0 3 6 9 12 15 18 21
+
+--- Example 14.12: The destructor drains the queue
+jobs submitted 50, jobs run before the pool was gone 50
+
+--- Example 14.13: The course's parallel sum
+partials: 12375000 12375000 12375000 12375000
+parallel sum = 49500000, serial sum = 49500000 -> match
+
+--- Example 14.14: When N is not a multiple of the chunk count
+N = 1000003: chunk_size = 250000 covers 1000000 elements
+serial 49500003, N/CHUNKS chunks 49500000 (short by 3), N*c/CHUNKS bounds 49500003
+
+--- Example 14.15: Job granularity: tiny jobs against big ones
+100000 one-element jobs: sum 4950000; 4 chunk jobs: sum 4950000
+the one-element version is more than twice as slow: yes
+
+--- Example 14.16: Amdahl's law
+   f      p=2     p=4     p=8    p=16   limit 1/(1-f)
+ 0.50   1.333   1.600   1.778   1.882       2.0
+ 0.90   1.818   3.077   4.706   6.400      10.0
+ 0.95   1.905   3.478   5.926   9.143      20.0
+ 0.99   1.980   3.883   7.477  13.913     100.0
+
+--- Example 14.17: Fitting f to measured speedups
+p = 2, S = 1.19  ->  f = 0.319
+p = 4, S = 1.76  ->  f = 0.576
+p = 4, S = 1.95  ->  f = 0.650
+f from p=2 predicts S(4) = 1.31, measured 1.76
+
+--- Example 14.18: Little's law for one core
+9.1 GB/s x 130 ns = 1183 bytes in flight = 18.5 cache lines
+128 MiB summed in 31.97 ms = 4.2 GB/s; in 18.14 ms = 7.4 GB/s
+
+--- Example 14.19: Parallel sum on 1, 2 and 4 threads
+sum of 4194304 ints = 207617856 on 1, 2 and 4 threads: all equal
+4 threads faster than 1: yes
+
+--- Example 14.20: Layouts: one line or four
+sizeof(Packed) = 64, alignof(Packed) = 64; counter offsets: 0 8 16 24
+sizeof(Padded) = 64, stride of Padded[4] = 64 bytes
+std::hardware_destructive_interference_size = 64
+
+--- Example 14.21: False sharing, measured
+4 threads x 3 rounds x 300000 fetch_add: every counter = 900000 in both layouts: yes
+same-line layout at least 1.2x slower than padded: yes
+
+--- Example 14.22: Plain load and store on a shared line
+4 threads x 300000 load+store on their own counter in one line: 300000 300000 300000 300000
+
+--- Example 14.23: Overhead against work per job
+overhead 1 us per job; efficiency w/(w+o):  w=0.1 us: 9.1%  w=1 us: 50.0%  w=10 us: 90.9%  w=100 us: 99.0%
+2000 jobs per frame x 1 us = 2.0 ms of a 16.7 ms frame (12%)
+
+--- Example 14.24: A work-stealing deque, step by step
+owner pushes 1..6
+owner pops: 6 5   (LIFO: the freshest job, still in cache)
+thief steals: 1 2   (FIFO: the oldest job)
+left in the deque: 3 4
+one job left: owner pop -> 7, thief steal -> empty
+
+--- Exercise answers
+Ex 14.11: 100000 jobs x 3 = 300000 mutex acquisitions
+Ex 14.14: S(4) = 3.077, limit 10, S(36) = 8.000, S(36)/S(4) = 2.6
+Ex 14.15: f(p=4) - f(p=2) = 0.256
+Ex 14.19: w = 9 us for 90% efficiency = 900 particles at 10 ns
+
+Chapter 14 examples: 76 checks passed, 0 failed

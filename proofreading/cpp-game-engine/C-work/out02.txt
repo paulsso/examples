@@ -1,0 +1,146 @@
+Chapter 2 - Classes and RAII: worked examples
+
+--- Example 2.1: A C-style player and a class
+after 130 damage: C-style hp 0, class hp 0
+after heal(60):   C-style hp 60, class hp 60
+sizeof(PlayerC) = 40, sizeof(Player) = 40, sizeof(std::string) = 32
+C-style caller writes pc.hp = -30: accepted, hp -30
+
+--- Example 2.2: Mangled names and the this parameter
+_ZN6Player11take_damageEi    -> Player::take_damage(int)
+_ZNK6Player2hpEv             -> Player::hp() const
+_ZN13TextureHandleD1Ev       -> TextureHandle::~TextureHandle()
+_ZN13TextureHandleD2Ev       -> TextureHandle::~TextureHandle()
+a.self() == &a: yes, b.self() == &a: no
+sizeof(Probe) = 1 (an empty class still has size 1)
+
+--- Example 2.3: One counter for all texture handles
+  [gpu] uploaded texture 'a.png' (id 1)
+  [gpu] uploaded texture 'b.png' (id 2)
+  [gpu] uploaded texture 'c.png' (id 3)
+ids: 1 2 3; sizeof(TextureHandle) = 40
+  [gpu] freed texture 'c.png' (id 3)
+  [gpu] freed texture 'b.png' (id 2)
+  [gpu] freed texture 'a.png' (id 1)
+
+--- Example 2.4: What outside code may touch
+Player: read p.max_hp_ no, call p.hp() yes, call p.take_damage(1) yes
+struct S { int x; }: s.x public;  class C { int x; }: c.x private
+
+--- Example 2.5: The invariant under random play
+100000 random take_damage/heal calls (seed 2024): min hp 0, max hp 100, violations 0
+final hp 46 (an independent clamp computation agrees: yes)
+
+--- Example 2.6: Calling through a const reference
+const Player&: hp() yes, is_alive() yes, take_damage(1) no
+inside a const member function this is const Probe*: yes; inside a non-const one, Probe*: yes
+
+--- Example 2.7: Initialize, do not assign
+member initializer list : 0 default ctor, 1 ctor(int), 0 assignment
+assignment in the body  : 1 default ctor, 1 ctor(int), 1 assignment
+
+--- Example 2.8: No silent conversion to a texture
+TextureHandle t = name;  error (explicit)
+TextureHandle t(name);   compiles
+Implicit i = name;       compiles (constructor not explicit)
+
+--- Example 2.9: Copies and moves into a member
+                     lvalue argument   temporary argument
+by value + std::move  1 copy, 1 move    0 copy, 1 move
+by const&             1 copy, 0 move    1 copy, 0 move
+
+--- Example 2.10: The course's demo_raii
+entering outer scope
+  [gpu] uploaded texture 'grass.png' (id 4)
+  [gpu] uploaded texture 'hero.png' (id 5)
+  using hero.png and grass.png
+  [gpu] freed texture 'hero.png' (id 5)
+  inner scope closed
+  [gpu] freed texture 'grass.png' (id 4)
+outer scope closed — both textures freed, no manual code
+Ari: hp 0, alive: no
+Ari healed to 60 hp
+
+--- Example 2.11: Locals and array elements in reverse
+three locals : +a +b +c -c -b -a
+Tagged arr[3]: +0 +1 +2 -2 -1 -0
+
+--- Example 2.12: Every exit path releases
+path 0: +level -level
+path 1: +level +music -music -level
+path 2: +level +music -music -level caught
+path 3: +level +music done -music -level
+
+--- Example 2.13: A function-local static is built once
+registry() called 3 times: constructed 1 time(s), entries 3
+
+--- Example 2.14: Temporaries end at the semicolon
+Res("tmp").name.size() = 3: before +tmp -tmp after
+const Res& r = Res("ext"): +ext use:ext -ext
+
+--- Example 2.15: Dynamic lifetime with new and delete
+new/delete      : +heap work -heap
+new[3]/delete[] : +0 +1 +2 -2 -1 -0
+operator new + placement new: 0 events after allocation, then +7 -7
+
+--- Example 2.16: Members in declaration order
+full lifetime : +tex +snd +shd -shd -snd -tex 
+
+--- Example 2.17: The list does not reorder
+list written shd, snd, tex : +tex +snd +shd -shd -snd -tex
+Buffer(4): size_ 4, data_.size() 4, data_[3] 7
+
+--- Example 2.18: Bases before members, body last
+Derived d: +base +m1 +m2 body ~body -m2 -m1 -base
+
+--- Example 2.19: When a constructor throws
+shader throws : +tex +snd -snd -tex (no -shd: it never existed)
+with a destructor body: +tex +snd -snd -tex caught:ctor failed
+
+--- Example 2.20: Two raw handles leak, two RAII members do not
+RawSprite, no failure        : live handles afterwards 0
+RawSprite, 2nd create throws : live handles afterwards 1 (leaked)
+SafeSprite, 2nd create throws: live handles afterwards 0
+
+--- Example 2.21: Destructors are noexcept
+nothrow destructible: TextureHandle yes, Player yes, Res yes, ThrowingDtor no
+
+--- Example 2.22: Which types can be copied
+copy-constructible: TextureHandle no, Res no, Player yes, PlayerC yes
+copy-assignable:    TextureHandle no, Player yes
+
+--- Example 2.23: Rule of three and rule of zero
+PixelBuffer: a[0] ff0000ff, b[0] 00ff00ff, c.size() 4, c[1] 5, a[1] 0
+Player copy: p.hp() 100, q.hp() 60
+
+--- Example 2.24: unique_ptr with a custom deleter
+inside scope: live C textures 2, hero id 2
+after scope : live C textures 0
+sizeof: CTexture* 8, unique_ptr<CTexture, CTextureDeleter> 8, unique_ptr<CTexture, void(*)(CTexture*)> 16
+
+--- Example 2.25: Freeing immediately while the GPU lags
+frames in flight 2, explosion drawn in frames 0-3, freed by gameplay in frame 3
+immediate free: GPU read a freed texture 2 time(s)
+
+--- Example 2.26: The deferred-deletion queue
+deferred free : retired in frame 3, freed at the start of frame 5, GPU hazards 0
+
+--- Example 2.27: Shutdown drains the queue
+log: +tex0 +tex1 live2,gpu@0 ~Renderer retire retire drain
+at the drain: GPU completed through frame 2, freed 2, live 0, hazards 0
+
+--- Exercise answers
+sizeof(struct{std::string; char}) = 40
+take_damage(-50) on a full Player: hp 150 (invariant broken)
+heal(-200) on a full Player: hp -100 (invariant broken)
+std::string().capacity() = 15
+nested: +a +b -b +c -c -a
+music first: +music +level -level -music
+base, b, a: +base +b +a -a -b -base
+residency of a retired texture: 33.3 ms
+N = 3: freed at frame 6, hazards 0
+N = 3 immediate: hazards 3
+SinkByValue(std::move(name)): 0 copy, 2 move
+first create fails: live 0
+
+Chapter 2 examples: 88 checks passed, 0 failed

@@ -1,0 +1,155 @@
+
+--- Example 7.1: Working sets in lines and pages
+16 KiB        256 lines      4 pages  fits in L1d
+256 KiB      4096 lines     64 pages  fits in L2
+4 MiB       65536 lines   1024 pages  fits in L3
+64 MiB    1048576 lines  16384 pages  fits in L3
+
+--- Example 7.2: Useful bytes per line fetched
+stride  1: 4096 floats used, 256 lines fetched, 100.00% of fetched bytes used
+stride  2: 2048 floats used, 256 lines fetched,  50.00% of fetched bytes used
+stride 16:  256 floats used, 256 lines fetched,   6.25% of fetched bytes used
+
+--- Example 7.3: Sattolo's algorithm makes one cycle
+next[i] for i = 0..7: 1 3 5 4 7 0 2 6
+tour from 0: 0 -> 1 -> 3 -> 4 -> 7 -> 6 -> 2 -> 5 -> 0  (8 steps)
+n = 65536: Sattolo 1 cycle, Fisher-Yates 9 cycles
+
+--- Example 7.4: The latency staircase on this machine
+tour lengths: 256, 65536, 1048576 nodes (one per 64-byte line)
+time per load: 16 KiB < 4 MiB < 64 MiB: yes
+64 MiB chase more than 8x slower per load than 16 KiB: yes
+
+--- Example 7.5: TLB reach
+64-entry L1 dTLB x 4 KiB = 256 KiB; 1536-entry STLB x 4 KiB = 6 MiB
+64 MiB working set: 16384 pages of 4 KiB, 32 pages of 2 MiB
+
+--- Example 7.6: Little's law for one core
+9.1 GB/s x 130 ns = 1183 bytes in flight = 18.5 lines
+
+--- Example 7.7: Streaming against chasing the same 64 MiB
+streaming sum = 16777216 (one per float)
+streaming more than 4x faster per line than chasing: yes
+
+--- Example 7.8: The roofline for the particle update
+peak 67.2 GFLOP/s, bandwidth 9.1 GB/s, ridge point 7.38 flop/B
+SoA: 0.167 flop/B -> 1.52 GFLOP/s (2.3% of peak)
+AoS: 0.0625 flop/B -> 0.57 GFLOP/s (0.8% of peak)
+
+--- Example 7.9: Counting a growing vector's allocations
+push_back x 1000: 11 allocations, 16376 bytes requested in total, capacity 1024
+reserve(1000) first: 1 allocation, 8000 bytes
+at 60 frames/s, rebuilding the first vector every frame costs 660 allocations/s
+
+--- Example 7.10: Free memory that cannot be used
+heap of 1024 bytes: 512 bytes free, largest free run 64 bytes
+a 128-byte request fits: no
+
+--- Example 7.11: The course's frame arena
+64 floats + 32 ints: used 384 / 1024 bytes
+a further 700 bytes: nullptr, used still 384
+after reset: used 0 bytes
+
+--- Example 7.12: Rounding an offset up to an alignment
+offset  1, align  8 ->  8
+offset  8, align  8 ->  8
+offset  9, align  8 -> 16
+offset  3, align  4 ->  4
+offset 13, align 16 -> 16
+char, double, char, double: used 32 bytes for 18 bytes of data
+non-power-of-two align 6: offset 1 -> 2 (a multiple of 6? no)
+
+--- Example 7.13: Offsets are not addresses
+alignof(std::max_align_t) = 16, __STDCPP_DEFAULT_NEW_ALIGNMENT__ = 16
+alignof(CacheLineCounter) = 64
+course arena: second block at offset 64 (a multiple of 64)
+address-aligning arena: address % 64 == 0: yes, used <= 1 + 63 + 64: yes
+
+--- Example 7.14: Constructing and destroying objects in an arena
+trivially destructible: float yes, Vec2 yes, std::string no
+t[2].name = "tracked object number 2"
+constructed 3, destroyed 3 before reset
+
+--- Example 7.15: The course's bullet pool
+fired 2 bullets: 6 / 8 slots left
+released one: 7 slots available
+next acquire reuses the released slot: yes
+b1 is slot 0, b2 is slot 1
+
+--- Example 7.16: A pool that checks release
+first release: accepted, second release of the same bullet: rejected, foreign bullet: rejected
+available: 4 / 4
+
+--- Example 7.17: A recycled bullet remembers
+course pool, reacquired slot: pos = (5, 5)
+resetting pool, reacquired slot: pos = (0, 0)
+
+--- Example 7.18: The layout of ParticleAoS
+position 0, velocity 8, lifetime 16, size 20, color 24, active 28
+fields 29 bytes, sizeof 32, alignof 4, tail padding 3, particles per line 2
+
+--- Example 7.19: Member order and padding
+{char, double, char}: sizeof 24;  {double, char, char}: sizeof 16
+
+--- Example 7.20: The course's AoS and SoA agree
+200000 particles x 20 steps: checksums 0.33 / 0.33
+all 200000 positions bit-identical: yes
+
+--- Example 7.21: vector<bool> is not a container of bool
+vector<bool>::reference is bool&: no
+200000 flags: vector<bool> stores 25000 bytes, vector<char> 200000 bytes
+
+--- Example 7.22: Line traffic per particle-step
+AoS (32 B):      read 32 B, write back 32 B, total 64 B
+hot/cold (16 B): read 16 B, write back 16 B, total 32 B
+SoA (4 floats):  read 16 B, write back  8 B, total 24 B
+predicted AoS/SoA speedup for a bandwidth-bound loop: 2.67x
+
+--- Example 7.23: AoS against SoA at four million particles
+AoS array 128 MB, SoA columns 4 x 16 MB
+results bit-identical: yes
+SoA faster than AoS by more than 1.5x: yes
+
+--- Example 7.24: Memory instructions per four particles
+floats per 128-bit SSE register: 4
+SoA, 4 lanes: 6 loads/stores; AoS, 2 lanes: 12; ratio 2
+
+--- Example 7.25: The frame budget in cache misses
+frame at 60 Hz: 16.667 ms
+dependent misses that fill it: 166667 at 100 ns, 128205 at 130 ns
+
+--- Example 7.26: Which clock to time with
+steady_clock::is_steady = yes
+system_clock::is_steady = no
+high_resolution_clock is system_clock here: yes
+steady_clock tick: 1/1000000000 s
+
+--- Example 7.27: A monotonic buffer in front of the heap
+4096-byte buffer, 100 push_backs: upstream allocations 0
+64-byte buffer, 100 push_backs: went upstream: yes
+
+--- Example 7.28: A frame loop on the course's arena
+frame with  4 particles: used  48 bytes, after reset 0
+frame with  8 particles: used  96 bytes, after reset 0
+frame with 12 particles: used 144 bytes, after reset 0
+largest frame that fits in 1024 bytes: 85 particles
+
+--- Exercise answers
+7.1: 500 lines
+7.2: 128 lines, 6.25% useful
+7.5: Sattolo 6 distinct permutations (all one cycle: yes), Fisher-Yates 24
+7.6: 64 MiB
+7.7: 6.4 GB/s
+7.8: 0.125 flop/B
+7.9: 21 allocations
+7.11: used 160, wasted 70
+7.13: n * 8 = 0
+7.14: slots 16384 B, free list 8192 B (50%)
+7.15: d == a yes, e == b yes, c untouched yes
+7.17: 24 and 16
+7.21: AoS/hot-cold 2.00, hot-cold/SoA 1.33
+7.22: AoS 128 B, ratio 5.33
+7.24: 6.944 ms
+7.26: 11 allocations, 8188 bytes
+
+Chapter 7 examples: 139 checks passed, 0 failed

@@ -1,0 +1,183 @@
+
+--- Example 9.1: Input, update, render
+frame 1: input -  update dt = 16 ms, x = 0.000 m  render x = 0.000 m
+frame 2: input D  update dt = 17 ms, x = 0.051 m  render x = 0.051 m
+frame 3: input D  update dt = 17 ms, x = 0.102 m  render x = 0.102 m
+
+--- Example 9.2: Frame deltas from a scripted clock
+frame time (ms): 16.000 34.000 8.000 25.000 41.000
+sum = 124.000 ms; is_clock_v<FakeClock> = true
+
+--- Example 9.3: Durations are typed numbers
+duration_cast<nanoseconds>(1/60 s) = 16666666 ns (truncates)
+round<nanoseconds>(1/60 s)         = 16666667 ns
+16ms + 667us = 16667 us (common type: microseconds)
+tick = 1/6000 s: 60 Hz step = 100 ticks, 50 Hz frame = 120 ticks
+sizeof(nanoseconds) = 8, rep is 64-bit signed
+
+--- Example 9.4: Which conversions and operations compile
+implicit milliseconds -> nanoseconds:      yes
+implicit nanoseconds -> milliseconds:      no
+implicit duration<double> -> nanoseconds:  no
+implicit nanoseconds -> duration<float>:   yes
+time_point - time_point:                   yes
+time_point + time_point:                   no
+time_point + duration:                     yes
+steady time_point - system time_point:     no
+
+--- Example 9.5: A wall clock that jumps
+steady_clock::is_steady = true, system_clock::is_steady = false
+high_resolution_clock is system_clock: true
+frame 1: wall dt = 0.016 s, steady dt = 0.016 s
+frame 2: wall dt = -3599.984 s, steady dt = 0.016 s
+accumulator after the jump: -3599.984 s -> no step runs for 3600 s of real time
+
+--- Example 9.6: Frame-rate-dependent physics
+drop from 10 m for 1 s with integrate(), one step per frame:
+   30 fps: y = 4.93150 m   (closed form 10 - g/2 (1 + h) = 4.93150)
+   60 fps: y = 5.01325 m   (closed form 10 - g/2 (1 + h) = 5.01325)
+  144 fps: y = 5.06095 m   (closed form 10 - g/2 (1 + h) = 5.06094)
+  exact:   y = 5.09500 m
+
+--- Example 9.7: A hitch makes a bullet tunnel
+steady 60 Hz:
+  frame 1: dt =  16.7 ms  x 0.000 -> 0.333  
+  frame 2: dt =  16.7 ms  x 0.333 -> 0.667  
+  frame 3: dt =  16.7 ms  x 0.667 -> 1.000  
+  frame 4: dt =  16.7 ms  x 1.000 -> 1.333  HIT
+two 60 Hz frames, then a 100 ms hitch:
+  frame 1: dt =  16.7 ms  x 0.000 -> 0.333  
+  frame 2: dt =  16.7 ms  x 0.333 -> 0.667  
+  frame 3: dt = 100.0 ms  x 0.667 -> 2.667  passed through
+
+--- Example 9.8: The course's accumulator loop
+frame 1 (16.000 ms): 0 step(s), sim x =  0.000, render x =  0.000 (alpha 0.960)
+frame 2 (34.000 ms): 3 step(s), sim x =  3.000, render x =  2.000 (alpha 0.000)
+frame 3 ( 8.000 ms): 0 step(s), sim x =  3.000, render x =  2.480 (alpha 0.480)
+frame 4 (25.000 ms): 1 step(s), sim x =  4.000, render x =  3.980 (alpha 0.980)
+frame 5 (41.000 ms): 3 step(s), sim x =  7.000, render x =  6.440 (alpha 0.440)
+
+--- Example 9.9: Same steps, any display rate
+ 30 Hz display:  30 frames for 60 steps, y = 5.01325 m, bit-identical to 60 fps: yes
+144 Hz display: 144 frames for 60 steps, y = 5.01325 m, bit-identical to 60 fps: yes
+random display:  40 frames for 60 steps, y = 5.01325 m, bit-identical to 60 fps: yes
+
+--- Example 9.10: Integer ticks conserve time; float seconds do not
+100000 frames, 1996.560 s of real time
+ticks: sim + acc - real = 0 ticks exactly; 119793 steps
+float: real clock off by -0.034 s, sim clock off by +3.117 s, sim + acc - real = +3.152 s
+
+--- Example 9.11: Steps per frame as a Beatty sequence
+50 Hz display, r = 6/5: loop 1 1 1 1 2 1 1 1 1 2 ...  formula 1 1 1 1 2 1 1 1 1 2 ...  match: yes, 60 steps in 50 frames
+75 Hz display, r = 4/5: loop 0 1 1 1 1 0 1 1 1 1 ...  formula 0 1 1 1 1 0 1 1 1 1 ...  match: yes, 40 steps in 50 frames
+
+--- Example 9.12: The same sequence from Bresenham and a phase accumulator
+line y = floor(1.2 x), increments: 1 1 1 1 2 1 1 1 1 2
+accumulator starting at 0:         1 1 1 1 2 1 1 1 1 2
+line y = round(1.2 x), increments: 1 1 2 1 1 1 1 2 1 1
+accumulator starting at dt/2:      1 1 2 1 1 1 1 2 1 1
+
+--- Example 9.13: Balance, average rate and a 59.94 Hz display
+3000 frames: 3003 steps; double-step frames: 1000 2000 3000  (every 16.6833 s)
+window sums differ by at most 1 (w = 1..60): 50 Hz yes, 59.94 Hz yes
+
+--- Example 9.14: Choosing the step
+rate    dt (ms)   omega_max = 2/dt   f_max      tunnel speed (0.5 m body)
+ 30 Hz   33.333      60.0 rad/s        9.5 Hz    15.0 m/s
+ 60 Hz   16.667     120.0 rad/s       19.1 Hz    30.0 m/s
+120 Hz    8.333     240.0 rad/s       38.2 Hz    60.0 m/s
+240 Hz    4.167     480.0 rad/s       76.4 Hz   120.0 m/s
+
+--- Example 9.15: Semi-implicit Euler inside the step
+omega = 1, h = 0.1, 1000 steps: relative energy error
+  explicit Euler:      2.10e+04   (closed form (1 + h^2)^1000 - 1 = 2.10e+04)
+  semi-implicit Euler: max 5.26e-02   (bound h/(2 - h) = 5.26e-02)
+spectral radius, semi-implicit: h*omega = 1.9: 1.000000   h*omega = 2.1: 1.877328
+spectral radius, explicit: h*omega = 0.01: 1.000050
+
+--- Example 9.16: A 60 Hz simulation on a 50 Hz display
+steps per frame: 1 1 1 1 2 1 1 1 1 2 ...  (60 steps in 1 s)
+shown displacement per frame (units): 1 1 1 1 2 1 1 1 1 2 ...
+stddev of displacement: 0.4000 over all 50 frames, 0.4061 over frames 3..50
+
+--- Example 9.17: The judder spectrum
+DFT of steps per frame over 1 s (bin k = k Hz):  10 Hz |S| = 10.000  20 Hz |S| = 10.000
+harmonics of 60 Hz seen at 50 Hz:  60 -> 10  120 -> 20  180 -> 20  240 -> 10  300 -> 0
+
+--- Example 9.18: Interpolation removes judder
+interpolated displacement per frame: 1.200 1.200 1.200 1.200 1.200 1.200 1.200 1.200 ...
+stddev: 0.4061 (no interpolation) vs 2.52e-15 (interpolated)
+
+--- Example 9.19: The interpolated state is the state at real - dt
+20000 frames of 1..300 ticks: |shown - x(real - dt)| < 1e-9 on every frame: yes
+
+--- Example 9.20: What not to interpolate
+heading 350 -> 10 deg, alpha 0.5: naive lerp 180.0 deg, shortest arc 0.0 deg
+teleport 0 -> 100, alpha 0.25: lerp shows 25.0; with prev reset to cur: 100.0
+
+--- Example 9.21: One step of latency
+ 30 Hz simulation: interpolation delay 33.333 ms; a 6 m/s ball is drawn 0.200 m behind
+ 60 Hz simulation: interpolation delay 16.667 ms; a 6 m/s ball is drawn 0.100 m behind
+120 Hz simulation: interpolation delay  8.333 ms; a 6 m/s ball is drawn 0.050 m behind
+measured on the 50 Hz run: lag = 100 ticks (16.667 ms) on every frame: yes
+
+--- Example 9.22: Extrapolation overshoots a wall
+max drawn x: extrapolated 1.080 m, interpolated 1.000 m (wall at 1.05 m)
+extrapolation first draws the ball inside the wall on frame 9; deepest 0.030 m
+
+--- Example 9.23: The spiral of death
+step cost 1.2 dt, steps per frame: 2 3 5 7 9 12 15 19 24 30 37 45
+ratio of the last two: 1.216; the map n -> 1 + 1.2 n has slope 1.2
+
+--- Example 9.24: A stable loop: step cost 0.5 dt
+step cost 0.5 dt, steps per frame: 1 2 2 2 2 2 2 2 2 2 2 2
+fixed point n* = (R/dt) / (1 - c/dt) = 2.0
+
+--- Example 9.25: Clamping the frame time
+frame time clamped to 2.5 dt, steps per frame: 2 2 3 2 3 2 3 2 3 2 3 2
+game time / real time = 0.625 (slow motion, not a freeze)
+
+--- Example 9.26: Float spacing grows with magnitude
+float: 24 significand bits, epsilon 1.192e-07
+  spacing at t =       1 s: 1.192e-07 s
+  spacing at t =      60 s: 3.815e-06 s
+  spacing at t =    3600 s: 2.441e-04 s
+  spacing at t =   16384 s: 1.953e-03 s
+  spacing at t =   86400 s: 7.812e-03 s
+1/60 s at t = 3600 s is 68.2667 spacings
+
+--- Example 9.27: One hour of t += 1/60
+float t = 3597.207 s (error -2.793 s), double error 1.82e-08 s, ticks: 21600000 / 6000 = 3600.000 s
+per-add rounding in the last binades:
+  [ 256,  512): spacing 3.052e-05 s, each add moves 546 spacings = 0.016663 s (-4.07e-06)
+  [ 512, 1024): spacing 6.104e-05 s, each add moves 273 spacings = 0.016663 s (-4.07e-06)
+  [1024, 2048): spacing 1.221e-04 s, each add moves 137 spacings = 0.016724 s (+5.70e-05)
+  [2048, 4096): spacing 2.441e-04 s, each add moves  68 spacings = 0.016602 s (-6.51e-05)
+binade-by-binade model: t = 3597.207 s
+
+--- Example 9.28: Integer clock, float deltas
+after 1 year: delta from the int64 ns clock = 16.666668 ms
+float seconds at 1 year: spacing 2.000 s
+int64 nanoseconds overflow after 292.3 years; steady_clock::duration is nanoseconds: yes
+
+--- Example 9.29: A loop that takes its clock as a template parameter
+10000 frames, 15 hitches of 800 ms: invariants held on every frame: yes
+most steps in one frame: 15 (bound: max_frame / step = 14, +1 for the carry)
+dropped 8.250 s; steps run 12162 = sim time / step
+
+--- Example 9.30: Bit-identical replays need a fixed step
+fixed step,    60 Hz display: hash 46fb52be096942f2  y = 5.013251
+fixed step,    40 Hz display: hash 46fb52be096942f2  y = 5.013251
+variable step, 60 Hz display: hash 46fb52be096942f2  y = 5.013251
+variable step, 40 Hz display: hash 956744be68a48006  y = 4.972374
+
+--- Exercise answers
+9.5: frame rate for < 1 cm error: 491 Hz
+9.8: '>' instead of '>=': steps 0 1 1 1 1, alpha stuck at 1.0
+9.9: 144 Hz pattern: 0 0 1 0 1 0 0 1 0 1 0 1
+9.13: 144 Hz judder lines (Hz): 12 24 36 48 60 72
+9.14: jittered 60 Hz frames, acc from 0: 0 2 0 2 0 2 0 2  from dt/2: 1 1 1 1 1 1 1 1
+9.19: step cost 0.8 dt: 1 2 3 3 4 4 4 4 4 5 5 5 5 5 5 5 ... mean of last 20: 5.00
+9.22: t = 2^18: t + 1/60 - t = 0.03125; t = 2^19: 0.00000
+
+Chapter 9 examples: 143 checks passed, 0 failed

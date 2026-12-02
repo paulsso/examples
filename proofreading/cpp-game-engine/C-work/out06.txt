@@ -1,0 +1,196 @@
+
+--- Example 6.1: Copying a VertexBuffer duplicates it
+  ctor: allocated 1000 floats
+  copy ctor: DUPLICATED 1000 floats
+  sizes: original 1000, copy 1000
+  dtor: freed 1000 floats
+  dtor: freed 1000 floats
+
+--- Example 6.2: Moving a vector transfers three pointers
+construct 1000000 floats: 1 allocation
+copy: 1 allocation of 4000000 bytes, same data pointer: no
+move: 0 allocations, same data pointer: yes
+source after move (libstdc++): size 0, capacity 0
+sizeof(std::vector<float>) = 24 bytes = 3 pointers
+
+--- Example 6.3: Classifying expressions
+x                        lvalue
+++x                      lvalue
+x++                      prvalue
+x + 1                    prvalue
+42                       prvalue
+"orc"                    lvalue
+v[0]                     lvalue
+std::move(x)             xvalue
+static_cast<int&&>(x)    xvalue
+std::string("orc")       prvalue
+make_vec()               prvalue
+make_vec().x             xvalue
+std::move(s).size()      prvalue
+
+--- Example 6.4: std::move moves nothing
+after auto&& r = std::move(v): v.size() = 3, &r == &v: yes
+after w = my_move(v): w.size() = 3, v.size() = 0 (libstdc++)
+
+--- Example 6.5: Overload resolution picks the move
+take(s)                 -> take(const std::string&)
+take(std::move(s))      -> take(std::string&&)
+take(std::string("x")) -> take(std::string&&)
+take("x")               -> take(std::string&&)
+take(cs)                -> take(const std::string&)
+take(std::move(cs))     -> take(const std::string&)
+named rvalue reference  -> take(const std::string&)
+
+--- Example 6.6: Moved-from library objects
+unique_ptr  : get() == nullptr        yes  (specified)
+shared_ptr  : empty, use_count() = 0  yes  (specified)
+vector      : size() = 0                       (unspecified; libstdc++)
+short string: size() = 0                       (unspecified; libstdc++)
+long string : size() = 0                       (unspecified; libstdc++)
+after reuse : v.size() = 2, shortstr = goblin, longstr.empty() = yes
+
+--- Example 6.7: Moving elements out of a vector
+roster.size() = 3, names.size() = 3 (each element moved from)
+after clear and push_back: names.size() = 1, names[0] = bat
+
+--- Example 6.8: VertexBuffer specifies its moved-from state
+  ctor: allocated 1000 floats
+  move ctor: STOLE the buffer (no allocation)
+  original.size() = 0, moved.size() = 1000
+  copy ctor: DUPLICATED 0 floats
+  copy of the moved-from buffer: size 0
+  dtor: freed 0 floats
+  dtor: freed 1000 floats
+
+--- Example 6.9: The five members at work
+  ctor: allocated 1000 floats
+  copy ctor: DUPLICATED 1000 floats
+  move ctor: STOLE the buffer (no allocation)
+  -- leaving scope --
+  dtor: freed 1000 floats
+  dtor: freed 1000 floats
+
+--- Example 6.10: Copy assignment, including self-assignment
+  ctor: allocated 4 floats
+  ctor: allocated 8 floats
+  copy assign: DUPLICATED 8 floats
+  a.size() = 8, b.size() = 8
+  dtor: freed 8 floats
+  dtor: freed 8 floats
+
+--- Example 6.11: Move assignment
+  ctor: allocated 4 floats
+  ctor: allocated 8 floats
+  move assign: STOLE the buffer
+  a.size() = 8, b.size() = 0
+  dtor: freed 8 floats
+
+--- Example 6.12: A destructor silently disables moves
+Plain    { Tracer t; }                     copies 0  moves 1  is_move_constructible true
+WithDtor { Tracer t; ~WithDtor(); }        copies 1  moves 0  is_move_constructible true
+WithCopy { Tracer t; WithCopy(const&); }   copies 1  moves 0  is_move_constructible true
+
+--- Example 6.13: The rule of zero
+copy: 1 allocation (12000 bytes); move: 0 allocations
+Mesh nothrow-movable: yes, copyable: yes, special members written: 0
+
+--- Example 6.14: TextureHandle can be neither copied nor moved
+TextureHandle: copy-constructible no, move-constructible no
+unique_ptr<TextureHandle>: copy-constructible no, move-constructible yes
+
+--- Example 6.15: vector reallocation and noexcept
+capacity after each growth (libstdc++): 1 2 4 8 16
+9 emplace_backs, element relocations = 1 + 2 + 4 + 8 = 15
+noexcept move        : 15 moves,  0 copies
+throwing move        :  0 moves, 15 copies
+move-only, throwing  : 15 moves
+
+--- Example 6.16: Asking whether a move can throw
+VertexBuffer               nothrow move: true
+Texture (implicit)         nothrow move: true
+Sprite (implicit)          nothrow move: true
+std::string                nothrow move: true
+std::vector<float>         nothrow move: true
+std::shared_ptr<Texture>   nothrow move: true
+ThrowingMove               nothrow move: false
+WithDtor (copies)          nothrow move: false
+noexcept(VertexBuffer(std::declval<VertexBuffer>())) = true
+
+--- Example 6.17: Guaranteed elision
+return prvalue : 0 copies, 0 moves
+Buffer(Buffer(Buffer(10))) : 0 copies, 0 moves
+Pinned (no copy, no move) returned by value: value 7
+
+--- Example 6.18: Named return value optimization
+return named   : 0 copies, 0 moves (NRVO applied by GCC)
+
+--- Example 6.19: When NRVO cannot apply
+one of two locals    : 0 copies, 1 moves
+return a parameter   : 0 copies, 1 moves
+return h.b           : 1 copies, 0 moves
+return std::move(h.b): 0 copies, 1 moves
+
+--- Example 6.20: return std::move(local) is a pessimization
+return b            : 0 copies, 0 moves
+return std::move(b) : 0 copies, 1 moves
+
+--- Example 6.21: std::move of a const object copies
+std::move(const Buffer) : 1 copies, 0 moves
+move of struct { const Tracer t; } : 1 copies, 0 moves
+
+--- Example 6.22: A unique_ptr tree destroys itself
+destruction order: world player sword enemy
+
+--- Example 6.23: What a smart pointer occupies
+int*                                      8 bytes
+std::unique_ptr<int>                      8 bytes
+std::unique_ptr<int, decltype(lambda)>    8 bytes
+std::unique_ptr<int, void(*)(int*)>      16 bytes
+std::shared_ptr<int>                     16 bytes
+std::weak_ptr<int>                       16 bytes
+unique_ptr<int> trivially copyable: no
+
+--- Example 6.24: Passing ownership in and out of functions
+g after adopt: nullptr; zoo.size() = 2
+  Goblin stabs for 5 damage
+  Dragon breathes fire for 50 damage
+heights after update(1): 0.0 8.0
+
+--- Example 6.25: The course demo
+-- rule of five --
+  ctor: allocated 1000 floats
+  copy ctor: DUPLICATED 1000 floats
+  move ctor: STOLE the buffer (no allocation)
+  after move: moved.size()=1000, original is empty (valid but unspecified)
+-- unique_ptr: exclusive ownership --
+  [gpu] uploaded texture 'atlas.png' (id 1)
+  unique_ptr owns 'atlas.png'
+  [gpu] freed texture 'atlas.png' (id 1)
+-- shared_ptr: shared asset ownership --
+  'tileset.png' use_count = 3 (tex + 2 sprites)
+  after all owners reset, weak_ptr expired: yes — texture was freed
+  dtor: freed 1000 floats
+  dtor: freed 1000 floats
+
+--- Example 6.26: Counting owners and allocations
+use_count: alone 1, inside f(shared_ptr) 2, inside f(const shared_ptr&) 1
+after copying into a sprite 2, after moving it to another sprite 2
+allocate_shared: 1 allocation; shared_ptr(new T, ...): 2 allocations
+
+--- Example 6.27: A reference cycle and its fix
+shared_ptr parent: root.use_count() = 2, live nodes after scope = 2
+after breaking the cycle by hand: live nodes = 0
+weak_ptr parent: child sees parent 'root'
+weak_ptr parent : root.use_count() = 1, live nodes after scope = 0
+
+--- Example 6.28: A texture cache of weak_ptr
+two gets: loads 1, hits 1, same object yes, use_count 2
+after both owners reset: expired yes
+third get: loads 2, hits 1
+
+--- Exercise answers
+movable handle frees: 2
+17 emplace_backs: 31 relocations
+by-value parameter returned: 0 copies, 2 moves
+
+Chapter 6 examples: 104 checks passed, 0 failed

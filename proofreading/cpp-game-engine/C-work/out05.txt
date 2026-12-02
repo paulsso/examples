@@ -1,0 +1,147 @@
+
+--- Example 5.1: A Goblin is an Enemy
+sizeof(Vec2) = 8, sizeof(Enemy) = 16, sizeof(Goblin) = 16, sizeof(Dragon) = 16
+the Enemy subobject of a Goblin starts at byte 0
+is_base_of<Enemy, Goblin>: true, is_base_of<Goblin, Enemy>: false
+
+--- Example 5.2: The course's demo_polymorphism
+  Goblin stabs for 5 damage
+    now at (1.0, 0.0)
+  Dragon breathes fire for 50 damage
+    now at (10.0, 8.0)
+  found the dragon at 10 via dynamic_cast
+
+--- Example 5.3: Virtual and non-virtual calls
+through Announcer&: who() = Announcer, vwho() = Herald
+through Herald&:    who() = Herald, vwho() = Herald
+
+--- Example 5.4: A misspelled override
+TypoGoblin after e.update(1): (1.0, 0.0), Enemy::update ran
+after t.udpate(1):            (6.0, 0.0), a new function, never called through Enemy&
+
+--- Example 5.5: Abstract and final, asked of the compiler
+is_abstract:    Enemy true, Goblin false, Dragon false, IRenderer true
+is_polymorphic: Enemy true, Vec2 false
+is_final:       Goblin false, Dragon true, ConsoleRenderer true
+
+--- Example 5.6: A test double for IRenderer
+clear 1, draw_glyph 22, draw_text 1, present 1, width 21, height 22
+virtual calls made by one draw_scene: 68
+
+--- Example 5.7: Virtual calls in constructors and destructors
+Derived:     ctor:Base ctor:Derived dtor:Derived dtor:Base 
+
+--- Example 5.8: Destroying through a base pointer
+alive before reset: 1
+alive after the unique_ptr<Enemy> died: 0, coins dropped: 30
+has_virtual_destructor<Enemy>: true
+
+--- Example 5.9: Slicing a HealthPack
+sizeof(Pickup) = 16, sizeof(HealthPack) = 16, heal at byte 12
+ref.kind() = health pack, copy.kind() = pickup
+std::vector<Pickup> holds a: pickup
+
+--- Example 5.10: dynamic_cast and typeid
+typeid(*e).name() = 6Goblin  dynamic_cast<Dragon*>: nullptr
+typeid(*e).name() = 6Dragon  dynamic_cast<Dragon*>: the dragon
+typeid(enemies[0]).name() = P5Enemy (static type Enemy*)
+dynamic_cast<Dragon&>(goblin) throws std::bad_cast
+
+--- Example 5.11: The vptr is the first word
+sizeof(Plain) = 4, sizeof(Circle) = 16, alignof(Circle) = 8
+offset of scale = 8, offset of r = 12
+
+--- Example 5.12: Reading the vtable
+two Circles share a vptr: yes; the Square's differs: yes
+vtable[-1] == &typeid(Circle): yes; vtable[-2] (offset-to-top) = 0
+slot 2 (area) differs between Circle and Square: yes
+c1.area() = 3.1415927, sq.area() = 1.0
+
+--- Example 5.13: Pointers to virtual member functions
+sizeof(&Enemy::update) = 16 bytes
+&Shape::area   ptr = 17, adj = 0 -> slot byte offset 16
+&Enemy::attack ptr = 17 -> slot byte offset 16
+&Enemy::update ptr = 25 -> slot byte offset 24
+&Vec2::length  low bit = 0 (an ordinary function address)
+(e.*step)(1) on a Dragon moved it to (10.0, 8.0)
+
+--- Example 5.14: Two bases, two vptrs
+sizeof(Beacon) = 32; Shape at 0, scale at 8, Pinger at 16, r at 24
+primary vtable offset-to-top = 0, secondary = -16
+both RTTI slots point at typeid(Beacon): yes
+
+--- Example 5.15: Thunks find the whole object
+p->ping() = 10
+dynamic_cast<void*>(p) is 16 bytes before p; static_cast<Beacon*>(p) agrees: yes
+beacons alive before the unique_ptr<Pinger> dies: 1
+beacons alive after: 0
+
+--- Example 5.16: Which function sits in slot 3
+slot 3 (update): Goblin == TypoGoblin: yes, Goblin == Dragon: no
+slot 2 (attack): Goblin == TypoGoblin: no
+update() is at byte offset 24 of the vtable: the 24 in jmp *24(%rax)
+
+--- Example 5.17: Devirtualization does not change results
+60 steps of 1/60 s: through Enemy& y = 7.999974, through Dragon& y = 7.999974
+bitwise identical: yes
+
+--- Example 5.18: The constant in the final call
+Dragon's velocity Vec2{0, -2} as two .long words: 0 -1073741824
+
+--- Example 5.19: A known dynamic type folds to a constant
+dragon_local_y() = 8.0; bits of 8.0f = 1090519040
+bits of 9.0f = 1091567616, bits of 3.14159265f = 1078530011
+
+--- Example 5.20: Both paths of a speculative call
+Goblin (guess right):        (1.0, 0.0)
+SprintGoblin (guess wrong):  (3.0, 0.0)
+
+--- Example 5.21: Counting target changes
+2000000 calls on 2 objects: target changes sorted 1, shuffled 998612 (0.4993 per call)
+measured 2.91 vs 7.32 ns/call: ratio 2.5, extra 4.41 ns/call, 8.8 ns = 18.5 cycles per miss
+
+--- Example 5.22: Sorting by type restores the easy pattern
+target changes after grouping: 1
+sum of areas: sorted 4141592.7, shuffled 4141592.7, grouped 4141592.7
+
+--- Example 5.23: std::variant as a tagged union
+sizeof(ShapeV) = 8, index 0, holds CircleV: yes
+after v = SquareV{3}: index 1, get_if<CircleV> is nullptr
+std::get<CircleV>(v) throws bad_variant_access: yes
+
+--- Example 5.24: std::visit with overloaded lambdas
+area_of(CircleV{1}) = 3.1415927, area_of(SquareV{3}) = 9.0
+sum over the shuffled list: 4141592.7 (virtual: 4141592.7)
+
+--- Example 5.25: Bytes per shape
+vector<unique_ptr<Shape>>: 8-byte pointer + 16-byte heap object = 24 bytes, 1 allocation per shape
+vector<ShapeV>: 8 bytes in place, 0 allocations per shape
+
+--- Example 5.26: A concept as a static interface
+sizeof(CircleS) = 4, HasArea<CircleS> true, HasArea<int> false
+circles r = 1, 2, 3: 43.9823 (14 pi = 43.9823); squares s = 2, 3: 13.0
+
+--- Example 5.27: The curiously recurring template pattern
+crtp_area(circle r=2) = 12.5664, crtp_area(square s=3) = 9.0
+sizeof(CircleC) = 4, sizeof(CircleCV) = 16 (with a virtual destructor)
+
+--- Example 5.28: One array per type
+1000000 circles + 1000000 squares: total 4141592.7, type tests per element: 0
+bytes per shape: 4 (circle), 4 (square)
+
+--- Exercise answers
+5.1:
+  Orc smashes for 12 damage
+    now at (1.0, 0.0)
+5.4: draw_scene virtual calls 68; with width() hoisted 48
+5.5: ctor:Base ctor:Derived ctor:MostDerived dtor:MostDerived dtor:Derived dtor:Base 
+5.9: 4GridIiE P5Enemy 6Dragon
+5.10: sizeof WithVirtual 24, WithoutVirtual 16
+5.11: &ThreeMethods::f/g/h ptr = 17 25 33
+5.13: sizeof(Beacon2) 24, Shape at 8, scale at 16, r at 20, offset-to-top -8
+5.14: converting a null Beacon* to Pinger* gives null: yes
+5.20: alternating list of 1000: 999 changes
+5.21: P(neighbours differ) = 0.5000003, expected changes = 1000000.0, observed 998612
+5.23: sizeof variant<char, double> 16, variant<Vec2, float> 12
+
+Chapter 5 examples: 103 checks passed, 0 failed

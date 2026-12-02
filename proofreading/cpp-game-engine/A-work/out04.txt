@@ -1,0 +1,163 @@
+
+--- Example 4.1: A macro evaluates its argument more than once
+CLAMP(roll(5), 0, 10)    = 5   roll() called 3 times
+my_clamp(roll(5), 0, 10) = 5   roll() called 1 time
+CLAMP(roll(15), 0, 10)   = 10  roll() called 2 times
+
+--- Example 4.2: One template, two instantiations
+my_clamp(15, 0, 10)      = 10    (T = int)
+my_clamp(3.7f, 0.f, 1.f) = 1     (T = float)
+std::clamp agrees: yes
+
+--- Example 4.3: Each instantiation is a separate function
+instantiation_calls<int>  : third call returns 3
+instantiation_calls<float>: first call returns 1
+_Z8my_clampIiET_S0_S0_S0_ demangles to: int my_clamp<int>(int, int, int)
+
+--- Example 4.4: Deduction must agree, or be told
+my_clamp<double>(15, 0, 10.5)           = 10.5
+my_clamp(15, 0, static_cast<int>(10.5)) = 10
+
+--- Example 4.5: What deduction strips
+by_value(T):  ci -> int, arr -> int*, "goblin" -> const char*
+by_ref(T&):   ci -> const int, arr -> int[4]
+by_fwd(T&&):  n -> int&, 5 -> int
+
+--- Example 4.6: Templates and non-templates in one overload set
+pick(7)   -> non-template pick(int)
+pick(7L)  -> template pick<T>
+pick('a') -> template pick<T>
+my_clamp("zombie", "goblin", "orc") = "orc"
+
+--- Example 4.7: Two-phase lookup
+g(1) called directly      -> g(int)
+g(1) inside call_g<int>   -> g(double)
+
+--- Example 4.8: Dependent names: ADL and typename
+describe_dep(Tile)         -> game::label(Tile)
+first_or({40, 25}, -1)     -> 40
+first_or({}, -1)           -> -1
+
+--- Example 4.9: The course's templates and STL tour
+my_clamp(15, 0, 10)       = 10
+my_clamp(3.7f, 0.f, 1.f)  = 1
+tilemap (6x3):
+  ......
+  ..##..
+  ......
+draw order   : background(0) tree(3) player(5) ui_healthbar(10) 
+texture_ids["slime.png"] = 3
+first sprite above layer 4: player
+total damage dealt: 54
+
+--- Example 4.10: Counting allocations: flat against nested
+Grid<char>(6, 3)            : 1 allocation
+vector<vector<char>>(3, row): 5 allocations (1 temporary row + 1 outer + 3 rows)
+&at(1,0) - &at(0,0) = 1, &at(0,1) - &at(0,0) = 6, &at(0,1) - &at(5,0) = 1
+
+--- Example 4.11: in_bounds and the neighbours of a cell
+neighbours inside a 10x6 grid: corner 2, edge 3, interior 4
+sum over all 60 cells = 208 = 2 * (6*9 + 10*5)
+
+--- Example 4.12: Instantiation is lazy, and traits can be fooled
+sizeof(Grid<char>) = 32, sizeof(Grid<unique_ptr<int>>) = 32
+is_constructible_v<Grid<unique_ptr<int>>, int, int> = true
+is_copy_constructible_v<vector<unique_ptr<int>>>   = true
+
+--- Example 4.13: Specializations: is_grid and vector<bool>
+is_grid_v<Grid<int>> = 1, is_grid_v<std::vector<int>> = 0
+vector<bool>::reference is bool&: no
+vector<bool>(1).capacity() = 64 bits
+
+--- Example 4.14: The size as a template argument
+sizeof(FixedGrid<char, 6, 3>) = 18, sizeof(FixedGrid<int, 10, 6>) = 240
+FixedGrid<char,6,3> and FixedGrid<char,3,6> are different types: yes
+heap allocations to create one: 0
+
+--- Example 4.15: How a vector grows
+capacities: 1 2 4 8 16 32 64 128 256 512 1024
+11 reallocations for 1000 push_backs; 1023 elements moved in total
+with reserve(1000): 1 allocation
+
+--- Example 4.16: The asset registry and operator[]
+size 3; contains("missing.png") = false; find == end: yes
+at("missing.png") throws std::out_of_range
+operator[]("missing.png") returns 0, and size is now 4
+load factor <= max_load_factor (1.0): yes
+
+--- Example 4.17: Iterators, ranges and accumulate
+damage total: accumulate 54, pointer loop 54, list 54
+accumulate({0.5, 0.5, 0.5}, 0)   = 0
+accumulate({0.5, 0.5, 0.5}, 0.0) = 1.5
+
+--- Example 4.18: Sorting the draw list
+std::sort        : background(0) tree(3) player(5) ui_healthbar(10)
+std::ranges::sort: background(0) tree(3) player(5) ui_healthbar(10)
+stable_sort ties : grass(0) bush(0) rock(3) tree(3)
+
+--- Example 4.19: find_if, remove and erase_if
+first sprite above layer 4: player (index 2)
+first sprite above layer 99: end()
+after std::remove: size 6, kept 3: 30 12 7
+std::erase_if: erased 3, size 3: 30 12 7
+
+--- Example 4.20: A lambda is an object
+sizeof: [] 1, [hp, dt] 8, [&hp] 8, struct DamageOverTime 8
+by_val(10) = 95, by_hand(10) = 95
+after hp = 40: by_val(0) = 100, by_ref() = 40
+
+--- Example 4.21: Templates against std::function
+apply_twice(add3, 1) = 7, through std::function = 7
+two identical lambdas have the same type: no
+sizeof(std::function<int(int)>) = 32
+std::function heap allocations: 16-byte closure 0, 24-byte closure 1
+
+--- Example 4.22: Constraints stated in the signature
+Clampable<int> = 1, Clampable<std::string> = 1, Clampable<Vec2> = 0
+is_constructible_v<CheckedGrid<unique_ptr<int>>, int, int> = false
+StrictGrid<int> valid: 1, StrictGrid<unique_ptr<int>> valid: 0
+
+--- Example 4.23: The VectorSpace concept and lerp
+lerp<Vec2>((0,0), (10,20), 0.25) = (2.5, 5)
+lerp<double>(0, 10, 0.25) = 2.5, computed by the compiler
+VectorSpace: double 1, Vec2 1, std::string 0, int 0
+
+--- Example 4.24: Structural satisfaction
+VectorSpace<Color> = 1, InnerProductSpace<Color> = 0, VectorSpace<complex<double>> = 1
+lerp(red, blue, 0.5) = (0.5, 0, 0.5)
+DeclaredVectorSpace: Color 1, Vec2 0
+
+--- Example 4.25: Subsumption picks the more constrained overload
+norm_kind(Vec2{}) -> InnerProductSpace overload
+norm_kind(1.0)    -> VectorSpace overload
+norm_kind(Color{}) -> VectorSpace overload
+
+--- Example 4.26: A re-typed constraint is a different constraint
+InnerProductSpaceCopy<Vec2> = 1
+norm_kind2(Vec2{}) well-formed: 0 (ambiguous)
+norm_kind2(1.0)    well-formed: 1 (only one candidate viable)
+
+--- Example 4.27: enable_if, if constexpr and concepts
+norm_kind17(Vec2{}) -> Euclidean (enable_if)
+norm_kind17(1.0)    -> generic (enable_if)
+length(Vec2{3, 4}) = 5, length(-2.5) = 2.5
+
+--- Exercise answers
+4.1: CLAMP(i++, 0, 10) with i = 5 -> 7, i = 8
+4.3: instantiations in main.cpp: my_clamp 2, Grid 2
+4.5: by_ref("goblin") -> const char[7], by_value("goblin") -> const char*
+4.9: index of (4,2) = 16; index 13 -> (1,2)
+4.10: floats per 64-byte cache line = 16
+4.12: Grid<bool>(8, 8) constructs: 8x8
+4.13: sizeof(FixedGrid<int,10,6>) = 240
+4.14: 100 push_backs -> 8 reallocations, capacity 128
+4.18: accumulate 4 x 2.5f: init 0 -> 8, init 0.0f -> 10
+4.19: sprites above layer 4: 2
+4.20: sizeof([double, char]) = 16
+4.22: VectorSpace<Quat> = 1; |lerp(1, i, 0.5)| = 0.7071
+4.23: VectorSpace int 0, float 0, double 1, long double 1
+4.6: f(2.5, 0, 1) -> T, int, int; f(5, 0, 1) well-formed: 0
+4.24: Clampable<const char*> = 1
+4.26: norm_kind3(Vec2{}) picks the trivially-copyable overload: 1
+
+Chapter 4 examples: 104 checks passed, 0 failed

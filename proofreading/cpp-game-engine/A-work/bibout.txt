@@ -1,0 +1,89 @@
+problems []
+ Glenn Fiedler, Fix Your Timestep! (2004, article) — the accumulator loop and render interpolation.
+ Ernst Hairer, Christian Lubich, Gerhard Wanner, Geometric Numerical Integration, 2nd ed. (2006) — symplectic m
+ Christer Ericson, Real-Time Collision Detection (2004) — SAT, GJK, Minkowski sums, continuous collision.
+ Elmer Gilbert, Daniel Johnson, S. Sathiya Keerthi, A Fast Procedure for Computing the Distance Between Complex
+ Gino van den Bergen, Collision Detection in Interactive 3D Environments (2003).
+ Ken Shoemake, Animating Rotation with Quaternion Curves, SIGGRAPH (1985) — slerp.
+ J. J. Sakurai and Jim Napolitano, Modern Quantum Mechanics, 2nd ed. (2011) — SU(2), spin-1/2 rotations and the
+ Jason Gregory, Game Engine Architecture, 3rd ed. (2018).
+ Robert Nystrom, Game Programming Patterns (2014) — game loop, observer, event queue, component.
+ Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, Design Patterns (1994) — observer, decorator, strate
+ Itanium C++ ABI (CodeSourcery et al., 2001 onward) — object and vtable layout.
+ Karel Driesen and Urs Hölzle, The Direct Cost of Virtual Function Calls in C++, OOPSLA (1996).
+ Andrew Sutton, Bjarne Stroustrup, Gabriel Dos Reis, Concepts Lite: Constraining Templates with Predicates, WG2
+ Ulrich Drepper, What Every Programmer Should Know About Memory (2007).
+ John Hennessy and David Patterson, Computer Architecture: A Quantitative Approach, 6th ed. (2017).
+ Samuel Williams, Andrew Waterman, David Patterson, Roofline: An Insightful Visual Performance Model for Multic
+ Mike Acton, Data-Oriented Design and C++, CppCon (2014, talk).
+ Peter Hart, Nils Nilsson, Bertram Raphael, A Formal Basis for the Heuristic Determination of Minimum Cost Path
+ Ira Pohl, Heuristic Search Viewed as Path Finding in a Graph, Artificial Intelligence (1970) — weighted A*.
+ Jack Bresenham, Algorithm for Computer Control of a Digital Plotter, IBM Systems Journal (1965).
+ Gene Amdahl, Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities, AFIPS 
+ Robert Blumofe and Charles Leiserson, Scheduling Multithreaded Computations by Work Stealing, JACM (1999); Dav
+ David Goldberg, What Every Computer Scientist Should Know About Floating-Point Arithmetic, ACM Computing Surve
+ Paul Bettner and Mark Terrano, 1500 Archers on a 28.8: Network Programming in Age of Empires and Beyond, GDC (
+ B. Stroustrup, The C++ Programming Language, 4th ed., Addison-Wesley, 2013.
+ ISO/IEC 14882:2020, Programming languages — C++, International Organization for Standardization, 2020.
+ S. Meyers, Effective Modern C++, O'Reilly Media, 2014.
+ J. Gregory, Game Engine Architecture, 3rd ed., CRC Press, 2018.
+ R. Nystrom, Game Programming Patterns, Genever Benning, 2014.
+ A. Williams, C++ Concurrency in Action, 2nd ed., Manning, 2019.
+ B. Stroustrup, The Design and Evolution of C++, Addison-Wesley, 1994.
+ ISO/IEC 9899:2011, Information technology — Programming languages — C, International Organization for Standard
+ S. Meyers, Effective C++, 3rd ed., Addison-Wesley, 2005.
+ H. Sutter, Exceptional C++, Addison-Wesley, 2000.
+ D. Abrahams, Exception-Safety in Generic Components, Lecture Notes in Computer Science 1766, Springer, 2000.
+ K. Shoemake, Animating Rotation with Quaternion Curves, Computer Graphics (Proceedings of SIGGRAPH), 1985.
+ J. Stuelpnagel, On the Parametrization of the Three-Dimensional Rotation Group, SIAM Review, 1964.
+ J. B. Kuipers, Quaternions and Rotation Sequences, Princeton University Press, 1999.
+ J. J. Sakurai and J. Napolitano, Modern Quantum Mechanics, 2nd ed., Addison-Wesley, 2011.
+ D. Goldberg, What Every Computer Scientist Should Know About Floating-Point Arithmetic, ACM Computing Surveys,
+ D. Vandevoorde, N. M. Josuttis and D. Gregor, C++ Templates: The Complete Guide, 2nd ed., Addison-Wesley, 2017
+ A. A. Stepanov and P. McJones, Elements of Programming, Addison-Wesley, 2009.
+ A. Sutton, B. Stroustrup and G. Dos Reis, Concepts Lite: Constraining Templates with Predicates, WG21 N3580, 2
+ N. M. Josuttis, The C++ Standard Library: A Tutorial and Reference, 2nd ed., Addison-Wesley, 2012.
+ S. B. Lippman, Inside the C++ Object Model, Addison-Wesley, 1996.
+ CodeSourcery et al., Itanium C++ ABI, 2001 (maintained online).
+ K. Driesen and U. Hölzle, The Direct Cost of Virtual Function Calls in C++, Proceedings of OOPSLA, ACM, 1996.
+ E. Gamma, R. Helm, R. Johnson and J. Vlissides, Design Patterns: Elements of Reusable Object-Oriented Software
+ N. M. Josuttis, C++ Move Semantics: The Complete Guide, self-published, 2020.
+ H. E. Hinnant, P. Dimov and D. Abrahams, A Proposal to Add Move Semantics Support to the C++ Language, WG21 pa
+ R. Smith, Guaranteed Copy Elision Through Simplified Value Categories, WG21 paper P0135R1, 2016.
+ U. Drepper, What Every Programmer Should Know About Memory, Red Hat, 2007.
+ J. L. Hennessy and D. A. Patterson, Computer Architecture: A Quantitative Approach, 6th ed., Morgan Kaufmann, 
+ S. Williams, A. Waterman and D. Patterson, Roofline: An Insightful Visual Performance Model for Multicore Arch
+ J. D. C. Little, A Proof for the Queuing Formula: L = λW, Operations Research, 1961.
+ S. Sattolo, An Algorithm to Generate a Random Cyclic Permutation, Information Processing Letters, 1986.
+ M. Acton, Data-Oriented Design and C++, CppCon, 2014.
+ P. Briggs and L. Torczon, An Efficient Representation for Sparse Sets, ACM Letters on Programming Languages an
+ G. Fiedler, Fix Your Timestep!, Gaffer On Games (online article), 2004.
+ J. E. Bresenham, Algorithm for Computer Control of a Digital Plotter, IBM Systems Journal, 1965.
+ E. Hairer, C. Lubich and G. Wanner, Geometric Numerical Integration, 2nd ed., Springer, 2006.
+ A. V. Oppenheim and R. W. Schafer, Discrete-Time Signal Processing, 3rd ed., Prentice Hall, 2010.
+ C. Ericson, Real-Time Collision Detection, Morgan Kaufmann, 2005.
+ E. G. Gilbert, D. W. Johnson and S. S. Keerthi, A Fast Procedure for Computing the Distance Between Complex Ob
+ I. Millington, Game Physics Engine Development, 2nd ed., Morgan Kaufmann, 2010.
+ M. Müller, B. Heidelberger, M. Hennix and J. Ratcliff, Position Based Dynamics, Journal of Visual Communicatio
+ M. Macklin, M. Müller and N. Chentanez, XPBD: Position-Based Simulation of Compliant Constrained Dynamics, Pro
+ J. Pineda, A Parallel Algorithm for Polygon Rasterization, Computer Graphics (Proceedings of SIGGRAPH '88), 19
+ X. Wu, An Efficient Antialiasing Technique, Computer Graphics (Proceedings of SIGGRAPH '91), 1991.
+ J. F. Hughes, A. van Dam, M. McGuire, D. F. Sklar, J. D. Foley, S. K. Feiner and K. Akeley, Computer Graphics:
+ E. W. Dijkstra, A Note on Two Problems in Connexion with Graphs, Numerische Mathematik, 1959.
+ P. E. Hart, N. J. Nilsson and B. Raphael, A Formal Basis for the Heuristic Determination of Minimum Cost Paths
+ I. Pohl, Heuristic Search Viewed as Path Finding in a Graph, Artificial Intelligence, 1970.
+ D. B. Johnson, Efficient Algorithms for Shortest Paths in Sparse Networks, Journal of the ACM, 1977.
+ M. Likhachev, G. Gordon and S. Thrun, ARA*: Anytime A* with Provable Bounds on Sub-Optimality, Advances in Neu
+ T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, Introduction to Algorithms, 3rd ed., MIT Press, 2009
+ S. J. Russell and P. Norvig, Artificial Intelligence: A Modern Approach, 3rd ed., Prentice Hall, 2010.
+ M. Herlihy and N. Shavit, The Art of Multiprocessor Programming, Morgan Kaufmann, 2008.
+ H.-J. Boehm and S. V. Adve, Foundations of the C++ Concurrency Memory Model, ACM SIGPLAN Conference on Program
+ P. Sewell, S. Sarkar, S. Owens, F. Zappa Nardelli and M. O. Myreen, x86-TSO: A Rigorous and Usable Programmer'
+ G. M. Amdahl, Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities, AFIPS
+ R. D. Blumofe and C. E. Leiserson, Scheduling Multithreaded Computations by Work Stealing, Journal of the ACM,
+ D. Chase and Y. Lev, Dynamic Circular Work-Stealing Deque, ACM Symposium on Parallelism in Algorithms and Arch
+ M. Matsumoto and T. Nishimura, Mersenne Twister: A 623-Dimensionally Equidistributed Uniform Pseudo-Random Num
+ D. Lemire, Fast Random Integer Generation in an Interval, ACM Transactions on Modeling and Computer Simulation
+ N. J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM, 2002.
+ W. Kahan, Further Remarks on Reducing Truncation Errors, Communications of the ACM, 1965.
+ P. Bettner and M. Terrano, 1500 Archers on a 28.8: Network Programming in Age of Empires and Beyond, Game Deve

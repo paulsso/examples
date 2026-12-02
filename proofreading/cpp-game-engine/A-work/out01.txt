@@ -1,0 +1,151 @@
+
+--- Example 1.1: C++ rejects implicit conversions C allows
+void* -> int* implicitly: no
+int* -> void* implicitly: yes
+type of "orc": const char[4]
+static_cast<int*>(malloc(...)) compiles: yes
+
+--- Example 1.2: Valid in both, different meaning
+sizeof('a') = 1   (C: sizeof(int) = 4)
+sizeof(true) = 1  (C11: true is the int 1)
+sizeof(struct Empty) = 1
+
+--- Example 1.3: The course's Chapter 1 demo
+after apply_damage(hp, 35): hp = 65
+  int: 42
+  float: 3.5
+  string: "goblin"
+  spawned slime (hp 100, level 1)
+  spawned orc (hp 250, level 1)
+  spawned dragon (hp 5000, level 20)
+3 meters = 96 pixels (units::PIXELS_PER_METER)
+loot (3 items): sword potion gem 
+
+--- Example 1.4: Which language the compiler is speaking
+__cplusplus = 202002L (C++20)
+sizeof(int) = 4, sizeof(long) = 8, sizeof(void*) = 8 (LP64)
+
+--- Example 1.5: apply_damage by reference and by pointer
+C++ apply_damage(hp, 35):   hp = 65
+C   apply_damage_c(&hp, 35): hp = 65
+
+--- Example 1.6: Assigning through a reference
+after r = b; b = 7:  a = 2, b = 7, r = 2
+&r == &a: true
+
+--- Example 1.7: A const reference to a temporary
+const int& five = 2 + 3;  five = 5
+show("goblin"):
+  construct Tracked("goblin")
+  inside show: goblin
+  destroy   Tracked("goblin")
+  back in main
+
+--- Example 1.8: A reference member is a pointer underneath
+sizeof(HoldsRef) = 8, sizeof(int*) = 8
+alignof(HoldsRef) = 8, sizeof(CharThenRef) = 16
+but sizeof(int&) = 4 = sizeof(int)
+
+--- Example 1.9: Vec2 and std::string at a call
+Vec2:        sizeof 8, alignof 4, trivially copyable yes
+std::string: sizeof 32, trivially copyable no
+dot by value = 9.5, dot by const& = 9.5
+
+--- Example 1.10: push_back can move every element
+capacity before the 5th push_back: 4, after: 8
+a reference taken before is dangling; index 0 still reads 100
+
+--- Example 1.11: Three functions named describe
+  int: 42
+  float: 3.5
+  string: "goblin"
+
+--- Example 1.12: Mangled names, demangled
+_ZL8describei            -> describe(int)
+_ZL8describef            -> describe(float)
+_ZL12apply_damageRii     -> apply_damage(int&, int)
+_Z11course_mainiPPc      -> course_main(int, char**)
+_ZL8describeRKNSt7__cxx11...EE -> describe(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+apply_damage_c           -> not a C++ mangled name (status -2)
+
+--- Example 1.13: Ranking conversion sequences
+pick('a')      -> pick(int)   char -> int is a promotion
+pick(short{1}) -> pick(int)   short -> int is a promotion
+pick(true)     -> pick(int)   bool -> int is a promotion
+pick(2.5f)     -> pick(float) exact match
+pick("goblin") -> pick(const std::string&) user-defined conversion
+pick(2.5)      -> ambiguous    double -> int and double -> float tie
+
+--- Example 1.14: Which describe calls compile
+describe(int)          compiles
+describe(float)        compiles
+describe(char)         compiles
+describe(bool)         compiles
+describe(const char*)  compiles
+describe(double)       ambiguous
+describe(long)         ambiguous
+describe(unsigned)     ambiguous
+
+--- Example 1.15: Two arguments, two candidates
+place(1, 1.0)   -> place(int, double)
+place(1.0, 1)   -> place(double, int)
+place(1, 1)     -> ambiguous
+place(1.0, 1.0) -> ambiguous
+
+--- Example 1.16: spawn_enemy with defaults
+  spawned slime (hp 100, level 1)
+  spawned orc (hp 250, level 1)
+  spawned dragon (hp 5000, level 20)
+
+--- Example 1.17: A default argument is evaluated at each call
+  slime gets id 1
+  bat gets id 2
+  boss gets id 99
+  rat gets id 3
+next_id() was called 3 times
+
+--- Example 1.18: The same name in three namespaces
+3 m = 96 px; g on Earth 9.81, on the Moon 1.62, units::GRAVITY 9.81
+
+--- Example 1.19: Argument-dependent lookup finds engine::describe
+  entity #7
+  int: 7
+
+--- Example 1.20: What the type of a constant is
+decltype(units::PIXELS_PER_METER) is const float: yes; sizeof 4
+units::GRAVITY / 2 = 4.905
+
+--- Example 1.21: A macro is text, a function is a function
+SQUARE(1 + 2) = 5,  square(1 + 2) = 9
+MAX(a, ++b) = 7, b = 7;  max_int(a, ++b) = 6, b = 6
+
+--- Example 1.22: Constants computed by the compiler
+meters_to_pixels(3) = 96 (static_assert'ed)
+800x600 screen in 32-px tiles: 25 x 19; std::array size 25
+
+--- Example 1.23: What auto deduces
+auto total = loot.size();  -> std::size_t, value 3
+auto a = cref;  -> int (a = 1 compiles); auto& b = cref; -> const int&
+auto d = {1, 2}; -> std::initializer_list<int> of size 2
+
+--- Example 1.24: Copies made by a range-for
+for (auto item : loot):        3 copies
+for (const auto& item : loot): 0 copies
+characters counted (twice): 28
+
+--- Example 1.25: std::string and std::vector manage their own memory
+name = "goblin king", size 11
+empty capacity 15; "fifteen chars!!" (15 chars) in the object: yes
+16 chars in the object: no
+vector capacity after each push_back: 1 2 4 4 8 8 8 8 16
+
+--- Exercise answers
+Ex 1.1: sizeof('a') 1, sizeof("a") 2
+Ex 1.5: after swap x = 8, y = 3
+Ex 1.7: sizeof {char,int&,char} 24, {char,char,int&} 16
+Ex 1.9: spawn_enemy(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int, int)
+  a gets id 1
+  b gets id 12
+Ex 1.21: 8 allocations, 127 elements moved, final capacity 128
+
+Chapter 1 examples: 90 checks passed, 0 failed

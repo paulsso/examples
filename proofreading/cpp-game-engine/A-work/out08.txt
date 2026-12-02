@@ -1,0 +1,127 @@
+
+--- Example 8.1: Component sets against class trees
+3 component types (T = transform, V = velocity, H = health):
+  {} {T} {V} {T,V} {H} {T,H} {V,H} {T,V,H}
+  -> 8 possible component sets, 7 non-empty
+10 component types -> 1024 sets: 10 structs, or up to 1024 classes
+
+--- Example 8.2: Components are plain data
+sizeof: Entity 4, Vec2 8, TransformComp 12, VelocityComp 8, HealthComp 4
+alignof: TransformComp 4, HealthComp 4
+aggregate: yes, trivially copyable: yes, standard layout: yes
+trivially default constructible: no (default member initializers), polymorphic: no
+HealthComp{}.hp = 100, TransformComp{}.rotation = 0.0
+
+--- Example 8.3: The course's demo_ecs
+entities: player(move+hp), arrow(move), chest(hp) — 3 total
+frame 1: player at (1.0, 0.5), arrow at (10.0, 5.0), reaped 0 entities
+frame 2: player at (2.0, 1.0), arrow at (15.0, 5.0), reaped 1 entities
+frame 3: player at (3.0, 1.5), arrow at (20.0, 5.0), reaped 0 entities
+entities remaining: 2 (the chest died to poison on frame 2)
+player hp after 3 frames: 12
+
+--- Example 8.4: Inside one component table
+inserted keys 1 2 3 4 5; iteration visits: 5 4 3 2 1
+std::hash<Entity>{}(42) = 42; bucket_count = 13; bucket of key 3 = 3
+200000 keys: bucket_count = 351061, load_factor = 0.570, max_load_factor = 1.0
+
+--- Example 8.5: operator[] creates a component
+healths.size() = 0, contains(arrow): no
+after reading w.healths[arrow].hp (= 100): healths.size() = 1
+after poison_system(w, 6): arrow hp = 94
+find() on a fresh world: end(), healths.size() = 0
+
+--- Example 8.6: Counting the join in movement_system
+1000 entities: 750 transforms, 333 velocities
+one movement frame: 333 finds, 250 hits, 83 misses; matches movement_system: yes
+
+--- Example 8.7: Three ways to erase while iterating
+removed: reap_system 3, erase(it) loop 3, std::erase_if 3
+survivors identical: yes; survivors: 1 2 4 5 7 8 10
+
+--- Example 8.8: The cost of destroying one at a time
+reap_system destroyed 1000 of 10000; 9000 remain; transforms 9000, healths 9000
+alive_ elements scanned by 1000 erase-remove calls: 9500500
+one batched remove_if pass would scan: 10000
+
+--- Example 8.9: Four archetypes from three bits
+signature  set       entities
+0b001      {P}       33334
+0b111      {P,V,H}   66667
+0b101      {P,H}     66666
+0b011      {P,V}     33333
+
+--- Example 8.10: Which tables a query visits
+query {P}      visits 4 of 4 tables, 200000 entities
+query {P,V}    visits 2 of 4 tables, 100000 entities
+query {H}      visits 2 of 4 tables, 133333 entities
+query {V,H}    visits 1 of 4 tables, 66667 entities
+
+--- Example 8.11: A small world as tables
+  table 0 {P}      ents [0 3]
+  table 1 {P,V}    ents [1 4]
+  table 2 {P,V,H}  ents [2]
+  table 3 {P,H}    ents [5]
+  where_: e0->(0,0) e1->(1,0) e2->(2,0) e3->(0,1) e4->(1,1) e5->(3,0)
+entity 4: table 1 row 1, position (4, 0)
+index consistent: yes
+
+--- Example 8.12: Hash-map joins against columns
+200000 entities, 4 archetypes, 20 movement frames
+hash-map lookups: 2000000; column rows visited: 2000000
+max |position difference| = 0; columns faster: yes
+
+--- Example 8.13: What a query callback costs
+sizeof closure: [dt] 8, [&calls] 8, [] 1; std::function 32
+two identical lambdas have distinct types: yes
+each({P,V}) through the lambda and through std::function: 4 calls
+
+--- Example 8.14: add_velocity step by step
+before add_velocity(0, ...):
+  table 0 {P}      ents [0 3]
+  table 1 {P,V}    ents [1 4]
+  table 2 {P,V,H}  ents [2]
+  table 3 {P,H}    ents [5]
+after:
+  table 0 {P}      ents [3]
+  table 1 {P,V}    ents [1 4 0]
+  table 2 {P,V,H}  ents [2]
+  table 3 {P,H}    ents [5]
+  where_: e0->(1,2) e1->(1,0) e2->(2,0) e3->(0,0) e4->(1,1) e5->(3,0)
+entity 0 now at (1,2) with position (0, 0); entity 3 moved to row 0
+
+--- Example 8.15: Forgetting to re-point the moved entity
+without the re-point: index consistent: no (first bad entity: 3, recorded at row 3 of a 3-row table)
+with it: add_velocity to every 4th of 200000 entities: 50000 migrations, index consistent: yes
+entities with a velocity now: 150000
+
+--- Example 8.16: Growth moves every table
+tables -> capacity: 1->1 2->2 3->4 4->4 5->8 6->8
+reallocated when creating table number: 1 2 3 5
+
+--- Example 8.17: Migrating during a query
+visits per entity: e0:2 e1:2 e2:2 e3:2 e4:0 e5:0 e6:0 e7:0
+never 4, once 0, twice 4; migrations 4 of 8
+
+--- Example 8.18: A command buffer
+during the query: 8 commands recorded, 0 migrations
+after the flush: every entity visited once: yes; migrations 8; index consistent: yes
+
+--- Example 8.19: Generational handles
+slot 5: old handle 0x00000005, new handle 0x01000005 (index 5, generation 1)
+alive(old) = no, alive(new) = yes
+index bits 24: 16777216 slots; generation bits 8: 256 generations
+after 256 recycles of slot 5 the old handle is alive again: yes
+
+--- Example 8.20: A sparse set
+after erase(3): dense = 0 1 2 9 4 5 6 7 8; sparse[9] = 3
+join of 3 velocities with 9 positions: 3 probes into positions, 2 moved
+
+--- Example 8.21: Toggling a component every frame
+10 frames x 250 toggles: 2500 migrations, 13500 column writes (5.40 per toggle)
+sparse set: 2500 toggles, 6875 writes (2.75 per toggle)
+
+--- Exercise answers
+Flagged 16 bytes, FlaggedFirst 16 bytes
+
+Chapter 8 examples: 104 checks passed, 0 failed
