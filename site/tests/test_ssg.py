@@ -96,6 +96,7 @@ class TypesettingTests(unittest.TestCase):
             "f": "var", "x′": "var",
             "J_n(β)": "math", "Δt·Δf ≥ 1/(4π)": "math", "O(n log n)": "math",
             "x(t + T/2) = -x(t)": "math", "2^k": "math", "1/(n+1)": "math",
+            "ℓ_n = O(h^{p+1})": "math", "e^{Lt}": "math", "ℏω": "math",
             "PhaseOscillator": "code", "make theory": "code", "u32::MAX >> (32 − WIDTH)": "code",
             "f(x) == f(x)": "code", "a *= 0.5": "code", "-O2 -S": "code", "-1L < 1u": "code",
             "if (x + 1 < x)": "code", "i++": "code", "width() == w ∧ height() == w": "code",
@@ -109,6 +110,7 @@ class TypesettingTests(unittest.TestCase):
         self.assertEqual(typeset_prose("ε^{1/2}"), "ε<sup>1/2</sup>")
         self.assertEqual(typeset_prose("x_{k−c}"), "x<sub>k−c</sub>")
         self.assertEqual(typeset_prose("2^k and n^2"), "2<sup>k</sup> and n<sup>2</sup>")
+        self.assertEqual(typeset_prose("Σ_{n=1}^{N}"), "Σ<sub>n=1</sub><sup>N</sup>")
         self.assertEqual(typeset_prose("a ^ b"), "a ^ b")  # XOR with spaces: untouched
         self.assertEqual(typeset_prose("make_range"), "make_range")  # identifiers: untouched
 
@@ -347,6 +349,81 @@ class BookTests(unittest.TestCase):
             out = Path(tmp) / "book.pdf"
             document.write_pdf(out)
             self.assertTrue(out.read_bytes().startswith(b"%PDF"))
+
+
+class BookModeTest(unittest.TestCase):
+    """A course with book/ chapters: they replace THEORY.md as the main text."""
+
+    CHAPTER = """# Chapter {n} — Topic {n}
+
+Opening of chapter {n}. Onsager (1944) found it; see [the other chapter]({other}#{o}1-first-{o}).
+
+## {n}.1 First {n}
+
+### {n}.1.1 Section
+
+#### A topic
+
+**Example {n}.1** (one).
+
+```text
+value {n}
+```
+
+#### Exercises
+
+**Exercise {n}.1.** Q.
+
+**Exercise {n}.2.** Q.
+
+## Further reading
+
+- L. Onsager, "Crystal statistics", *Phys. Rev.*, 1944.
+"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        repo = Path(cls.tmp.name)
+        c = repo / "demo"
+        (c / "book").mkdir(parents=True)
+        (c / "README.md").write_text("# Demo Course\n\nA demo.\n\n## Running\n\nRun it.\n")
+        (c / "DOCUMENTATION.md").write_text("# Demo — Docs\n\n## Chapter 1 — One\n\nFunctions.\n")
+        (c / "THEORY.md").write_text("# Demo — Theory\n\n## Chapter 1 — One\n\nShort.\n\n"
+                                     "## Further reading\n\n- L. Onsager, \"Crystal statistics\", *Phys. Rev.*, 1944.\n")
+        (c / "book" / "01-one.md").write_text(cls.CHAPTER.format(n=1, other="02-two.md", o=2))
+        (c / "book" / "02-two.md").write_text(cls.CHAPTER.format(n=2, other="01-one.md", o=1))
+        (repo / "site.toml").write_text('[site]\nname = "t"\nbase_url = "https://example.org"\n'
+                                        '[[tracks]]\ntitle = "T"\ncourses = [{ dir = "demo", short = "Demo" }]\n')
+        cls.config = load_config(repo / "site.toml")
+        cls.site = build(repo, cls.config, repo / "_site")
+        cls.out = repo / "_site"
+        cls.book = assemble(cls.site, cls.site.course("demo"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_website_has_a_page_per_chapter(self):
+        course = self.site.course("demo")
+        self.assertEqual([p.nav_title for p in course.book], ["1. Topic 1", "2. Topic 2"])
+        self.assertTrue((self.out / "demo" / "book" / "02-two.html").is_file())
+        overview = (self.out / "demo" / "index.html").read_text()
+        self.assertIn("side-book", overview)
+
+    def test_pdf_main_text_is_the_book(self):
+        self.assertEqual(self.book.problems, [])
+        kinds = [(d.kind, d.label) for d in self.book.divisions]
+        self.assertEqual(kinds, [("chapter", "Chapter 1"), ("chapter", "Chapter 2"),
+                                 ("appendix", "Appendix A"), ("appendix", "Appendix B"), ("bibliography", "")])
+        self.assertEqual(self.book.divisions[0].subheads()[0][1:], ("1.1", "First 1"))
+        self.assertIn('class="xref" data-ref="#b2-21-first-2"', self.book.html)  # page reference to chapter 2
+        self.assertNotIn("<a ", self.book.html)
+
+    def test_further_reading_merges_into_one_bibliography(self):
+        works = [e for e in self.book.bibliography.entries if not e.url]
+        self.assertEqual(len(works), 1)  # THEORY.md and both chapters list the same work
+        self.assertIn("[1]", self.book.divisions[0].body)  # Onsager (1944) is cited
 
 
 if __name__ == "__main__":

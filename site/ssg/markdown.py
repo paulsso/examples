@@ -51,7 +51,7 @@ class RenderedMarkdown:
 # ----------------------------------------------------------------------------
 
 # x^{…} / x_{…}  -> <sup>/<sub>; and the bare forms 2^k, n^2, 10^-3.
-_SUP_BRACED = re.compile(r"(?<=[\w)\]′'])\^\{([^{}]{1,40})\}")
+_SUP_BRACED = re.compile(r"(?<=[\w)\]}′'])\^\{([^{}]{1,40})\}")  # also after "_{n=1}"
 _SUB_BRACED = re.compile(r"(?<=[\w)\]])_\{([^{}]{1,40})\}")
 _SUP_BARE = re.compile(r"(?<=[\w)′])\^([−-]?\w{1,8})")
 
@@ -88,7 +88,7 @@ def looks_like_code(block: str) -> bool:
 # Inline code that is really mathematics: it carries math symbols and none of
 # the marks of a programming language. Rendered as typeset math, not code.
 _MATH_CHARS = re.compile(
-    r"[Ͱ-Ͽ⁰-₟∀-⋿←-⇿⌈-⌋⟨⟩·×÷±≈≤≥≠∞√∑∏∫∂′″²³¹½ħ‖]"
+    r"[Ͱ-Ͽ⁰-₟∀-⋿←-⇿℀-⅏⌈-⌋⟨⟩·×÷±≈≤≥≠∞√∑∏∫∂′″²³¹½ħ‖]"
 )
 _CODE_MARKS = re.compile(r"::|==|!=|&&|\|\||&|>>|<<|0x[0-9A-Fa-f]|\w\(\)|;|\"|\[\w+\]\[|->|=>|\b[a-z]+_[a-z]{2,}")
 _VARIABLE = re.compile(r"^[A-Za-z](?:′|')?$")
@@ -97,7 +97,7 @@ _VARIABLE = re.compile(r"^[A-Za-z](?:′|')?$")
 # ASCII-only formulas: f(t), x(t + T/2) = -x(t), O(n log n), 2^k. Every word
 # must be one or two letters or a standard function name; there must be an
 # operator or parenthesis; and nothing that only code has (++, a[i], calls()).
-_ASCII_MATH = re.compile(r"^[A-Za-z0-9 ()+\-*/=<>.,^|!']+$")
+_ASCII_MATH = re.compile(r"^[A-Za-z0-9 ()+\-*/=<>.,^|!'{}]+$")
 _ASCII_WORD = re.compile(r"[A-Za-z]+")
 _MATH_FUNCS = {"sin", "cos", "tan", "tanh", "sinh", "cosh", "exp", "log", "ln", "lg",
                "max", "min", "sqrt", "mod", "abs", "det", "sgn", "arg", "atan"}

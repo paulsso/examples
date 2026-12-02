@@ -105,10 +105,15 @@ class Bibliography:
     def __init__(self) -> None:
         self.entries: list[BibEntry] = []
         self._by_url: dict[str, BibEntry] = {}
+        self._by_key: dict[str, BibEntry] = {}
 
     # -- building -------------------------------------------------------------
-    def add_work(self, entry_html: str, group: str) -> BibEntry:
+    def add_work(self, entry_html: str, group: str) -> BibEntry | None:
+        key = re.sub(r"[^a-z0-9]", "", strip_tags(entry_html).lower())[:80]
+        if key in self._by_key:  # the same work listed again (e.g. by two chapters)
+            return self._by_key[key]
         entry = BibEntry(len(self.entries) + 1, entry_html.strip(), group)
+        self._by_key[key] = entry
         entry.surnames = parse_surnames(entry.html)
         m = _YEAR.search(strip_tags(entry.html))
         entry.year = m.group(1) if m else ""
@@ -126,9 +131,9 @@ class Bibliography:
         self._by_url[url] = entry
         return entry
 
-    def load_further_reading(self, section_html: str) -> None:
+    def load_further_reading(self, section_html: str, default_group: str = "") -> None:
         """Entries of a "Further reading" section, keeping its bold group titles."""
-        group = ""
+        group = default_group
         for m in re.finditer(r"<p><strong>(.*?)</strong></p>|<li>(.*?)</li>", section_html, re.S):
             if m.group(1) is not None:
                 group = strip_tags(m.group(1)).strip()
@@ -213,8 +218,8 @@ class BookLinks:
     """LinkResolver for one book. Marks every link with what it should become
     in print; `print_links` then rewrites the marked links."""
 
-    def __init__(self, course_dir: str, site_routes: RouteTable):
-        self.files = {PurePosixPath(course_dir, f): v for f, v in BOOK_FILES.items()}
+    def __init__(self, course_dir: str, site_routes: RouteTable, files: dict[str, tuple[str, str, str]] | None = None):
+        self.files = {PurePosixPath(course_dir, f): v for f, v in (files or BOOK_FILES).items()}
         self.site_routes = site_routes
 
     def resolve(self, href: str, src: PurePosixPath, page: PurePosixPath) -> tuple[str, LinkRef | None]:
@@ -301,6 +306,15 @@ class Division:
     body: str      # HTML after the title
     kind: str      # "intro" | "chapter" | "appendix" | "bibliography"
 
+    def subheads(self) -> list[tuple[str, str, str]]:
+        """Numbered sub chapters ("3.1 Title") as (id, number, title), for the contents."""
+        out = []
+        for hid, inner in re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', self.body, re.S):
+            m = re.match(r"(\d+\.\d+)\s+(.+)", " ".join(strip_tags(inner).split()))
+            if m:
+                out.append((hid, m.group(1), m.group(2)))
+        return out
+
     def running_head(self) -> str:
         return f"{self.label} · {self.title}" if self.label else self.title
 
@@ -343,6 +357,18 @@ def theory_divisions(theory_html: str) -> list[Division]:
     return divisions
 
 
+def book_division(n: int, anchor: str, chapter_html: str) -> Division:
+    """One book chapter file -> a division. Its '# Chapter N — Title' becomes
+    the division title; the old heading id stays as an anchor for links."""
+    m = re.search(r'<h1 id="([^"]*)"[^>]*>(.*?)</h1>', chapter_html, re.S)
+    title = " ".join(strip_tags(m.group(2)).split()) if m else f"Chapter {n}"
+    body = chapter_html.replace(m.group(0), f'<span id="{m.group(1)}"></span>', 1) if m else chapter_html
+    t = re.match(r"Chapter (\d+) — (.+)", title)
+    if n == 0:
+        return Division(anchor, "", title, body, "intro")
+    return Division(anchor, f"Chapter {n}", t.group(2) if t else title, body, "chapter")
+
+
 def appendix(anchor: str, letter: str, title: str, body_html: str) -> Division:
     body = re.sub(r"<h1[^>]*>.*?</h1>", "", body_html, count=1, flags=re.S)
     return Division(anchor, f"Appendix {letter}", title, body, "appendix")
@@ -361,9 +387,27 @@ class Book:
     bibliography: Bibliography
 
 
+def book_chapters(site: Site, course: Course) -> list[Path]:
+    """The course's book chapters (book/NN-*.md), if it has a book."""
+    d = site.repo / course.dir / "book"
+    return sorted(d.glob("[0-9][0-9]-*.md")) if d.is_dir() else []
+
+
 def assemble(site: Site, course: Course, *, with_source: bool = False, paper: str = "a4") -> Book:
-    """Build the print HTML for one course."""
-    links = BookLinks(course.dir, site.routes)
+    """Build the print HTML for one course.
+
+    With book/ chapters, they are the main text and THEORY.md contributes only
+    its Further reading; without, THEORY.md's chapters are the main text."""
+    chapters = book_chapters(site, course)
+    files = dict(BOOK_FILES)
+    for md in chapters:
+        n = int(md.name[:2])
+        files[f"book/{md.name}"] = (f"b{n}-", "introduction" if n == 0 else f"chapter-{n}",
+                                    "the Introduction" if n == 0 else f"Chapter {n}")
+    if chapters:
+        first = files[f"book/{chapters[0].name}"][1]
+        files["THEORY.md"] = ("", first, "this book")
+    links = BookLinks(course.dir, site.routes, files)
     renderer = MarkdownRenderer(links, heading_anchors=False)
     page = PurePosixPath(course.dir, "book.html")
     rendered: dict[str, str] = {}
@@ -383,7 +427,21 @@ def assemble(site: Site, course: Course, *, with_source: bool = False, paper: st
     def finish(fragment: str) -> str:
         return name_files(print_links(fragment, site, course, bib))
 
-    divisions = theory_divisions(finish(theory))
+    if chapters:
+        divisions = []
+        for md in chapters:
+            n = int(md.name[:2])
+            prefix, anchor, _ = files[f"book/{md.name}"]
+            r = renderer.render(md.read_text(encoding="utf-8"), PurePosixPath(course.dir, "book", md.name),
+                                page, id_prefix=prefix)
+            body = r.html
+            fr = _FURTHER_READING.search(body)
+            if fr:
+                bib.load_further_reading(fr.group(0), default_group=f"Chapter {n}" if n else "Introduction")
+                body = body[: fr.start()] + body[fr.end():]
+            divisions.append(book_division(n, anchor, finish(body)))
+    else:
+        divisions = theory_divisions(finish(theory))
     if "README.md" in rendered:
         divisions.append(appendix("appendix-a", "A", "Running the course", finish(rendered["README.md"])))
     if "DOCUMENTATION.md" in rendered:
@@ -492,6 +550,12 @@ def _contents(divisions: list[Division]) -> str:
             f'<li class="{cls}"><span class="toc-num">{esc(num)}</span>'
             f'<span class="toc-entry" data-ref="#{esc(d.id)}">{esc(d.title)}</span></li>'
         )
+        if d.kind == "chapter":
+            rows += [
+                f'<li class="toc-sub"><span class="toc-num">{esc(k)}</span>'
+                f'<span class="toc-entry" data-ref="#{esc(hid)}">{esc(t)}</span></li>'
+                for hid, k, t in d.subheads()
+            ]
     return f'<section class="contents"><p class="contents-title">Contents</p><ol>{"".join(rows)}</ol></section>'
 
 

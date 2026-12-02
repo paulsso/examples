@@ -9,6 +9,7 @@
 #   make site-test       - the site generator's tests (incl. a full link crawl)
 #   make site-deps       - install the generator's two Python dependencies
 #   make pdf             - typeset every course as a PDF book into _pdf/
+#   make book-check      - check every course book (structure + quoted outputs)
 #   make pdf-deps        - install WeasyPrint for the PDF books
 # ============================================================================
 
@@ -16,7 +17,7 @@ COURSES := algorithms analog-synthesis c-cpp-patterns c-programming \
            computational-physics cpp-game-engine kubernetes-devsecops \
            kubernetes-web python-audio python-fluids rust-embedded
 
-.PHONY: theory list site site-serve site-test site-deps pdf pdf-deps $(addprefix theory-,$(COURSES))
+.PHONY: theory list site site-serve site-test site-deps pdf pdf-deps book-check $(addprefix theory-,$(COURSES))
 
 theory: $(addprefix theory-,$(COURSES))
 	@echo "All $(words $(COURSES)) courses: theory examples passed."
@@ -45,3 +46,8 @@ pdf:
 
 pdf-deps:
 	python3 -m pip install -r site/requirements-pdf.txt
+
+BOOK_COURSES := $(patsubst %/book/.,%,$(wildcard $(addsuffix /book/.,$(COURSES))))
+
+book-check:
+	@for c in $(BOOK_COURSES); do echo "==== $$c book"; $(MAKE) --no-print-directory -C $$c book-check || exit 1; done

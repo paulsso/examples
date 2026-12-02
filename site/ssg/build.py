@@ -75,6 +75,15 @@ class Site:
                     page = MarkdownPage(cdir / name, src_rel, PurePosixPath(cc.dir, out), course, kind, label)
                     course.pages.append(page)
                     self.routes.add_file(src_rel, page.out)
+            book_dir = cdir / "book"
+            for md in sorted(book_dir.glob("[0-9][0-9]-*.md")) if book_dir.is_dir() else []:
+                src_rel = PurePosixPath(cc.dir, "book", md.name)
+                page = MarkdownPage(md, src_rel, PurePosixPath(cc.dir, "book", md.stem + ".html"),
+                                    course, "book", "Introduction" if md.name.startswith("00") else md.stem)
+                course.book.append(page)
+                self.routes.add_file(src_rel, page.out)
+            if course.book:
+                self.routes.add_dir(PurePosixPath(cc.dir, "book"), course.book[0].out)
             for rel in self._source_files(cc.dir):
                 src_rel = PurePosixPath(rel)
                 out = PurePosixPath(cc.dir, "code", *src_rel.parts[1:]).with_name(src_rel.name + ".html")
@@ -86,7 +95,7 @@ class Site:
                         self.routes.add_dir(parent, course.index, "source-files")
         self.pages = [HomePage()]
         for c in self.courses:
-            self.pages += c.pages + c.sources
+            self.pages += c.pages + c.book + c.sources
         self.pages.append(NotFoundPage())
 
     def _source_files(self, course_dir: str) -> list[str]:
@@ -107,7 +116,8 @@ class Site:
         return self._by_dir[cdir]
 
     def reading_order(self) -> list[Page]:
-        return [p for c in self.courses for p in c.pages]
+        """Overview, then the book's chapters (if any), then course text and theory."""
+        return [p for c in self.courses for p in c.pages[:1] + c.book + c.pages[1:]]
 
     def neighbours(self, page: Page) -> tuple[Page | None, Page | None]:
         if isinstance(page, SourcePage):
@@ -125,7 +135,7 @@ class Site:
     # -- rendering ------------------------------------------------------------
     def prepare(self) -> None:
         for course in self.courses:  # course pages first: the home page reads their summaries
-            for page in course.pages + course.sources:
+            for page in course.pages + course.book + course.sources:
                 page.prepare(self)
             overview = course.pages[0]
             _append_source_listing(overview, course)

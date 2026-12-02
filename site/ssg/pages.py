@@ -33,6 +33,7 @@ class Course:
     summary: str = ""
     chapters: int = 0
     pages: list["MarkdownPage"] = field(default_factory=list)   # overview, text, theory
+    book: list["MarkdownPage"] = field(default_factory=list)    # book/NN-*.md chapters, if any
     sources: list["SourcePage"] = field(default_factory=list)
 
     @property
@@ -99,9 +100,12 @@ class MarkdownPage(Page):
         self.ids, self.links, self.sections, self.summary = r.ids, r.links, r.sections, r.summary
         self.description = self.summary
         self.words = len(re.findall(r"\w+", text))
+        if self.kind == "book":  # "Chapter 3 — ODE Integrators" -> "3. ODE Integrators"
+            m = re.match(r"Chapter (\d+) — (.+)", self.title)
+            self.nav_title = f"{m.group(1)}. {m.group(2)}" if m else self.title
 
     def meta_line(self) -> str:
-        if self.kind not in ("text", "theory"):
+        if self.kind not in ("text", "theory", "book"):
             return ""
         minutes = max(1, round(self.words / WORDS_PER_MINUTE))
         return f"{minutes} min read"
@@ -229,8 +233,11 @@ def _truncate(text: str, limit: int = 260) -> str:
 
 
 def _card(course: Course, from_page: PurePosixPath) -> str:
+    targets = list(course.pages)
+    if course.book:  # "Book" opens the first chapter, right after the overview
+        targets.insert(1, _BookLink(course.book[0].out))
     links = " ".join(
-        f'<a href="{esc(rel_href(p.out, from_page))}">{esc(p.nav_title)}</a>' for p in course.pages
+        f'<a href="{esc(rel_href(p.out, from_page))}">{esc(p.nav_title)}</a>' for p in targets
     )
     return (
         '<article class="card">'
@@ -240,3 +247,9 @@ def _card(course: Course, from_page: PurePosixPath) -> str:
         f'<p class="card-links">{links}</p>'
         "</article>"
     )
+
+
+@dataclass(frozen=True)
+class _BookLink:
+    out: PurePosixPath
+    nav_title: str = "Book"
