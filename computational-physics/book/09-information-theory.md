@@ -1524,8 +1524,10 @@ faithful by the shadowing property of
 [§7.4.3](07-logistic-map.md#743-floating-point-and-shadowing). The first
 caveat is the one Example 8.12 met for finite-time Lyapunov exponents in
 [§8.2.3](08-lorenz.md#823-predictability-and-finite-time-exponents):
-correlated samples carry less independent information than their number
-suggests ([§10.4.1](10-ising.md#1041-autocorrelation-and-error-bars)).
+correlated samples do not carry the information of the same number of
+independent ones. There anticorrelation made the block means *less* noisy
+than `σ/√n`; positive correlation makes them noisier
+([§10.4.1](10-ising.md#1041-autocorrelation-and-error-bars)).
 
 #### Exercises
 

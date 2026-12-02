@@ -1,6 +1,6 @@
 # Chapter 12 — Quantum Dynamics: Unitarity and Transmission
 
-[Chapter 11](11-quantum-stationary.md) turned the time-independent Schrödinger equation into a symmetric eigenvalue problem. This chapter lets the wave function move. The equation is now `i ∂ψ/∂t = Hψ` (natural units ħ = m = 1), and the question becomes how an initial state evolves and what fraction of it ends up where. The course's program asks a sharp version: a Gaussian wave packet with mean energy `E = 2` strikes a rectangular barrier of height `V₀ = 2`, exactly its own energy. A classical particle would bounce. The quantum packet splits: `main.c` reports 0.457 transmitted and 0.543 reflected.
+[Chapter 11](11-quantum-stationary.md) turned the time-independent Schrödinger equation into a symmetric eigenvalue problem. This chapter lets the wave function move. The equation is now `i ∂ψ/∂t = Hψ` (natural units ħ = m = 1), and the question becomes how an initial state evolves and what fraction of it ends up where. The course's program asks a sharp version: a Gaussian wave packet with central energy `k₀²/2 = 2` (mean energy 2.03, Example 12.9) strikes a rectangular barrier of height `V₀ = 2`, its central energy. A classical particle would bounce. The quantum packet splits: `main.c` reports 0.457 transmitted and 0.543 reflected.
 
 Two ideas organize the chapter. The first is **unitarity**: exact evolution `e^{−iHt}` preserves total probability, and a propagator that does not produces probabilities that grow or leak. Explicit methods from [Chapter 3](03-ode-integrators.md) fail here; Crank–Nicolson is unitary for every time step because it is a *Cayley transform* of `H`; the split-operator method is unitary because it is a product of pure phases. The second idea is **transmission as a property of the Hamiltonian**. Crank–Nicolson commutes with `H`, so it can get the *timing* of the packet wrong but never the *amount* of each energy that crosses. That finally explains 0.457: it is not an effect of the packet's energy spread but the exact transmission of the lattice Hamiltonian `main.c` builds, whose barrier is 11 grid points, 1.1 units, wide.
 
@@ -134,7 +134,7 @@ Euler on one mode, E = 2 (the packet's energy), dt = 0.005, 4000 steps (t = 20):
   packet amplitude at the barrier edge x = 0 at t = 0: 3.5e-07
 ```
 
-Even the physical mode gains 22%. The top modes have `EΔt ≈ 1` and their squared norm doubles every step. Without the barrier only rounding, about `10⁻¹⁶` in amplitude, seeds them, and `2^{106} ≈ 10³²` doublings bring that to order one: 106 steps, as measured. With the barrier, the packet's tail of `3.5×10⁻⁷` at the barrier's sharp edge gives the high-energy eigenstates of `H` a larger seed, and the blow-up comes 41 steps sooner. The simulation dies before the packet has moved.
+Even the physical mode gains 22%. The top modes have `EΔt ≈ 1` and their squared norm doubles every step. Without the barrier only rounding, about `10⁻¹⁶` in amplitude (`10⁻³²` in squared norm), seeds them, and 106 doublings, a factor `2^{106} ≈ 10³²`, bring that to order one: 106 steps, as measured. With the barrier, the packet's tail of `3.5×10⁻⁷` at the barrier's sharp edge gives the high-energy eigenstates of `H` a larger seed, and the blow-up comes 41 steps sooner. The simulation dies before the packet has moved.
 
 Compare the mass–spring chain of [§4.1.2](04-normal-modes.md#412-decoupling-modal-coordinates-and-energy). There Verlet was stable while the stiffest mode satisfied `hω_max < 2`, and a single unstable mode carrying almost no energy was enough to ruin a run. The same happens here without even a threshold: for Euler every mode is unstable, and the first to blow up are the grid-scale modes that [§11.2.2](11-quantum-stationary.md#1122-error-structure-and-the-sign-of-the-error) called lattice artefacts, genuine eigenvectors of the matrix that describe no physical state. They carry no physics, yet they decide whether the simulation survives.
 
@@ -341,10 +341,11 @@ The diagonal `√(1 + 0.25²)` dominates the off-diagonal sum by a factor of fou
 #### The Course's Tunnelling Run
 
 A step costs one tridiagonal multiply and one Thomas solve, a few dozen operations per point, against `O(n³)` for a dense solve. (In two or three dimensions `A` is no longer tridiagonal, and one turns to alternating-direction splittings or iterative solvers.) `main.c` starts the packet `ψ(x,0) ∝ exp(−(x − x₀)²/(4σ²)) e^{ik₀x}` with `x₀ = −15`, `σ = 2`, `k₀ = 2` on `x_j = −40 + 0.1j`, `j = 0, …, 799`, with `V = 2` wherever `0 ≤ x ≤ 1`. After 4000 steps of `Δt = 0.005` it sums `|ψ|²h` right of the barrier (`T`) and left of it (`R`).
+
 **Example 12.8** (main.c's tunnelling run). The same experiment through `ch12.c`'s propagator interface:
 
 ```text
---- Example 12.8: main.c's tunneling run
+--- Example 12.8: main.c's tunnelling run
 4000 CN steps of dt = 0.005 (t = 20), O(N) Thomas solve per step:
   norm - 1 = 3.6e-13
   transmitted T = 0.457   reflected R = 0.543   1 - T - R = 9.0e-07
@@ -448,7 +449,7 @@ With the large step the packet arrives 0.45 late, as `v_CN` predicts, while `T` 
 
 <details><summary>Answer</summary>
 
-At `E = 2`, `Δt = 0.1` the slowdown is `1/1.01 = 0.9901`, giving `20 v(k₀) × 0.0098 ≈ 0.39`. The slowdown grows like `v E² ∝ k⁵`; averaging over the packet (`⟨k⁵⟩/k₀⁵ ≈ 1 + 10σ_k²/k₀² ≈ 1.16`) raises it to 0.449, the measured value.
+At `E = 2`, `Δt = 0.1` the slowdown is `1/1.01 = 0.9901`, giving `20 v(k₀) × 0.0099 ≈ 0.39`. The slowdown grows like `v E² ∝ k⁵`; averaging over the packet (`⟨k⁵⟩/k₀⁵ ≈ 1 + 10σ_k²/k₀² ≈ 1.16`) raises it to 0.449, the measured value.
 
 </details>
 
@@ -475,6 +476,7 @@ Both methods are unitary; they differ in what else they get right. The table sum
 | commutes with `H` | yes: energy distribution exact | no: shadow energy only |
 | time-stepping error | phase, `(EΔt)³/12` per step | commutators of `T` and `V` |
 | free motion (`V = 0`) | wrong group velocity | exact for any `Δt` |
+
 ### 12.3.1 Strang Splitting and the Fast Fourier Transform
 
 With `H = T + V`, `T = p²/2`, each piece is easy to exponentiate in its own basis, but `e^{−i(T+V)Δt} ≠ e^{−iTΔt}e^{−iVΔt}` because they do not commute. **Strang splitting** (Strang 1968) uses the symmetric product
@@ -574,7 +576,7 @@ The method evolves exactly under a nearby **shadow Hamiltonian** `H̃ = H − Δ
 
 The correspondence with [§3.4.1](03-ode-integrators.md#341-the-modified-hamiltonian) is direct. Dirac's rule replaces a quantum commutator `[A, B]` by `i{A, B}`, with `{·,·}` the Poisson bracket; the replacement is exact for the quadratic operators of the oscillator and holds to leading order in `ħ` in general. The double commutators become `[T,[T,V]] → −{T,{T,V}}` and `[V,[V,T]] → −{V,{V,T}}`, and `H̃` turns into Chapter 3's `H + h²[{T,{T,U}}/12 − {U,{U,T}}/24]` term for term, with `U` renamed `V` and `h` renamed `Δt`. Both double commutators are Hermitian, because the commutator of a Hermitian and an anti-Hermitian operator is Hermitian, so `H̃` is a genuine Hamiltonian and its exact evolution is unitary, consistent with the factor-by-factor argument of Section 12.3.1. As in Chapter 3, the error is not noise added to the answer but a small change of the question.
 
-**Example 12.13** (Second order in time, and a factor of 35). For the coherent state of Example 12.12, `⟨x⟩(t) = 2cos t`. Each method is compared at `t = 1` with itself at a 64 times smaller step:
+**Example 12.13** (Second order in time, and a factor of 35). For the coherent state of Example 12.12, `⟨x⟩(t) = 2cos t`. Each method is compared at `t = 1` with itself at a 64 times smaller step; the errors are the L² distances `‖ψ − ψ_ref‖`:
 
 ```text
 --- Example 12.13: Second order in time, and a factor of 35
@@ -586,7 +588,7 @@ coherent state in V = x^2/2, t = 1: error vs dt (reference: same method, dt/64)
   error ratio CN / split at dt = 0.1: 34.5
 ```
 
-Both are second order, but at equal `Δt` the split-operator method is 35 times more accurate. CN's phase error `E³Δt²/12` acts on every component, while Strang's error involves only commutators, small for a smooth potential. CN's `⟨x⟩` error also includes the finite-difference error at `h = 0.078`.
+Both are second order, but at equal `Δt` the split-operator method is 35 times more accurate. CN's phase error `E³Δt²/12` acts on every component, while Strang's error involves only commutators, small for a smooth potential. Because each method is compared with itself on the same grid, the spatial error cancels from these errors and from the factor of 35; it does show in CN's `⟨x⟩` against `2 cos 1`, which also contains the finite-difference error at `h = 0.078`.
 
 The structural difference: CN's error is a function of the energies and grows with them whatever the potential looks like, while Strang's error vanishes for any part of `H` that commutes with the rest. For constant `V`, `[T, V] = 0` and the split step is exact; the error measures only how much `V` varies where the packet moves.
 
@@ -781,7 +783,7 @@ One packet and one FFT give `T(E)` across the band to 0.3%. The residual is the 
 
 <details><summary>Answer</summary>
 
-The resonance is at `E ≈ 6.93` (`k ≈ 3.72`). Launch `k₀ ≈ 3.7` with `σ = 1`, so the packet covers `k` from about 2.7 to 4.7, in a large box. On the `N = 2048`, `h = 0.1` grid the ratio peaks at `k = 3.743` with `T = 1.000` (within `5×10⁻⁴`), one `k` spacing from 3.724.
+The resonance is at `E ≈ 6.93` (`k ≈ 3.72`). Launch `k₀ ≈ 3.7` with `σ = 1`, so the packet covers `k` from about 2.7 to 4.7, in a large box. On the `N = 2048`, `h = 0.1` grid the ratio peaks at `k = 3.743` with `T = 1.000` (within `5×10⁻⁴`), within one `k` spacing (0.031) of 3.724.
 
 </details>
 
@@ -827,7 +829,7 @@ Put a pure outgoing wave `e^{iθj}`, `θ = kh`, on the right and run the recursi
 
 ```text
 --- Example 12.19: What main.c's 0.457 is
-main.c tunneling setup: barrier occupies 11 grid points (width 1.1 on the lattice)
+main.c tunnelling setup: barrier occupies 11 grid points (width 1.1 on the lattice)
   plane wave at E = V0, w = 1:               T = 0.5000
   packet-averaged continuum T, w = 1.0:      0.5033
   packet-averaged continuum T, w = 1.1:      0.4618

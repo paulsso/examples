@@ -249,7 +249,7 @@ static double packet_average(int mode, double V0, double w, const double *V, int
     return s / wsum;
 }
 
-/* main.c's tunneling grid: n = 800 on [-40, 40), h = 0.1, barrier test x in [0, 1]. */
+/* main.c's tunnelling grid: n = 800 on [-40, 40), h = 0.1, barrier test x in [0, 1]. */
 enum { MC_N = 800 };
 static const double MC_L = 80.0, MC_H = 0.1, MC_DT = 0.005, MC_X0 = -15.0, MC_K0 = 2.0,
                     MC_SIGMA = 2.0, MC_V0 = 2.0;
@@ -514,7 +514,7 @@ static void ex_thomas(void)
 
 static void ex_mainc_run(void)
 {
-    example("12.8", "main.c's tunneling run");
+    example("12.8", "main.c's tunnelling run");
     double *V = xcalloc(MC_N, sizeof *V);
     mainc_potential(V);
     double complex *psi = xcalloc(MC_N, sizeof *psi);
@@ -845,7 +845,7 @@ static void ex_mainc_explained(void)
     double Tw1 = packet_average(0, MC_V0, 1.0, NULL, 0, 0, MC_K0, MC_SIGMA);
     double Tw11 = packet_average(0, MC_V0, nbar * MC_H, NULL, 0, 0, MC_K0, MC_SIGMA);
     double Tlat = packet_average(1, 0, 0, VV, MC_N, MC_H, MC_K0, MC_SIGMA);
-    printf("main.c tunneling setup: barrier occupies %d grid points (width %.1f on the lattice)\n",
+    printf("main.c tunnelling setup: barrier occupies %d grid points (width %.1f on the lattice)\n",
            nbar, nbar * MC_H);
     printf("  plane wave at E = V0, w = 1:               T = %.4f\n", T_barrier(MC_V0, MC_V0, 1.0));
     printf("  packet-averaged continuum T, w = 1.0:      %.4f\n", Tw1);
@@ -935,6 +935,12 @@ static void exercise_answers(void)
 
     /* CN group-velocity slowdown factor at E = 2, dt = 0.1 */
     printf("CN slowdown 1/(1 + (E dt/2)^2) at E = 2, dt = 0.1: %.4f\n", 1 / (1 + 0.01));
+    {   /* Ex 12.14: arrival shift from the central wave number alone */
+        double vk = sin(2 * 0.1) / 0.1, frac = 1 - 1 / (1 + 0.01);
+        printf("Ex 12.14: 1 - 1/1.01 = %.4f, 20 v(k0) x %.4f = %.3f\n", frac, frac, 20 * vk * frac);
+        CHECK_CLOSE(frac, 0.0099, 1e-5, "Ex 12.14: fractional slowdown 0.0099");
+        CHECK_CLOSE(20 * vk * frac, 0.39, 0.01, "Ex 12.14: central-k shift 0.39");
+    }
 
     /* lattice energy error at k0 = 2 */
     double Ek = (1 - cos(2 * MC_H)) / (MC_H * MC_H);

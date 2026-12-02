@@ -849,11 +849,11 @@ Plot `−ln(error)` against `1/h²`. The successive slopes are 6.8 and 8.5, whic
 
 </details>
 
-**Exercise 11.27.** You need the lowest 5 levels of a smooth potential to `10⁻¹⁰`, and all 200 levels of a potential with a step to `10⁻³`. Choose a method for each.
+**Exercise 11.27.** You need the lowest 5 levels of a smooth potential to `10⁻¹⁰`, and all 200 levels of a potential with a step to a relative accuracy of `10⁻³`. Choose a method for each.
 
 <details><summary>Answer</summary>
 
-For the smooth case, use a DVR or Fourier basis with a few dozen points, or Numerov plus Richardson extrapolation. For the step, spectral convergence is lost. Build an FD or FEM grid with about 20 points per wavelength at level 200 (Exercise 11.10), and use Sturm bisection for `O(n)` work per level.
+For the smooth case, use a DVR or Fourier basis with a few dozen points, or Numerov plus Richardson extrapolation. For the step, spectral convergence is lost. Build an FD or FEM grid with about 60 points per wavelength at level 200 (`θ²/12 = 10⁻³` gives `θ ≈ 0.11`, 57 points; compare the 18 points for 1% of Exercise 11.10), roughly 6000 grid points, and use Sturm bisection for `O(n)` work per level.
 
 </details>
 

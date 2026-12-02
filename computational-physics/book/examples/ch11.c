@@ -686,6 +686,12 @@ int main(void)
         double th = sqrt(0.12);
         printf("Ex 11.10: theta = %.4f, points per wavelength 2 pi/theta = %.1f\n", th, 2 * pi / th);
         CHECK_CLOSE(2 * pi / th, 18.1, 3e-3, "Ex 11.10");
+        /* Ex 11.27: points per wavelength for 1e-3 relative accuracy */
+        double th3 = sqrt(12 * 1e-3);
+        printf("Ex 11.27: theta = %.4f for 1e-3, points per wavelength 2 pi/theta = %.1f; 200 levels -> %.0f points\n",
+               th3, 2 * pi / th3, 100 * 2 * pi / th3);
+        CHECK_CLOSE(2 * pi / th3, 57.4, 1e-3, "Ex 11.27: 57 points per wavelength");
+        CHECK(100 * 2 * pi / th3 > 5000 && 100 * 2 * pi / th3 < 7000, "Ex 11.27: roughly 6000 points");
 
         /* Ex 11.16: max h for E_20 */
         double kmax = 2 * 20.5;

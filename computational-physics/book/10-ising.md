@@ -170,7 +170,7 @@ Sixteen spins already show the fingerprint of the transition, but the peak is fi
 
 #### Cancellation in ⟨E²⟩ − ⟨E⟩²
 
-The formula `Var(E) = ⟨E²⟩ − ⟨E⟩²`, which `main.c` uses to accumulate `C`, is the catastrophic cancellation of [Chapter 1](01-floating-point.md). At low temperature the two terms are large and nearly equal, and the relative rounding error of their difference is about `κε`, with `ε` the unit roundoff and `κ = ⟨E²⟩/Var(E)` the condition number. The *two-pass* formula `⟨(E − ⟨E⟩)²⟩` subtracts the mean first and avoids it.
+The formula `Var(E) = ⟨E²⟩ − ⟨E⟩²`, which `main.c` uses to accumulate `C`, is the catastrophic cancellation of [Chapter 1](01-floating-point.md). At low temperature the two terms are large and nearly equal, and the relative rounding error of their difference is about `κu`, with `u` the unit roundoff and `κ = ⟨E²⟩/Var(E)` the condition number. The *two-pass* formula `⟨(E − ⟨E⟩)²⟩` subtracts the mean first and avoids it.
 
 The old puzzle of weighing a ship's captain makes the point. Weigh the ship with the captain aboard, weigh it again without him, and subtract: both weighings are huge and nearly equal, and the captain's weight is lost in the scale's last digit. Weighing the captain directly is easy. In the Ising model the ship is `⟨E⟩²`, close to `(2N)²` when the lattice is nearly ordered, and the captain is the variance, which vanishes exponentially as `T → 0` because excitations become rare. The experiment of [§1.2.1](01-floating-point.md#121-catastrophic-cancellation) showed that the subtraction itself is exact and merely exposes the rounding committed earlier, when `⟨E²⟩` and `⟨E⟩` were formed; [§1.2.2](01-floating-point.md#122-condition-numbers-and-stable-rewriting) separated an ill-conditioned problem from an unstable formula. Here the problem, a variance of well-spread data, is well conditioned, and only the formula is at fault, exactly as for `1 − cos x`.
 
@@ -186,7 +186,7 @@ A simulation has a further constraint: it sees `E` one sweep at a time and may n
  0.5  1.1541e-04   8.873e+06     5.8e-02       2.0e-09         6.4e-08
 ```
 
-In single precision (`ε ≈ 6×10⁻⁸`) the naive error grows with `κ` to 6% at `T = 0.5`; double precision shows the same growth, postponed. The two-pass formula stays at full precision. The course's run accumulates in double at `T ≥ 1.5`, where `κ` is modest, so its numbers are safe.
+In single precision (`u = 2⁻²⁴ ≈ 6×10⁻⁸`) the naive error grows with `κ` to 6% at `T = 0.5`; double precision shows the same growth, postponed. The two-pass formula stays at full precision. The course's run accumulates in double at `T ≥ 1.5`, where `κ` is modest, so its numbers are safe.
 
 #### Exercises
 
@@ -391,7 +391,7 @@ Metropolis <E>/N = -1.37645 +- 0.00294 (+0.9 sigma), acceptance 0.222, tau_E = 2
 Glauber    <E>/N = -1.37255 +- 0.00318 (+2.1 sigma), acceptance 0.166, tau_E = 3.15 sweeps
 ```
 
-Both agree with the exact value within their errors. The heat bath accepts less and decorrelates more slowly, as Peskun's theorem predicts (Exercise 10.8). A wrong sign or neighbour index biases every configuration and does not average out, so a test against enumeration catches it.
+Both agree with the exact value to within about two standard errors. The heat bath accepts less and decorrelates more slowly, as Peskun's theorem predicts (Exercise 10.8). A wrong sign or neighbour index biases every configuration and does not average out, so a test against enumeration catches it.
 
 How to read the `σ` column: a deviation of about two standard errors is unremarkable for one of two independent runs, since honest Gaussian errors that large are not rare. The signature of a bug is different. Its bias is fixed while the error bar shrinks like `1/√n`, so a buggy sampler drifts to more and more standard errors as the run is lengthened, whereas a correct one keeps wandering within a few. When a test is marginal, the remedy is a longer run, not a hunt through the code.
 
@@ -588,7 +588,7 @@ On a finite lattice `Z` is a finite sum of exponentials, analytic in `T`, so not
 
 #### Rounding and Shifting of the Peak
 
-The correlation length diverges as `ξ ∝ |T − T_c|^{−ν}`, with `ν = 1` in two dimensions. The **correlation length** `ξ` is the typical size of a correlated region, the distance over which one spin still "knows" another. A lattice of size `L` follows the infinite system until `ξ ≈ L`, i.e. `|T − T_c| ≈ L^{−1/ν}`. The lattice is a window of width `L` onto an infinite magnet: as long as the domains are much smaller than the window, the view is faithful; once they would be larger, the window frames them and decides their size. This is the mirror image of the grid resolution of [§1.3.2](01-floating-point.md#132-richardson-extrapolation-and-the-spectral-view), where a grid of spacing `h` cannot represent waves shorter than `h`; a finite lattice cannot represent correlations longer than `L`. So the peak shifts as
+The correlation length diverges as `ξ ∝ |T − T_c|^{−ν}`, with `ν = 1` in two dimensions. The **correlation length** `ξ` is the typical size of a correlated region, the distance over which one spin still "knows" another. A lattice of size `L` follows the infinite system until `ξ ≈ L`, i.e. `|T − T_c| ≈ L^{−1/ν}`. The lattice is a window of width `L` onto an infinite magnet: as long as the domains are much smaller than the window, the view is faithful; once they would be larger, the window frames them and decides their size. This is the mirror image of the grid resolution of [§1.3.2](01-floating-point.md#132-richardson-extrapolation-and-the-spectral-view), where a grid of spacing `h` cannot represent waves shorter than `2h`; a finite lattice cannot represent correlations longer than `L`. So the peak shifts as
 
     T_c(L) − T_c ∝ L^{−1/ν} = 1/L,
 
