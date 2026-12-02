@@ -2,7 +2,7 @@
 
 Almost every computation in this book ends in linear algebra: implicit time steps are linear solves; normal modes, quantum levels and the stability of fixed points are eigenvalue problems. The course program `main.c` makes the point bluntly: its routines `gauss_solve` and `jacobi_eigenvalues` are written once, here, and reused for the normal modes of [Chapter 4](04-normal-modes.md) and the stationary states of [Chapter 11](11-quantum-stationary.md). *Linear physics is eigenvalue analysis.*
 
-This chapter asks two questions about such routines. **How accurate is the answer?** [Chapter 1](01-floating-point.md) showed that each floating-point operation commits a relative error of about `ε = 2⁻⁵² ≈ 2.2×10⁻¹⁶`. A linear solve performs about `(2/3)n³` operations, yet for most matrices the answer is good to nearly full precision, while for some it is wrong in every digit. Two ideas explain the difference: the *backward stability* of an algorithm and the *conditioning* of a problem. **How fast does an eigenvalue method converge?** Each rate, from linear to cubic, can be predicted from the spectrum.
+This chapter asks two questions about such routines. **How accurate is the answer?** [Chapter 1](01-floating-point.md) showed that each floating-point operation commits a relative error of at most `u = 2⁻⁵³`; this chapter quotes errors in units of machine epsilon `ε = 2u = 2⁻⁵² ≈ 2.2×10⁻¹⁶`. A linear solve performs about `(2/3)n³` operations, yet for most matrices the answer is good to nearly full precision, while for some it is wrong in every digit. Two ideas explain the difference: the *backward stability* of an algorithm and the *conditioning* of a problem. **How fast does an eigenvalue method converge?** Each rate, from linear to cubic, can be predicted from the spectrum.
 
 The first question is the matrix version of a distinction drawn in [§1.2.2](01-floating-point.md#122-condition-numbers-and-stable-rewriting). There, `1 − cos x` was a well-conditioned problem ruined by a bad formula, while `(1 + 10⁻¹⁵) − 1` was an ill-conditioned problem that no formula could rescue. A linear solve can fail in either way, and the two failures need opposite cures. A useful picture is a lever. The algorithm decides how hard the rounding errors push on the data; the problem decides how long the lever arm is between the data and the answer. A backward-stable algorithm pushes with a force of about `ε`, and the condition number `κ` is the length of the arm. The answer moves by about `κε`, and no amount of care in the pushing can shorten the arm. Sub chapters 2.1 and 2.2 measure the push and the arm separately.
 
@@ -26,7 +26,7 @@ Why do the multipliers land in `L` unchanged, when a product of matrices usually
 
 Read `A = LU` as a recipe card: `L` records *which* row operations turn `A` into `U`, the expensive part, which depends only on `A`. Any new right-hand side is processed by replaying the recorded operations on it, which is exactly forward substitution.
 
-Then `Ax = b` takes two triangular solves: forward substitution `Ly = b` (`y_i = b_i − Σ_{j<i} l_ij y_j`) and back substitution `Ux = y` (`x_i = (y_i − Σ_{j>i} u_ij x_j)/u_ii`). The factorization does not depend on `b`, so inverse iteration below and the Crank–Nicolson propagator of [Chapter 12](12-quantum-dynamics.md) factor once and solve many times. The course's `gauss_solve` applies the row operations to `b` as it goes (forward substitution on the fly) and then back-substitutes.
+Then `Ax = b` takes two triangular solves: forward substitution `Ly = b` (`y_i = b_i − Σ_{j<i} l_ij y_j`) and back substitution `Ux = y` (`x_i = (y_i − Σ_{j>i} u_ij x_j)/u_ii`). The factorization does not depend on `b`, so inverse iteration below factors once and solves many times, and so could the Crank–Nicolson propagator of [Chapter 12](12-quantum-dynamics.md), whose matrix never changes (Exercise 12.10). The course's `gauss_solve` applies the row operations to `b` as it goes (forward substitution on the fly) and then back-substitutes.
 
 **Example 2.1** (gauss_solve on a 4x4 system). The standard test of a solver is a known answer: choose `x_true`, form `b = A x_true`, ask for `x_true` back. `main.c` uses
 
@@ -700,7 +700,7 @@ The drop is `2a_pq²` and the Frobenius norm is unchanged to sixteen digits. Oth
 
 #### Cyclic Sweeps and Quadratic Convergence
 
-**Cyclic Jacobi** rotates every pair `p < q` in row order, a **sweep** of `n(n−1)/2` rotations, until `off(A)` is negligible; the diagonal then holds the eigenvalues. Convergence is guaranteed, and once the off-diagonal entries are small compared with the eigenvalue gaps it is **quadratic** (Henrici (1958); Schönhage): `off_{k+1} ≤ C·off_k²/δ`, with `δ` the minimum gap. (Off-diagonal entries `O(η)` give rotation angles `O(η/δ)` and fill-in `O(η²/δ)`.) The program's `jacobi_eig` is `main.c`'s routine with a history of `off(A)` and optional eigenvectors; it stops when `off(A) ≤ 10⁻¹⁵ max|a_ij|`, a relative test, while `main.c` uses an absolute `10⁻²²` on the off-diagonal sum of squares, adequate for its matrices.
+**Cyclic Jacobi** rotates every pair `p < q` in row order, a **sweep** of `n(n−1)/2` rotations, until `off(A)` is negligible; the diagonal then holds the eigenvalues. Convergence is guaranteed, and once the off-diagonal entries are small compared with the eigenvalue gaps it is **quadratic** (Henrici 1958; Schönhage 1964): `off_{k+1} ≤ C·off_k²/δ`, with `δ` the minimum gap. (Off-diagonal entries `O(η)` give rotation angles `O(η/δ)` and fill-in `O(η²/δ)`.) The program's `jacobi_eig` is `main.c`'s routine with a history of `off(A)` and optional eigenvectors; it stops when `off(A) ≤ 10⁻¹⁵ max|a_ij|`, a relative test, while `main.c` uses an absolute `10⁻²²` on the off-diagonal sum of squares, adequate for its matrices.
 
 **Example 2.19** (cyclic Jacobi converges quadratically). The same matrix:
 
@@ -867,14 +867,15 @@ Four negative pivots. The lattice levels are `E_4 = 78.855` and `E_5 = 123.122` 
 
 ## Further reading
 
-- J. H. Wilkinson, "Error analysis of direct methods of matrix inversion", *Journal of the ACM*, 1961.
+- J. H. Wilkinson, *Error analysis of direct methods of matrix inversion*, Journal of the ACM, 1961.
 - J. H. Wilkinson, *The Algebraic Eigenvalue Problem*, Clarendon Press, 1965.
-- J. L. Rigal and J. Gaches, "On the compatibility of a given solution with the data of a linear system", *Journal of the ACM*, 1967.
+- J. L. Rigal and J. Gaches, *On the compatibility of a given solution with the data of a linear system*, Journal of the ACM, 1967.
 - N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., SIAM, 2002.
 - G. H. Golub and C. F. Van Loan, *Matrix Computations*, 4th ed., Johns Hopkins University Press, 2013.
 - L. N. Trefethen and D. Bau, *Numerical Linear Algebra*, SIAM, 1997.
 - J. W. Demmel, *Applied Numerical Linear Algebra*, SIAM, 1997.
 - B. N. Parlett, *The Symmetric Eigenvalue Problem*, Prentice-Hall, 1980 (SIAM reprint 1998).
-- C. G. J. Jacobi, "Über ein leichtes Verfahren, die in der Theorie der Säcularstörungen vorkommenden Gleichungen numerisch aufzulösen", *Journal für die reine und angewandte Mathematik*, 1846.
-- P. Henrici, "On the speed of convergence of cyclic and quasicyclic Jacobi methods for computing eigenvalues of Hermitian matrices", *Journal of the Society for Industrial and Applied Mathematics*, 1958.
-- J. Demmel and K. Veselić, "Jacobi's method is more accurate than QR", *SIAM Journal on Matrix Analysis and Applications*, 1992.
+- C. G. J. Jacobi, *Über ein leichtes Verfahren, die in der Theorie der Säcularstörungen vorkommenden Gleichungen numerisch aufzulösen*, Journal für die reine und angewandte Mathematik, 1846.
+- P. Henrici, *On the speed of convergence of cyclic and quasicyclic Jacobi methods for computing eigenvalues of Hermitian matrices*, Journal of the Society for Industrial and Applied Mathematics, 1958.
+- A. Schönhage, *Zur quadratischen Konvergenz des Jacobi-Verfahrens*, Numerische Mathematik, 1964.
+- J. Demmel and K. Veselić, *Jacobi's method is more accurate than QR*, SIAM Journal on Matrix Analysis and Applications, 1992.

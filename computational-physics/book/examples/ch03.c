@@ -682,6 +682,20 @@ static void ex_variable_step(void)
 static void exercise_answers(void)
 {
     printf("\n--- Exercise answers\n");
+    /* Discussion after Example 3.3: ratio column vs 1 - 11h/12 + 7h^2/8. */
+    {
+        for (int j = 0; j < 2; j++) {
+            double h = j ? 0.01 : 0.1, e = exp(1.0);
+            double ratio = (e - pow(1 + h, 1 / h)) / (e * h / 2), series = 1 - 11 * h / 12 + 7 * h * h / 8;
+            printf("Euler global ratio at h = %.2f: measured %.7f, 1 - 11h/12 + 7h^2/8 = %.7f\n", h, ratio, series);
+            if (j == 0) {
+                CHECK_CLOSE(series, 0.9171, 1e-4, "two-term series 0.9171 at h = 0.1");
+                CHECK_CLOSE(ratio, 0.9163, 1e-4, "measured ratio 0.9163 at h = 0.1");
+            } else {
+                CHECK(fabs(ratio - series) < 1e-6, "series agrees to six digits at h = 0.01");
+            }
+        }
+    }
     /* Symplectic Euler invariant on the oscillator. */
     {
         const double h = 0.1;

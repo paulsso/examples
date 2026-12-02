@@ -326,11 +326,11 @@ The textbook formula gives `7.4505805969×10⁻⁹`, 25% wrong, because `√(b²
 
 </details>
 
-**Exercise 1.8.** Compute the condition number of `f(x) = log x`. Use it to explain why `log(1 + x)` evaluated naively at `x = 10⁻¹⁰` loses about eight digits, while the C library's `log1p(x)` does not.
+**Exercise 1.8.** Compute the condition number of `f(x) = log x`. Use it to explain why `log(1 + x)` evaluated naively at `x = 10⁻¹⁰` loses about nine digits, while the C library's `log1p(x)` does not.
 
 <details><summary>Answer</summary>
 
-`κ = 1/|log x|`, which diverges at `x = 1`; at `1 + 10⁻¹⁰` it is about `10¹⁰`. Rounding `1 + x` perturbs the argument by up to `u`, magnified by `κ`: the program measures `8.27×10⁻⁸`. `log1p` takes `x` itself, and as a function of `x` the problem has `κ ≈ 1`. `expm1` does the same for `eˣ − 1`.
+`κ = 1/|log x|`, which diverges at `x = 1`; at `1 + 10⁻¹⁰` it is about `10¹⁰`. Rounding `1 + x` perturbs the argument by up to `u`, magnified by `κ`: the program measures `8.27×10⁻⁸`, about `10⁹u`, so nine of the sixteen digits are lost (slightly fewer than `log₁₀ κ = 10`, because `1 + 10⁻¹⁰` happened to round by less than half an ulp). `log1p` takes `x` itself, and as a function of `x` the problem has `κ ≈ 1`. `expm1` does the same for `eˣ − 1`.
 
 </details>
 
@@ -606,7 +606,7 @@ The pattern generalizes. For a rule of order `p`, `E(h) ≈ C hᵖ + u|f|/h`. Th
 
     h* ~ u^{1/(p+1)},     E* ~ u^{p/(p+1)}.
 
-With `C = |f| = 1` the exact optimum is `h* = (u/p)^{1/(p+1)}` and `E* = (p + 1) p^{−p/(p+1)} u^{p/(p+1)}`. Order 4, the Richardson rule, gives `h* ~ ε^{1/5}` and a best error near `ε^{4/5} ≈ 3×10⁻¹³`.
+With `C = |f| = 1` the exact optimum is `h* = (u/p)^{1/(p+1)}` and `E* = (p + 1) p^{−p/(p+1)} u^{p/(p+1)}`. Order 4, the Richardson rule, gives `h* ~ u^{1/5}` and a best error near `u^{4/5}`, about `3×10⁻¹³` with the constant of Example 1.18.
 
 In words: a method of order `p` keeps a fraction `p/(p + 1)` of the available digits. The forward difference keeps half, the central difference two thirds, the Richardson rule four fifths. Raising the order is the only lever on that fraction, and it saturates: the fraction approaches 1 but cannot reach it while the formula subtracts.
 

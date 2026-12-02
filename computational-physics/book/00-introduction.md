@@ -263,7 +263,7 @@ reach the same levels another way.
 Transmission.** Crank–Nicolson is a Cayley transform of the Hamiltonian, so
 it conserves probability exactly; the run holds the norm to `10⁻¹²` over
 4000 steps, each a tridiagonal solve costing `O(N)`. A Gaussian packet with
-energy equal to the barrier height splits, 0.457 transmitted and 0.543
+central energy equal to the barrier height splits, 0.457 transmitted and 0.543
 reflected, where a classical particle would always bounce back. Why the
 value is 0.457 and not the plane-wave 0.5 is a lesson in itself (see below).
 
@@ -276,17 +276,17 @@ light dependence, one section or one comparison.
 | Chapter | Uses | Used by |
 |---|---|---|
 | 1 Floating point | (none) | all; especially 2, 4, 10, 11 |
-| 2 Linear algebra | 1 | 4, 8, 11, 12 |
-| 3 ODE integrators | 1 | 5, 6, 8, 12 |
-| 4 Normal modes | 2 | 11, 12 |
+| 2 Linear algebra | 1 | 4, 8, (9), (10), 11, 12 |
+| 3 ODE integrators | 1 | 4, 5, 6, 8, 12 |
+| 4 Normal modes | 2, 3, (1) | 11, 12 |
 | 5 Pendulum | 3 | 6 |
 | 6 Coupled systems | 3, (5) | 8 |
 | 7 Logistic map | 1 | 8, 9 |
-| 8 Lorenz | 3, 7, (2) | 9 |
-| 9 Information theory | 7, (8) | 10 |
-| 10 Ising model | 1, (9) | (none) |
-| 11 Quantum stationary | 2, 4 | 12 |
-| 12 Quantum dynamics | 3, 11, (2) | (none) |
+| 8 Lorenz | 3, 7, (2), (6) | 9 |
+| 9 Information theory | 7, (2), (8) | 10 |
+| 10 Ising model | 1, (2), (9) | (none) |
+| 11 Quantum stationary | 2, 4, (1) | 12 |
+| 12 Quantum dynamics | 3, 4, 11, (2) | (none) |
 
 Some reading paths follow.
 
@@ -295,8 +295,8 @@ Some reading paths follow.
   needs only Chapter 1, since a map has no integrator.
 - **Statistical physics**: 1, 7, 9, 10. [Chapter 10](10-ising.md) can follow
   Chapter 1 directly if its section on relative entropy is taken on trust.
-- **Quantum mechanics**: 1, 2, 4, 11, 12, with Chapter 3 needed only for the
-  comparison with Verlet in Chapter 12.
+- **Quantum mechanics**: 1, 2, 4, 11, 12, with Chapter 3 needed for the
+  stability analysis and the comparison with Verlet in Chapter 12.
 
 A semester can take one chapter a week and leave time for a project, such as
 the damped driven pendulum or the double-well tunnelling splitting.
@@ -339,8 +339,9 @@ collapse of magnetization at `T_c` and the split wave packet.
 
 **The chapter example programs.** Each chapter has its own program,
 `book/examples/chNN.c`, that computes all its worked examples. Each example
-begins with a call such as `example("3.4", "Verlet's shadow energy")`, which
-prints the `--- Example` header line, then prints the quoted numbers and
+begins with a call such as
+`example("3.14", "Verlet's exact shadow energy on the oscillator")`,
+which prints the `--- Example` header line, then prints the quoted numbers and
 asserts each one with `CHECK` or `CHECK_CLOSE` from
 `book/examples/book_check.h`:
 
@@ -400,7 +401,7 @@ that reflects both.
 
 The tunnelling result of [Chapter 12](12-quantum-dynamics.md) shows what is
 at stake. The program measures a transmission of 0.457 for a packet whose
-mean energy equals the barrier height, where the plane-wave formula gives
+central energy `k₀²/2` equals the barrier height, where the plane-wave formula gives
 0.5. An earlier version of the course text blamed the packet's spread of
 energies, which sounds reasonable. Checking it showed the opposite:
 averaging the continuum transmission over the packet *raises* it, to 0.503.

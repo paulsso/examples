@@ -751,7 +751,10 @@ int main(void)
             printf("x = 1e-10: log(1 + x) relative error %.3e, log1p(x) relative error %.3e\n", rn, rg);
             double xr = (1.0 + x) - 1.0;                 /* the x that log(1+x) really sees */
             printf("(1 + x) - 1 = %.16e (the argument log actually sees)\n", xr);
-            CHECK(rn > 1e-8 && rn < 1e-6, "naive log(1+x) loses about 8 digits");
+            CHECK(rn > 1e-8 && rn < 1e-6, "naive log(1+x) loses about 9 digits");
+            printf("digits lost: log10(error/u) = %.2f\n", log10(rn / (DBL_EPSILON / 2)));
+            CHECK(log10(rn / (DBL_EPSILON / 2)) > 8.5 && log10(rn / (DBL_EPSILON / 2)) < 9.5, "about nine digits lost");
+            CHECK_CLOSE(rn / (DBL_EPSILON / 2), 7.45e8, 1e-2, "error is about 1e9 u");
             CHECK_CLOSE(1.0 / log1p(x), 1e10, 1e-9, "condition of log at 1 + 1e-10 is ~1e10");
             CHECK(rg <= DBL_EPSILON, "log1p is accurate to rounding");
             CHECK_CLOSE(rn, fabs(xr - x) / x, 1e-6, "naive error is the error of 1 + x, divided by x");

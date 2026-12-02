@@ -285,7 +285,9 @@ there, so a linear system never thermalizes, that is, never shares its
 energy out evenly the way a gas does. Fermi, Pasta and Ulam (1955)
 added a weak nonlinearity to such a chain and expected the energy to spread
 evenly among the modes. It did not. That surprise opened the field of
-nonlinear lattices, which [Chapter 6](06-coupled-systems.md) takes up.
+nonlinear lattices. This book's nonlinear systems start with the single
+pendulum of [Chapter 5](05-pendulum.md) and the coupled two-variable
+systems of [Chapter 6](06-coupled-systems.md).
 
 **Example 4.3** (modal decomposition of a center pluck). Displace the middle
 mass of the five-mass chain by 1, so `q = (0, 0, 1, 0, 0)` and the energy is
@@ -453,8 +455,10 @@ five-mass chain at `h = 1.03` and `h = 1.04`. Then run 2000 steps of each.
 <details><summary>Answer</summary>
 
 `h_crit = 1.035276`, so `h = 1.03` is stable: the largest displacement stays
-below 1. `h = 1.04` is unstable. The growth factor per step is barely above
-1, but after 2000 steps the displacement reaches about `10¹⁶⁴`.
+below 1. `h = 1.04` is unstable. Although `h` exceeds `h_crit` by less than 0.5%,
+the growth factor per step is already 1.210, because just past the limit
+it rises like the square root of `h²ω²_max − 4`; after 2000 steps the
+displacement reaches about `10¹⁶⁴`.
 
 </details>
 
@@ -931,7 +935,8 @@ here the question is what its shape means for waves that travel.
 For integer `j`, `e^{i(k + 2π)j} = e^{ikj}`. Wavenumbers that differ by `2π`
 give the same displacements, because the wave exists only at the sites. One
 period, `−π < k ≤ π`, therefore holds every distinct wave. It is the
-**first Brillouin zone**, named after Brillouin (1946). The shortest
+**first Brillouin zone**, named after Léon Brillouin; Brillouin (1946)
+gives a unified treatment of waves in periodic structures. The shortest
 wavelength is 2 sites. Sampled signals behave the same way: frequencies `f`
 and `f + 1/Δt` are indistinguishable, and the Nyquist frequency is
 `1/(2Δt)`. A lattice samples a field at `Δx = a`, so the zone edge `π/a` is
@@ -1064,13 +1069,15 @@ outside the band and how the modes are distributed inside it.
 #### The Chain as a Low-Pass Filter
 
 If you drive the chain at `ω > 2`, the equation `cos k = 1 − ω²/2 < −1` has
-no real solution. Try `k = π + iκ`. Since `cos(π + iκ) = −cosh κ` and
+no real solution. Try `k = π + iκ` (here `κ` is a decay rate per site,
+not a spring constant). Since `cos(π + iκ) = −cosh κ` and
 `cosh κ = 2cosh²(κ/2) − 1`,
 
     cosh(κ/2) = ω/2,   κ = 2 arccosh(ω/2),   q_j ∝ (−1)^j e^{−κj}.
 
 The response is **evanescent**: it alternates in sign and decays. The chain
-is a mechanical **low-pass filter** with cutoff `2√(κ/m)`. An LC ladder is
+is a mechanical **low-pass filter** with cutoff `2√(κ/m)` (spring constant
+`κ`, mass `m`). An LC ladder is
 the same circuit (Exercise 4.14). Brillouin (1946) treats the mechanical,
 electrical and optical filters together.
 
@@ -1094,7 +1101,7 @@ omega = 2.5: q_{j+1}/q_j for j = 1..5: -0.250000 -0.250000 -0.250000 -0.250000 -
 omega = 1.0: max |q| on sites 1-10 = 1.0000, on sites 31-40 = 1.0000
 ```
 
-Above the band, the amplitude falls by twelve orders of magnitude in 20
+Above the band, the amplitude falls by more than eleven orders of magnitude in 20
 sites. Below it, the far end moves as much as the near end. Driving exactly
 at a mode frequency makes `K − ω²I` singular. That is an undamped resonance,
 and elimination then divides by a pivot that is zero or nearly zero.
@@ -1409,8 +1416,9 @@ and what symmetry saves.
 #### Counting Jacobi's Work
 
 Each rotation in `jacobi_eigenvalues` updates two rows and two columns.
-Each updated element costs 4 multiplications and 2 additions, so a
-rotation costs `12N` flops. A sweep visits `N(N − 1)/2` pairs and costs
+Each updated pair of elements, `(a_pj, a_qj) ↦ (c a_pj − s a_qj, s a_pj + c a_qj)`,
+costs 4 multiplications and 2 additions, 3 flops per element, so a
+rotation, which updates `4N` elements, costs `12N` flops. A sweep visits `N(N − 1)/2` pairs and costs
 about `6N³`, twice the `3N³` of
 [§2.4.1](02-linear-algebra.md#241-the-jacobi-method), which exploits
 symmetry: the columns are the transposes of the rows, so only the rows
@@ -1431,8 +1439,8 @@ N = 1000, 10 sweeps: 6e+10 flops;  N log2 N = 9966
 ```
 
 The number of sweeps grows from 6 to 10 while `N` grows eightfold. The flop
-count falls slightly short of `6N³` per sweep because the first sweep skips
-the zeros of the tridiagonal matrix. For `N = 1000` the estimate is
+count falls short of `6N³` per sweep only by the factor `(N − 1)/N`,
+since a sweep visits `N(N − 1)/2` pairs, not `N²/2`. For `N = 1000` the estimate is
 `6×10¹⁰` flops. Production solvers first reduce the matrix to tridiagonal
 form and then apply QR or divide and conquer (Golub and Van Loan, 2013).
 This is still `O(N³)`, with a smaller constant.
@@ -1469,8 +1477,10 @@ what would the FFT approach cost for a monatomic ring?
 
 <details><summary>Answer</summary>
 
-About 10 sweeps × `6N³` ≈ `6×10¹⁰` flops. A coarser count of the rotation
-cost gives `4N³` per sweep, or `4×10¹⁰`, which is the same order. The FFT
+About 10 sweeps × `6N³` ≈ `6×10¹⁰` flops. Counting only the
+multiplications, `8N` per rotation, gives `4N³` per sweep, or `4×10¹⁰`,
+the same order as the `12N` flops per rotation (`6N³` per sweep) counted
+with the additions. The FFT
 needs about `N log₂ N ≈ 10⁴` operations, `6×10⁶` times fewer. The
 closed-form `ω(k)` needs only `N` sines.
 
@@ -1498,16 +1508,16 @@ that size is correct to the available precision. Guard it before taking
 - L. Brillouin, *Wave Propagation in Periodic Structures*, McGraw-Hill, 1946.
 - A. A. Maradudin, E. W. Montroll and G. H. Weiss, *Theory of Lattice
   Dynamics in the Harmonic Approximation*, Academic Press, 1963.
-- L. Van Hove, "The occurrence of singularities in the elastic frequency
-  distribution of a crystal", *Physical Review*, 1953.
-- W. P. Su, J. R. Schrieffer and A. J. Heeger, "Solitons in polyacetylene",
-  *Physical Review Letters*, 1979.
+- L. Van Hove, *The occurrence of singularities in the elastic frequency
+  distribution of a crystal*, Physical Review, 1953.
+- W. P. Su, J. R. Schrieffer and A. J. Heeger, *Solitons in polyacetylene*,
+  Physical Review Letters, 1979.
 - E. Fermi, J. Pasta and S. Ulam, *Studies of Nonlinear Problems*, Los
   Alamos report LA-1940, 1955.
-- J. W. Cooley and J. W. Tukey, "An algorithm for the machine calculation of
-  complex Fourier series", *Mathematics of Computation*, 1965.
-- G. Strang, "The discrete cosine transform", *SIAM Review*, 1999.
+- J. W. Cooley and J. W. Tukey, *An algorithm for the machine calculation of
+  complex Fourier series*, Mathematics of Computation, 1965.
+- G. Strang, *The discrete cosine transform*, SIAM Review, 1999.
 - G. H. Golub and C. F. Van Loan, *Matrix Computations*, 4th ed., Johns
   Hopkins University Press, 2013.
-- J. Demmel and K. Veselić, "Jacobi's method is more accurate than QR",
-  *SIAM Journal on Matrix Analysis and Applications*, 1992.
+- J. Demmel and K. Veselić, *Jacobi's method is more accurate than QR*,
+  SIAM Journal on Matrix Analysis and Applications, 1992.

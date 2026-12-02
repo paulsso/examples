@@ -160,7 +160,7 @@ The five methods of this chapter are explicit Euler (order 1);
 *symplectic Euler*, which updates `p` first and then uses the new `p` to
 update `q` (order 1); *velocity Verlet* (order 2); classical Runge–Kutta
 *RK4* (order 4); and *Yoshida-4*, a fourth-order composition of Verlet
-steps (section 3.3). Their main properties, each established later in the
+steps (Section 3.3). Their main properties, each established later in the
 chapter, are worth seeing side by side from the start:
 
 | Method | Order | Force evaluations per step | Symplectic | Symmetric |
@@ -172,7 +172,7 @@ chapter, are worth seeing side by side from the start:
 | Yoshida-4 | 4 | 3 | yes | yes |
 
 Order and cost are the two columns a textbook on general ODE solvers would
-print. The last two columns are the subject of sections 3.3 and 3.4, and
+print. The last two columns are the subject of Sections 3.3 and 3.4, and
 they will turn out to decide the long-time behaviour more than order does.
 
 **Example 3.2** (Local error order on the pendulum). The pendulum
@@ -192,7 +192,7 @@ local (one-step) error order from (1, 0.5), h = 0.1 and 0.05:
 ```
 
 The last line is a trap. At `(1, 0)` the pendulum is at a turning point
-and the time-reversal symmetry of Yoshida-4 (section 3.3.2) makes the `q`
+and the time-reversal symmetry of Yoshida-4 (Section 3.3.2) makes the `q`
 component of its `h⁵` error term vanish. The remaining `h⁵` part is small,
 the `h⁶` term dominates at these step sizes, and the measurement comes out
 between 5 and 6. Test convergence orders from generic points.
@@ -307,7 +307,9 @@ h = 1e-03  global error 1.3579e-03  ratio to e*h/2: 0.9991  bound (e-1)(e/2)h = 
 ```
 
 The bound holds and is pessimistic by less than a factor of two. The
-ratio column follows `1 − 11h/12 + 7h²/8`, which is 0.917 at `h = 0.1`.
+ratio column follows `1 − 11h/12 + 7h²/8 + O(h³)`: the two terms give
+0.9171 at `h = 0.1` against the measured 0.9163, the rest being the `h³`
+term, and agree to six digits at `h = 0.01`.
 
 #### Measuring the Global Order
 
@@ -607,7 +609,7 @@ n = 31415 steps of h = 0.02:
 The agreement is to all seven printed digits: the course's 2.9×10⁵ is
 `(1 + h²)ⁿ − 1` and its 2.8×10⁻⁸ is `1 − |R(ih)|²ⁿ`. RK4 *loses* energy
 like a weakly damped oscillator, at a rate of about `h⁵/72` per unit
-time. The loss never averages out, and section 3.4 shows what it costs
+time. The loss never averages out, and Section 3.4 shows what it costs
 over long runs.
 
 The size of Euler's energy factor is easy to understand without a calculator.
@@ -669,7 +671,7 @@ A genuine rotation, such as the plane rotation `[c s; −s c]` of
 [§2.4.1](02-linear-algebra.md#one-plane-rotation), is orthogonal and
 preserves the circle `q² + p²`. Verlet's `M` is not orthogonal (its
 off-diagonal entries differ in size), but it has the eigenvalues of a
-rotation by `θ`, and section 3.4.1 shows the squeeze of the `q` axis that
+rotation by `θ`, and Section 3.4.1 shows the squeeze of the `q` axis that
 turns it into one. In summary:
 
 | Method on the oscillator | Eigenvalues of one step | Modulus | Long-time energy |
@@ -780,11 +782,11 @@ For a 2×2 linear map the determinant is the product of the eigenvalues
 `det M = 1` forces `λ₁λ₂ = 1`: both on the unit circle, or one inside and
 one outside. A symplectic map cannot shrink both directions at once, as
 damping would require. That is why Verlet's stability analysis in
-section 3.2.2 had only two outcomes, bounded or exponentially growing.
+Section 3.2.2 had only two outcomes, bounded or exponentially growing.
 
 Area preservation concerns a patch of initial conditions, not one
 trajectory, and does not by itself conserve any orbit's energy. The link
-between the two is the subject of section 3.4.
+between the two is the subject of Section 3.4.
 
 **Example 3.9** (Area of a disc of initial conditions). Take 400 points on
 a circle of radius 0.1 around `(1, 0)`, apply 100 oscillator steps of
@@ -828,7 +830,7 @@ are:
 
 - *symplectic Euler*: kick by `h`, then drift by `h`;
 - *velocity Verlet*: kick by `h/2`, drift by `h`, kick by `h/2`;
-- *Yoshida-4*: three Verlet steps of lengths `w₁h, w₀h, w₁h` (section
+- *Yoshida-4*: three Verlet steps of lengths `w₁h, w₀h, w₁h` (Section
   3.3.2).
 
 In `ch03.c`:
@@ -931,7 +933,7 @@ stepping forward. Verlet is symmetric. Running its three substeps with
 is equivalent to *time reversibility*: if you flip the momentum, run `N`
 steps, and flip again, you return to the start. Explicit Euler is not
 symmetric, and neither is RK4.
-Euler fails for the reason the foggy hiker of section 3.1.1 drifts: on
+Euler fails for the reason the foggy hiker of Section 3.1.1 drifts: on
 the way back she would use the slope at the end of the outward leg, not
 the start, so she does not retrace her path. Verlet uses the force half
 at each end of the step, so both directions use the same information.
@@ -979,7 +981,7 @@ roundoff.
 Compose three steps of a symmetric second-order method `Φ`:
 `Ψ_h = Φ_{w₁h} ∘ Φ_{w₀h} ∘ Φ_{w₁h}`. Each substep is
 `exp(wh f + w³h³ f₃ + O(h⁵))`. Combine the three exponentials with the BCH
-formula (section 3.4.1). The leading terms simply add, because `f`
+formula (Section 3.4.1). The leading terms simply add, because `f`
 commutes with itself, and give `(2w₁ + w₀)hf + (2w₁³ + w₀³)h³f₃`.
 Commutator terms first appear at `O(h⁴)`, but `Ψ` is again symmetric, so
 every even power cancels. Consistency requires the substeps to add up to
@@ -1169,7 +1171,7 @@ wrong one would leave `|dH̃|` at order 3.
 #### Verlet's Shadow on the Oscillator
 
 For the oscillator the shadow quantity has a closed form. The Verlet
-matrix `M` of section 3.2.2 preserves the quadratic form
+matrix `M` of Section 3.2.2 preserves the quadratic form
 
     H̃ = ½ (p² + (1 − h²/4) q²)
 
@@ -1184,7 +1186,7 @@ This is the same invariant up to a constant factor, which does not matter
 for a conserved quantity.
 
 The exact invariant also finishes the story of the "rotation in disguise"
-from section 3.2.2. In the stretched coordinates `Q₁ = √(1 − h²/4) q` and
+from Section 3.2.2. In the stretched coordinates `Q₁ = √(1 − h²/4) q` and
 `P₁ = p`, the shadow energy becomes `½(Q₁² + P₁²)`, a circle. A map with
 determinant 1 that preserves a circle is a rotation, so in these
 coordinates Verlet's `M` is an orthogonal matrix like the plane rotations
@@ -1427,9 +1429,11 @@ multiple time steps; the r-RESPA scheme of Tuckerman, Berne and Martyna
 (1992) is itself a symmetric splitting. Planetary codes use the
 Wisdom–Holman map (Wisdom and Holman 1991), which splits `H` into exact
 Keplerian motion plus the small planet–planet perturbation. For the
-non-Hamiltonian systems of [Chapter 6](06-coupled-systems.md) and
-[Chapter 8](08-lorenz.md) there is no structure to preserve, and RK4 and
-its adaptive relatives remain the right tools.
+dissipative systems of [Chapter 6](06-coupled-systems.md) (Van der Pol)
+and [Chapter 8](08-lorenz.md) there is no such structure to preserve, and
+RK4 and its adaptive relatives remain the right tools; Chapter 6's
+Lotka–Volterra model, by contrast, turns out to be Hamiltonian in
+logarithmic variables, and leapfrog wins there.
 
 The rest of the book applies these tools. In
 [Chapter 4](04-normal-modes.md) a chain of masses is a set of

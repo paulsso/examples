@@ -715,6 +715,8 @@ static void ex_jacobi_cost(void)
         CHECK(g_rotations <= (long)sw * N * (N - 1) / 2, "at most N(N-1)/2 rotations per sweep");
         CHECK(fl / est > 0.85 && fl / est <= 1.0, "flop count ~ 6 N^3 per sweep");
         CHECK(sw >= 5 && sw <= 10, "sweeps grow slowly");
+        CHECK(g_rotations == (long)sw * N * (N - 1) / 2, "no rotation is skipped");
+        CHECK_CLOSE(fl / est, (N - 1.0) / N, 1e-12, "shortfall is exactly (N-1)/N");
         free(K); free(w2);
     }
     printf("N = 1000, 10 sweeps: %.0e flops;  N log2 N = %.0f\n", 6e10, 1000 * log2(1000.0));
@@ -777,6 +779,18 @@ static void exercise_answers(void)
         printf("4.3  max |q|: h = 1.03 -> %.3f, h = 1.04 -> %.1e\n", a, b);
         CHECK(a < 10, "Ex 4.3 stable");
         CHECK(b > 1e10, "Ex 4.3 unstable");
+        double w = 2 * sin(5 * M_PI / 12), hc = 2 / w, h = 1.04, t = 2 - h * h * w * w;
+        double lam = (fabs(t) + sqrt(t * t - 4)) / 2;
+        printf("4.3  h = 1.04 is %.2f%% above h_crit; growth factor per step %.4f\n", 100 * (h / hc - 1), lam);
+        CHECK(h / hc - 1 < 0.005, "Ex 4.3: h exceeds h_crit by less than 0.5%");
+        CHECK_CLOSE(lam, 1.210, 5e-4, "Ex 4.3: growth factor 1.210");
+        CHECK(fabs(2000 * log10(lam) - 165.9) < 0.1, "Ex 4.3: 1.21^2000 ~ 1e166");
+    }
+    /* discussion of Example 4.14: (1/4)^19 is more than eleven orders */
+    {
+        double orders = 19 * log10(4.0);
+        printf("Example 4.14 discussion: (1/4)^19 = 10^-%.2f\n", orders);
+        CHECK(orders > 11 && orders < 12, "more than eleven orders of magnitude");
     }
     /* 4.4: Verlet's numerical frequency */
     {
@@ -872,6 +886,9 @@ static void exercise_answers(void)
         printf("4.19 Jacobi ~ %.0e flops, FFT ~ %.0f, ratio ~ %.0e\n",
                10 * 6e9, 1000 * log2(1000.0), 6e10 / (1000 * log2(1000.0)));
         CHECK_CLOSE(6e10 / (1000 * log2(1000.0)), 6.0e6, 0.01, "Ex 4.19");
+        double N = 1000, mult = 8 * N * N * (N - 1) / 2;   /* 8N multiplications per rotation */
+        printf("4.19 multiplications only: 10 sweeps x 8N x N(N-1)/2 = %.1e\n", 10 * mult);
+        CHECK_CLOSE(10 * mult, 4e10, 0.01, "Ex 4.19: multiplications only give ~4e10");
     }
     /* 4.20: size of the computed zero mode */
     {
