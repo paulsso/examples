@@ -16,7 +16,7 @@ session.
 | Apply corrections (A: 00–04, B: 05–08, C: 09–12) | done: all accepted fixes applied; 149,565 words, 306 pages |
 | Re-verify (book-check, `make -C computational-physics run`, site build, site tests, `site/pdf.py`), commit, merge PR #16 | done (merging) |
 | C Programming book (12 chapters), same loop | done: 150,386 words, 371 pages; proofread (52 findings, all accepted); merging |
-| C++ Game Engine book (15 chapters), same loop | **writing**: infrastructure committed (9fd6a26); 16 writers running with briefs/cpp-book-brief.md |
+| C++ Game Engine book (15 chapters), same loop | written and verified: 156,559 words (+ Introduction), 374 pages; all checks pass (f265f24). **Proofreading**: A/B/C running with briefs/cpp-proof-brief.md, notes in scratchpad proof-cpp/ |
 
 The user's decisions so far:
 - **Length:** 300–400 pages per book is the target. Falling below 300 after
@@ -78,3 +78,8 @@ The user's decisions so far:
   2. Brief: adapt `briefs/c-book-brief.md` to C++. Give each writer its own scratch subfolder (agents sharing the scratchpad top level clashed twice).
   3. Write: one writer per chapter plus the Introduction. Verify and commit each chapter as it lands.
   4. Build the PDF and check pages (300–400); proofread with three readers using `briefs/c-proof-brief.md` adapted, in their own `proof-cpp/` folders. Adopt the same reference convention (linked § = book, plain "C11/C++20 §" = standard). Then decisions, applying fixes by chapter range, re-verifying, opening a PR and merging.
+
+## Resume point: C++ proofreading (as of f265f24)
+- All 15 chapters + Introduction are committed on `ccr-7db3b10f-ribepf`; `make -C cpp-game-engine book-check` passes 15/15; site build, site tests, `make run`/`theory` pass; PDF 374 pages.
+- Three proofreaders (A front-to-back, B back-to-front, C from Ch 8) write to proof-cpp/A.md, B.md, C.md using briefs/cpp-proof-brief.md. Then: cross-review (review-X.md), decisions.md, apply fixes by range (A: 00–05, B: 06–10, C: 11–15), re-verify, PR, merge.
+- Course-code bugs found by writers (documented in the book, code unchanged; fixing awaits the user's go-ahead): EventBus::dispatch reentrancy, theory bus iterator, Subscription self-move, draw_text overflow, Animation % 0, draw_scene width, Player invariant, slerp guard, ArenaAllocator aligns offset not address, ObjectPool::release unchecked, ThreadPool ctor terminate, THEORY fnv1a offset basis.
