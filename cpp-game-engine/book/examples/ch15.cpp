@@ -1113,6 +1113,12 @@ int main()
 
     std::printf("\n--- Exercise answers\n");
     {
+        /* 15.1: the score line covers only columns 0-14 of the 24-wide row 0. */
+        const std::string score = "dodged:" + std::to_string(3) + " hits:" + std::to_string(0);
+        std::printf("Ex 15.1: score line \"%s\" covers columns 0-%zu of %d\n", score.c_str(), score.size() - 1, kW);
+        CHECK(score.size() == 15 && score.size() < static_cast<std::size_t>(kW), "Ex 15.1 score line width");
+    }
+    {
         /* 15.2: conservation at frame 12 of the course script. */
         GameState s;
         std::mt19937 rng(42);

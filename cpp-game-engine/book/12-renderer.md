@@ -83,7 +83,7 @@ comes from a coal plant or a solar panel; it only knows the shape of the
 plug and the voltage. `IRenderer` is the socket's shape, and each backend
 is a power plant behind the wall.
 
-In C (the C book, §5.4.2) the same seam is a struct of function pointers that
+In C (the C book, §12.5.1) the same seam is a struct of function pointers that
 every backend fills in, plus a `void *` for the backend's state. C++
 generates exactly that structure for you, the *vtable*, and type-checks
 every slot; [§12.1.2](12-renderer.md#1212-what-an-indirect-draw-call-costs)
@@ -193,9 +193,12 @@ void draw_glyph(int x, int y, char glyph) override
 ```
 
 `Grid<char>::at` does no bounds check of its own (it indexes the vector
-with `operator[]`), so without the `in_bounds` test an off-screen draw
-would write outside the buffer: undefined behaviour, reported by
-AddressSanitizer as a heap buffer overflow. `draw_text` is built on
+with `operator[]` at `y · width + x`), so without the `in_bounds` test an
+off-screen draw would either wrap into a neighbouring row (an `x` past the
+right edge lands at the start of the next row) and silently overwrite a
+visible cell, or, above the first row or below the last, write outside the
+buffer: undefined behaviour, reported by AddressSanitizer as a heap buffer
+overflow. `draw_text` is built on
 `draw_glyph`, so text is clipped glyph by glyph.
 
 **Example 12.3** (Clipping is part of the contract). A 10 × 3 renderer
@@ -242,7 +245,10 @@ The `delete` inside `unique_ptr`'s destructor deletes a `ConsoleRenderer`
 through an `IRenderer*`, and `IRenderer` no longer has a virtual
 destructor, so the behaviour is undefined (C++20 [expr.delete]). In practice
 GCC calls only `~IRenderer`, so `~Grid<char>` never runs and the 100-byte
-cell vector leaks; LeakSanitizer reports it at exit.
+cell vector leaks. A LeakSanitizer-only build (`-fsanitize=leak`) reports
+the leak at exit. Under the book's AddressSanitizer build the run stops
+earlier, at the `delete`, with a new-delete-type-mismatch report: the sized
+`operator delete` receives 8 bytes for a 40-byte object.
 
 </details>
 
@@ -377,7 +383,7 @@ drawing a *pixel* costs one call, the overhead is the program. Graphics
 APIs work this way: a *draw call* submits a batch of triangles sharing
 one state (texture, shader, blend mode), and engines sort their draw
 lists by state, which also keeps the branch predictor right, as
-Chapter 5 measured.
+[§5.3.3](05-polymorphism.md#533-indirect-branch-prediction) measured.
 
 **Example 12.5** (Fine versus coarse draw calls). A counting decorator,
 introduced properly in
@@ -574,7 +580,6 @@ public:
     ...
 };
 ```
-
 
 **Example 12.8** (Stacking decorators: a camera inside a counter). The
 chain is counter → camera → console, with the camera scrolled six cells
@@ -956,9 +961,11 @@ private:
 
 `Grid<char>` follows the rule of zero ([§6.2.2](06-move-semantics.md#622-what-the-compiler-declares-for-you)), so `std::swap` uses
 its implicit moves, which transfer the vectors' pointers and copy no
-cells: constant time. Container swap also invalidates no pointers to
-elements; they now refer into the other container
-(C++20 [container.requirements.general]).
+cells: constant time. With libstdc++ the element pointers survive, now
+referring into the other `Grid` (Example 12.15 checks the addresses); the
+standard guarantees this outright only for container `swap`
+(C++20 [container.requirements.general]), which a `Grid::swap` calling
+`cells_.swap` would use.
 
 **Example 12.15** (Double buffering: draw to the back, swap on present).
 The same two pillar frames are drawn row by row, and after every row the

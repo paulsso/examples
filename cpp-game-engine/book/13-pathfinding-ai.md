@@ -84,8 +84,9 @@ system is a free checker, so put the distinctions you care about into
 types.
 
 `GridPos` is an *aggregate* (C++20 [dcl.init.aggr]): a class with no
-user-declared constructors, no private members, no base classes and no
-virtual functions. Since C++14 an aggregate may have default member
+user-declared or inherited constructors, no private or protected direct
+non-static data members, no virtual functions and no virtual, private or
+protected base classes. Since C++14 an aggregate may have default member
 initializers, so `GridPos{}` is `(0, 0)` and `GridPos{ 8, 1 }` initializes
 the members in order. In C a local `struct GridPos p;` holds garbage; here
 `GridPos p;` is `(0, 0)`.
@@ -436,8 +437,8 @@ Dijkstra (least cost): 13 steps, cost 13
 ```
 
 BFS walks straight through: 5 dry steps and 2 swamp steps,
-`5·1 + 2·5 = 15`. Dijkstra walks round the swamp: down 3, across 7, up 3,
-13 steps of cost 1, total 13. Neither is wrong; they answer different
+`5·1 + 2·5 = 15`. Dijkstra walks round the swamp: right 2, down 3, right 3,
+up 3, right 2, 13 steps of cost 1, total 13. Neither is wrong; they answer different
 questions. The program checks Dijkstra's cost against Bellman–Ford on the
 same map.
 
@@ -656,9 +657,13 @@ open.emplace(...);                    /* a reallocation leaves it dangling */
 With two or more elements the reference stays valid but silently names a
 *different* entry, which is a logic bug with no sanitizer to catch it; with
 one element, or after an `emplace` that reallocates the vector, it
-dangles, and reading through it is undefined behaviour that AddressSanitizer
-reports. The by-value binding has none of these problems and costs one
-12-byte copy.
+dangles, and reading through it is undefined behaviour. AddressSanitizer
+reports the reallocation case as a heap-use-after-free. The one-element
+case it misses: `pop_back` ends the tuple's lifetime, but the vector's
+buffer stays allocated, so plain `-fsanitize=address` sees a valid address;
+it is reported only when libstdc++'s vector annotations are enabled
+(`-D_GLIBCXX_SANITIZE_VECTOR`), as a container-overflow. The by-value
+binding has none of these problems and costs one 12-byte copy.
 
 **Example 13.10** (Structured bindings copy out of top()).
 

@@ -143,7 +143,7 @@ at least crashes loudly; `std::jthread` does the right thing.
 
 **Example 14.2** (`joinable()` and `std::jthread`). The program reads
 `joinable()` on a default-constructed thread, on a running one and after
-`join`, reads a value written by the thread, then lets a `std::jthread`
+`join`, reads a value, `answer`, written by the thread, then lets a `std::jthread`
 go out of scope.
 
 ```cpp
@@ -670,11 +670,12 @@ every production job system", and every line of it has a reason.
 
 The constructor starts `thread_count` workers with
 `workers_.emplace_back([this] { worker_loop(); })`. The lambda captures
-`this`, so the pool must never move. It cannot anyway: `std::mutex` is
-neither copyable nor movable, so the compiler would delete both
-operations ([§6.2.2](06-move-semantics.md#622-what-the-compiler-declares-for-you)),
-and the explicit `= delete`
-lines document the intent.
+`this`, so the pool must never move. It cannot anyway: its user-declared destructor
+and deleted copy operations mean that no move operations are declared
+([§6.2.2](06-move-semantics.md#622-what-the-compiler-declares-for-you)),
+and even the implicit copies would be deleted because `std::mutex` is
+neither copyable nor movable; the explicit `= delete` lines document the
+intent.
 
 `submit` pushes under the lock and notifies *after* releasing it, so the
 woken worker does not immediately block on a mutex the submitter still
@@ -1305,9 +1306,9 @@ sketches what production schedulers do instead.
 Every job of the course's pool passes through `mutex_` three times
 (Exercise 14.11). With four workers and many short jobs, the workers spend
 their time queuing for the mutex and pulling its cache line from each
-other: the false-sharing ping-pong of
+other: the same line ping-pong as in
 [§14.3.2](14-concurrency.md#1432-cache-coherence-and-false-sharing),
-now on the mutex word. A simple model captures the trade-off. If a job has
+but now on a word they truly share, the mutex. A simple model captures the trade-off. If a job has
 `w` microseconds of work and costs `o` microseconds of scheduling, the
 fraction of a worker's time spent on useful work is the *efficiency*
 `w/(w + o)`.
@@ -1343,7 +1344,8 @@ contention appears only when someone runs dry.
 **Example 14.24** (A work-stealing deque, step by step). A sequential model
 of one deque (a `std::deque<int>` with `push`, `pop` at the back and
 `steal` at the front) runs a short script: the owner pushes six jobs and
-pops two, a thief steals two.
+pops two, a thief steals two. Then a fresh deque holding one job, 7, is
+popped by the owner and stolen from by a thief.
 
 ```text
 --- Example 14.24: A work-stealing deque, step by step

@@ -83,8 +83,10 @@ one or two comparisons. The comparisons are strict, so boxes that share an
 edge do *not* overlap: after the push of the next topic a resolved box sits
 exactly on the obstacle's edge, and the strict test reports it clear.
 
-`AABB` is an *aggregate*, a class with no user-declared constructors, no
-private members and no virtual functions (C++20 [dcl.init.aggr]), so it is
+`AABB` is an *aggregate*, a class with no user-declared or inherited
+constructors, no private or protected direct non-static data members, no
+virtual functions and no virtual, private or protected base classes
+(C++20 [dcl.init.aggr]), so it is
 initialized member by member with braces: `AABB player{ {0, 0}, {2, 2} }`.
 C++20 adds *designated initializers*, which name the members as in C (the
 C book, §6.1.1), but only in declaration order:
@@ -259,8 +261,8 @@ monotonic: `|d| < r` holds exactly when `|d|² < r²`. The square root,
 the slowest operation in the test, simply drops out. It is like comparing
 two areas of square fields instead of the lengths of their sides: whichever
 field is larger has the longer side, so you never need to measure the
-side. `dot(d, d)` is the squared length of `d` (Chapter 3's dot product of
-a vector with itself).
+side. `dot(d, d)` is the squared length of `d` (the dot product of
+[§3.2.1](03-game-math.md#321-dot-and-cross-products) of a vector with itself).
 
 **Example 11.4** (Circles by squared distance). The demo's bomb blast of
 radius 3 at the origin against a crate of radius 1.5 at `(4, 0)`, and the
@@ -382,7 +384,7 @@ conserve energy.
 
 Newton's second law gives acceleration; the engine needs positions. The
 bridge is a *time integrator*: a rule that advances position and velocity
-by one time step `h` (the `dt` of Chapter 9's fixed-step loop).
+by one time step `h` (the `dt` of [Chapter 9](09-game-loop.md#921-the-accumulator-loop)'s fixed-step loop).
 
 #### The Body and Its Step
 
@@ -635,7 +637,7 @@ Explicit Euler, by contrast, is unstable for *every* `h > 0`; at
 At 60 Hz the stiffest spring semi-implicit Euler can simulate has
 `ω = 2/h = 120 rad/s`, an oscillation of 19.1 Hz. The sampling theorem
 would allow up to the Nyquist limit `ω < π/h = 188.5 rad/s` (30 Hz): the
-integrator fails first, at two thirds of Nyquist. Stiff contacts and taut
+integrator fails first, at 2/π ≈ 64 % of Nyquist. Stiff contacts and taut
 ropes easily exceed 19 Hz, and [§11.4.2](11-collision-physics.md#1142-stiff-contacts)
 shows the remedies.
 
@@ -987,7 +989,7 @@ and the configuration spaces of robot path planning.
 
 The book's program builds `A ⊖ B` as the convex hull of the differences
 (Andrew's monotone chain, which pops points that turn clockwise, tested
-with Chapter 3's 2D cross product) and takes the origin's smallest signed
+with the 2D cross product of [§3.2.1](03-game-math.md#321-dot-and-cross-products)) and takes the origin's smallest signed
 distance to its edges, positive inside.
 
 **Example 11.15** (The Minkowski difference of two boxes). The player
@@ -1104,7 +1106,7 @@ The lambda passed to `std::max_element` is its "less than" and captures
 `std::variant<Polygon, Disc>` with `std::visit`, the virtual interface is
 open (a new shape needs no change to GJK), while the variant is closed but
 stores shapes by value; [§5.4.1](05-polymorphism.md#541-closed-sets-with-stdvariant)
-weighs the same trade-off for enemies.
+weighs the same trade-off for a closed set of shapes.
 
 **Example 11.17** (Support functions). Two support points, the object
 sizes under the Itanium ABI, and the Minkowski support identity checked
@@ -1260,8 +1262,10 @@ unit box moving (8, 4) toward [5,9]x[2,9]: t = 0.500, normal (-1, 0); moving (8,
 The bullet's leading edge at 44 must travel 6 of its 10 units to reach the
 wall at 50, so `t = 0.6`. For the diagonal move the y slab is entered at
 `t = 0.25` and the x slab at `t = 0.5`; the later entry is the contact,
-on the wall's left face. Moving away from the box the entry times are
-negative and the function reports a miss. Conservative advancement and
+on the wall's left face. Moving by `(8, −4)`, the box heads away from the
+target in y: the y slab is occupied only for t between −2.25 and −0.25,
+before the move starts, so the latest entry (0.5) comes after the
+earliest exit and the function reports a miss. Conservative advancement and
 swept SAT extend the idea to rotating convex shapes.
 
 #### Exercises

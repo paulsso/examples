@@ -174,8 +174,9 @@ game? Give two independent reasons from the code.
 <details><summary>Answer</summary>
 
 No. An asteroid spawns at `y = 0` and falls one row before anything is
-drawn, so the smallest `y` rendered is 1. And at row 0 it would be
-overwritten by the score line, drawn after the asteroids. Row 0 is in
+drawn, so the smallest `y` rendered is 1. And in columns 0 to 14
+of row 0, where the 15-character score line lies, it would be overwritten,
+because the line is drawn after the asteroids. Row 0 is in
 effect the game's heads-up display.
 
 </details>
@@ -235,13 +236,16 @@ which, with the default allocator, frees the old buffer and adopts
 `noexcept` for `std::allocator`, C++20 [vector.overview]). And `survivors`
 is left *valid but unspecified*
 ([§6.1.3](06-move-semantics.md#613-moved-from-objects)): libstdc++ leaves
-it empty, but the code may only destroy it or assign to it, which is
-exactly what happens at the closing brace. In C the same pattern is a hand-written `free` and pointer
+it empty, but the code may not rely on that: it may call only operations
+without preconditions on it (`size()`, `clear()`, assignment, destruction),
+and here it is simply destroyed at the closing brace. In C the same pattern is a hand-written `free` and pointer
 assignment, and forgetting either is a leak or a double free.
 
 The pattern exists because erasing from a vector while a range-`for`
 walks it invalidates the loop's iterators, which is undefined behaviour
-([§8.1.3](08-ecs.md#813-deferred-destruction)). It is correct, but it
+(C++20 [vector.modifiers];
+[§8.1.3](08-ecs.md#813-deferred-destruction) shows the same trap, and the
+deferred-destruction cure, for the ECS's hash maps). It is correct, but it
 allocates every frame, and
 [Chapter 7](07-memory-performance.md) taught that the hot path should not
 touch the heap.
@@ -465,7 +469,8 @@ it is not FNV-1a and fails these test vectors.
 
 The clock is an unrecorded input: two runs read different times, so a
 state that depends on the reading differs. A deterministic loop advances
-the simulation by the fixed `dt` of Chapter 9's accumulator and uses real
+the simulation by the fixed `dt` of
+[Chapter 9](09-game-loop.md#921-the-accumulator-loop)'s accumulator and uses real
 time only to decide *how many* fixed steps to run and how to interpolate
 the picture, neither of which changes the simulated state.
 
@@ -655,8 +660,9 @@ function, the bucket count and the history of insertions and rehashes.
 With integer keys, libstdc++'s hash is the identity and the order is
 reproducible for one library and one sequence of operations, but not
 portable, and a `reserve` call elsewhere changes it. With pointer keys it
-is not even reproducible between runs, because addresses change with
-address-space layout randomization, as
+need not be reproducible between runs: the order depends on which
+addresses collide in the bucket array, and address-space layout
+randomization moves the heap and each mapping independently, as
 [§10.2.3](10-events-input.md#1023-ordering-and-determinism) showed.
 
 Order matters only if the result depends on it. `movement_system` updates
@@ -710,7 +716,8 @@ fold in completion order 01235647: 52364164.0; 01237456: 52364156.0
 of all 40320 completion orders, 27808 give the slot-order bits
 ```
 
-The three results differ by one `float` spacing, 4 at this magnitude;
+Each completion-order result differs from the slot-order one by one
+`float` spacing, 4 at this magnitude;
 all are good approximations, but lockstep needs identical bits. The last
 line is the dangerous one: 69 % of orders give the slot-order bits, so a
 test that runs the parallel code a few times may pass, and the desync

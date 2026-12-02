@@ -1062,6 +1062,14 @@ int main()
                         hit ? hit->normal.y : 0.0f);
             CHECK(hit && std::fabs(hit->t - 2.0f / 3.0f) < 1e-6f && hit->normal.y == -1.0f, "Ex 11.24 t = 2/3, -y face");
         }
+        /* Example 11.20 prose: moving by (8, -4), the y slab of the fattened target [4,9]x[1,9]
+         * is occupied only for t in [-2.25, -0.25], so the latest entry (x, 0.5) follows the exit. */
+        {
+            const float ylo = (1.0f - 0.0f) / -4.0f, yhi = (9.0f - 0.0f) / -4.0f;
+            const float x_enter = (4.0f - 0.0f) / 8.0f;
+            std::printf("Ex 11.20 prose: moving (8, -4): y slab t in [%.2f, %.2f], x entry %.2f\n", yhi, ylo, x_enter);
+            CHECK(yhi == -2.25f && ylo == -0.25f && x_enter == 0.5f && x_enter > ylo, "Ex 11.20 miss: entry after exit");
+        }
         /* 11.25: jitter fixed point at 60 Hz */
         {
             const double vstar = 0.6 * 9.81 / 60 / 1.6;
