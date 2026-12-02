@@ -167,6 +167,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("course")
     ap.add_argument("--chapter", type=int)
     ap.add_argument("--structure-only", action="store_true", help="skip running the example programs")
+    ap.add_argument("--target", metavar="LO-HI", help="per-chapter word target, e.g. 9500-10500 "
+                    f"(default {TARGET_WORDS[0]}-{TARGET_WORDS[1]}, for a 12-chapter book)")
     args = ap.parse_args(argv)
 
     book = REPO / args.course / "book"
@@ -185,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.structure_only:
             check_outputs(text, book / "examples" / "build" / f"ch{n:02d}", r)
         reports.append(r)
-        lo, hi = TARGET_WORDS
+        lo, hi = (tuple(int(x) for x in args.target.split("-")) if args.target else TARGET_WORDS)
         note = "" if lo <= r.words <= hi else f"  (target {lo}–{hi})"
         status = "ok  " if r.ok else "FAIL"
         print(f"{status} {path.name:44} {r.words:6d} words{note}  {r.examples:3d} examples  "

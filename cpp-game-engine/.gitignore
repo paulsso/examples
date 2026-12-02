@@ -2,3 +2,4 @@ main
 theory_examples
 theory_examples-sanitized
 theory_devirt.s
+book/examples/build/

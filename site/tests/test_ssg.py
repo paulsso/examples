@@ -390,7 +390,8 @@ value {n}
         (c / "README.md").write_text("# Demo Course\n\nA demo.\n\n## Running\n\nRun it.\n")
         (c / "DOCUMENTATION.md").write_text("# Demo — Docs\n\n## Chapter 1 — One\n\nFunctions.\n")
         (c / "THEORY.md").write_text("# Demo — Theory\n\n## Chapter 1 — One\n\nShort.\n\n"
-                                     "## Further reading\n\n- L. Onsager, \"Crystal statistics\", *Phys. Rev.*, 1944.\n")
+                                     "## Further reading\n\n- L. Onsager, \"Crystal statistics\", *Phys. Rev.*, 1944.\n"
+                                     "- T. Only, *A Theory-Only Monograph*, 1999.\n")
         (c / "book" / "01-one.md").write_text(cls.CHAPTER.format(n=1, other="02-two.md", o=2))
         (c / "book" / "02-two.md").write_text(cls.CHAPTER.format(n=2, other="01-one.md", o=1))
         (repo / "site.toml").write_text('[site]\nname = "t"\nbase_url = "https://example.org"\n'
@@ -422,8 +423,32 @@ value {n}
 
     def test_further_reading_merges_into_one_bibliography(self):
         works = [e for e in self.book.bibliography.entries if not e.url]
-        self.assertEqual(len(works), 1)  # THEORY.md and both chapters list the same work
+        self.assertEqual(len(works), 1)  # both chapters list the same work
         self.assertIn("[1]", self.book.divisions[0].body)  # Onsager (1944) is cited
+
+    def test_theory_reading_list_is_left_out_of_a_book(self):
+        # THEORY.md is not printed when the course has book chapters, so its list
+        # would only add second copies (worded differently) of the chapters' works.
+        self.assertNotIn("Theory-Only", self.book.html)
+
+    def test_same_work_worded_differently_is_one_entry(self):
+        bib = book_mod.Bibliography()
+        a = bib.add_work("C. Ericson, <em>Real-Time Collision Detection</em>, Morgan Kaufmann, 2005.", "Chapter 11")
+        b = bib.add_work("C. Ericson, <em>Real-Time Collision Detection</em> (2005) — chapters 4 and 5.", "Chapter 3")
+        c = bib.add_work("C. Ericson, <em>Real-Time Collision Detection</em>, 2004.", "")  # a different year
+        d = bib.add_work('L. Onsager, "Crystal statistics", <em>Phys. Rev.</em>, 1944.', "")
+        e = bib.add_work('L. Onsager, "Crystal statistics", <em>Phys. Rev.</em>, 1944.', "")
+        self.assertIs(a, b)
+        self.assertIsNot(a, c)  # editions differ in year and stay separate
+        self.assertIs(d, e)
+        f = bib.add_work("D. E. Knuth, <em>The Art of Computer Programming, Vol. 3: Sorting and Searching</em>, 1998.", "")
+        g = bib.add_work("D. E. Knuth, <em>The Art of Computer Programming, Volume 3: Sorting and Searching</em>, "
+                         "2nd ed., Addison-Wesley, 1998.", "")
+        h = bib.add_work("D. E. Knuth, <em>The Art of Computer Programming, Volume 1: Fundamental Algorithms</em>, "
+                         "1997.", "")
+        self.assertIs(f, g)
+        self.assertIsNot(f, h)
+        self.assertEqual([x.n for x in bib.entries], [1, 2, 3, 4, 5])
 
 
 if __name__ == "__main__":
