@@ -98,9 +98,9 @@ robotics or embedded work.
 The prerequisites are these.
 
 - **C.** Pointers, structs, `malloc` and `free`, and the idea of undefined
-  behaviour: the sister C book is the prerequisite. Its last chapter, on
-  interfaces built from function pointers, prepares for
-  [Chapter 5](05-polymorphism.md).
+  behaviour: the sister C book is the prerequisite. Its last sub chapter
+  (the C book, §12.5), on interfaces built from function pointers, prepares
+  for [Chapter 5](05-polymorphism.md).
 - **Linear algebra.** Vectors, dot products and small matrices; complex
   numbers help with rotations in [Chapter 3](03-game-math.md).
 - **Calculus and a little mechanics.** Derivatives, Newton's second law and
@@ -214,8 +214,8 @@ directly (C++20 [dcl.init]); `std::move` of a `const` object silently makes
 
 **[Chapter 7](07-memory-performance.md), Memory and Performance.** An arena
 allocator, an object pool with a free list, and the cache. A pointer chase
-measures the latency staircase, in one run from 1.8 ns per load at 16 KB to
-129.8 ns at 64 MB; streaming reached 9.1 GB/s, and Little's law relates the
+measures the latency staircase, in one run from 1.8 ns per load at 16 KiB to
+129.8 ns at 64 MiB; streaming reached 9.1 GB/s, and Little's law relates the
 two as about 18 cache lines in flight. A 32-byte particle (29 bytes of
 fields) moves 64 bytes per update as an array of structs and 24 as a struct
 of arrays, predicting 2.67×; one run measured 3.09×.
@@ -271,8 +271,9 @@ cuts a noisy guard's transitions from 47 to 3.
 mutexes, condition variables and atomics, through a `ThreadPool` of about 60
 lines. Eight jobs each increment a `std::atomic<int>`
 10,000 times, and the count is exactly 80,000; with a
-plain `int` it would be a data race (C++20 [intro.races]). Memory bandwidth
-bounds the speedup: a parallel sum reached 1.76× on 4 threads in one run,
+plain `int` it would be a data race (C++20 [intro.races]). Shared
+resources, most likely memory bandwidth, limit the speedup: a parallel sum
+reached only 1.76× on 4 threads in one run, which no serial fraction explains,
 and four counters sharing a cache line ran 3.3× slower than padded ones.
 
 **[Chapter 15](15-mini-game.md), The Mini Game.** *Asteroid Dodge* joins
@@ -296,30 +297,32 @@ section or comparison that can be taken on trust.
 | 1 From C to C++ | (the C book) | 2, 3, 4, (5), (9) |
 | 2 Classes and RAII | 1 | 5, 6, 7, 10, 14, (3), (12) |
 | 3 Game math | 1, (2) | 4, 8, 9, 11, 13, (7) |
-| 4 Templates and the STL | 1, 3 | 7, 8, 10, 12, 13, (6), (14), (15) |
+| 4 Templates and the STL | 1, 3 | 7, 8, 10, 12, 13, (6), (9), (14), (15) |
 | 5 Polymorphism | 2, (1) | 12, (8), (10), (11) |
-| 6 Move semantics | 2, (4) | 10, 14, 15, (12) |
-| 7 Memory and performance | 2, 4, (3) | 8, 14 |
-| 8 Entity component system | 3, 4, 7, (5) | (none) |
-| 9 Game loop and timing | 3, (1) | 11, 15, (12) |
-| 10 Events and input | 2, 4, 6, (5) | 15, (12) |
+| 6 Move semantics | 2, (4) | 10, 14, 15, (7), (12) |
+| 7 Memory and performance | 2, 4, (3), (6) | 8, 14, (15) |
+| 8 Entity component system | 3, 4, 7, (5) | 15, (10), (13), (14) |
+| 9 Game loop and timing | 3, (1), (4) | 10, 11, 15, (12), (13) |
+| 10 Events and input | 2, 4, 6, 9, (5), (8) | 15, (12) |
 | 11 Collision and physics | 3, 9, (5) | (15) |
 | 12 Renderer abstraction | 4, 5, (2), (6), (9), (10) | 15 |
-| 13 Pathfinding and AI | 3, 4 | (none) |
-| 14 Concurrency | 2, 6, 7, (4) | (15) |
-| 15 Mini game | 6, 9, 10, 12, (4), (11), (14) | (none) |
+| 13 Pathfinding and AI | 3, 4, (8), (9) | (none) |
+| 14 Concurrency | 2, 6, 7, (4), (8) | (15) |
+| 15 Mini game | 6, 8, 9, 10, 12, (4), (7), (11), (14) | (none) |
 
 In a looser sense [Chapter 1](01-from-c-to-cpp.md) and
 [Chapter 2](02-classes-raii.md) underlie every page: references, overloading
 and RAII appear in all the code that follows. Some reading paths:
 
-- **The language core**: Chapters 1, 2, 4, 5 and 6.
-- **Mathematics and physics**: Chapters 3, 9 and 11.
-- **Performance**: Chapters 5, 7, 8 and 14.
-- **Engine architecture**: Chapters 8, 9, 10, 12 and 15.
+- **The language core**: Chapters [1](01-from-c-to-cpp.md), [2](02-classes-raii.md), [4](04-templates-stl.md), [5](05-polymorphism.md) and [6](06-move-semantics.md).
+- **Mathematics and physics**: Chapters [3](03-game-math.md), [9](09-game-loop.md) and [11](11-collision-physics.md).
+- **Performance**: Chapters [5](05-polymorphism.md), [7](07-memory-performance.md), [8](08-ecs.md) and [14](14-concurrency.md).
+- **Engine architecture**: Chapters [8](08-ecs.md), [9](09-game-loop.md), [10](10-events-input.md), [12](12-renderer.md) and [15](15-mini-game.md).
 
-The course suggests four stages: beginner (Chapters 1–4), intermediate
-(5–9), advanced (10–13) and expert (14–15). A semester can take one chapter a
+The course suggests four stages: beginner (Chapters [1](01-from-c-to-cpp.md)–[4](04-templates-stl.md)),
+intermediate ([5](05-polymorphism.md)–[9](09-game-loop.md)), advanced
+([10](10-events-input.md)–[13](13-pathfinding-ai.md)) and expert
+([14](14-concurrency.md)–[15](15-mini-game.md)). A semester can take one chapter a
 week and end with a project, such as an SDL backend for `IRenderer` or a
 parallel movement system over the ECS.
 
@@ -401,7 +404,8 @@ on three run-time checkers built into GCC.
   shifts, null or misaligned accesses, calls through an object of the wrong
   dynamic type, and more.
 - **LeakSanitizer**, part of ASan on Linux, fails the run if any allocation
-  is unfreed at exit, such as a `shared_ptr` cycle.
+  has leaked, that is, is no longer reachable at exit, such as a
+  `shared_ptr` cycle.
 
 A fourth, **ThreadSanitizer** (`-fsanitize=thread`), finds data races but
 cannot share a build with ASan; [Chapter 14](14-concurrency.md) describes it.

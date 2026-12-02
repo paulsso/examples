@@ -664,10 +664,12 @@ sizeof(Plain) = 4, sizeof(Circle) = 16, alignof(Circle) = 8
 offset of scale = 8, offset of r = 12
 ```
 
-`Plain` is one float. `Circle` is 8 bytes of vptr, `scale` at 8, `r` at 12:
-16 bytes, aligned to 8 because a pointer is. One `virtual` keyword
-quadrupled the object. For an enemy that is irrelevant; for a million
-particles it quadruples the memory traffic, which is why
+`Plain` is one float; a polymorphic class with the same one float,
+`Shape`, is 16 bytes: the vptr, the float and 4 bytes of padding. One
+`virtual` keyword quadrupled the object. `Circle` puts `r` in that padding:
+8 bytes of vptr, `scale` at 8, `r` at 12, 16 bytes, aligned to 8 because a
+pointer is, twice its 8 bytes of data. For an enemy that is irrelevant; for
+a million small particles it multiplies the memory traffic, which is why
 [§8.1.1](08-ecs.md#811-entities-components-and-systems) keeps hot data out
 of polymorphic objects.
 

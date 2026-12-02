@@ -265,8 +265,9 @@ that any code may use and the implementation that only the class's own
 members may touch (C++20 [class.access]). Access control is checked at
 compile time and costs nothing at run time; `private` members are laid
 out in the object exactly like public ones. The only difference between
-`struct` and `class` in C++ is the default: members of a `struct` are
-public until a label says otherwise, members of a `class` private. By
+`struct` and `class` in C++ is the default access: members and base classes
+of a `struct` are public until a label says otherwise, those of a `class`
+private. By
 convention, the course uses `struct` for plain bundles of data with no
 rules to protect, such as the `Vec2` of [Chapter 3](03-game-math.md#311-the-vec2-struct), and `class` for types
 with an invariant.
@@ -985,7 +986,7 @@ What changes in the log, and what does the compiler say?
 <details><summary>Answer</summary>
 
 Nothing changes at run time: the log is still
-`+tex +snd +shd -shd -snd -tex`, as Example 2.17 shows for the same
+`+tex +snd +shd -shd -snd -tex`, as Example 2.17 shows for a similar
 reordering. With `-Wall`, `-Wreorder` warns that the list does not match
 the declaration order.
 

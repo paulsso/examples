@@ -366,8 +366,8 @@ For `(2.5, 0, 1)` the original cannot deduce (`double` against `int`),
 so only the new template is viable, with `T = double`. For `(5, 0, 1)`
 both are viable with `T = int` and identical conversions, so partial
 ordering (C++20 [temp.func.order]) must choose. It cannot: each template
-accepts argument lists the other rejects (`(2.5, 0, 1)` against
-`(2.5, 1.5, 0.5)`), so neither is more specialized, and GCC 13 and
+accepts argument lists the other rejects (`(2.5, 0, 1)` against three
+`std::string`s), so neither is more specialized, and GCC 13 and
 Clang 18 both report the call as ambiguous.
 
 </details>
@@ -868,12 +868,12 @@ and records each new capacity, then repeats with `reserve`:
 ```text
 --- Example 4.15: How a vector grows
 capacities: 1 2 4 8 16 32 64 128 256 512 1024
-11 reallocations for 1000 push_backs; 1023 elements moved in total
+11 allocations (10 of them reallocations) for 1000 push_backs; 1023 elements moved in total
 with reserve(1000): 1 allocation
 ```
 
-The capacities double from 1 to 1024, which is 11 reallocations, and
-the moved elements sum to `1 + 2 + … + 512 = 2¹⁰ − 1 = 1023`, fewer than
+The capacities double from 1 to 1024, which is 11 allocations, 10 of them
+reallocations that move elements, and the moved elements sum to `1 + 2 + … + 512 = 2¹⁰ − 1 = 1023`, fewer than
 two per element. When the final size is known, as for a particle buffer
 of fixed maximum size, `reserve` allocates once and nothing ever moves.
 
@@ -884,7 +884,7 @@ structure of the C book, §8.4.3: an array of *buckets*, each holding a
 list of the entries whose key hashes there. The standard keeps the
 *load factor* (entries per bucket) at or below `max_load_factor()`,
 1.0 by default, by rehashing into more buckets as it fills
-(C++20 [unord.req]). Lookup, insertion and removal are O(1) on average,
+(C++20 [unord.req]; the default 1.0 is in [unord.map.cnstr]). Lookup, insertion and removal are O(1) on average,
 the shape of every asset registry: a texture name goes in and a texture
 id comes out.
 
@@ -913,13 +913,14 @@ exists.
 
 #### Exercises
 
-**Exercise 4.14.** On libstdc++, how many reallocations does a vector
+**Exercise 4.14.** On libstdc++, how many allocations does a vector
 perform while 100 elements are pushed into it one at a time, and what is
 its final capacity?
 
 <details><summary>Answer</summary>
 
-Capacities 1, 2, 4, …, 128: 8 reallocations, final capacity 128.
+Capacities 1, 2, 4, …, 128: 8 allocations (7 of them reallocations),
+final capacity 128.
 
 </details>
 
@@ -1032,7 +1033,7 @@ iterators, not the container, so it cannot change the container's size.
 the new logical end; the elements after it are valid but unspecified,
 and the container is the same size. The classic idiom erases that tail:
 `v.erase(std::remove(v.begin(), v.end(), 0), v.end())`. C++20 wraps the
-idiom as `std::erase` and `std::erase_if` (C++20 [vector.erase]).
+idiom as `std::erase` and `std::erase_if` (C++20 [vector.erasure]).
 
 **Example 4.19** (find_if, remove and erase_if). A sorted draw list is
 searched, and a list of enemy hit points is cleaned of the dead:
@@ -1133,7 +1134,7 @@ exact closure type, so `f(x)` is a direct call that inlines.
 `std::function<int(int)>` (C++20 [func.wrap.func]) is one class that
 holds any callable with a matching signature. It hides the type, *type
 erasure*, behind an indirect call, the pattern of the C book's `void *`
-callbacks (§12.4.2) packaged safely, and it allocates when the closure is
+callbacks (the C book, §12.4.2) packaged safely, and it allocates when the closure is
 too large for its internal buffer. Every lambda expression has its own
 closure type, so a template is instantiated per lambda while
 `std::function` is one type for all. Engines use templates in inner loops

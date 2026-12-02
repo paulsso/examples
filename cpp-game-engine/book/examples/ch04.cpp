@@ -565,7 +565,8 @@ int main()
                 std::printf(" %zu", cap);
             }
         }
-        std::printf("\n%d reallocations for 1000 push_backs; %zu elements moved in total\n", reallocs, moved);
+        std::printf("\n%d allocations (%d of them reallocations) for 1000 push_backs; %zu elements moved in total\n",
+                    reallocs, reallocs - 1, moved);
         std::vector<int> r;
         long before = g_news;
         r.reserve(1000);
@@ -857,7 +858,7 @@ int main()
                 reallocs++;
             }
         }
-        std::printf("4.14: 100 push_backs -> %d reallocations, capacity %zu\n", reallocs, cap);
+        std::printf("4.14: 100 push_backs -> %d allocations (%d reallocations), capacity %zu\n", reallocs, reallocs - 1, cap);
         CHECK(reallocs == 8 && cap == 128, "Ex 4.14");
 
         std::vector<float> hits = { 2.5f, 2.5f, 2.5f, 2.5f };

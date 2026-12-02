@@ -65,8 +65,9 @@ through an explicit cast (C++20 [conv.ptr], [expr.static.cast]). The reason
 is type safety. `void*` has forgotten what it points to; converting it back
 is a claim by the programmer, and C++ wants that claim written down.
 
-The following C11 program compiles warning-free with
-`gcc -std=c11 -Wall -Wextra -pedantic`:
+The following C11 program compiles with
+`gcc -std=c11 -Wall -Wextra -pedantic` without errors; its only warnings are
+for the four variables it never uses:
 
 ```c
 #include <stdlib.h>
@@ -135,9 +136,10 @@ in C11 is a macro from `<stdbool.h>` that expands to the `int` constant 1;
 in C++ it is a keyword of type `bool`. C23 has since moved C towards C++ on
 this point, but the C book's C11 has not.
 
-A third difference concerns empty structs. C11 makes a struct with no named
-members undefined (§6.7.2.1p8); GCC accepts one as an extension and gives it
-size 0. C++ allows empty classes and gives every complete object a nonzero
+A third difference concerns empty structs. C11's grammar requires at least
+one member, so `struct S {};` is not valid C11 and the compiler must diagnose
+it (a struct whose members are all unnamed is undefined, C11 §6.7.2.1p8);
+GCC accepts an empty struct as an extension and gives it size 0. C++ allows empty classes and gives every complete object a nonzero
 size (C++20 [intro.object]), so that two distinct objects always have
 distinct addresses. Otherwise the elements of an array of empty objects
 would share one address, and `&a[1] - &a[0]` would be zero.
@@ -162,7 +164,7 @@ reading the course code.
 | `void*` to `int*` | implicit | needs `static_cast` |
 | `true` | macro, `int` 1 | keyword, `bool` |
 | `int f();` | no information about parameters | no parameters |
-| `struct S {};` | undefined (GCC: size 0) | size 1 |
+| `struct S {};` | not valid C11 (GCC extension: size 0) | size 1 |
 | `struct Enemy e;` | tag needs `struct` | `Enemy e;` also works |
 
 In C++ a struct's name is a type name on its own, so the C book's
@@ -183,7 +185,7 @@ The C++ values are checked in the program's exercise section.
 </details>
 
 **Exercise 1.2.** Rewrite the C11 program at the start of this section so
-that it compiles as both C11 and C++20 without warnings, changing as little
+that it compiles as both C11 and C++20 without errors, changing as little
 as possible.
 
 <details><summary>Answer</summary>

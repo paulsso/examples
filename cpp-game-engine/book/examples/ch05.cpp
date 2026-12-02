@@ -798,6 +798,9 @@ int main()
 
     /* =================================================================== */
     std::printf("\n--- Exercise answers\n");
+    /* Section 5.2.1 prose: Shape (one float, polymorphic) is 16 bytes, 4x Plain. */
+    std::printf("sizeof(Shape) = %zu = 4 x sizeof(Plain)\n", sizeof(Shape));
+    CHECK(sizeof(Shape) == 16 && sizeof(Shape) == 4 * sizeof(Plain), "vptr + float + padding");
     {
         /* 5.1: an Orc through Enemy* */
         Orc orc({ 0, 0 });
