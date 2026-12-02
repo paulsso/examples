@@ -66,3 +66,15 @@ The user's decisions so far:
 - `proofreading/computational-physics/`: A.md, B.md, C.md (findings);
   review-A/B/C.md (cross-review verdicts); decisions.md (consolidation);
   applied-A/B/C.md (fix logs); *-work/ (the proofreaders' check scripts)
+
+## Resume point: C++ Game Engine (as of the C book merge, PR #17 → d1aee2b)
+
+- The working branch `ccr-7db3b10f-ribepf` has been restarted from `main` (d1aee2b) and is clean. Nothing for the C++ book exists yet.
+- Course facts:
+  - 15 chapters (THEORY.md: 1 From C to C++, 2 Classes & RAII, 3 Game Math, 4 Templates & the STL, 5 Polymorphism & Virtual Dispatch, 6 Move Semantics & Smart Pointers, 7 Memory & Performance, 8 ECS, 9 Game Loop & Timing, 10 Events & Input, 11 Collision & Physics, 12 Renderer Abstraction, 13 Pathfinding & AI, 14 Concurrency: A Job System, 15 Mini Game).
+  - Course flags `-std=c++17 -Wall -Wextra -pedantic -O2 -pthread`; theory examples use `-std=c++20` plus a sanitized build (ASan+UBSan).
+- Next steps:
+  1. Infrastructure: copy `book_check.h` (it compiles as C++). Add a `book-check` target to `cpp-game-engine/Makefile` that builds with `$(CXX) -std=c++20 -Wall -Wextra -pedantic -O1 -g -pthread -fsanitize=address,undefined -fno-sanitize-recover=undefined`, then calls `python3 ../site/book_check.py cpp-game-engine`. Give `site/book_check.py` a per-course word target (15 chapters → about 9,500–10,500 words each, for ~370 pages).
+  2. Brief: adapt `briefs/c-book-brief.md` to C++. Give each writer its own scratch subfolder (agents sharing the scratchpad top level clashed twice).
+  3. Write: one writer per chapter plus the Introduction. Verify and commit each chapter as it lands.
+  4. Build the PDF and check pages (300–400); proofread with three readers using `briefs/c-proof-brief.md` adapted, in their own `proof-cpp/` folders. Adopt the same reference convention (linked § = book, plain "C11/C++20 §" = standard). Then decisions, applying fixes by chapter range, re-verifying, opening a PR and merging.
