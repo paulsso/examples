@@ -12,3 +12,16 @@
 - B-2 → 12-quantum-dynamics.md Exercise 12.25 answer (line ~784) → "one `k` spacing from 3.724" → "within one `k` spacing (0.031) of 3.724".
 - B-4 (= C-12 bullets 2–3 = A-20 bullets 2–3) → 12-quantum-dynamics.md → blank line inserted before "**Example 12.8**" (line ~344) and before "### 12.3.1" after the comparison table (line ~478).
 - A-20 bullet 4 (spelling) → ch12.c lines 252, 517, 848 "tunneling" → "tunnelling"; output blocks of Examples 12.8 and 12.19 re-pasted to match ("main.c's tunnelling run", "main.c tunnelling setup").
+
+## Not applied here (text lies in other agents' files)
+- A-19: text is in 02-linear-algebra.md (A's file); ch12 Exercise 12.10 already agrees with A's fix, so nothing to change in ch12.
+- B-22 Introduction part: 00-introduction.md (A's file).
+- C-20: REJECTED per decisions.md (and in Ch. 5, B's file).
+No accepted finding in files 09–12 was skipped.
+
+## Verification
+- make -C computational-physics book-check CH=9:  ok, 12467 words, 21 checked outputs, 1/1 pass
+- CH=10: ok, 12433 words, 24 checked outputs, 1/1 pass
+- CH=11: ok, 12430 words, 19 checked outputs, 1/1 pass
+- CH=12: ok, 12515 words (book_check notes target 11500–12500; within decisions.md's 11,000–12,600), 20 checked outputs, 1/1 pass
+- python3 site/build.py --out …/scratchpad/site-fix-C: exit 0, 136 pages, no warnings/errors in the log.

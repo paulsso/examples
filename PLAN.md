@@ -13,9 +13,9 @@ session.
 | Expanded to 300–400 pages (149,020 words, 305 pages A4) | done |
 | Three independent proofreaders (A, B, C): findings | done: 67 findings |
 | Cross-review (compare notes) | done: 66 accepted, 1 rejected (C-20), 3 amended |
-| Apply corrections (A: 00–04, B: 05–08, C: 09–12) | **in progress** |
-| Re-verify (book-check, `make -C computational-physics run`, site build, site tests, `site/pdf.py`), commit, merge PR #16 | next |
-| C Programming book (12 chapters), same loop | queued, after PR #16 merges |
+| Apply corrections (A: 00–04, B: 05–08, C: 09–12) | done: all accepted fixes applied; 149,565 words, 306 pages |
+| Re-verify (book-check, `make -C computational-physics run`, site build, site tests, `site/pdf.py`), commit, merge PR #16 | done (merging) |
+| C Programming book (12 chapters), same loop | **next** |
 | C++ Game Engine book (15 chapters), same loop | queued, after C Programming |
 
 The user's decisions so far:
