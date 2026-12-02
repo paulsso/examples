@@ -4,8 +4,10 @@
  * Every number and every output the chapter quotes is printed here and
  * checked against an independent value. The course's own code (EventBus,
  * Event, EventType, Action, demo_events_and_input) comes from main.cpp;
- * the safer, double-buffered bus with RAII subscriptions is written below
- * in namespace bk, following theory_examples.cpp.
+ * the course's original EventBus, whose dispatch() the chapter takes apart,
+ * is copied below as first_version::EventBus (main.cpp now has the fixed
+ * one); the safer, double-buffered bus with RAII subscriptions is written
+ * below in namespace bk, following theory_examples.cpp.
  *
  * Build (as `make book-check CH=10` does):
  *   g++ -std=c++20 -Wall -Wextra -pedantic -O1 -g -pthread \
@@ -68,6 +70,46 @@ static long allocations_in(F&& f)
     return g_allocations - before;
 }
 
+/* ===========================================================================
+ * The course's first EventBus, copied verbatim from the original main.cpp.
+ * Its dispatch() drains the queue until it is empty (a cycle never returns,
+ * 10.2.2) and walks the handler vector with a range-for (a handler that
+ * subscribes may invalidate it, 10.3.2). main.cpp now fixes both.
+ * ========================================================================= */
+namespace first_version {
+class EventBus {
+public:
+    using Handler = std::function<void(const Event&)>;
+
+    void subscribe(EventType type, Handler handler)
+    {
+        subscribers_[type].push_back(std::move(handler));
+    }
+
+    void publish(const Event& event)
+    {
+        queue_.push(event);
+    }
+
+    void dispatch()
+    {
+        while (!queue_.empty()) {
+            Event event = queue_.front();
+            queue_.pop();
+            auto it = subscribers_.find(event.type);
+            if (it == subscribers_.end()) continue;
+            for (const Handler& handler : it->second) {
+                handler(event);
+            }
+        }
+    }
+
+private:
+    std::unordered_map<EventType, std::vector<Handler>> subscribers_;
+    std::queue<Event> queue_;
+};
+} // namespace first_version
+
 namespace bk {
 
 /* ===========================================================================
@@ -109,7 +151,7 @@ private:
 };
 
 /* ===========================================================================
- * The course bus plus token-based unsubscription (10.3.1).
+ * A course-style bus plus token-based unsubscription (10.3.1).
  * ========================================================================= */
 class TokenBus {
 public:
@@ -154,9 +196,9 @@ private:
 
 /* ===========================================================================
  * The book's bus: typed events, double-buffered queue, RAII subscriptions,
- * mark-dead + compaction. As theory_examples.cpp, with one correction:
- * deliver() holds a reference to the handler vector, not a map iterator,
- * because a handler that subscribes to a new event type may rehash the
+ * mark-dead + compaction. As theory_examples.cpp, whose first version
+ * needed one correction (it now has it): deliver() holds a reference to
+ * the handler vector, not a map iterator, because a handler that subscribes to a new event type may rehash the
  * map, which invalidates iterators but not references (C++20 [unord.req]).
  * ========================================================================= */
 class EventBus {
@@ -663,9 +705,9 @@ int main()
     }
 
     /* ===================================================================== */
-    example("10.8", "The course queue: publish now, run later");
+    example("10.8", "The first queue: publish now, run later");
     {
-        ::EventBus bus;
+        first_version::EventBus bus;
         std::vector<std::string> trace;
         bus.subscribe(EventType::ItemPickedUp, [&](const Event& e) {
             trace.push_back("quest(item " + std::to_string(e.a) + ")");
@@ -711,9 +753,9 @@ int main()
     }
 
     /* ===================================================================== */
-    example("10.10", "The course dispatch() drains a cycle in one frame");
+    example("10.10", "The first dispatch() drains a cycle in one frame");
     {
-        ::EventBus bus;
+        first_version::EventBus bus;
         int hops = 0;
         const int cap = 1000;
         bus.subscribe(EventType::KeyPressed, [&](const Event& e) {
@@ -729,6 +771,27 @@ int main()
         std::printf("events delivered by one dispatch() call: %d (it returned only because the handlers stopped)\n",
                     hops);
         CHECK(hops == cap, "all hops in a single frame");
+
+        // The same cycle on the course's current (double-buffered) EventBus.
+        ::EventBus course;
+        int calls = 0;
+        course.subscribe(EventType::KeyPressed, [&](const Event& e) {
+            ++calls;
+            course.publish({ EventType::ItemPickedUp, e.a + 1, 0 });
+        });
+        course.subscribe(EventType::ItemPickedUp, [&](const Event& e) {
+            ++calls;
+            course.publish({ EventType::KeyPressed, e.a + 1, 0 });
+        });
+        course.publish({ EventType::KeyPressed, 0, 0 });
+        std::string per_call;
+        for (int f = 0; f < 5; ++f) {
+            const int before = calls;
+            course.dispatch();
+            per_call += " " + std::to_string(calls - before);
+        }
+        std::printf("the course's dispatch() now, same cycle without a cap, events per call:%s\n", per_call.c_str());
+        CHECK(per_call == " 1 1 1 1 1", "one hop per dispatch() in main.cpp");
     }
 
     /* ===================================================================== */
@@ -1155,7 +1218,7 @@ int main()
             CHECK(total == 63, "2^6 - 1");
         }
 
-        // 10.15: self-move of the theory_examples Subscription (no guard).
+        // 10.15: self-move of the first theory_examples Subscription (no guard).
         {
             EventBus bus;
             auto s = bus.subscribe<bk::Damaged>([](const bk::Damaged&) {});

@@ -488,10 +488,9 @@ frame 5 (41.000 ms): 3 step(s), sim x =  7.000, render x =  6.440 (alpha 0.440)
 
 The 16 ms frame is just short of a 16.67 ms step, so nothing runs and
 96 % of a step waits. The second frame brings the total to 50 ms, exactly
-three steps (DOCUMENTATION.md says the 34 ms frame runs three steps "to
-catch up"; precisely, the 16 ms carried over plus the 34 ms pay for
-them). The 8 ms frame only re-renders. In all, 124 ms bought seven steps
-with 7.3 ms left over.
+three steps: the 16 ms carried over plus the 34 ms pay for them, as
+DOCUMENTATION.md explains. The 8 ms frame only re-renders. In all, 124 ms
+bought seven steps with 7.3 ms left over.
 
 #### Frame-Rate Independence
 
@@ -601,8 +600,7 @@ steps: the increments of the *Beatty sequence* `⌊kr⌋`, called a
 *mechanical word*. When `r` is irrational it
 never repeats and is called *Sturmian*; when `r = p/q` in lowest terms,
 as for any two integer rates, it repeats every `q` frames with `p` steps
-per period. (THEORY.md calls the sequence Sturmian in both cases;
-strictly, that name belongs to irrational `r`.)
+per period.
 
 **Example 9.11** (Steps per frame as a Beatty sequence). A 60 Hz
 simulation on a 50 Hz display has `r = 6/5`; on a 75 Hz display,
@@ -862,7 +860,7 @@ harmonics of the step rate:
 
     60 → 10 Hz,  120 → 20 Hz,  180 → 20 Hz,  240 → 10 Hz,  300 → 0 Hz
 
-THEORY.md calls the 10 Hz line the *beat frequency* `|60 − 50|`, the rate
+The 10 Hz line also equals the *beat frequency* `|60 − 50|`, the rate
 at which two close tones throb together. For these rates beat and alias
 coincide; in general the alias is the rule (Exercise 9.13).
 

@@ -15,8 +15,8 @@ latency of each cache level, streaming reveals bandwidth, and Little's law
 and the roofline model connect the two.
 [§7.2](07-memory-performance.md#72-custom-allocators) builds the course's
 `ArenaAllocator` and `ObjectPool`, explains what they replace in `new` and
-`delete`, and finds the preconditions the course's versions leave
-unchecked. [§7.3](07-memory-performance.md#73-data-layout-aos-and-soa)
+`delete`, and finds the preconditions their first versions left
+unchecked, which `main.cpp` now checks. [§7.3](07-memory-performance.md#73-data-layout-aos-and-soa)
 compares *array of structs* (AoS) with *struct of arrays* (SoA), first with
 a byte-counting traffic model and then with a measurement.
 [§7.4](07-memory-performance.md#74-performance-in-the-engine) turns this
@@ -254,8 +254,8 @@ THEORY companion's run on the book's platform measured:
 The first row is the L1 latency of about 4 cycles. The 64 MiB load costs 72
 times as much: 273 cycles in which an out-of-order core could have retired
 hundreds of instructions, had it anything independent to do. The course's
-source calls cache "~100x faster than main memory"; the measured ratio, 72,
-is the same order of magnitude.
+source calls a cache hit "tens of times faster" than a trip to main
+memory, about 70× in this run.
 
 **Example 7.4** (The latency staircase on this machine). The program chases
 over 16 KiB, 4 MiB and 64 MiB, two million steps each, best of three runs,
@@ -567,9 +567,10 @@ right, and places real objects in it.
 
 #### Bump Allocation
 
-The course's `ArenaAllocator` owns one buffer and an offset. To allocate,
-it rounds the offset up to the alignment, checks the fit, and *bumps* the
-offset:
+The course's `ArenaAllocator` owns one buffer and an offset. Its first
+version, which this section starts from, rounds the offset up to the
+alignment, checks the fit, and *bumps* the offset (`main.cpp` now has the
+corrected `allocate` developed later in this section):
 
 ```cpp
 void* allocate(std::size_t size, std::size_t alignment)
@@ -618,7 +619,7 @@ not a crash.
 
 Every type has an *alignment* (C++20 [basic.align]): its objects must start
 at a multiple of `alignof(T)`, and every alignment is a power of two. The
-arena rounds up with
+first version rounds up with
 
     aligned = (offset + a − 1) & ~(a − 1).
 
@@ -647,12 +648,13 @@ non-power-of-two align 6: offset 1 -> 2 (a multiple of 6? no)
 Each `double` after a `char` costs 7 bytes of padding, the same waste as a
 badly ordered struct ([§7.3.1](07-memory-performance.md#731-the-shape-of-a-particle)).
 With `a = 6` the mask `~5` is not a low-bits mask, and the result is wrong.
-The course's arena does not check its precondition; a robust one asserts
-`std::has_single_bit(alignment)` (C++20 `<bit>`).
+The first version did not check its precondition; the course's arena now
+returns `nullptr` for such an alignment (the program checks this), and a
+debug build could assert `std::has_single_bit(alignment)` (C++20 `<bit>`).
 
 #### Offsets Are Not Addresses
 
-The course's arena aligns the *offset*, but an object needs its *address*
+The first version aligns the *offset*, but an object needs its *address*
 aligned, and the address is `buffer_ + offset`. The two agree only if the
 buffer is itself aligned at least as strictly as the request.
 
@@ -668,43 +670,52 @@ undefined behaviour, and with aligned SIMD instructions a crash. Whether it
 happens depends on where `new[]` put the buffer, so it can pass every test
 and fail in production.
 
-The fix rounds the address and converts back to an offset:
+The fix, which the course's `main.cpp` now uses, rounds the address:
 
 ```cpp
 void* allocate(std::size_t size, std::size_t alignment)
 {
-    auto base = reinterpret_cast<std::uintptr_t>(buffer_);
-    std::uintptr_t aligned = (base + offset_ + alignment - 1) & ~(std::uintptr_t{ alignment } - 1);
-    std::size_t off = static_cast<std::size_t>(aligned - base);
-    if (off > capacity_ || size > capacity_ - off) return nullptr;
-    offset_ = off + size;
-    return buffer_ + off;          /* pointer derived from buffer_, not from an integer */
+    if (alignment == 0 || (alignment & (alignment - 1)) != 0) {
+        return nullptr;                     /* not a power of two */
+    }
+    const auto next = reinterpret_cast<std::uintptr_t>(buffer_ + offset_);
+    const std::size_t padding = static_cast<std::size_t>(-next & (alignment - 1));
+    if (padding > capacity_ - offset_ || size > capacity_ - offset_ - padding) {
+        return nullptr;                     /* arena exhausted */
+    }
+    const std::size_t aligned = offset_ + padding;
+    offset_ = aligned + size;
+    return buffer_ + aligned;               /* derived from buffer_ */
 }
 ```
 
-The result is computed as `buffer_ + off`, not by converting the integer
-back, which keeps the pointer's *provenance* (the C book, §5.3). The fit
-test `size > capacity_ - off` cannot overflow, unlike the course's
-`aligned + size > capacity_`, which wraps for a huge `size`.
+Unsigned negation computes `2⁶⁴ − next`, so `-next & (a − 1)` is the
+distance from `next` up to the next multiple of `a`: the same rounding,
+applied to the address. The result is computed as `buffer_ + aligned`,
+not by converting the integer back, which keeps the pointer's
+*provenance* (the C book, §5.3). The fit tests are subtractions that
+cannot overflow, since `offset_ ≤ capacity_` always holds, unlike the
+first version's `aligned + size > capacity_`, which wraps for a huge
+`size`.
 
 **Example 7.13** (Offsets are not addresses). The program prints the
 platform's default alignments and allocates a 64-byte-aligned
-`CacheLineCounter` from both arenas:
+`CacheLineCounter` from the first version and from the course's current
+arena:
 
 ```text
 --- Example 7.13: Offsets are not addresses
 alignof(std::max_align_t) = 16, __STDCPP_DEFAULT_NEW_ALIGNMENT__ = 16
 alignof(CacheLineCounter) = 64
-course arena: second block at offset 64 (a multiple of 64)
-address-aligning arena: address % 64 == 0: yes, used <= 1 + 63 + 64: yes
+first version: second block at offset 64 (a multiple of 64)
+course's arena now: address % 64 == 0: yes, used <= 1 + 63 + 64: yes
 ```
 
-The course's offset 64 is a correct offset, but only the buffer's 16-byte
-alignment is guaranteed (the program checks that much). The fixed arena's
-address is always a multiple of 64, at the price of up to 63 bytes of
-padding. DOCUMENTATION.md describes the course's arena as rounding "the
-offset up to the required alignment" without saying that this is only
-correct for alignments up to 16.
+The first version's offset 64 is a correct offset, but only the buffer's
+16-byte alignment is guaranteed (the program checks that much). The fixed
+arena's address is always a multiple of 64, at the price of up to 63 bytes
+of padding. For alignments up to 16 the two versions give identical
+results.
 
 #### Object Lifetime in Raw Storage
 
@@ -787,16 +798,16 @@ such as `0xCD` on reset to make such reads visible.
 
 </details>
 
-**Exercise 7.13.** The course's `alloc_array<T>(n)` computes
-`n * sizeof(T)`. What happens for `T = double` and `n = SIZE_MAX / 8 + 1`?
+**Exercise 7.13.** The first version of the course's `alloc_array<T>(n)`
+computes `n * sizeof(T)`. What happens for `T = double` and `n = SIZE_MAX / 8 + 1`?
 
 <details><summary>Answer</summary>
 
 `std::size_t` arithmetic is modulo `2⁶⁴` (C++20 [basic.fundamental]), so
 the product wraps to 0: defined, but wrong. The arena returns a valid
 pointer to zero bytes and the caller writes `n` doubles through it. Check
-first: `if (n > SIZE_MAX / sizeof(T)) return nullptr;`. The program prints
-the wrapped product, 0.
+first: `if (n > SIZE_MAX / sizeof(T)) return nullptr;`, as `main.cpp` now
+does. The program prints the wrapped product, 0.
 
 </details>
 
@@ -810,7 +821,7 @@ constant time: the object pool.
 
 The course's `ObjectPool<T, Capacity>` pre-allocates `Capacity` objects in
 a `std::array` and keeps the indices of free slots on a stack, the *free
-list*:
+list*. Its first version:
 
 ```cpp
 T* acquire()
@@ -829,7 +840,7 @@ void release(T* object)
 ```
 
 Both operations are O(1) and never touch the heap; the constructor reserves
-the free list once. The pool is a coat-check counter: a fixed rack of
+the free list once. (`main.cpp` now adds the checks developed below.) The pool is a coat-check counter: a fixed rack of
 hooks, numbered tickets handed out on arrival and returned on departure.
 Running out of hooks is normal, and `acquire` returns `nullptr`. Because the
 free list is a stack, the most recently released slot, probably still in
@@ -856,25 +867,28 @@ The subtraction `object - slots_.data()` is defined only if both pointers
 point into the same array (C++20 [expr.add]). Releasing a bullet from the
 stack or from another pool is undefined behaviour at once. Releasing the
 same bullet twice is defined but disastrous: its index enters the free list
-twice, and two later `acquire` calls return the same slot. The course's
-pool detects neither.
+twice, and two later `acquire` calls return the same slot. The first
+version detects neither.
 
-A checked pool detects both. The range test has a trap of its own:
+A checked pool, as the course's `ObjectPool` now is, detects both. The range test has a trap of its own:
 comparing unrelated pointers with `<` gives an unspecified result (C++20
 [expr.rel]), while `std::less<const T*>` is guaranteed to yield a
 consistent total order over all pointers (C++20 [comparisons.general]). A
-flag per slot catches double release:
+flag per slot, `live_[index]`, set by `acquire`, catches double release:
 
 ```cpp
 bool release(const T* object)
 {
-    std::less<const T*> before;              /* total order, even for unrelated pointers */
-    if (before(object, slots_.data()) || !before(object, slots_.data() + Capacity))
-        return false;                        /* not one of ours */
-    std::size_t i = static_cast<std::size_t>(object - slots_.data());
-    if (!live_[i]) return false;             /* already free */
-    live_[i] = false;
-    free_.push_back(i);
+    std::less<const T*> before;
+    if (before(object, slots_.data()) || !before(object, slots_.data() + Capacity)) {
+        return false;                       /* not one of ours */
+    }
+    std::size_t index = static_cast<std::size_t>(object - slots_.data());
+    if (!live_[index]) {
+        return false;                       /* already released */
+    }
+    live_[index] = false;
+    free_.push_back(index);
     return true;
 }
 ```
@@ -883,7 +897,7 @@ The subtraction now runs only after the range test, so it is always
 defined.
 
 **Example 7.16** (A pool that checks release). The program releases one
-bullet twice and then a bullet on the stack:
+bullet of the course's pool twice and then a bullet on the stack:
 
 ```text
 --- Example 7.16: A pool that checks release
@@ -896,18 +910,18 @@ checks at least in debug builds; they cost a branch and a byte per slot.
 
 #### Stale State
 
-The course's pool constructs its `std::array<T, Capacity>` once, and
+The first version constructs its `std::array<T, Capacity>` once, and its
 `acquire` hands out each slot as its last user left it. For a type with
 invariants, the "new" object begins in the old one's final state.
 
 **Example 7.17** (A recycled bullet remembers). The program moves a bullet
-to (5, 5), releases it and acquires again, from the course's pool and from
-the checked pool, whose `acquire` assigns `T{}` to the slot:
+to (5, 5), releases it and acquires again, from the first version and from
+the course's current pool, whose `acquire` assigns `T{}` to the slot:
 
 ```text
 --- Example 7.17: A recycled bullet remembers
-course pool, reacquired slot: pos = (5, 5)
-resetting pool, reacquired slot: pos = (0, 0)
+first-version pool, reacquired slot: pos = (5, 5)
+course's pool now, reacquired slot: pos = (0, 0)
 ```
 
 A more general pool stores raw aligned storage and calls `std::construct_at`
@@ -923,7 +937,8 @@ cost nothing?
 <details><summary>Answer</summary>
 
 `sizeof(Bullet) = 16`, so the slots take 16 384 bytes and the
-`std::vector<std::size_t>` free list `1024 × 8 = 8192` bytes, 50% overhead.
+`std::vector<std::size_t>` free list `1024 × 8 = 8192` bytes, 50% overhead
+(the current pool's `live_` flags add 1024 more).
 An *intrusive* free list stores the next free index inside each free slot
 (a slot is either a live object or a link, never both) plus one head index,
 provided `sizeof(T)` is at least the size of an index.

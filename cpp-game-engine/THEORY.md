@@ -917,9 +917,10 @@ whether a bus is correct, and the course's `EventBus` makes two of them:
 2. **Feedback.** A handler cycle A → B → A under immediate dispatch is
    unbounded recursion: an *algebraic loop*, in control terms. Deferral
    inserts a unit delay `z⁻¹` into every edge, so a cycle becomes a
-   difference equation evaluated one hop per frame. The course's
-   single-queue `dispatch()` drains until empty, so a cycle would never
-   return; the double buffer below bounds work per frame.
+   difference equation evaluated one hop per frame. A single-queue
+   `dispatch()` that drains until empty (the course's first version) never
+   returns on a cycle; the double buffer below, which the course's
+   `EventBus` now uses too, bounds work per frame.
 3. **Lifetimes.** A handler capturing `this` of a UI panel outlives the
    panel unless something removes it. Returning an RAII `Subscription`
    whose destructor unsubscribes makes the lifetime of the edge equal the
@@ -960,8 +961,9 @@ itself while two events are queued; it runs exactly once.
 
 ### Exercises
 
-1. Give the course's `EventBus` a `Ping`/`Pong` cycle. What does
-   `dispatch()` do? Fix it with one line.
+1. A first version of the course's `EventBus::dispatch()` drained its one
+   queue with `while (!queue_.empty())`. Give it a `Ping`/`Pong` cycle.
+   What does `dispatch()` do? Fix it with one line.
 2. Two handlers of the same event must run in a fixed order (physics
    before audio). How do you express priority without coupling them?
 3. Why is `std::unordered_map<EventType, …>` safe to iterate here, but
@@ -970,7 +972,7 @@ itself while two events are queued; it runs exactly once.
 <details><summary>Hints</summary>
 
 1. It never returns (the queue refills while draining). Swap the queue into
-   a local before draining.
+   a local before draining, as `main.cpp` now does.
 2. Integer priority on subscribe, stable-sorted handler list; or separate
    phases (two buses).
 3. Iteration order of an unordered map depends on hash values; pointer
