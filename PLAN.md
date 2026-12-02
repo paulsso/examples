@@ -16,7 +16,7 @@ session.
 | Apply corrections (A: 00–04, B: 05–08, C: 09–12) | done: all accepted fixes applied; 149,565 words, 306 pages |
 | Re-verify (book-check, `make -C computational-physics run`, site build, site tests, `site/pdf.py`), commit, merge PR #16 | done (merging) |
 | C Programming book (12 chapters), same loop | done: 150,386 words, 371 pages; proofread (52 findings, all accepted); merging |
-| C++ Game Engine book (15 chapters), same loop | **next** (about 10,000 words per chapter; C++ build target needed) |
+| C++ Game Engine book (15 chapters), same loop | **writing**: infrastructure committed (9fd6a26); 16 writers running with briefs/cpp-book-brief.md |
 
 The user's decisions so far:
 - **Length:** 300–400 pages per book is the target. Falling below 300 after
