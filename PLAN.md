@@ -16,7 +16,7 @@ session.
 | Apply corrections (A: 00–04, B: 05–08, C: 09–12) | done: all accepted fixes applied; 149,565 words, 306 pages |
 | Re-verify (book-check, `make -C computational-physics run`, site build, site tests, `site/pdf.py`), commit, merge PR #16 | done (merging) |
 | C Programming book (12 chapters), same loop | done: 150,386 words, 371 pages; proofread (52 findings, all accepted); merging |
-| C++ Game Engine book (15 chapters), same loop | written and verified: 156,559 words (+ Introduction), 374 pages; all checks pass (f265f24). **Proofreading**: A/B/C running with briefs/cpp-proof-brief.md, notes in scratchpad proof-cpp/ |
+| C++ Game Engine book (15 chapters), same loop | done: 157,137 words, 373 pages; proofread (A 16, B 47, C 29 findings; all accepted, formatting nits optional); bibliography de-duplicated for all books (62d99fa); merging |
 
 The user's decisions so far:
 - **Length:** 300–400 pages per book is the target. Falling below 300 after
@@ -83,3 +83,7 @@ The user's decisions so far:
 - All 15 chapters + Introduction are committed on `ccr-7db3b10f-ribepf`; `make -C cpp-game-engine book-check` passes 15/15; site build, site tests, `make run`/`theory` pass; PDF 374 pages.
 - Three proofreaders (A front-to-back, B back-to-front, C from Ch 8) write to proof-cpp/A.md, B.md, C.md using briefs/cpp-proof-brief.md. Then: cross-review (review-X.md), decisions.md, apply fixes by range (A: 00–05, B: 06–10, C: 11–15), re-verify, PR, merge.
 - Course-code bugs found by writers (documented in the book, code unchanged; fixing awaits the user's go-ahead): EventBus::dispatch reentrancy, theory bus iterator, Subscription self-move, draw_text overflow, Animation % 0, draw_scene width, Player invariant, slerp guard, ArenaAllocator aligns offset not address, ObjectPool::release unchecked, ThreadPool ctor terminate, THEORY fnv1a offset basis.
+
+## Status after the C++ proofreading (aee7259)
+- All three books are done. Fixes applied: applied-A/B/C.md. One decision clause was wrong and correctly skipped by C: `-D_GLIBCXX_DEBUG` does not catch the one-element dangling `priority_queue::top()`; only `-D_GLIBCXX_SANITIZE_VECTOR` does.
+- Remaining open offer to the user: fix the course-code bugs listed above (not done without their go-ahead).
