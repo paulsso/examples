@@ -1147,7 +1147,7 @@ int main()
         struct S { char c; int i; };
         CHECK(sizeof(S) == 8, "Ex 15.7");
 
-        /* 15.8: the theory companion's basis is not FNV-1a's. */
+        /* 15.8: the theory companion's first basis was not FNV-1a's. */
         std::uint64_t h = 1469598103934665603ull;
         h ^= static_cast<unsigned char>('a');
         h *= kFnvPrime;
@@ -1180,7 +1180,7 @@ int main()
         /* 15.14: ulp of float in [2^25, 2^26). */
         CHECK(std::nextafter(33554432.0f, 1e30f) - 33554432.0f == 4.0f, "Ex 15.14");
 
-        /* 15.15: closed form and the theory companion's excess. */
+        /* 15.15: closed form and the excess of the theory companion's first value. */
         long long tenths = 0;
         for (std::size_t i = 0; i < (1u << 20); ++i) tenths += static_cast<long long>(i % 1000);
         CHECK(tenths == 523476000LL + 165600LL, "Ex 15.15 closed form");

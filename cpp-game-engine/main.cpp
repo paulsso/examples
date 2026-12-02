@@ -2006,7 +2006,7 @@ static void demo_pathfinding_and_ai(void)
  *
  * The mutex protects the queue and counters; the two condition variables
  * separate "work available" (workers wait on it) from "all work done"
- * (wait_idle waits on it). This ~60-line pattern is the heart of every
+ * (wait_idle waits on it). This ~90-line pattern is the heart of every
  * production job system.
  */
 class ThreadPool {

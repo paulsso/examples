@@ -303,11 +303,12 @@ clear 12, draw_glyph 42, draw_text 12, present 12
 
 The program checks 42 independently: summing, frame by frame, the
 asteroids alive after collision plus one for the player gives 30 + 12. The
-15 characters of each score line are not counted, because
-`ConsoleRenderer::draw_text` calls its *own* `draw_glyph` through `this`,
-not through the decorator, which sees only the calls made to it. Both
-classes are `final`, so where the compiler sees the dynamic type, as in
-that internal call, it may devirtualize
+15 characters of each score line are not counted: the decorator sees only
+the calls made to it, and `ConsoleRenderer::draw_text` writes its glyphs
+straight into its framebuffer. (The course's first version called its
+*own* `draw_glyph` through `this`, which bypasses the decorator just the
+same.) Both classes are `final`, so where the compiler sees the dynamic
+type it may devirtualize
 ([§5.3.2](05-polymorphism.md#532-devirtualization)).
 
 #### The Order of Operations Is a Rule
@@ -455,10 +456,11 @@ second replay: all 26 per-frame hashes identical: yes
 ```
 
 The empty string hashes to the offset basis itself, `0xcbf29ce484222325`,
-or 14695981039346656037. The course's theory companion writes the basis as
-`1469598103934665603`, the same digits with the last one missing. Its hash
-still detects desyncs, because both peers compute the same function, but
-it is not FNV-1a and fails these test vectors.
+or 14695981039346656037. The first version of the course's theory
+companion wrote the basis as `1469598103934665603`, the same digits with
+the last one missing. Its hash still detected desyncs, because both peers
+computed the same function, but it was not FNV-1a and failed these test
+vectors; the companion now uses the real basis.
 
 #### Exercises
 
@@ -490,8 +492,8 @@ into a buffer without gaps.
 
 </details>
 
-**Exercise 15.8.** The theory companion's hash starts from
-`1469598103934665603`. Does that matter for desync detection? For what
+**Exercise 15.8.** The theory companion's first version started its hash
+from `1469598103934665603`. Does that matter for desync detection? For what
 does it matter?
 
 <details><summary>Answer</summary>
@@ -824,12 +826,14 @@ similar size at every level and is correctly rounded here; Kahan's method
 carries each addition's rounding error in a second variable and adds it
 back.
 
-The theory companion gives the exact value as 52 376 371.2, from
-`0.1 × 499.5 × 2²⁰`. That assumes every value of `i mod 1000` occurs
+The first version of the theory companion gave the exact value as
+52 376 371.2, from `0.1 × 499.5 × 2²⁰`. That assumes every value of `i mod 1000` occurs
 equally often, but 2²⁰ = 1048 × 1000 + 576, so the last period stops at
 575. The exact decimal sum is `0.1 × (1048 × 499 500 + 575 × 576/2) =
 52 364 160.0`, and the `float` inputs, rounded from those decimals, sum to
-52 364 160.9171. The program checks both by independent routes.
+52 364 160.9171. The program checks both by independent routes. The
+companion now prints this last value, as 52364160.9, by summing the inputs
+in `double`.
 
 #### How Large the Error Can Be
 
@@ -870,14 +874,14 @@ serial sum's 42 537 is about 2²⁰ such roundings, partly cancelling.
 </details>
 
 **Exercise 15.15.** Verify `Σ (i mod 1000) = 1048 × 499 500 + 575 × 576/2`
-over `i < 2²⁰`, and give the difference from the theory companion's
-52 376 371.2.
+over `i < 2²⁰`, and give the difference from the theory companion's first
+value, 52 376 371.2.
 
 <details><summary>Answer</summary>
 
 `2²⁰ = 1 048 576 = 1048 × 1000 + 576`. Each full period contributes
 `0 + 1 + … + 999 = 499 500` and the partial period `0 + … + 575 = 165 600`,
-for `523 641 600` tenths, 52 364 160.0. The companion's value is too large
+for `523 641 600` tenths, 52 364 160.0. That value is too large
 by 12 211.2: the 576 values of the partial period average 287.5, not
 499.5, and `576 × (499.5 − 287.5) = 122 112` tenths.
 

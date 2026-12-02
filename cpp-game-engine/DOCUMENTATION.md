@@ -683,7 +683,7 @@ animation, particles and streaming all become jobs.
 
 ### `class ThreadPool`
 
-~60 lines containing the heart of every production job system:
+Under 90 lines containing the heart of every production job system:
 
 - **Constructor** — spawns N workers, each running `worker_loop`. If starting
   a thread throws, it stops and joins the workers already started before
