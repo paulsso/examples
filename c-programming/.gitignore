@@ -1,3 +1,4 @@
 # build output of `make theory`
 theory_examples
 main
+book/examples/build/
