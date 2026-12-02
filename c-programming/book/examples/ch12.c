@@ -977,6 +977,24 @@ int main(void)
         CHECK_CLOSE(1 / (1 + h / 2) - 1, -0.0476190, 1e-6, "lower");
     }
     {
+        /* Exercise 12.32: halve h in the pendulum run of Example 12.30 (t = 1000) */
+        SimResult rk1 = simulate(&schemes[3], &pend.base, 2.5, 0.0, 0.05, 20000);
+        SimResult rk2 = simulate(&schemes[3], &pend.base, 2.5, 0.0, 0.025, 40000);
+        SimResult vv1 = simulate(&schemes[2], &pend.base, 2.5, 0.0, 0.05, 20000);
+        SimResult vv2 = simulate(&schemes[2], &pend.base, 2.5, 0.0, 0.025, 40000);
+        double rk_ratio = rk1.final_rel / rk2.final_rel;      /* loss per unit time, h -> h/2 */
+        double vv_ratio = vv1.max_rel / vv2.max_rel;          /* Verlet's bound, h -> h/2 */
+        double t1 = 1000.0 * vv1.max_rel / -rk1.final_rel;    /* crossover time at h = 0.05 */
+        double t2 = 1000.0 * vv2.max_rel / -rk2.final_rel;    /* crossover time at h = 0.025 */
+        double steps_ratio = (t2 / 0.025) / (t1 / 0.05);
+        printf("halving h on the pendulum: RK4 loss ratio %.1f, Verlet bound ratio %.2f, "
+               "crossover time x%.1f, steps x%.1f\n", rk_ratio, vv_ratio, t2 / t1, steps_ratio);
+        CHECK(rk_ratio > 30.5 && rk_ratio < 33.0, "RK4 loss per unit time falls about 32x (31.7): O(h^5)");
+        CHECK(vv_ratio > 3.95 && vv_ratio < 4.05, "Verlet bound falls 4.00x: O(h^2)");
+        CHECK(t2 / t1 > 7.5 && t2 / t1 < 8.5, "crossover time about 8x (7.9)");
+        CHECK(steps_ratio > 15.0 && steps_ratio < 17.0, "crossover step count about 16x");
+    }
+    {
         /* Euler halving h: (1+h^2)^(n) with t fixed: h=0.05, n=2000 */
         double e = pow(1 + 0.05 * 0.05, 2000.0) - 1;
         printf("Euler, h=0.05, 2000 steps: predicted dE/E = %.4e (exp(h t) - 1 = %.4e)\n", e, exp(0.05 * 100) - 1);

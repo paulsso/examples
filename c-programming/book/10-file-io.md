@@ -21,8 +21,10 @@ these is a real bug in real software, and each follows from a rule that
 can be stated exactly.
 
 The chapter follows the path of a byte: streams and their lifecycle
-(10.1), text (10.2), the buffers between a program and the disk (10.3),
-and binary formats that any machine can read (10.4). After it you can
+([§10.1](#101-streams-and-the-file-lifecycle)), text
+([§10.2](#102-text-io)), the buffers between a program and the disk
+([§10.3](#103-buffering-and-the-path-to-the-disk)), and binary formats
+that any machine can read ([§10.4](#104-binary-files-and-portable-formats)). After it you can
 write file-handling code that checks every failure, survives truncated and
 hostile input, and produces files that are still readable on other
 machines and in twenty years.
@@ -153,7 +155,7 @@ a stray `'\r'` before `'\n'` in text files that came from Windows.
 
 #### The Three Standard Streams
 
-Three streams are open before `main` starts (§7.21.3p7): `stdin`, the
+Three streams are open before `main` starts (C11 §7.21.3p7): `stdin`, the
 standard input; `stdout`, the standard output; and `stderr`, the
 standard error. `printf(...)` is `fprintf(stdout, ...)` and
 `getchar()` is `getc(stdin)`. The shell connects them to the terminal by
@@ -176,13 +178,13 @@ EOF = -1, BUFSIZ = 8192, FOPEN_MAX = 16, FILENAME_MAX = 4096
 ```
 
 The standard fixes only lower bounds and signs, and the program checks
-them (§7.21.1 to §7.21.3). `EOF` must be a negative `int`, so that it differs from
+them (C11 §7.21.1 to §7.21.3). `EOF` must be a negative `int`, so that it differs from
 every byte value 0 to 255 that a read can return; glibc uses −1.
 `BUFSIZ`, the default buffer size for `setbuf`, must be at least 256;
 glibc uses 8192. `FOPEN_MAX`, the number of streams the implementation
 *guarantees* you can have open at once, must be at least 8; glibc says 16
 but in practice allows as many as the kernel's descriptor limit
-(§10.1.3). `FILENAME_MAX` is the size of an array large enough for the
+([§10.1.3](#1013-closing-files-and-owning-resources)). `FILENAME_MAX` is the size of an array large enough for the
 longest file name the implementation guarantees it can open. Every value
 other than the signs is specific to glibc.
 
@@ -217,7 +219,7 @@ program is likely to crash before it flushes a buffer. An unbuffered
 `stderr` puts each message into the kernel as soon as it is written, so
 the last message before a crash is never lost. Error output is small, so
 the extra system calls cost little. The standard only requires that
-`stderr` is "not fully buffered" (§7.21.3p7); glibc makes it unbuffered.
+`stderr` is "not fully buffered" (C11 §7.21.3p7); glibc makes it unbuffered.
 
 </details>
 
@@ -238,7 +240,7 @@ writing to `stderr` restores the intended order.
 
 ### 10.1.2 Opening Files: Modes and Failure
 
-`fopen` (§7.21.5.3) takes a file name and a *mode string* and returns a
+`fopen` (C11 §7.21.5.3) takes a file name and a *mode string* and returns a
 stream or `NULL`.
 
 #### The Mode String
@@ -257,13 +259,13 @@ The mode is a short string built from a base letter and optional flags.
 A `b` anywhere after the first letter (`"rb"`, `"r+b"`, `"rb+"`) makes the
 stream binary. C11 added one more flag: an `x` after `w` (`"wx"`,
 `"wbx"`, `"w+x"`) means *exclusive*: `fopen` fails if the file already
-exists, instead of truncating it (§7.21.5.3p5). The `+` modes are called
+exists, instead of truncating it (C11 §7.21.5.3p5). The `+` modes are called
 *update* modes; [§10.3.2](#1032-errors-durability-and-positioning) covers the rule they impose on switching between
 reading and writing.
 
 Two rows deserve a warning. `"w"` destroys an existing file the moment
 `fopen` succeeds, before a byte is written. And `"a"` is stronger than
-"start at the end": §7.21.5.3p6 says that all writes go to the current
+"start at the end": C11 §7.21.5.3p6 says that all writes go to the current
 end of file, *regardless of intervening calls to `fseek`*. On POSIX the
 library opens the file with the `O_APPEND` flag, and the kernel moves the
 position to the end atomically before every write, so several processes
@@ -299,7 +301,7 @@ lacks permission, the path names a directory, the process has too many
 files open, and so on. Using the `NULL` as a stream is undefined
 behaviour, so every `fopen` must be followed by a check.
 
-To say *why* it failed, C provides `errno` (§7.5), an `int` lvalue in
+To say *why* it failed, C provides `errno` (C11 §7.5), an `int` lvalue in
 `<errno.h>` that library functions set to a positive error number on
 failure, and `strerror` (§7.24.6.2), which turns the number into a
 message. Two precise points: the C standard does not require `fopen`
@@ -328,21 +330,21 @@ course's `read_file_lines` behaves as documented: it prints
 because only `stdout` is checked) and returns −1, a value that cannot be
 a line count, so the caller can tell failure from an empty file.
 
-`perror(path)` (§7.21.10.4) prints its argument, a colon and
+`perror(path)` (C11 §7.21.10.4) prints its argument, a colon and
 `strerror(errno)` to `stderr`. Followed by `return -1`, it is the C
 counterpart of letting Python's `FileNotFoundError` propagate, except that
 in C nothing propagates unless you return it.
 
 #### Exclusive Creation and Temporary Files
 
-The old way to get a scratch file was `tmpnam` (§7.21.4.4), which
+The old way to get a scratch file was `tmpnam` (C11 §7.21.4.4), which
 returns a name that does not exist *now*, followed by `fopen(name, "w")`.
 Between the two calls another process can create a file, or a symbolic
 link to `/etc/passwd`, under that name, and the program writes through
 it: a *time-of-check to time-of-use* (TOCTOU) race. With glibc the linker
 warns whenever `tmpnam` is used.
 
-Three safe alternatives exist. `tmpfile()` (§7.21.4.3) creates an unnamed
+Three safe alternatives exist. `tmpfile()` (C11 §7.21.4.3) creates an unnamed
 binary file opened `"wb+"`, removed automatically when it is closed or the
 program ends normally. POSIX `mkstemp(template)` replaces the trailing
 `XXXXXX` with unique characters and creates and opens the file in one
@@ -390,7 +392,7 @@ if (f == NULL) {
 
 <details><summary>Answer</summary>
 
-The first `printf` may change `errno` (§7.5p3 allows any library call to
+The first `printf` may change `errno` (C11 §7.5p3 allows any library call to
 set it, and a write to a closed or full `stdout` really does), so the
 second line can report the wrong reason. Save `errno` in a local variable
 immediately after the failed call, or print the reason in the first call.
@@ -422,7 +424,7 @@ releases both, and it does work of its own on the way.
 
 #### fclose: Flush, Release, Report
 
-`fclose(f)` (§7.21.5.1) does three things. It *flushes* the stream:
+`fclose(f)` (C11 §7.21.5.1) does three things. It *flushes* the stream:
 any bytes still waiting in the buffer are handed to the operating system.
 It closes the underlying descriptor. And it frees the `FILE` object and
 its buffer. It returns 0 on success and `EOF` if any of this failed.
@@ -444,9 +446,10 @@ fprintf returned 90 bytes in all; on disk before fclose: 0, fclose returned 0, a
 Every `fprintf` reported success, yet before `fclose` the file was empty:
 the 90 bytes (26 + 27 + 34 characters and three newlines) sat in the
 stream's buffer, and `fclose` wrote them. A successful `fprintf` means
-"accepted into the buffer", not "written to the file" (§10.3). Since
-`fclose` does the real writing, it is also where a write error such as a
-full disk first appears (Example 10.21). The course's
+"accepted into the buffer", not "written to the file"
+([§10.3](#103-buffering-and-the-path-to-the-disk)). Since `fclose` does
+the real writing, it is also where a write error such as a full disk or
+an exceeded size limit first appears (Example 10.21). The course's
 `write_lines_to_file` ignores the results of `fclose` and `fprintf`, so it
 would return `true` for a file that was never written; a careful version
 checks both.
@@ -460,11 +463,11 @@ file also closes it, before it returns, on every path. The course's
 functions follow it: each opens, uses and closes within one call. When a
 function must hand an open stream to its caller (an `open_log()` that
 returns `FILE *`), its documentation must say that ownership passes to
-the caller, just as `my_strdup` from Chapter 7 says that the caller must
+the caller, just as `my_strdup` from [Chapter 7](07-dynamic-memory.md#721-ownership) says that the caller must
 `free` the result.
 
 With several resources and several ways to fail, closing on every path
-gets hard. The standard C pattern is the *single exit*: initialise every
+gets hard. The standard C pattern is the *single exit*: initialize every
 handle to `NULL`, jump to one `cleanup` label on any failure, and release
 whatever is non-`NULL` there. This is what Python's `with` and C++'s
 destructors do automatically; in C you write it out.
@@ -595,7 +598,7 @@ a trap.
 
 #### fgetc and Why It Returns int
 
-`fgetc(f)` (§7.21.7.1) reads the next byte as an `unsigned char`,
+`fgetc(f)` (C11 §7.21.7.1) reads the next byte as an `unsigned char`,
 converts it to `int`, and returns it, a value from 0 to 255. At end of
 file, or on an error, it returns `EOF` instead. The return type has to be
 `int`: there are 256 possible bytes plus one "no byte" signal, 257 values
@@ -612,7 +615,7 @@ while ((ch = fgetc(f)) != EOF)   /* wrong: ch cannot hold EOF distinctly */
 
 On x86-64 Linux `char` is signed, so the byte 0xFF (255) converts to
 `(char)-1`. The conversion of an out-of-range value to a signed type is
-implementation-defined (§6.3.1.3p3), not undefined; GCC keeps the low
+implementation-defined (C11 §6.3.1.3p3), not undefined; GCC keeps the low
 eight bits. Compared with `EOF`, `ch` is promoted back to `int` −1 and
 the loop stops in the middle of the file.
 
@@ -631,11 +634,11 @@ The `char` loop stops at the third byte. UTF-8 text never contains
 for one) the opposite happens: `ch` is never equal to −1 and the loop
 never ends (Exercise 10.10). The same `int` is also what the `<ctype.h>`
 functions expect: `isspace(c)` is defined for `unsigned char` values and
-`EOF` only (§7.4p1), so passing a negative `char` to it is undefined.
+`EOF` only (C11 §7.4p1), so passing a negative `char` to it is undefined.
 
 #### fgets and the Line Buffer
 
-`fgets(buf, n, f)` (§7.21.7.2) reads characters into `buf` until it has
+`fgets(buf, n, f)` (C11 §7.21.7.2) reads characters into `buf` until it has
 read `n − 1` of them, or has read a newline, or reaches end of file,
 whichever comes first. It keeps the newline, appends `'\0'`, and returns
 `buf`, or `NULL` if end of file came before any character. The size
@@ -754,7 +757,7 @@ does the Unix line counter `wc -l` report, and how many times does an
 `wc` reports 1, because it counts newline characters. The `fgets` loop
 runs twice, returning `"a\n"` and then `"b"`. POSIX defines a line as
 ending in a newline, and C makes it implementation-defined whether the
-last line of a text stream needs one (§7.21.2p2), so well-behaved writers
+last line of a text stream needs one (C11 §7.21.2p2), so well-behaved writers
 always end a text file with `'\n'`.
 
 </details>
@@ -776,7 +779,7 @@ them back. Only the writing side is safe for untrusted input.
 
 #### fprintf and Its Return Value
 
-`fprintf(f, format, ...)` (§7.21.6.1) is `printf` with a stream argument.
+`fprintf(f, format, ...)` (C11 §7.21.6.1) is `printf` with a stream argument.
 It returns the number of bytes it produced, or a negative value on an
 error. The sibling `snprintf(buf, size, ...)` writes into memory and
 returns the number of bytes the *complete* output would need, even when
@@ -794,11 +797,11 @@ fprintf returned 16, snprintf(NULL, 0, ...) says 16, ftell says 16
 
 `"Alice,1001,3.85\n"` is 5 + 1 + 4 + 1 + 4 + 1 = 16 bytes, and all three
 measures agree. A non-negative return only means the bytes reached the
-buffer (§10.3).
+buffer ([§10.3](#103-buffering-and-the-path-to-the-disk)).
 
 #### fscanf and Its Traps
 
-`fscanf(f, format, ...)` (§7.21.6.2) returns the number of items it
+`fscanf(f, format, ...)` (C11 §7.21.6.2) returns the number of items it
 *assigned*, or `EOF` if input ended before the first conversion. For
 well-formed input it is the inverse of `fprintf`; on bad input it has
 three problems. It stops at the first mismatch and leaves it unread, so
@@ -831,7 +834,7 @@ is whitespace like any other.
 
 The robust pattern separates the two jobs. Read one line with `fgets`,
 so that a bad record cannot affect the next one, then parse its fields
-with functions that report exactly what went wrong. `strtol` (§7.22.1.4)
+with functions that report exactly what went wrong. `strtol` (C11 §7.22.1.4)
 converts a string to `long`, stores in `*end` the address of the first
 unconverted character, and on overflow returns `LONG_MAX` or `LONG_MIN`
 and sets `errno` to `ERANGE`. `strtod` does the same for `double`. Three
@@ -914,7 +917,7 @@ same return value; two flags in the stream record which.
 
 #### The while (!feof(f)) Bug
 
-`feof(f)` (§7.21.10.2) returns nonzero if the stream's *end-of-file
+`feof(f)` (C11 §7.21.10.2) returns nonzero if the stream's *end-of-file
 indicator* is set. The indicator is set by a read that *tried* to go past
 the end, not by reaching the end. After reading the last line, the
 indicator is still clear, because the read succeeded. The loop
@@ -928,8 +931,8 @@ while (!feof(f)) {
 
 therefore runs once more after the last line. In that extra iteration
 `fgets` hits the end, returns `NULL`, and leaves `buf` unchanged
-(§7.21.7.2p3), so the last line is processed twice. (If the file is
-empty, `buf` is processed while uninitialised.)
+(C11 §7.21.7.2p3), so the last line is processed twice. (If the file is
+empty, `buf` is processed while uninitialized.)
 
 **Example 10.15** (the while (!feof(f)) bug). The program runs the wrong
 loop and the right loop, `while (fgets(buf, sizeof buf, f) != NULL)`, on a
@@ -949,7 +952,7 @@ read returns nothing.
 #### End of File or Error?
 
 The second flag is the *error indicator*, tested by `ferror(f)`
-(§7.21.10.3). After a read loop ends, exactly one of the two is normally
+(C11 §7.21.10.3). After a read loop ends, exactly one of the two is normally
 set: `feof` for a clean ending, `ferror` for an I/O failure.
 `clearerr(f)` (§7.21.10.1) clears both. For `fread` (§7.21.8.1), which
 returns the number of complete elements read, a count smaller than
@@ -974,7 +977,7 @@ refuses to read a descriptor opened for writing only.
 #### End of File Is Sticky
 
 Once the end-of-file indicator is set, C11 requires every further read
-to return `EOF` until something clears it (§7.21.7.1p3), even if the file
+to return `EOF` until something clears it (C11 §7.21.7.1p3), even if the file
 has grown in the meantime. `clearerr`, `fseek` and `rewind` clear it.
 This matters for programs that follow a growing log file, like
 `tail -f`.
@@ -1031,7 +1034,7 @@ the data a second time? Why?
 <details><summary>Answer</summary>
 
 Yes. A successful `fseek` clears the end-of-file indicator
-(§7.21.9.2p5) and moves the position back to the start, so the next read
+(C11 §7.21.9.2p5) and moves the position back to the start, so the next read
 returns the first byte again. `rewind(f)` does the same and also clears
 the error indicator.
 
@@ -1065,7 +1068,7 @@ be called before any other operation on the stream.
 
 The standard says only that `stderr` is *not fully
 buffered*, and that `stdin` and `stdout` are fully buffered if and only
-if they do not refer to an interactive device (§7.21.3p7). glibc fills in
+if they do not refer to an interactive device (C11 §7.21.3p7). glibc fills in
 the rest: files and pipes are fully buffered with a buffer the size of
 the file system's block (`st_blksize`, usually 4096 bytes), `stdout` on a
 terminal is line buffered, and `stderr` is unbuffered. The often-quoted
@@ -1100,7 +1103,7 @@ stream; an automatic array in a function that returns before the
 
 Buffered bytes exist only in the process's memory. If the process ends
 without flushing, they are gone. Returning from `main` or calling
-`exit` closes all open streams and so flushes them (§7.21.3p5,
+`exit` closes all open streams and so flushes them (C11 §7.21.3p5,
 §7.22.4.4). Any other ending, a crash, a `kill -9`, `abort`, or
 `_Exit`, need not flush (§7.22.4.5 makes it implementation-defined for
 `_Exit`, and glibc does not flush).
@@ -1164,7 +1167,7 @@ FILE *open_log(const char *path)
 returns, but the stream keeps using it as its buffer. Every later write
 through the returned stream writes into dead stack memory, which is
 undefined behaviour. The standard warns that the buffer must have a
-lifetime at least as long as the open stream (§7.21.5.6). Pass `NULL` to
+lifetime at least as long as the open stream (C11 §7.21.5.6). Pass `NULL` to
 let the library allocate the buffer, or use a `static` array.
 
 </details>
@@ -1241,7 +1244,7 @@ blocks until the data is on the device. C itself knows nothing of disks.
 A program that overwrites its settings file in place and crashes
 halfway leaves a file that is neither old nor new. The remedy writes a
 temporary file *in the same directory*, flushes and `fsync`s it, and
-renames it over the old one. On POSIX, `rename` (§7.21.4.2 in C, with stronger
+renames it over the old one. On POSIX, `rename` (C11 §7.21.4.2, with stronger
 atomicity guaranteed by POSIX) replaces the target in one step: any
 reader sees either the complete old file or the complete new one.
 
@@ -1275,20 +1278,20 @@ directory is also `fsync`ed after the rename (Exercise 10.24).
 
 #### Random Access and Update Mode
 
-A stream's file position can be moved. `ftell(f)` (§7.21.9.4) returns the
+A stream's file position can be moved. `ftell(f)` (C11 §7.21.9.4) returns the
 current position, `fseek(f, offset, whence)` (§7.21.9.2) sets it relative
 to the start (`SEEK_SET`), the current position (`SEEK_CUR`) or the end
 (`SEEK_END`), and `rewind(f)` (§7.21.9.5) returns to the start and clears
 the error indicator. On a binary stream positions are byte counts, so
 fixed-size records support random access: record `k` of size `s` starts
-at byte `k·s`, like element `k` of an array (Chapter 3). On a text stream
+at byte `k·s`, like element `k` of an array ([Chapter 3](03-arrays-strings.md#311-declaring-initializing-and-indexing)). On a text stream
 the standard only promises that a value returned by `ftell` can be passed
 back to `fseek` (§7.21.9.2p4); on POSIX it is the byte offset anyway.
 For files beyond 2 GiB on systems with a 32-bit `long`, POSIX offers
 `fseeko` and `ftello` with the type `off_t`.
 
 The update modes (`"r+"`, `"w+"`, `"a+"`, and `tmpfile`'s `"wb+"`) allow
-both reading and writing, under one rule from §7.21.5.3p7: output must not
+both reading and writing, under one rule from C11 §7.21.5.3p7: output must not
 be directly followed by input without an intervening `fflush` or
 positioning call, and input must not be directly followed by output
 without a positioning call, unless the input reached end of file.
@@ -1309,10 +1312,10 @@ after the update records 36..38 are 1296 -1369 1444; file still 400 bytes
 ```
 
 Record 37 starts at byte `37·4 = 148`, so after reading it the position
-is 152. The two middle `fseek` calls are the ones §7.21.5.3p7 requires,
+is 152. The two middle `fseek` calls are the ones C11 §7.21.5.3p7 requires,
 and the update replaced four bytes in place, as in the `"r+"` row of
-Example 10.4. The records use the host's byte order, a restriction §10.4
-removes.
+Example 10.4. The records use the host's byte order, a restriction
+[§10.4](#104-binary-files-and-portable-formats) removes.
 
 #### Exercises
 
@@ -1353,7 +1356,7 @@ calling `fread` directly after `fwrite` on an update stream?
 
 At `99·4 = 396`, holding `99² = 9801`; it ends at byte 400, the file
 size. Reading directly after writing, without an `fflush` or `fseek`
-between them, is undefined behaviour (§7.21.5.3p7); in practice the read
+between them, is undefined behaviour (C11 §7.21.5.3p7); in practice the read
 may return stale buffer contents or data from the wrong position.
 
 </details>
@@ -1368,7 +1371,7 @@ instead.
 
 ### 10.4.1 What a Struct Dump Contains
 
-`fwrite(ptr, size, n, f)` (§7.21.8.2) copies `n·size` bytes from memory
+`fwrite(ptr, size, n, f)` (C11 §7.21.8.2) copies `n·size` bytes from memory
 to the stream; `fread` (§7.21.8.1) copies them back. Both return the
 number of *complete elements* transferred.
 
@@ -1434,18 +1437,19 @@ this machine is little-endian
 `1001 = 3·256 + 233 = 0x3e9`, stored low byte first as `e9 03 00 00`. A
 big-endian machine reading this file would see `0xe9030000`, about 3.9
 billion. Bytes 36 to 39 are padding and are zero here only because of
-the `memset`. Strictly, even that is not guaranteed: by §6.2.6.1p6 the
+the `memset`. Strictly, even that is not guaranteed: by C11 §6.2.6.1p6 the
 later stores to the members may leave the padding with unspecified
 values, so THEORY's remark that the `memset` makes the padding
 "deterministic" holds for GCC in practice, not by the standard. The only
-reliable fix is not to write padding at all, which §10.4.2 does.
+reliable fix is not to write padding at all, which [§10.4.2](#1042-an-explicit-wire-format) does.
 
 #### Partial Records and Truncated Files
 
 `fread` counts complete elements only. If the file ends in the middle of
 a record, the partial record is not counted and its contents in memory
-are indeterminate (§7.21.8.1p2). A file can be cut short by a writer that
-crashed, a full disk (Example 10.21), or an interrupted download.
+are indeterminate (C11 §7.21.8.1p2). A file can be cut short by a writer that
+crashed, a full disk or an exceeded size limit (Example 10.21), or an
+interrupted download.
 
 **Example 10.26** (a truncated file). The program saves two students (96
 bytes), copies only the first 70 bytes to a second file, as if the writer
@@ -1480,7 +1484,7 @@ dump contains no description of its own layout.
 
 **Exercise 10.27.** What are `sizeof` and the member offsets of
 `struct { char c; double d; int i; }` on the book's platform? Reorder
-the members to minimise the size.
+the members to minimize the size.
 
 <details><summary>Answer</summary>
 
@@ -1533,8 +1537,10 @@ bits. Shifts are defined on values, not on memory, so the same code gives
 the same bytes on every machine. The decoder's cast to `uint32_t`
 matters (Exercise 10.30). A `double` is copied into a `uint64_t` with
 `memcpy`, the defined way to read an object's representation (a pointer
-cast would break the aliasing rules of [§6.4.3](06-structs-enums-unions.md#643-legal-type-punning)), and that integer is
-written with the 64-bit version.
+cast would break the aliasing rules of
+[§6.4.2](06-structs-enums-unions.md#642-effective-type-and-strict-aliasing);
+[§6.4.3](06-structs-enums-unions.md#643-legal-type-punning) lists the
+legal routes), and that integer is written with the 64-bit version.
 
 **Example 10.27** (integers and doubles byte by byte). The program
 encodes 1001 in both byte orders and decodes them, compares with the
@@ -1646,7 +1652,7 @@ for it.
 Text formats such as CSV trade size and speed for readability, and they
 are portable for free, since a digit string has no byte order. They can
 also be exact: 17 significant decimal digits identify every `double`
-uniquely (`DBL_DECIMAL_DIG` = 17, §5.2.4.2.2), so `printf("%.17g")`
+uniquely (`DBL_DECIMAL_DIG` = 17, C11 §5.2.4.2.2), so `printf("%.17g")`
 followed by `strtod` round-trips exactly, while the default `%g` keeps
 only 6.
 
@@ -1682,7 +1688,7 @@ simulation output written decades ago is still readable today.
 exponent 1024 = `0x400`, fraction 0, so the pattern is
 `0xc000000000000000`, stored little-endian as `00 00 00 00 00 00 00 c0`.
 Decoding `ff ff ff ff` and converting to `int` gives −1 on GCC, but the
-conversion is implementation-defined (§6.3.1.3p3).
+conversion is implementation-defined (C11 §6.3.1.3p3).
 
 </details>
 
@@ -1694,7 +1700,7 @@ instead of `p[i] << (8 * i)`?
 `p[i]` is an `unsigned char`, which the integer promotions turn into a
 signed `int`. For `i = 3` and a byte of 0x80 or more, the shift by 24
 produces a value above `INT_MAX`, and left-shifting a signed value into
-an unrepresentable result is undefined behaviour (§6.5.7p4). Converting
+an unrepresentable result is undefined behaviour (C11 §6.5.7p4). Converting
 to `uint32_t` first makes the shift unsigned and well-defined.
 
 </details>
@@ -1733,13 +1739,14 @@ double.
 
 - B. W. Kernighan and D. M. Ritchie, *The C Programming Language*, 2nd
   ed., Prentice Hall, 1988.
-- ISO/IEC 9899:2011, *Programming Languages — C*, International
-  Organization for Standardization, 2011.
+- ISO/IEC 9899:2011, *Information technology — Programming languages —
+  C*, International Organization for Standardization, 2011.
 - P. J. Plauger, *The Standard C Library*, Prentice Hall, 1992.
 - W. R. Stevens and S. A. Rago, *Advanced Programming in the UNIX
   Environment*, 3rd ed., Addison-Wesley, 2013.
 - M. Kerrisk, *The Linux Programming Interface*, No Starch Press, 2010.
-- R. C. Seacord, *Effective C*, 2nd ed., No Starch Press, 2024.
+- R. C. Seacord, *Effective C: An Introduction to Professional C
+  Programming*, 2nd ed., No Starch Press, 2024.
 - R. C. Seacord, *The CERT C Coding Standard*, 2nd ed., Addison-Wesley,
   2014.
 - T. S. Pillai, V. Chidambaram, R. Alagappan, S. Al-Kiswany, A. C.

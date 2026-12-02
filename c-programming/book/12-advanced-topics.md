@@ -38,7 +38,7 @@ and tells the callee nothing.
 
 ### 12.1.1 How `<stdarg.h>` Walks an Argument List
 
-`<stdarg.h>` (§7.16) provides the type `va_list`, which records a position
+`<stdarg.h>` (C11 §7.16) provides the type `va_list`, which records a position
 in the unnamed arguments, and the macros `va_start`, `va_arg`, `va_copy`
 and `va_end`.
 
@@ -65,13 +65,13 @@ static long sum_variadic(int count, ...)
 arguments are defined as "the ones after `count`". Each
 `va_arg(args, int)` returns the next argument read as an `int` and
 advances. `va_end` must match every `va_start` before the function
-returns (§7.16.1.3).
+returns (C11 §7.16.1.3).
 
 Picture a row of envelopes on a desk. `va_start` puts your finger on the
 first envelope after the one labelled `count`; `va_arg(args, int)` opens
 the envelope under your finger, reads its contents *as an int*, and moves
 right. Nothing says how many envelopes there are or what they hold, and
-reading past the last one is undefined behaviour (§7.16.1.1p2).
+reading past the last one is undefined behaviour (C11 §7.16.1.1p2).
 
 **Example 12.1** (sum_variadic walks its argument list).
 
@@ -95,7 +95,7 @@ vector registers and the stack separately, so `va_arg(ap, int)` and
 `va_arg(ap, double)` look in different places. The caller also sets `al`
 to the number of vector registers it used. A variadic function must
 therefore be called through a prototype that shows the `...`
-(§6.5.2.2p6); without one, the call is undefined, and on x86-64 it
+(C11 §6.5.2.2p6); without one, the call is undefined, and on x86-64 it
 really breaks.
 
 #### Telling the Function Where the List Ends
@@ -142,7 +142,7 @@ join_words -> "solo" (1 word)
 ```
 
 The cast on the sentinel matters. `NULL` may be defined as the integer
-constant `0` (§7.19p3); through `...` that is a 4-byte `int` in a slot
+constant `0` (C11 §7.19p3); through `...` that is a 4-byte `int` in a slot
 where `va_arg(ap, const char *)` reads 8 bytes. glibc defines `NULL` as
 `((void *)0)`, which happens to work, but portable code writes
 `(const char *)NULL`. This is the chapter's recurring theme: through
@@ -160,7 +160,7 @@ Loop `count` times over `int v = va_arg(ap, int);`, keeping the largest,
 starting from `INT_MIN`, the identity element of `max`. For `count == 0`
 there is no largest element; returning `INT_MIN` is one convention, and
 returning a `bool` with the result in an out-parameter, as `safe_divide`
-does in §12.3.2, is cleaner.
+does in [§12.3.2](#1232-error-handling-without-exceptions), is cleaner.
 
 </details>
 
@@ -171,7 +171,7 @@ crashes. Why?
 <details><summary>Answer</summary>
 
 The last argument is the `int` 0, four bytes, while the callee reads a
-pointer, eight bytes: undefined behaviour (§7.16.1.1p2). The upper four
+pointer, eight bytes: undefined behaviour (C11 §7.16.1.1p2). The upper four
 bytes may hold garbage, so the "pointer" is non-null and the loop reads a
 wild address. Write `(const char *)NULL`.
 
@@ -196,7 +196,7 @@ and C applies a fixed rule instead.
 
 #### What the Promotions Do
 
-The *default argument promotions* (§6.5.2.2p6–7) apply to every argument
+The *default argument promotions* (C11 §6.5.2.2p6–7) apply to every argument
 that matches `...`: the *integer promotions* turn `char`, `short`,
 `_Bool` and their signed and unsigned variants into `int` (or `unsigned
 int` if `int` cannot hold all their values, which never happens on our
@@ -227,16 +227,16 @@ TYPE_NAME(f1) = float, TYPE_NAME(f1 * 2) = float, TYPE_NAME(f1 * 2.0) = double
 ```
 
 1.25 + 2.5 + 4.0 = 7.75 exactly, and `'A' + 1` = 65 + 1 = 66.
-`TYPE_NAME`, built with `_Generic` (§12.2.2), names an expression's type;
+`TYPE_NAME`, built with `_Generic` ([§12.2.2](#1222-safer-alternatives-to-function-like-macros)), names an expression's type;
 unary `+` applies the integer promotions, so `+c` and `+sh` are `int`.
-The last line warns against over-generalising: in ordinary arithmetic a
+The last line warns against over-generalizing: in ordinary arithmetic a
 `float` is *not* promoted, so `f1 * 2` is a `float`. The float-to-double
 promotion happens at `...` and nowhere else.
 
 #### Why `va_arg(ap, float)` Is Undefined
 
 `va_arg(ap, T)` must name a type compatible with the *promoted* type
-(§7.16.1.1p2). So `va_arg(ap, float)`, `va_arg(ap, char)` and
+(C11 §7.16.1.1p2). So `va_arg(ap, float)`, `va_arg(ap, char)` and
 `va_arg(ap, short)` are undefined: no such argument can ever arrive. GCC
 knows this and says, for `float`:
 
@@ -249,7 +249,7 @@ and compiles the `va_arg` into a trap. Read `double` or `int` and convert:
 
 The same rule explains `printf`. There are no `float` arguments to print,
 so `%f` serves both `1.0f` and `1.0`; `%c` reads an `int`; and `%hd` reads
-an `int` and converts it back to `short` (§7.21.6.1p7).
+an `int` and converts it back to `short` (C11 §7.21.6.1p7).
 
 **Example 12.4** (printf's conversions see promoted types).
 
@@ -266,7 +266,7 @@ sizeof(float) = 4, sizeof(double) = 8
 The `char` prints as `A` under `%c` and as 65 under `%d`, legally both
 times, since both conversions expect an `int`. The mirror image is the
 bug: a `double` where the format says `%d`, or an `int` for `%ld`, is
-undefined (§7.21.6.1p9). On x86-64, `printf("%d", 3.0)` puts 3.0 in
+undefined (C11 §7.21.6.1p9). On x86-64, `printf("%d", 3.0)` puts 3.0 in
 `xmm0` while `printf` reads `rsi`, and prints whatever that register
 held. `printf("%ld", 1)` often prints 1 because the register's upper half
 happens to be zero, and that luck is the worst outcome, since the bug
@@ -332,7 +332,7 @@ standard say, and what does GCC do?
 <details><summary>Answer</summary>
 
 `char` is not compatible with the promoted type `int`, so the behaviour
-is undefined (§7.16.1.1p2). GCC warns that `char` is promoted to `int`
+is undefined (C11 §7.16.1.1p2). GCC warns that `char` is promoted to `int`
 through `...` and, as for `float`, compiles a trap. Write
 `char ch = (char)va_arg(ap, int);`.
 
@@ -348,7 +348,7 @@ through `...` and, as for `float`, compiles a trap. Write
 `int` where `%f` expects a `double`; on x86-64 `printf` reads `xmm0` and
 prints a leftover value. Write `2.0`. (c) is correct and prints `B`: `%c`
 expects an `int`. (d) is correct and prints 4. (e) is undefined, because
-`size_t` is `unsigned long` on LP64 (§7.21.6.1p9); `-Wall` warns about
+`size_t` is `unsigned long` on LP64 (C11 §7.21.6.1p9); `-Wall` warns about
 both (b) and (e).
 
 </details>
@@ -378,7 +378,7 @@ of decades of bugs.
 #### Textual Substitution and Parentheses
 
 A function-like macro call is replaced by the body, with each parameter
-replaced by the *tokens* of its argument (§6.10.3.1). Nothing is evaluated
+replaced by the *tokens* of its argument (C11 §6.10.3.1). Nothing is evaluated
 first and nothing is grouped. It is a mail-merge letter: the template
 says "Dear NAME", and whatever text NAME holds is pasted in verbatim.
 
@@ -398,10 +398,10 @@ SQ_BAD(1 + 2) = 5   SQ(1 + 2) = 9
 ARRAY_LEN(arr) = 7
 ```
 
-`SQ_BAD(1 + 2)` becomes `1 + 2 * 1 + 2` = 5. Parenthesising each
+`SQ_BAD(1 + 2)` becomes `1 + 2 * 1 + 2` = 5. Parenthesizing each
 parameter fixes that, but `3 * DOUBLE_BAD(2)` becomes `3 * (2) + (2)` = 8:
 the surrounding expression splits the body, and only parentheses around
-the whole body help. Hence `main.c`'s rule: parenthesise every use of
+the whole body help. Hence `main.c`'s rule: parenthesize every use of
 every parameter, and the whole expansion. A macro of several statements
 needs a different wrapper, `do { … } while (0)`, which makes it one
 statement that takes a semicolon and works as the body of an unbraced
@@ -410,7 +410,7 @@ statement that takes a semicolon and works as the body of an unbraced
 `ARRAY_LEN` (7 for a seven-element `int` array: 28 / 4) has a trap no
 parenthesis can fix. On a pointer, `sizeof(a)` is 8, the size of the
 pointer, and the macro silently returns nonsense. A parameter declared
-`int arr[]` *is* a pointer (§6.7.6.3p7), the array decay of
+`int arr[]` *is* a pointer (C11 §6.7.6.3p7), the array decay of
 [§3.2.2](03-arrays-strings.md#322-array-parameters), so
 `ARRAY_LEN` inside such a function is wrong; GCC warns with
 `-Wsizeof-array-argument`.
@@ -440,7 +440,7 @@ return 5 and leave 6. In the second line the other argument wins and
 the bug hides in half the tests.
 
 Is modifying `i` twice even legal? It would be undefined if the two
-modifications were *unsequenced* (§6.5p2), as in `i++ + i++`. Here the
+modifications were *unsequenced* (C11 §6.5p2), as in `i++ + i++`. Here the
 conditional operator has a sequence point after its first operand
 (§6.5.15p4), so the result is well-defined, and wrong. Sanitizers stay
 silent, since nothing is undefined. The `clang-tidy` check
@@ -544,7 +544,7 @@ C99 and C11 removed most reasons to write function-like macros.
 #### `static inline` Functions
 
 A `static inline` function is an ordinary function with internal linkage
-(§12.3.1) and a hint to expand calls in place (§6.7.4). At `-O2` GCC
+([§12.3.1](#1231-storage-duration-and-static)) and a hint to expand calls in place (C11 §6.7.4). At `-O2` GCC
 inlines small functions anyway, so the call overhead that motivated `MAX`
 is gone. What remains is function semantics: each argument evaluated
 once, converted and type-checked.
@@ -565,7 +565,7 @@ and C has no overloading.
 
 #### `_Generic` and the Type of an Expression
 
-A *generic selection* (§6.5.1.1) chooses an expression by the type of a
+A *generic selection* (C11 §6.5.1.1) chooses an expression by the type of a
 controlling expression, at compile time and without evaluating it:
 `_Generic((x), int: "int", double: "double", default: "other")`. It is
 C11's overloading; `<tgmath.h>` uses it so that `sqrt(x)` calls `sqrtf`,
@@ -589,9 +589,9 @@ TYPE_NAME(GMAX(4L, 9)) = long, GMAX(4L, 9) = 9
 
 The first line exposes the old macro. The conditional operator applies
 the usual arithmetic conversions to its second and third operands
-(§6.5.15p5), so `MAX(1, 2.0)` is a `double` *even when the int wins*:
+(C11 §6.5.15p5), so `MAX(1, 2.0)` is a `double` *even when the int wins*:
 `MAX(3, 2.0)` is 3.0. Printed with `%d`, that is the promotion bug of
-§12.1.2 again. `GMAX` evaluates each argument once and lets the selected
+[§12.1.2](#1212-default-argument-promotions) again. `GMAX` evaluates each argument once and lets the selected
 function's parameters convert. A type with no association, such as
 `unsigned`, is a compile-time error: refusing beats guessing.
 
@@ -599,7 +599,7 @@ function's parameters convert. A type with no association, such as
 
 GCC and Clang also offer, outside ISO C, *statement expressions*
 `({ … })`, whose last expression gives the value, and `__typeof__`
-(standardised as `typeof` in C23):
+(standardized as `typeof` in C23):
 
 ```c
 #define SMAX(a, b) __extension__ ({            \
@@ -620,7 +620,7 @@ TYPE_NAME(SMAX(1, 2.0)) = double
 
 One evaluation, any type; the Linux kernel's `max()` is built this way.
 The costs are portability (MSVC rejects it) and name capture:
-`SMAX(a_, x)` declares an inner `a_` initialised from itself.
+`SMAX(a_, x)` declares an inner `a_` initialized from itself.
 
 | Form | Evaluates args | Any type | Type-checked | Portable |
 |---|---|---|---|---|
@@ -643,7 +643,7 @@ include guards.
 <details><summary>Answer</summary>
 
 `1u + 2` is `unsigned int`, which has no association and there is no
-`default`, so compilation fails (§6.5.1.1p2). Add `unsigned: max_unsigned`.
+`default`, so compilation fails (C11 §6.5.1.1p2). Add `unsigned: max_unsigned`.
 Do not add `default: max_long`, which would quietly accept pointers and
 mixed signedness.
 
@@ -694,7 +694,7 @@ conventions, and the conventions are only as reliable as the programmer.
 
 ### 12.3.1 Storage Duration and `static`
 
-Every object has a *storage duration* (§6.2.4). *Automatic* objects, the
+Every object has a *storage duration* (C11 §6.2.4). *Automatic* objects, the
 local variables, live from entry to their block until exit: the plates
 pushed and popped on the stack of
 [§2.2.2](02-functions.md#222-the-call-stack). *Allocated* objects live
@@ -706,9 +706,9 @@ translation unit (its `.c` file after preprocessing).
 
 #### Static Local Variables
 
-A `static` local is initialised once, before the program starts
-(§5.1.2p1), and keeps its value between calls, which is why its
-initialiser must be a constant (§6.7.9p4). The course's `next_id`:
+A `static` local is initialized once, before the program starts
+(C11 §5.1.2p1), and keeps its value between calls, which is why its
+initializer must be a constant (§6.7.9p4). The course's `next_id`:
 
 ```c
 static int next_id(void)
@@ -738,7 +738,7 @@ next_id() three times: 1, 2, 3
 The calls are separate statements for a reason the course's
 `demo_static_and_macros` gives. In
 `printf("%d, %d, %d\n", next_id(), next_id(), next_id())` the order of
-evaluation of the arguments is *unspecified* (§6.5p3, §6.5.2.2p10;
+evaluation of the arguments is *unspecified* (C11 §6.5p3, §6.5.2.2p10;
 [§2.1.3](02-functions.md#213-evaluation-order-at-a-call)); GCC
 on x86-64 goes right to left and prints `3, 2, 1`. This is not undefined,
 since function calls do not interleave (they are *indeterminately
@@ -760,17 +760,18 @@ one `counter` in the program: had the course's `main` run first, the ids
 here would start later. Compared with a global, a static local has the
 same lifetime but a smaller *scope*, so no other function can corrupt
 it. Compared with a Python closure it is crude: there is exactly one
-counter, and §12.4.2 shows the flexible alternative, a context pointer.
-Static objects without an initialiser start at zero, `0.0` or null
-(§6.7.9p10); on Linux they live in the zero-filled `.bss` section.
+counter, and [§12.4.2](#1242-callbacks-with-context) shows the flexible alternative, a context pointer.
+Static objects without an initializer start at zero, `0.0` or null
+(C11 §6.7.9p10); on Linux they live in the zero-filled `.bss` section.
 
 #### Static Buffers and Reentrancy
 
 A function is *reentrant* if it still works when called again before an
 earlier call's result is finished with, from another thread or just from
-a second call. Static state breaks this, and several old library
-functions return pointers into static buffers: `strerror`, `asctime`,
-`localtime`, `strtok`.
+a second call. Static state breaks this. Several old library functions
+return pointers into static buffers (`strerror`, `asctime`,
+`localtime`), and `strtok` keeps a hidden static position between calls
+while returning pointers into the caller's own string.
 
 **Example 12.13** (one static buffer, two callers).
 
@@ -794,8 +795,8 @@ morning = "21.0 C", noon = "21.0 C", same buffer: yes
 The pointer does not dangle, unlike a pointer to a local array
 ([§5.1.3](05-pointers.md#513-null-invalid-pointers-and-pointers-to-pointers)), because the buffer outlives the call. But both pointers share 32
 bytes, and the second call overwrote the morning's value. Two threads
-calling it at once would be worse: unsynchronised writes to one object
-are a *data race*, undefined behaviour (§5.1.2.4p25), and `next_id`'s
+calling it at once would be worse: unsynchronized writes to one object
+are a *data race*, undefined behaviour (C11 §5.1.2.4p25), and `next_id`'s
 `++counter` has the same problem. There are three fixes. The caller can
 supply the buffer, as `snprintf` and the POSIX `_r` ("reentrant")
 functions such as `strerror_r` do. The buffer can be `_Thread_local`
@@ -877,7 +878,7 @@ static bool safe_divide(int numerator, int denominator, int *result)
 ```
 
 The refusals guard the two undefined cases of `/`: division by zero
-(§6.5.5p5) and a quotient that is not representable (§6.5.5p6), which
+(C11 §6.5.5p5) and a quotient that is not representable (§6.5.5p6), which
 with 32-bit `int` happens only for `INT_MIN / -1` = 2³¹, one more than
 `INT_MAX`. On x86-64 both raise `SIGFPE` and kill the process.
 
@@ -904,7 +905,7 @@ a rule only convention enforces; `__attribute__((warn_unused_result))`,
 
 The C library uses a second convention: a failing function returns a
 special value (`NULL`, `EOF`, −1) and stores the reason in `errno`
-(§7.5), an `int` lvalue that is per thread. Two rules (§7.5p3) govern it:
+(C11 §7.5), an `int` lvalue that is per thread. Two rules (§7.5p3) govern it:
 no library function sets `errno` to zero, and a function may set it
 nonzero even when it succeeds. So `errno` means something only right
 after a call that reported failure, and when the return value cannot
@@ -927,7 +928,7 @@ strtol("12345") = 12345, errno = 0
 `fopen` signals failure with `NULL`; `errno` adds `ENOENT`. `strtol`
 cannot signal overflow through its value, since `LONG_MAX` =
 2⁶³ − 1 = 9,223,372,036,854,775,807 is also a valid result; it returns
-`LONG_MAX` and sets `ERANGE` (§7.22.1.4p8), and only the preceding
+`LONG_MAX` and sets `ERANGE` (C11 §7.22.1.4p8), and only the preceding
 `errno = 0` makes the test meaningful. The numbers 2 and 34 and the texts
 are Linux's and glibc's: C defines only `EDOM`, `EILSEQ` and `ERANGE`,
 POSIX the rest. Compare with the names and print with `strerror`.
@@ -980,7 +981,7 @@ Success gives 11 + 22 + 33 + 44 + 55 = 165. Each failure returns its own
 status, leaves `*out` alone, and releases exactly what it acquired;
 LeakSanitizer would fail the run otherwise. Every resource starts as
 `NULL` so the cleanup can tell what was acquired, `free(NULL)` does
-nothing (§7.22.3.3p2), and the status is an `enum` with a table of names
+nothing (C11 §7.22.3.3p2), and the status is an `enum` with a table of names
 for messages.
 
 | Convention | Failure signalled by | Reason in | Used by |
@@ -996,7 +997,7 @@ for messages.
 
 <details><summary>Answer</summary>
 
-§6.5.5p6 makes *both* `a/b` and `a%b` undefined when `a/b` is not
+C11 §6.5.5p6 makes *both* `a/b` and `a%b` undefined when `a/b` is not
 representable, so `INT_MIN % -1` must be refused although its value
 would be 0. The guard is `if (b == 0 || (a == INT_MIN && b == -1)) return
 false;`. Truncation toward zero gives −3, 1, −3 and −1: the remainder has
@@ -1010,7 +1011,7 @@ the dividend's sign. Checked in the program.
 <details><summary>Answer</summary>
 
 It tests `errno` instead of the return value. `errno` may be stale from an
-earlier failure, or set by a successful `fopen` (§7.5p3), so the code can
+earlier failure, or set by a successful `fopen` (C11 §7.5p3), so the code can
 report a failure that did not happen and leak the open `FILE`. Test
 `f == NULL`.
 
@@ -1044,7 +1045,7 @@ and sizes, and only the caller knows what the bytes mean.
 #### Swapping Bytes: `generic_swap`
 
 A `void *` converts to and from any object pointer type without a cast
-or loss (§6.3.2.3p1). It cannot be dereferenced, and ISO C forbids
+or loss (C11 §6.3.2.3p1). It cannot be dereferenced, and ISO C forbids
 arithmetic on it, since `void` has no size (GCC allows it as an
 extension; `-pedantic` warns). Generic code therefore works through
 `unsigned char *`, which may access any object byte by byte (§6.2.6.1p4,
@@ -1121,11 +1122,11 @@ one, so there are 16 swaps. Every comparison either swaps or ends an
 insertion, except that an element reaching the front stops without a
 final, failing comparison. With 7 insertions, two of which (−7 and −100) reach the front,
 the count is 16 + 7 − 2 = 21. The comparisons are counted by a wrapper
-around `compare_ints_asc`, a small decorator (§12.5.3).
+around `compare_ints_asc`, a small decorator ([§12.5.3](#1253-long-runs-and-the-cost-of-a-step)).
 
 Generic code has a speed cost: each comparison is an indirect call the
 compiler cannot inline, and each swap three `memcpy`s of a run-time size.
-That is why C++'s `std::sort`, specialised per type, usually beats
+That is why C++'s `std::sort`, specialized per type, usually beats
 `qsort` on integers.
 
 #### What `void *` Gives Up
@@ -1189,7 +1190,7 @@ overlap, as for `memcpy`.
 <details><summary>Answer</summary>
 
 The subtraction overflows when the operands have opposite signs and the
-difference leaves the `int` range, which is undefined (§6.5p5). `INT_MIN - 1` typically wraps to `INT_MAX`, a positive
+difference leaves the `int` range, which is undefined (C11 §6.5p5). `INT_MIN - 1` typically wraps to `INT_MAX`, a positive
 result, so `INT_MIN` sorts after 1. Use `(x > y) - (x < y)`.
 
 </details>
@@ -1261,7 +1262,7 @@ pointer, context pointer) is a closure taken apart: the caller packs the
 captured variables into a struct, the callback unpacks them. Without the
 context, the data would have to live in a global, which fails as soon as
 two uses overlap: two threads, or a callback that itself calls
-`for_each_int`. It is the reentrancy lesson of §12.3.1 again. Standard
+`for_each_int`. It is the reentrancy lesson of [§12.3.1](#1231-storage-duration-and-static) again. Standard
 `qsort` lacks a context parameter; glibc and BSD each added a `qsort_r`
 with the comparator's arguments in *different* orders, C11's optional
 Annex K added `qsort_s`, and POSIX.1-2024 adopted the glibc form.
@@ -1300,7 +1301,7 @@ context?
 <details><summary>Answer</summary>
 
 The callback sees only the element, so it must count calls itself: a
-context `{ size_t calls, evens; long first_even; }` initialised to
+context `{ size_t calls, evens; long first_even; }` initialized to
 `{ 0, 0, -1 }`, where the callback records `calls` as `first_even` at the
 first even element, increments `evens` for each, and increments `calls`
 every time. Alternatively store the array's base and compute `e - arr`.
@@ -1417,7 +1418,7 @@ through it unchanged.
 
 `harmonic_accel` converts a `const System *` to a `const Harmonic *`, a
 *downcast*. Treating an object as another type is normally forbidden (the
-aliasing rule §6.5p7, see
+aliasing rule C11 §6.5p7, see
 [§6.4.2](06-structs-enums-unions.md#642-effective-type-and-strict-aliasing)),
 but §6.7.2.1p15 makes this one legal:
 "A pointer to a structure object, suitably converted, points to its
@@ -1429,7 +1430,7 @@ structure object, but not at its beginning." The `System` and the
 When the interface is not the first member, for instance because a struct
 implements two interfaces, the Linux kernel's `container_of`, met in
 [§8.3.3](08-data-structures.md#833-what-production-code-does), subtracts the
-member's `offsetof` (§7.19p3) from its address:
+member's `offsetof` (C11 §7.19p3) from its address:
 
 ```c
 #define const_container_of(ptr, type, member) \
@@ -1443,7 +1444,7 @@ static double pendulum2_accel(const System *self, double x)
 }
 ```
 
-A character pointer may address every byte of an object (§6.3.2.3p7), so
+A character pointer may address every byte of an object (C11 §6.3.2.3p7), so
 stepping back from the member to the start of the enclosing struct stays
 inside one object. That is the reading GCC, Clang and the kernel rely on,
 although the standard's pointer-arithmetic wording, phrased for arrays, is
@@ -1458,7 +1459,7 @@ offsetof(Pendulum2, base) = 8, container_of recovers &p2: yes
 pendulum2 accel(1) = -0.841471, same as pendulum: yes
 ```
 
-The first line is §6.7.2.1p15 made visible. In `Pendulum2` the `System`
+The first line is C11 §6.7.2.1p15 made visible. In `Pendulum2` the `System`
 follows one `double`, at offset 8, and `const_container_of` steps back 8
 bytes. The program also checks that 2000-step simulations of the two
 pendulum layouts agree bit for bit.
@@ -1581,7 +1582,7 @@ static void verlet_step(const Integrator *self, const System *sys, double *x, do
 The fourth, `rk4_step`, is classical fourth-order Runge–Kutta with four
 `accel` calls. `(void)self` silences the unused-parameter warning; these
 integrators have no data, but the interface allows for ones that do.
-`ACC` names `sys` twice, safe by §12.2.1 only because callers pass plain
+`ACC` names `sys` twice, safe by [§12.2.1](#1221-macro-expansion-and-its-pitfalls) only because callers pass plain
 variables.
 
 The client `simulate` is written once against both interfaces. It wraps
@@ -1615,7 +1616,7 @@ static SimResult simulate(const Integrator *in, const System *sys, double x, dou
 
 Casting away `const` in `counting_accel` is defined because `counter` was
 not *defined* `const`; modifying an object that was is undefined
-(§6.7.3p6). The integrator never learns it is talking to a decorator.
+(C11 §6.7.3p6). The integrator never learns it is talking to a decorator.
 
 **Example 12.25** (one client, four integrators). Oscillator with `ω = 1`
 from `x = 1`, `v = 0`, `h = 0.1`, 1000 steps (`t = 100`, about 16
@@ -1703,7 +1704,8 @@ extreme point.
 
 Write the oscillator as `z′ = −iz` with `z = x + iv`. One RK4 step
 multiplies `z` by `R(−ih) = 1 − ih − h²/2 + ih³/6 + h⁴/24`, the series of
-`e^{−ih}` cut after `h⁴`, and the energy by
+`e^{−ih}` cut after `h⁴`, and the energy by `|R(−ih)|²`, which equals
+`|R(ih)|²` since the two are complex conjugates:
 
     |R(ih)|² = (1 − h²/2 + h⁴/24)² + (h − h³/6)² = 1 − h⁶/72 + h⁸/576,
 
@@ -1893,10 +1895,14 @@ does the crossover change?
 
 <details><summary>Answer</summary>
 
-Verlet's bound falls by about 4 (O(h²)), RK4's loss per unit time by about
-16 (O(h⁴)), so the crossover *time* grows about fourfold and, with twice
-as many steps per unit time, the step count about eightfold. RK4 wins
-longer but still loses.
+Verlet's bound falls by about 4 (O(h²)). RK4's loss per unit time falls
+by about 32: its energy error per step is O(h⁶), as
+[§12.5.2](#1252-integrators-behind-one-interface) derived for the
+oscillator, so per unit time it is O(h⁵). The crossover *time* therefore
+grows about eightfold and, with twice as many steps per unit time, the
+step count about sixteenfold. The program measures 31.7 and 4.00 for the
+two ratios over `t = 1000`, and a crossover time 7.9 times later. RK4
+wins longer but still loses.
 
 </details>
 

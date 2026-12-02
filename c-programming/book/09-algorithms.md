@@ -4,7 +4,7 @@ Most programs spend a surprising share of their time on two questions:
 *is this value here?* and *put these values in order*. A compiler looks
 up identifiers in a symbol table, a database walks a sorted index, a
 physics code sorts particles by grid cell so that neighbours sit together
-in memory. The course's Chapter 9 answers both questions with seven
+in memory. The course's Chapter 9 answers both questions with eight
 small functions in `main.c`: `linear_search` and `binary_search_int`,
 `bubble_sort`, `selection_sort`, `insertion_sort` and `merge_sort`, and
 the comparators `compare_ints_asc` and `compare_ints_desc` for the
@@ -242,14 +242,15 @@ does end, because `mid` lies in `[lo, hi)`, so each update shrinks the
 range by at least one element.
 
 Half-open ranges are the convention of the loop
-`for (i = 0; i < n; i++)` of Chapter 3 and of Python's `a[lo:hi]` and
+`for (i = 0; i < n; i++)` of [Chapter 3](03-arrays-strings.md) and of Python's `a[lo:hi]` and
 `range(lo, hi)`. The length is `hi − lo` with no `+ 1`, an empty range
 is `lo == hi`, and splitting at `mid` gives `[lo, mid)` and `[mid, hi)`
 with nothing lost or counted twice. The closed-range version, with
 `hi = len − 1` and `hi = mid − 1`, breaks on unsigned indices: for
 `len == 0` or `mid == 0` the subtraction wraps to `SIZE_MAX`
-(Exercise 9.6). Knuth (1998) records that binary search was first
-published in 1946, but the first version without bugs only in 1962.
+(Exercise 9.6). Knuth (1998) traces the first published binary search
+to 1946, and the first versions correct for every `n` to Lehmer (1960)
+and Bottenbruch (1962), the latter the date Bentley (2000) quotes.
 
 **Example 9.3** (demo_searching and a binary search trace). The course's
 `demo_searching` searches the unsorted array linearly, sorts it with
@@ -278,7 +279,7 @@ search 3:
 After three probes for 3 the range `[1, 1)` is empty: 3 would have to
 sit between `arr[0] = 2` and `arr[1] = 5`, and nothing is there. The
 final `lo = 1` is exactly where 3 would be inserted, an observation that
-Section 9.1.3 builds on.
+[§9.1.3](#913-searching-in-practice-bsearch-and-lower-bounds) builds on.
 
 #### Why log₂ n Steps
 
@@ -334,7 +335,7 @@ library for years before anyone had an array big enough to trigger it.
 In C, if `lo` and `hi` are `int`, the overflow of `lo + hi` is
 *undefined behaviour* (C11 §6.5p5; see
 [§1.3.3](01-fundamentals.md#133-overflow)): the standard places no
-requirement on the program, and an optimiser may assume it never
+requirement on the program, and an optimizer may assume it never
 happens. If they are
 unsigned, as `size_t` is, the sum is reduced modulo `2^N` (§6.2.5p9):
 defined, but the "midpoint" lands below `lo`. The form
@@ -345,7 +346,7 @@ defined, but the "midpoint" lands below `lo`. The form
 not execute signed overflow (UBSan would abort it), so it computes the
 true sum in `long long` and converts it to 32 bits, which reproduces the
 hardware's wrapped `add`. Converting an out-of-range value to a signed
-type is *implementation-defined* (§6.3.1.3p3), not undefined; GCC
+type is *implementation-defined* (C11 §6.3.1.3p3), not undefined; GCC
 documents reduction modulo `2^32`. The unsigned case uses `uint32_t`.
 
 ```text
@@ -454,9 +455,9 @@ for one that matches `*key`, and returns a pointer to it or a null
 pointer. Not knowing the element type, it calls `compar`, a *callback*
 in the sense of [§5.4.1](05-pointers.md#541-functions-as-values), which returns a
 negative, zero or positive `int`. The first argument is always `key` and
-the second points into the array (§7.22.5p2). The array must be
+the second points into the array (C11 §7.22.5p2). The array must be
 *partitioned* with respect to the key: elements less than it, then equal,
-then greater (§7.22.5.1p2). If several match, "which element is matched
+then greater (C11 §7.22.5.1p3). If several match, "which element is matched
 is unspecified".
 
 The course's `compare_ints_asc` already has the right shape, so it can
@@ -469,7 +470,7 @@ if (p != NULL)
     printf("found at index %td\n", p - s);
 ```
 
-The index comes from pointer subtraction (§6.5.6p9): `p - s` is the
+The index comes from pointer subtraction (C11 §6.5.6p9): `p - s` is the
 number of elements between the two pointers, of type `ptrdiff_t`, which
 `printf` prints with `%td`.
 
@@ -487,7 +488,7 @@ price of an indirect call per comparison and of type safety: passing
 `sizeof(long)` for an `int` array, or the wrong comparator, compiles
 silently. `binary_search_int` works only on `int`, but the compiler
 checks it and can inline the comparison. That is the general trade-off
-of `void *` generic code, which Chapter 12 studies.
+of `void *` generic code, which [Chapter 12](12-advanced-topics.md#1241-type-erasure-with-void--and-memcpy) studies.
 
 #### Lower Bound: The First Position Not Less Than the Target
 
@@ -638,7 +639,7 @@ After pass `p` the last `p + 1` elements are final, so the inner loop
 stops at `len − 1 − pass`. The `swapped` flag adds an early exit: a pass
 with no swaps proves the array sorted. The guard `if (len < 2)` matters:
 for `len == 0`, `len - 1` would wrap to `SIZE_MAX`. The `swap` is the
-pointer-based one of Chapter 5.
+pointer-based one of [Chapter 5](05-pointers.md#512-pass-by-value-and-the-swap-function).
 
 **Example 9.8** (demo_sorting). The course's `demo_sorting` copies the
 same eight values into a work array with `memcpy` before each sort, so
@@ -661,7 +662,7 @@ reference; Example 9.31 repeats the test on 2000 values.
 instrumented copy counts passes, comparisons and swaps on the demo array,
 on the same values sorted, and on them reversed. The last column is the
 number of *inversions*, pairs that are out of order, defined properly in
-Section 9.2.2:
+[§9.2.2](#922-insertion-sort-and-inversions):
 
 ```text
 --- Example 9.9: bubble sort passes, comparisons and swaps
@@ -898,7 +899,7 @@ nearly sorted data insertion sort is linear. The reversed array has the
 maximal 499,500 inversions and costs as much. Nearly sorted data is
 common: a log with a few late entries, a particle array re-sorted after
 a small time step. That is why hybrid sorts, including Python's Timsort,
-use insertion sort for short runs, as does the hybrid of Section 9.4.2.
+use insertion sort for short runs, as does the hybrid of [§9.4.2](#942-choosing-an-algorithm).
 
 #### Exercises
 
@@ -1070,7 +1071,9 @@ comes within a few percent of a bound that no comparison sort can beat.
 *Divide and conquer* solves a problem by splitting it into smaller
 instances of itself, solving those recursively, and combining the
 answers. [§2.2.1](02-functions.md#221-thinking-recursively) introduced
-recursion with factorials and Fibonacci numbers; merge sort is the first place where recursion buys real speed.
+recursion with factorials and Euclid's algorithm, and
+[§2.2.3](02-functions.md#223-exponential-recursion-and-memoization) with
+Fibonacci numbers; merge sort is the first place where recursion buys real speed.
 
 #### Merging Two Sorted Runs
 
@@ -1559,7 +1562,7 @@ static int compare_ints_desc(const void *a, const void *b)
 }
 ```
 
-Each relational operator yields the `int` 1 or 0 (§6.5.8p6), so
+Each relational operator yields the `int` 1 or 0 (C11 §6.5.8p6), so
 `(x > y) - (x < y)` is 1, 0 or −1, cannot overflow, and compiles to
 branch-free code. Flipping the arguments reverses the order. The
 comparator must have exactly this type: calling a function of type
@@ -1589,7 +1592,7 @@ static int cmp_strings(const void *a, const void *b)
 ```
 
 **Example 9.26** (sorting strings and structs). The program sorts five
-names, then four of the course's `Student` records (Chapter 6) by grade
+names, then four of the course's `Student` records ([Chapter 6](06-structs-enums-unions.md)) by grade
 point average, highest first, printing them with `student_print`:
 
 ```text
@@ -1611,7 +1614,7 @@ by every swap.
 
 The standard requires that the comparator's results "be consistent with
 one another", which "for qsort ... shall define a total ordering on the
-array" (§7.22.5p4). Since equal elements are allowed, this means what
+array" (C11 §7.22.5p4). Since equal elements are allowed, this means what
 mathematicians call a *strict weak ordering*: writing `a ≺ b` for
 `cmp(a, b) < 0`,
 
@@ -1622,7 +1625,7 @@ mathematicians call a *strict weak ordering*: writing `a ≺ b` for
   `a` ties with `c`.
 
 The requirement is a "shall" outside a constraint, so breaking it is
-undefined behaviour (§4p2). Intuitively, a sort is a machine for
+undefined behaviour (C11 §4p2). Intuitively, a sort is a machine for
 exploiting transitivity: once it knows `a ≺ b` and `b ≺ c` it never asks
 about `a` and `c`. A comparator that lies about transitivity sends that
 machine into states its author never considered.
@@ -1645,8 +1648,8 @@ x - y (wrapping)  : antisymmetry violations  6, transitivity violations 51
 
 `return x - y;` looks natural and is correct whenever the difference fits
 in an `int`. When it does not, the subtraction overflows, which is
-undefined behaviour (§6.5p5). On x86-64 the `sub` instruction wraps
-modulo 2³², and that is what an unoptimised build usually returns.
+undefined behaviour (C11 §6.5p5). On x86-64 the `sub` instruction wraps
+modulo 2³², and that is what an unoptimized build usually returns.
 
 **Example 9.28** (why x − y is wrong).
 
@@ -1683,7 +1686,7 @@ insertion sort with compare_ints_asc: -2147483648 -1 0 1 2147483647
 About one random triple in eight exposes `x − y`, so a hundred random
 tests find it with near certainty. The "sorted" output under `x − y`
 puts `INT_MIN` after `INT_MAX`. A simple insertion sort only misorders;
-an optimised `qsort` that skips bounds checks because it trusts
+an optimized `qsort` that skips bounds checks because it trusts
 transitivity can do much worse.
 
 #### Exercises
@@ -1844,7 +1847,7 @@ swaps.
 - B. W. Kernighan and D. M. Ritchie, *The C Programming Language*, 2nd
   ed., Prentice Hall, 1988.
 - ISO/IEC 9899:2011, *Information technology — Programming languages —
-  C*, ISO, 2011.
+  C*, International Organization for Standardization, 2011.
 - D. E. Knuth, *The Art of Computer Programming, Volume 3: Sorting and
   Searching*, 2nd ed., Addison-Wesley, 1998.
 - T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
@@ -1857,4 +1860,5 @@ swaps.
   Software: Practice and Experience, 1997.
 - U. Drepper, *What Every Programmer Should Know About Memory*, Red Hat,
   2007.
-- R. C. Seacord, *Effective C*, 2nd ed., No Starch Press, 2024.
+- R. C. Seacord, *Effective C: An Introduction to Professional C
+  Programming*, 2nd ed., No Starch Press, 2024.

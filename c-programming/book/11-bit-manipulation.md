@@ -68,7 +68,7 @@ bits, a *nibble*: `0` is `0000`, `9` is `1001`, `A` is `1010` and `F` is
 `1111`. Converting is therefore a matter of grouping: split the binary
 pattern into fours from the right and replace each group by its digit. C
 writes hexadecimal constants with the prefix `0x` and octal constants with
-a leading `0` (§6.4.4.1), so `010 == 8`, a classic trap. C11 has no binary
+a leading `0` (C11 §6.4.4.1), so `010 == 8`, a classic trap. C11 has no binary
 constants; `0b1011` is a GCC extension that C23 adopted. Hex is shorthand
 for binary: a mask such as `0x0F0F0F0F` shows its pattern (four zeros, four
 ones, repeated) where its decimal form `252645135` hides it. The example
@@ -91,7 +91,7 @@ The byte `0xB5` is `128 + 32 + 16 + 4 + 1 = 181`.
 An unsigned integer type of width `N` holds exactly the values
 `0 … 2ᴺ − 1`. The header `<limits.h>` gives the largest as `UINT_MAX`,
 and `CHAR_BIT` (8 on every current machine) gives the number of bits in a
-byte, so `sizeof(unsigned) * CHAR_BIT` is the width (§5.2.4.2.1). The crucial
+byte, so `sizeof(unsigned) * CHAR_BIT` is the width (C11 §5.2.4.2.1). The crucial
 rule, met in [§1.3.3](01-fundamentals.md#133-overflow), is §6.2.5p9: *a computation involving unsigned operands can never
 overflow*, because a result that cannot be represented is reduced modulo
 `2ᴺ`. `UINT_MAX + 1u` is 0, and `0u − 1u` is `UINT_MAX`.
@@ -99,7 +99,7 @@ overflow*, because a result that cannot be represented is reduced modulo
 A car's odometer is the standard picture. A five-digit odometer counts
 `99998, 99999, 00000`: it does not stop or break, it wraps. Unsigned
 arithmetic is an odometer with `N` binary digits. Conversions obey the same
-rule (§6.3.1.3p2): converting any integer value to an unsigned type adds or
+rule (C11 §6.3.1.3p2): converting any integer value to an unsigned type adds or
 subtracts multiples of `2ᴺ` until it fits, which for a two's-complement
 machine means simply keeping the low `N` bits. So `(unsigned char)300` is
 `300 − 256 = 44`.
@@ -126,7 +126,7 @@ UINT_MAX + 1u      = 0
 #### Two's Complement and the Identity −x = ~x + 1
 
 Signed integers need a way to encode negative numbers. C11 allows three
-(§6.2.6.2p2): sign and magnitude, ones' complement, and two's complement.
+(C11 §6.2.6.2p2): sign and magnitude, ones' complement, and two's complement.
 Essentially every machine in use today uses *two's complement*, and C23
 finally requires it. In two's complement the MSB has place value `−2^{N−1}`
 instead of `+2^{N−1}`:
@@ -137,7 +137,8 @@ So the 32-bit pattern `0xFFFFFFFB` means `−5` as `int` and `2³² − 5` as
 `unsigned`: two's complement is the odometer with the top half of the dial
 relabelled as negative.
 
-The identity that drives the tricks of sub chapter 11.3 follows. The
+The identity that drives the tricks of
+[§11.3](#113-twos-complement-identities-and-counting-bits) follows. The
 bitwise complement `~x` flips every bit, so `x + ~x` is all ones, which is
 `2ᴺ − 1`. Hence `x + (~x + 1) = 2ᴺ ≡ 0` and
 
@@ -146,13 +147,13 @@ bitwise complement `~x` flips every bit, so `x + ~x` is all ones, which is
 To negate, flip every bit and add one. For unsigned `x`, C computes `−x`
 modulo `2ᴺ` like everything else, so the identity holds exactly in C; the
 standard also defines `~E` for an unsigned type as its maximum value minus
-`E` (§6.5.3.3p4).
+`E` (C11 §6.5.3.3p4).
 
 One value is special. The most negative `int`, `INT_MIN = −2³¹`, has
 pattern `0x80000000`, and negating that pattern gives the same pattern
 back: `~0x80000000 + 1 = 0x7FFFFFFF + 1 = 0x80000000`. There is no `+2³¹`
 in a 32-bit `int`, so `−INT_MIN` as a *signed* operation overflows, which is
-undefined behaviour (§6.5p5). In unsigned arithmetic the same computation is
+undefined behaviour (C11 §6.5p5). In unsigned arithmetic the same computation is
 harmless and simply returns `0x80000000`.
 
 **Example 11.3** (two's complement: −x == ~x + 1). Four values, the last
@@ -169,7 +170,7 @@ x = 0x80000000   ~x = 0x7FFFFFFF   ~x + 1 = 0x80000000   -x = 0x80000000
 INT_MIN = -2147483648 = 0x80000000
 ```
 
-The conversion `(unsigned)−5` is defined by §6.3.1.3p2. The reverse
+The conversion `(unsigned)−5` is defined by C11 §6.3.1.3p2. The reverse
 conversion, an out-of-range unsigned value to `int`, is
 *implementation-defined* (§6.3.1.3p3); GCC documents that it reduces modulo
 `2ᴺ`, so `(int)0xFFFFFFFBu` is `−5` on the book's platform.
@@ -183,7 +184,7 @@ hex constant `0x2F` in decimal. Why is `0200` in a C program not equal to
 <details><summary>Answer</summary>
 
 `200 = 128 + 64 + 8 = 1100 1000₂ = 0xC8`. `0x2F = 2·16 + 15 = 47`. A
-constant with a leading 0 is octal (§6.4.4.1), so `0200` is
+constant with a leading 0 is octal (C11 §6.4.4.1), so `0200` is
 `2·64 = 128`.
 
 </details>
@@ -193,7 +194,7 @@ on the book's platform, where `unsigned short` is 16 bits.
 
 <details><summary>Answer</summary>
 
-Conversion to an unsigned type reduces modulo `2ᴺ` (§6.3.1.3p2).
+Conversion to an unsigned type reduces modulo `2ᴺ` (C11 §6.3.1.3p2).
 `−1 + 256 = 255`, and `70000 − 65536 = 4464`.
 
 </details>
@@ -213,7 +214,7 @@ negative value `−2³¹` has no positive partner.
 
 ### 11.1.2 The Bitwise Operators
 
-C has four bitwise logical operators: `&` (AND, §6.5.10), `|` (inclusive OR,
+C has four bitwise logical operators: `&` (AND, C11 §6.5.10), `|` (inclusive OR,
 §6.5.12), `^` (exclusive OR, §6.5.11) and the unary `~` (complement,
 §6.5.3.3). They act on each bit position independently, which makes them
 simple to state and surprisingly easy to misuse, because of the types C
@@ -269,7 +270,7 @@ The program also checks `(a & b) + (a | b) = 8 + 14 = 22 = a + b`.
 
 Before any arithmetic or bitwise operator acts, C converts its operands, by
 the two rules of
-[§1.3.2](01-fundamentals.md#132-promotions-and-the-usual-arithmetic-conversions). The *integer promotions* (§6.3.1.1p2) convert any type
+[§1.3.2](01-fundamentals.md#132-promotions-and-the-usual-arithmetic-conversions). The *integer promotions* (C11 §6.3.1.1p2) convert any type
 narrower than `int` (`char`, `short`, `uint8_t`, `uint16_t`, bit-fields)
 to `int` if `int` can represent all its values, which on the book's
 platform it always can. Then the *usual arithmetic conversions*
@@ -326,7 +327,7 @@ is always false, whatever `flags` holds. The shift operators, in turn, bind
 more loosely than `+` and `−`, so `1u << 2 + 1` means `1u << 3`. From
 highest to lowest the relevant part of the ladder is: unary `~`; `*` `/`
 `%`; `+` `−`; `<<` `>>`; `<` `<=` `>` `>=`; `==` `!=`; `&`; `^`; `|`; `&&`;
-`||`. The practical rule: **always parenthesise a bitwise subexpression**
+`||`. The practical rule: **always parenthesize a bitwise subexpression**
 next to a comparison or arithmetic operator. GCC's `-Wparentheses` (in
 `-Wall`) warns about both traps.
 
@@ -382,13 +383,13 @@ modern processors, which is why the trick is a curiosity, not a technique.
 
 The shift operators build the mask for "bit `n`", and they are where most
 of the undefined behaviour in bit manipulation lives. Every one of the five
-short paragraphs of §6.5.7 matters.
+short paragraphs of C11 §6.5.7 matters.
 
 #### Left and Right Shift as Multiplication and Division
 
 `E1 << E2` moves the bits of `E1` left by `E2` positions and fills the
 vacated low bits with zeros. For an unsigned `E1` the result is
-`E1 · 2^{E2}` reduced modulo `2ᴺ` (§6.5.7p4): bits pushed past the top are
+`E1 · 2^{E2}` reduced modulo `2ᴺ` (C11 §6.5.7p4): bits pushed past the top are
 lost, exactly like digits off the left of the odometer. `E1 >> E2` moves the
 bits right; for an unsigned `E1` (or a signed one with a non-negative
 value) the result is the integral part of `E1 / 2^{E2}` (§6.5.7p5). Bits
@@ -399,7 +400,7 @@ divides by ten; shifting is the same in base 2. So `1u << n` is `2ⁿ`, a
 single one in position `n`: the mask for bit `n`.
 
 Both operands undergo the integer promotions *separately*, and the type of
-the result is the promoted type of the left operand (§6.5.7p3). The usual
+the result is the promoted type of the left operand (C11 §6.5.7p3). The usual
 arithmetic conversions do *not* apply. So `1u << 3L` is `unsigned`, and
 `(uint8_t)1 << 8` is the `int` 256, not a `uint8_t` that overflowed to 0.
 
@@ -422,7 +423,7 @@ the upper one: `3 · 2³¹ mod 2³² = 2³¹`.
 
 #### Undefined Shift Counts
 
-Paragraph 3 of §6.5.7 contains the rule that bites hardest: *if the value
+Paragraph 3 of C11 §6.5.7 contains the rule that bites hardest: *if the value
 of the right operand is negative or is greater than or equal to the width
 of the promoted left operand, the behaviour is undefined*. For a 32-bit
 `unsigned`, `1u << 32` and `x >> 32` are undefined, and so is
@@ -467,17 +468,18 @@ safe_shl32(1, 32) = 0
 
 For signed types the rules are stricter. A left shift `E1 << E2` with signed
 `E1` is defined only if `E1` is non-negative and `E1 · 2^{E2}` is
-representable in the result type (§6.5.7p4); otherwise the behaviour is
-undefined. Two cases follow that THEORY.md's summary omits: `−1 << 1` is
-undefined because the operand is negative, but so is `1 << 31` with a
-32-bit `int`, because `2³¹` does not fit. The latter is one of the most
+representable in the result type (C11 §6.5.7p4); otherwise the behaviour is
+undefined. Two cases follow. THEORY.md's summary names the first,
+`−1 << 1`, undefined because the operand is negative, but omits the
+second: `1 << 31` with a 32-bit `int` is undefined too, because `2³¹`
+does not fit. The latter is one of the most
 common latent bugs in C code that builds masks for bit 31. C23 makes two's
 complement mandatory but keeps both cases undefined. GCC's manual promises
 not to exploit the latitude for signed `<<`, but UBSan still reports both,
 and other compilers make no such promise.
 
 A right shift of a negative value is not undefined but
-*implementation-defined* (§6.5.7p5): the implementation must document what
+*implementation-defined* (C11 §6.5.7p5): the implementation must document what
 it does. GCC, Clang and MSVC all perform an *arithmetic shift*, copying the
 sign bit into the vacated positions, so `−7 >> 1` is `−4`. Note that this is
 `floor(−3.5)`, whereas the division `−7 / 2` truncates toward zero
@@ -517,7 +519,7 @@ top four ones and gains four zeros at the bottom, `0xFFFFFFF0`.
 
 `1u << 31` is defined (`2³¹` as `unsigned`). `1 << 31` is undefined: the
 result is not representable in `int`. `1u << 32` and `x >> −1` are
-undefined by §6.5.7p3. `(uint8_t)1 << 8` is defined: the left operand is
+undefined by C11 §6.5.7p3. `(uint8_t)1 << 8` is defined: the left operand is
 promoted to `int`, so the width is 32 and the result is the `int` 256.
 
 </details>
@@ -545,7 +547,7 @@ for all `x` in `[−1000, 1000]` and `k < 8`, and at `INT_MIN`.
 ## 11.2 Masks, Fields and Bytes
 
 This sub chapter starts from the four single-bit functions of `main.c`,
-then generalises to groups of bits (flag sets and packed fields) and to
+then generalizes to groups of bits (flag sets and packed fields) and to
 whole bytes, where byte order appears.
 
 ### 11.2.1 The Four Single-Bit Operations
@@ -678,7 +680,7 @@ answer, and why does the course's `bool` version not have this problem?
 For `n ≥ 8` the masked value is a multiple of 256, and conversion to
 `unsigned char` keeps only its low 8 bits, which are 0. So the variant
 reports every bit from 8 upward as clear. Conversion to `bool` is defined
-as "compare with 0" (§6.3.1.2), so any nonzero value becomes 1.
+as "compare with 0" (C11 §6.3.1.2), so any nonzero value becomes 1.
 
 </details>
 
@@ -765,7 +767,7 @@ static uint32_t field_set(uint32_t v, unsigned pos, unsigned width, uint32_t f)
 special case avoids the undefined `1u << 32`. Getting a field is "shift
 down, then stencil"; setting one is "clear the slot, then OR in the
 contents", and the final `& m` keeps a too-large `f` out of the
-neighbouring fields. The exact-width types of `<stdint.h>` (§7.20) make
+neighbouring fields. The exact-width types of `<stdint.h>` (C11 §7.20) make
 every mask's width explicit.
 
 **Example 11.13** (packing a colour into RGB565). The 8-bit components
@@ -787,7 +789,7 @@ to 63 changes only bits 5 to 10.
 #### Bit-Fields in Structures
 
 C offers a built-in alternative: *bit-field* members of a struct, declared
-with a width after a colon (§6.7.2.1):
+with a width after a colon (C11 §6.7.2.1):
 
 ```c
 struct Rgb565Bits {
@@ -801,7 +803,7 @@ The compiler then generates the shifts and masks itself. That is fine for
 data that never leaves the program, and wrong whenever exact bit positions
 matter: the order of allocation within a unit (from the high or the low
 end), the unit's size, and whether a field may straddle two units are all
-implementation-defined (§6.7.2.1p11). Whether a plain `int` bit-field is signed is also
+implementation-defined (C11 §6.7.2.1p11). Whether a plain `int` bit-field is signed is also
 implementation-defined (§6.7.2p5), which is one more reason to declare them
 `unsigned`. And a bit-field has no address: `&s.g` is a constraint
 violation (§6.5.3.2p1), because the smallest addressable unit is a byte.
@@ -855,7 +857,7 @@ bit-fields.
 <details><summary>Answer</summary>
 
 The bit order within the allocation unit and the unit size are
-implementation-defined (§6.7.2.1p11), so the fields may not land on the
+implementation-defined (C11 §6.7.2.1p11), so the fields may not land on the
 hardware's bits, and may move with a different compiler or ABI. Also, the
 compiler chooses the width of the loads and stores it generates for a
 bit-field access, and many devices require accesses of one exact width;
@@ -873,7 +875,7 @@ stored in memory, which byte comes first?
 `(x >> 8*k) & 0xFF` extracts byte `k` of the *value* `x`, counting from
 the least significant end; it is arithmetic on values, the same on every
 machine. Memory is different. Any object may be read as an array of
-`unsigned char` (§6.5p7, §6.2.6.1p4; see
+`unsigned char` (C11 §6.5p7, §6.2.6.1p4; see
 [§6.4.2](06-structs-enums-unions.md#642-effective-type-and-strict-aliasing)),
 and which byte sits at the lowest
 address is the machine's *endianness*. x86-64 and most ARM systems are
@@ -987,7 +989,7 @@ compiler emitted the instructions naively.
 <details><summary>Answer</summary>
 
 For `r = 0` the right shift is by 32, which equals the width of `uint32_t`
-(§6.5.7p3). The x86 shift masks its count to five bits, so `x >> 32` would
+(C11 §6.5.7p3). The x86 shift masks its count to five bits, so `x >> 32` would
 compute `x >> 0 = x`, and the OR would give `x | x = x`, the right answer
 by accident. A compiler may rely on the shift never being 32, so the
 accident is not guaranteed; UBSan reports it.
@@ -1294,7 +1296,7 @@ The third method is one instruction: `POPCNT` on x86 since about 2008,
 exposed as `__builtin_popcount`. Whether the builtin becomes that
 instruction depends on the target: with `-mpopcnt` it does; without, GCC
 must assume the oldest x86-64 and calls libgcc's `__popcountdi2`. C23
-standardises the operation as `stdc_count_ones` in `<stdbit.h>`, which
+standardizes the operation as `stdc_count_ones` in `<stdbit.h>`, which
 glibc 2.39 provides.
 
 | Method | Operations | Depends on input? | Portable C? |
@@ -1581,7 +1583,7 @@ different widths.
 
 **Exercise 11.29.** Production FFTs avoid calling `bit_reverse` for every
 index. Write `rev_increment(r, n)` that, given `r = rev(i)` for `n = 2ᵇ`,
-returns `rev(i + 1)` in amortised `O(1)` time.
+returns `rev(i + 1)` in amortized `O(1)` time.
 
 <details><summary>Answer</summary>
 
@@ -1826,7 +1828,8 @@ handle any `N` in `O(N log N)`.
   Prentice Hall, 1988.
 - ISO/IEC 9899:2011, *Information technology — Programming languages — C*,
   International Organization for Standardization, 2011.
-- R. C. Seacord, *Effective C*, 2nd ed., No Starch Press, 2024.
+- R. C. Seacord, *Effective C: An Introduction to Professional C
+  Programming*, 2nd ed., No Starch Press, 2024.
 - H. S. Warren, *Hacker's Delight*, 2nd ed., Addison-Wesley, 2012.
 - D. E. Knuth, *The Art of Computer Programming, Volume 4A: Combinatorial
   Algorithms, Part 1*, Addison-Wesley, 2011.
