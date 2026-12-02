@@ -103,7 +103,7 @@ Python would stop with a `TypeError`, C continues with a different number.
 
 Two traps remain from pre-standard C. In C11, `int f();` with empty
 parentheses is *not* a prototype: the parameters are unspecified
-(§6.7.6.3p14), so the compiler checks nothing at a call. Say "no
+(C11 §6.7.6.3p14), so the compiler checks nothing at a call. Say "no
 parameters" as `int f(void);` (C23 finally made `()` mean `(void)`). And a
 call with no declaration in scope at all, allowed by C90, was removed in
 C99; GCC 14 rejects it by default.
@@ -112,12 +112,12 @@ C99; GCC 14 rejects it by default.
 
 A function returns at most one value, of the type named before its name.
 `return expression;` evaluates the expression, converts it to the return
-type as if by assignment (§6.8.6.4p3), and ends the call. A function
+type as if by assignment (C11 §6.8.6.4p3), and ends the call. A function
 declared `void` returns nothing and may use a bare `return;` or simply run
 off the end of its body.
 
 Running off the end of a *non-void* function is legal by itself, but if the
-caller then uses the result, the behaviour is undefined (§6.9.1p12). GCC
+caller then uses the result, the behaviour is undefined (C11 §6.9.1p12). GCC
 warns with `-Wreturn-type`, part of `-Wall`. The one exception is `main`,
 which returns 0 if its closing brace is reached (§5.1.2.2.3).
 
@@ -147,7 +147,7 @@ not a wrap-around.
 #### Scope, Linkage and the static Keyword
 
 Three properties of a name are easy to confuse. Its *scope* is the region
-of program text where it can be used (§6.2.1): a parameter or a variable
+of program text where it can be used (C11 §6.2.1): a parameter or a variable
 declared in a block is visible from its declaration to the closing brace,
 and a name declared outside every function has *file scope*. Its *linkage*
 decides whether the same name in two source files means the same thing
@@ -201,7 +201,7 @@ each?
 
 `int f(void);` is a prototype with no parameters, so `f(1, 2)` is a
 constraint violation and must be diagnosed. `int f();` leaves the
-parameters unspecified (§6.7.6.3p14): `f(1, 2)` compiles silently, and if
+parameters unspecified (C11 §6.7.6.3p14): `f(1, 2)` compiles silently, and if
 the definition does not take two `int`s the behaviour is undefined
 (§6.5.2.2p6).
 
@@ -212,7 +212,7 @@ the definition does not take two `int`s the behaviour is undefined
 <details><summary>Answer</summary>
 
 `INT_MAX + 1` is not representable in `int`, so it is signed overflow,
-undefined behaviour (§6.5p5). No rule of C makes it wrap to `INT_MIN`,
+undefined behaviour (C11 §6.5p5). No rule of C makes it wrap to `INT_MIN`,
 and the optimizer may assume it never happens. UBSan reports it and, with
 `-fno-sanitize-recover`, stops the program.
 
@@ -241,7 +241,7 @@ The three calls return 0, 5 and 10.
 
 C has exactly one way of passing arguments: *by value*. The parameter is a
 new local variable, initialized with a copy of the argument's value
-(§6.5.2.2p4). Every other passing style a programmer might want is built
+(C11 §6.5.2.2p4). Every other passing style a programmer might want is built
 from this one.
 
 #### Copies, Not Variables
@@ -249,7 +249,7 @@ from this one.
 Think of a call as handing someone a photocopy of a document. They may
 scribble on the copy as much as they like; your original is untouched. The
 course's comment on `add` says it plainly: "the function gets copies".
-A footnote to §6.5.2.2p4 says the same: a function may change its
+A footnote to C11 §6.5.2.2p4 says the same: a function may change its
 parameters, but "these changes cannot affect the values of the arguments".
 
 **Example 2.4** (Arguments are copies). The first function below assigns to
@@ -325,7 +325,7 @@ Python's `//` and `%` compute: `-7 // 2 == -4`, `-7 % 2 == 1`.
 
 The second idiom returns a struct, which is copied back to the caller like
 any other value. The standard library uses it for `div`, which returns a
-`div_t` holding a quotient and a remainder (§7.22.6.2).
+`div_t` holding a quotient and a remainder (C11 §7.22.6.2).
 
 **Example 2.6** (Returning a struct). The program calls `div(-7, 2)` and a
 small `min_max` that returns a two-member struct:
@@ -343,7 +343,7 @@ min_max({4, -2, 17, 9, 0}) = { min = -2, max = 17 }
 
 `div` truncates exactly like `/` and `%`. A `div_t` is 8 bytes, two
 `int`s, and
-[Section 2.3.1](02-functions.md#231-the-system-v-amd64-calling-convention)
+[§2.3.1](02-functions.md#231-the-system-v-amd64-calling-convention)
 shows that it comes back in a single register, so returning a small struct
 costs no more than returning an `int`. Output
 parameters leave the return value free for an error code; a returned struct
@@ -398,7 +398,7 @@ programmers assume.
 
 C11 does not say in which order the arguments of a call are evaluated.
 Evaluations of subexpressions are unsequenced unless a rule says otherwise
-(§6.5p3), and the rule for calls (§6.5.2.2p10) adds only that all of them
+(C11 §6.5p3), and the rule for calls (§6.5.2.2p10) adds only that all of them
 happen before the call itself, with a sequence point between. If two
 arguments are themselves function calls, the calls do not interleave, but
 either may run first: they are *indeterminately sequenced*. This is
@@ -440,7 +440,7 @@ next_id() three times: 1, 2, 3
 When the order matters, say so with statements. The same applies to
 `x = f() + g();`, where `f` and `g` may run in either order. Arguments
 that are not calls are worse off: in `printf("%d %d", i++, i)` the side effect on `i` and the read of `i` are
-unsequenced, and that *is* undefined behaviour (§6.5p2). GCC's
+unsequenced, and that *is* undefined behaviour (C11 §6.5p2). GCC's
 `-Wsequence-point`, part of `-Wall`, catches the simple cases.
 
 #### Conversions at the Call Boundary
@@ -450,7 +450,7 @@ type. The conversions are those of
 [§1.3.2](01-fundamentals.md#132-promotions-and-the-usual-arithmetic-conversions),
 applied silently. The most
 treacherous is from a signed to an unsigned type, which is defined (the
-value is reduced modulo 2ᴺ, §6.3.1.3p2) and therefore never diagnosed at
+value is reduced modulo 2ᴺ, C11 §6.3.1.3p2) and therefore never diagnosed at
 run time. The course's `int_power` takes an `unsigned int` exponent:
 
 ```c
@@ -483,7 +483,7 @@ sizeof 1.5f = 4, sizeof (1.5f + 0.0) = 8
 The first line is the modular conversion `−1 + 2³²`. The third concerns
 the arguments matched by the `...` of a variadic function such as `printf`.
 With no parameter type to convert to, they get the *default argument
-promotions* (§6.5.2.2p6–7): narrow integers become `int` and `float`
+promotions* (C11 §6.5.2.2p6–7): narrow integers become `int` and `float`
 becomes `double`, just as `1.5f + 0.0` is a `double`. That is why `printf`
 needs only one `%f` for both types; it never receives a `float`.
 
@@ -494,7 +494,7 @@ when the argument is `-3`?
 
 <details><summary>Answer</summary>
 
-`−3 + 2³² = 4294967293`, by the modular conversion of §6.3.1.3p2.
+`−3 + 2³² = 4294967293`, by the modular conversion of C11 §6.3.1.3p2.
 
 </details>
 
@@ -505,7 +505,7 @@ something?
 <details><summary>Answer</summary>
 
 The first is undefined: the side effect of `i++` and the value computation
-of `i` in the other argument are unsequenced (§6.5p2). The second is merely
+of `i` in the other argument are unsequenced (C11 §6.5p2). The second is merely
 unspecified: function calls are indeterminately sequenced, so either `f` or
 `g` prints first, but each runs completely before the other starts.
 
@@ -561,7 +561,7 @@ The *base case*, `n <= 1`, answers without calling anything. The
 *recursive case* reduces the problem from `n` to `n − 1` and combines the
 smaller answer with one multiplication. Every recursive case must move
 toward a base case; a recursion that never reaches one runs out of stack
-([Section 2.2.2](02-functions.md#222-the-call-stack)).
+([§2.2.2](02-functions.md#222-the-call-stack)).
 
 Picture Russian nesting dolls. To count them, open the outer doll, count
 the dolls inside (the same problem, one doll smaller), and add one; the
@@ -605,7 +605,7 @@ tracing it. Termination needs a *variant*: a nonnegative integer that
 strictly decreases at every call, here `n`. A strictly decreasing sequence
 of nonnegative integers is finite, so the recursion stops.
 
-Euclid's algorithm, studied in [Section 2.4.1](02-functions.md#241-euclids-algorithm), is a second example:
+Euclid's algorithm, studied in [§2.4.1](02-functions.md#241-euclids-algorithm), is a second example:
 
 ```c
 static int gcd_rec(int a, int b)
@@ -617,7 +617,7 @@ static int gcd_rec(int a, int b)
 
 For nonnegative arguments the variant is `b`: the next call's second
 argument is `a % b`, which is smaller than `b`. The correctness argument is
-that `gcd(a, b) = gcd(b, a mod b)`, which [Section 2.4.1](02-functions.md#241-euclids-algorithm) proves.
+that `gcd(a, b) = gcd(b, a mod b)`, which [§2.4.1](02-functions.md#241-euclids-algorithm) proves.
 
 **Example 2.10** (A recursive gcd and induction). The program compares
 `gcd_rec` with the course's iterative `gcd` on every pair
@@ -669,7 +669,7 @@ both return 1 for n = -3
 ```
 
 Integer multiplication is exact, so the order does not matter;
-[Section 2.3.2](02-functions.md#232-tail-calls-and-compiler-transformations)
+[§2.3.2](02-functions.md#232-tail-calls-and-compiler-transformations)
 shows that floating point is different. The last line records a
 design decision: both course functions quietly return 1 for a negative
 argument, where a library function would document `n ≥ 0` or report an
@@ -724,8 +724,8 @@ a loop that runs until `n − 1` overflows, which is undefined. The course's
 For `a ≥ 0` and `b > 0`, `0 ≤ a % b < b`, so `b` is a variant. For
 negative arguments `|a % b| < |b|` still holds, so `|b|` is a variant and
 the recursion terminates, though the result may be negative
-([Section 2.4.1](02-functions.md#241-euclids-algorithm)). One call is undefined: `gcd_rec(INT_MIN, -1)`, since
-`INT_MIN / -1` overflows (§6.5.5p6).
+([§2.4.1](02-functions.md#241-euclids-algorithm)). One call is undefined: `gcd_rec(INT_MIN, -1)`, since
+`INT_MIN / -1` overflows (C11 §6.5.5p6).
 
 </details>
 
@@ -751,7 +751,7 @@ its frame; `ret` pops the return address and jumps back. Allocating a frame
 is one subtraction, which is why locals are nearly free.
 
 The C standard describes none of this. It speaks only of *automatic storage
-duration* (§6.2.4p5–6): an object declared in a block lives until the
+duration* (C11 §6.2.4p5–6): an object declared in a block lives until the
 block exits, and a recursive entry creates a new instance. A stack is
 simply the cheapest way to implement that rule.
 
@@ -768,7 +768,7 @@ gcd(F41, F40) = 1: maximum depth 40 (Euclid steps: 39)
 `fact(10)` stacks 10 frames, one for each `n = 10, 9, …, 1`. The gcd of
 `F(41)` and `F(40)` needs 39 division steps, so 40 nested calls. Factorial's
 depth grows linearly with its argument, gcd's only with the *number of
-digits* ([Section 2.4.1](02-functions.md#241-euclids-algorithm)), and that difference decides which recursions are
+digits* ([§2.4.1](02-functions.md#241-euclids-algorithm)), and that difference decides which recursions are
 safe.
 
 #### Stack Overflow
@@ -922,7 +922,7 @@ static long long fib_memo(int n)
 }
 ```
 
-Static objects start as zero (§6.7.9p10), so 0 can mean "not yet
+Static objects start as zero (C11 §6.7.9p10), so 0 can mean "not yet
 computed". Now `fib_memo(n−1)` fills the table below `n`, and the
 following `fib_memo(n−2)` is a single lookup, so `C(n) = C(n−1) + 2` with
 `C(1) = 1`, giving `C(n) = 2n − 1`.
@@ -1118,7 +1118,7 @@ pushes  locals  sub rsp
 ```
 
 The last two rows are real: at `-O2`, a recursive harmonic sum in `double`
-([Section 2.3.2](02-functions.md#232-tail-calls-and-compiler-transformations)) keeps 32 bytes across its call and begins with
+([§2.3.2](02-functions.md#232-tail-calls-and-compiler-transformations)) keeps 32 bytes across its call and begins with
 `sub rsp, 40`; a recursive `double` factorial uses offsets 8 to 47 and
 begins with `sub rsp, 56`.
 
@@ -1277,9 +1277,13 @@ exact 49/20 = 2.45; the two orders differ for 12 of n = 1..30
 `2.45` has no exact binary representation; the nearest double prints as
 `2.4500000000000002`, and the accumulator lands exactly on it, while the
 plain recursion lands one unit in the last place below. Summing small
-terms first is generally more accurate for positive series, as
-[§1.5.2](01-fundamentals.md#152-cancellation-and-accumulation) explains. A compiler that turned one function into the
-other would change the output, which the as-if rule forbids.
+terms first is generally more accurate for positive series, because the
+partial sums, and with them the rounding errors, stay small while the
+small terms are added;
+[§1.5.2](01-fundamentals.md#152-cancellation-and-accumulation) gives the
+error bound of naive summation and Kahan's compensated alternative. A
+compiler that turned one function into the other would change the output,
+which the as-if rule forbids.
 
 #### No Guarantee in the Standard
 
@@ -1296,7 +1300,7 @@ known, as it is for Euclid's algorithm.
 
 **Example 2.21** (Euclid's worst case bounds the recursion depth). The
 largest Fibonacci number that fits in an `int` is `F(46)`, and by Lamé's
-theorem ([Section 2.4.1](02-functions.md#241-euclids-algorithm)) consecutive Fibonacci numbers are the worst case:
+theorem ([§2.4.1](02-functions.md#241-euclids-algorithm)) consecutive Fibonacci numbers are the worst case:
 
 ```text
 --- Example 2.21: Euclid's worst case bounds the recursion depth
@@ -1304,14 +1308,16 @@ F(46) = 1836311903 <= INT_MAX = 2147483647 < F(47) = 2971215073
 gcd(F46, F45) = 1: 44 steps, depth 45
 ```
 
-No pair of nonnegative `int`s makes `gcd_rec` go deeper, at any
-optimization level: a few hundred bytes of stack.
+No pair of nonnegative `int`s with `a ≥ b` makes `gcd_rec` go deeper, at
+any optimization level. With `a < b` the first call only swaps the
+arguments, so `gcd_rec(F(45), F(46))` takes one step more, 45 steps and 46
+nested calls: still a few hundred bytes of stack.
 
 | Recursion | Depth for input `n` | Safe in C? |
 |---|---|---|
 | `factorial_recursive(n)` | `n` | only because `n ≤ 20` before overflow |
 | `fib_naive(n)` | `n` | depth yes; time `O(φⁿ)` no |
-| `gcd_rec(a, b)` | `O(log b)`, at most 45 for `int` | yes |
+| `gcd_rec(a, b)` | `O(log b)`, at most 46 for `int` | yes |
 | merge sort of `n` elements | `⌈log₂ n⌉ + 1` | yes |
 | linked-list traversal, one call per node | length of list | no; use a loop |
 
@@ -1335,8 +1341,9 @@ rewritten for `unsigned long long`? Find the worst pair.
 <details><summary>Answer</summary>
 
 The largest Fibonacci number below `2⁶⁴` is `F(93) =
-12200160415121876738`, so the worst pair is `(F(93), F(92))`, which takes
-91 steps and so 92 nested calls. `F(94)` exceeds `2⁶⁴`.
+12200160415121876738`, so the worst pair with `a ≥ b` is `(F(93), F(92))`,
+which takes 91 steps and so 92 nested calls. `F(94)` exceeds `2⁶⁴`. The
+swapped pair `(F(92), F(93))` adds one swapping step: 92 steps, 93 calls.
 
 </details>
 
@@ -1400,7 +1407,7 @@ greatest one.
 The invariant needs the exit condition to say anything about the answer.
 When the loop stops, `b = 0`, and `gcd(a, 0) = a` because every integer
 divides 0, so `a = gcd(a₀, b₀)`. Termination needs the *variant* of
-[Section 2.2.1](02-functions.md#221-thinking-recursively): for nonnegative inputs, `0 ≤ r < b`, so `b` strictly
+[§2.2.1](02-functions.md#221-thinking-recursively): for nonnegative inputs, `0 ≤ r < b`, so `b` strictly
 decreases. Invariant, exit condition and variant together are the standard
 proof of any loop, and in a buggy loop one of the three usually fails.
 
@@ -1464,7 +1471,7 @@ hundred-digit numbers of RSA.
 #### Negative Arguments and the Sign of %
 
 Mathematics defines `gcd` as nonnegative. The course's `gcd` follows C's
-`%`, whose result has the sign of the dividend (§6.5.5p6), so the sign of
+`%`, whose result has the sign of the dividend (C11 §6.5.5p6), so the sign of
 its answer depends on the signs of its arguments.
 
 **Example 2.24** (Negative arguments and a fixed gcd). The course's
@@ -1503,7 +1510,7 @@ For `INT_MIN`, `0u − 2³¹` wraps to `2³¹`, the correct magnitude, and the
 result must be `unsigned` because `gcd(INT_MIN, 0) = 2³¹`. The convention
 `gcd(0, 0) = 0` keeps `gcd(a, 0) = |a|` true at zero. The signed course
 version has one more trap: `gcd(INT_MIN, -1)` evaluates `INT_MIN % -1`,
-undefined because `INT_MIN / -1` overflows (§6.5.5p6); on x86-64, `idiv`
+undefined because `INT_MIN / -1` overflows (C11 §6.5.5p6); on x86-64, `idiv`
 traps and the process dies with `SIGFPE`.
 
 #### Exercises
@@ -1520,12 +1527,14 @@ keeps `gcd(a, 0) = |a|` true. The course's loop never runs and returns 0.
 </details>
 
 **Exercise 2.26.** How many steps does `gcd(F(46), F(45))` take, and why is
-that the most any pair of nonnegative `int`s can need?
+that the most any pair of nonnegative `int`s with `a ≥ b` can need?
 
 <details><summary>Answer</summary>
 
-`n − 1 = 44` steps (Example 2.21). A pair needing 45 steps must be at least
-`(F(47), F(46))`, and `F(47) = 2971215073 > INT_MAX`.
+`n − 1 = 44` steps (Example 2.21). By Lamé's theorem a pair with `a > b`
+needing 45 steps must be at least `(F(47), F(46))`, and
+`F(47) = 2971215073 > INT_MAX`. With `a < b` the first step only swaps the
+arguments, so `gcd(F(45), F(46))` takes one more, 45 steps.
 
 </details>
 
@@ -1620,7 +1629,7 @@ because the two's complement range is asymmetric, but a pre-check such as
 `r > LLONG_MAX / base` handles negative bases only with a case for each
 combination of signs. The builtin gets them all right. The program checks
 `3³⁹` by computing it in `unsigned long long`, and the `bool` result
-([Section 2.1.2](02-functions.md#212-pass-by-value)) keeps errors apart from values, since every `long long` is
+([§2.1.2](02-functions.md#212-pass-by-value)) keeps errors apart from values, since every `long long` is
 a possible power.
 
 #### Exercises
@@ -1962,7 +1971,7 @@ cache-sized blocks and needs only `O(√n)` memory.
 - ISO/IEC 9899:2011, *Information technology — Programming languages — C*,
   International Organization for Standardization, 2011.
 - R. C. Seacord, *Effective C: An Introduction to Professional C
-  Programming*, No Starch Press, 2020.
+  Programming*, 2nd ed., No Starch Press, 2024.
 - H. Abelson and G. J. Sussman, *Structure and Interpretation of Computer
   Programs*, 2nd ed., MIT Press, 1996.
 - D. E. Knuth, *The Art of Computer Programming, Vol. 2: Seminumerical

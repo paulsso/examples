@@ -35,7 +35,7 @@ between `strcpy`, `strncpy`, `snprintf` and a length-prefixed string, and
 explain why a loop that looks linear can scan four million bytes to
 process two thousand. The chapter builds on the integer types, `size_t`
 and the unsigned arithmetic of [Chapter 1](01-fundamentals.md#121-the-integer-types), and on the pass-by-value
-function calls of Chapter 2. Arrays of arrays return in [Chapter 4](04-matrices.md)
+function calls of [Chapter 2](02-functions.md). Arrays of arrays return in [Chapter 4](04-matrices.md)
 (matrices), the pointer arithmetic behind decay is the subject of
 [Chapter 5](05-pointers.md#521-arithmetic-scales-by-the-pointed-to-type), and the growable arrays and heap strings that remove the
 fixed sizes used here come in [Chapter 7](07-dynamic-memory.md#741-the-intvector).
@@ -110,18 +110,18 @@ The offsets grow in steps of exactly `sizeof(int)` = 4, and the total is
 ```
 
 recovers the count 5 from these two sizes. It works only because `a` is
-still an array here, in the scope of its declaration; Section 3.2.2 shows
+still an array here, in the scope of its declaration; [§3.2.2](#322-array-parameters) shows
 the same formula silently failing on a pointer.
 
 #### Initializers
 
 An array may be given an *initializer*, a brace-enclosed list of values
-(§6.7.9). The rules a student needs are four:
+(C11 §6.7.9). The rules a student needs are four:
 
 1. Values fill the elements in order from index 0.
 2. If the list is shorter than the array, the remaining elements are
    initialized "the same as objects that have static storage duration"
-   (§6.7.9p21), which for arithmetic types means zero. So `int z[4] = {0};`
+   (C11 §6.7.9p21), which for arithmetic types means zero. So `int z[4] = {0};`
    zeroes all four elements: the explicit 0 sets `z[0]`, and the rule sets
    the rest.
 3. A *designator* `[k] =` (C99) jumps to index `k`, and following values
@@ -131,11 +131,11 @@ An array may be given an *initializer*, a brace-enclosed list of values
 
 A character array may also be initialized from a string literal:
 `char w[] = "hi";` copies the two characters and the terminating null
-byte, so `w` has three elements (§6.7.9p14). String literals are the
-subject of Section 3.3.1.
+byte, so `w` has three elements (C11 §6.7.9p14). String literals are the
+subject of [§3.3.1](#331-the-null-terminated-convention).
 
 An array *without* an initializer at file scope, or with `static`, is
-zeroed before the program starts (§6.7.9p10). Inside a function it is
+zeroed before the program starts (C11 §6.7.9p10). Inside a function it is
 uninitialized: its elements are indeterminate, and reading them before
 writing gives garbage. `{0}` removes the question.
 
@@ -168,7 +168,7 @@ enumeration ([Chapter 6](06-structs-enums-unions.md#631-named-integer-constants)
 The valid indices of `int a[5]` are 0 through 4. C does not check them.
 Reading or writing `a[5]` or `a[-1]` is *undefined behaviour* (UB): the
 standard places no requirement at all on what the program does
-afterwards (§3.4.3; see [§1.1.3](01-fundamentals.md#113-four-kinds-of-behaviour)). The precise rule is in the definition of pointer
+afterwards (C11 §3.4.3; see [§1.1.3](01-fundamentals.md#113-four-kinds-of-behaviour)). The precise rule is in the definition of pointer
 arithmetic, §6.5.6p8. For a pointer into an array of `n` elements,
 adding an integer may produce a pointer to any element *or one past the
 last element*; any other result is undefined, and dereferencing the
@@ -261,7 +261,7 @@ for (int i = 0; i <= 5; i++) a[i] = 0;
 
 The condition `i <= 5` runs the body for `i = 5`, which writes one
 element past the end. Forming `a + 5` is allowed, but storing through it
-is undefined behaviour (§6.5.6p8). ASan reports a stack-buffer-overflow
+is undefined behaviour (C11 §6.5.6p8). ASan reports a stack-buffer-overflow
 write of 4 bytes just past the 20-byte object `a`, and aborts. The fix is
 `i < 5`, or better `i < ARRAY_LEN(a)`, so the bound is written once.
 
@@ -295,7 +295,7 @@ function only reads". `const int *arr` points to the first element, and
 `const` promises, enforceably, that the elements are not modified.
 `size_t len`, the unsigned type `sizeof` produces, is the
 element count, passed separately because the array's own length cannot
-travel through the call (Section 3.2).
+travel through the call ([§3.2](#32-array-decay)).
 
 The maximum keeps a "best so far" value:
 
@@ -322,7 +322,7 @@ keeps only the best so far on a card: one pass, O(n) time, O(1)
 memory.
 
 **Example 3.4** (The course's demo_arrays). The course's `demo_arrays`
-runs all four functions, then `array_reverse` (Section 3.1.3), on
+runs all four functions, then `array_reverse` ([§3.1.3](#313-reversal-and-the-two-pointer-technique)), on
 `{ 8, 3, 5, 1, 9, 2 }`. The book's program calls it unchanged:
 
 ```text
@@ -348,7 +348,7 @@ static double array_average(const int *arr, size_t len)
 The casts are the point. In C the type of a division is decided by the
 types of its operands, not by where the result is stored. `28 / 6` with
 two integer operands is an integer division, which truncates toward
-zero and gives 4 (§6.5.5p6, since C99). Storing that 4 into a `double`
+zero and gives 4 (C11 §6.5.5p6, since C99). Storing that 4 into a `double`
 afterwards cannot bring back the lost fraction. Converting an operand to
 `double` *before* dividing makes the usual arithmetic conversions
 ([§1.3.2](01-fundamentals.md#132-promotions-and-the-usual-arithmetic-conversions)) convert the other operand too, and the division is done in
@@ -358,7 +358,7 @@ Python 3 has two operators, `/` and `//`; in C one operator does both,
 and the operand types choose. Python's `//` also rounds toward negative
 infinity where C truncates toward zero: Python gives `-7 // 2 == -4`,
 C gives `-7 / 2 == -3`. C keeps the identity `(a/b)*b + a%b == a`
-(§6.5.5p6), so the remainder takes the sign of the dividend: `-7 % 2` is
+(C11 §6.5.5p6), so the remainder takes the sign of the dividend: `-7 % 2` is
 −1.
 
 **Example 3.5** (Where the cast goes). The sum 28 and length 6 from
@@ -386,7 +386,7 @@ integer.
 The course's documentation says that `array_sum` returns `long` to
 prevent overflow. That is true on the book's platform and worth making precise.
 Adding `int` values can exceed `INT_MAX` (2 147 483 647), and signed
-overflow is undefined behaviour (§6.5p5), not wrap-around. Accumulating
+overflow is undefined behaviour (C11 §6.5p5), not wrap-around. Accumulating
 into a wider type moves the limit. On LP64 systems (Linux, macOS) `long`
 is 64 bits, and the sum of `n` values of `int` cannot overflow until
 `n` exceeds about 4.3 × 10⁹, more elements than most arrays have. On
@@ -520,7 +520,7 @@ The first line of `array_reverse`, `if (len < 2) return;`, was added to
 the course while its theory notes were written, and the bug it fixes is
 instructive. Without it, a call with `len == 0` initializes
 `j = len - 1`. Because `len` is a `size_t`, the subtraction is done in
-unsigned arithmetic, which is defined to wrap modulo 2⁶⁴ (§6.2.5p9): the
+unsigned arithmetic, which is defined to wrap modulo 2⁶⁴ (C11 §6.2.5p9): the
 result is not −1 but `SIZE_MAX` = 18 446 744 073 709 551 615. The loop
 condition `0 < SIZE_MAX` is true, and the first iteration reads
 `arr[SIZE_MAX]`, billions of gigabytes past the start of the array.
@@ -533,7 +533,7 @@ wrong for the question being asked.
 The course's fix is an early return for lengths too small to need
 work. Another is half-open bounds, where `j` means "one past the right
 element" and is never decremented below zero; `string_reverse`
-(Section 3.4.2) tests `len > 0` in the loop condition instead.
+([§3.4.2](#342-two-pointer-string-algorithms)) tests `len > 0` in the loop condition instead.
 
 **Example 3.8** (The unsigned wrap at zero). The program computes
 `len - 1` for `len == 0` and compares it with `SIZE_MAX` from
@@ -550,7 +550,7 @@ array_reverse(NULL, 0) and array_reverse({42}, 1): no-ops, one[0] = 42
 Passing `NULL` with length 0 is safe only because the function returns
 before touching the pointer. Do not assume it elsewhere: even `memcpy`
 with a null pointer and size 0 is undefined behaviour in C11
-(§7.24.1p2).
+(C11 §7.24.1p2).
 
 #### Exercises
 
@@ -642,12 +642,12 @@ array is not a value that can be copied around.
 
 That last point is why array assignment is forbidden. An array is an
 lvalue (it designates an object) but not a *modifiable* lvalue
-(§6.3.2.1p1), so `a = b;` for two arrays is a compile-time error.
+(C11 §6.3.2.1p1), so `a = b;` for two arrays is a compile-time error.
 Structures do not decay, so a structure that contains an array can be
 assigned, and the array is copied as part of it (Exercise 3.12).
 
 **Example 3.9** (Types before and after decay). C11's `_Generic`
-selection (§6.5.1.1) chooses one of several expressions according to the
+selection (C11 §6.5.1.1) chooses one of several expressions according to the
 type of its controlling expression. The program uses it as a "type
 printer":
 
@@ -674,7 +674,7 @@ array, so `sizeof *&arr` is 40 again.
 
 #### Subscripting Is Pointer Arithmetic
 
-C does not define indexing as a separate operation on arrays. §6.5.2.1p2
+C does not define indexing as a separate operation on arrays. C11 §6.5.2.1p2
 defines `E1[E2]` to be identical to `(*((E1)+(E2)))`. So `arr[i]`
 means: decay `arr` to a pointer to element 0, add `i` (which, by the
 rules of pointer arithmetic, moves `i` *elements*, not `i` bytes), and
@@ -733,7 +733,7 @@ changed after the assignment?
 
 <details><summary>Answer</summary>
 
-An array is not a modifiable lvalue (§6.3.2.1p1), so it cannot appear on
+An array is not a modifiable lvalue (C11 §6.3.2.1p1), so it cannot appear on
 the left of `=`. A structure is a modifiable lvalue and assignment copies
 all its members, the array included. The copy is independent:
 changing `w1.a[0]` afterwards leaves `w2.a` as `{1, 2, 3}`.
@@ -749,10 +749,10 @@ happens at a function call.
 
 A function argument is an expression, so an array passed to a function
 decays to a pointer to its first element, and the function receives
-only that pointer, by value (Chapter 2's calling convention: every
+only that pointer, by value ([Chapter 2](02-functions.md)'s calling convention: every
 argument is copied). To keep declarations consistent with this, C also
 rewrites parameter declarations: a parameter declared as "array of T" is
-*adjusted* to "pointer to T" (§6.7.6.3p7). These three declarations
+*adjusted* to "pointer to T" (C11 §6.7.6.3p7). These three declarations
 declare the same function:
 
 ```c
@@ -801,7 +801,7 @@ There are three ways to give a function the length it cannot recover.
    where the array is declared. This is the course's choice and the
    universal C convention (`memcpy`, `qsort`, `fwrite`).
 2. **Use a sentinel**, a value that cannot otherwise occur: `'\0'` for
-   strings (Section 3.3), a null pointer at the end of `argv`. Finding
+   strings ([§3.3](#33-strings-as-a-protocol)), a null pointer at the end of `argv`. Finding
    the length then costs a scan.
 3. **Put the length in the type**: `int (*a)[6]` keeps the 6, so
    `sizeof *a` is 24 inside the function, but only for that one length.
@@ -901,7 +901,7 @@ start at the same byte and then go their separate ways.
 For `int arr[10]`, the expressions `arr` (after decay) and `&arr` hold
 the same address, because the array begins where its first element
 begins. Their types differ: `int *` against `int (*)[10]`. Pointer
-arithmetic scales by the size of the pointed-to type (§6.5.6p8), so
+arithmetic scales by the size of the pointed-to type (C11 §6.5.6p8), so
 `arr + 1` is `sizeof(int)` = 4 bytes further on, and `&arr + 1` is
 `sizeof(int[10])` = 40 bytes further on, one past the end of the whole
 array.
@@ -926,7 +926,7 @@ arr + 1 is 4 bytes on; &arr + 1 is 40 bytes on
 ```
 
 The `void *` conversions are needed: comparing `int *` with
-`int (*)[10]` directly violates a constraint (§6.5.9p2), and GCC reports
+`int (*)[10]` directly violates a constraint (C11 §6.5.9p2), and GCC reports
 a comparison of distinct pointer types.
 
 #### Arrays of Arrays
@@ -940,7 +940,7 @@ the type is `int (*)[3]`. `m[1]` is the second row, itself an array of
 three `int`, which decays in turn when used: `m[1] + 1` is an `int *` to
 `m[1][1]`.
 
-By §6.5.2.1, `m[1][2]` is `*(*(m + 1) + 2)`: `m + 1` moves one row,
+By C11 §6.5.2.1, `m[1][2]` is `*(*(m + 1) + 2)`: `m + 1` moves one row,
 12 bytes; `*` gives the row, which decays to `int *`; `+ 2` moves 8
 bytes; the element at offset 20 is the sixth `int`, 6.
 
@@ -999,7 +999,7 @@ layouts.
 
 ## 3.3 Strings as a Protocol
 
-C has no string type. The library defines a *string* (§7.1.1p1) as "a
+C has no string type. The library defines a *string* (C11 §7.1.1p1) as "a
 contiguous sequence of characters terminated by and including the first
 null character": a protocol about the contents of a `char` array, which
 every text function agrees to follow.
@@ -1013,18 +1013,18 @@ the end.
 
 A *string literal* such as `"abc"` creates an array of static storage
 duration containing the characters followed by a null byte
-(§6.4.5p6). Its type is `char[4]`: one more element than the visible
-characters. Because it is an array, all of Section 3.2 applies.
+(C11 §6.4.5p6). Its type is `char[4]`: one more element than the visible
+characters. Because it is an array, all of [§3.2](#32-array-decay) applies.
 `sizeof "abc"` does not decay and gives 4; almost any other use decays it to a
 `char *` to the `'a'`.
 
 Initializing a character array from a literal copies the bytes, which is
-the third decay exception. Three sizes behave differently (§6.7.9p14):
+the third decay exception. Three sizes behave differently (C11 §6.7.9p14):
 
 - `char s[] = "abc";` takes its size from the literal: 4 elements,
   terminator included.
 - `char t[10] = "abc";` copies four bytes and zero-fills the remaining
-  six by the partial-initializer rule of Section 3.1.1.
+  six by the partial-initializer rule of [§3.1.1](#311-declaring-initializing-and-indexing).
 - `char u[3] = "abc";` is legal C: when the array has exactly room for
   the characters, the terminator is silently dropped. `u` is then a
   character array that is *not* a string, and passing it to `strlen` or
@@ -1032,7 +1032,7 @@ the third decay exception. Three sizes behave differently (§6.7.9p14):
   keeps it for fixed-width fields such as file signatures.)
 
 Adjacent literals are joined at compile time (translation phase 6,
-§5.1.1.2): `"ab" "cd"` is the single literal `"abcd"`, five bytes. The
+C11 §5.1.1.2): `"ab" "cd"` is the single literal `"abcd"`, five bytes. The
 course's `CHAPTER` macro uses this to build its banner from pieces.
 
 **Example 3.15** (Character arrays from string literals). The program
@@ -1098,7 +1098,7 @@ still linear in the length.
 #### Literals Are Read-Only
 
 Modifying a string literal is undefined behaviour, and identical
-literals may share storage (§6.4.5p7). GCC on Linux places literals in
+literals may share storage (C11 §6.4.5p7). GCC on Linux places literals in
 the read-only `.rodata` section, so a write segfaults. Yet the type is
 `char[N]`, not `const char[N]`, for compatibility with old code, and
 `char *p = "abc"; p[0] = 'X';` compiles silently (`-Wwrite-strings`
@@ -1157,7 +1157,7 @@ first null byte, after the `a`.
 `"Alice"` needs six bytes, five letters and the terminator. `strcpy`
 writes the sixth byte past the end of `name`, which is undefined
 behaviour; ASan reports a stack-buffer-overflow. Size the buffer as
-`char name[sizeof "Alice"]`, or use a bounded copy (Section 3.3.2).
+`char name[sizeof "Alice"]`, or use a bounded copy ([§3.3.2](#332-copying-concatenating-and-comparing)).
 
 </details>
 
@@ -1202,7 +1202,7 @@ copies there, so its requirement is room for both strings plus one
 terminator.
 
 Both return the original `dst`, which the caller already has; POSIX
-`stpcpy` returns the *end* instead, which Section 3.3.3 shows is more
+`stpcpy` returns the *end* instead, which [§3.3.3](#333-the-cost-of-not-knowing-the-length) shows is more
 useful.
 
 **Example 3.18** (The course's demo_strings). The program runs the
@@ -1247,7 +1247,7 @@ comparators follow ([§9.1.3](09-algorithms.md#913-searching-in-practice-bsearch
 
 The casts implement a rule of the standard: the sign of `strcmp`'s
 result is determined by the difference of the first differing
-characters "both interpreted as `unsigned char`" (§7.24.4p1). The rule
+characters "both interpreted as `unsigned char`" (C11 §7.24.4p1). The rule
 matters because plain `char` may be signed or unsigned, at the
 implementation's choice (§6.2.5p15); on x86-64 Linux it is signed. A
 byte such as `0xFF` is then −1 as a `char`, and subtracting plain chars
@@ -1291,7 +1291,7 @@ function that is told it. The candidates differ in ways that matter:
 `strncpy` is the trap. Designed for fixed-width, null-*padded* fields
 in early Unix directory entries, it writes no terminator when the source
 is too long and zero-pads the whole rest of the buffer when it is short
-(§7.24.2.4). `snprintf` (§7.21.6.5) is the portable safe copy in
+(C11 §7.24.2.4). `snprintf` (§7.21.6.5) is the portable safe copy in
 standard C: it writes at most `n − 1` characters plus a terminator and
 returns the number of characters the full output would have had, so
 `ret >= n` means truncation. C11's optional Annex K offers `strcpy_s`,
@@ -1501,7 +1501,7 @@ append 59 more: ok (len 64); append 1 more: refused
 
 The `Str` knows it holds five bytes, the zero among them; `strlen`
 applied to the same storage stops at the zero and reports 2. The
-capacity check refuses the 65th byte instead of overflowing. Chapter 7
+capacity check refuses the 65th byte instead of overflowing. [Chapter 7](07-dynamic-memory.md)
 replaces the fixed 64 bytes with a heap buffer that grows by doubling.
 
 #### Exercises
@@ -1565,7 +1565,7 @@ behaviour. The functions are designed to classify the result of
 `getchar`, which returns each byte as a value 0–255, or `EOF` (−1)
 at end of input.
 
-Plain `char` is signed on x86-64 Linux (§6.2.5p15 leaves the choice to
+Plain `char` is signed on x86-64 Linux (C11 §6.2.5p15 leaves the choice to
 the implementation), so a byte such as `0xE9` (é in Latin-1) is stored
 as 0xE9 − 256 = −23, neither `EOF` nor an `unsigned char` value. Many
 libraries implement `isalpha(c)` as `table[c]`, so −23 indexes before
@@ -1584,7 +1584,7 @@ byte from end of file.
 
 **Example 3.24** (A byte above 0x7F in a plain char). The program
 converts `0xE9` and `0xFF` to `char` (an implementation-defined
-conversion, §6.3.1.3p3; GCC reduces modulo 256):
+conversion, C11 §6.3.1.3p3; GCC reduces modulo 256):
 
 ```text
 --- Example 3.24: A byte above 0x7F in a plain char
@@ -1626,7 +1626,7 @@ static size_t count_vowels(const char *s)
 writable array, never a literal. `count_vowels` uses `strchr(set, c)` as a set-membership test: it
 returns a pointer to the first occurrence of `c` in `set`, or `NULL`.
 One subtlety makes this correct only because of the loop condition.
-`strchr` treats the terminator as part of the string (§7.24.5.2p2), so
+`strchr` treats the terminator as part of the string (C11 §7.24.5.2p2), so
 `strchr("aeiouAEIOU", '\0')` is *not* `NULL`: it finds the terminator
 at offset 10. Had the loop called `strchr` on the terminator, it would
 have counted it as a vowel. A lookup table indexed by
@@ -1679,7 +1679,7 @@ conversion back to `char` safe?
 
 `toupper` returns a value representable as `unsigned char` (or `EOF`,
 which cannot occur here). Values 128–255 do not fit in a signed `char`,
-and the conversion is implementation-defined (§6.3.1.3p3); GCC
+and the conversion is implementation-defined (C11 §6.3.1.3p3); GCC
 documents it as modulo 256, which restores the original byte. In the
 `"C"` locale `toupper` changes only `a`–`z`, so the question arises only
 in other locales.
@@ -1688,7 +1688,7 @@ in other locales.
 
 ### 3.4.2 Two-Pointer String Algorithms
 
-The two-pointer technique of Section 3.1.3 applies to strings once the
+The two-pointer technique of [§3.1.3](#313-reversal-and-the-two-pointer-technique) applies to strings once the
 length is known.
 
 #### Reversing a String
@@ -1706,7 +1706,7 @@ static void string_reverse(char *s)
 ```
 
 The terminator stays put. For the empty string `j` wraps to `SIZE_MAX`
-as in Section 3.1.3, but `len > 0` is tested first, so `j` is never
+as in [§3.1.3](#313-reversal-and-the-two-pointer-technique), but `len > 0` is tested first, so `j` is never
 used.
 
 **Example 3.26** (string_reverse at its edges).
@@ -1739,8 +1739,12 @@ while (i < j) {
 
 Each pointer skips characters that do not count, then the two are
 compared case-folded. The inner `i < j` tests stop the pointers
-crossing; the empty string returns `true` before `j` could wrap, and the
-`if (j > 0)` guard is defensive, since `j > i` whenever it runs.
+crossing, and the empty string returns `true` before `j` could wrap. The
+`if (j > 0)` guard is required, not defensive: the skip loops can bring `j`
+down to `i`, and `i` can be 0. For `"a!"` the second skip loop moves `j`
+from 1 to 0, `s[0]` is compared with itself, and an unguarded `j--` would
+wrap to `SIZE_MAX`; the loop would continue and the first skip loop would
+read past the terminator, a heap-buffer-overflow under AddressSanitizer.
 
 **Example 3.27** (is_palindrome against an oracle). The program checks
 every verdict against an independent *oracle*: a second implementation
@@ -1890,7 +1894,7 @@ continuation bytes would land before their lead byte.
 
 The course's test sketch lists three kinds of test, all used in this
 chapter. *Edge cases*: empty strings, length 0 and 1, `NULL` with
-length 0 (Examples 3.8 and 3.26). *Differential tests*: compare against
+length 0 (Example 3.8 and Example 3.26). *Differential tests*: compare against
 an independent implementation, such as the oracles above or the C
 library. *Fuzzing*: tools like libFuzzer and AFL generate millions of
 inputs, guided by which branches each one reaches, and run the code
@@ -1949,8 +1953,8 @@ libFuzzer.
 
 - B. W. Kernighan and D. M. Ritchie, *The C Programming Language*, 2nd
   ed., Prentice Hall, 1988.
-- ISO/IEC 9899:2011, *Information technology — Programming languages —
-  C*, ISO, 2011.
+- ISO/IEC 9899:2011, *Information technology — Programming languages — C*,
+  International Organization for Standardization, 2011.
 - S. P. Harbison and G. L. Steele, *C: A Reference Manual*, 5th ed.,
   Prentice Hall, 2002.
 - R. C. Seacord, *Effective C: An Introduction to Professional C

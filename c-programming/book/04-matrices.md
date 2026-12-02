@@ -17,7 +17,7 @@ The course's Chapter 4 code is four short functions in `main.c`,
 `matrix_print`, `matrix_add`, `matrix_multiply` and `matrix_transpose`,
 all for 3×3 `int` matrices of size `MAT_N`. Around that core you will
 learn how a 2-D array is laid out byte by byte (*row-major order*,
-§6.5.2.1p3), which uses of a flat index are formally undefined, how to
+C11 §6.5.2.1p3), which uses of a flat index are formally undefined, how to
 pass matrices whose size is known only at run time, how to test matrix
 code so that a swapped index cannot hide, and why the loop order of a
 matrix product can change its speed by orders of magnitude. The chapter closes with
@@ -37,7 +37,7 @@ under AddressSanitizer and UBSan.
 ## 4.1 Arrays of Arrays
 
 C has no separate matrix type. `int m[3][3]` nests the one-dimensional
-arrays of Chapter 3: an array of three elements, each an array of three
+arrays of [Chapter 3](03-arrays-strings.md): an array of three elements, each an array of three
 `int`. This sub chapter shows how such an array is declared, where each
 element lives in memory, and what the standard allows when an index
 runs past the end of a row.
@@ -59,7 +59,7 @@ convention the first index is the *row* and the second is the *column*,
 so `t` has 2 rows and 4 columns, and `t[r][c]` is the element in row `r`,
 column `c`, both counted from zero. An array type "describes a
 contiguously allocated nonempty set of objects with a particular member
-object type" (§6.2.5p20), and nothing forbids that member type from being
+object type" (C11 §6.2.5p20), and nothing forbids that member type from being
 another array. The whole object has type `int[2][4]`, one row `t[0]` has
 type `int[4]`, and one element `t[1][3]` has type `int`: each pair of
 brackets peels off one layer.
@@ -67,7 +67,7 @@ brackets peels off one layer.
 An everyday picture is a block of flats. The building `t` has two
 floors; each floor `t[r]` is a corridor of four doors; and behind each
 door `t[r][c]` lives one `int`. To find a flat you name the floor first
-and then the door. Python programmers will recognise the shape from a
+and then the door. Python programmers will recognize the shape from a
 list of lists, `t = [[1, 2, 3, 4], [5, 6, 7, 8]]`, but the resemblance
 stops at the syntax. A Python list of lists is a list of *references* to
 separate list objects, each allocated on its own, and the rows may even
@@ -94,7 +94,7 @@ The matrix occupies exactly `2 × 4 × 4 = 32` bytes: no header, no
 length field, no padding between rows. (A 4-byte `int` is a fact of the
 book's platform, x86-64 Linux with LP64; the standard requires only 16
 bits.) In a function that receives the matrix as a parameter, the row
-count is gone, as §4.2.1 explains.
+count is gone, as [§4.2.1](#421-fixed-size-parameters-the-courses-functions) explains.
 
 #### Initializers: Braces, Elision and Zero Fill
 
@@ -107,12 +107,12 @@ int a[MAT_N][MAT_N] = { {1, 2, 3}, {4, 5, 6}, {7, 8, 9} };
 int identity[MAT_N][MAT_N] = { {1, 0, 0}, {0, 1, 0}, {0, 0, 1} };
 ```
 
-Four further rules of §6.7.9 cover everything else you will meet.
+Four further rules of C11 §6.7.9 cover everything else you will meet.
 
 1. **Missing values are zero.** If a brace-enclosed list has fewer
    initializers than the aggregate has elements, the rest are
    initialized as objects with static storage duration would be, which
-   for arithmetic types means zero (§6.7.9p21). So `{ {1}, {2, 3} }`
+   for arithmetic types means zero (C11 §6.7.9p21). So `{ {1}, {2, 3} }`
    fills only three of twelve elements; the other nine are 0. The idiom
    `int m[3][4] = {0};` zeroes a whole matrix. A local array with *no*
    initializer at all, by contrast, holds indeterminate values, as the
@@ -132,7 +132,7 @@ Four further rules of §6.7.9 cover everything else you will meet.
 **Example 4.2** (Initializers: nested, flat, designated, inferred). Four
 declarations exercise the four rules. The program prints each with the
 chapter's helper `print_mat`, which takes any shape (it uses the
-variable-length array parameters of §4.3.1):
+variable-length array parameters of [§4.3.1](#431-variable-length-array-parameters)):
 
 ```text
 --- Example 4.2: Initializers: nested, flat, designated, inferred
@@ -191,7 +191,7 @@ while `int ok[][2] = { {1, 2}, {3, 4} };` is accepted?
 <details><summary>Answer</summary>
 
 The element type of `bad` would be `int[]`, an incomplete type, and
-§6.7.6.2p1 requires the element type of an array to be complete. The
+C11 §6.7.6.2p1 requires the element type of an array to be complete. The
 compiler needs the size of one row to place the next one. In `ok` the
 element type `int[2]` is complete and only the row count is inferred
 from the initializer.
@@ -204,7 +204,7 @@ have, and what is `sizeof w`?
 <details><summary>Answer</summary>
 
 The largest designated row index is 5, so the array has 6 rows
-(§6.7.9p22) and `sizeof w` is 6 × 4 × 4 = 96 bytes. All elements except
+(C11 §6.7.9p22) and `sizeof w` is 6 × 4 × 4 = 96 bytes. All elements except
 `w[5][0]` are zero.
 
 </details>
@@ -222,7 +222,7 @@ a row the columns are contiguous too. The last index therefore varies
 fastest as you walk through memory. This is *row-major order*, and the
 standard states it as a consequence of the subscript rules: "It follows
 from this that arrays are stored in row-major order (last subscript
-varies fastest)" (§6.5.2.1p3).
+varies fastest)" (C11 §6.5.2.1p3).
 
 For `int m[R][C]` the byte offset of `m[r][c]` from the start of `m` is
 therefore
@@ -234,7 +234,7 @@ To reach row `r` you skip `r` whole rows of `C` elements each, and then
 formula: the number of columns `C`, but never the number of rows `R`.
 This single observation is why a function that takes a matrix must be
 told the column count and may be left ignorant of the row count
-(§4.2.1).
+([§4.2.1](#421-fixed-size-parameters-the-courses-functions)).
 
 A theatre ticket is a good analogy. The seats are numbered row by row,
 so seat `(r, c)` in a hall with `C` seats per row is the `(r·C + c)`-th
@@ -264,11 +264,11 @@ gaps: row 1 begins 4 bytes after `a[0][2]`, where row 0 ends.
 
 The *stride* of a pointer is the distance its value moves when you add
 1 to it. Pointer arithmetic scales by the size of the pointed-to type
-(§6.5.6p8), so the stride depends on the type, and the three
+(C11 §6.5.6p8), so the stride depends on the type, and the three
 expressions `a`, `a[0]` and `&a` have three different types even though
 they hold the same address.
 
-- `a` has type `int[3][3]`. In an expression it decays (§6.3.2.1p3) to
+- `a` has type `int[3][3]`. In an expression it decays (C11 §6.3.2.1p3) to
   a pointer to its first element, and its first element is a row, so
   `a` becomes `int (*)[3]`, "pointer to array of 3 `int`". Adding 1
   moves one row: 12 bytes.
@@ -279,7 +279,7 @@ they hold the same address.
   Adding 1 moves past the entire matrix: 36 bytes.
 
 The subscript operator ties these together. `E1[E2]` is defined as
-`*((E1) + (E2))` (§6.5.2.1p2), so `a[2][1]` is `*(*(a + 2) + 1)`: `a + 2`
+`*((E1) + (E2))` (C11 §6.5.2.1p2), so `a[2][1]` is `*(*(a + 2) + 1)`: `a + 2`
 steps two rows, `*` turns the row pointer into the row (which decays
 again, to `int *` pointing at `a[2][0]`), `+ 1` steps one `int`, and the
 final `*` reads it. Two dereferences for two dimensions; each step is
@@ -405,7 +405,7 @@ points to an element of an array, `P + n` is defined when the result
 points to an element of the *same* array or one past its last element;
 otherwise the behaviour is undefined, and even when the one-past pointer
 is formed it "shall not be used as the operand of a unary `*`"
-(§6.5.6p8). *Undefined behaviour* (UB) means the standard places no
+(C11 §6.5.6p8). *Undefined behaviour* (UB) means the standard places no
 requirement at all on what the program does (§3.4.3), so the compiler is
 entitled to assume it never happens.
 
@@ -442,7 +442,7 @@ its base:
 
 1. Nested loops with two subscripts, the course's style, which never
    leave a row.
-2. A `char *` to the whole object. §6.3.2.3p7 guarantees that a pointer
+2. A `char *` to the whole object. C11 §6.3.2.3p7 guarantees that a pointer
    to an object converted to a character pointer points to its lowest
    byte, and that successive increments reach every remaining byte of
    the object. Offsets computed from `(char *)a` may therefore cover all
@@ -473,7 +473,7 @@ a[0] + 3 == a[1] (one past row 0 is row 1's address): yes
 ```
 
 All three give 45 = 9·10/2. The last line is the subtle one: comparing
-`a[0] + 3` with `a[1]` is defined (§6.5.9p6 allows a one-past-the-end
+`a[0] + 3` with `a[1]` is defined (C11 §6.5.9p6 allows a one-past-the-end
 pointer to compare equal to the start of a following object), and they
 hold the same address. Yet `*a[1]` reads `a[1][0]` while `*(a[0] + 3)`
 is UB: same address, different permission.
@@ -536,7 +536,7 @@ comparison per index covers both ends.
 <details><summary>Answer</summary>
 
 (a) is defined: a one-past-the-end pointer of row 0. (b) is UB: it
-dereferences that pointer (§6.5.6p8). (c) is defined and yields true on
+dereferences that pointer (C11 §6.5.6p8). (c) is defined and yields true on
 our platform (§6.5.9p6). (d) is UB: the result is neither in row 0 nor
 one past it, so forming it is already undefined.
 
@@ -566,7 +566,7 @@ loop of Exercise 4.10 is not?
 
 `memcpy` receives `m` converted to `const void *`, a pointer to the
 whole 36-byte object, and copies `sizeof m` bytes of it as characters,
-which §6.3.2.3p7 permits across the entire object. No pointer derived
+which C11 §6.3.2.3p7 permits across the entire object. No pointer derived
 from a single row is ever moved past that row.
 
 </details>
@@ -587,7 +587,7 @@ takes parameters of the form `int m[MAT_N][MAT_N]`.
 
 [§3.2.2](03-arrays-strings.md#322-array-parameters) showed that a parameter declared as an array is *adjusted* to
 a pointer: `int arr[10]` in a parameter list means `int *arr`, and the 10
-is ignored (§6.7.6.3p7). The same adjustment applies to a 2-D array
+is ignored (C11 §6.7.6.3p7). The same adjustment applies to a 2-D array
 parameter, but only to the outermost layer. The parameter
 
     void matrix_print(int m[MAT_N][MAT_N])
@@ -606,7 +606,7 @@ row length baked into the type, but not the number of rows; the course
 functions know it only because `MAT_N` is a constant. Compare NumPy,
 where every array carries `a.shape` at run time: a C fixed-size
 parameter carries its row length in the *type*, free at run time, and
-its row count nowhere. Section 4.3.1 carries both at run time.
+its row count nowhere. [§4.3.1](#431-variable-length-array-parameters) carries both at run time.
 
 **Example 4.8** (What a matrix parameter really is). The program defines
 a function with the same parameter as the course's and asks `_Generic`
@@ -659,7 +659,7 @@ static void matrix_add(int a[MAT_N][MAT_N], int b[MAT_N][MAT_N],
 
 It does O(n²) work for an n×n matrix. The result goes into a
 caller-supplied `out` array because a C function cannot return an array
-(§6.7.6.3p1): the caller provides the memory, the function fills it.
+(C11 §6.7.6.3p1): the caller provides the memory, the function fills it.
 
 The *transpose* `Aᵀ` flips a matrix over its main diagonal, so
 `(Aᵀ)_{rc} = A_{cr}`: rows become columns. The course writes it as a scatter,
@@ -725,12 +725,12 @@ static void matrix_multiply(int a[MAT_N][MAT_N], int b[MAT_N][MAT_N],
 }
 ```
 
-Section 4.4.1 calls this loop order "ijk", after the textbook names
+[§4.4.1](#441-caches-loop-order-and-blocking) calls this loop order "ijk", after the textbook names
 `i`, `j`, `k`. Accumulating into `dot` and storing once needs no prior
 zeroing of `out` and keeps the running sum in a register.
 
 **Example 4.10** (matrix_multiply on a non-symmetric pair). The course
-demo multiplies by the identity, which is a weak test (§4.2.2). Here the
+demo multiplies by the identity, which is a weak test ([§4.2.2](#422-testing-matrix-code)). Here the
 second factor is a non-symmetric matrix `b`:
 
 ```text
@@ -868,7 +868,7 @@ This is *property-based testing*; tools such as QuickCheck (Haskell) and
 Hypothesis (Python) generate the random inputs, and in C it is a loop
 over seeded random matrices. With `int` entries this small, arithmetic
 is exact and `memcmp` can compare whole matrices; for `double` matrices
-§4.4.2 shows how to choose inputs whose results are still exact.
+[§4.4.2](#442-complex-matrices-the-pauli-algebra) shows how to choose inputs whose results are still exact.
 
 **Example 4.12** (Algebraic properties as tests). The program checks the
 first four properties of the table with the course's functions:
@@ -936,7 +936,7 @@ doubles element by element with `==` or with a tolerance.
 ### 4.2.3 The `const` Quirk
 
 A function that only reads a matrix ought to say so with `const`, as
-Chapter 3's `array_sum(const int *arr, size_t len)` does. The course's
+[Chapter 3](03-arrays-strings.md)'s `array_sum(const int *arr, size_t len)` does. The course's
 matrix functions do not, and a source comment explains why.
 
 #### Why `int (*)[N]` Does Not Convert to `const int (*)[N]`
@@ -944,7 +944,7 @@ matrix functions do not, and a source comment explains why.
 Suppose `matrix_print` were declared to take `const int m[MAT_N][MAT_N]`.
 After adjustment the parameter type is `const int (*)[3]`, "pointer to
 array of 3 `const int`". The argument `a` has type `int (*)[3]` after
-decay. Passing an argument converts it as if by assignment (§6.5.2.2p7),
+decay. Passing an argument converts it as if by assignment (C11 §6.5.2.2p7),
 and the constraint for assigning one pointer to another (§6.5.16.1p1)
 requires that both point to *compatible* types and that the target's
 pointed-to type has all the qualifiers of the source's. That is the rule
@@ -954,7 +954,7 @@ are `int` and `const int`, the unqualified versions are compatible, and
 
 For a pointer to an array, the pointed-to types are `int[3]` and
 `const int[3]`. In C11 a qualifier on an array type applies to its
-elements, not to the array itself (§6.7.3p9), so `const int[3]` is an
+elements, not to the array itself (C11 §6.7.3p9), so `const int[3]` is an
 *unqualified* array type whose elements are `const int`. The qualifier
 sits one level too deep to count as "added at the first level", and the
 two array types are not compatible either, because compatible array types
@@ -973,7 +973,7 @@ qualified, so `int (*)[3]` converts to `const int (*)[3]` just as `int *`
 converts to `const int *`. The same GCC accepts the call silently with
 `-std=c2x -pedantic`.
 
-The course's comment above `matrix_print` summarises all of this:
+The course's comment above `matrix_print` summarizes all of this:
 
 ```c
 /*
@@ -1046,7 +1046,7 @@ mat3_mul(&ma, &mb) returned by value equals matrix_multiply(a, b): yes
 ```
 
 The struct is 36 bytes, like the bare array, on our platform (the
-standard permits trailing padding, §6.7.2.1p17, so this is not
+standard permits trailing padding, C11 §6.7.2.1p17, so this is not
 guaranteed). `copy = ma` copies all nine elements; with bare arrays it
 would not compile, because an array is not a modifiable lvalue
 (§6.3.2.1p1). For large matrices, pass and return by pointer instead.
@@ -1071,7 +1071,7 @@ C11 while `const int (*q)[3] = a;` does not?
 <details><summary>Answer</summary>
 
 `a[0]` decays to `int *`, and converting `int *` to `const int *` adds a
-qualifier to the pointed-to type at the first level, which §6.5.16.1p1
+qualifier to the pointed-to type at the first level, which C11 §6.5.16.1p1
 allows. For `q` the pointed-to type is an array, and the `const` would
 have to be added to the array's element type, one level deeper.
 
@@ -1101,7 +1101,7 @@ program does this.
 ## 4.3 Runtime-Sized Matrices
 
 Real programs read the matrix size from a file or a command line, so
-the column count that §4.2.1 baked into the parameter type is unknown at
+the column count that [§4.2.1](#421-fixed-size-parameters-the-courses-functions) baked into the parameter type is unknown at
 compile time. C99 answered with *variably modified types*, whose array
 bounds are run-time values. This sub chapter uses them for parameters
 and heap matrices and compares them with the flat array and the array of
@@ -1110,7 +1110,7 @@ row pointers.
 ### 4.3.1 Variable-Length Array Parameters
 
 A *variable-length array* (VLA) is an array whose length is a run-time
-expression (§6.7.6.2p4). Its most valuable use is as a parameter type.
+expression (C11 §6.7.6.2p4). Its most valuable use is as a parameter type.
 
 #### The Signature `void f(size_t n, double a[n][n])`
 
@@ -1125,7 +1125,7 @@ static void matmul_rect(size_t n, size_t m, size_t p,
 The parameter `a` is adjusted, as before, to a pointer to its first row,
 here `int (*a)[m]`, and `a[r][k]` computes `r·m + k` with the run-time
 `m`. The bounds are evaluated each time the function is entered
-(§6.7.6.2p5), so one function serves every shape. The size parameters
+(C11 §6.7.6.2p5), so one function serves every shape. The size parameters
 must come first, because an identifier is in scope only after its
 declaration.
 
@@ -1134,7 +1134,7 @@ that the stride is a register value instead of a constant. Unlike a
 NumPy array, the matrix still does not carry its shape: the caller
 passes it, and a wrong size is a bug the compiler cannot catch. What
 VLA parameters add is `a[r][c]` syntax for any size, and a `sizeof` of a
-VLA row computed at run time (§6.5.3.4p2).
+VLA row computed at run time (C11 §6.5.3.4p2).
 
 **Example 4.15** (A VLA-parameter multiply for any shape). The program
 multiplies a 2×3 matrix by a 3×2 matrix, the shapes that make sense for
@@ -1163,9 +1163,9 @@ implementation that takes this option. C23 moved half-way back: variably
 modified *types*, which include VLA parameters and pointers such as
 `double (*h)[n]`, are mandatory again, while automatic VLA *objects*
 (`double tmp[n][n];` inside a function) stay optional. The same section
-of C11 defines `__STDC_NO_COMPLEX__` for `<complex.h>`, which §4.4.2
+of C11 defines `__STDC_NO_COMPLEX__` for `<complex.h>`, which [§4.4.2](#442-complex-matrices-the-pauli-algebra)
 uses. Portable code tests these macros and falls back to flat indexing
-(§4.3.2) if needed.
+([§4.3.2](#432-matrices-on-the-heap)) if needed.
 
 **Example 4.16** (Asking the implementation about optional features).
 The program tests both macros with `#ifdef`:
@@ -1252,7 +1252,7 @@ free(h);
 `h` points to the first row of an n×n matrix that lives in a single
 block. `sizeof(double[n][n])` is evaluated at run time and equals
 `n·n·sizeof(double)`. (The parentheses are required: `sizeof` applied
-to a type name is `sizeof ( type-name )`, §6.5.3p1, so
+to a type name is `sizeof ( type-name )`, C11 §6.5.3p1, so
 `sizeof double[n][n]` does not compile.) One `malloc`, one `free`, rows
 contiguous and in row-major order, and `h[r][c]` indexing with no
 arithmetic by hand. It is the hotel front desk of [§7.1.2](07-dynamic-memory.md#712-the-allocation-functions) handing out
@@ -1275,7 +1275,7 @@ h[3][4] = 0.125 = 1/8 exactly: yes
 ```
 
 The block is 5·5·8 = 200 bytes and rows are 40 bytes apart: the address
-formula of §4.1.2 with a run-time `C`. The test `h[3][4] == 0.125` may
+formula of [§4.1.2](#412-row-major-layout) with a run-time `C`. The test `h[3][4] == 0.125` may
 use `==` because 1/8, a power of two, is exact in binary floating point.
 
 #### Why Not a VLA on the Stack
@@ -1391,7 +1391,7 @@ The three techniques compare as follows:
 For a rectangular matrix the single block wins on every row except
 portability to compilers without VLAs. Row pointers make each access two
 dependent memory loads, the pointer and then the element, and scatter
-the rows across the heap, which defeats the caches of §4.4.1.
+the rows across the heap, which defeats the caches of [§4.4.1](#441-caches-loop-order-and-blocking).
 
 #### Exercises
 
@@ -1626,7 +1626,8 @@ new cache lines does each inner iteration touch for n = 1024?
 
 The inner loop reads `A[i][k]` and updates `C[i][j]`, both down a column
 with stride 8 KiB: two new lines per iteration, 2048 per inner loop.
-This is the worst of the six orders.
+This order and *kji*, which has the same inner loop, are the worst of the
+six.
 
 </details>
 
@@ -1671,7 +1672,7 @@ case.
 
 #### `<complex.h>` and `double complex`
 
-`<complex.h>` (§7.3) defines `complex` as a macro for the keyword
+`<complex.h>` (C11 §7.3) defines `complex` as a macro for the keyword
 `_Complex` and `I` as the imaginary unit (§7.3.1p4), so `3.0 + 4.0 * I`
 is a `double complex`. The functions `creal`, `cimag`, `cabs`, `conj` and
 `cexp` work as in mathematics. Each complex type has the same
@@ -1701,7 +1702,7 @@ They satisfy `σ_x² = σ_y² = σ_z² = 1`, `σ_x σ_y = iσ_z` (and cyclically
 `σ_y σ_z = iσ_x`, `σ_z σ_x = iσ_y`), the commutator `[σ_x, σ_y] = σ_x σ_y
 − σ_y σ_x = 2iσ_z` and the anticommutator `{σ_x, σ_y} = 0`. This is the
 su(2) algebra of spin-½. The program multiplies them with a VLA function
-in the style of §4.3.1:
+in the style of [§4.3.1](#431-variable-length-array-parameters):
 
 ```c
 static void cmatmul(size_t n, double complex a[n][n], double complex b[n][n],
@@ -1727,7 +1728,7 @@ sx sy = i sz, sy sz = i sx, sz sx = i sy exactly: yes
 
 A well-chosen test case has an exactly representable answer, so that any
 difference at all is a bug rather than rounding. The same idea made the
-integer tests of §4.2.2 exact.
+integer tests of [§4.2.2](#422-testing-matrix-code) exact.
 
 #### Exercises
 
@@ -1754,8 +1755,7 @@ difference of 1.1×10⁻¹⁶.
 
 </details>
 
-**Exercise 4.36.** Why may Example 4.26 test with `==` while Exercise
-4.35 needs a tolerance?
+**Exercise 4.36.** Why may Example 4.26 test with `==` while Exercise 4.35 needs a tolerance?
 
 <details><summary>Answer</summary>
 
@@ -1770,10 +1770,10 @@ last place.
 
 - B. W. Kernighan and D. M. Ritchie, *The C Programming Language*, 2nd
   ed., Prentice Hall, 1988.
-- ISO/IEC 9899:2011, *Information technology — Programming languages —
-  C*, ISO, 2011.
+- ISO/IEC 9899:2011, *Information technology — Programming languages — C*,
+  International Organization for Standardization, 2011.
 - R. C. Seacord, *Effective C: An Introduction to Professional C
-  Programming*, No Starch Press, 2020.
+  Programming*, 2nd ed., No Starch Press, 2024.
 - U. Drepper, *What Every Programmer Should Know About Memory*, Red Hat,
   2007.
 - K. Goto and R. A. van de Geijn, *Anatomy of high-performance matrix

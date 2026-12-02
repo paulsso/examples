@@ -117,7 +117,7 @@ No course in computer architecture or compilers is assumed; every term, from
 you need `gcc`, `make` and `python3` on Linux (a virtual machine or the
 Windows Subsystem for Linux works too).
 
-## How the book is organised
+## How the book is organized
 
 Each chapter has four levels, numbered so that any passage can be referred to
 exactly.
@@ -131,20 +131,22 @@ exactly.
 - Each section is made of a few unnumbered **topics**, one idea each, and
   every topic contains at least one **worked example**.
 
-A reference such as §5.2 means sub chapter 2 of Chapter 5, and §5.2.1 a
-section within it. Such references are always links, which become page
-numbers in print; references to the C standard are plain text introduced by
-"C11", so the two never collide.
+A reference such as `§5.2` means sub chapter 2 of [Chapter 5](05-pointers.md), and `§5.2.1` a
+section within it. References to the book's chapters and sections are
+always links, which become page numbers in print; examples and exercises
+are named in plain text. References to the C standard are never links: they
+are plain text, introduced by "C11" (C11 §6.5p2). So an unlinked § always
+means the C standard, and a linked § always means this book.
 
 **Worked examples** are numbered through the chapter as **Example N.j**. An
 example poses a concrete question, works it in prose and code, and shows the
 output of the chapter's program in a shaded block starting with a line such
-as `--- Example 6.3: padding inside Student`. That block is a verbatim copy
+as `--- Example 6.13: The course's Student and TaggedValue`. That block is a verbatim copy
 of the program's output, compared with a fresh run whenever the book is
 built.
 
-**Exercises** are numbered **Exercise N.j.**, three to five at the end of
-every section. They mix programs to write, bugs to find in a short listing,
+**Exercises** are numbered **Exercise N.j.**, at least two and usually three
+to five at the end of every section. They mix programs to write, bugs to find in a short listing,
 outputs to predict before running the code, and conceptual questions (why is
 this undefined, and what might a compiler do with it?). Every exercise has an
 answer or, for open-ended ones, a hint: folded away on the web, printed in
@@ -185,7 +187,7 @@ values, scope and recursion, and the calling convention that passes the first
 six integer arguments in registers. Euclid's algorithm is proved with a loop
 invariant, and Lamé's worst case measured: `gcd(F(n+1), F(n))` takes `n − 1`
 steps. The 64-bit limits are located exactly, `F(92)` and `20!`;
-exponentiation by squaring computes `2⁶²` with 10 multiplications where
+exponentiation by squaring computes `2⁶²` with 9 multiplications where
 `int_power` uses 62; and trial division and the sieve agree that 9592 primes
 lie below 100,000.
 
@@ -257,7 +259,7 @@ shifting too far is undefined (C11 §6.5.7). Two's-complement identities give
 `x & (x − 1)` and `x & −x`; popcount by Kernighan's loop, by SWAR arithmetic
 and by the hardware agree on 65,536 words. Gray codes and the bit-reversal
 behind the fast Fourier transform close the chapter; the FFT matches a direct
-transform to `2.7×10⁻¹⁴` and obeys Parseval's theorem.
+transform to within `10⁻¹³` and obeys Parseval's theorem.
 
 **[Chapter 12](12-advanced-topics.md), Advanced Topics: Variadics, Macros,
 Generic Code and Interfaces.** Variadic functions, whose `float` arguments
@@ -278,30 +280,33 @@ a light dependence, one section or comparison that can be taken on trust.
 | Chapter | Uses | Used by |
 |---|---|---|
 | 1 Fundamentals | (none) | 2, 3, 11, (4), (6), (8), (12) |
-| 2 Functions | 1 | 3, 5, (8), (9), (12) |
-| 3 Arrays and strings | 1, 2 | 4, 5, 9, (7), (10) |
-| 4 Matrices | 3, (1) | (5), (11) |
+| 2 Functions | 1 | 3, 5, (6), (8), (9), (12) |
+| 3 Arrays and strings | 1, 2 | 4, 5, 9, (6), (7), (10) |
+| 4 Matrices | 3, (1) | (5) |
 | 5 Pointers | 2, 3, (4) | 6, 7, 9, 12, (10) |
-| 6 Structs, enums, unions | 5, (1) | 7, 8, 10, 12 |
-| 7 Dynamic memory | 5, 6, (3) | 8, (9), (12) |
-| 8 Data structures | 6, 7, (1), (2) | (12) |
-| 9 Algorithms | 3, 5, (2), (7) | (none) |
-| 10 File I/O | 6, (3), (5) | (none) |
-| 11 Bit manipulation | 1, (4) | (none) |
-| 12 Advanced topics | 5, 6, (1), (2), (7), (8) | (none) |
+| 6 Structs, enums, unions | 5, (1), (2), (3) | 7, 8, 10, 11, 12, (9) |
+| 7 Dynamic memory | 5, 6, (3) | 8, (9), (10), (12) |
+| 8 Data structures | 6, 7, (1), (2) | (9), (12) |
+| 9 Algorithms | 3, 5, (2), (6), (7), (8) | (12) |
+| 10 File I/O | 6, (3), (5), (7) | (11) |
+| 11 Bit manipulation | 1, 6, (10) | (none) |
+| 12 Advanced topics | 5, 6, (1), (2), (7), (8), (9) | (none) |
 
-In a looser sense Chapter 1 underlies every page: its distinction between
+In a looser sense [Chapter 1](01-fundamentals.md) underlies every page: its distinction between
 defined, unspecified and undefined behaviour is used throughout. Some reading
 paths follow.
 
-- **The core**: Chapters 1, 2, 3 and 5, the language itself.
-- **Memory and data structures**: 5, 6, 7, 8, before writing any program
-  that manages its own memory.
-- **Algorithms**: 2, 3, 5, 9, with Chapter 7 for merge sort's buffer.
-- **Systems and data formats**: 6, 10, 11, where layout, byte order and bits
-  meet.
-- **Scientific computing**: 1 (floating point), 4 (matrices and the cache),
-  11 (the FFT) and 12 (integrators behind an interface).
+- **The core**: [Chapter 1](01-fundamentals.md), [Chapter 2](02-functions.md), [Chapter 3](03-arrays-strings.md) and [Chapter 5](05-pointers.md), the language
+  itself.
+- **Memory and data structures**: [Chapter 5](05-pointers.md), [Chapter 6](06-structs-enums-unions.md), [Chapter 7](07-dynamic-memory.md) and
+  [Chapter 8](08-data-structures.md), before writing any program that manages its own memory.
+- **Algorithms**: [Chapter 2](02-functions.md), [Chapter 3](03-arrays-strings.md), [Chapter 5](05-pointers.md) and [Chapter 9](09-algorithms.md), with [Chapter 7](07-dynamic-memory.md)
+  for merge sort's buffer.
+- **Systems and data formats**: [Chapter 6](06-structs-enums-unions.md), [Chapter 10](10-file-io.md) and [Chapter 11](11-bit-manipulation.md), where
+  layout, byte order and bits meet.
+- **Scientific computing**: [Chapter 1](01-fundamentals.md) (floating point), [Chapter 4](04-matrices.md)
+  (matrices and the cache), [Chapter 11](11-bit-manipulation.md) (the FFT) and [Chapter 12](12-advanced-topics.md)
+  (integrators behind an interface).
 
 A semester can take one chapter a week and leave time for a project, such as
 a resizable hash table, a CSV parser or a small allocator.
@@ -348,7 +353,8 @@ ALL THEORY CHECKS PASSED
 **The chapter example programs.** Each chapter has its own program,
 `book/examples/chNN.c`, which includes the course code the same way, computes
 every worked example, and checks every number the chapter states. Each
-example begins with a call such as `example("6.3", "padding inside Student")`,
+example begins with a call such as
+`example("6.13", "The course's Student and TaggedValue")`,
 which prints the `--- Example` header line; the program then prints the
 quoted output and asserts each fact with macros from
 `book/examples/book_check.h`:
@@ -508,7 +514,8 @@ written as in C, `0x3f800000`.
 - ISO/IEC 9899:2011, *Information technology — Programming languages — C*,
   International Organization for Standardization, 2011.
 - K. N. King, *C Programming: A Modern Approach*, 2nd ed., W. W. Norton, 2008.
-- R. C. Seacord, *Effective C*, 2nd ed., No Starch Press, 2024.
+- R. C. Seacord, *Effective C: An Introduction to Professional C
+  Programming*, 2nd ed., No Starch Press, 2024.
 - S. P. Harbison and G. L. Steele, *C: A Reference Manual*, 5th ed., Prentice
   Hall, 2002.
 - R. E. Bryant and D. R. O'Hallaron, *Computer Systems: A Programmer's

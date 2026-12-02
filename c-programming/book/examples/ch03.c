@@ -178,6 +178,24 @@ static bool palindrome_oracle(const char *s)
 }
 
 /* Recursive palindrome on a plain lowercase string (Exercise 3.32). */
+/* is_palindrome's loop, counting the iterations in which the `if (j > 0)`
+ * guard actually stops a decrement (j == 0 at that point). Text of 3.4.2. */
+static int palindrome_guard_hits(const char *s)
+{
+    size_t i = 0, j = strlen(s);
+    int hits = 0;
+    if (j == 0) return 0;
+    j--;
+    while (i < j) {
+        while (i < j && !isalnum((unsigned char)s[i])) i++;
+        while (i < j && !isalnum((unsigned char)s[j])) j--;
+        if (tolower((unsigned char)s[i]) != tolower((unsigned char)s[j])) return hits;
+        i++;
+        if (j > 0) j--; else hits++;
+    }
+    return hits;
+}
+
 static bool pal_rec(const char *s, size_t i, size_t j)
 {
     if (j <= i + 1) return true;
@@ -631,6 +649,8 @@ static void sub_3_4(void)
     }
     CHECK(is_palindrome("Racecar!") && !is_palindrome("hello") && is_palindrome("") &&
           !is_palindrome("ab") && is_palindrome("!!"), "expected verdicts");
+    CHECK(is_palindrome("a!") && palindrome_guard_hits("a!") == 1,
+          "for \"a!\" the j > 0 guard is reached with j == 0: it is required");
 
     /* Example 3.28 --------------------------------------------------------- */
     example("3.28", "count_words as a state machine");

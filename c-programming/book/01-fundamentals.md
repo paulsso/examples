@@ -14,7 +14,7 @@ carefully, it is a tour of the rules that decide whether a C program means
 what its author thinks it means.
 
 Those rules are written in the C standard, ISO/IEC 9899:2011 ("C11"),
-cited here by section (§6.5p2 is section 6.5, paragraph 2). The standard
+cited here by section (C11 §6.5p2 is section 6.5, paragraph 2). The standard
 describes an *abstract machine*, not a processor, and it grades behaviour
 as defined, implementation-defined, unspecified or *undefined*. The
 chapter therefore teaches each feature twice: as you write it, and as the
@@ -25,14 +25,18 @@ text says so, following the conventions of the
 [Introduction](00-introduction.md#conventions).
 
 After this chapter you can write small complete programs, predict the
-type and value of any arithmetic expression, recognise and avoid the
+type and value of any arithmetic expression, recognize and avoid the
 classic undefined behaviours (signed overflow, unsequenced side effects),
 and explain by how much floating-point results differ from exact
-arithmetic. Sub chapter 1.1 follows a program from source file to process;
-1.2 shows how values are stored as bits; 1.3 covers operators and
-conversions; 1.4 decisions and loops; 1.5 rounding in real computations.
+arithmetic. [§1.1](#11-programs-compilers-and-the-abstract-machine)
+follows a program from source file to process;
+[§1.2](#12-types-and-their-representations) shows how values are stored as
+bits; [§1.3](#13-operators-and-conversions) covers operators and conversions;
+[§1.4](#14-control-flow) decisions and loops;
+[§1.5](#15-floating-point-arithmetic-in-practice) rounding in real
+computations.
 The ideas return throughout the book: function calls and the stack in
-Chapter 2, `size_t` indices in [Chapter 3](03-arrays-strings.md), reading
+[Chapter 2](02-functions.md), `size_t` indices in [Chapter 3](03-arrays-strings.md), reading
 an object's bytes in [Chapter 6](06-structs-enums-unions.md), shifts and
 masks in [Chapter 11](11-bit-manipulation.md), macros in
 [Chapter 12](12-advanced-topics.md). Every
@@ -151,7 +155,7 @@ before the compiler sees anything. The parentheses around every parameter
 and around the body protect the substitution from the precedence of the
 surrounding expression (Exercise 1.1). `CHAPTER` shows two more facts: a
 trailing backslash continues the definition, and adjacent string literals
-are joined into one (translation phase 6, §5.1.1.2).
+are joined into one (translation phase 6, C11 §5.1.1.2).
 
 **Example 1.2** (What the preprocessor hands to the compiler). The
 program calls `CHAPTER` and applies the other macros to the sample array
@@ -271,7 +275,7 @@ The as-if rule bites anyone who times code: a benchmark that discards its
 result may measure an empty loop. The remedy is a *sink* that makes the
 result observable, such as a `volatile` object. The qualifier `volatile`
 makes every read and write of the object observable, in program order
-(§6.7.3p7). Its original purpose is *memory-mapped I/O*: a hardware
+(C11 §6.7.3p7). Its original purpose is *memory-mapped I/O*: a hardware
 register at a fixed address, where two stores are two bytes sent down a
 serial line and must not be merged. The same function on a
 `volatile int *` keeps both stores:
@@ -332,7 +336,7 @@ from a volatile variable.
 `volatile` does not order the threads' *other* memory operations, so
 seeing `done` set does not guarantee seeing the data written before it,
 and an unsynchronized concurrent read and write of a non-atomic object is
-a data race, which is undefined (§5.1.2.4p25). Use `_Atomic bool`.
+a data race, which is undefined (C11 §5.1.2.4p25). Use `_Atomic bool`.
 
 </details>
 
@@ -344,12 +348,12 @@ and the grade matters more than any other fact in this chapter.
 
 #### Defined, Implementation-Defined, Unspecified and Undefined
 
-The standard's definitions (§3.4) give four grades:
+The standard's definitions (C11 §3.4) give four grades:
 
 | Kind | What the standard says | Example |
 |---|---|---|
 | Defined | exactly one result | `17 / 5 == 3`, `UINT_MAX + 1u == 0` |
-| Implementation-defined (§3.4.1) | one of several; the compiler documents its choice | `sizeof(int)`, signedness of `char`, `-7 >> 1` |
+| Implementation-defined (C11 §3.4.1) | one of several; the compiler documents its choice | `sizeof(int)`, signedness of `char`, `-7 >> 1` |
 | Unspecified (§3.4.4) | one of several; undocumented, may vary | order of evaluation of function arguments |
 | Undefined (§3.4.3) | no requirements at all | `INT_MAX + 1`, `i = i++ + 1`, reading past an array |
 
@@ -375,7 +379,7 @@ sizeof(int) = 4, sizeof(long) = 8, sizeof(void *) = 8
 
 On ARM Linux plain `char` is unsigned; on 64-bit Windows `long` is 4
 bytes. Right-shifting a negative value is implementation-defined
-(§6.5.7p5); GCC copies the sign bit, so `-7 >> 1` rounds toward minus
+(C11 §6.5.7p5); GCC copies the sign bit, so `-7 >> 1` rounds toward minus
 infinity to −4, while `-7 / 2` truncates to −3. For negative numbers the
 two are not interchangeable. The unspecified case gets its own example in
 [§1.3.4](#134-side-effects-and-sequencing).
@@ -426,7 +430,7 @@ which of `f()` and `g()` runs first in `f() + g()`; (d) `INT_MAX + 1`;
 
 <details><summary>Answer</summary>
 
-(a) Implementation-defined. (b) Undefined (§6.5p2). (c) Unspecified. (d)
+(a) Implementation-defined. (b) Undefined (C11 §6.5p2). (c) Unspecified. (d)
 Undefined (§6.5p5). (e) Defined: `UINT_MAX`. (f) Implementation-defined
 (§6.5.7p5).
 
@@ -440,8 +444,7 @@ correct downward loop.
 
 An unsigned `i >= 0` is always true, so at 0 the decrement wraps to
 `SIZE_MAX` and the loop reads far out of bounds; GCC's `-Wtype-limits`
-(in `-Wextra`) warns. Write `for (size_t i = len; i-- > 0; )`, as Example
-1.32 does.
+(in `-Wextra`) warns. Write `for (size_t i = len; i-- > 0; )`, as Example 1.32 does.
 
 </details>
 
@@ -474,7 +477,7 @@ programs.
 The standard integer types are `char`, `short`, `int`, `long` and
 `long long`, each `signed` or `unsigned`, plus `_Bool` (`bool` after
 `#include <stdbool.h>`). The standard fixes not their sizes but *minimum
-ranges* (§5.2.4.2.1) and an ordering: each type's range contains the
+ranges* (C11 §5.2.4.2.1) and an ordering: each type's range contains the
 previous one's (§6.2.5p8).
 
 | Type | Minimum range (standard) | Width on LP64 |
@@ -490,7 +493,7 @@ macros in `<limits.h>`: `INT_MIN`, `INT_MAX`, `UINT_MAX`, `CHAR_BIT` (bits
 per byte, 8 everywhere today). LP64 (Linux, macOS) makes `long` and
 pointers 64 bits; LLP64 (64-bit Windows) keeps `long` at 32. When an exact
 width matters, use `<stdint.h>`: `int32_t`, `uint64_t`, `uint8_t`
-(Chapters 10 and 11).
+([Chapter 10](10-file-io.md) and [Chapter 11](11-bit-manipulation.md)).
 
 **Example 1.7** (The course's demo_data_types). `demo_data_types` declares
 one variable of each fundamental type, from `char letter = 'A'` to
@@ -509,7 +512,7 @@ double    2.718281828 (size 8 bytes)
 bool      true (size 1 byte)
 ```
 
-`sizeof(char)` is 1 by definition (§6.5.3.4p4): the byte is C's unit of
+`sizeof(char)` is 1 by definition (C11 §6.5.3.4p4): the byte is C's unit of
 size. `long` would be 4 bytes on Windows. `int`'s negative range has one
 more value than its positive range, the fingerprint of two's complement.
 And `float 3.140000` hides the fact that the nearest `float` to 3.14 is
@@ -529,7 +532,7 @@ why one adder serves both kinds, and why the range is asymmetric: of the
 `−x = ~x + 1`, because `x + ~x` is all ones, which is −1.
 
 **Example 1.8** (Bit patterns of int values). Conversion to `unsigned` is
-always defined (modulo 2³², §6.3.1.3p2), so it exposes the bits:
+always defined (modulo 2³², C11 §6.3.1.3p2), so it exposes the bits:
 
 ```text
 --- Example 1.8: Bit patterns of int values
@@ -550,7 +553,7 @@ where trouble starts ([§1.3.2](#132-promotions-and-the-usual-arithmetic-convers
 
 A `char` is a one-byte integer, and a *character constant* such as `'A'`
 is the integer code of the character, 65 in ASCII. Two facts surprise
-newcomers. A character constant has type `int`, not `char` (§6.4.4.4p10),
+newcomers. A character constant has type `int`, not `char` (C11 §6.4.4.4p10),
 so `sizeof 'a'` is 4 (C++ differs). And plain `char` may be signed or
 unsigned; use `unsigned char` for raw bytes.
 
@@ -573,7 +576,7 @@ type of c: char, type of 'a': int, type of c + 1: int
 ```
 
 `'7' − '0' = 7` converts a digit to its value, guaranteed for every
-character set because the digits are contiguous (§5.2.1p3). The letters
+character set because the digits are contiguous (C11 §5.2.1p3). The letters
 are not guaranteed contiguous, so portable code calls `toupper`, as the
 course's `string_to_upper` does
 ([§3.4.1](03-arrays-strings.md#341-characters-and-ctypeh)). `c + 1` is an `int`: the
@@ -599,7 +602,7 @@ what is `(signed char)0xff` here?
 <details><summary>Answer</summary>
 
 `0x80`, the sign bit alone. `0xff` is the `int` 255, out of range for
-`signed char`; the conversion is implementation-defined (§6.3.1.3p3) and
+`signed char`; the conversion is implementation-defined (C11 §6.3.1.3p3) and
 GCC reduces it modulo 2⁸ to −1.
 
 </details>
@@ -623,7 +626,7 @@ Literal numbers have types too, chosen by rules few programmers read, and
 #### Integer Constants Have Types
 
 A decimal constant has the first type in `int`, `long`, `long long` that
-can represent it (§6.4.4.1p5). A suffix `u` makes it unsigned, `l` starts
+can represent it (C11 §6.4.4.1p5). A suffix `u` makes it unsigned, `l` starts
 at `long`, `ll` at `long long`. Octal and hex constants (leading `0` or
 `0x`) alternate signed and unsigned: `int`, `unsigned int`, `long`, …
 Floating constants are `double` unless suffixed `f` or `L`. Two traps: a
@@ -656,7 +659,7 @@ expression.
 `printf` cannot see its arguments' types
 ([§12.1](12-advanced-topics.md#121-variadic-functions)), so each *conversion specification* (`%`, optional flags,
 width, precision and length, then a letter) says what to expect
-(§7.21.6.1):
+(C11 §7.21.6.1):
 
 | Specifier | Argument type | Prints |
 |---|---|---|
@@ -682,7 +685,7 @@ sign, `#` adds a base prefix. The precision is the number of decimals for
 
 `%g` switches to exponent form when the exponent is below −4, so 0.0001
 stays fixed and 0.00001 does not. `%%` prints a percent sign. A mismatch
-between specifier and argument is undefined (§7.21.6.1p9), not a
+between specifier and argument is undefined (C11 §7.21.6.1p9), not a
 conversion: `printf("%d", 3.0)` passes the `double` in a floating-point
 register while `%d` reads an integer register, and prints garbage. GCC's
 `-Wformat` catches such mismatches.
@@ -863,7 +866,7 @@ The course's `demo_operators` walks through the families: arithmetic
 (`&& || !`), increment (`++ --`), compound assignment (`+= -= *= /=` and
 others) and the conditional operator `c ? a : b`, an `if` that yields a
 value. Relational and logical operators yield the `int` 1 or 0
-(§6.5.8p6), and any nonzero scalar counts as true.
+(C11 §6.5.8p6), and any nonzero scalar counts as true.
 
 **Example 1.15** (The course's demo_operators):
 
@@ -893,7 +896,7 @@ printing, because `printf("%d %d", x++, x)` would be undefined
 #### Division Truncates Toward Zero
 
 For integers, `a / b` discards the fractional part, rounding toward zero
-(§6.5.5p6, fixed in C99; C89 left negative cases implementation-defined).
+(C11 §6.5.5p6, fixed in C99; C89 left negative cases implementation-defined).
 `a % b` is then defined so that the identity
 
     (a/b)·b + a%b = a
@@ -921,7 +924,7 @@ negative odd `n`. Test `n % 2 != 0`, or `n % 2 == 0` as
 #### Precedence and Associativity
 
 *Precedence* decides which operator binds first and *associativity*
-groups operators of equal precedence; the grammar of §6.5 defines both.
+groups operators of equal precedence; the grammar of C11 §6.5 defines both.
 Most of it matches algebra, but three places do not.
 The bitwise operators `& ^ |` bind more loosely than `==`, a historical
 accident from before C had `&&`. Shifts bind more loosely than `+`.
@@ -969,8 +972,8 @@ in a condition?
 
 `6 & 3 = 2` (`110 & 011 = 010`), `6 | 3 = 7`, `6 ^ 3 = 5`; both logical
 forms are 1. `&` works on bits and evaluates both operands: `2 & 1` is 0
-although both are "true", and `p & *p` dereferences a null `p` that
-`p && *p` would protect.
+although both are "true", and `(p != NULL) & (*p > 0)` dereferences a null
+`p` that `p != NULL && *p > 0` would protect.
 
 </details>
 
@@ -991,7 +994,7 @@ in widely used library code;
 ### 1.3.2 Promotions and the Usual Arithmetic Conversions
 
 C never adds two `unsigned char`s, or an `int` to a `long`. It first
-converts the operands by the *integer promotions* (§6.3.1.1) and the
+converts the operands by the *integer promotions* (C11 §6.3.1.1) and the
 *usual arithmetic conversions* (§6.3.1.8), which decide whether a
 comparison is true and whether a product overflows.
 
@@ -1002,7 +1005,7 @@ Each integer type has a *rank*: `_Bool` < `char` < `short` < `int` <
 its rank. The promotions apply to any operand whose rank is below that of
 `int` (and to bit-fields of type `_Bool`, `int` or `unsigned int`): if
 `int` can represent every value of the original type, the operand becomes
-`int`, otherwise `unsigned int` (§6.3.1.1p2). On every common platform
+`int`, otherwise `unsigned int` (C11 §6.3.1.1p2). On every common platform
 this means `char`, `short` and their unsigned versions become `int`.
 Arithmetic in C therefore never happens in a type narrower than `int`, the
 size the hardware's registers handle most naturally. An analogy is a
@@ -1025,7 +1028,7 @@ Even unary minus promotes: `-uc1` is the `int` −200.
 #### The Usual Arithmetic Conversions
 
 After promotion, a binary operator with operands of different types
-converts them to a common type, in this order (§6.3.1.8):
+converts them to a common type, in this order (C11 §6.3.1.8):
 
 1. If either operand is floating, convert to the wider floating type
    (`long double`, then `double`, then `float`).
@@ -1135,7 +1138,7 @@ difference is one of the most consequential rules in C.
 
 #### Unsigned Arithmetic Wraps
 
-Unsigned arithmetic is arithmetic modulo 2ᴺ (§6.2.5p9): "a computation
+Unsigned arithmetic is arithmetic modulo 2ᴺ (C11 §6.2.5p9): "a computation
 involving unsigned operands can never overflow", because results are
 reduced modulo one more than the largest value. The odometer of
 [§1.2.1](#121-the-integer-types) rolls over, by definition.
@@ -1156,7 +1159,7 @@ checks for before calling `malloc`.
 
 #### Signed Overflow Is Undefined
 
-Signed overflow is undefined behaviour (§6.5p5), even though C23 now
+Signed overflow is undefined behaviour (C11 §6.5p5), even though C23 now
 mandates a two's-complement *representation*: how values are stored and
 what overflow does are separate questions. Converting an out-of-range value *to* a
 signed type is merely implementation-defined (§6.3.1.3p3), and GCC
@@ -1236,7 +1239,7 @@ once with `-fsanitize=undefined -fno-sanitize-recover` and once with
 arithmetic. To an unsigned type they are defined (modulo 2ᴺ); to a signed
 type, implementation-defined; from floating to integer, they truncate
 toward zero, and are undefined if the truncated value does not fit
-(§6.3.1.4p1):
+(C11 §6.3.1.4p1):
 
 ```text
 --- Example 1.24: Converting out-of-range values
@@ -1280,7 +1283,7 @@ square root is 46340: `46340² = 2147395600 ≤ INT_MAX`, while
 <details><summary>Answer</summary>
 
 `|INT_MIN| = 2³¹` exceeds `INT_MAX = 2³¹ − 1`, so negating it overflows
-(§7.22.6.1 says so explicitly for `abs`). `(unsigned short)70000` is
+(C11 §7.22.6.1 says so explicitly for `abs`). `(unsigned short)70000` is
 `70000 − 65536 = 4464`, defined; `(short)40000` is
 `40000 − 65536 = −25536`, implementation-defined.
 
@@ -1296,7 +1299,7 @@ take place relative to each other, and leaves some combinations undefined.
 
 A *side effect* is a change to the state of the execution environment:
 modifying an object, writing to a file, accessing a volatile object
-(§5.1.2.3p2). Assignment and the increment operators are expressions with
+(C11 §5.1.2.3p2). Assignment and the increment operators are expressions with
 side effects. Postfix `x++` yields the *old* value of `x` and, as a side
 effect, increments it; prefix `++x` yields the *new* value.
 
@@ -1314,13 +1317,13 @@ same thing, and an optimizing compiler generates identical code.
 #### Unsequenced and Indeterminately Sequenced Evaluations
 
 C11 replaced "sequence points" with a *sequenced-before* relation
-(§5.1.2.3p3). Two evaluations are sequenced (one finishes first),
+(C11 §5.1.2.3p3). Two evaluations are sequenced (one finishes first),
 *indeterminately sequenced* (one finishes first, unspecified which), or
 *unsequenced* (they may overlap). The rules that bite:
 
 - If a side effect on a scalar object is unsequenced relative to another
   side effect, or to a value computation using the same object, the
-  behaviour is **undefined** (§6.5p2). `i = i++ + 1`, `a[i] = i++` and
+  behaviour is **undefined** (C11 §6.5p2). `i = i++ + 1`, `a[i] = i++` and
   `printf("%d %d", x++, x)` are all UB.
 - The order in which function arguments are evaluated is **unspecified**,
   and calls are indeterminately sequenced with each other: they do not
@@ -1356,7 +1359,7 @@ written in one argument and read in another.
 
 Four operators sequence their left operand before the right: `&&`, `||`,
 the conditional `?:` (the condition before the chosen branch) and the
-comma operator (§6.5.13–§6.5.17). `&&` and `||` also *short-circuit*:
+comma operator (C11 §6.5.13–§6.5.17). `&&` and `||` also *short-circuit*:
 they skip the right operand when the left one decides the result, which
 makes guards such as `p != NULL && *p > 0` safe.
 
@@ -1418,7 +1421,7 @@ The macro text names `a` twice, so `i++` appears twice in the expansion
 and runs twice when it is the larger value. A function evaluates each
 argument once:
 `static inline int max_int(int a, int b) { return a > b ? a : b; }`.
-C11's `_Generic` can dispatch such functions by type (Chapter 12).
+C11's `_Generic` can dispatch such functions by type ([Chapter 12](12-advanced-topics.md)).
 
 </details>
 
@@ -1428,7 +1431,7 @@ Statements run one after another unless a *control-flow* statement says
 otherwise. C has two kinds: *selection* (`if`, `switch`) chooses among
 paths, and *iteration* (`for`, `while`, `do`) repeats one. Both test a
 *controlling expression* of scalar type, which is true when it compares
-unequal to 0 (§6.8.4.1p2, §6.8.5p4).
+unequal to 0 (C11 §6.8.4.1p2, §6.8.5p4).
 
 ### 1.4.1 Selection
 
@@ -1454,7 +1457,7 @@ static const char *classify_number(int n)
 }
 ```
 
-A string literal has *static storage duration* (§6.4.5p6), so returning
+A string literal has *static storage duration* (C11 §6.4.5p6), so returning
 a pointer to it is safe, unlike a pointer to a local array
 ([Chapter 5](05-pointers.md)).
 Always use braces: an `else` belongs to the nearest unmatched `if`,
@@ -1544,7 +1547,7 @@ else
 <details><summary>Answer</summary>
 
 `x is not positive`, which is false. The `else` belongs to the inner
-`if` (§6.8.4.1p3), despite the indentation. GCC's `-Wdangling-else` (in
+`if` (C11 §6.8.4.1p3), despite the indentation. GCC's `-Wdangling-else` (in
 `-Wall`) suggests explicit braces, which remove the ambiguity.
 
 </details>
@@ -1556,7 +1559,7 @@ first, and what does it return for 0 and 8?
 <details><summary>Answer</summary>
 
 It must check `day >= 1 && day <= 7` before indexing `names[day - 1]`;
-reading outside the array is undefined (Chapter 3). For 0 and 8 it
+reading outside the array is undefined ([Chapter 3](03-arrays-strings.md)). For 0 and 8 it
 returns `"invalid day"`, as the `switch` version's `default` does.
 
 </details>
@@ -1881,7 +1884,7 @@ is built on it.
 The rounding error `a + b − s` of a correctly rounded sum is itself
 representable. With `|b| ≤ |a|`, `z = s − a` is exact: by Sterbenz' lemma
 when the signs agree (`s` lies between `a` and `2a`), and by a short case
-analysis on exponents otherwise (Higham 2002, §4.3). Then `b − z` equals
+analysis on exponents otherwise (Higham 2002, section 4.3). Then `b − z` equals
 the representable error, so it too is computed exactly. The example
 program checks `e` against `long double`.
 
@@ -1913,14 +1916,15 @@ difference gives `5.0000380724668503e-07`, wrong in the sixth digit.
 
 ## Further reading
 
-- ISO/IEC 9899:2011, *Programming Languages — C*, International
-  Organization for Standardization, 2011. The final public draft N1570 is
-  the usual working reference.
+- ISO/IEC 9899:2011, *Information technology — Programming languages — C*,
+  International Organization for Standardization, 2011. The final public
+  draft N1570 is the usual working reference.
 - B. W. Kernighan and D. M. Ritchie, *The C Programming Language*, 2nd
   ed., Prentice Hall, 1988.
 - S. P. Harbison and G. L. Steele, *C: A Reference Manual*, 5th ed.,
   Prentice Hall, 2002.
-- R. C. Seacord, *Effective C*, 2nd ed., No Starch Press, 2024.
+- R. C. Seacord, *Effective C: An Introduction to Professional C
+  Programming*, 2nd ed., No Starch Press, 2024.
 - X. Wang, H. Chen, A. Cheung, Z. Jia, N. Zeldovich and M. F. Kaashoek,
   *Undefined Behavior: What Happened to My Code?*, Proceedings of APSys,
   2012.

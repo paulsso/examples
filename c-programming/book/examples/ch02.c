@@ -987,6 +987,18 @@ int main(void)
         int s93 = gcd_steps_u64(b, a);
         printf("gcd steps (F93, F92) in unsigned long long: %d\n", s93);
         CHECK(b == 12200160415121876738ULL && s93 == 91, "91 steps");
+        int s93swap = gcd_steps_u64(a, b);
+        printf("gcd steps (F92, F93), arguments swapped: %d\n", s93swap);
+        CHECK(s93swap == 92, "swapped arguments: one extra step, 92 steps and 93 calls");
+
+        /* Exercise 2.26 / Example 2.21: with a < b the first step only swaps */
+        {
+            int f46 = (int)fibonacci(46), f45 = (int)fibonacci(45);
+            reset_counters();
+            int g = gcd_counted(f45, f46);
+            printf("gcd(F45, F46) = %d: %d steps, depth %d\n", g, gcd_steps(f45, f46), g_max_depth);
+            CHECK(g == 1 && gcd_steps(f45, f46) == 45 && g_max_depth == 46, "a < b: 45 steps, depth 46");
+        }
         CHECK(b + a < b, "F(94) does not fit in 64 bits (it wraps)");
 
         /* Exercise 2.27: lcm */
