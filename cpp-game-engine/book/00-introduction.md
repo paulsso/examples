@@ -241,8 +241,8 @@ is 2.793 s behind, where `double` is off by 1.82·10⁻⁸ s.
 `std::function`, deferred dispatch and key-to-action mapping. An RAII
 `Subscription` ties a handler's lifetime to its subscriber's scope: audio
 hears 2 hits while the UI, unsubscribed after the first, sees 12 damage. A
-double-buffered queue turns a `Ping`/`Pong` cycle, which would hang the
-course's `dispatch()`, into 1 event per frame.
+double-buffered queue, which the course's `dispatch()` now uses, turns a
+`Ping`/`Pong` cycle that would hang a first version into 1 event per frame.
 
 **[Chapter 11](11-collision-physics.md), Collision and Physics.** Boxes,
 circles, push-out, and the semi-implicit Euler step of `integrate`. On the
