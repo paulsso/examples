@@ -807,8 +807,8 @@ int main()
         /* The quoted run from the book's platform. */
         CHECK_CLOSE(74.5 / 24.1, 3.09, 2e-3, "3.09x");
         CHECK_CLOSE(4e6 * 10 * 64 / (74.5e-3) / 1e9, 34.4, 2e-3, "34.4 GB/s");
-        CHECK_CLOSE(4e6 * 10 * 24 / 39.9e9 * 1e3, 24.1, 3e-3, "39.9 GB/s of SoA traffic is 24.1 ms");
-        CHECK_CLOSE(8.0 / 3.0 * 39.9 / 34.4, 3.09, 2e-3, "speedup = traffic ratio x rate ratio");
+        CHECK_CLOSE(4e6 * 10 * 24 / (24.1e-3) / 1e9, 39.8, 2e-3, "39.8 GB/s of SoA traffic in 24.1 ms");
+        CHECK_CLOSE(8.0 / 3.0 * 39.8 / 34.4, 3.09, 2e-3, "speedup = traffic ratio x rate ratio");
     }
 
     example("7.24", "Memory instructions per four particles");

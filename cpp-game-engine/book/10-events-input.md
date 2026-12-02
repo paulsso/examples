@@ -7,7 +7,8 @@ and the quest system checks whether the goblin was a target. If combat
 called each of these directly, it would `#include` all of them, and every
 new system would mean editing combat again. The *event bus* breaks this
 web: combat announces "entity 42 took 12 damage" to the bus, and whoever
-cares has told the bus in advance that it wants to hear about damage. Input works the same way at the edge of the engine: the
+cares has told the bus in advance that it wants to hear about damage.
+Input works the same way at the edge of the engine: the
 keyboard announces "the `w` key went down", and a single table turns that
 into the action `Jump` that gameplay understands.
 
@@ -36,7 +37,8 @@ above all the fixed-step loop of [Chapter 9](09-game-loop.md).
 All examples come from `book/examples/ch10.cpp`, which includes the
 course's `main.cpp`, checks every number quoted here, and runs under
 AddressSanitizer and UndefinedBehaviorSanitizer, so code with undefined
-behaviour appears only in fragments that are never run. The platform is x86-64 Linux, GCC 13.3, libstdc++ and the Itanium C++
+behaviour appears only in fragments that are never run.
+The platform is x86-64 Linux, GCC 13.3, libstdc++ and the Itanium C++
 ABI; sizes and allocation counts quoted for `std::function` and
 `std::variant` are properties of that library.
 
@@ -264,7 +266,7 @@ pointer:
 **Example 10.3** (One handler type, three kinds of callable). The course's
 bus accepts a free function, a capturing lambda, and a member function
 bound to an object with C++20's `std::bind_front` (C++20
-[func.bind.partial]):
+[func.bind.front]):
 
 ```cpp
 bus.subscribe(EventType::EntityDamaged, log_damage);                      // free function
@@ -394,7 +396,7 @@ stores next to the storage. `std::visit` (C++20 [variant.visit]) calls the
 overload of a visitor that matches the current alternative, and fails to
 compile if some alternative has no matching overload.
 [§5.4.1](05-polymorphism.md#541-closed-sets-with-stdvariant) used it for a
-closed set of enemies; here the closed set is the events. The tagged union
+closed set of shapes; here the closed set is the events. The tagged union
 of the C book, §6.4.1, is the same layout with the tag maintained by hand.
 
 **Example 10.5** (One variant instead of two ints). Three event structs
@@ -1468,9 +1470,9 @@ replay: x 56, shots 401, checksum ead94828
 ```
 
 Ninety-two entries reproduce six hundred steps exactly, including the
-FNV-1a checksum of the final state, the same state hash that
-[§9.4.3](09-game-loop.md#943-a-testable-deterministic-loop) used to
-compare replays. The seed makes the "player"
+32-bit FNV-1a checksum of the final state, the hash family that
+[§9.4.3](09-game-loop.md#943-a-testable-deterministic-loop) used, in its
+64-bit form, to compare replays. The seed makes the "player"
 reproducible too: `std::mt19937` is fully specified by the standard
 (C++20 [rand.predef]), so this output is the same with every conforming
 library. A replay breaks as soon as anything outside the log influences a

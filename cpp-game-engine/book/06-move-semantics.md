@@ -6,8 +6,8 @@ objects travel as pointers, and the C book, §7.2, solved the resulting
 *ownership* problem by discipline: every `malloc` has exactly one matching
 `free`, and the programmer tracks which pointer is the owner. C++ keeps
 the objects as values, so a vertex buffer can be returned from a function
-or stored in a `std::vector` like an `int`. That raises a new question. If a value is copied whenever it is
-passed around, a 4 MB buffer is duplicated on every hand-off. *Move
+or stored in a `std::vector` like an `int`. That raises a new question.
+If a value is copied whenever it is passed around, a 4 MB buffer is duplicated on every hand-off. *Move
 semantics* answers it: when the source is about to be thrown away anyway,
 the destination takes over the source's internals instead of duplicating
 them, and the cost drops from proportional to the size of the data to a
@@ -750,7 +750,8 @@ WithDtor { Tracer t; ~WithDtor(); }        copies 1  moves 0  is_move_constructi
 WithCopy { Tracer t; WithCopy(const&); }   copies 1  moves 0  is_move_constructible true
 ```
 
-Only `Plain` moves; Chapter 2's `PixelBuffer`, which follows the rule of
+Only `Plain` moves; the `PixelBuffer` of
+[§2.4.1](02-classes-raii.md#241-ownership-and-copying), which follows the rule of
 three, likewise copies whenever it is "moved". `std::is_move_constructible`
 reports `true` for all three, because it asks only whether a `T` can be *constructed from an
 rvalue* `T`, and a copy constructor can do that. The fix for `WithDtor` is

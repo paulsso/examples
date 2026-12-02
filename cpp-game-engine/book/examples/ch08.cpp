@@ -924,8 +924,9 @@ int main()
                     double(vel.writes()) / double(ops));
         CHECK(ops == 2500 && aw.migrations() == 2500 && aw.locations_consistent(), "2500 migrations");
         /* Bounds: a migration appends a full row (entity + 2 or 3 columns) and
-         * may fill the hole in the old table (entity + 2 or 3 columns more). */
-        CHECK(aw_writes >= 3 * ops && aw_writes <= 8 * ops, "between 3 and 8 writes per migration");
+         * may fill the hole in the old table with a row of the other width
+         * ({P,H} <-> {P,V,H}): at least 3 writes, at most 4 + 3 = 7. */
+        CHECK(aw_writes >= 3 * ops && aw_writes <= 7 * ops, "between 3 and 7 writes per migration");
         /* Sparse set: insert = 3 writes; erase = 1, or 4 when it fills a hole. */
         CHECK(vel.writes() >= 3 * (ops / 2) + 1 * (ops / 2) && vel.writes() <= 3 * (ops / 2) + 4 * (ops / 2),
               "between 2 and 3.5 writes per toggle");

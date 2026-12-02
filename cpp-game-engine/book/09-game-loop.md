@@ -467,7 +467,8 @@ Vec2 render_pos = lerp(prev_pos, pos, alpha);
 Think of a coin-operated machine: frame time is coins dropped in, each
 step costs one token of `Δ`, and the accumulator is the change in the
 tray. A long frame pays for several steps, a short one perhaps for none.
-The physics never sees a step of any size but `Δ`. The change, `alpha = accumulator/Δ` in [0, 1), says how
+The physics never sees a step of any size but `Δ`. The change as a
+fraction of one token, `alpha = accumulator/Δ` in [0, 1), says how
 far real time has moved into the next, not yet simulated, step;
 [§9.3.2](09-game-loop.md#932-interpolation-the-first-order-hold) explains
 how the renderer uses it.
@@ -972,7 +973,8 @@ there is no earlier state to show.)
 *Angles wrap around.* A heading going from 350° to 10° turned 20°
 through north; blending the numbers goes the long way, through 180°. The
 fix is to blend along the shortest arc: reduce the difference to
-(−180°, 180°] with `std::remainder(b − a, 360)`, blend, and wrap. (3D
+[−180°, 180°] with `std::remainder(b − a, 360)` (both ends occur only for
+an exactly opposite heading), blend, and wrap. (3D
 rotations use quaternion `slerp` for the same reason; see
 [§3.4.3](03-game-math.md#343-interpolating-rotations).)
 
@@ -1116,7 +1118,8 @@ steps: a linear recurrence with slope `c/Δ`. If `c < Δ` the slope is
 below 1 and `n` settles to the fixed point `n* = (R/Δ)/(1 − c/Δ)`. If
 `c > Δ` the slope exceeds 1 and every deviation is multiplied: more
 steps make the frame longer, which demands more steps. This is the
-*spiral of death*, debt at an interest rate above 100 %.
+*spiral of death*: debt that grows faster than it is repaid. With
+`c = 1.2Δ` it compounds at 20 % per frame.
 
 **Example 9.23** (The spiral of death). `R = Δ`, `c = 1.2 Δ`, integer
 ticks with `Δ` = 100.
@@ -1317,7 +1320,9 @@ and shows the payoff for replays.
 A loop that takes its clock as a template parameter runs on `FakeClock`
 in tests and `steady_clock` in the game, at no run-time cost: each
 instantiation calls its clock's static `now()` directly. This is the
-*policy* style of [§4.3.3](04-templates-stl.md#433-lambdas-and-function-objects); a virtual `IClock::now()` would allow
+template-parameter technique of
+[§4.3.3](04-templates-stl.md#433-lambdas-and-function-objects), often called a
+*policy*; a virtual `IClock::now()` would allow
 switching clocks at run time, which a game never needs, at the price of
 an indirect call.
 
@@ -1369,8 +1374,8 @@ a frame can run 15. Each hitch dropped 550 ms, 8.25 s in all.
 A *replay* records the player's inputs and plays them back; *lockstep*
 multiplayer sends only inputs. Both need bit-identical states from the
 same inputs, checked by *hashing* the state every frame (here with
-FNV-1a, a simple byte-wise hash). A fixed step makes the simulation a pure function of inputs
-and step count; frame times drop out of it.
+FNV-1a, a simple byte-wise hash). A fixed step makes the simulation a
+pure function of inputs and step count; frame times drop out of it.
 
 **Example 9.30** (Bit-identical replays need a fixed step). A ball thrown
 sideways is simulated for one second on a 60 Hz and a 40 Hz display,

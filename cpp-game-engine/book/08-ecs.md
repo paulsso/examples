@@ -121,8 +121,9 @@ struct HealthComp {
 
 "Plain data" has a precise meaning in C++, and it is worth stating,
 because it is what lets an engine store, copy and move components in bulk.
-Each of these types is an *aggregate* (C++20 [dcl.init.aggr]): no
-user-declared constructors, no virtual functions, no private members, so
+Each of these types is an *aggregate* (C++20 [dcl.init.aggr]): it has no
+user-declared constructors, no virtual functions, no private or protected
+data members and no base classes, so
 `HealthComp{ 30 }` initializes `hp` directly, member by member, exactly as
 a C `struct` initializer would. Each is *trivially copyable* (C++20
 [class.prop]): copying one is the same as copying its bytes with
@@ -306,7 +307,8 @@ the bucket index `hash mod bucket_count`. Second, the iteration order here
 is the reverse of the insertion order; another library, or another set of
 keys, gives another order, which is why the standard leaves it
 unspecified. Third, the *load factor* `size / bucket_count` stays at or
-below `max_load_factor()`, which is 1.0 by default (C++20 [unord.req]);
+below `max_load_factor()`, which is 1.0 by default (C++20 [unord.req]; the
+default 1.0 is in [unord.map.cnstr]);
 when an insertion would exceed it, the table *rehashes* into more buckets.
 
 #### Reading a Component: find, contains and the operator[] Trap
@@ -490,8 +492,8 @@ survivors identical: yes; survivors: 1 2 4 5 7 8 10
 
 All three remove entities 3, 6 and 9. Only `reap_system` can call the
 general `destroy_entity`, though: the other two must erase from the walked
-table through its iterator and from the other tables by key. Collecting first separates the decision ("who dies") from the
-structural change ("remove them"), and that separation is the pattern
+table through its iterator and from the other tables by key. Collecting
+first separates the decision ("who dies") from the structural change ("remove them"), and that separation is the pattern
 this chapter meets again in [§8.3.2](08-ecs.md#832-batching-structural-changes).
 
 DOCUMENTATION.md says that destroying while iterating "would invalidate
@@ -1159,11 +1161,10 @@ after the flush: every entity visited once: yes; migrations 8; index consistent:
 ```
 
 Every entity is visited once and all eight migrate. Production engines
-do the same: Unity's DOTS has
-`EntityCommandBuffer`, flecs defers operations during iteration and
-merges them at sync points, and Bevy queues `Commands` and applies them at
-a later sync point. Batching also helps performance, because the engine can sort
-the commands by destination table and move many rows at once. [Chapter 14](14-concurrency.md)
+do the same: Unity's DOTS has `EntityCommandBuffer`, flecs defers
+operations during iteration and merges them at sync points, and Bevy
+queues `Commands` and applies them at a later sync point. Batching also
+helps performance, because the engine can sort the commands by destination table and move many rows at once. [Chapter 14](14-concurrency.md)
 adds one more reason: when systems run on several threads, a per-thread
 command buffer is how they request structural changes without locking the
 tables.
@@ -1343,7 +1344,7 @@ sparse set: 2500 toggles, 6875 writes (2.75 per toggle)
 
 A migration writes the full row into the destination (entity id plus
 two or three components) and, unless the row was last, fills the hole in
-the source with another full row, between 3 and 8 writes; the program
+the source with another full row, between 3 and 7 writes; the program
 checks those bounds. The sparse set writes three values per insertion and
 one or four per removal. The ratio here is about 2, with only three
 components; it grows in proportion to the number of components an entity

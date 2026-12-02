@@ -712,14 +712,16 @@ The arena returns bytes, not objects, yet the course's demo casts them to
 `float*` and writes `positions[0] = 1.5f`. Is there a `float` there?
 
 For simple types C++20 says yes. *Implicit-lifetime types* (C++20
-[basic.types]) include scalars, arrays, and classes like `Vec2` with a
-trivial destructor and a trivial constructor. Creating an array of
+[basic.types]) include scalars, arrays, aggregates such as `Vec2`, and
+classes with a trivial destructor and at least one trivial eligible
+constructor (C++20 [class.prop]; for `Vec2` its copy constructor, since its
+default constructor is not trivial, [§3.1.1](03-game-math.md#311-the-vec2-struct)). Creating an array of
 `unsigned char`, as `new unsigned char[capacity]` does, *implicitly
 creates* objects of such types in it as needed to give the program defined
 behaviour (C++20 [intro.object]). That rule, adopted for C++20 from
 proposal P0593, blessed what C programmers always did with `malloc`.
 
-A type with a non-trivial constructor or destructor, such as one holding a
+A type with a non-trivial destructor, such as one holding a
 `std::string`, gets no implicit creation. Its lifetime must be started with
 placement new or C++20's `std::construct_at` (C++20
 [specialized.construct]) and ended with `std::destroy_at` or
@@ -1195,7 +1197,7 @@ columns:
 | Layout | time | line traffic | rate |
 |---|---|---|---|
 | AoS | 74.5 ms | 64 B × 4·10⁷ | 34.4 GB/s |
-| SoA | 24.1 ms | 24 B × 4·10⁷ | 39.9 GB/s |
+| SoA | 24.1 ms | 24 B × 4·10⁷ | 39.8 GB/s |
 
 The speedup is `74.5 / 24.1 = 3.09`, against the model's 2.67. Both rates
 exceed the 9.1 GB/s streaming figure because the arrays, 128 MB and 64 MB,
@@ -1244,13 +1246,13 @@ SoA, 4 lanes: 6 loads/stores; AoS, 2 lanes: 12; ratio 2
 
 Fewer instructions per particle let the core run further ahead and keep
 more loads in flight, which by Little's law means more bandwidth: SoA
-reached 39.9 GB/s of traffic, AoS 34.4. SoA moves fewer bytes *and* moves
-them faster, and the product `2.67 × 39.9/34.4 ≈ 3.09` is the measured
+reached 39.8 GB/s of traffic, AoS 34.4. SoA moves fewer bytes *and* moves
+them faster, and the product `2.67 × 39.8/34.4 ≈ 3.09` is the measured
 speedup.
 
 Vectorization is not automatic. GCC vectorized THEORY's SoA loop at `-O2`
 because it had been inlined where the four arrays were visibly distinct and
-the trip count, 4 000 000, a known multiple of 4. The same loop as a
+the trip count, 4 000 000, was a known multiple of 4. The same loop as a
 separate function taking four `std::vector<float>&` stays scalar at `-O2`:
 the vectors might share storage, and GCC's `-O2` cost model adds neither
 run-time overlap checks nor a remainder loop. At `-O3` it is vectorized.
@@ -1303,7 +1305,8 @@ floating-point addition is not associative.
 
 The last sub chapter turns the measurements into practice: what a frame can
 afford, how to measure without fooling yourself, and how the standard
-library supports the allocation patterns of §7.2.
+library supports the allocation patterns of
+[§7.2](07-memory-performance.md#72-custom-allocators).
 
 ### 7.4.1 Budgets and Honest Measurement
 
@@ -1313,7 +1316,8 @@ section supplies both.
 #### The Frame Budget
 
 At 60 frames per second a frame has `1000/60 ≈ 16.667` ms for everything.
-Expressing costs in that budget makes the numbers of §7.1 concrete.
+Expressing costs in that budget makes the numbers of
+[§7.1](07-memory-performance.md#71-the-memory-hierarchy) concrete.
 
 **Example 7.25** (The frame budget in cache misses).
 
@@ -1504,7 +1508,7 @@ hand-over needs the synchronization of
 - U. Drepper, *What Every Programmer Should Know About Memory*, Red Hat,
   2007.
 - J. L. Hennessy and D. A. Patterson, *Computer Architecture: A
-  Quantitative Approach*, 6th ed., Morgan Kaufmann, 2017.
+  Quantitative Approach*, 6th ed., Morgan Kaufmann, 2019.
 - S. Williams, A. Waterman and D. Patterson, *Roofline: An Insightful
   Visual Performance Model for Multicore Architectures*, Communications of
   the ACM, 2009.
