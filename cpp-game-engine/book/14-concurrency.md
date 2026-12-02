@@ -8,7 +8,7 @@ that budget. The standard answer is a *job system*: a fixed set of
 *worker threads* that take short tasks (*jobs*) from a queue and run them.
 The physics step becomes a few dozen jobs, one per batch of bodies; a
 texture decode becomes one job that finishes whenever it finishes. The
-course's `ThreadPool` in `main.cpp` is such a system in about sixty lines,
+course's `ThreadPool` in `main.cpp` is such a system in under ninety lines,
 and `demo_job_system` uses it for a parallel sum and a shared counter.
 
 Concurrency is also the part of C++ where "it ran fine" proves least. Two
@@ -669,7 +669,8 @@ every production job system", and every line of it has a reason.
 #### Submitting Jobs and the Worker Loop
 
 The constructor starts `thread_count` workers with
-`workers_.emplace_back([this] { worker_loop(); })`. The lambda captures
+`workers_.emplace_back([this] { worker_loop(); })`, in a `try` block whose
+handler is the subject of Exercise 14.10. The lambda captures
 `this`, so the pool must never move. It cannot anyway: its user-declared destructor
 and deleted copy operations mean that no move operations are declared
 ([§6.2.2](06-move-semantics.md#622-what-the-compiler-declares-for-you)),
@@ -771,8 +772,8 @@ one job per chunk of components, a barrier between dependent systems.
 
 #### Shutdown, Exceptions and the Destructor
 
-The destructor sets `stopping_` under the lock, wakes all workers and joins
-them. The lock is not pedantry. Without it, a worker could evaluate its
+The destructor calls the private `stop_and_join()`, which sets `stopping_`
+under the lock, wakes all workers and joins them. The lock is not pedantry. Without it, a worker could evaluate its
 predicate (false), the destructor could then set the flag and notify, and
 the worker could go to sleep having missed the only notification it will
 ever get; the join would wait forever. The worker exits only when
@@ -806,9 +807,10 @@ wasteful for "decode the next level's music" when the player has quit.
 
 #### Exercises
 
-**Exercise 14.10.** The constructor's third `emplace_back` throws
-`std::system_error` because the operating system refuses to create another
-thread. What happens, and how would you fix it?
+**Exercise 14.10.** In the course's first version the constructor was the
+bare loop of `emplace_back` calls, with no `try`. Its third `emplace_back`
+throws `std::system_error` because the operating system refuses to create
+another thread. What happens, and how would you fix it?
 
 <details><summary>Answer</summary>
 
@@ -816,8 +818,10 @@ The constructor did not complete, so `~ThreadPool` does not run, but the
 constructed members are destroyed, including two joinable `std::thread`s:
 `std::terminate`. Fix: wrap the loop in `try`; in the handler set
 `stopping_` under the lock, `notify_all`, join the started threads, and
-rethrow. Switching to `std::jthread` alone would hang instead: the
-workers sleep on `work_available_` and never look at a stop token.
+rethrow. The course's `main.cpp` now does exactly this, with the handler
+calling the same `stop_and_join()` as the destructor. Switching to
+`std::jthread` alone would hang instead: the workers sleep on
+`work_available_` and never look at a stop token.
 
 </details>
 
@@ -1085,10 +1089,10 @@ bandwidth-bound: at `-O2`, GCC 13 does not vectorize this widening
 Four threads reached 7.4 GB/s, still below one core's streaming rate. The
 numbers show sublinear scaling caused by resources the threads share
 (bandwidth, the L3 mesh, and on a virtual machine the host underneath),
-but they do not isolate a bandwidth ceiling. THEORY.md calls the shape "a
-bandwidth ceiling, not a serial fraction": the second half is certain from
-Example 14.17, the first is the likeliest explanation, not a measured
-fact. A cleaner experiment would vectorize the loop and use data larger
+but they do not isolate a bandwidth ceiling. THEORY.md reads them the same
+way: that the shape is not a serial fraction is certain from
+Example 14.17, while a shared-bandwidth ceiling is the likeliest
+explanation, not a measured fact. A cleaner experiment would vectorize the loop and use data larger
 than the 260 MiB L3.
 
 **Example 14.19** (Parallel sum on 1, 2 and 4 threads). The program sums
@@ -1190,9 +1194,10 @@ std::hardware_destructive_interference_size = 64
 
 `Packed`'s counters lie at offsets 0 to 24, and the program checks that
 all four addresses fall in one 64-byte block; each `Padded` counter has a
-line of its own. THEORY.md's `Packed` has no `alignas`, so its alignment
-is 8 and the 32-byte object can straddle two lines, splitting the four
-counters between two lines. Aligning it makes "one line" a guarantee.
+line of its own. Without the `alignas`, as in an earlier version of
+THEORY.md's `Packed`, its alignment would be 8 and the 32-byte object
+could straddle two lines, splitting the four counters between them.
+Aligning it makes "one line" a guarantee.
 
 #### Measuring False Sharing
 

@@ -615,7 +615,7 @@ permutation (Sattolo's algorithm), one node per 64-byte line: every load
 depends on the previous one, so neither out-of-order execution nor the
 prefetcher can hide the latency, and the time per load *is* the latency of
 whatever level holds the working set. Beyond a few MiB, TLB misses add page
-walks on top (4 KiB pages: 64 MB is 16 384 pages).
+walks on top (4 KiB pages: 64 MiB is 16 384 pages).
 
 **Bandwidth and Little's law.** Streaming is not latency-bound: the core
 keeps many line fills in flight. Little's law, `concurrency = throughput ×
@@ -799,7 +799,9 @@ acc += F;  n = floor(acc / Δ);  acc -= n·Δ;  α = acc / Δ
 
 is exactly the phase accumulator of a numerically controlled oscillator
 (DDS): the step count per frame is `floor((k+1)r) − floor(kr)` with
-`r = F/Δ`, a Sturmian (Beatty) sequence whose average is exactly `r`. With
+`r = F/Δ`, a Beatty sequence (a *mechanical word*: Sturmian when `r` is
+irrational, periodic when `r = p/q` is rational, as here). Its average over
+`N` frames is within `1/N` of `r`, and exactly `r` over whole periods. With
 integer ticks the loop **conserves time**: `simulated + acc = real`, with
 nothing created or lost. In `float` seconds it does not; see the drift
 measurement below.
@@ -810,12 +812,19 @@ measurement below.
 - *Without interpolation* the display shows the latest sim state: a
   zero-order hold of the 60 Hz sequence resampled at 50 Hz. Per-frame
   displacement follows the step pattern `1 1 1 1 2`, a periodic modulation
-  at the **beat frequency** |60 − 50| = 10 Hz with a harmonic at 20 Hz.
-  That is judder, and the DFT below finds exactly those two lines.
+  with period 5 frames, i.e. 10 Hz at the 50 Hz display, and a harmonic at
+  20 Hz. That is judder, and the DFT below finds exactly those two lines.
+  In general the lines are the step rate's harmonics aliased into the
+  display's band; for 60 on 50 Hz the fundamental happens to equal the
+  "beat" |60 − 50|, but that coincidence does not generalize (at 144 Hz,
+  |60 − 144| = 84 Hz is above Nyquist and is not a line).
 - *With interpolation* the display shows `lerp(prev, cur, α)`, which is
   the state at time `real − Δ`: a first-order hold. For constant velocity
   a first-order hold reconstructs the trajectory exactly, so the displayed
-  motion is uniform (standard deviation at rounding level). The price is a
+  motion is uniform (standard deviation at rounding level). The 0.4061 below
+  is measured over frames 3–50, which is not a whole number of periods;
+  over whole periods the standard deviation of `1 1 1 1 2` is exactly 0.4.
+  The price is a
   fixed latency of one step, 16.7 ms. Extrapolation removes the latency and
   pays with overshoot whenever velocity changes.
 
@@ -828,8 +837,11 @@ that bounds the map: the game runs in slow motion instead of freezing. This
 is a control loop, and the clamp is its anti-windup.
 
 **Float clocks.** At `t ≈ 3600 s` a `float` has a spacing of 2⁻¹² s
-≈ 0.24 ms, and every `t += 1/60` rounds to that grid with a consistent
-bias. After one hour the clock is off by seconds. Keep time as integer
+≈ 0.24 ms, and every `t += 1/60` rounds to that grid. The rounding error
+per add is the same for every add within one binade (one power-of-two
+range of `t`) and changes size and sign from binade to binade, so the
+errors accumulate instead of averaging out. After one hour the clock is
+off by seconds. Keep time as integer
 ticks (or `double`) and derive `float` deltas from differences.
 
 Integrator stability belongs to the same loop (the step `Δ` limits how
@@ -857,8 +869,9 @@ The program asserts `sim_ticks + acc == real_ticks` exactly.
 
 ### Exercises
 
-1. With `Δ = 1/60` and a 144 Hz display, what is the step pattern, the
-   beat frequency, and the judder spectrum without interpolation?
+1. With `Δ = 1/60` and a 144 Hz display, what is the step pattern, and
+   where are the judder spectrum's lines without interpolation? (Is
+   |60 − 144| among them?)
 2. Show that the interpolated display time is `real − Δ`, independent of
    the frame-time sequence.
 3. The course's `demo_game_loop` keeps `accumulator` in `float` seconds.
@@ -904,9 +917,10 @@ whether a bus is correct, and the course's `EventBus` makes two of them:
 2. **Feedback.** A handler cycle A → B → A under immediate dispatch is
    unbounded recursion: an *algebraic loop*, in control terms. Deferral
    inserts a unit delay `z⁻¹` into every edge, so a cycle becomes a
-   difference equation evaluated one hop per frame. The course's
-   single-queue `dispatch()` drains until empty, so a cycle would never
-   return; the double buffer below bounds work per frame.
+   difference equation evaluated one hop per frame. A single-queue
+   `dispatch()` that drains until empty (the course's first version) never
+   returns on a cycle; the double buffer below, which the course's
+   `EventBus` now uses too, bounds work per frame.
 3. **Lifetimes.** A handler capturing `this` of a UI panel outlives the
    panel unless something removes it. Returning an RAII `Subscription`
    whose destructor unsubscribes makes the lifetime of the edge equal the
@@ -947,8 +961,9 @@ itself while two events are queued; it runs exactly once.
 
 ### Exercises
 
-1. Give the course's `EventBus` a `Ping`/`Pong` cycle. What does
-   `dispatch()` do? Fix it with one line.
+1. A first version of the course's `EventBus::dispatch()` drained its one
+   queue with `while (!queue_.empty())`. Give it a `Ping`/`Pong` cycle.
+   What does `dispatch()` do? Fix it with one line.
 2. Two handlers of the same event must run in a fixed order (physics
    before audio). How do you express priority without coupling them?
 3. Why is `std::unordered_map<EventType, …>` safe to iterate here, but
@@ -957,7 +972,7 @@ itself while two events are queued; it runs exactly once.
 <details><summary>Hints</summary>
 
 1. It never returns (the queue refills while draining). Swap the queue into
-   a local before draining.
+   a local before draining, as `main.cpp` now does.
 2. Integer priority on subscribe, stable-sorted handler list; or separate
    phases (two buses).
 3. Iteration order of an unordered map depends on hash values; pointer
@@ -1333,16 +1348,22 @@ the memory system. Chapter 7 measured about 9 GB/s for one streaming core;
 several cores share the same memory controllers and L3, so a summation
 loop scales until the *shared* bandwidth saturates, regardless of core
 count. The parallel sum below gets 1.76× on 4 threads (1.95× in another
-run): the shape of a bandwidth ceiling, not of a serial fraction.
+run). That is not the shape of a serial fraction (Amdahl fits to different
+runs disagree), and a shared-bandwidth ceiling is the likeliest
+explanation; but the measured rates sit below one core's streaming rate,
+so this run does not prove it. GCC 13 at -O2 does not vectorize the
+widening sum, which also caps the 1-thread rate.
 
 **False sharing.** Coherence works on 64-byte lines (MESI): a core must own
 a line exclusively to write it. Four threads incrementing four *different*
 counters in the *same* line force that line to migrate on every write.
-`lock xadd` (`fetch_add`) needs exclusive ownership at each increment, so
+A locked read-modify-write (`fetch_add`, which GCC 13 emits as `lock add`
+when the result is unused and `lock xadd` when it is used) must own the
+line exclusively at each increment and drains the store buffer first, so
 the effect is dramatic. A plain `load; store` sequence on the same layout
-is much cheaper here: without the lock prefix, stores retire into the store
-buffer and later loads are forwarded from it, so the core rarely waits for
-the line. Padding each counter to its own line (`alignas(64)`, or
+is much cheaper here: the store waits in the store buffer until the core
+owns the line, and the next load is forwarded from the buffer, so the core
+rarely stalls on the line. Padding each counter to its own line (`alignas(64)`, or
 `std::hardware_destructive_interference_size`) removes the sharing.
 
 **Job-system design.** The course's `ThreadPool` has one queue and one
@@ -1356,7 +1377,7 @@ immune to spurious and lost wakeups.
 ### Worked example
 
 ```cpp
-struct Packed { std::atomic<long> c[4]; };           // four counters, one cache line
+struct alignas(64) Packed { std::atomic<long> c[4]; };  // four counters, one cache line
 struct alignas(64) Padded { std::atomic<long> c; };  // one counter per line
 for (long i = 0; i < iters; ++i) packed.c[t].fetch_add(1, std::memory_order_relaxed);
 ```
@@ -1364,12 +1385,14 @@ for (long i = 0; i < iters; ++i) packed.c[t].fetch_add(1, std::memory_order_rela
 ```text
 == Chapter 14: false sharing and parallel scaling ==
     4 threads x 5000000 fetch_add on private counters: same cache line 238.3 ms, padded to 64 B 72.6 ms (3.3x)
-    (same line with plain load+store instead of lock xadd: 6.9 ms — the store buffer hides most of the ping-pong)
+    (same line with plain load+store instead of a locked add: 6.9 ms — the store buffer hides most of the ping-pong)
     parallel sum of 128 MB:  1T 31.97 ms (x1.00)  2T 26.98 ms (x1.19)  4T 18.14 ms (x1.76)
 ```
 
 The false-sharing ratio varies with what else the host is doing (6.6× in
-another run); the test asserts only > 2×. Note the partial sums are stored
+another run); the test asserts only > 2×. `Packed` needs `alignas(64)`:
+its alignment would otherwise be 8, and its 32 bytes could straddle two
+lines. Note the partial sums are stored
 8 `long long`s apart, i.e. on separate lines, for exactly this reason.
 
 ### Exercises
@@ -1382,8 +1405,9 @@ another run); the test asserts only > 2×. Note the partial sums are stored
 
 <details><summary>Hints</summary>
 
-1. You can fit one, but it describes a bandwidth ceiling, not serial code;
-   the model is wrong, so the parameter means nothing.
+1. You can fit one, but fits to different runs disagree (0.32 to 0.65):
+   the limit is a shared resource, not serial code, so the model is wrong
+   and the parameter means nothing.
 2. Barely: one write per job at the end. It would matter if the job
    accumulated into `partial[c]` inside the loop.
 3. Owner pushes/pops at the bottom, thieves take from the top; the
@@ -1443,7 +1467,7 @@ std::vector<std::uint64_t> replay(const std::string& input, unsigned seed);   //
 == Chapter 15: determinism and replays ==
     default-seeded mt19937, 10000th output = 4123659995 (value fixed by the C++ standard)
     replay twice: 26 per-frame hashes identical: yes; flip one input at frame 6: hashes diverge from frame 6
-    sum of 2^20 floats: serial 52321624.0, 4-chunk 52345312.0 (exact 52376371.2): lockstep peers must agree on the ORDER, not just the data
+    sum of 2^20 floats: serial 52321624.0, 4-chunk 52345312.0 (exact 52364160.9): lockstep peers must agree on the ORDER, not just the data
 ```
 
 The two float sums differ from each other and from the exact value. The

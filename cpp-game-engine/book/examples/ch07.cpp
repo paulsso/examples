@@ -4,7 +4,9 @@
  * Every number the chapter states is printed here and checked with CHECK or
  * CHECK_CLOSE. The course's own code (ArenaAllocator, ObjectPool,
  * ParticleAoS, ParticlesSoA, Vec2) is reused by including main.cpp with its
- * main() renamed.
+ * main() renamed. The course's original arena and pool, whose unchecked
+ * preconditions the chapter takes apart, are copied below into namespace
+ * first_version; main.cpp now has the fixed versions.
  *
  * The build adds AddressSanitizer, LeakSanitizer and UBSan. Timings are
  * never printed: the measured examples (pointer chase, streaming, AoS vs
@@ -179,29 +181,43 @@ static void reset_counts()
     g_alloc_bytes = 0;
 }
 
-/* The course's rounding formula, and an independent one by division. */
+/* The first arena's rounding formula, and an independent one by division. */
 static std::size_t round_up_mask(std::size_t off, std::size_t a) { return (off + a - 1) & ~(a - 1); }
 static std::size_t round_up_div(std::size_t off, std::size_t a) { return (off + a - 1) / a * a; }
 
-/* An arena that aligns the ADDRESS, not just the offset. */
-class AlignedArena {
+/* The course's first ArenaAllocator and ObjectPool, copied verbatim from
+ * the original main.cpp: the arena aligns only the OFFSET, and the pool
+ * neither checks release() nor resets a recycled slot. */
+namespace first_version {
+class ArenaAllocator {
 public:
-    explicit AlignedArena(std::size_t capacity)
+    explicit ArenaAllocator(std::size_t capacity)
         : buffer_(new unsigned char[capacity]), capacity_(capacity) {}
-    ~AlignedArena() { delete[] buffer_; }
-    AlignedArena(const AlignedArena&) = delete;
-    AlignedArena& operator=(const AlignedArena&) = delete;
 
+    ~ArenaAllocator() { delete[] buffer_; }
+
+    ArenaAllocator(const ArenaAllocator&) = delete;
+    ArenaAllocator& operator=(const ArenaAllocator&) = delete;
+
+    /* Round the offset up to `alignment`, hand out the slot, bump. */
     void* allocate(std::size_t size, std::size_t alignment)
     {
-        auto base = reinterpret_cast<std::uintptr_t>(buffer_);
-        std::uintptr_t aligned = (base + offset_ + alignment - 1) & ~(std::uintptr_t{ alignment } - 1);
-        std::size_t off = static_cast<std::size_t>(aligned - base);
-        if (off > capacity_ || size > capacity_ - off) return nullptr;
-        offset_ = off + size;
-        return buffer_ + off;          /* pointer derived from buffer_, not from an integer */
+        std::size_t aligned = (offset_ + alignment - 1) & ~(alignment - 1);
+        if (aligned + size > capacity_) {
+            return nullptr;                     /* arena exhausted */
+        }
+        offset_ = aligned + size;
+        return buffer_ + aligned;
     }
-    void reset() { offset_ = 0; }
+
+    /* Typed convenience wrapper. */
+    template <typename T>
+    T* alloc_array(std::size_t n)
+    {
+        return static_cast<T*>(allocate(n * sizeof(T), alignof(T)));
+    }
+
+    void reset() { offset_ = 0; }               /* free EVERYTHING, O(1) */
     std::size_t used() const { return offset_; }
 
 private:
@@ -209,6 +225,43 @@ private:
     std::size_t capacity_;
     std::size_t offset_ = 0;
 };
+
+template <typename T, std::size_t Capacity>
+class ObjectPool {
+public:
+    ObjectPool()
+    {
+        free_.reserve(Capacity);
+        /* Push indices in reverse so slot 0 is handed out first. */
+        for (std::size_t i = Capacity; i-- > 0; ) {
+            free_.push_back(i);
+        }
+    }
+
+    /* acquire: O(1). Returns nullptr when the pool is exhausted —
+     * in games, running out of bullets is handled, not fatal. */
+    T* acquire()
+    {
+        if (free_.empty()) return nullptr;
+        std::size_t index = free_.back();
+        free_.pop_back();
+        return &slots_[index];
+    }
+
+    /* release: O(1). Pointer arithmetic recovers the slot index. */
+    void release(T* object)
+    {
+        std::size_t index = static_cast<std::size_t>(object - slots_.data());
+        free_.push_back(index);
+    }
+
+    std::size_t available() const { return free_.size(); }
+
+private:
+    std::array<T, Capacity> slots_{};
+    std::vector<std::size_t> free_;
+};
+} // namespace first_version
 
 struct alignas(64) CacheLineCounter {
     std::uint64_t value[8];
@@ -224,44 +277,6 @@ struct Tracked {
 
 struct Bullet {
     Vec2 pos, vel;
-};
-
-/* An object pool whose release() checks its preconditions. */
-template <typename T, std::size_t Capacity>
-class CheckedPool {
-public:
-    CheckedPool()
-    {
-        free_.reserve(Capacity);
-        for (std::size_t i = Capacity; i-- > 0;) free_.push_back(i);
-    }
-    T* acquire()
-    {
-        if (free_.empty()) return nullptr;
-        std::size_t i = free_.back();
-        free_.pop_back();
-        live_[i] = true;
-        slots_[i] = T{};                         /* hand out a fresh object */
-        return &slots_[i];
-    }
-    /* Returns false (and changes nothing) on a foreign or double release. */
-    bool release(const T* object)
-    {
-        std::less<const T*> before;              /* total order, even for unrelated pointers */
-        if (before(object, slots_.data()) || !before(object, slots_.data() + Capacity))
-            return false;                        /* not one of ours */
-        std::size_t i = static_cast<std::size_t>(object - slots_.data());
-        if (!live_[i]) return false;             /* already free */
-        live_[i] = false;
-        free_.push_back(i);
-        return true;
-    }
-    std::size_t available() const { return free_.size(); }
-
-private:
-    std::array<T, Capacity> slots_{};
-    std::array<bool, Capacity> live_{};
-    std::vector<std::size_t> free_;
 };
 
 /* A memory_resource that counts what it forwards upstream. */
@@ -588,6 +603,8 @@ int main()
         std::size_t bad = round_up_mask(1, 6);
         std::printf("non-power-of-two align 6: offset 1 -> %zu (a multiple of 6? %s)\n", bad, yesno(bad % 6 == 0));
         CHECK(bad == 2 && round_up_div(1, 6) == 6, "the mask trick needs a power of two");
+        ArenaAllocator checked(64);
+        CHECK(checked.allocate(1, 6) == nullptr && checked.used() == 0, "the course's arena rejects alignment 6");
     }
 
     example("7.13", "Offsets are not addresses");
@@ -598,19 +615,19 @@ int main()
         std::printf("alignof(CacheLineCounter) = %zu\n", alignof(CacheLineCounter));
         CHECK(alignof(CacheLineCounter) == 64, "alignas(64)");
 
-        ArenaAllocator course(256);
-        void* c1 = course.allocate(1, 1);
-        void* c2 = course.allocate(sizeof(CacheLineCounter), 64);
+        first_version::ArenaAllocator first(256);
+        void* c1 = first.allocate(1, 1);
+        void* c2 = first.allocate(sizeof(CacheLineCounter), 64);
         auto d = static_cast<unsigned char*>(c2) - static_cast<unsigned char*>(c1);
-        std::printf("course arena: second block at offset %td (a multiple of 64)\n", d);
+        std::printf("first version: second block at offset %td (a multiple of 64)\n", d);
         CHECK(d == 64, "offset 64");
         CHECK(reinterpret_cast<std::uintptr_t>(c1) % 16 == 0, "base aligned to 16");
 
-        AlignedArena fixed(256);
+        ArenaAllocator fixed(256);
         fixed.allocate(1, 1);
         void* p = fixed.allocate(sizeof(CacheLineCounter), alignof(CacheLineCounter));
         bool ok = p != nullptr && reinterpret_cast<std::uintptr_t>(p) % 64 == 0;
-        std::printf("address-aligning arena: address %% 64 == 0: %s, used <= 1 + 63 + 64: %s\n",
+        std::printf("course's arena now: address %% 64 == 0: %s, used <= 1 + 63 + 64: %s\n",
                     yesno(ok), yesno(fixed.used() <= 128));
         CHECK(ok && fixed.used() <= 128, "address aligned");
         auto* cnt = std::construct_at(static_cast<CacheLineCounter*>(p));
@@ -658,7 +675,7 @@ int main()
 
     example("7.16", "A pool that checks release");
     {
-        CheckedPool<Bullet, 4> pool;
+        ObjectPool<Bullet, 4> pool; // the course's pool, which now checks release()
         Bullet* a = pool.acquire();
         Bullet outsider{};
         bool r1 = pool.release(a);
@@ -672,20 +689,20 @@ int main()
 
     example("7.17", "A recycled bullet remembers");
     {
-        ObjectPool<Bullet, 4> pool;
+        first_version::ObjectPool<Bullet, 4> pool;
         Bullet* b = pool.acquire();
         b->pos = { 5, 5 };
         pool.release(b);
         Bullet* c = pool.acquire();
-        std::cout << "course pool, reacquired slot: pos = " << c->pos << "\n";
+        std::cout << "first-version pool, reacquired slot: pos = " << c->pos << "\n";
         CHECK(c == b && c->pos.x == 5.0f && c->pos.y == 5.0f, "stale state");
 
-        CheckedPool<Bullet, 4> checked;
+        ObjectPool<Bullet, 4> checked; // the course's pool now resets the slot
         Bullet* e = checked.acquire();
         e->pos = { 5, 5 };
         checked.release(e);
         Bullet* f = checked.acquire();
-        std::cout << "resetting pool, reacquired slot: pos = " << f->pos << "\n";
+        std::cout << "course's pool now, reacquired slot: pos = " << f->pos << "\n";
         CHECK(f == e && f->pos.x == 0.0f && f->pos.y == 0.0f, "fresh state");
     }
 
@@ -967,6 +984,8 @@ int main()
         std::size_t bytes = n * 8;                     /* unsigned: wraps, defined */
         std::printf("7.13: n * 8 = %zu\n", bytes);
         CHECK(bytes == 0, "wraps to 0");
+        ArenaAllocator guarded(64);
+        CHECK(guarded.alloc_array<double>(n) == nullptr && guarded.used() == 0, "main.cpp's alloc_array refuses");
     }
     {
         /* 7.14 */
@@ -974,6 +993,7 @@ int main()
         std::printf("7.14: slots %zu B, free list %zu B (%.0f%%)\n", slots, freelist,
                     100.0 * static_cast<double>(freelist) / static_cast<double>(slots));
         CHECK(sizeof(Bullet) == 16 && slots == 16384 && freelist == 8192, "50% overhead");
+        CHECK(sizeof(std::array<bool, 1024>) == 1024, "live_ flags: one byte per slot");
         /* 7.15 */
         ObjectPool<Bullet, 8> pool;
         Bullet* a = pool.acquire();

@@ -72,8 +72,8 @@ void player_take_damage(PlayerC* p, int amount) { p->hp = std::max(0, p->hp - am
 void player_heal(PlayerC* p, int amount)        { p->hp = std::min(p->max_hp, p->hp + amount); }
 ```
 
-The course's `Player` puts the same data and the same operations in one
-declaration:
+The course's first version of `Player` puts the same data and the same
+operations in one declaration:
 
 ```cpp
 class Player {
@@ -94,6 +94,10 @@ private:
     int max_hp_;
 };
 ```
+
+The course's `main.cpp` now adds a guard against negative amounts to each
+operation and to the constructor, for the reason Exercise 2.4 finds; the
+shape is the same.
 
 The functions declared inside the class are *member functions*
 (C++20 [class.mfct]). They are called with the member-access syntax,
@@ -301,9 +305,10 @@ An *invariant* is a statement about an object's state that is true
 whenever no member function is running. `Player`'s invariant is
 `0 ≤ hp_ ≤ max_hp_`. The constructor establishes it (`hp_` starts at
 `max_hp_`), and every public member function that changes `hp_` restores
-it before returning: `take_damage` clamps at 0 with `std::max`, `heal`
-clamps at the maximum with `std::min`. Since no other code can write
-`hp_`, only these functions can break the invariant. That is the payoff
+it before returning. In the first version `take_damage` clamps at 0 with
+`std::max` and `heal` clamps at the maximum with `std::min`, at least for
+the amounts a game passes; Exercise 2.4 checks that claim. Since no other
+code can write `hp_`, only these functions can break the invariant. That is the payoff
 of encapsulation: to find out why a player has negative health in C, you
 search the whole program for writes to `hp`; in C++ you read three
 functions.
@@ -330,7 +335,7 @@ test, random operations followed by an invariant check, is called
 *property-based* or *fuzz* testing; it is cheap to write once the
 invariant is stated precisely. It also has a blind spot: it only explores
 the inputs the generator produces. Exercise 2.4 finds an input this one
-never tries.
+never tries, one that broke the first version.
 
 #### const Member Functions
 
@@ -378,9 +383,10 @@ object.
 </details>
 
 **Exercise 2.4.** The comment in `main.cpp` says `Player`'s hit points
-"never go below 0 or above max". Find two calls that break this, predict
-the hit points they produce on a fresh `Player("Ari", 100)`, and fix the
-class.
+"never go below 0 or above max". In the first version shown in
+[§2.1.1](02-classes-raii.md#211-member-functions-and-the-this-pointer), find two calls
+that break this, predict the hit points they produce on a fresh
+`Player("Ari", 100)`, and fix the class.
 
 <details><summary>Answer</summary>
 
@@ -390,6 +396,9 @@ computes `std::min(100, 100 - 200)` and sets `hp_` to −100. The clamps
 assume non-negative amounts. Fix: reject or clamp negative amounts at the
 top of each function (`amount = std::max(0, amount);`), or clamp both
 bounds in both functions with `std::clamp(hp_ ± amount, 0, max_hp_)`.
+The course's `main.cpp` now ignores amounts that are not positive (both
+calls leave its `Player` at 100, as the program checks) and clamps a
+negative `max_hp` to 0 in the constructor.
 
 </details>
 
@@ -409,9 +418,11 @@ initializer list*, the part between the colon and the body
 
 ```cpp
 explicit Player(std::string name, int max_hp)
-    : name_(std::move(name)), hp_(max_hp), max_hp_(max_hp) {}
+    : name_(std::move(name)), hp_(std::max(0, max_hp)), max_hp_(std::max(0, max_hp)) {}
 ```
 
+This is the current `main.cpp`; the `std::max` keeps a negative
+`max_hp` from starting the object outside its invariant.
 By the time the body (here empty) starts, every member already exists.
 A member that is not in the list is *default-initialized*, which for a
 class type means its default constructor runs and for an `int` means it

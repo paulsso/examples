@@ -72,7 +72,8 @@ without knowing who reads, and a new reader needs no change at the
 printing works.
 
 The course's bus, `class EventBus` in `main.cpp`, has three member
-functions:
+functions. Its first version, shown here, is the plainest statement of
+the idea:
 
 ```cpp
 class EventBus {
@@ -102,7 +103,12 @@ private:
 
 `subscribe` appends a callback to the list for one event type, `publish`
 appends the event to a queue and runs nothing, and `dispatch` drains the
-queue, calling every subscriber of each event's type. In C you would
+queue, calling every subscriber of each event's type. (`main.cpp` now
+has a corrected `dispatch`, which swaps the queue into a local first and
+walks the handlers by index;
+[§10.2.2](10-events-input.md#1022-feedback-loops-and-the-unit-delay) and
+[§10.3.2](10-events-input.md#1032-changing-the-handler-list-during-dispatch)
+show why.) In C you would
 store function pointers plus a `void *` context per entry, as in the
 callbacks of the C book, §5.4.2; `std::function` folds both into one
 object, as [§10.1.2](10-events-input.md#1012-type-erasure-with-stdfunction)
@@ -571,12 +577,13 @@ return every handler runs at one known point in the frame, between two
 systems' updates, when every invariant holds, and events keep their order
 because the queue is first in, first out.
 
-**Example 10.8** (The course queue: publish now, run later). Two
-`ItemPickedUp` events are published; the quest handler reacts to each by
-publishing a follow-up `KeyPressed`, which a UI handler records:
+**Example 10.8** (The first queue: publish now, run later). On the first
+version of the bus, two `ItemPickedUp` events are published; the quest
+handler reacts to each by publishing a follow-up `KeyPressed`, which a UI
+handler records:
 
 ```text
---- Example 10.8: The course queue: publish now, run later
+--- Example 10.8: The first queue: publish now, run later
 handler calls before dispatch(): 0
 order inside one dispatch(): quest(item 7) quest(item 8) ui(key q) ui(key q)
 ```
@@ -585,7 +592,8 @@ Nothing runs at `publish` time. Inside `dispatch()` the follow-ups go to
 the back of the same queue, behind the second `ItemPickedUp`, and are
 delivered before `dispatch()` returns, because the loop runs
 `while (!queue_.empty())`. That last property is harmless here and fatal
-in the next section.
+in the next section, which is why the course's `dispatch()` no longer
+has it.
 
 #### Exercises
 
@@ -653,25 +661,28 @@ stack (8 MiB by default for the main thread on Linux) eventually runs out
 and the program dies with a segmentation fault: no handler did anything
 wrong, yet together they crashed.
 
-#### The Course's dispatch() Never Returns on a Cycle
+#### The Course's First dispatch() Never Returns on a Cycle
 
-The course's queue removes the recursion: a handler's `publish` only
+The first version's queue removes the recursion: a handler's `publish` only
 pushes onto the queue and returns, so the stack depth stays constant. But
 `dispatch` loops while the queue is not empty, and a cycle refills the
 queue as fast as it drains. The queue never grows beyond one element and
 never empties: `dispatch()` spins forever in constant memory, and the
 frame never ends. `THEORY.md`'s first exercise asks for exactly this.
 
-**Example 10.10** (The course `dispatch()` drains a cycle in one frame).
-The same cycle with the same 1000-hop cap, on the course's `EventBus`:
+**Example 10.10** (The first `dispatch()` drains a cycle in one frame).
+The same cycle with the same 1000-hop cap, on the first version of the
+course's `EventBus`; then, with no cap, on the course's current one:
 
 ```text
---- Example 10.10: The course dispatch() drains a cycle in one frame
+--- Example 10.10: The first dispatch() drains a cycle in one frame
 events delivered by one dispatch() call: 1000 (it returned only because the handlers stopped)
+the course's dispatch() now, same cycle without a cap, events per call: 1 1 1 1 1
 ```
 
 All 1000 hops happen inside one call. The queue converted unbounded
-recursion into an unbounded loop; neither fits in a 16.7 ms frame.
+recursion into an unbounded loop; neither fits in a 16.7 ms frame. The
+last line shows the fix that follows, which `main.cpp` now contains.
 
 #### Double Buffering as a Unit Delay
 
@@ -728,7 +739,7 @@ still *grow*: a handler that publishes two events for each one it receives
 doubles the work every frame (Exercise 10.11). Deferral bounds the work of
 one frame, not the total.
 
-| | immediate | single queue (course) | double buffer |
+| | immediate | single queue (first version) | double buffer (course now) |
 |---|---|---|---|
 | cycle A ↔ B | stack overflow | `dispatch()` never returns | one hop per frame |
 | memory during a cycle | grows with depth | constant | constant |
@@ -736,15 +747,17 @@ one frame, not the total.
 
 #### Exercises
 
-**Exercise 10.9.** Give the course's `EventBus` a `Ping`/`Pong` cycle.
-What does `dispatch()` do? Fix it with one line.
+**Exercise 10.9.** Give the first version of the course's `EventBus`
+([§10.1.1](10-events-input.md#1011-the-observer-pattern-and-the-dependency-it-inverts))
+a `Ping`/`Pong` cycle. What does `dispatch()` do? Fix it with one line.
 
 <details><summary>Answer</summary>
 
 It never returns: each delivery refills the queue while it drains
 (Example 10.10). Replace the loop's source with a local copy taken first:
 `std::queue<Event> now; now.swap(queue_);` and drain `now`; events
-published during the drain wait for the next call.
+published during the drain wait for the next call. `main.cpp` now has
+exactly this line.
 
 </details>
 
@@ -1113,8 +1126,8 @@ non-movable and subscribe through RAII handles.
 
 </details>
 
-**Exercise 10.15.** The `Subscription` in the course's
-`theory_examples.cpp` has no `if (this == &o)` test in its move
+**Exercise 10.15.** The first version of the `Subscription` in the
+course's `theory_examples.cpp` had no `if (this == &o)` test in its move
 assignment. What does `s = std::move(s);` do to an active subscription?
 
 <details><summary>Answer</summary>
@@ -1125,7 +1138,8 @@ ends empty and the handler is gone. Self-move happens through aliases such
 as `v[i] = std::move(v[j])` with `i == j`. The object stays valid, which is
 all C++20 [lib.types.movedfrom] asks of library types, but losing the
 subscription is a surprise. The program reproduces the two steps (empty
-handle, 0 live handlers) and checks that the guarded version keeps it.
+handle, 0 live handlers) and checks that the guarded version, which
+`theory_examples.cpp` now has, keeps it.
 
 </details>
 
@@ -1152,13 +1166,13 @@ for inserting, which is what a subscribing handler does:
 - `std::deque::push_back` invalidates all iterators but no references to
   existing elements (C++20 [deque.modifiers]).
 
-The course's `dispatch` loops with `for (const Handler& handler :
+The course's first `dispatch` looped with `for (const Handler& handler :
 it->second)`, which holds two iterators into the vector. If a handler
 subscribes another handler to the same event type when the vector is
 full, `push_back` reallocates, the loop continues with dangling iterators,
-and the running handler itself has been moved away. This is undefined
-behaviour in the course's code, reachable from any handler that
-subscribes.
+and the running handler itself has been moved away. That was undefined
+behaviour, reachable from any handler that subscribes; the current
+`main.cpp` loops by index and copies each handler before calling it.
 
 **Example 10.18** (What invalidates an iterator). The program shows each
 rule without breaking it: it counts the allocation made by a `push_back`
@@ -1192,10 +1206,11 @@ comparing it is implementation-defined (C++20 [basic.stc]).
 3. *Mark dead, compact later.* `unsubscribe` only sets `alive = false`;
    `compact()` erases dead handlers after the whole dispatch.
 
-`theory_examples.cpp` needs one correction. Its `deliver` keeps the map
-iterator `it` across handler calls; a handler that subscribes to a *new*
-event type may rehash the map, which invalidates `it`. The book's version
-takes a reference once, `std::vector<Handler>& list = it->second;`, which
+The first version of `theory_examples.cpp` needed one correction. Its
+`deliver` kept the map iterator `it` across handler calls; a handler that
+subscribes to a *new* event type may rehash the map, which invalidates
+`it`. The book's version, like the course's code now, takes a reference
+once, `std::vector<Handler>& list = it->second;`, which
 survives a rehash.
 
 **Example 10.19** (Unsubscribing and subscribing during dispatch).
@@ -1223,7 +1238,7 @@ delivery skips it; `compact()` then removes it. The handler added during a
 delivery runs in that same delivery, because the index loop sees the
 longer vector. Whether that is desirable is a design choice; a bus that
 wants "subscriptions take effect next event" records the size before the
-loop and stops there.
+loop and stops there, as the course's `main.cpp` does.
 
 #### Exercises
 

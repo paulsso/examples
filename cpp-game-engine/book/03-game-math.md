@@ -1371,8 +1371,9 @@ if (c > 0.9995) return nlerp(a, b, t);   // nearly equal: avoid 0/0
 The second guard matters as much. When `q₀ ≈ q₁`, the formula divides
 by `sin Ω ≈ 0`, and when `q₀·q₁` rounds to 1 it computes `0/0`, which
 C++20 [expr.mul] makes undefined behaviour even for floating point (IEEE
-754 hardware gives NaN). THEORY.md's `slerp` lacks this guard; it is
-harmless there only because its endpoints are never equal.
+754 hardware gives NaN). The first version of THEORY.md's `slerp` lacked
+this guard, harmlessly only because its endpoints were never equal;
+`theory_examples.cpp` now has the same fallback.
 
 **Example 3.28** (The short way round). From the identity to `−q`, where
 `q` is a 0.5 rad rotation about y, summing 100 step angles.
@@ -1428,8 +1429,8 @@ every frame is cheap and removes the question.
 </details>
 
 **Exercise 3.24.** Find the bug: an animation system calls
-`slerp(q, q, 0.5)` with THEORY.md's version, which has the shortest-arc
-flip but no small-angle guard.
+`slerp(q, q, 0.5)` with the first version of THEORY.md's `slerp`, which
+had the shortest-arc flip but no small-angle guard.
 
 <details><summary>Answer</summary>
 
@@ -1437,7 +1438,8 @@ flip but no small-angle guard.
 `sin(0)/sin(0) = 0/0`. In C++ that division is undefined behaviour (C++20 [expr.mul]); on
 IEEE hardware it yields NaN, and the NaN orientation propagates into every
 transform that uses it. Fall back to nlerp (or return `q₀`) when `c` is
-close to 1, as `ch03.cpp` does for `c > 0.9995`.
+close to 1, as `ch03.cpp` and now `theory_examples.cpp` do for
+`c > 0.9995`.
 
 </details>
 

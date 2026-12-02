@@ -338,7 +338,12 @@ Quat slerp(Quat a, Quat b, double t)
 {
     double c = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z;
     if (c < 0) { b = { -b.w, -b.x, -b.y, -b.z }; c = -c; } // shortest arc: q ~ -q
-    const double th = std::acos(std::min(1.0, c));
+    if (c > 0.9995) { // nearly equal ends: sin(th) -> 0, so lerp and normalize instead
+        Quat q{ a.w + (b.w - a.w) * t, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t };
+        const double n = std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+        return { q.w / n, q.x / n, q.y / n, q.z / n };
+    }
+    const double th = std::acos(c);
     const double sa = std::sin((1 - t) * th) / std::sin(th), sb = std::sin(t * th) / std::sin(th);
     return { sa * a.w + sb * b.w, sa * a.x + sb * b.x, sa * a.y + sb * b.y, sa * a.z + sb * b.z };
 }
@@ -1075,6 +1080,7 @@ public:
         Subscription(Subscription&& o) noexcept : bus_(o.bus_), type_(o.type_), id_(o.id_) { o.bus_ = nullptr; }
         Subscription& operator=(Subscription&& o) noexcept
         {
+            if (this == &o) return *this; // s = std::move(s) must not unsubscribe
             reset();
             bus_ = o.bus_;
             type_ = o.type_;
@@ -1142,10 +1148,14 @@ private:
     {
         auto it = handlers_.find(t);
         if (it == handlers_.end()) return;
-        // Index loop + copy: handlers may subscribe/unsubscribe while we run.
-        for (std::size_t i = 0; i < it->second.size(); ++i) {
-            if (!it->second[i].alive) continue;
-            auto fn = it->second[i].fn;
+        // Hold a reference, not the iterator: a handler that subscribes to a
+        // new type may rehash the map, which invalidates iterators but not
+        // references to elements. Index loop + copy: handlers may also
+        // subscribe/unsubscribe to this type while we run.
+        std::vector<Handler>& list = it->second;
+        for (std::size_t i = 0; i < list.size(); ++i) {
+            if (!list[i].alive) continue;
+            auto fn = list[i].fn;
             fn(e);
         }
     }
@@ -1736,7 +1746,7 @@ void run()
  */
 namespace ch14 {
 
-struct Packed {
+struct alignas(64) Packed { // 32 bytes; alignas(64) so they share ONE line rather than straddle two
     std::atomic<long> c[4];
 };
 struct alignas(64) Padded {
@@ -1772,7 +1782,7 @@ void run()
     std::cout << "    4 threads x " << iters << " fetch_add on private counters: same cache line "
               << fx(t_packed, 1) << " ms, padded to 64 B " << fx(t_padded, 1) << " ms ("
               << fx(t_packed / t_padded, 1) << "x)\n"
-              << "    (same line with plain load+store instead of lock xadd: " << fx(t_packed_ls, 1)
+              << "    (same line with plain load+store instead of a locked add: " << fx(t_packed_ls, 1)
               << " ms — the store buffer hides most of the ping-pong)\n";
     EXPECT(packed.c[0].load() == 2 * iters && padded[3].c.load() == iters);
     if (!kSanitized) EXPECT(t_packed > 2 * t_padded);
@@ -1814,7 +1824,7 @@ struct GameState {
 
 std::uint64_t fnv1a(const GameState& s)
 {
-    std::uint64_t h = 1469598103934665603ull;
+    std::uint64_t h = 14695981039346656037ull; // FNV-1a 64-bit offset basis, 0xcbf29ce484222325
     auto mix = [&h](std::int64_t v) {
         for (int i = 0; i < 8; ++i) {
             h ^= static_cast<std::uint64_t>((v >> (8 * i)) & 0xff);
@@ -1883,12 +1893,13 @@ void run()
     std::vector<float> xs(1 << 20);
     for (std::size_t i = 0; i < xs.size(); ++i) xs[i] = 0.1f * static_cast<float>(i % 1000);
     float serial = 0;
-    for (float x : xs) serial += x;
+    double exact = 0; // the float inputs summed in double: exact to the digits printed
+    for (float x : xs) serial += x, exact += x;
     float chunks[4] = { 0, 0, 0, 0 };
     for (std::size_t i = 0; i < xs.size(); ++i) chunks[i / (xs.size() / 4)] += xs[i];
     const float four_way = (chunks[0] + chunks[1]) + (chunks[2] + chunks[3]);
     std::cout << "    sum of 2^20 floats: serial " << fx(serial, 1) << ", 4-chunk " << fx(four_way, 1)
-              << " (exact " << fx(0.1 * 499.5 * double(xs.size()), 1)
+              << " (exact " << fx(exact, 1)
               << "): lockstep peers must agree on the ORDER, not just the data\n";
     EXPECT(serial != four_way);
 }

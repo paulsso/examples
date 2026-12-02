@@ -181,7 +181,7 @@ What should `draw_glyph(25, 2, '@')` do on a 20-cell-wide renderer? The
 contract could forbid it (a precondition), report an error, or silently
 drop what falls outside, which is called *clipping*. Renderers clip,
 because objects move off-screen all the time and checking every draw in
-game code would be tedious and slow. The course clips in one place:
+game code would be tedious and slow. The course clips in the backend:
 
 ```cpp
 void draw_glyph(int x, int y, char glyph) override
@@ -198,8 +198,8 @@ off-screen draw would either wrap into a neighbouring row (an `x` past the
 right edge lands at the start of the next row) and silently overwrite a
 visible cell, or, above the first row or below the last, write outside the
 buffer: undefined behaviour, reported by AddressSanitizer as a heap buffer
-overflow. `draw_text` is built on
-`draw_glyph`, so text is clipped glyph by glyph.
+overflow. `draw_text` clips as well: it skips a row outside the buffer
+and writes only the glyphs that land on screen.
 
 **Example 12.3** (Clipping is part of the contract). A 10 × 3 renderer
 receives four glyphs just outside each edge, one at (0, 0), a text that
@@ -228,9 +228,11 @@ None of the `X`s appears and nothing crashes. Of `"score: 120"` only
 `"scor"` fits in columns 6 to 9. Of `"hello"`, the first three glyphs land
 at x = −3, −2, −1 and are dropped, and `"lo"` lands at x = 0 and 1.
 
-The contract has one hole: `draw_text` computes `x + static_cast<int>(i)`,
-which overflows for `x` near `INT_MAX`, and signed overflow is undefined
-behaviour (C++20 [expr.pre]). Exercise 12.3 asks for the fix.
+The course's first version of `draw_text` left one hole. It was a loop of
+`draw_glyph(x + static_cast<int>(i), y, text[i])` over the whole string,
+and `x + static_cast<int>(i)` overflows for `x` near `INT_MAX`; signed
+overflow is undefined behaviour (C++20 [expr.pre]). Exercise 12.3 asks
+for the fix, which the course's `main.cpp` now uses.
 
 #### Exercises
 
@@ -264,8 +266,9 @@ doubles, to 200 bytes for 20 × 5 cells.
 
 </details>
 
-**Exercise 12.3.** Rewrite `ConsoleRenderer::draw_text` so that it has no
-signed overflow for any `x` and does no work for glyphs that are clipped.
+**Exercise 12.3.** Rewrite the first version of `ConsoleRenderer::draw_text`
+(the loop over `draw_glyph` above) so that it has no signed overflow for
+any `x` and does no work for glyphs that are clipped.
 
 <details><summary>Answer</summary>
 
@@ -275,17 +278,18 @@ Compute the visible index range first, in a type wide enough for every
 ```cpp
 void draw_text(int x, int y, const std::string& text) override
 {
-    if (y < 0 || y >= height()) return;
-    const long long first = std::max<long long>(0, -static_cast<long long>(x));
-    const long long last = std::min<long long>(static_cast<long long>(text.size()),
-                                               static_cast<long long>(width()) - x);
-    for (long long i = first; i < last; ++i)
+    if (y < 0 || y >= framebuffer_.height()) return;
+    const long long first = std::max(0LL, -static_cast<long long>(x));
+    const long long last = std::min(static_cast<long long>(text.size()),
+                                    static_cast<long long>(framebuffer_.width()) - x);
+    for (long long i = first; i < last; i++) {
         framebuffer_.at(static_cast<int>(x + i), y) = text[static_cast<std::size_t>(i)];
+    }
 }
 ```
 
 Inside the loop `x + i` lies in `[0, width)`, so the conversion back to
-`int` is exact.
+`int` is exact. This is the course's current `draw_text`.
 
 </details>
 
@@ -403,8 +407,8 @@ for (int y = 0; y < 25; ++y)
 80x25 screen cell by cell: 2000 calls per frame, 120000 per second at 60 Hz
 ```
 
-`draw_text` is the coarse call: one indirect call per string, while its
-inner `draw_glyph` calls on the `final` class are inlined as just shown.
+`draw_text` is the coarse call: one indirect call per string, after which
+`ConsoleRenderer` writes the glyphs into its framebuffer with plain stores.
 Redrawing an 80 × 25 terminal cell by cell costs 2,000 virtual calls per
 frame, 120,000 per second; one `draw_text` per row would cost 25 per frame.
 
@@ -1041,13 +1045,14 @@ struct Animation {
 
     void update(float dt)
     {
+        if (frames.empty() || !(seconds_per_frame > 0.0f)) return;   /* nothing to animate */
         elapsed += dt;
         while (elapsed >= seconds_per_frame) {
             elapsed -= seconds_per_frame;
             index = (index + 1) % frames.size();
         }
     }
-    char current() const { return frames[index]; }
+    char current() const { return frames.empty() ? ' ' : frames[index]; }
 };
 ```
 
@@ -1093,7 +1098,8 @@ With `while`, 0.35 s is three steps and 0.05 s carries over. With `if`,
 the animation falls behind by 0.25 s and then hurries to catch up. This
 is the fixed-time-step accumulator of [§9.2.1](09-game-loop.md#921-the-accumulator-loop), with the animation step
 in place of the physics step. (With `seconds_per_frame == 0` the loop
-never ends; Exercise 12.17 shows another edge case.)
+would never end, which is one reason for the guard in the first line of
+`update`; Exercise 12.17 shows the other.)
 
 #### A Small Accumulator Is a Precise Accumulator
 
@@ -1143,7 +1149,9 @@ of order 10⁻⁹, which changes nothing here.)
 
 </details>
 
-**Exercise 12.17.** Find the bug: a level designer creates
+**Exercise 12.17.** The course's first version of `Animation` had no
+guard line in `update`, and its `current()` returned `frames[index]`.
+Find the bug in it: a level designer creates
 `Animation idle{ {}, 0.2f, 0.0f, 0 };` for an object without animation,
 and the game calls `idle.update(dt)` every frame. Fix `Animation` so that
 this is safe.
@@ -1155,7 +1163,7 @@ undefined behaviour (C++20 [expr.mul]); on x86-64 an integer division by
 zero raises a hardware exception, which kills the process with SIGFPE. Return early from
 `update` when `frames.empty()`, and give `current()` a defined result for
 that case (a blank glyph), or make the class enforce a non-empty sequence
-in a constructor.
+in a constructor. The course's `main.cpp` now does the first of these.
 
 </details>
 

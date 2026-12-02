@@ -87,6 +87,36 @@ void player_heal(PlayerC* p, int amount)
     p->hp = std::min(p->max_hp, p->hp + amount);
 }
 
+/* The course's first version of Player (main.cpp before its fix): the
+ * clamps assume non-negative amounts, which Exercise 2.4 exploits. The
+ * course's main.cpp now ignores amounts that are not positive. */
+namespace first_version {
+class Player {
+public:
+    explicit Player(std::string name, int max_hp)
+        : name_(std::move(name)), hp_(max_hp), max_hp_(max_hp) {}
+
+    void take_damage(int amount)
+    {
+        hp_ = std::max(0, hp_ - amount);
+    }
+
+    void heal(int amount)
+    {
+        hp_ = std::min(max_hp_, hp_ + amount);
+    }
+
+    bool is_alive() const { return hp_ > 0; }
+    int hp() const { return hp_; }
+    const std::string& name() const { return name_; }
+
+private:
+    std::string name_;
+    int hp_;
+    int max_hp_;
+};
+}  // namespace first_version
+
 std::string demangle(const char* mangled)
 {
     int status = 0;
@@ -980,16 +1010,24 @@ int main()
         std::printf("sizeof(struct{std::string; char}) = %zu\n", sizeof(Pair));
         CHECK(sizeof(Pair) == 40, "32 + 1 + 7 padding");
 
-        /* Ex: Player p("Ari", 100); take_damage(-50)? hp_ = max(0, 100 + 50) = 150 */
-        Player p("Ari", 100);
+        /* Ex 2.4: the first version's take_damage(-50): hp_ = max(0, 100 + 50) = 150 */
+        first_version::Player p("Ari", 100);
         p.take_damage(-50);
-        std::printf("take_damage(-50) on a full Player: hp %d (invariant broken)\n", p.hp());
-        CHECK(p.hp() == 150, "negative damage heals past max");
+        std::printf("first version: take_damage(-50) on a full Player: hp %d (invariant broken)\n", p.hp());
+        CHECK(p.hp() == 150, "negative damage heals past max (first version)");
 
-        Player h("Ari", 100);
+        first_version::Player h("Ari", 100);
         h.heal(-200);
-        std::printf("heal(-200) on a full Player: hp %d (invariant broken)\n", h.hp());
-        CHECK(h.hp() == -100, "negative heal goes below zero");
+        std::printf("first version: heal(-200) on a full Player: hp %d (invariant broken)\n", h.hp());
+        CHECK(h.hp() == -100, "negative heal goes below zero (first version)");
+
+        /* main.cpp's Player now ignores non-positive amounts. */
+        Player fp("Ari", 100), fh("Ari", 100);
+        fp.take_damage(-50);
+        fh.heal(-200);
+        std::printf("main.cpp: take_damage(-50) -> hp %d, heal(-200) -> hp %d\n", fp.hp(), fh.hp());
+        CHECK(fp.hp() == 100 && fh.hp() == 100, "main.cpp's Player keeps the invariant");
+        CHECK(Player("Ari", -5).hp() == 0, "main.cpp clamps a negative max_hp to 0");
 
         /* Small-string optimization: 15 characters fit inside the object. */
         std::printf("std::string().capacity() = %zu\n", std::string().capacity());
