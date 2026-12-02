@@ -74,7 +74,7 @@ p.x = 3.0;               /* the member-access operator "." */
 p.y = 4.0;
 ```
 
-The tag `point` lives in its own *name space* (§6.2.3p1), separate from
+The tag `point` lives in its own *name space* (C11 §6.2.3p1), separate from
 ordinary identifiers, so the type is written `struct point` every time;
 `point p;` alone is an error, unlike a class name in C++ or Python. A
 `typedef` creates an alias in the ordinary name space. The course's `main.c` uses an anonymous struct with a typedef:
@@ -96,7 +96,7 @@ static double point_distance(Point a, Point b)
 Both styles are common; the Linux kernel avoids struct typedefs, most
 application code uses them. A struct that refers to itself, such as a
 list node, needs a tag, because the typedef name does not exist yet
-inside the braces (§6.1.4).
+inside the braces ([§6.1.4](06-structs-enums-unions.md#614-self-referential-and-flexible-structs)).
 
 Compare a Python `dataclass` with fields `x` and `y`: that object lives
 on the heap, is reached through a reference, carries its type at run
@@ -158,7 +158,7 @@ The rule applies only when there *is* an initializer. A local
 `Student bob;` without one has an *indeterminate* value, whatever bytes
 were on the stack, and reading a member before writing it is a bug.
 
-A *compound literal* (§6.5.2.5), `(type){ initializers }`, is an unnamed
+A *compound literal* (C11 §6.5.2.5), `(type){ initializers }`, is an unnamed
 object written inline: a struct value you can pass without inventing a
 variable for it.
 
@@ -206,7 +206,7 @@ different fixes.
 <details><summary>Answer</summary>
 
 The tag `point` is in the tag name space, so `point` alone is not a
-type name (§6.2.3p1). Either write `struct point p = { 1.0, 2.0 };`, or
+type name (C11 §6.2.3p1). Either write `struct point p = { 1.0, 2.0 };`, or
 add `typedef struct point point;`, after which `point p` is valid; a tag
 and a typedef may share a name because they live in different name
 spaces.
@@ -219,7 +219,7 @@ spaces.
 <details><summary>Answer</summary>
 
 After a designator, a positional initializer continues with the *next*
-member (§6.7.9p17). So `port` is 80, `timeout_ms` is 5000, and `name`
+member (C11 §6.7.9p17). So `port` is 80, `timeout_ms` is 5000, and `name`
 (a null pointer), `verbose` (false) and `ratio` (0.0) are zero-initialized.
 The program checks this. Mixing the styles is legal but hard to read.
 
@@ -253,10 +253,10 @@ you point to; the most common bugs involve string members.
 
 #### The Dot and the Arrow
 
-The *member-access operator* `.` (§6.5.2.3p3) takes a struct on its left
+The *member-access operator* `.` (C11 §6.5.2.3p3) takes a struct on its left
 and a member name on its right: `alice.id`. Because functions usually
 receive structs through pointers (copying a large struct costs time, as
-§6.1.3 shows), C has a second operator. If `s` is a pointer to a struct,
+[§6.1.3](06-structs-enums-unions.md#613-structs-as-values) shows), C has a second operator. If `s` is a pointer to a struct,
 `s->id` means `(*s).id` (§6.5.2.3p4). The parentheses matter: `.` binds
 more tightly than unary `*`, so `*s.id` parses as `*(s.id)`, which is
 nonsense for a pointer `s` and is rejected by the compiler.
@@ -266,7 +266,7 @@ In the street-address picture of
 `s` is the address of a house and `s->id` means "go there and open the drawer labelled `id`".
 The compiler adds the member's fixed *offset* to the address and loads:
 `id` is 32 bytes into a `Student`, so `s->id` is a 4-byte load from
-`s + 32` (§6.2 derives the offsets).
+`s + 32` ([§6.2](06-structs-enums-unions.md#62-layout-alignment-offsets-and-padding) derives the offsets).
 
 The course's `student_print` uses the arrow and takes a pointer to
 `const`, which promises not to modify the record:
@@ -317,7 +317,7 @@ is the address of the original, not a copy.
 characters kept elsewhere. Each `Student` is then self-contained, at the
 price of a maximum of 31 characters plus the terminating `'\0'`.
 
-An array is not a *modifiable lvalue* (§6.3.2.1p1), so
+An array is not a *modifiable lvalue* (C11 §6.3.2.1p1), so
 `bob.name = "Bob";` does not compile. The course's demo copies the
 string instead:
 
@@ -335,7 +335,7 @@ beyond the struct: a buffer overflow. The safe replacement of
 [§3.3.2](03-arrays-strings.md#332-copying-concatenating-and-comparing),
 `snprintf`, never writes more than the size it is given, always
 terminates, and returns the length the full string *would* have had
-(§7.21.6.5), which detects truncation.
+(C11 §7.21.6.5), which detects truncation.
 
 | Call | Writes at most | Terminates? | Detects truncation? |
 | --- | --- | --- | --- |
@@ -419,13 +419,13 @@ section shows what each operation copies, and why `==` is missing.
 #### Assignment and Shallow Copies
 
 Assigning one struct to another, `b = a;`, copies every member
-(§6.5.16.1), including array members: assigning a `Student` copies all 32
+(C11 §6.5.16.1), including array members: assigning a `Student` copies all 32
 characters of `name`. The struct is an envelope that lets an array move
 as a unit.
 
 The copy is *shallow*, like Python's `copy.copy`: a pointer member is
 copied as an address, as a copied address book lists the same houses.
-Who *owns* the house, and must free it, is the question of Chapter 7; a
+Who *owns* the house, and must free it, is the question of [Chapter 7](07-dynamic-memory.md); a
 struct with an owning pointer must not be copied casually, or two owners
 will free the same block.
 
@@ -515,12 +515,12 @@ vanished on return. The sizes 16 and 48 sit on either side of the
 
 #### Comparing Structs
 
-C has no `==` for structs (§6.5.9p2 allows only arithmetic types and
+C has no `==` for structs (C11 §6.5.9p2 allows only arithmetic types and
 pointers), because there is no single right answer. Two `Student`s with
 the same name *string* may hold different bytes after the `'\0'`; two `double` members may be
 `0.0` and `-0.0` (equal as numbers, different as bits) or both NaN (equal
 as bits, unequal as numbers); and the padding bytes the compiler inserts
-(§6.2) have unspecified values (§6.2.6.1p6). A byte-wise comparison with
+([§6.2](06-structs-enums-unions.md#62-layout-alignment-offsets-and-padding)) have unspecified values (§6.2.6.1p6). A byte-wise comparison with
 `memcmp(&a, &b, sizeof a)` looks tempting and is wrong for all three
 reasons.
 
@@ -607,7 +607,7 @@ points to its own type, and one whose last member has a run-time size.
 #### Self-Reference and Incomplete Types
 
 A struct type is *incomplete* from its tag's first appearance until the
-closing brace of its definition (§6.7.2.3p4). An incomplete type has no
+closing brace of its definition (C11 §6.7.2.3p4). An incomplete type has no
 known size, so you cannot declare an object of it, but you *can* declare
 a pointer to it, because every pointer to a struct has the same size and
 representation (§6.2.5p28). That is exactly what a linked-list node
@@ -620,7 +620,7 @@ struct Node {
 };
 ```
 
-A member `struct Node next;` without the `*` is rejected (§6.7.2.1p3): a
+A member `struct Node next;` without the `*` is rejected (C11 §6.7.2.1p3): a
 node containing a node would have infinite size. The pointer refers to
 the next carriage of the train rather than containing it.
 
@@ -631,7 +631,7 @@ int)`. Users of the header can hold and pass `Stack *` pointers but cannot
 see or touch the members, and cannot even take `sizeof(Stack)`; only the
 `.c` file that implements the functions defines `struct Stack { ... }`.
 Programs treat `FILE` from `<stdio.h>` this way, holding only `FILE *`,
-and Chapter 12 builds interfaces on the same idea.
+and [Chapter 12](12-advanced-topics.md) builds interfaces on the same idea.
 
 **Example 6.8** (A chain of self-referential nodes). Three nodes on the
 stack are linked and walked:
@@ -650,15 +650,15 @@ for (const struct Node *p = &n1; p != NULL; p = p->next) { ... }
 ```
 
 The null pointer marks the end of the list. A node is 16 bytes, not 12:
-padding puts the pointer at offset 8, a multiple of its alignment (§6.2).
-Chapter 8 builds lists and trees from such nodes.
+padding puts the pointer at offset 8, a multiple of its alignment ([§6.2](06-structs-enums-unions.md#62-layout-alignment-offsets-and-padding)).
+[Chapter 8](08-data-structures.md) builds lists and trees from such nodes.
 
 #### Flexible Array Members
 
 Sometimes a record has a header and a variable number of elements: a
 network packet with its payload, a polynomial with its coefficients, a
 signal with its samples. C99 made this pattern official with the
-*flexible array member* (§6.7.2.1p18): the last member of a struct with
+*flexible array member* (C11 §6.7.2.1p18): the last member of a struct with
 at least one other member may be an array with no size.
 
 ```c
@@ -697,7 +697,7 @@ succeeds?
 
 <details><summary>Answer</summary>
 
-Inside its own definition `struct Node` is incomplete (§6.7.2.3p4), and a
+Inside its own definition `struct Node` is incomplete (C11 §6.7.2.3p4), and a
 member may not have incomplete type (§6.7.2.1p3). Even in principle, the
 size would satisfy `size = 4 + size`, which has no finite solution. A
 pointer to an incomplete type is a complete type of known size (8 bytes
@@ -714,7 +714,7 @@ the element type later changes to `float`.
 `sizeof(Samples) + 10 * sizeof(double)` = 8 + 80 = 88 bytes (checked by
 the program). Robust form: `malloc(sizeof *s + n * sizeof s->data[0])`.
 `sizeof` does not evaluate its operand, so using `s` before it is
-assigned is fine. Chapter 7 adds the check that `n * sizeof s->data[0]`
+assigned is fine. [Chapter 7](07-dynamic-memory.md) adds the check that `n * sizeof s->data[0]`
 cannot overflow.
 
 </details>
@@ -763,7 +763,7 @@ Picture a car park with bays painted every 4 metres for cars and every
 8 metres for lorries: alignment says on which painted lines a type may
 park.
 
-The type `max_align_t` from `<stddef.h>` (§7.19p2) has the largest
+The type `max_align_t` from `<stddef.h>` (C11 §7.19p2) has the largest
 *fundamental alignment*, the strictest alignment any ordinary type
 needs. On x86-64 that is 16, because of `long double` (the 80-bit x87
 format stored in 16 bytes). `malloc` must return memory suitably aligned
@@ -774,7 +774,7 @@ more, such as 64-byte-aligned buffers for vector instructions, use
 
 Misalignment is a matter of correctness in C: converting a pointer to a
 type whose alignment it does not satisfy is undefined behaviour
-(§6.3.2.3p7), so `*(int *)(buf + 1)` on a byte buffer is a bug, and UBSan
+(C11 §6.3.2.3p7), so `*(int *)(buf + 1)` on a byte buffer is a bug, and UBSan
 reports the misaligned load.
 
 **Example 6.10** (Sizes and alignments of the basic types). The program
@@ -883,7 +883,7 @@ convention of the platform's ABI.
 The rules are:
 
 1. Members are placed at *increasing addresses in declaration order*
-   (§6.7.2.1p15); unlike Rust's, a C compiler may not reorder them.
+   (C11 §6.7.2.1p15); unlike Rust's, a C compiler may not reorder them.
 2. There is no padding before the first member (§6.7.2.1p15): a pointer to
    the struct, suitably converted, points to its first member, which sits
    at offset 0.
@@ -933,11 +933,11 @@ by reordering.
 Why round the size up at the end, where no further member needs
 alignment? Because of arrays. Array elements are contiguous, so element
 `k` of an array of `T` sits at `k × sizeof(T)` bytes from the start (the
-pointer arithmetic of Chapter 5). If `sizeof(struct { double d; char c; })`
+pointer arithmetic of [Chapter 5](05-pointers.md)). If `sizeof(struct { double d; char c; })`
 were 9, the second element's `d` would sit at offset 9, misaligned. With
 the size rounded up to 16, every element starts at a multiple of 16 and
 every `d` is aligned. `sizeof` therefore includes the tail padding
-(§6.5.3.4p4), and so does every `malloc(n * sizeof(T))`.
+(C11 §6.5.3.4p4), and so does every `malloc(n * sizeof(T))`.
 
 The course's `Student` shows both kinds of padding at work. Its 32-byte
 `name` ends at offset 32, a multiple of 4, so `id` follows directly. But
@@ -1043,7 +1043,7 @@ to 8.
 #### offsetof, _Static_assert and Padding Leaks
 
 Guessing a layout is error-prone, so C provides tools to ask and to
-assert. The macro `offsetof(type, member)` from `<stddef.h>` (§7.19p3)
+assert. The macro `offsetof(type, member)` from `<stddef.h>` (C11 §7.19p3)
 gives a member's byte offset as a constant of type `size_t`. The static
 assertion `_Static_assert(constant-expression, "message")` (§6.7.10)
 fails the *compilation* if the expression is zero. Together they pin a
@@ -1063,14 +1063,14 @@ A changed member or a different ABI then stops the build instead of
 silently reading old files at the wrong offsets.
 
 Padding can also be a security hole. Padding bytes have unspecified
-values (§6.2.6.1p6), in practice stale memory such as old stack data, and
+values (C11 §6.2.6.1p6), in practice stale memory such as old stack data, and
 `fwrite(&s, sizeof s, 1, f)` or a socket send copies them out. The SEI
 CERT C rule DCL39-C ("Avoid information leakage when passing a structure
 across a trust boundary") exists because the Linux kernel has leaked
 memory to user space this way. The defences are to zero the struct
 before filling it (effective in practice, although the standard lets
 member stores change padding), to remove the padding with explicit
-members, or best to serialize member by member, as Chapter 10 does.
+members, or best to serialize member by member, as [Chapter 10](10-file-io.md) does.
 
 **Example 6.15** (Counting padding bytes). For each struct of the chapter,
 the program subtracts the sum of the member sizes from `sizeof`:
@@ -1134,7 +1134,7 @@ The 4 padding bytes 36..39, plus every byte of `name` after its
 terminator, carry whatever was on the stack before. Fix it by
 initializing `Student s = {0};` or `memset(&s, 0, sizeof s)` before
 filling it, or better by serializing the members explicitly into a byte
-buffer with a defined wire format (Chapter 10). The rule is CERT DCL39-C.
+buffer with a defined wire format ([Chapter 10](10-file-io.md)). The rule is CERT DCL39-C.
 
 </details>
 
@@ -1162,7 +1162,7 @@ typedef enum {
 ```
 
 does two things. It defines three *enumeration constants*, which
-(§6.7.2.2p3) have type `int` and the values 0, 1 and 2: the first
+(C11 §6.7.2.2p3) have type `int` and the values 0, 1 and 2: the first
 constant without an explicit value is 0, and each later one is the
 previous value plus 1. And it defines an *enumerated type* `Color`, which
 is "compatible with `char`, a signed integer type, or an unsigned integer
@@ -1220,7 +1220,7 @@ static const char *color_name(Color c)
 C stores only the number, so printing an enumeration by name requires a
 mapping. `color_name` uses a `switch`; an alternative is a *name table*
 indexed by the enumeration, which designated array initializers
-(§6.7.9p6) make robust:
+(C11 §6.7.9p6) make robust:
 
 ```c
 typedef enum { SHAPE_CIRCLE, SHAPE_SQUARE, SHAPE_TRIANGLE, SHAPE_COUNT } Shape;
@@ -1239,7 +1239,7 @@ constant, so reordering the enumeration cannot misalign the table. The
 reverse mapping is a loop that returns the sentinel for "not found".
 
 A switch suits sparse values like 418 and gets compiler warnings
-(§6.3.2); a table is data that can be searched and reused for parsing.
+([§6.3.2](06-structs-enums-unions.md#632-enums-in-practice-switches-states-and-flags)); a table is data that can be searched and reused for parsing.
 
 **Example 6.17** (A name table indexed by the enum). The program prints
 the table and parses three names:
@@ -1314,7 +1314,7 @@ on/off flags combined in one integer.
 
 A *state machine* is always in one of a finite set of states and moves
 between them by fixed rules: an enumeration names the states, a `switch`
-(§6.8.4.2) encodes the rules. The British traffic light is the textbook
+(C11 §6.8.4.2) encodes the rules. The British traffic light is the textbook
 case: red, red and amber, green, amber, red.
 
 GCC's `-Wswitch` (in `-Wall`) warns when a `switch` on an enumerated
@@ -1357,7 +1357,7 @@ function that must learn about it.
 Some properties are any-of-many: a file may be readable *and* writable.
 Such *flags* are bits of one unsigned integer, named by power-of-two
 constants: `|` combines, `&` tests, `& ~` clears and `^` toggles
-(Chapter 11 develops these fully).
+([Chapter 11](11-bit-manipulation.md) develops these fully).
 
 ```c
 enum Perm { PERM_READ = 1u << 0, PERM_WRITE = 1u << 1, PERM_EXEC = 1u << 2 };
@@ -1370,7 +1370,7 @@ Note that the combined value 3 is not one of the enumeration's constants,
 which is why flag sets are stored in an `unsigned` rather than in a
 variable of type `enum Perm`.
 
-C also offers a struct-based alternative, the *bit-field* (§6.7.2.1p9 to
+C also offers a struct-based alternative, the *bit-field* (C11 §6.7.2.1p9 to
 p11): a member declared with a width in bits, such as `unsigned read : 1;`.
 Adjacent bit-fields are packed into one *storage unit*, so several flags
 take the space of one `unsigned`. A bit-field of type `unsigned int` with
@@ -1437,7 +1437,7 @@ declared `int f : 3;`?
 <details><summary>Answer</summary>
 
 9 mod 8 = 1. Whether a plain `int` bit-field is signed is
-implementation-defined (§6.7.2p5); GCC makes it signed, range −4 to 3,
+implementation-defined (C11 §6.7.2p5); GCC makes it signed, range −4 to 3,
 and the out-of-range 9 converts in an implementation-defined way
 (§6.3.1.3p3), on GCC also to 1. The program checks both.
 
@@ -1466,7 +1466,7 @@ A union is a shared whiteboard: big enough for the largest diagram, and
 showing whatever the last group wrote, read in your own notation. Storing
 one member changes the bytes of the others. Reading a member other than
 the last one written is defined in C, *type punning*: footnote 95 (to
-§6.5.2.3p3) says the bytes are "reinterpreted as an object
+C11 §6.5.2.3p3) says the bytes are "reinterpreted as an object
 representation in the new type". Two caveats apply. The reinterpreted bytes might not be a valid value of
 the new type (a *trap representation*, which no integer or floating type
 on x86-64 has), and bytes beyond the size of the member last
@@ -1493,7 +1493,7 @@ sizeof: union Number 4, {char; double} 8, {char[5]; int} 8, {char[9]; double} 16
 
 The bytes appear reversed because x86-64 is *little-endian*: the least
 significant byte has the lowest address. `1.0f` is `0x3f800000`
-(§6.4.3). Five `char`s round up to the `int` alignment, 8; nine round up
+([§6.4.3](06-structs-enums-unions.md#643-legal-type-punning)). Five `char`s round up to the `int` alignment, 8; nine round up
 to 16.
 
 Example 6.1 showed the same for the course's union: members of 4, 8 and
@@ -1538,7 +1538,7 @@ them only inside a `switch` on the tag, and leave out `default` so that
 switch that misses a new variant.
 
 `v->as.d` reads "v as a double"; C11's *anonymous* unions
-(§6.7.2.1p13) would allow plain `v->d`.
+(C11 §6.7.2.1p13) would allow plain `v->d`.
 
 **Example 6.21** (Tagged values built by constructor functions). Three
 constructors return a `TaggedValue` by value, using designated
@@ -1587,7 +1587,7 @@ reads `v.as.d`. Is the behaviour undefined? What does the program see?
 
 Not undefined: reading another member is defined type punning
 (footnote 95). But `as.i` wrote only 4 of the `double`'s 8 bytes; the
-rest are unspecified (§6.2.6.1p7), so the value is garbage. The bug is a
+rest are unspecified (C11 §6.2.6.1p7), so the value is garbage. The bug is a
 broken tag invariant, which reading through a `switch` on the tag
 prevents.
 
@@ -1615,7 +1615,7 @@ the types themselves.
 
 #### The Rule of §6.5p7
 
-Every object in C has an *effective type* (§6.5p6). For a declared
+Every object in C has an *effective type* (C11 §6.5p6). For a declared
 variable it is the declared type. For memory from `malloc`, which has no
 declared type, it is the type of the last non-character value stored
 there, or the type copied in by `memcpy`. The *strict aliasing rule*
@@ -1639,7 +1639,7 @@ must assume can exist. The optimizer turns it around: *an `int *` and a
 
 The character exception is what lets `memcpy`, `fwrite` and hex dumps
 work: a character pointer to an object points to its lowest-addressed
-byte, and increments reach the rest (§6.3.2.3p7), so every object is
+byte, and increments reach the rest (C11 §6.3.2.3p7), so every object is
 viewable as an array of `unsigned char`, its *object representation*
 (§6.2.6.1p4). Any house may be inspected brick by brick, but you may not
 walk into a bakery and order as if it were a pharmacy.
@@ -1736,7 +1736,7 @@ and require identical results.
 
 **Exercise 6.31.** An object `int n` is accessed through lvalues of type
 (a) `unsigned int`, (b) `const int`, (c) `float`, (d) `char`, (e) `volatile
-unsigned int`, (f) `long`. Which accesses does §6.5p7 allow?
+unsigned int`, (f) `long`. Which accesses does C11 §6.5p7 allow?
 
 <details><summary>Answer</summary>
 
@@ -1766,7 +1766,7 @@ not guaranteed to.
 
 <details><summary>Answer</summary>
 
-`int8_t` is a typedef (§7.20.1.1) for an exact 8-bit two's complement
+`int8_t` is a typedef (C11 §7.20.1.1) for an exact 8-bit two's complement
 signed type. On GCC it is `signed char`, a character type, so it aliases
 in practice; but an implementation could make it a distinct extended
 integer type, which §6.5p7 would not cover. Use `unsigned char`.
@@ -1786,7 +1786,7 @@ legal routes, all as fast as the illegal cast.
    fixed-size `memcpy` and turn a 4-byte copy into a single register
    move; there is no function call in the optimized code.
 2. **A union**, written through one member and read through another
-   (footnote 95, §6.4.1). This is defined in C but not in C++, where the
+   (C11 footnote 95; see [§6.4.1](06-structs-enums-unions.md#641-unions)). This is defined in C but not in C++, where the
    tool is `std::bit_cast` (C++20).
 3. **Character access**: read the bytes through `unsigned char *` and
    assemble the value with shifts. This is the right way to read a value

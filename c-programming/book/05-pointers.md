@@ -1,10 +1,11 @@
 # Chapter 5 — Pointers
 
 A *pointer* is a value that tells you where another object lives. Every
-earlier chapter already used them without saying so. `scanf("%d", &n)`
-in Chapter 1 handed `scanf` the address of `n` so that it could store
-into it; the array functions of Chapter 3 received `const int *arr`
-rather than an array; the matrix functions of Chapter 4 received a
+earlier chapter already used them without saying so.
+`__builtin_add_overflow(a, b, &w)` in
+[§1.3.3](01-fundamentals.md#133-overflow) received the address of `w` so
+that it could store the result into it; the array functions of [Chapter 3](03-arrays-strings.md) received `const int *arr`
+rather than an array; the matrix functions of [Chapter 4](04-matrices.md) received a
 pointer to the first row. This chapter makes the mechanism explicit. It
 explains what a pointer is in the C abstract machine, what the hardware
 does with it, which operations the standard defines, and which ones it
@@ -32,9 +33,9 @@ with the same bits can still differ (*provenance*); use `restrict` and
 interfaces and dispatch tables. The course's own code is the material
 throughout: `swap`, `find_max_ptr`, `demo_pointers`, `apply_operation`
 and `demo_function_pointers` in `main.c`, plus a few functions from later
-chapters that use the same ideas. Chapter 6 builds on this chapter with
-structure layout and strict aliasing, Chapter 7 with pointers that come
-from `malloc`, and Chapter 8 with linked structures built entirely out
+chapters that use the same ideas. [Chapter 6](06-structs-enums-unions.md) builds on this chapter with
+structure layout and strict aliasing, [Chapter 7](07-dynamic-memory.md) with pointers that come
+from `malloc`, and [Chapter 8](08-data-structures.md) with linked structures built entirely out
 of pointers.
 
 All examples come from the program `book/examples/ch05.c`, which
@@ -60,7 +61,7 @@ and the size of a pointer.
 #### Memory as Numbered Bytes
 
 The C standard describes programs in terms of an *abstract machine*
-(§5.1.2.3), and that machine stores data in *objects*. An object is a
+(C11 §5.1.2.3), and that machine stores data in *objects*. An object is a
 "region of data storage in the execution environment, the contents of
 which can represent values" (§3.15). A variable `int n;` declares an
 object of four bytes on our platform; an array `int arr[4];` is one
@@ -114,7 +115,7 @@ The elements sit four bytes apart with no gaps, and the whole array is
 16 bytes, exactly four times `sizeof(int)`. Converting both addresses to
 `char *` before subtracting makes the difference count bytes rather than
 `int`s; [§5.2.1](05-pointers.md#521-arithmetic-scales-by-the-pointed-to-type)
-explains why. `sizeof(char)` is 1 by definition (§6.5.3.4p4); the other
+explains why. `sizeof(char)` is 1 by definition (C11 §6.5.3.4p4); the other
 sizes are properties of the platform.
 
 #### Declaring and Dereferencing Pointers
@@ -128,7 +129,7 @@ pointer, because the `*` belongs to the declarator `*p`, not to the type
 `int`. Declare one pointer per line, or write `int *p, *q;`.
 
 The unary `*` operator is *indirection*, also called *dereferencing*
-(§6.5.3.2p4). If `ptr` points to an object, `*ptr` *is* that object: an
+(C11 §6.5.3.2p4). If `ptr` points to an object, `*ptr` *is* that object: an
 lvalue that can be read or assigned. The two operators undo each other.
 `*&value` is `value`, and `&*ptr` is `ptr`; the standard even says that
 in `&*ptr` neither operator is evaluated (§6.5.3.2p3), so `&*ptr` is
@@ -148,7 +149,7 @@ printf("after *ptr = 99, value = %d\n", value);
 ```
 
 Two details deserve comment. The `%p` conversion of `printf` expects a
-`void *` (§7.21.6.1p8), so the course casts every pointer it prints; a
+`void *` (C11 §7.21.6.1p8), so the course casts every pointer it prints; a
 `void *` is a pointer to "something unspecified" that any object pointer
 converts to and back from (§6.3.2.3p1). And the cast is not decoration:
 passing an `int *` where `printf` expects a `void *` is undefined, even
@@ -175,7 +176,7 @@ pointers give the same sharing, but the sharing is explicit in the type
 #### Pointer Types and Their Size
 
 A pointer type is *derived* from the type it points to, its *referenced
-type* (§6.2.5p20). `int *`, `double *` and `Student *` are three
+type* (C11 §6.2.5p20). `int *`, `double *` and `Student *` are three
 different types, and the compiler will not silently convert one into
 another. The referenced type tells the compiler two things: how many
 bytes `*p` reads or writes, and how far `p + 1` moves
@@ -186,7 +187,7 @@ address is 64 bits whatever it points to.
 The standard guarantees less. `void *` and `char *` have the same
 representation, all pointers to structures have the same representation,
 and pointers to compatible types that differ only in qualifiers do too
-(§6.2.5p28), but "pointers to other types need not have the same
+(C11 §6.2.5p28), but "pointers to other types need not have the same
 representation or alignment requirements". Word-addressed machines once
 had `char *` wider than `int *`, and on some embedded architectures
 function addresses and data addresses live in different memories of
@@ -201,7 +202,7 @@ sizeof: char* 8, int* 8, double* 8, Student* 8, void* 8, int(*)(int,int) 8
 sizeof(Student) = 48, but a pointer to one is still 8
 ```
 
-A `Student` from Chapter 6 is 48 bytes, but a pointer to one is 8. This
+A `Student` from [Chapter 6](06-structs-enums-unions.md) is 48 bytes, but a pointer to one is 8. This
 is why the course's `student_print(const Student *s)` takes a pointer:
 it passes 8 bytes in a register instead of copying 48 bytes onto the
 stack. The last entry, `int(*)(int,int)`, is a pointer to a function,
@@ -244,7 +245,7 @@ would do instead of `(*p)++;`.
 `v` is 7. Postfix `++` binds tighter than unary `*`, so `*p++` means
 `*(p++)`: it reads `v`, discards the value, and advances `p` by one
 `int`. Since a non-array object behaves like an array of one element
-(§6.5.6p7), `p` then holds a valid one-past-the-end pointer, but any
+(C11 §6.5.6p7), `p` then holds a valid one-past-the-end pointer, but any
 later `*p` would be undefined behaviour. `v` stays 6 in that version.
 
 </details>
@@ -255,7 +256,7 @@ part of the standard lets a different platform make it differ from
 
 <details><summary>Answer</summary>
 
-8 bytes. §6.2.5p28 requires the same representation only for `void *`
+8 bytes. C11 §6.2.5p28 requires the same representation only for `void *`
 and `char *`, for pointers to qualified and unqualified versions of
 compatible types, for all structure pointers and for all union pointers.
 Other pointer types, `int **` among them, may differ in size and
@@ -274,11 +275,11 @@ for returning several results.
 
 C passes every argument *by value*: "in preparing for the call to a
 function, the arguments are evaluated, and each parameter is assigned the
-value of the corresponding argument" (§6.5.2.2p4). The parameter is a new
+value of the corresponding argument" (C11 §6.5.2.2p4). The parameter is a new
 object, local to the function, that starts as a copy. Changing it
 changes the copy. The analogy is a photocopy: give a colleague a copy of
 a form and they can scribble on it as much as they like, while your
-original stays clean. Chapter 2 showed the machine-level form of the same
+original stays clean. [Chapter 2](02-functions.md) showed the machine-level form of the same
 rule: under the System V AMD64 calling convention the first six integer
 or pointer arguments travel in the registers `rdi`, `rsi`, `rdx`, `rcx`,
 `r8` and `r9`, so the callee receives the *values* in registers and has
@@ -325,9 +326,10 @@ with its ampersands, that `x` and `y` may change. Python has no direct
 equivalent, because Python cannot hand out a reference to a variable,
 only to an object. Its idiom `a, b = b, a` swaps two names in the
 calling scope, and a Python function that wants to "swap" its caller's
-integers has to return the pair. Chapter 9's `bubble_sort` and
-`selection_sort` call `swap(&arr[i], &arr[i + 1])`, which works because
-`&arr[i]` is the address of an element inside the caller's array.
+integers has to return the pair. [Chapter 9](09-algorithms.md)'s `bubble_sort` calls
+`swap(&arr[i], &arr[i + 1])` and its `selection_sort` calls
+`swap(&arr[i], &arr[min_index])`, which works because `&arr[i]` is the
+address of an element inside the caller's array.
 
 #### Output Parameters and Multiple Results
 
@@ -355,9 +357,9 @@ static bool safe_divide(int numerator, int denominator, int *result)
 The convention is worth stating as a rule: the function writes through
 `result` only on success, so on failure the caller's variable keeps
 whatever it held. Both refusals guard against undefined behaviour.
-Division by zero is undefined (§6.5.5p5), and so is `INT_MIN / -1`
+Division by zero is undefined (C11 §6.5.5p5), and so is `INT_MIN / -1`
 (§6.5.5p6), whose mathematical result `2³¹` does not fit in a 32-bit
-`int`: the signed overflow of Chapter 1. On x86-64 both trap with `SIGFPE`.
+`int`: the signed overflow of [Chapter 1](01-fundamentals.md). On x86-64 both trap with `SIGFPE`.
 
 **Example 5.5** (Output parameters). `safe_divide` with three inputs,
 then a two-result function `min_max(const int *arr, size_t len, int *lo,
@@ -378,7 +380,7 @@ the compiler must assume that a store through `lo` might change `*hi`
 (they could point to the same `int`), which can block optimizations.
 [§5.3.2](05-pointers.md#532-aliasing-and-the-restrict-qualifier) returns
 to this. When the results belong together, returning a small struct by
-value, as Chapter 6 does with `Point`, is often clearer.
+value, as [Chapter 6](06-structs-enums-unions.md) does with `Point`, is often clearer.
 
 #### Exercises
 
@@ -422,7 +424,7 @@ inputs as `safe_divide`. What does it give for `n = -7`, `d = 2`?
 
 <details><summary>Answer</summary>
 
-`q = -3`, `r = -1`. C11 division truncates toward zero (§6.5.5p6), and
+`q = -3`, `r = -1`. Division truncates toward zero (C11 §6.5.5p6), and
 the remainder satisfies `(n/d)*d + n%d == n`, so it takes the sign of
 `n`. Python's `divmod(-7, 2)` gives `(-4, 1)`, because Python rounds
 toward negative infinity.
@@ -437,7 +439,7 @@ toward negative infinity.
 `scanf` must store into the caller's objects, so it needs their
 addresses. `n` is an `int` and must be passed as `&n`. `name` is an
 array, and an array used as a function argument is converted to a
-pointer to its first element (§6.3.2.1p3), so `name` already is a
+pointer to its first element (C11 §6.3.2.1p3), so `name` already is a
 `char *`. Writing `&name` passes a `char (*)[16]`, which has the same
 address but the wrong type for `%s`.
 
@@ -453,7 +455,7 @@ pointers.
 #### The Null Pointer
 
 Every pointer type has a *null pointer* value that is guaranteed to
-compare unequal to a pointer to any object or function (§6.3.2.3p3). It
+compare unequal to a pointer to any object or function (C11 §6.3.2.3p3). It
 is written with a *null pointer constant*: the integer constant `0`, or
 that constant cast to `void *`. The macro `NULL` from `<stddef.h>`
 expands to one of these (§7.19p3); glibc uses `((void *)0)`. A null pointer is a promise of
@@ -468,11 +470,11 @@ warned about.
 
 Null pointers are the standard way to say "no result". The course's
 `demo_pointers` ends with the reminder that `NULL` "means points at
-nothing; always check before dereferencing", and `malloc` in Chapter 7
+nothing; always check before dereferencing", and `malloc` in [Chapter 7](07-dynamic-memory.md)
 returns a null pointer when it fails
 ([§7.1.2](07-dynamic-memory.md#712-the-allocation-functions)). A pointer used as a condition is
 compared against null, so `if (p)` means `if (p != NULL)` and `!p` means
-`p == NULL` (§6.5.3.3p5).
+`p == NULL` (C11 §6.5.3.3p5).
 
 **Example 5.6** (NULL as a search result). `find_first` returns a
 pointer to the first element equal to the key, or `NULL`:
@@ -506,7 +508,7 @@ explains.
 #### Dangling and Uninitialized Pointers
 
 Every object has a *lifetime*, the part of the execution during which
-storage is reserved for it (§6.2.4). A local variable has *automatic*
+storage is reserved for it (C11 §6.2.4). A local variable has *automatic*
 storage duration: it lives until its block ends. A string literal or a
 variable declared `static` lives for the whole program. When an
 object's lifetime ends, every pointer to it becomes *indeterminate*
@@ -540,7 +542,7 @@ at storage with static duration.
 
 **Example 5.7** (Storage that outlives the call). The course's
 `weekday_name` returns a pointer to a string literal, which has static
-storage duration (§6.4.5p6). `format_celsius` writes into a buffer the
+storage duration (C11 §6.4.5p6). `format_celsius` writes into a buffer the
 caller owns, using `snprintf`, which never writes more than the given
 size and returns the length the full output would have had.
 
@@ -561,13 +563,16 @@ format_celsius(tiny, 4, 21.5) -> "21." (needed 6 chars, truncated)
 With a 4-byte limit `snprintf` stores three characters and the
 terminating `'\0'`, and reports that 6 characters were needed, so the
 caller can detect truncation by comparing the result against the size.
-This is the comparison of `strcpy` against `snprintf` from Chapter 3 in
+This is the comparison of `strcpy` against `snprintf` from [Chapter 3](03-arrays-strings.md) in
 another form: the callee is told how much room it has. The caller-buffer
 pattern puts ownership where lifetime is obvious. The static pattern is
 simple but shared: a function that returns a pointer to its own `static
 char buf[...]` overwrites the previous result on each call and is not
 safe to call from two threads, which is why POSIX added reentrant
-versions of such library functions, `strtok_r` beside `strtok`.
+versions of such library functions, `asctime_r` beside `asctime`.
+(`strtok` is non-reentrant for a related reason: it returns pointers into
+the caller's own string but keeps its position in hidden static state,
+which `strtok_r` moves into a caller-supplied pointer.)
 
 #### Pointers to Pointers
 
@@ -586,13 +591,13 @@ directory: `pp` tells you where to find the card that tells you where
 removed. It is that through `pp` you can change *which object `ptr`
 points to*. That is the pass-by-value argument of the previous section
 applied one level up: to let a function modify an `int`, pass `int *`;
-to let it modify an `int *`, pass `int **`. Chapter 8's
+to let it modify an `int *`, pass `int **`. [Chapter 8](08-data-structures.md)'s
 `list_push_front(ListNode **head, int value)` takes the address of the
 caller's head pointer for exactly this reason.
 
 **Example 5.8** (Pointers to pointers). First the course's `**pp`, then
 a redirect through `pp`. Then the standard library's best-known `char **`
-parameter: `strtol(const char *nptr, char **endptr, int base)` (§7.22.1.4)
+parameter: `strtol(const char *nptr, char **endptr, int base)` (C11 §7.22.1.4)
 stores, through `endptr`, a pointer to the first character it did not
 consume, so a loop can parse a string piece by piece.
 
@@ -636,7 +641,7 @@ the caller receives a dangling pointer. Fixes: return a pointer to a
 string literal (`const char *greet(void) { return "hi"; }`); let the
 caller pass a buffer and its size and fill it with `snprintf`; or
 allocate with `malloc` and document that the caller must `free` the
-result (Chapter 7). Declaring `buf` `static` also works but shares one
+result ([Chapter 7](07-dynamic-memory.md)). Declaring `buf` `static` also works but shares one
 buffer among all calls.
 
 </details>
@@ -676,7 +681,7 @@ result is `a = 1`, `b = 5`.
 
 <details><summary>Answer</summary>
 
-`free(NULL)` does nothing (§7.22.3.3p2), so cleanup code may call it
+`free(NULL)` does nothing (C11 §7.22.3.3p2), so cleanup code may call it
 unconditionally. `*p` with a null `p` is undefined (§6.5.3.2p4). `&*p` is
 defined and equals `p`, because §6.5.3.2p3 says that neither `&` nor `*`
 is evaluated in that combination.
@@ -699,7 +704,7 @@ subtraction that turns a pointer back into an index.
 #### p + 1 Moves by sizeof *p
 
 If `p` points to element `i` of an array, `p + k` points to element
-`i + k` (§6.5.6p8). The compiler multiplies `k` by the size of the
+`i + k` (C11 §6.5.6p8). The compiler multiplies `k` by the size of the
 referenced type, so the same source text `p + 1` adds 1 to the address
 for a `char *`, 4 for an `int *` and 48 for a `Student *`. On the street
 of [§5.1.1](05-pointers.md#511-objects-addresses-and-the-address-of-operator),
@@ -719,17 +724,17 @@ p+1 advances: char 1, int 4, double 8, Student 48 bytes
 ```
 
 The `Student` step of 48 bytes includes 4 bytes of padding between `id`
-and `gpa` (Chapter 6 explains why), and pointer arithmetic includes it
+and `gpa` ([Chapter 6](06-structs-enums-unions.md) explains why), and pointer arithmetic includes it
 automatically. Measuring through `char *` is legitimate because any
-object may be viewed as an array of bytes (§6.3.2.3p7), so both
+object may be viewed as an array of bytes (C11 §6.3.2.3p7), so both
 converted pointers point into the same byte array.
 
 #### Subscripting Is Pointer Arithmetic
 
 The subscript operator is defined in terms of pointers: `E1[E2]` is
-identical to `(*((E1)+(E2)))` (§6.5.2.1p2). When `arr` is an array, the
+identical to `(*((E1)+(E2)))` (C11 §6.5.2.1p2). When `arr` is an array, the
 expression `arr[i]` first converts `arr` to a pointer to its first
-element (the *decay* of Chapter 3), adds `i`, and dereferences. Indexing
+element (the *decay* of [Chapter 3](03-arrays-strings.md)), adds `i`, and dereferences. Indexing
 is therefore not a special array operation at all, and the course's
 `demo_pointers` says so in a comment: "arr[i] is literally *(arr + i)".
 
@@ -762,7 +767,7 @@ subscripts work on any pointer, not only on arrays. The increment walk,
 
 Subtracting two pointers into the same array gives the number of
 elements between them, as a value of the signed type `ptrdiff_t` from
-`<stddef.h>` (§6.5.6p9). It is the inverse of addition: if `q == p + k`
+`<stddef.h>` (C11 §6.5.6p9). It is the inverse of addition: if `q == p + k`
 then `q - p == k`. The course's `find_max_ptr` returns a pointer to the
 largest element, and the caller recovers the index by subtraction:
 
@@ -816,7 +821,7 @@ object, and only if the result fits in `ptrdiff_t`; on LP64 it is
 
 <details><summary>Answer</summary>
 
-`E1[E2]` is defined as `*((E1)+(E2))` (§6.5.2.1p2), and adding an
+`E1[E2]` is defined as `*((E1)+(E2))` (C11 §6.5.2.1p2), and adding an
 integer to a pointer is allowed in either order (§6.5.6p2). So `3[arr]`
 is `*(3 + arr)`, which is `*(arr + 3)`.
 
@@ -859,7 +864,7 @@ does not.
 #### From the Start to One Past the End
 
 THEORY.md puts the rule in one line: pointer arithmetic is defined only
-inside an array (§6.5.6p8). For a pointer into an array of `n` elements,
+inside an array (C11 §6.5.6p8). For a pointer into an array of `n` elements,
 `p + k` is defined only if the result lies between the first element and
 *one past the last*. The one-past-the-end pointer may be formed,
 compared and subtracted, but not dereferenced. A non-array object counts
@@ -897,7 +902,7 @@ The array is `{3, 1, 4, 1, 5, 9, 2, 6}`. The total 31 agrees with the
 course's `array_sum`, and the middle range covers `a[2]`, `a[3]`, `a[4]`
 = 4 + 1 + 5. The loop never dereferences `end`. Half-open ranges also
 split without overlap or gaps: `[a, m)` and `[m, end)` cover the array
-exactly, which is why binary search and merge sort in Chapter 9 are
+exactly, which is why binary search and merge sort in [Chapter 9](09-algorithms.md) are
 written with them.
 
 #### Out-of-Range Arithmetic Is Undefined Without a Dereference
@@ -926,7 +931,7 @@ suggested fix, `for (int *p = a + n; p-- > a; )`, has the same defect:
 postfix `--` decrements `p` even when the comparison `a > a` fails, so
 the last test forms `a - 1` too. That idiom is correct with an
 *unsigned index*, `for (size_t i = n; i-- > 0; )`, because unsigned
-arithmetic wraps by definition (§6.2.5p9), but not with pointers. A
+arithmetic wraps by definition (C11 §6.2.5p9), but not with pointers. A
 correct pointer version decrements only after a successful test.
 
 **Example 5.13** (Walking backwards without forming a - 1).
@@ -958,7 +963,7 @@ only reading the code reveals it.
 #### Comparing Pointers
 
 The equality operators `==` and `!=` work on any two pointers of
-compatible type and on null pointers (§6.5.9p6). The relational
+compatible type and on null pointers (C11 §6.5.9p6). The relational
 operators `<`, `<=`, `>`, `>=` are defined only for pointers into the
 same array (or one past it), or into the same structure (§6.5.8p5).
 Comparing pointers into two unrelated objects with `<` is undefined in
@@ -1001,7 +1006,7 @@ Rewrite it so that it is.
 
 <details><summary>Answer</summary>
 
-No. The last `p--` forms `a - 1`, which is undefined (§6.5.6p8), and
+No. The last `p--` forms `a - 1`, which is undefined (C11 §6.5.6p8), and
 for `n == 0` the initializer already does. The often-quoted fix
 `for (int *p = a + n; p-- > a; )` still forms `a - 1` on the final
 test. Correct versions: `for (int *p = a + n; p != a; ) { --p; ... }`,
@@ -1016,7 +1021,7 @@ or an unsigned index, `for (size_t i = n; i-- > 0; )`.
 
 `a + 5` is defined (one past the end). `*(a + 5)` is undefined.
 `a + 6` and `a - 1` are undefined even without a dereference. `&a[5]`
-is defined and equal to `a + 5`: by §6.5.3.2p3, `&a[5]` is evaluated as
+is defined and equal to `a + 5`: by C11 §6.5.3.2p3, `&a[5]` is evaluated as
 `a + 5`, and the `*` hidden in `[]` is not performed.
 
 </details>
@@ -1046,7 +1051,7 @@ pointers of the same type, while `p < q` is not?
 <details><summary>Answer</summary>
 
 Equality has a meaning for any two objects: same object or not
-(§6.5.9p6). Order has a meaning only within one array or structure,
+(C11 §6.5.9p6). Order has a meaning only within one array or structure,
 where it reflects element or member order (§6.5.8p5). Between unrelated
 objects the standard gives no order, because on segmented or tagged
 architectures addresses need not be totally ordered.
@@ -1062,7 +1067,7 @@ up in `sizeof`, in `&`, and in function parameters.
 #### Decay and Its Three Exceptions
 
 An expression of array type is converted to a pointer to its first
-element in almost every context (§6.3.2.1p3). The exceptions are the
+element in almost every context (C11 §6.3.2.1p3). The exceptions are the
 operand of `sizeof`, the operand of unary `&`, and a string literal used
 to initialize an array. (C11's text also lists `_Alignof`, but `_Alignof` accepts only a type
 name, never an expression, so C17 removed it from the list.) An array is the terrace of houses itself; a
@@ -1090,7 +1095,7 @@ sizeof((a)[0])`, relies on the `sizeof` exception and is therefore
 #### Array Parameters Are Pointers
 
 A function parameter declared with array type is *adjusted* to a
-pointer (§6.7.6.3p7). `void f(int a[10])` declares exactly the same
+pointer (C11 §6.7.6.3p7). `void f(int a[10])` declares exactly the same
 function as `void f(int *a)`; the 10 is ignored. Inside, `sizeof a` is
 the size of a pointer, and GCC warns about it
 (`-Wsizeof-array-argument`, on by default). This is why every course
@@ -1183,7 +1188,7 @@ pointers to integers.
 THEORY.md states the idea directly: a pointer carries the identity of
 the object it was derived from, its *provenance*. The standard says a
 one-past-the-end pointer *may compare equal* to the address of an
-adjacent object (§6.5.9p6). Even when it does, writing through it is
+adjacent object (C11 §6.5.9p6). Even when it does, writing through it is
 undefined, because it was derived from the first object and may not be
 dereferenced (§6.5.6p8). The analogy is a key cut for one house: the
 house next door may happen to have the same lock, but the key does not
@@ -1225,7 +1230,7 @@ printf("%d\n", pair.y[0]);   /* the compiler may print 1 */
 When code genuinely needs to move between members by byte offsets, the
 defined route is to start from a pointer to the *whole* object, whose
 provenance covers every member. A `char *` to a struct may reach every
-byte of it (§6.3.2.3p7), and `offsetof` from `<stddef.h>` gives the
+byte of it (C11 §6.3.2.3p7), and `offsetof` from `<stddef.h>` gives the
 member's byte offset.
 
 **Example 5.18** (Reaching y through the whole object).
@@ -1251,7 +1256,7 @@ row pointer past the end of its row.
 #### Integers and Pointers: uintptr_t
 
 A pointer may be converted to an integer and back; the mapping is
-implementation-defined (§6.3.2.3p5–6). The optional types `intptr_t`
+implementation-defined (C11 §6.3.2.3p5–6). The optional types `intptr_t`
 and `uintptr_t` of `<stdint.h>` are wide enough that a `void *`
 converted to one and back "will compare equal to the original pointer"
 (§7.20.1.4p1). Programs use this to test alignment, to hash pointers,
@@ -1285,7 +1290,7 @@ to conclude that they can be used interchangeably?
 
 Equality compares addresses, but the right to access an object comes
 from provenance. A one-past-the-end pointer of one array may equal a
-pointer to the next object (§6.5.9p6) and still may not be dereferenced
+pointer to the next object (C11 §6.5.9p6) and still may not be dereferenced
 (§6.5.6p8), and the optimizer may assume it does not alias that object.
 
 </details>
@@ -1308,7 +1313,7 @@ that has only an offset.
 
 <details><summary>Answer</summary>
 
-Not in so many words. §7.20.1.4p1 guarantees the round trip for
+Not in so many words. C11 §7.20.1.4p1 guarantees the round trip for
 `void *`: `(int *)(void *)(uintptr_t)(void *)p` compares equal to `p`.
 On every mainstream platform the direct version works too, and
 `uintptr_t` itself is optional, though present everywhere that matters.
@@ -1345,14 +1350,14 @@ second adds 2 instead of 1. Because of that possibility the compiler
 must reload `*b` after the first store, and in `update_and_read` it
 must reload `*q` after `*p = 2` rather than return the constant 1. The
 `const` in `add_twice` does not help: it says that `add_twice` will not
-write through `b`, not that nobody else will write to `*b`. Chapter 6
-adds the other half of the story, the *strict aliasing* rule (§6.5p7),
+write through `b`, not that nobody else will write to `*b`. [Chapter 6](06-structs-enums-unions.md)
+adds the other half of the story, the *strict aliasing* rule (C11 §6.5p7),
 which lets the compiler assume that an `int *` and a `float *` never
 alias.
 
 #### The restrict Promise
 
-C99 added the qualifier `restrict` (§6.7.3.1) to let the programmer
+C99 added the qualifier `restrict` (C11 §6.7.3.1) to let the programmer
 rule aliasing out. THEORY.md summarizes it as "during the block, the
 object reached through a restrict pointer is accessed only through that
 pointer". The precise rule is narrower: if an object accessed through a
@@ -1397,7 +1402,7 @@ loops long before C compilers could.
 
 The standard library declares `void *memcpy(void *restrict s1, const
 void *restrict s2, size_t n)`, and states that copying between
-overlapping objects is undefined (§7.24.2.1p2); the `restrict` in the
+overlapping objects is undefined (C11 §7.24.2.1p2); the `restrict` in the
 prototype expresses the same contract. `memmove` (§7.24.2.2) has no
 `restrict` and works "as if" through a temporary array, so it handles
 overlap. The freedom matters: `memcpy` may copy forwards, backwards, or
@@ -1423,7 +1428,7 @@ forwards in the other, which the third line shows. This is
 why THEORY.md's third exercise says `memmove` can be implemented with
 one comparison of the two pointers "in practice, but not in strictly
 conforming C": the relational comparison of pointers into different
-objects is undefined (§6.5.8p5). The library itself may compare
+objects is undefined (C11 §6.5.8p5). The library itself may compare
 addresses as integers, because it is part of the implementation and
 knows the platform's rules.
 
@@ -1449,7 +1454,7 @@ conforming C.
 
 If `dst < src`, a forward copy is safe; otherwise a backward copy is.
 But `dst < src` for pointers into different objects is undefined
-(§6.5.8p5), and the buffers passed to `memmove` are often different
+(C11 §6.5.8p5), and the buffers passed to `memmove` are often different
 objects. Real implementations compare the addresses as integers, which
 the implementation is allowed to do for itself.
 
@@ -1521,7 +1526,7 @@ through `q` while `p` could have been pointing at it.
 
 A parameter of type `const T *` documents that the function only reads
 through it, and lets callers pass pointers to `const` data. Conversion
-from `int *` to `const int *` is implicit (§6.3.2.3p2); the reverse
+from `int *` to `const int *` is implicit (C11 §6.3.2.3p2); the reverse
 needs a cast, and modifying an object *defined* `const` through such a
 cast is undefined (§6.7.3p6). The course's array readers, `array_sum`,
 `array_max` and `print_int_array`, all take `const int *`; `swap` and
@@ -1529,7 +1534,7 @@ cast is undefined (§6.7.3p6). The course's array readers, `array_sum`,
 
 String literals are the famous hole. Their type is `char[N]`, not
 `const char[N]`, for compatibility with pre-standard C, but modifying
-one is undefined (§6.4.5p7): literals may live in read-only memory, and
+one is undefined (C11 §6.4.5p7): literals may live in read-only memory, and
 equal literals may share storage. Point at them with `const char *`.
 The library has a hole of its own: `char *strchr(const char *s, int c)`
 returns a non-`const` pointer into a string it promised not to modify,
@@ -1573,7 +1578,7 @@ a `const char`.
 <details><summary>Answer</summary>
 
 `s` points at a string literal, and modifying a literal is undefined
-(§6.4.5p7). On Linux literals are in a read-only segment and the store
+(C11 §6.4.5p7). On Linux literals are in a read-only segment and the store
 crashes. Fix: `char s[] = "hello";` makes a modifiable copy. Declaring
 `const char *s` makes the compiler reject the store.
 
@@ -1643,7 +1648,7 @@ The declarator `int (*op)(int, int)` reads, from the name outwards,
 "`op` is a pointer to a function taking two `int`s and returning
 `int`". The parentheses around `*op` matter: `int *op(int, int)`
 declares a function returning `int *`. A function name used as a value
-decays to a pointer to the function (§6.3.2.1p4), just as an array name
+decays to a pointer to the function (C11 §6.3.2.1p4), just as an array name
 decays, so `op_add` and `&op_add` are the same pointer. A call needs a
 pointer to function (§6.5.2.2p1), so `op(a, b)` and `(*op)(a, b)` are
 equivalent; `*op` designates the function, which decays straight back.
@@ -1709,10 +1714,10 @@ crashes on Linux.
 
 #### qsort and Its Comparator
 
-`qsort` (§7.22.5.2) sorts an array of any element type. It knows only
+`qsort` (C11 §7.22.5.2) sorts an array of any element type. It knows only
 the base address, the count, the element size, and a comparator
 `int (*compar)(const void *, const void *)` that returns a negative,
-zero or positive value. The course's comparators for Chapter 9:
+zero or positive value. The course's comparators for [Chapter 9](09-algorithms.md):
 
 ```c
 static int compare_ints_asc(const void *a, const void *b)
@@ -1837,7 +1842,7 @@ Each entry is two 8-byte pointers. A table replaces a `switch` with
 data: adding an operation means adding a row, not editing control flow.
 This is the switchboard behind command interpreters, the opcode tables
 of virtual machines, and, with one table per type, the virtual-function
-tables of C++, which Chapter 12 builds by hand.
+tables of C++, which [Chapter 12](12-advanced-topics.md) builds by hand.
 
 #### Callbacks with a Context Pointer
 
@@ -1875,7 +1880,7 @@ and `void *` (it is a common extension, §J.5.7), and `gcc -pedantic`
 warns on it, although POSIX `dlsym` requires it to work. Between
 function pointer types, conversion is defined, provided the pointer is
 converted back before the call: calling through a pointer of the wrong
-function type is undefined (§6.3.2.3p8). That is exactly what
+function type is undefined (C11 §6.3.2.3p8). That is exactly what
 Control-Flow Integrity checks, Clang's `-fsanitize=cfi-icall`, which
 traps indirect calls whose target type does not match.
 
@@ -1929,7 +1934,7 @@ where `int cmp_ints(const int *x, const int *y)`.
 <details><summary>Answer</summary>
 
 `qsort` calls the comparator through a pointer of a type incompatible
-with `cmp_ints`, which is undefined (§6.3.2.3p8). It happens to work on
+with `cmp_ints`, which is undefined (C11 §6.3.2.3p8). It happens to work on
 x86-64 and traps under `-fsanitize=cfi-icall`. Write the comparator with
 `const void *` parameters and convert inside it.
 
@@ -1937,14 +1942,16 @@ x86-64 and traps under `-fsanitize=cfi-icall`. Write the comparator with
 
 ## Further reading
 
-- ISO/IEC 9899:2011, *Programming Languages — C*, ISO, 2011.
+- ISO/IEC 9899:2011, *Information technology — Programming languages — C*,
+  International Organization for Standardization, 2011.
 - B. W. Kernighan and D. M. Ritchie, *The C Programming Language*, 2nd
   ed., Prentice Hall, 1988.
 - S. P. Harbison and G. L. Steele, *C: A Reference Manual*, 5th ed.,
   Prentice Hall, 2002.
 - P. van der Linden, *Expert C Programming: Deep C Secrets*, Prentice
   Hall, 1994.
-- R. C. Seacord, *Effective C*, 2nd ed., No Starch Press, 2024.
+- R. C. Seacord, *Effective C: An Introduction to Professional C
+  Programming*, 2nd ed., No Starch Press, 2024.
 - K. Memarian, V. B. F. Gomes, B. Davis, S. Kell, A. Richardson,
   R. N. M. Watson and P. Sewell, *Exploring C Semantics and Pointer
   Provenance*, Proceedings of the ACM on Programming Languages (POPL),

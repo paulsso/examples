@@ -26,14 +26,14 @@ pointer-to-pointer cursor, status returned separately from data, unsigned
 counters that wrap on purpose, a hash function whose weakness is one line of
 modular arithmetic, and a macro that made a linear tree traversal
 exponential. After the chapter you can implement each structure safely, predict its cost in operations *and* in cache lines, and
-recognise when a different layout would be faster.
+recognize when a different layout would be faster.
 
 The chapter rests on [Chapter 6](06-structs-enums-unions.md) (struct layout
 and padding) and [Chapter 7](07-dynamic-memory.md) (`malloc`, `free`, the
 ownership rule and glibc's chunk sizes), with the unsigned arithmetic of
 [Chapter 1](01-fundamentals.md) and the recursion of [Chapter 2](02-functions.md) used
 along the way. The sorting and searching of [Chapter 9](09-algorithms.md) work on the arrays this chapter recommends,
-and the macro pitfall met in Section 8.4 is treated in full in
+and the macro pitfall met in [§8.4](08-data-structures.md#84-trees-and-hash-tables) is treated in full in
 [Chapter 12](12-advanced-topics.md).
 
 ## 8.1 Linked Lists
@@ -41,7 +41,7 @@ and the macro pitfall met in Section 8.4 is treated in full in
 An array keeps its elements side by side; a *linked list* keeps each element
 in its own small object, a *node*, which points to the next. Its shape lives
 in pointers, which makes it the natural place to practise the skills of
-Chapter 5.
+[Chapter 5](05-pointers.md).
 
 ### 8.1.1 Nodes, Heads and the Empty List
 
@@ -62,7 +62,7 @@ typedef struct ListNode {
 The member `next` points to another object of the same type. A structure
 may not contain a member of *incomplete* type, one whose size is not yet
 known (C11 §6.7.2.1p3), and `struct ListNode` is incomplete until its
-closing brace (C11 §6.2.5p22): a struct containing itself would have
+closing brace (C11 §6.7.2.3p4): a struct containing itself would have
 infinite size. A pointer, though, has the same size whatever it points to,
 so a member of type `struct ListNode *` is allowed.
 
@@ -98,7 +98,7 @@ padding.
 
 The course has no `List` struct. A list is simply a variable of type
 `ListNode *` that points to the first node, the *head*, and the empty list
-is `NULL`: no list object, no length field, nothing to initialise but one
+is `NULL`: no list object, no length field, nothing to initialize but one
 pointer.
 
 ```c
@@ -140,7 +140,7 @@ find 99 : not found
 
 The program checks that `list_find(list, 20)` is the third node itself,
 `list->next->next`. Returning `NULL` for "not found" works because a valid
-node pointer is never `NULL`; the stack of Section 8.2 needs another
+node pointer is never `NULL`; the stack of [§8.2](08-data-structures.md#82-stacks-and-queues) needs another
 convention, since every `int` is a possible value.
 
 #### Changing the Caller's Head: ListNode **
@@ -195,7 +195,7 @@ A `push_front` written by value allocates a node, links it into a list only
 the function can see, and returns: the node is unreachable, a *memory leak*,
 which LeakSanitizer reports at exit with the call stack of the `malloc`. The
 alternative design returns the new head, `head = push_front(head, v)`, the
-style of the course's tree (Section 8.4); the `**` style cannot be misused
+style of the course's tree ([§8.4](08-data-structures.md#84-trees-and-hash-tables)); the `**` style cannot be misused
 by forgetting the assignment.
 
 #### Exercises
@@ -464,7 +464,7 @@ address and is now dangling. To clear it the function itself must take a
 ### 8.1.3 What a List Costs
 
 Asymptotic cost first, then bytes, both against the growable array of
-Chapter 7, `IntVector`.
+[Chapter 7](07-dynamic-memory.md), `IntVector`.
 
 #### Operations Side by Side
 
@@ -475,7 +475,7 @@ A list operation costs the number of nodes it walks over:
 | read element `k` | `O(k)`: walk `k` links | `O(1)`: one address computation |
 | insert at front | `O(1)` | `O(n)`: shift every element |
 | insert at back | `O(n)` walk (course), `O(1)` with a tail pointer | `O(1)` amortized |
-| delete a known node | `O(1)` given the pointer to it | `O(n)`: shift the rest |
+| delete a known node | `O(1)` given the link that points to it (the predecessor's `next`); `O(n)` from the node pointer alone | `O(n)`: shift the rest |
 | find a value | `O(n)` | `O(n)`, or `O(log n)` if sorted |
 | extra memory per element | one pointer + padding + `malloc` overhead | none, plus up to 2× spare capacity |
 
@@ -519,7 +519,7 @@ a multiple of 16, never less than 32 bytes. For a request of `n` bytes,
     chunk(n) = max(32, ⌈(n + 8)/16⌉ · 16).
 
 **Example 8.8** (What one element costs in memory). The formula reproduces
-Chapter 7's measured chunk sizes; applied to a node it prices one `int`:
+[Chapter 7](07-dynamic-memory.md)'s measured chunk sizes; applied to a node it prices one `int`:
 
 ```text
 --- Example 8.8: What one element costs in memory
@@ -544,7 +544,7 @@ that?
 <details><summary>Answer</summary>
 
 `(n − 1)(n − 2)/2 = 99999 · 99998 / 2 = 4,999,850,001` steps, about 5
-seconds, and more in reality since long walks miss the cache (Section 8.3).
+seconds, and more in reality since long walks miss the cache ([§8.3](08-data-structures.md#83-caches-why-layout-beats-big-o)).
 With a tail pointer: well under a millisecond.
 
 </details>
@@ -669,7 +669,8 @@ be empty.
 
 **Example 8.11** (Matching brackets with a stack). The program's
 `check_brackets` uses the course `Stack` and returns the index of the first
-offending character, with a reason:
+offending character, or the string's length when an opener is never
+closed, with a reason:
 
 ```text
 --- Example 8.11: Matching brackets with a stack
@@ -688,7 +689,7 @@ same for C's own brackets.
 
 **Exercise 8.10.** Rewrite `Stack` so it grows: store `int *items` and a
 `capacity`, and double with `realloc` when full, as `vec_push` does in
-Chapter 7. What must `stack_free` do, and what happens to a pointer
+[Chapter 7](07-dynamic-memory.md). What must `stack_free` do, and what happens to a pointer
 obtained earlier from `&s->items[0]` after a push?
 
 <details><summary>Answer</summary>
@@ -776,7 +777,7 @@ full queue : head 3 size 8 -> tail 3
 
 Designs with `head` and `tail` must waste a slot (call `CAP − 1` elements
 full) or keep a flag. `head` + `size` makes both tests one comparison;
-Section 8.2.3 gives a third answer.
+[§8.2.3](08-data-structures.md#823-production-rings-masks-and-free-running-counters) gives a third answer.
 
 #### Thousands of Wraparounds
 
@@ -1047,7 +1048,7 @@ comb, compared with a directly computed window sum:
 
 Eight 24-bit samples sum to less than 2²⁷, so every output is exact. With
 a signed `int` integrator the first overflow would be undefined behaviour
-(C11 §6.5p5); this is the defined unsigned wrap of Chapter 1, used on
+(C11 §6.5p5); this is the defined unsigned wrap of [Chapter 1](01-fundamentals.md), used on
 purpose.
 
 #### Exercises
@@ -1071,7 +1072,7 @@ that is still exact?
 
 The window sum is below `1024 · 2¹⁶ = 2²⁶`, so the arithmetic must be exact
 modulo at least 2²⁶: a 26-bit register suffices, and in C `uint32_t`.
-Hogenauer's rule for `M` cascaded stages generalises this to
+Hogenauer's rule for `M` cascaded stages generalizes this to
 `B_in + M·log₂ N` bits.
 
 </details>
@@ -1120,7 +1121,7 @@ free; if every page is in a different box, you wait a day per page.
 The first consequence is *density*: how many useful values arrive per line.
 
 **Example 8.20** (Values per cache line). For the three layouts of
-Section 8.1.3:
+[§8.1.3](08-data-structures.md#813-what-a-list-costs):
 
 ```text
 --- Example 8.20: Values per cache line
@@ -1208,7 +1209,7 @@ number in flight. In the list each address depends on the previous load.
 
 ### 8.3.2 Measuring Array Against List
 
-Section 8.3.1 predicts an ordering: array, then list in memory order, then
+[§8.3.1](08-data-structures.md#831-the-memory-hierarchy) predicts an ordering: array, then list in memory order, then
 scattered list far behind.
 
 #### Shuffling Without Bias
@@ -1424,7 +1425,7 @@ nodes; arena allocators and B-tree pages use the same idea.
 #### Exercises
 
 **Exercise 8.27.** Reorder the members of
-`struct { bool alive; double x; int id; double y; }` to minimise its size.
+`struct { bool alive; double x; int id; double y; }` to minimize its size.
 Give both sizes.
 
 <details><summary>Answer</summary>
@@ -1509,7 +1510,7 @@ static TreeNode *bst_insert(TreeNode *root, int value)
 ```
 
 Duplicates fall through both tests and are ignored. This "return the new
-subtree" style and the `ListNode **` style of Section 8.1.1 both let a
+subtree" style and the `ListNode **` style of [§8.1.1](08-data-structures.md#811-nodes-heads-and-the-empty-list) both let a
 function replace a pointer the caller owns. If `malloc` fails, the `NULL`
 lands in a child pointer that was already `NULL`, so nothing is lost, but
 the failure is silent; a production version would report it.
@@ -1565,7 +1566,7 @@ correction is still large at this size.
 Sorted input is not exotic: it is what loading a sorted file produces.
 *Self-balancing* trees (AVL, red-black) rotate nodes to keep the height
 below about `1.44 log₂ n` or `2 log₂ n`; B-trees add the cache-friendliness
-of Section 8.3. A degenerate tree has another hazard: `bst_insert`,
+of [§8.3](08-data-structures.md#83-caches-why-layout-beats-big-o). A degenerate tree has another hazard: `bst_insert`,
 `bst_height` and `bst_free` recurse once per level, and a million levels
 overflow the default 8 MiB stack. The standard sets no recursion limit; the
 platform does.
@@ -1696,7 +1697,7 @@ imax(i++, j) with i = 5, j = 3: result 5, i is now 6
 ```
 
 A function evaluates each argument once, and `inline` costs nothing after
-optimisation. Macros remain for what functions cannot do, such as
+optimization. Macros remain for what functions cannot do, such as
 `ARRAY_LEN`, which needs the argument's array type before it decays
 ([§12.2.2](12-advanced-topics.md#1222-safer-alternatives-to-function-like-macros)). The course's fix keeps the macro and evaluates the calls
 first:
@@ -1774,10 +1775,10 @@ whose key hashes there; keys that *collide* share a chain. Lookup computes
 `hash_string(key) % HASH_BUCKETS` and walks one chain with `strcmp`.
 Python's `dict` uses *open addressing* instead, storing entries in the array
 itself and probing other slots on a collision, which avoids the per-entry
-`malloc` and the pointer chase of Section 8.3.
+`malloc` and the pointer chase of [§8.3](08-data-structures.md#83-caches-why-layout-beats-big-o).
 
 `hash_put` stores its own copy of the key, made with `my_strdup` from
-Chapter 7. The table *owns* the copy and frees it in `hash_remove` and
+[Chapter 7](07-dynamic-memory.md). The table *owns* the copy and frees it in `hash_remove` and
 `hash_free`; storing the caller's pointer would leave it dangling once the
 caller's buffer was reused or freed.
 

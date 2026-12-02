@@ -397,6 +397,10 @@ static void sub_8_2(void)
         else printf("%-22s %s at index %ld\n", tests[i], why, pos);
         CHECK(pos == want_pos[i], "bracket test %d", i);
     }
+    {
+        const char *why;
+        CHECK(check_brackets("((x)", &why) == (long)strlen("((x)"), "unclosed opener reports the length");
+    }
 
     example("8.12", "The course queue and its wrapped slots");
     demo_queue();

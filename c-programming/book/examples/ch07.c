@@ -1252,6 +1252,31 @@ static void exercise_answers(void)
     /* 7.37: 2^61 doubles */
     size_t n61 = (size_t)1 << 61;
     CHECK(n61 * sizeof(double) == 0, "ex 7.37: wraps to 0");
+
+    /* 7.12: the heuristic overcommit refuses only requests above RAM + swap */
+    long long ram_gib = 8, swap_gib = 4, request_gib = 10;
+    printf("ex 7.12: RAM + swap = %lld GiB, request %lld GiB\n", ram_gib + swap_gib, request_gib);
+    CHECK(ram_gib + swap_gib == 12 && request_gib <= ram_gib + swap_gib && request_gib > ram_gib,
+          "ex 7.12: 10 GiB exceeds RAM but not RAM + swap");
+
+    /* Section 7.4.2: exact total 3n - 4 - Phi_n, at most 3n - 4 for n >= 2, Phi_n >= -2 */
+    {
+        long long size = 0, cap = 0, total = 0;
+        bool exact = true, bound = true, phi_ok = true;
+        for (long long n = 1; n <= 100000; n++) {
+            long long actual = 1;
+            if (size == cap) { actual += size; cap = cap ? 2 * cap : 4; }
+            size++;
+            total += actual;
+            long long phi = 2 * size - cap;
+            if (total != 3 * n - 4 - phi) exact = false;
+            if (n >= 2 && total > 3 * n - 4) bound = false;
+            if (phi < -2 || total > 3 * n + 2) phi_ok = false;
+        }
+        printf("sec 7.4.2: total = 3n - 4 - Phi_n for n <= 10^5: %s; <= 3n - 4 for n >= 2: %s\n",
+               exact ? "yes" : "no", bound ? "yes" : "no");
+        CHECK(exact && bound && phi_ok, "sec 7.4.2: exact identity and both bounds");
+    }
 }
 
 int main(void)

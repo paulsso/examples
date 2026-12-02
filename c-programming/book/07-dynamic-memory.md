@@ -2,7 +2,7 @@
 
 Almost every variable in the first six chapters had a size the compiler
 knew and a lifetime the compiler managed; the few heap blocks of
-Chapters 4 and 6 were borrowed ahead of time. A local array is created when its
+[Chapter 4](04-matrices.md) and [Chapter 6](06-structs-enums-unions.md) were borrowed ahead of time. A local array is created when its
 function is entered and destroyed when the function returns; a global
 lives as long as the program. Real programs rarely fit that mould. A text
 editor does not know how long the file will be; a simulation reads its
@@ -25,12 +25,12 @@ halves: how to write allocation code that is correct by construction, and
 how the allocator and the tools underneath really work, so that a crash
 in `free` or a report from AddressSanitizer makes sense when it arrives.
 
-Sub chapter 7.1 places allocated storage among C's four storage
-durations and gives the four functions' exact guarantees. Sub chapter 7.2
+[§7.1](07-dynamic-memory.md#71-storage-duration-and-the-heap) places allocated storage among C's four storage
+durations and gives the four functions' exact guarantees. [§7.2](07-dynamic-memory.md#72-ownership-and-memory-errors)
 is about *ownership*, the discipline that keeps every block freed exactly
 once, with the classic bugs and the sanitizers that find them. Sub chapter
 7.3 opens up glibc's allocator and builds a small allocator of our own.
-Sub chapter 7.4 proves why the course's growable array, `IntVector`, makes
+[§7.4](07-dynamic-memory.md#74-growable-arrays) proves why the course's growable array, `IntVector`, makes
 appends cost O(1) on average. The running examples are the course's own
 functions (`make_range`, `my_strdup`, the `vec_*` family), and the program
 `examples/ch07.c` prints and checks every number quoted here.
@@ -67,7 +67,7 @@ C11 §6.2.4 names four storage durations:
 | allocated | `malloc`, `calloc`, `realloc`, `aligned_alloc` | until `free` | the heap |
 
 *Static* objects are initialized once, before `main` starts, to zero if
-you give no initializer (§6.7.9p10), and keep their values between calls.
+you give no initializer (C11 §6.7.9p10), and keep their values between calls.
 *Automatic* objects are created afresh every time execution enters their
 block and are destroyed when it leaves; their initial value, without an
 initializer, is indeterminate. *Allocated* objects are the subject of
@@ -84,7 +84,7 @@ and if you lose the key without handing it back you keep paying rent.
 
 The most common lifetime bug of beginners is to return the address of an
 automatic object. The function's frame is gone when the caller receives
-the pointer, and §6.2.4p2 says that "the value of a pointer becomes
+the pointer, and C11 §6.2.4p2 says that "the value of a pointer becomes
 indeterminate when the object it points to (or just past) reaches the end
 of its lifetime". Using such a pointer is undefined behaviour:
 
@@ -154,14 +154,14 @@ virtual address space divided into regions. From low addresses to high:
 | mappings | shared libraries, large `malloc` blocks (`mmap`) | downwards |
 | stack | automatic objects, return addresses | downwards |
 
-The *stack* is the pile of plates of Chapter 2: each function call puts a
+The *stack* is the pile of plates of [Chapter 2](02-functions.md): each function call puts a
 new plate (its *frame*) on top, and the return takes it off. That
 discipline is what makes automatic storage free to allocate (moving one
 register) and impossible to keep past the return. The *heap* is a large
 warehouse instead: you can take a shelf at any moment and give it back at
 any moment, in any order, but somebody has to keep records of which
 shelves are taken. That somebody is `malloc`, and the records are the
-subject of sub chapter 7.3.
+subject of [§7.3](07-dynamic-memory.md#73-inside-malloc).
 
 The standard speaks only of storage durations; "stack" and "heap" are
 the implementation's words, and every debugger and sanitizer uses them.
@@ -228,7 +228,7 @@ heap matrix filled with i + j: sum = 999000000
 The sum checks the indexing: `Σᵢ Σⱼ (i + j) = 2 · 1000 · (0 + 1 + … + 999)
 = 2 · 1000 · 499500 = 999,000,000`. The stack limit is a property of the
 platform, not of C; on Windows the default is 1 MiB. Variable-length
-arrays (§6.7.6.2, optional since C11, see `__STDC_NO_VLA__`) make the
+arrays (C11 §6.7.6.2, optional since C11, see `__STDC_NO_VLA__`) make the
 problem worse, because their size is chosen at run time and nothing checks
 it against the space left.
 
@@ -293,13 +293,13 @@ program must call `free` exactly once.
 ### 7.1.2 The Allocation Functions
 
 The standard library header `<stdlib.h>` declares the allocation
-functions in §7.22.3. They return `void *`, a pointer to raw memory that
+functions in C11 §7.22.3. They return `void *`, a pointer to raw memory that
 converts implicitly to any object pointer type in C (unlike C++, which
 needs a cast).
 
 #### malloc and free
 
-`void *malloc(size_t size)` (§7.22.3.4) returns a pointer to a fresh block
+`void *malloc(size_t size)` (C11 §7.22.3.4) returns a pointer to a fresh block
 of at least `size` bytes whose contents are indeterminate, or a null
 pointer if it cannot. `void free(void *ptr)` (§7.22.3.3) ends the block's
 lifetime and returns it to the allocator. Passing to `free` anything other
@@ -321,7 +321,7 @@ int *arr = malloc(n * sizeof *arr);
 ```
 
 The size comes from the pointer being assigned (`sizeof *arr`), not from
-a type name. `sizeof` does not evaluate its operand (§6.5.3.4p2), so
+a type name. `sizeof` does not evaluate its operand (C11 §6.5.3.4p2), so
 `*arr` is safe here even though `arr` is not yet initialized. If the
 element type later changes from `int` to `double`, the allocation changes
 with it automatically; with `malloc(n * sizeof(int))` it would silently
@@ -339,11 +339,11 @@ same idiom for double: 5 * sizeof *d = 40
 
 The same expression `5 * sizeof *p` requests 20 bytes for `int *` and 40
 for `double *`. The caller then frees both blocks; forgetting either would
-make LeakSanitizer fail the book's build (§7.2.3).
+make LeakSanitizer fail the book's build ([§7.2.3](07-dynamic-memory.md#723-sanitizers-and-valgrind)).
 
 #### calloc and Zeroed Memory
 
-`void *calloc(size_t nmemb, size_t size)` (§7.22.3.2) allocates an array
+`void *calloc(size_t nmemb, size_t size)` (C11 §7.22.3.2) allocates an array
 of `nmemb` objects of `size` bytes each and sets every byte to zero.
 `malloc` leaves the contents indeterminate: in practice a recycled block
 still holds whatever its previous owner wrote, and a fresh block from the
@@ -351,7 +351,7 @@ operating system happens to be zero, which is how uninitialized-memory
 bugs hide during testing and appear in production.
 
 `calloc` has two advantages beyond zeroing. It takes the count and the
-size separately, so it can detect that their product overflows (§7.4.2).
+size separately, so it can detect that their product overflows ([§7.4.2](07-dynamic-memory.md#742-amortized-cost-and-growth-policy)).
 And for large blocks it is often free: memory fresh from `mmap` is already
 zero, and glibc skips the `memset` in that case.
 
@@ -366,7 +366,7 @@ all-bits-zero pointer == NULL: yes (true here, not promised by C11)
 ```
 
 The last two lines deserve care. `calloc` sets *bytes* to zero. For
-integer types all-bits-zero is the value 0 (§6.2.6.2). For `double` it is
+integer types all-bits-zero is the value 0 (C11 §6.2.6.2). For `double` it is
 +0.0 in IEEE 754, which C11 does not require but every current platform
 uses. For pointers the standard does not promise that a null pointer is
 all-bits-zero (§6.3.2.3 defines null pointers by the constant `0`, not by
@@ -375,7 +375,7 @@ null pointers, but portable code assigns `NULL` explicitly.
 
 #### realloc
 
-`void *realloc(void *ptr, size_t size)` (§7.22.3.5) changes the size of
+`void *realloc(void *ptr, size_t size)` (C11 §7.22.3.5) changes the size of
 a block. It returns a pointer to a block of the new size whose first
 `min(old, new)` bytes equal the old contents. The pointer may be the same
 (the block grew or shrank in place) or different (the allocator found new
@@ -385,7 +385,7 @@ matter:
 - `realloc(NULL, size)` behaves exactly like `malloc(size)`. The course's
   `vec_push` relies on this for the first push, when `data` is `NULL`.
 - If `realloc` fails, it returns `NULL` and **the old block is untouched
-  and still owned by the caller**. Section 7.4.1 shows why this forces a
+  and still owned by the caller**. [§7.4.1](07-dynamic-memory.md#741-the-intvector) shows why this forces a
   temporary variable.
 - `realloc(ptr, 0)` is implementation-defined in C11 and C17, and C23
   makes it undefined. Never rely on it; call `free` instead.
@@ -439,7 +439,7 @@ int *copy_ints(const int *src, size_t n)
 }
 ```
 
-For very large `n` the product can overflow; §7.4.2 adds the guard.
+For very large `n` the product can overflow; [§7.4.2](07-dynamic-memory.md#742-amortized-cost-and-growth-policy) adds the guard.
 
 </details>
 
@@ -464,7 +464,7 @@ would `calloc(3, sizeof *a)` print?
 
 <details><summary>Answer</summary>
 
-Nothing definite: the contents are indeterminate (§7.22.3.4), and
+Nothing definite: the contents are indeterminate (C11 §7.22.3.4), and
 reading them is at best an unspecified value and, for types with trap
 representations, undefined behaviour. A fresh block may print `0.000000`
 and a recycled one garbage; Valgrind and Clang's MemorySanitizer report
@@ -488,14 +488,14 @@ place.
 
 ### 7.1.3 Guarantees and Edge Cases
 
-The allocation functions make a short list of promises in §7.22.3p1. This
+The allocation functions make a short list of promises in C11 §7.22.3p1. This
 section takes them one at a time: alignment, zero-size requests, and what
 happens when memory runs out.
 
 #### Alignment
 
 Every type has an *alignment* requirement: the address of an object must
-be a multiple of `_Alignof(T)` (§6.2.8,
+be a multiple of `_Alignof(T)` (C11 §6.2.8,
 [§6.2.1](06-structs-enums-unions.md#621-alignment)). On x86-64, `int` needs 4,
 `double` and pointers need 8, and `long double` needs 16. Since `malloc`
 does not know what type you will store, §7.22.3p1 requires its result to
@@ -506,7 +506,7 @@ book's platform, so every `malloc` result is a multiple of 16.
 
 For larger alignments, such as a 64-byte cache line or a 32-byte AVX
 vector, C11 adds `void *aligned_alloc(size_t alignment, size_t size)`
-(§7.22.3.1). C11 requires `size` to be a multiple of `alignment`; C17
+(C11 §7.22.3.1). C11 requires `size` to be a multiple of `alignment`; C17
 relaxed that, but portable code still rounds the size up. The result is
 released with plain `free`.
 
@@ -522,13 +522,13 @@ aligned_alloc(64, 256): address mod 64 = 0
 ```
 
 Even `malloc(1)` returns a 16-byte-aligned block. That is one reason why
-small allocations cost more than they appear to: sub chapter 7.3 shows
+small allocations cost more than they appear to: [§7.3](07-dynamic-memory.md#73-inside-malloc) shows
 that the allocator rounds every chunk to a multiple of 16.
 
 #### Zero-Size Requests
 
 What should `malloc(0)` return? The standard leaves the choice to the
-implementation (§7.22.3p1): either a null pointer, or a unique non-null
+implementation (C11 §7.22.3p1): either a null pointer, or a unique non-null
 pointer "as if the size were some nonzero value, except that the returned
 pointer shall not be used to access an object". glibc chooses the second
 and hands out a minimum-sized chunk. Portable code must accept either, and
@@ -561,7 +561,7 @@ Linux *overcommits* by default: `malloc` reserves address space, and
 physical pages are assigned only when first touched, so a large `malloc`
 can succeed without memory to back it (Exercise 7.12). Checking for
 `NULL` is still mandatory: other systems do not overcommit, resource
-limits (`ulimit -v`) apply, and a hostile size (§7.4.2) can make any
+limits (`ulimit -v`) apply, and a hostile size ([§7.4.2](07-dynamic-memory.md#742-amortized-cost-and-growth-policy)) can make any
 request fail.
 
 Because failure is rare, error paths are rarely tested. The cure is to
@@ -644,15 +644,16 @@ choose.
 
 </details>
 
-**Exercise 7.12.** On a Linux machine with 8 GiB of memory and default
-overcommit settings, `malloc` of 10 GiB may succeed. Explain how, and
+**Exercise 7.12.** On a Linux machine with 8 GiB of memory, 4 GiB of
+swap and default overcommit settings, `malloc` of 10 GiB may succeed. Explain how, and
 what happens when the program then writes to every byte.
 
 <details><summary>Answer</summary>
 
 The request is served by `mmap`, which reserves address space only;
 physical pages are assigned on first touch, and the default heuristic
-overcommit policy may accept it. As the program writes, memory runs out
+overcommit policy accepts it, because it refuses only a single request
+larger than RAM plus swap (12 GiB here). As the program writes, memory runs out
 and the kernel's OOM killer terminates a process, quite possibly this
 one, with `SIGKILL`. No `NULL` is ever returned.
 
@@ -935,7 +936,7 @@ does not fail the build.)
 
 #### Dangling Pointers, Use After Free and Double Free
 
-After `free(p)`, the value of `p` is indeterminate (§6.2.4p2), and so is
+After `free(p)`, the value of `p` is indeterminate (C11 §6.2.4p2), and so is
 every copy of it. Reading or writing through it is a *use after free*,
 and calling `free` on it again is a *double free* (§7.22.3.3p2); both are
 undefined behaviour. In practice the freed block goes back on a free list
@@ -979,13 +980,13 @@ frees, and borrowers do not keep pointers beyond the owner's lifetime.
 Writing past the end of a heap block is a *heap buffer overflow*. The
 commonest cause is forgetting the terminator's byte, the "+1" of
 `my_strdup`. Because a small overflow lands in the allocator's
-bookkeeping for the next block (§7.3.1), the crash, if any, comes later,
+bookkeeping for the next block ([§7.3.1](07-dynamic-memory.md#731-glibcs-chunks-bins-and-arenas)), the crash, if any, comes later,
 typically inside `free` or `malloc`, with glibc's messages such as
 "free(): invalid next size".
 
 The safest way to size a formatted string is to let `snprintf` measure
 it. Called with a null buffer and size 0, `snprintf` writes nothing and
-returns the number of characters it would have written (§7.21.6.5p3):
+returns the number of characters it would have written (C11 §7.21.6.5p3):
 
 ```c
 static char *join_words(const char *a, const char *b)
@@ -1082,7 +1083,7 @@ and keeps running. Several calls later it aborts inside `free` with
 <details><summary>Answer</summary>
 
 The overflow overwrote the next chunk's size field, which glibc stores
-directly after the 24 usable bytes (§7.3.1). Nothing checks it at the
+directly after the 24 usable bytes ([§7.3.1](07-dynamic-memory.md#731-glibcs-chunks-bins-and-arenas)). Nothing checks it at the
 write; only when `free` later inspects the neighbour does glibc notice an
 impossible size and abort, far from the bug.
 
@@ -1213,7 +1214,7 @@ from glibc's formulas and checks the two against each other.
 
 ### 7.3.1 glibc's Chunks, Bins and Arenas
 
-The hotel ledger of §7.1.2 is not a separate book: glibc writes its
+The hotel ledger of [§7.1.2](07-dynamic-memory.md#712-the-allocation-functions) is not a separate book: glibc writes its
 records into the heap itself, next to the blocks they describe.
 
 #### Chunks and Boundary Tags
@@ -1328,7 +1329,7 @@ request 1033 -> chunk 1056 -> too large for the 64 tcache bins
 
 A `free` followed by a `malloc` of the same class takes the most recent
 chunk off the tcache list without a lock: a few instructions. Under ASan
-this reuse is deliberately delayed by the quarantine of §7.2.3.
+this reuse is deliberately delayed by the quarantine of [§7.2.3](07-dynamic-memory.md#723-sanitizers-and-valgrind).
 
 **Example 7.22** (Where 200,000 bytes come from). An mmapped chunk is the
 heap chunk size plus 8, rounded up to whole 4096-byte pages, with 16 bytes
@@ -1527,7 +1528,7 @@ raw pointers into them; garbage-collected languages such as Java can
 
 One subtle point: the arena is obtained from `malloc`, not declared as
 `static unsigned char arena[4096]`. A declared `unsigned char` array has
-that *effective type* for ever (§6.5p6), and storing `BlockHeader`s into it
+that *effective type* for ever (C11 §6.5p6), and storing `BlockHeader`s into it
 would break the strict-aliasing rule of §6.5p7
 ([§6.4.2](06-structs-enums-unions.md#642-effective-type-and-strict-aliasing)). Memory from
 `malloc` has no declared type, so its effective type is set by each store:
@@ -1654,7 +1655,7 @@ v->data = realloc(v->data, new_capacity * sizeof *v->data);   /* WRONG */
 ```
 
 If `realloc` fails, it returns `NULL` and leaves the old block alive
-(§7.22.3.5p4); the assignment then overwrites the only pointer to that
+(C11 §7.22.3.5p3); the assignment then overwrites the only pointer to that
 block, which can never be freed, and the vector has lost its contents.
 
 **Example 7.29** (A failing realloc leaves the vector intact). A copy of
@@ -1721,7 +1722,7 @@ which ensures `capacity >= n` with a single `realloc`.
 bool vec_reserve(IntVector *v, size_t n)
 {
     if (n <= v->capacity) return true;
-    if (n > SIZE_MAX / sizeof *v->data) return false;   /* §7.4.2 */
+    if (n > SIZE_MAX / sizeof *v->data) return false;   /* size overflow */
     int *p = realloc(v->data, n * sizeof *p);
     if (p == NULL) return false;
     v->data = p;
@@ -1790,7 +1791,9 @@ Summing, the `ΔΦ` terms telescope: total actual cost = total amortized
 cost `+ Φ₀ − Φ_n`, so `n` pushes cost at most `3n + Φ₀` whenever
 `Φ_n ≥ 0`, which holds for every `n ≥ 2`: **O(1) amortized**. The first
 push is the exception: it grows the empty vector to capacity 4 with no
-copies, and `Φ` drops from 0 to −2, so the exact bound is `3n + 2`.
+copies, and `Φ` drops from 0 to −2, so its amortized cost is −1.
+Exactly, the total is `−1 + 3(n − 1) − Φ_n = 3n − 4 − Φ_n`: at most
+`3n − 4` for `n ≥ 2`, and never more than `3n + 2`, since `Φ_n ≥ −2`.
 
 **Example 7.32** (The potential function at work).
 
@@ -1855,7 +1858,7 @@ approximates.
 #### Guarding Sizes and Shrinking
 
 Every allocation size is a product, and `size_t` arithmetic is modular
-(§6.2.5p9, [§1.3.3](01-fundamentals.md#133-overflow)). `malloc(n * sizeof(int))` with a huge `n` wraps modulo 2⁶⁴ to
+(C11 §6.2.5p9, [§1.3.3](01-fundamentals.md#133-overflow)). `malloc(n * sizeof(int))` with a huge `n` wraps modulo 2⁶⁴ to
 a small number; the allocation succeeds and the following writes overflow
 the heap. `calloc` must check the product itself (glibc does), and
 `reallocarray` (glibc 2.26, BSD) adds the check to `realloc`. In your own
@@ -1956,8 +1959,8 @@ pays for the `size` elements copied, while ordinary pushes and pops change
 ## Further reading
 
 - B. W. Kernighan and D. M. Ritchie, *The C Programming Language*, 2nd ed., Prentice Hall, 1988.
-- ISO/IEC 9899:2011, *Programming languages — C*, International Organization for Standardization, 2011.
-- R. C. Seacord, *Effective C: An Introduction to Professional C Programming*, No Starch Press, 2020.
+- ISO/IEC 9899:2011, *Information technology — Programming languages — C*, International Organization for Standardization, 2011.
+- R. C. Seacord, *Effective C: An Introduction to Professional C Programming*, 2nd ed., No Starch Press, 2024.
 - D. E. Knuth, *The Art of Computer Programming, Volume 1: Fundamental Algorithms*, 3rd ed., Addison-Wesley, 1997.
 - P. R. Wilson, M. S. Johnstone, M. Neely and D. Boles, *Dynamic Storage Allocation: A Survey and Critical Review*, International Workshop on Memory Management, Springer, 1995.
 - R. E. Tarjan, *Amortized Computational Complexity*, SIAM Journal on Algebraic and Discrete Methods, 1985.
