@@ -1,0 +1,199 @@
+
+--- Example 2.1: Calling add through its prototype
+add(3, 4)   = 7
+add(3.9, 4) = 7   (3.9 converted to int 3 before the call)
+
+--- Example 2.2: Return values are converted to the return type
+half(7)  = 3   half(-7) = -3
+to_int(2.99) = 2   to_int(-2.99) = -2
+
+--- Example 2.3: The course's demo_functions
+add(3, 4)                = 7
+factorial_recursive(10)  = 3628800
+factorial_iterative(10)  = 3628800
+fibonacci(20)            = 6765
+gcd(48, 36)              = 12
+int_power(2, 16)         = 65536
+primes below 30          : 2 3 5 7 11 13 17 19 23 29 
+
+--- Example 2.4: Arguments are copies
+before:                   value = 42
+after try_to_reset(value): value = 42
+after reset_via_pointer(&value): value = 0
+
+--- Example 2.5: Two results through output parameters
+C operators : -7 / 2 = -3   -7 % 2 = -1
+floor_divmod: q = -4   r = 1
+
+--- Example 2.6: Returning a struct
+div(-7, 2) = { quot = -3, rem = -1 }   sizeof(div_t) = 8
+min_max({4, -2, 17, 9, 0}) = { min = -2, max = 17 }
+
+--- Example 2.7: Sequencing calls with side effects
+next_id() three times: 1, 2, 3
+
+--- Example 2.8: Conversions at the call boundary
+-1 passed as unsigned  = 4294967295 (UINT_MAX = 4294967295)
+int_power(2, 10)       = 1024
+sizeof 1.5f = 4, sizeof (1.5f + 0.0) = 8
+
+--- Example 2.9: Tracing factorial(4)
+fact(4)
+  fact(3)
+    fact(2)
+      fact(1)
+        = 1 (base case)
+    = 2
+  = 6
+= 24
+
+--- Example 2.10: A recursive gcd and induction
+gcd_rec(48, 36) = 12
+gcd_rec == gcd on 40401 of 40401 pairs 0 <= a, b <= 200
+
+--- Example 2.11: Recursive and iterative factorial agree
+  n   n!
+  0   1
+  5   120
+ 10   3628800
+ 15   1307674368000
+ 20   2432902008176640000
+recursive == iterative for 21 of 21 values n = 0..20
+both return 1 for n = -3
+
+--- Example 2.12: Measuring recursion depth
+fact(10) = 3628800: 10 calls, maximum depth 10
+gcd(F41, F40) = 1: maximum depth 40 (Euclid steps: 39)
+
+--- Example 2.13: How deep an 8 MiB stack goes
+stack = 8388608 bytes
+frame   32 bytes -> at most 262144 nested calls
+frame   48 bytes -> at most 174762 nested calls
+frame 1056 bytes -> at most   7943 nested calls
+
+--- Example 2.14: The exponential call tree of naive Fibonacci
+fib(10) = 55: 177 calls, 2F(11) - 1 = 177
+fib(20) = 6765: 21891 calls, 2F(21) - 1 = 21891
+fib(30) = 832040: 2692537 calls, 2F(31) - 1 = 2692537
+
+--- Example 2.15: Memoized Fibonacci
+fib_memo(10) = 55: 19 calls
+fib_memo(50) = 12586269025: 99 calls
+fib_memo(90) = 2880067194370816120: 179 calls
+
+--- Example 2.16: Eight arguments, six registers
+sum8(1, 2, 3, 4, 5, 6, 7, 8) = 36
+
+--- Example 2.17: Struct sizes decide how they travel
+sizeof(div_t)  =  8  -> returned in rax
+sizeof(Vec2)   = 16  -> returned in xmm0 and xmm1
+sizeof(Triple) = 24  -> returned in memory via a hidden pointer
+vec2_scale({1.5, -2.0}, 2.0) = {3.0, -4.0}   triple_make(7) = {7, 14, 21}
+
+--- Example 2.18: Keeping the stack 16-byte aligned
+pushes  locals  sub rsp
+     0      20       24
+     1      20       32
+     2       0        8
+     0      32       40
+     0      48       56
+
+--- Example 2.19: An accumulator makes factorial tail-recursive
+fact_acc(20, 1)         = 2432902008176640000
+factorial_recursive(20) = 2432902008176640000
+
+--- Example 2.20: Reassociation changes floating-point sums
+H(6) recursive   1/6 + (1/5 + (... + (1/2 + 1))) = 2.4499999999999997
+H(6) accumulator ((1/6 + 1/5) + ...) + 1         = 2.4500000000000002
+exact 49/20 = 2.45; the two orders differ for 12 of n = 1..30
+
+--- Example 2.21: Euclid's worst case bounds the recursion depth
+F(46) = 1836311903 <= INT_MAX = 2147483647 < F(47) = 2971215073
+gcd(F46, F45) = 1: 44 steps, depth 45
+
+--- Example 2.22: Euclid on 1071 and 462
+1071 = 2 * 462 + 147
+ 462 = 3 * 147 +  21
+ 147 = 7 *  21 +   0
+gcd = 21 after 3 steps
+
+--- Example 2.23: Lame's worst case: consecutive Fibonacci numbers
+gcd(F11, F10) = gcd(89, 55): 9 steps
+gcd(F21, F20) = gcd(10946, 6765): 19 steps
+gcd(F31, F30) = gcd(1346269, 832040): 29 steps
+gcd(F41, F40) = gcd(165580141, 102334155): 39 steps
+most steps for 1 <= b <= a <= 1000: 14, first at (987, 610)
+
+--- Example 2.24: Negative arguments and a fixed gcd
+course gcd(-48, 36) = -12   gcd(48, -36) = 12   gcd(-48, -36) = -12
+gcd_u  (-48, 36) = 12   gcd_u(INT_MIN, 0) = 2147483648   gcd_u(0, 0) = 0
+
+--- Example 2.25: Where long long runs out
+LLONG_MAX = 9223372036854775807
+largest n with F(n) in long long: 92 (F = 7540113804746346429)
+largest n with n! in long long  : 20 (n! = 2432902008176640000)
+largest n with n! in int        : 12 (n! = 479001600; 13! = 6227020800)
+
+--- Example 2.26: A power function that detects overflow
+ 2^62 = 4611686018427387904
+ 2^63 overflows long long
+ 3^39 = 4052555153018976267
+ 3^40 overflows long long
+-2^63 = -9223372036854775808
+
+--- Example 2.27: Counting the multiplications of exponentiation by squaring
+   n  squarings  products  total  floor(log2 n) + popcount(n) - 1
+  15          3         3      6  6
+  16          4         0      4  4
+  62          5         4      9  9
+  63          5         5     10  10
+1000          9         5     14  14
+
+--- Example 2.28: Modular exponentiation: Fermat and Diffie-Hellman
+is_prime(1000003) = 1   2^1000002 mod 1000003 = 1
+is_prime(2147483647) = 1   7^2147483646 mod 2147483647 = 1
+3^200 mod 1000 = 1 (squaring) = 1 (200 multiplications)
+Diffie-Hellman mod 2^31-1, g = 7: A^b = 1328560214, B^a = 1328560214
+
+--- Example 2.29: Fibonacci by matrix powers
+M^92: F(92) = 7540113804746346429, F(93) = 12200160415121876738, 9 matrix products
+F(93) > LLONG_MAX: yes (ULLONG_MAX = 18446744073709551615)
+
+--- Example 2.30: Trial division up to the square root
+primes below 30: 2 3 5 7 11 13 17 19 23 29 
+is_prime(2147483647) = 1 after 23170 trial divisions
+46340^2 = 2147395600 <= INT_MAX < 46341^2 = 2147488281
+
+--- Example 2.31: The cost of testing a whole range
+n =  10000: trial division    65955 divisions, sieve  16981 crossings (pi = 1229)
+n = 100000: trial division  1445439 divisions, sieve 193078 crossings (pi = 9592)
+
+--- Example 2.32: pi(100000) two ways
+pi(100000) = 9592 by sieve, 9592 by course is_prime
+
+--- Example 2.33: Counting the sieve's work: Mertens' theorem
+      n   crossings  n(lnln sqrt(n) + M)  crossings / (n lnln n)
+  10000       16981                17887  0.765
+ 100000      193078               201182  0.790
+1000000     2122048              2194142  0.808
+
+--- Exercise answers
+clamp: 0 5 10
+div(7, -2) = {-3, 1}
+(unsigned)-3 = 4294967293
+digit_sum(2026) = 10, digit_sum(4294967295) = 57
+1 MiB / 64 = 16384
+halving depth for 1e6 elements: 21 (= ceil(log2 1e6) + 1)
+naive fib(40) calls = 331160281
+binom(20,10) = 184756 with 369511 calls
+gcd steps (F93, F92) in unsigned long long: 91
+lcm(4, 6) = 12   lcm(65536, 65537) = 4295032832
+F(46) = 1836311903, F(47) = 2971215073
+largest n with n! in unsigned long long: 20
+x^15 by binary method: 6 multiplications
+(2^32 - 1)^2 = 18446744065119617025
+primes below 1000: 168, sum 76127
+pi(1000000) = 78498
+bytes for n = 1e9: bool 1000000001, bits 125000001, odd bits 62500001
+
+Chapter 2 examples: 145 checks passed, 0 failed

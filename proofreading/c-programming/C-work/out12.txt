@@ -1,0 +1,175 @@
+
+--- Example 12.1: sum_variadic walks its argument list
+sum_variadic(3, 1, 2, 3)            = 6
+sum_variadic(5, 10, 20, 30, 40, 50) = 150
+sum_variadic(0)                     = 0
+
+--- Example 12.2: a sentinel ends the list
+join_words -> "red, green, blue" (3 words)
+join_words -> "solo" (1 word)
+
+--- Example 12.3: default argument promotions
+sum_doubles(3, 1.25f, 2.5f, 4.0) = 7.75
+sum_variadic(2, (char)'A', (short)1) = 66
+TYPE_NAME(c) = char, TYPE_NAME(+c) = int, TYPE_NAME(+sh) = int
+TYPE_NAME(f1) = float, TYPE_NAME(f1 * 2) = float, TYPE_NAME(f1 * 2.0) = double
+
+--- Example 12.4: printf's conversions see promoted types
+"%f|%c|%hd|%5.2f|%d" -> "1.000000|A|-2| 2.50|65"
+sizeof(float) = 4, sizeof(double) = 8
+
+--- Example 12.5: a printf-like function the compiler checks
+[ch12] integrated 1000 steps, energy error 2.50e-03
+log_msg wrote 52 characters
+
+--- Example 12.6: parentheses in macro bodies
+SQ_BAD(1 + 2) = 5   SQ(1 + 2) = 9
+3 * DOUBLE_BAD(2) = 8   3 * DOUBLE(2) = 12
+ARRAY_LEN(arr) = 7
+
+--- Example 12.7: MAX evaluates an argument twice
+MAX(i++, j) with i=5, j=3 -> 6, and i is now 7
+MAX(p++, q) with p=2, q=3 -> 3, and p is now 3
+
+--- Example 12.8: the doubled recursive call in a tree height
+ nodes MAX(h(l),h(r))    variables  3*2^n - 2
+     5             94           11         94
+    10           3070           21       3070
+    20        3145726           41    3145726
+
+--- Example 12.9: a static inline function evaluates once
+max_int(i++, j) with i=5, j=3 -> 5, and i is now 6
+
+--- Example 12.10: _Generic and the type of MAX
+TYPE_NAME(MAX(1, 2.0)) = double, MAX(3, 2.0) = 3.0
+TYPE_NAME(GMAX(2, 7)) = int, GMAX(2, 7) = 7
+TYPE_NAME(GMAX(2.5, 1)) = double, GMAX(2.5, 1) = 2.5
+TYPE_NAME(GMAX(4L, 9)) = long, GMAX(4L, 9) = 9
+
+--- Example 12.11: a GCC statement-expression MAX
+SMAX(i++, j) with i=5, j=3 -> 5, and i is now 6
+TYPE_NAME(SMAX(1, 2.0)) = double
+
+--- Example 12.12: a static local keeps its value
+next_id() three times: 1, 2, 3
+
+--- Example 12.13: one static buffer, two callers
+morning = "21.0 C", noon = "21.0 C", same buffer: yes
+
+--- Example 12.14: status code plus out-parameter
+safe_divide(10, 3) -> ok, 3
+safe_divide(-7, 2) -> ok, -3
+safe_divide(10, 0) -> refused
+safe_divide(-2147483648, -1) -> refused
+safe_divide(-2147483648, 1) -> ok, -2147483648
+
+--- Example 12.15: errno says why
+fopen: NULL, errno = 2 (No such file or directory)
+strtol("99999999999999999999") = 9223372036854775807, errno = 34 (Numerical result out of range)
+strtol("12345") = 12345, errno = 0
+
+--- Example 12.16: one exit path releases everything
+fail_at=0: ok            sum=165 live resources after return: 0
+fail_at=1: out of memory sum=-1  live resources after return: 0
+fail_at=2: I/O error     sum=-1  live resources after return: 0
+fail_at=3: out of memory sum=-1  live resources after return: 0
+fail_at=4: parse error   sum=-1  live resources after return: 0
+
+--- Example 12.17: generic_swap on three types
+ints    : a=2 b=1
+doubles : da=2.5 db=1.5
+Students: s1=Brian s2=Ada (sizeof(Student) = 48)
+
+--- Example 12.18: a generic insertion sort
+isort_generic: [-100, -7, 0, 3, 8, 19, 19, 42]  (21 comparisons)
+by GPA, best first: Dana(3.95) Ada(3.90) Chen(3.70) Brian(3.10)
+inversions in the input: 16
+
+--- Example 12.19: the wrong size compiles and runs
+after generic_swap(&a, &b, sizeof(int)): a = 3.141589326171875, b = 2.7182806738281249
+bits: a was 0x400921F9F01B866E, now 0x400921F995AAF790
+
+--- Example 12.20: for_each_int with a context pointer
+scale x10  : [10, 20, 30, 40]
+accumulate : total = 100
+tally_above(threshold 15): count = 3, sum = 90
+
+--- Example 12.21: a generic reduce over structs
+mean GPA = 3.6625, largest id = 7
+
+--- Example 12.22: dispatch through the vtable
+harmonic accel(0) = -0.000000  accel(1) = -1.000000  energy(1, 0) = 0.500000  energy(0, 0) = 0.0
+pendulum accel(0) = -0.000000  accel(1) = -0.841471  energy(1, 0) = 0.459698  energy(0, 0) = 0.0
+
+--- Example 12.23: first member, and container_of
+(void *)&sho == (void *)&sho.base: yes
+offsetof(Pendulum2, base) = 8, container_of recovers &p2: yes
+pendulum2 accel(1) = -0.841471, same as pendulum: yes
+
+--- Example 12.24: what an object and a vtable cost
+sizeof(System) = 8, sizeof(Harmonic) = 16, sizeof(SystemVtbl) = 24
+1000 Harmonic objects: 16000 bytes + one 24-byte vtable = 16024 bytes
+pointers copied into each object instead: 32 bytes each, 32000 in all
+
+--- Example 12.25: one client, four integrators
+harmonic oscillator, omega=1, h=0.1, 1000 steps:
+  integrator           final dE/E     max |dE/E|  force calls
+  explicit Euler     2.095816e+04   2.095816e+04         1000
+  symplectic Euler   4.264217e-02   5.263133e-02         1000
+  velocity Verlet   -5.521681e-04   2.499991e-03         2000
+  RK4               -1.387143e-05   1.387143e-05         4000
+
+--- Example 12.26: explicit Euler's exact energy growth
+one step: energy ratio 1.010000000000000 (1 + h^2 = 1.01)
+predicted (1+h^2)^n - 1 = 2.095816e+04, measured 2.095816e+04, rel. diff 6.1e-15
+
+--- Example 12.27: determinants of the one-step maps
+  explicit Euler   det = 1.0100000000000
+  symplectic Euler det = 1.0000000000000
+  velocity Verlet  det = 1.0000000000000
+  RK4              det = 0.9999999861285
+  symplectic Euler max |dE/E| 5.263133e-02 vs (h/2)/(1-h/2) = 5.263158e-02
+  velocity Verlet  max |dE/E| 2.499991e-03 vs h^2/4         = 2.500000e-03
+
+--- Example 12.28: RK4's slow energy decay
+|R(ih)|^2 = 1 - h^6/72 + h^8/576 = 0.999999986128472
+predicted |R|^(2n) - 1 = -1.387143e-05, first-order n*h^6/72 = 1.388889e-05
+measured final dE/E   = -1.387143e-05
+
+--- Example 12.29: the pendulum at amplitude 2.5 rad
+pendulum, amplitude 2.5 rad, h=0.05, 20000 steps:
+  symplectic Euler final dE/E +1.419e-02, max |dE/E| 1.988e-02
+  velocity Verlet  final dE/E +6.677e-05, max |dE/E| 4.375e-04
+  RK4              final dE/E -1.956e-06, max |dE/E| 1.974e-06
+
+--- Example 12.30: bounded against monotone
+   steps     RK4 final dE/E  Verlet max |dE/E|
+   20000         -1.956e-06          4.375e-04
+   40000         -3.852e-06          4.375e-04
+   80000         -7.748e-06          4.375e-04
+  160000         -1.550e-05          4.375e-04
+  320000         -3.099e-05          4.375e-04
+growth over 16x the steps: RK4 15.84x, Verlet 1.00x
+RK4 reaches Verlet's bound after about 4.5e+06 steps
+
+--- Example 12.31: counting force evaluations, and caching one
+velocity Verlet : 2000 force calls, final dE/E -5.521681e-04
+cached Verlet   : 1001 force calls, final dE/E -5.521681e-04
+per step: 1.001 against 2.000
+
+--- Exercise answers
+sizeof(va_list) = 24
+balanced, 1023 nodes, height 10: macro 88573 calls, variables 2047 calls
+MAX(x++, y++) with x=1, y=2 -> 3, x=2, y=4
+SQ_BAD(2 + 3) = 11, 100 / SQ_BAD(5) = 100, 100 / SQ(5) = 4
+sum_variadic(2, (unsigned char)200, (signed char)-56) = 144
+TYPE_NAME(+uc) = int, TYPE_NAME(uc + 1u) = unsigned
+join_words into 10 bytes -> "red" (1 words)
+7 / -2 = -3, 7 % -2 = 1, -7 / 2 = -3, -7 % 2 = -1
+Yoshida 4: max |dE/E| 7.664e-06 at h=0.1, 4.763e-07 at h=0.05, ratio 16.09, force calls 60000
+Verlet, 1000 steps: largest signed dE/E = -5.000e-09
+symplectic Euler band: [-4.761905e-02, 5.263158e-02]
+Euler, h=0.05, 2000 steps: predicted dE/E = 1.4649e+02 (exp(h t) - 1 = 1.4741e+02)
+reversed 8 elements: 28 comparisons
+
+Chapter 12 examples: 152 checks passed, 0 failed

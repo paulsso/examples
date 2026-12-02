@@ -1,0 +1,205 @@
+
+--- Example 11.1: place value and hexadecimal
+0xABCD = 43981 = 1010 1011 1100 1101
+0xB5 = 181 = 1011 0101
+
+--- Example 11.2: unsigned arithmetic wraps modulo 2^N
+width of unsigned  = 32 bits
+UINT_MAX           = 4294967295
+UINT_MAX + 1u      = 0
+0u - 1u            = 4294967295
+3u - 5u            = 4294967294
+(unsigned char)300 = 44
+
+--- Example 11.3: two's complement: -x == ~x + 1
+x = 0x00000001   ~x = 0xFFFFFFFE   ~x + 1 = 0xFFFFFFFF   -x = 0xFFFFFFFF
+x = 0x00000005   ~x = 0xFFFFFFFA   ~x + 1 = 0xFFFFFFFB   -x = 0xFFFFFFFB
+x = 0x00000058   ~x = 0xFFFFFFA7   ~x + 1 = 0xFFFFFFA8   -x = 0xFFFFFFA8
+x = 0x80000000   ~x = 0x7FFFFFFF   ~x + 1 = 0x80000000   -x = 0x80000000
+(unsigned)-5 = 0xFFFFFFFB = 4294967291
+INT_MIN = -2147483648 = 0x80000000
+
+--- Example 11.4: AND, OR, XOR and NOT on four bits
+a       = 1100 (12)
+b       = 1010 (10)
+a & b   = 1000 (8)
+a | b   = 1110 (14)
+a ^ b   = 0110 (6)
+~a & 0xF= 0011 (3)
+a ^ b ^ b = 12, a ^ a = 0
+
+--- Example 11.5: integer promotion turns ~ on a byte into a negative int
+c = 0x0F; ~c = -16 (an int); (uint8_t)~c = 0xF0 = 240
+~c == 0xF0 is false; (uint8_t)~c == 0xF0 is true
+(uint32_t)h << 24 = 0x80000000
+
+--- Example 11.6: precedence: & binds looser than ==
+flags & (1 == 0)   = 0   (how 'flags & 1 == 0' parses)
+(flags & 1) == 0   = 1   (what was meant)
+1u << (2 + 1)      = 8   (how '1u << 2 + 1' parses)
+(1u << 2) + 1      = 5
+
+--- Example 11.7: shifts multiply and divide by powers of two
+1u << 4      = 16
+256u >> 3    = 32
+37u >> 2     = 9   (37 / 4 = 9)
+3u << 30     = 3221225472 = 0xC0000000
+3u << 31     = 2147483648 = 0x80000000   (the top 1 fell off)
+
+--- Example 11.8: a shift that is defined for every count
+safe_shl32(1, 31) = 2147483648
+safe_shl32(1, 32) = 0
+1ull << 32        = 4294967296
+1u << (32 & 31)   = 1   (what x86 SHL computes for a count of 32)
+
+--- Example 11.9: shifting signed values
+7 >> 1             = 3
+-7 >> 1            = -4   (implementation-defined; GCC shifts arithmetically)
+-7 / 2             = -3   (division truncates toward zero)
+(unsigned)-7 >> 1  = 2147483644
+1 << 30            = 1073741824   (fine: 2^30 fits in int)
+
+--- Example 11.10: demo_bits: set, clear, toggle, test
+start          : 00000000 (0)
+set bits 1,3,5 : 00101010 (42)
+clear bit 3    : 00100010 (34)
+toggle bit 7   : 10100010 (162)
+bit 5 is set, bit 6 is clear
+count_set_bits(0xFF) = 8
+is_power_of_two(64) = true, is_power_of_two(72) = false
+1u << 4 = 16, 256u >> 3 = 32
+0xABCD & 0xFF = 0xCD (low byte)
+
+--- Example 11.11: counting down with an unsigned index
+print_binary(5, 3)       -> 101
+print_binary(0xABCD, 16) -> 1010101111001101
+indices visited for bits = 8: 7 6 5 4 3 2 1 0
+loop body runs for bits = 0: 0 times
+
+--- Example 11.12: Unix permission bits as a flag set
+mode 0755 = 493 = rwxr-xr-x
+mode | 0002   -> 0757 rwxr-xrwx   (others may write)
+mode & ~0111  -> 0644 rw-r--r--   (nobody may execute)
+owner may write: yes; group may write: no
+
+--- Example 11.13: packing a colour into RGB565
+rgb(255, 128, 64) -> r5 = 31, g6 = 32, b5 = 8
+packed = 0xFC08 = 1111 1100 0000 1000
+fields back: r = 31, g = 32, b = 8
+set green to 63 -> 0xFFE8
+
+--- Example 11.14: the same colour as a struct with bit-fields
+sizeof(struct Rgb565Bits) = 4
+bytes as a little-endian word: 0x0000441F
+r sits in bits 0-4, g in 5-10, b in 11-15: 0x441F
+
+--- Example 11.15: bytes by shifting versus bytes in memory
+by shifting:   78 56 34 12   (byte k = (x >> 8k) & 0xFF, k = 0..3)
+in memory:     78 56 34 12   (p[0] .. p[3], p = (unsigned char *)&x)
+put_u32_le:    78 56 34 12; get_u32_le -> 0x12345678
+
+--- Example 11.16: rotations and byte swaps
+rotl32(0x80000001, 1) = 0x00000003
+rotl32(0x12345678, 8) = 0x34567812
+rotr32(0x12345678, 8) = 0x78123456
+rotl32(0x12345678, 0) = 0x12345678
+bswap32(0x12345678)   = 0x78563412
+
+--- Example 11.17: x & (x - 1) clears the lowest set bit
+x = 0101 1000 (0x58)   x - 1 = 0101 0111   x & (x - 1) = 0101 0000
+x = 0101 0000 (0x50)   x - 1 = 0100 1111   x & (x - 1) = 0100 0000
+x = 0100 0000 (0x40)   x - 1 = 0011 1111   x & (x - 1) = 0000 0000
+steps to reach 0: 3
+is_power_of_two: 64 true, 72 false, 0 false; powers of two in [0, 65536]: 17
+
+--- Example 11.18: x & -x and a Fenwick tree
+x = 0x58, -x = 0xFFFFFFA8, x & -x = 0x08
+a[1..8]     = 5 2 9 1 7 3 8 6
+prefix sums = 5 7 16 17 24 27 35 41
+prefix(7) = 35 reads t[] at 7 6 4
+add 10 to a[3]: updates t[] at 3 4 8; now prefix(8) = 51, prefix(2) = 7
+
+--- Example 11.19: counting trailing and leading zeros
+ctz(0x58) = 3, clz(0x58) = 25, floor(log2(0x58)) = 6
+popcount((x & -x) - 1) = 3
+next power of two: 1 -> 1, 64 -> 64, 65 -> 128, 100 -> 128, 1000 -> 1024
+
+--- Example 11.20: Kernighan's loop runs once per set bit
+     value    popcount  Kernighan steps  shift-loop steps
+0x00000000         0                0                 0
+0x000000FF         8                8                 8
+0x00000058         3                3                 7
+0x80000000         1                1                32
+0xFFFFFFFF        32               32                32
+mean over all 16-bit values: Kernighan 8.000000, shift loop 15.000015
+
+--- Example 11.21: SWAR popcount, one step at a time
+x                        = 0xDEADBEEF
+2-bit counts             = 0x9959699A
+4-bit counts             = 0x33233334
+byte counts              = 0x06050607
+x * 0x01010101           = 0x18120D07
+top byte = popcount      = 24
+
+--- Example 11.22: three popcounts agree on 65,536 words
+words agreeing: 65536 of 65536; set bits 1048561, mean 15.9998 per word
+
+--- Example 11.23: the 3-bit reflected Gray code
+i  binary  gray   bit that changes from the previous code
+0  000     000    -
+1  001     001    0
+2  010     011    1
+3  011     010    0
+4  100     110    2
+5  101     111    0
+6  110     101    1
+7  111     100    0
+wrap-around 7 -> 0 changes 1 bit
+
+--- Example 11.24: decoding, and why encoders use Gray code
+decode(encode(i)) == i for all 65536 16-bit i: yes
+all 65535 steps change exactly one bit: yes
+3-bit wheel, worst misread mid-transition: binary 3 positions, Gray 0
+8-bit wheel, worst misread mid-transition: binary 127 positions, Gray 0
+
+--- Example 11.25: the bit-reversal permutation for N = 16
+i    :  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
+rev i:  0  8  4 12  2 10  6 14  1  9  5 13  3 11  7 15
+bit_reverse(1, 4 bits) = 8; fixed points 4; swaps needed 6
+
+--- Example 11.26: reversing a 32-bit word in five steps
+reverse32(0x00000001) = 0x80000000
+reverse32(0x12345678) = 0x1E6A2C48
+agrees with the 32-step loop on 65536 words: yes
+bit_reverse(5, 4) = reverse32(5) >> 28 = 10
+
+--- Example 11.27: the DFT of an impulse and of a constant
+impulse:  |X| = 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000
+constant: |X| = 8.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+complex multiplications: N^2 = 64 for N = 8
+
+--- Example 11.28: recursive even/odd splitting produces bit-reversed order
+N = 8:  leaves in order: 0 4 2 6 1 5 3 7
+        bit_reverse(i,3): 0 4 2 6 1 5 3 7
+N = 16: leaves match bit_reverse(i, 4): yes
+
+--- Example 11.29: a two-tone signal through the FFT
+|X[k]|, k = 0..7 : 0.000 0.000 0.000 8.000 0.000 4.000 0.000 0.000
+|X[k]|, k = 8..15: 0.000 0.000 0.000 4.000 0.000 8.000 0.000 0.000
+|X[3]| = 8.000000, |X[5]| = 4.000000, |X[11]| = 4.000000, |X[13]| = 8.000000
+X[3] = 0.000000 -8.000000i, X[5] = 4.000000 +0.000000i
+FFT vs naive DFT max error below 1e-13: yes; butterflies: 32
+
+--- Example 11.30: Parseval's theorem and the operation count
+sum|x|^2 = 10.000000, sum|X|^2/N = 10.000000
+      N   butterflies (N/2)log2N   DFT products N^2      ratio
+     16                       32                256        8.0
+    256                     1024              65536       64.0
+   4096                    24576           16777216      682.7
+  65536                   524288         4294967296     8192.0
+1048576                 10485760      1099511627776   104857.6
+
+--- Exercise answers
+(all exercise answers checked)
+
+Chapter 11 examples: 200 checks passed, 0 failed

@@ -1,0 +1,168 @@
+
+--- Example 5.1: Objects occupy consecutive bytes
+sizeof: char 1, int 4, double 8, int[4] 16
+byte offset of &arr[i] from &arr[0]: 0 4 8 12
+
+--- Example 5.2: Address-of and dereference
+value = 10, *ptr = 10, ptr == &value: yes
+after *ptr = 99: value = 99
+*&value == value: yes, &*ptr == ptr: yes
+
+--- Example 5.3: Every pointer here is 8 bytes
+sizeof: char* 8, int* 8, double* 8, Student* 8, void* 8, int(*)(int,int) 8
+sizeof(Student) = 48, but a pointer to one is still 8
+
+--- Example 5.4: swap by value and by address
+swap_by_value(x, y): x = 1, y = 2
+swap(&x, &y):        x = 2, y = 1
+
+--- Example 5.5: Output parameters
+safe_divide(17, 5, &q)       -> true, q = 3
+safe_divide(1, 0, &q)        -> false, q = -1 (untouched)
+safe_divide(INT_MIN, -1, &q) -> false
+min_max({7, -3, 12, 0, 5}) -> lo = -3, hi = 12
+
+--- Example 5.6: NULL as a search result
+find_first(30): found at index 2
+find_first(99): NULL, not found
+!miss = 1, (miss == 0) = 1, hit ? 1 : 0 = 1
+
+--- Example 5.7: Storage that outlives the call
+weekday_name(3) -> "Wednesday" (a string literal: static storage)
+format_celsius(buf, 16, 21.5) -> "21.5 C" (6 chars, caller's buffer)
+format_celsius(tiny, 4, 21.5) -> "21." (needed 6 chars, truncated)
+
+--- Example 5.8: Pointers to pointers
+**pp = 99
+after *pp = &other: *ptr = 7
+strtol over "12 345 6": 12, 345, 6; stopped at offset 8
+
+--- Example 5.9: p + 1 advances by sizeof *p
+p+1 advances: char 1, int 4, double 8, Student 48 bytes
+(ia + 1) - ia = 1 element, not 4 bytes
+
+--- Example 5.10: Subscripting is pointer arithmetic
+pointer walk : 10 20 30 40 
+arr[2] = 30, *(arr + 2) = 30, 2[arr] = 30, p[2] = 30
+increment walk: 10 20 30 40 
+
+--- Example 5.11: find_max_ptr and pointer subtraction
+max element is 40 at index 3
+after zeroing max: [10, 20, 30, 0]
+ties {5, 9, 2, 9}: find_max_ptr returns index 1 (first occurrence)
+sizeof(ptrdiff_t) = 8, PTRDIFF_MAX = 9223372036854775807
+
+--- Example 5.12: Half-open ranges and the one-past-the-end pointer
+sum over [a, a + 8)      = 31, end - begin = 8
+sum over [a + 2, a + 5)  = 10
+sum over [a + 8, a + 8)  = 0 (empty range)
+
+--- Example 5.13: Walking backwards without forming a - 1
+pointer loop : 6 2 9 5 1 4 1 3 
+index loop   : 6 2 9 5 1 4 1 3 
+
+--- Example 5.14: Relational comparison inside one array
+reverse_ptr({1, 2, 3, 4, 5}) -> [5, 4, 3, 2, 1]
+&u == &v: false (equality across objects is defined)
+a < a + 5: true, a + 5 > a + 2: true
+
+--- Example 5.15: Arrays are not pointers
+sizeof arr = 16, sizeof p = 8, ARRAY_LEN(arr) = 4
+arr + 1 is 4 bytes on, &arr + 1 is 16 bytes on
+type of arr after decay: int *; type of &arr: int (*)[4]
+
+--- Example 5.16: Array parameters are pointers
+inside param_type(int a[10]), a has type int *
+int m[3][3] decays to int (*)[3]; m + 1 is 12 bytes on
+array_sum(arr, ARRAY_LEN(arr)) = 55
+
+--- Example 5.17: Same address, different provenance
+pair.x + 4 == pair.y ? yes (same bits, different provenance)
+past_x - pair.x = 4; offsetof(struct Pair, y) = 16
+
+--- Example 5.18: Reaching y through the whole object
+via (char *)&pair + offsetof(y): pair.y[0] = 50
+memcpy from byte 16 of pair reads 50
+
+--- Example 5.19: Round trip through uintptr_t
+(double *)(void *)(uintptr_t)p == p: yes, *back = 2.0
+address mod _Alignof(double) = 0; integer distance d[1]-d[0] = 8
+
+--- Example 5.20: Aliasing changes the answer
+add_twice(&x, &y) with x = y = 1: x = 3
+add_twice(&x, &x) with x = 1:     x = 4
+update_and_read(&a, &b) = 1, update_and_read(&a, &a) = 2
+
+--- Example 5.21: restrict in axpy and dot
+axpy(4, 2.0, x, y): y = {12, 24, 36, 48}
+dot(4, x, x) = 30 (both restrict, read-only: allowed)
+
+--- Example 5.22: memmove versus a forward copy on overlap
+memmove(buf + 2, buf, 5)      -> 121234589
+forward_copy(buf + 2, buf, 5) -> 121212189
+memmove(buf, buf + 2, 5)      -> 345676789
+
+--- Example 5.23: Where const goes
+const int *p = &b: *p = 2; int *const q = &a after *q = 5: a = 5
+type of p: const int *, type of q: int *
+
+--- Example 5.24: const-correct interfaces
+strchr("hello, world", ',') at offset 5; my_strlen = 12
+char s[] = "hello"; s[0] = 'j' -> "jello" (an array copy may be modified)
+array_sum(view, 3) = 12 through a const int * view
+
+--- Example 5.25: apply_operation
+apply_operation(6, 7, op_add) = 13
+apply_operation(6, 7, op_sub) = -1
+apply_operation(6, 7, op_mul) = 42
+fp == fq: yes; fp(6, 7) = 42, (*fp)(6, 7) = 42, (**fp)(6, 7) = 42
+
+--- Example 5.26: A function that returns a function
+8+5 -> 13
+8-5 -> 3
+8*5 -> 40
+8/5 -> no operation for '/'
+
+--- Example 5.27: qsort and its comparator
+ascending : -2147483648 -2 0 5 9 2147483647 
+descending: 2147483647 9 5 0 -2 -2147483648 
+5 - INT_MIN = 2147483653 exceeds INT_MAX = 2147483647: x - y would overflow
+
+--- Example 5.28: A dispatch table
+table dispatch add(9, 4) = 13
+table dispatch sub(9, 4) = 5
+table dispatch mul(9, 4) = 36
+sizeof ops = 48 bytes for 3 entries
+
+--- Example 5.29: Callbacks with a context pointer
+for_each_int(scale_element, &factor = 3) -> [3, 6, 9, 12]
+for_each_int(accumulate_element, &total) -> total = 30
+
+--- Example 5.30: Converting between function pointer types
+round trip through void (*)(void): back == op_mul: yes, back(6, 7) = 42
+sizeof(void (*)(void)) = 8, sizeof(void *) = 8 (equal on this platform only)
+
+--- Exercise answers
+5.1: 16
+5.3: v = 7
+5.4: sizeof(int **) = 8
+5.5: 1 2 3
+5.7: q = -3, r = -1
+5.10: value
+5.11: a = 1, b = 5
+5.13: 6 24
+5.15: 5 -1
+5.16: 3
+5.19: 3
+5.21: 6 8 5 5
+5.22: 2
+5.23: 16 48
+5.26: 16
+5.30: 1 2
+5.35: 3
+5.36: 0.0 1.0 0.0
+5.39: apple fig pear
+5.40: 9
+5.41: 3
+
+Chapter 5 examples: 133 checks passed, 0 failed

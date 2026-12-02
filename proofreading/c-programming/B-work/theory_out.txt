@@ -1,0 +1,165 @@
+theory examples: C programming course
+
+== 1. fundamentals: abstract machine, promotions, overflow, IEEE 754 ==
+  add3(log a, log b, log c): evaluation order observed = "cba"
+  [ok] result is defined (6) even though the order is unspecified
+  type of uc + uc        : int
+  type of 'a'            : int   (character constants are int in C)
+  type of us * us        : int   (65535*65535 overflows it: UB)
+  type of 1u + 1L        : long
+  type of 1u + 1LL       : long long
+  type of 0.1f * 2       : float
+  [ok] unsigned char + unsigned char computed in int: 300
+  [ok] converting back to unsigned char wraps: 44
+  [ok] safe: widen one operand first -> 4294836225
+  [ok] -1 converts to UINT_MAX, so (-1 < 0u) is false
+  [ok] LP64: long holds every unsigned, so -1L < 1u is true here
+  [ok] -7/2 == -3, -7%2 == -1, (a/b)*b + a%b == a
+  [ok] unsigned arithmetic is mod 2^32
+  [ok] checked_add refuses INT_MAX + 1, accepts INT_MAX - 1
+  [ok] __builtin_add_overflow reports it and yields the wrapped value -2147483648
+  (int)3000000000u = -1294967296  (implementation-defined; GCC reduces mod 2^32)
+  [ok] GCC's documented modulo conversion
+  0.1 + 0.2 = 0.30000000000000004, 0.3 = 0.29999999999999999, ulp distance 1
+  0.1 is stored as 0x1.999999999999ap-4 = 0.1000000000000000055511151
+  [ok] 0.1 + 0.2 is exactly one ulp above 0.3
+  [ok] round-half-to-even: 1 + eps/2 == 1, 1 + 0.75 eps rounds up
+  [ok] float has 24-bit significand: 2^24+1 -> 2^24
+  [ok] double has 53 bits: 2^53+1 -> 2^53
+  [ok] NaN != NaN; -0.0 == 0.0 but 1/-0.0 == -inf
+  [ok] addition is not associative
+  FLT_EVAL_METHOD = 0 (0: each operation rounds to its own type)
+  (1-cos x)/x^2 at x=1e-8: naive 0, stable 0.5 (exact -> 0.5)
+  [ok] cancellation destroys the naive form
+  t += 0.001, 10^7 steps: double err 1.579e-06, float err -2.198e+02, Kahan err 0.000e+00
+  [ok] Kahan clock beats naive double; float clock is off by > 100 s
+
+== 2. functions: Euclid/Lame, overflow limits, fast power, sieve ==
+  gcd steps on Fibonacci pairs: gcd(F11,F10):9 gcd(F21,F20):19 gcd(F31,F30):29 gcd(F41,F40):39
+  [ok] gcd(F(n+1), F(n)) takes n-1 steps; course gcd(48,36) == 12
+  largest n with F(n) in long long: 92 (F = 7540113804746346429)
+  largest n with n! in long long  : 20 (n! = 2432902008176640000)
+  [ok] F(92) and 20! are the long long limits
+  2^62: int_power uses 62 multiplications, squaring uses 10
+  [ok] fast power agrees with int_power
+  pi(100000) = 9592 by sieve, 9592 by course is_prime
+  [ok] prime counting agrees: 9592
+
+== 3. arrays & strings: decay, array pointers, Schlemiel ==
+  sizeof arr in caller = 40; inside f(int arr[10]) arr has type int * (8 bytes)
+  [ok] the parameter is a pointer: length lost
+  [ok] &arr + 1 steps a whole array (40 bytes); arr + 1 steps one int
+  [ok] same address, different types
+  bytes scanned, strlen in condition: 4004001; hoisted: 2001
+  [ok] n=2000: (n+1)^2 vs n+1
+  [ok] my_strcpy + my_strcat
+  [ok] my_strcmp compares as unsigned char, like strcmp
+  [ok] palindrome and empty-string edges
+  [ok] count_words state machine
+
+== 4. matrices: row-major layout, VLA parameters, Pauli matrices ==
+  [ok] &m[r][c] == (char *)m + (r*N + c)*sizeof(int)
+  [ok] course multiply/transpose satisfy (AB)^T = B^T A^T
+  [ok] double (*h)[n]: h[r][c] indexing on one heap block
+  [ok] sx sy = i sz, sx^2 = 1, [sx, sy] = 2i sz (exact in complex double)
+
+== 5. pointers: arithmetic scaling, provenance, dispatch ==
+  p+1 advances: int 4, double 8, Student 48 bytes
+  [ok] arithmetic scales by sizeof
+  pair.x + 4 == pair.y ? yes (same bits, different provenance)
+  [ok] one-past-the-end is a valid pointer value for arithmetic
+  [ok] course find_max_ptr returns &arr[1]; apply_operation dispatches
+
+== 6. structs: padding, alignment, unions, strict aliasing ==
+  Student: size 48, align 8; offsets name 0, id 32, gpa 40
+  {char, double, char} = 24 bytes; {double, char, char} = 16 bytes
+  TaggedValue = 16 bytes (tag 4 + pad + union 8); max_align_t align 16
+  [ok] every member aligned; size is a multiple of the alignment
+  [ok] ordering members by decreasing alignment removes padding
+  Student has 4 padding bytes between id and gpa
+  bits of 1.0f: memcpy 0x3f800000, union 0x3f800000
+  [ok] both legal punning routes agree
+  fast inverse sqrt (memcpy pun + 1 Newton step): max rel error 0.00175
+  [ok] within 0.2% everywhere
+
+== 7. dynamic memory: a toy allocator, amortized doubling ==
+  alloc 100/200/100 -> offsets 16, 144, 368 (16-byte header + rounding to 16)
+  [ok] payload offsets reflect headers and 16-byte rounding
+  [ok] first fit reuses the freed 208-byte hole for a 150-byte request
+  after free(a): 5 blocks, 3744 bytes free, largest hole 3600
+  [ok] external fragmentation: total free bytes cannot be served as one block
+  after freeing everything: 1 block, 4080 bytes free
+  [ok] coalescing restores one block
+  course vec_push x 10^6: 19 reallocations, final capacity 1048576
+  [ok] capacities 4, 8, ..., 2^20: 19 reallocations
+  growth x2   :       1048572 element copies (1.05 per push), final capacity 1048576
+  [ok] doubling: copies <= 2n
+  growth x1.5 :       2099747 element copies (2.10 per push), final capacity 1049869
+  growth +16  :   31249500000 element copies (31249.50 per push), final capacity 1000000
+  [ok] additive growth is quadratic
+  (SIZE_MAX/2 + 2) * sizeof(int) wraps to 4 bytes
+  [ok] guard with n > SIZE_MAX / size before malloc
+
+== 8. data structures: ring buffers, cache behaviour, hashing ==
+  course Queue: 3815 items through an 8-slot ring, head now 7
+  [ok] FIFO order survives thousands of wraparounds
+  ring tail wrapped to 60; running-sum vs direct max err 1.78e-15
+  8-tap moving average of a fs/8 cosine: max |y| = 3.89e-16 (a spectral zero)
+  [ok] size = tail - head is exact across the 2^32 wrap
+  [ok] moving average nulls f = fs/N
+  sum of 2^22 ints: array 0.29 ns/elem, list in order 3.57, list shuffled 133.32
+  bytes per element: array 4, list node 16 (+ malloc header if allocated singly)
+  [ok] all three traversals compute the same sum
+  [ok] shuffled list is >3x slower than the array (measured 460.2x)
+  djb2 % 16 of listen/silent/enlist/tinsel/inlets: all 4
+  [ok] anagrams collide in 16 and 32 buckets (33 = 1 mod 32)
+  BST of 1023 keys: height 1023 sorted, 24 shuffled (perfect: 10)
+  [ok] sorted input degenerates to a list
+
+== 9. algorithms: lower bound, inversions, comparator overflow ==
+  merge sort over all 40320 permutations of 8: worst 17, mean 15.733 comparisons
+  information bound ceil(log2 8!) = 16
+  [ok] worst case 17 = n lg n - n + 1; lower bound 16; course merge_sort agrees
+  random 100 ints: 2563 inversions, 2563 insertion-sort shifts
+  [ok] each shift removes exactly one inversion
+  INT_MIN - 1 = -2147483649; truncated to int = 2147483647 (positive!)
+  [ok] x - y would rank INT_MIN above 1; course comparator is right
+
+== 10. file I/O: raw struct bytes vs an explicit wire format ==
+  fwrite(Student) wrote 48 bytes; id at offset 32: e9 03 00 00; bytes 36..39 = padding
+  this machine is little-endian
+  [ok] 1001 = 0x3e9 stored little-endian; raw dump includes padding
+  [ok] explicit 44-byte little-endian encoding round-trips on any host
+
+== 11. bits: popcount, lowest set bit, bit-reversal FFT ==
+  [ok] Kernighan == SWAR == __builtin_popcount on 65536 words
+  [ok] x & -x isolates the lowest set bit; x & (x-1) clears it
+  [ok] Gray code: successive codes differ in exactly one bit
+  bit_reverse(1, 4 bits) = 8; FFT vs naive DFT max error 2.66e-14
+  |X[3]| = 8.000000, |X[5]| = 4.000000; Parseval: sum|x|^2 = 10.000000, sum|X|^2/N = 10.000000
+  [ok] radix-2 FFT matches the DFT; energy is conserved (Parseval)
+
+== 12. advanced: variadic promotion, macros, interfaces via vtables ==
+  [ok] float arguments arrive as double (default promotions)
+  MAX(i++, j) with i=5, j=3 -> 6, and i is now 7
+  [ok] the macro evaluates i++ twice (defined: ?: is a sequence point)
+  _Generic: TYPE_NAME(MAX(1, 2.0)) = double
+  harmonic oscillator, omega=1, h=0.1, 1000 steps:
+    integrator           final dE/E     max |dE/E|  force calls
+    explicit Euler     2.095816e+04   2.095816e+04         1000
+    symplectic Euler   4.264217e-02   5.263133e-02         1000
+    velocity Verlet   -5.521681e-04   2.499991e-03         2000
+    RK4               -1.387143e-05   1.387143e-05         4000
+    explicit Euler predicted (1+h^2)^n - 1 = 2.095816e+04
+  [ok] Euler multiplies the energy by exactly (1 + h^2) per step
+  [ok] symplectic schemes keep the energy error bounded (O(h), O(h^2))
+  [ok] decorator counts force evaluations: 1, 2, 4 per step
+  pendulum, amplitude 2.5 rad (nonlinear), h=0.05, 20000 steps:
+    symplectic Euler final dE/E +1.419e-02, max |dE/E| 1.988e-02
+    velocity Verlet  final dE/E +6.677e-05, max |dE/E| 4.375e-04
+  [ok] Verlet stays on a nearby energy surface
+    RK4              final dE/E -1.956e-06, max |dE/E| 1.974e-06
+  [ok] RK4 drifts monotonically (dissipative, not symplectic)
+
+73 checks, 0 failed
+ALL THEORY CHECKS PASSED

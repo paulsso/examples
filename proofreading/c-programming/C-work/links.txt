@@ -1,0 +1,243 @@
+   00-introduction.md 81 'Chapter 8' -> 08-data-structures.md (no anchor)
+   00-introduction.md 106 'Chapter 1' -> 01-fundamentals.md (no anchor)
+   00-introduction.md 106 'Chapter 11' -> 11-bit-manipulation.md (no anchor)
+   00-introduction.md 109 'Chapter 4' -> 04-matrices.md (no anchor)
+   00-introduction.md 113 'Chapter 12' -> 12-advanced-topics.md (no anchor)
+   00-introduction.md 172 'Chapter 1' -> 01-fundamentals.md (no anchor)
+   00-introduction.md 183 'Chapter 2' -> 02-functions.md (no anchor)
+   00-introduction.md 192 'Chapter 3' -> 03-arrays-strings.md (no anchor)
+   00-introduction.md 200 'Chapter 4' -> 04-matrices.md (no anchor)
+   00-introduction.md 208 'Chapter 5' -> 05-pointers.md (no anchor)
+   00-introduction.md 216 'Chapter 6' -> 06-structs-enums-unions.md (no anchor)
+   00-introduction.md 224 'Chapter 7' -> 07-dynamic-memory.md (no anchor)
+   00-introduction.md 233 'Chapter 8' -> 08-data-structures.md (no anchor)
+   00-introduction.md 240 'Chapter 9' -> 09-algorithms.md (no anchor)
+   00-introduction.md 248 'Chapter 10' -> 10-file-io.md (no anchor)
+   00-introduction.md 254 'Chapter 11' -> 11-bit-manipulation.md (no anchor)
+   00-introduction.md 262 'Chapter 12' -> 12-advanced-topics.md (no anchor)
+   00-introduction.md 414 'Chapter 1' -> 01-fundamentals.md (no anchor)
+   00-introduction.md 418 'Chapter 3' -> 03-arrays-strings.md (no anchor)
+   00-introduction.md 423 'Chapter 8' -> 08-data-structures.md (no anchor)
+   00-introduction.md 424 'Chapter 12' -> 12-advanced-topics.md (no anchor)
+   00-introduction.md 440 'Chapter 7' -> 07-dynamic-memory.md (no anchor)
+ 01-fundamentals.md 25 'Introduction' -> 00-introduction.md Conventions
+   01-fundamentals.md 35 'Chapter 3' -> 03-arrays-strings.md (no anchor)
+   01-fundamentals.md 36 'Chapter 6' -> 06-structs-enums-unions.md (no anchor)
+   01-fundamentals.md 37 'Chapter 11' -> 11-bit-manipulation.md (no anchor)
+   01-fundamentals.md 38 'Chapter 12' -> 12-advanced-topics.md (no anchor)
+ 01-fundamentals.md 105 '§1.3.1' -> 01-fundamentals.md 1.3.1 Arithmetic, Logical and Relational Operators
+ 01-fundamentals.md 106 '§1.3.2' -> 01-fundamentals.md 1.3.2 Promotions and the Usual Arithmetic Conversions
+ 01-fundamentals.md 109 '§1.2.2' -> 01-fundamentals.md 1.2.2 Constants and Formatted Output
+ 01-fundamentals.md 174 '§3.2.1' -> 03-arrays-strings.md 3.2.1 The Decay Rule
+ 01-fundamentals.md 266 '§1.2.1' -> 01-fundamentals.md 1.2.1 The Integer Types
+ 01-fundamentals.md 359 '§1.3.3' -> 01-fundamentals.md 1.3.3 Overflow
+ 01-fundamentals.md 381 '§1.3.4' -> 01-fundamentals.md 1.3.4 Side Effects and Sequencing
+ 01-fundamentals.md 517 '§1.2.3' -> 01-fundamentals.md 1.2.3 Floating-Point Types
+ 01-fundamentals.md 547 '§1.3.2' -> 01-fundamentals.md 1.3.2 Promotions and the Usual Arithmetic Conversions
+ 01-fundamentals.md 579 '§3.4.1' -> 03-arrays-strings.md 3.4.1 Characters and ctype.h
+ 01-fundamentals.md 580 '§1.3.2' -> 01-fundamentals.md 1.3.2 Promotions and the Usual Arithmetic Conversions
+ 01-fundamentals.md 657 '§12.1' -> 12-advanced-topics.md 12.1 Variadic Functions
+ 01-fundamentals.md 726 '§1.5' -> 01-fundamentals.md 1.5 Floating-Point Arithmetic in Practice
+ 01-fundamentals.md 749 '§6.4.3' -> 06-structs-enums-unions.md 6.4.3 Legal Type Punning
+ 01-fundamentals.md 812 '§1.5.1' -> 01-fundamentals.md 1.5.1 The Rounding Model
+ 01-fundamentals.md 891 '§1.3.4' -> 01-fundamentals.md 1.3.4 Side Effects and Sequencing
+ 01-fundamentals.md 945 '§11.1.3' -> 11-bit-manipulation.md 11.1.3 Shifts and the Rules of §6.5.7
+ 01-fundamentals.md 987 '§9.1.2' -> 09-algorithms.md 9.1.2 Binary Search and Its Invariant
+ 01-fundamentals.md 1141 '§1.2.1' -> 01-fundamentals.md 1.2.1 The Integer Types
+   01-fundamentals.md 1154 'Chapter 7' -> 07-dynamic-memory.md (no anchor)
+ 01-fundamentals.md 1229 '§1.3.4' -> 01-fundamentals.md 1.3.4 Side Effects and Sequencing
+ 01-fundamentals.md 1348 '§12.3.1' -> 12-advanced-topics.md 12.3.1 Storage Duration and `static`
+ 01-fundamentals.md 1382 '§12.2.2' -> 12-advanced-topics.md 12.2.2 Safer Alternatives to Function-like Macros
+   01-fundamentals.md 1459 'Chapter 5' -> 05-pointers.md (no anchor)
+ 01-fundamentals.md 1671 '§1.2.3' -> 01-fundamentals.md 1.2.3 Floating-Point Types
+   02-functions.md 29 'Chapter 1' -> 01-fundamentals.md (no anchor)
+   02-functions.md 30 'Chapter 3' -> 03-arrays-strings.md (no anchor)
+   02-functions.md 32 'Chapter 5' -> 05-pointers.md (no anchor)
+   02-functions.md 33 'Chapter 9' -> 09-algorithms.md (no anchor)
+ 02-functions.md 38 'Introduction' -> 00-introduction.md How to use the code
+ 02-functions.md 139 '§1.3.1' -> 01-fundamentals.md 1.3.1 Arithmetic, Logical and Relational Operators
+ 02-functions.md 276 '§5.1.2' -> 05-pointers.md 5.1.2 Pass-by-Value and the swap Function
+ 02-functions.md 285 '§3.2.2' -> 03-arrays-strings.md 3.2.2 Array Parameters
+ 02-functions.md 346 'Section 2.3.1' -> 02-functions.md 2.3.1 The System V AMD64 Calling Convention
+   02-functions.md 365 'Chapter 5' -> 05-pointers.md (no anchor)
+ 02-functions.md 406 '§1.3.4' -> 01-fundamentals.md 1.3.4 Side Effects and Sequencing
+ 02-functions.md 450 '§1.3.2' -> 01-fundamentals.md 1.3.2 Promotions and the Usual Arithmetic Conversions
+ 02-functions.md 564 'Section 2.2.2' -> 02-functions.md 2.2.2 The Call Stack
+ 02-functions.md 608 'Section 2.4.1' -> 02-functions.md 2.4.1 Euclid's Algorithm
+ 02-functions.md 620 'Section 2.4.1' -> 02-functions.md 2.4.1 Euclid's Algorithm
+ 02-functions.md 672 'Section 2.3.2' -> 02-functions.md 2.3.2 Tail Calls and Compiler Transformations
+ 02-functions.md 727 'Section 2.4.1' -> 02-functions.md 2.4.1 Euclid's Algorithm
+ 02-functions.md 771 'Section 2.4.1' -> 02-functions.md 2.4.1 Euclid's Algorithm
+ 02-functions.md 1087 '§6.2' -> 06-structs-enums-unions.md 6.2 Layout: Alignment, Offsets and Padding
+ 02-functions.md 1121 'Section 2.3.2' -> 02-functions.md 2.3.2 Tail Calls and Compiler Transformations
+ 02-functions.md 1281 '§1.5.2' -> 01-fundamentals.md 1.5.2 Cancellation and Accumulation
+ 02-functions.md 1299 'Section 2.4.1' -> 02-functions.md 2.4.1 Euclid's Algorithm
+ 02-functions.md 1403 'Section 2.2.1' -> 02-functions.md 2.2.1 Thinking Recursively
+ 02-functions.md 1590 '§1.3.3' -> 01-fundamentals.md 1.3.3 Overflow
+ 02-functions.md 1623 'Section 2.1.2' -> 02-functions.md 2.1.2 Pass by Value
+ 03-arrays-strings.md 37 'Chapter 1' -> 01-fundamentals.md 1.2.1 The Integer Types
+   03-arrays-strings.md 38 'Chapter 4' -> 04-matrices.md (no anchor)
+ 03-arrays-strings.md 40 'Chapter 5' -> 05-pointers.md 5.2.1 Arithmetic Scales by the Pointed-to Type
+ 03-arrays-strings.md 41 'Chapter 7' -> 07-dynamic-memory.md 7.4.1 The IntVector
+ 03-arrays-strings.md 90 'Chapter 8' -> 08-data-structures.md 8.3.2 Measuring Array Against List
+ 03-arrays-strings.md 164 'Chapter 6' -> 06-structs-enums-unions.md 6.3.1 Named Integer Constants
+ 03-arrays-strings.md 171 '§1.1.3' -> 01-fundamentals.md 1.1.3 Four Kinds of Behaviour
+ 03-arrays-strings.md 209 '§1.3.3' -> 01-fundamentals.md 1.3.3 Overflow
+ 03-arrays-strings.md 354 '§1.3.2' -> 01-fundamentals.md 1.3.2 Promotions and the Usual Arithmetic Conversions
+ 03-arrays-strings.md 497 '§5.1.2' -> 05-pointers.md 5.1.2 Pass-by-Value and the swap Function
+ 03-arrays-strings.md 851 '§4.2.3' -> 04-matrices.md 4.2.3 The `const` Quirk
+ 03-arrays-strings.md 863 'Chapter 4' -> 04-matrices.md 4.2.1 Fixed-Size Parameters: The Course's Functions
+ 03-arrays-strings.md 995 'Chapter 4' -> 04-matrices.md 4.1.2 Row-Major Layout
+ 03-arrays-strings.md 1246 '§9.1.3' -> 09-algorithms.md 9.1.3 Searching in Practice: bsearch and Lower Bounds
+ 04-matrices.md 27 'Chapter 3' -> 03-arrays-strings.md 3.2.1 The Decay Rule
+ 04-matrices.md 30 'Chapter 5' -> 05-pointers.md 5.2.1 Arithmetic Scales by the Pointed-to Type
+ 04-matrices.md 31 'Chapter 7' -> 07-dynamic-memory.md 7.1.2 The Allocation Functions
+ 04-matrices.md 32 'Chapter 8' -> 08-data-structures.md 8.3.1 The Memory Hierarchy
+ 04-matrices.md 289 'Chapter 1' -> 01-fundamentals.md 1.2.1 The Integer Types
+ 04-matrices.md 305 '§3.2.3' -> 03-arrays-strings.md 3.2.3 Pointers to Whole Arrays
+ 04-matrices.md 437 '§5.3.1' -> 05-pointers.md 5.3.1 Pointer Provenance
+ 04-matrices.md 588 '§3.2.2' -> 03-arrays-strings.md 3.2.2 Array Parameters
+ 04-matrices.md 1024 '§6.1.3' -> 06-structs-enums-unions.md 6.1.3 Structs as Values
+ 04-matrices.md 1258 '§7.1.2' -> 07-dynamic-memory.md 7.1.2 The Allocation Functions
+ 04-matrices.md 1326 '§7.4.2' -> 07-dynamic-memory.md 7.4.2 Amortized Cost and Growth Policy
+ 04-matrices.md 1692 '§6.4.2' -> 06-structs-enums-unions.md 6.4.2 Effective Type and Strict Aliasing
+ 05-pointers.md 89 '§5.3' -> 05-pointers.md 5.3 Provenance, Aliasing and restrict
+ 05-pointers.md 116 '§5.2.1' -> 05-pointers.md 5.2.1 Arithmetic Scales by the Pointed-to Type
+ 05-pointers.md 182 '§5.2.1' -> 05-pointers.md 5.2.1 Arithmetic Scales by the Pointed-to Type
+ 05-pointers.md 208 '§5.4' -> 05-pointers.md 5.4 Function Pointers
+ 05-pointers.md 379 '§5.3.2' -> 05-pointers.md 5.3.2 Aliasing and the restrict Qualifier
+ 05-pointers.md 415 '§5.1.3' -> 05-pointers.md 5.1.3 NULL, Invalid Pointers and Pointers to Pointers
+ 05-pointers.md 466 '§1.1.3' -> 01-fundamentals.md 1.1.3 Four Kinds of Behaviour
+ 05-pointers.md 473 '§7.1.2' -> 07-dynamic-memory.md 7.1.2 The Allocation Functions
+ 05-pointers.md 503 '§5.2.1' -> 05-pointers.md 5.2.1 Arithmetic Scales by the Pointed-to Type
+ 05-pointers.md 624 '§5.3.3' -> 05-pointers.md 5.3.3 const and Pointers
+ 05-pointers.md 705 '§5.1.1' -> 05-pointers.md 5.1.1 Objects, Addresses and the Address-of Operator
+ 05-pointers.md 759 '§5.2.2' -> 05-pointers.md 5.2.2 The Bounds of an Array
+ 05-pointers.md 1039 '§5.4' -> 05-pointers.md 5.4 Function Pointers
+ 05-pointers.md 1105 '§4.1.2' -> 04-matrices.md 4.1.2 Row-Major Layout
+ 05-pointers.md 1247 '§4.1.3' -> 04-matrices.md 4.1.3 Indexing Beyond a Row: The Formal Rule
+ 05-pointers.md 1551 '§5.1.3' -> 05-pointers.md 5.1.3 NULL, Invalid Pointers and Pointers to Pointers
+   06-structs-enums-unions.md 15 'Chapter 8' -> 08-data-structures.md (no anchor)
+   06-structs-enums-unions.md 16 'Chapter 12' -> 12-advanced-topics.md (no anchor)
+   06-structs-enums-unions.md 43 'Chapter 1' -> 01-fundamentals.md (no anchor)
+   06-structs-enums-unions.md 44 'Chapter 2' -> 02-functions.md (no anchor)
+   06-structs-enums-unions.md 44 'Chapter 3' -> 03-arrays-strings.md (no anchor)
+   06-structs-enums-unions.md 45 'Chapter 5' -> 05-pointers.md (no anchor)
+ 06-structs-enums-unions.md 265 '§5.1.1' -> 05-pointers.md 5.1.1 Objects, Addresses and the Address-of Operator
+ 06-structs-enums-unions.md 282 '§5.2.1' -> 05-pointers.md 5.2.1 Arithmetic Scales by the Pointed-to Type
+ 06-structs-enums-unions.md 335 '§3.3.2' -> 03-arrays-strings.md 3.3.2 Copying, Concatenating and Comparing
+ 06-structs-enums-unions.md 465 '§2.1.2' -> 02-functions.md 2.1.2 Pass by Value
+ 06-structs-enums-unions.md 472 '§2.3.1' -> 02-functions.md 2.3.1 The System V AMD64 Calling Convention
+ 06-structs-enums-unions.md 1612 '§5.3.2' -> 05-pointers.md 5.3.2 Aliasing and the restrict Qualifier
+ 06-structs-enums-unions.md 1663 '§1.2.3' -> 01-fundamentals.md 1.2.3 Floating-Point Types
+   07-dynamic-memory.md 39 'Chapter 5' -> 05-pointers.md (no anchor)
+   07-dynamic-memory.md 40 'Chapter 6' -> 06-structs-enums-unions.md (no anchor)
+   07-dynamic-memory.md 41 'Chapter 8' -> 08-data-structures.md (no anchor)
+ 07-dynamic-memory.md 188 '§3.3.1' -> 03-arrays-strings.md 3.3.1 The Null-Terminated Convention
+   07-dynamic-memory.md 203 'Chapter 4' -> 04-matrices.md (no anchor)
+ 07-dynamic-memory.md 219 '§4.3.2' -> 04-matrices.md 4.3.2 Matrices on the Heap
+ 07-dynamic-memory.md 499 '§6.2.1' -> 06-structs-enums-unions.md 6.2.1 Alignment
+ 07-dynamic-memory.md 569 '§5.4.1' -> 05-pointers.md 5.4.1 Functions as Values
+ 07-dynamic-memory.md 617 '§11.2.1' -> 11-bit-manipulation.md 11.2.1 The Four Single-Bit Operations
+ 07-dynamic-memory.md 874 'Chapter 6' -> 06-structs-enums-unions.md 6.3.1 Named Integer Constants
+   07-dynamic-memory.md 959 'Chapter 12' -> 12-advanced-topics.md (no anchor)
+ 07-dynamic-memory.md 1290 '§8.3.2' -> 08-data-structures.md 8.3.2 Measuring Array Against List
+   07-dynamic-memory.md 1390 'Chapter 6' -> 06-structs-enums-unions.md (no anchor)
+ 07-dynamic-memory.md 1448 '§5.2.1' -> 05-pointers.md 5.2.1 Arithmetic Scales by the Pointed-to Type
+ 07-dynamic-memory.md 1532 '§6.4.2' -> 06-structs-enums-unions.md 6.4.2 Effective Type and Strict Aliasing
+ 07-dynamic-memory.md 1858 '§1.3.3' -> 01-fundamentals.md 1.3.3 Overflow
+   08-data-structures.md 31 'Chapter 6' -> 06-structs-enums-unions.md (no anchor)
+   08-data-structures.md 32 'Chapter 7' -> 07-dynamic-memory.md (no anchor)
+   08-data-structures.md 34 'Chapter 1' -> 01-fundamentals.md (no anchor)
+   08-data-structures.md 34 'Chapter 2' -> 02-functions.md (no anchor)
+   08-data-structures.md 35 'Chapter 9' -> 09-algorithms.md (no anchor)
+   08-data-structures.md 37 'Chapter 12' -> 12-advanced-topics.md (no anchor)
+ 08-data-structures.md 81 '§6.2.1' -> 06-structs-enums-unions.md 6.2.1 Alignment
+ 08-data-structures.md 152 '§5.1.2' -> 05-pointers.md 5.1.2 Pass-by-Value and the swap Function
+ 08-data-structures.md 327 '§2.4.1' -> 02-functions.md 2.4.1 Euclid's Algorithm
+ 08-data-structures.md 364 '§7.3.1' -> 07-dynamic-memory.md 7.3.1 glibc's Chunks, Bins and Arenas
+ 08-data-structures.md 509 '§3.3.3' -> 03-arrays-strings.md 3.3.3 The Cost of Not Knowing the Length
+ 08-data-structures.md 515 '§7.3.1' -> 07-dynamic-memory.md 7.3.1 glibc's Chunks, Bins and Arenas
+ 08-data-structures.md 613 '§2.2.2' -> 02-functions.md 2.2.2 The Call Stack
+ 08-data-structures.md 843 '§1.3.3' -> 01-fundamentals.md 1.3.3 Overflow
+ 08-data-structures.md 903 '§1.3.2' -> 01-fundamentals.md 1.3.2 Promotions and the Usual Arithmetic Conversions
+ 08-data-structures.md 1344 '§6.2.2' -> 06-structs-enums-unions.md 6.2.2 The Layout Rules
+ 08-data-structures.md 1488 '§9.1.2' -> 09-algorithms.md 9.1.2 Binary Search and Its Invariant
+ 08-data-structures.md 1634 '§12.2.1' -> 12-advanced-topics.md 12.2.1 Macro Expansion and Its Pitfalls
+ 08-data-structures.md 1701 '§12.2.2' -> 12-advanced-topics.md 12.2.2 Safer Alternatives to Function-like Macros
+ 08-data-structures.md 1882 '§7.4.2' -> 07-dynamic-memory.md 7.4.2 Amortized Cost and Growth Policy
+ 09-algorithms.md 34 '§3.2.2' -> 03-arrays-strings.md 3.2.2 Array Parameters
+ 09-algorithms.md 35 '§5.1.2' -> 05-pointers.md 5.1.2 Pass-by-Value and the swap Function
+ 09-algorithms.md 36 '§5.4.1' -> 05-pointers.md 5.4.1 Functions as Values
+   09-algorithms.md 37 'Chapter 6' -> 06-structs-enums-unions.md (no anchor)
+ 09-algorithms.md 38 '§7.1.2' -> 07-dynamic-memory.md 7.1.2 The Allocation Functions
+ 09-algorithms.md 40 '§8.4.1' -> 08-data-structures.md 8.4.1 Binary Search Trees
+ 09-algorithms.md 42 '§12.4.1' -> 12-advanced-topics.md 12.4.1 Type Erasure with `void *` and `memcpy`
+ 09-algorithms.md 75 '§3.2.2' -> 03-arrays-strings.md 3.2.2 Array Parameters
+ 09-algorithms.md 143 '§8.3.1' -> 08-data-structures.md 8.3.1 The Memory Hierarchy
+ 09-algorithms.md 336 '§1.3.3' -> 01-fundamentals.md 1.3.3 Overflow
+ 09-algorithms.md 455 '§5.4.1' -> 05-pointers.md 5.4.1 Functions as Values
+ 09-algorithms.md 544 '§5.2.2' -> 05-pointers.md 5.2.2 The Bounds of an Array
+ 09-algorithms.md 1072 '§2.2.1' -> 02-functions.md 2.2.1 Thinking Recursively
+ 09-algorithms.md 1145 '§7.1.2' -> 07-dynamic-memory.md 7.1.2 The Allocation Functions
+ 09-algorithms.md 1163 '§2.2.2' -> 02-functions.md 2.2.2 The Call Stack
+ 09-algorithms.md 1544 '§12.4.1' -> 12-advanced-topics.md 12.4.1 Type Erasure with `void *` and `memcpy`
+ 09-algorithms.md 1607 '§6.2.2' -> 06-structs-enums-unions.md 6.2.2 The Layout Rules
+ 10-file-io.md 30 'Chapter 3' -> 03-arrays-strings.md 3.3.1 The Null-Terminated Convention
+ 10-file-io.md 31 'Chapter 6' -> 06-structs-enums-unions.md 6.2.2 The Layout Rules
+ 10-file-io.md 32 'Chapter 7' -> 07-dynamic-memory.md 7.2.1 Ownership
+ 10-file-io.md 33 'Chapter 11' -> 11-bit-manipulation.md 11.1.3 Shifts and the Rules of §6.5.7
+ 10-file-io.md 234 '§10.3.1' -> 10-file-io.md 10.3.1 The stdio Buffer
+ 10-file-io.md 261 '§10.3.2' -> 10-file-io.md 10.3.2 Errors, Durability and Positioning
+ 10-file-io.md 432 '§7.2.2' -> 07-dynamic-memory.md 7.2.2 The Classic Bugs
+ 10-file-io.md 456 '§7.2.1' -> 07-dynamic-memory.md 7.2.1 Ownership
+ 10-file-io.md 581 '§10.2.3' -> 10-file-io.md 10.2.3 Reading to the End Correctly
+ 10-file-io.md 677 '§7.4.1' -> 07-dynamic-memory.md 7.4.1 The IntVector
+ 10-file-io.md 1408 '§6.2.1' -> 06-structs-enums-unions.md 6.2.1 Alignment
+ 10-file-io.md 1536 '§6.4.3' -> 06-structs-enums-unions.md 6.4.3 Legal Type Punning
+ 10-file-io.md 1558 '§1.2.3' -> 01-fundamentals.md 1.2.3 Floating-Point Types
+ 10-file-io.md 1665 '§1.5.1' -> 01-fundamentals.md 1.5.1 The Rounding Model
+ 11-bit-manipulation.md 33 'Chapter 1' -> 01-fundamentals.md 1.2.1 The Integer Types
+ 11-bit-manipulation.md 34 'Chapter 6' -> 06-structs-enums-unions.md 6.2.2 The Layout Rules
+ 11-bit-manipulation.md 36 'Chapter 10' -> 10-file-io.md 10.4.2 An Explicit Wire Format
+ 11-bit-manipulation.md 95 '§1.3.3' -> 01-fundamentals.md 1.3.3 Overflow
+ 11-bit-manipulation.md 272 '§1.3.2' -> 01-fundamentals.md 1.3.2 Promotions and the Usual Arithmetic Conversions
+ 11-bit-manipulation.md 439 '§7.2.3' -> 07-dynamic-memory.md 7.2.3 Sanitizers and Valgrind
+ 11-bit-manipulation.md 568 '§11.1.2' -> 11-bit-manipulation.md 11.1.2 The Bitwise Operators
+ 11-bit-manipulation.md 581 '§11.1.3' -> 11-bit-manipulation.md 11.1.3 Shifts and the Rules of §6.5.7
+ 11-bit-manipulation.md 607 '§11.3.1' -> 11-bit-manipulation.md 11.3.1 The Lowest Set Bit
+ 11-bit-manipulation.md 608 '§11.3.2' -> 11-bit-manipulation.md 11.3.2 Population Count Three Ways
+ 11-bit-manipulation.md 695 '§6.3.2' -> 06-structs-enums-unions.md 6.3.2 Enums in Practice: Switches, States and Flags
+ 11-bit-manipulation.md 810 '§6.2.2' -> 06-structs-enums-unions.md 6.2.2 The Layout Rules
+ 11-bit-manipulation.md 877 '§6.4.2' -> 06-structs-enums-unions.md 6.4.2 Effective Type and Strict Aliasing
+ 11-bit-manipulation.md 885 '§10.4.2' -> 10-file-io.md 10.4.2 An Explicit Wire Format
+ 11-bit-manipulation.md 999 '§11.1.1' -> 11-bit-manipulation.md 11.1.1 Binary, Hexadecimal and Two's Complement
+ 11-bit-manipulation.md 1026 '§11.3.2' -> 11-bit-manipulation.md 11.3.2 Population Count Three Ways
+ 11-bit-manipulation.md 1040 '§8.2.3' -> 08-data-structures.md 8.2.3 Production Rings: Masks and Free-Running Counters
+ 11-bit-manipulation.md 1118 'Chapter 7' -> 07-dynamic-memory.md 7.4.2 Amortized Cost and Growth Policy
+ 11-bit-manipulation.md 1171 '§11.3.2' -> 11-bit-manipulation.md 11.3.2 Population Count Three Ways
+ 11-bit-manipulation.md 1196 '§11.3.1' -> 11-bit-manipulation.md 11.3.1 The Lowest Set Bit
+ 11-bit-manipulation.md 1536 '§11.3.2' -> 11-bit-manipulation.md 11.3.2 Population Count Three Ways
+ 12-advanced-topics.md 25 'Chapter 5' -> 05-pointers.md 5.4.1 Functions as Values
+ 12-advanced-topics.md 25 'Chapter 6' -> 06-structs-enums-unions.md 6.2.2 The Layout Rules
+ 12-advanced-topics.md 25 'Chapter 7' -> 07-dynamic-memory.md 7.2.1 Ownership
+ 12-advanced-topics.md 25 'Chapter 8' -> 08-data-structures.md 8.4.1 Binary Search Trees
+ 12-advanced-topics.md 25 'Chapter 9' -> 09-algorithms.md 9.4.1 qsort and the Comparator Contract
+ 12-advanced-topics.md 89 '§2.3.1' -> 02-functions.md 2.3.1 The System V AMD64 Calling Convention
+ 12-advanced-topics.md 205 '§1.3.2' -> 01-fundamentals.md 1.3.2 Promotions and the Usual Arithmetic Conversions
+ 12-advanced-topics.md 414 '§3.2.2' -> 03-arrays-strings.md 3.2.2 Array Parameters
+ 12-advanced-topics.md 453 '§8.4.2' -> 08-data-structures.md 8.4.2 The Macro That Made Height Exponential
+ 12-advanced-topics.md 700 '§2.2.2' -> 02-functions.md 2.2.2 The Call Stack
+ 12-advanced-topics.md 742 '§2.1.3' -> 02-functions.md 2.1.3 Evaluation Order at a Call
+ 12-advanced-topics.md 795 '§5.1.3' -> 05-pointers.md 5.1.3 NULL, Invalid Pointers and Pointers to Pointers
+ 12-advanced-topics.md 896 '§1.3.1' -> 01-fundamentals.md 1.3.1 Arithmetic, Logical and Relational Operators
+ 12-advanced-topics.md 941 '§7.2.1' -> 07-dynamic-memory.md 7.2.1 Ownership
+ 12-advanced-topics.md 1080 '§6.2.2' -> 06-structs-enums-unions.md 6.2.2 The Layout Rules
+ 12-advanced-topics.md 1090 '§9.4.1' -> 09-algorithms.md 9.4.1 qsort and the Comparator Contract
+ 12-advanced-topics.md 1097 '§9.2.2' -> 09-algorithms.md 9.2.2 Insertion Sort and Inversions
+ 12-advanced-topics.md 1223 '§5.4.1' -> 05-pointers.md 5.4.1 Functions as Values
+ 12-advanced-topics.md 1370 '§5.4.2' -> 05-pointers.md 5.4.2 Dispatch Tables and Type Safety
+ 12-advanced-topics.md 1412 '§1.2.3' -> 01-fundamentals.md 1.2.3 Floating-Point Types
+ 12-advanced-topics.md 1421 '§6.4.2' -> 06-structs-enums-unions.md 6.4.2 Effective Type and Strict Aliasing
+ 12-advanced-topics.md 1431 '§8.3.3' -> 08-data-structures.md 8.3.3 What Production Code Does
+ 12-advanced-topics.md 1522 '§7.2.1' -> 07-dynamic-memory.md 7.2.1 Ownership

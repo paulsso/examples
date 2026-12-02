@@ -15,7 +15,7 @@ session.
 | Cross-review (compare notes) | done: 66 accepted, 1 rejected (C-20), 3 amended |
 | Apply corrections (A: 00–04, B: 05–08, C: 09–12) | done: all accepted fixes applied; 149,565 words, 306 pages |
 | Re-verify (book-check, `make -C computational-physics run`, site build, site tests, `site/pdf.py`), commit, merge PR #16 | done (merging) |
-| C Programming book (12 chapters), same loop | **proofreading**: all 12 chapters + Introduction written and committed (148,813 words, 370 pages); 3 proofreaders running with briefs/c-proof-brief.md |
+| C Programming book (12 chapters), same loop | **applying proofreading fixes**: 52 findings, all accepted (5 amended); reference convention adopted (linked § = book, plain 'C11 §' = standard); see proofreading/c-programming/decisions.md |
 | C++ Game Engine book (15 chapters), same loop | queued, after C Programming |
 
 The user's decisions so far:

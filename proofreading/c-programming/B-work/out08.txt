@@ -1,0 +1,183 @@
+
+--- Example 8.1: The ListNode layout
+sizeof(int) = 4, sizeof(ListNode *) = 8
+offsetof(ListNode, value) = 0, offsetof(ListNode, next) = 8
+sizeof(ListNode) = 16 (4 bytes of padding)
+
+--- Example 8.2: Building the course list
+list    : 5 -> 10 -> 20 -> 30 -> NULL  (length 4)
+find 20 : found
+find 99 : not found
+
+--- Example 8.3: Why the head is passed as ListNode **
+after set_head_by_value(head, node)   : head is NULL
+after set_head_by_pointer(&head, node): head is the node, 7 -> NULL
+
+--- Example 8.4: Deleting with a pointer-to-pointer cursor
+start      : 1 -> 2 -> 3 -> 4 -> 5 -> NULL
+delete 1 (head   ) -> true  : 2 -> 3 -> 4 -> 5 -> NULL
+delete 3 (middle ) -> true  : 2 -> 4 -> 5 -> NULL
+delete 5 (tail   ) -> true  : 2 -> 4 -> NULL
+delete 9 (missing) -> false : 2 -> 4 -> NULL
+
+--- Example 8.5: Reversing in place
+reverse(1..5)          : 5 -> 4 -> 3 -> 2 -> 1 -> NULL
+reverse(reverse(1..5)) : 1 -> 2 -> 3 -> 4 -> 5 -> NULL
+reverse(empty) : NULL   reverse(1) : 1 -> NULL
+
+--- Example 8.6: Freeing a long list
+built 1000 nodes; after list_free: head NULL, length 0
+
+--- Example 8.7: Counting the steps of push_back
+n =   10: list_push_back walks     36 steps ((n-1)(n-2)/2 =     36); with a tail pointer 0
+n =  100: list_push_back walks   4851 steps ((n-1)(n-2)/2 =   4851); with a tail pointer 0
+n = 1000: list_push_back walks 498501 steps ((n-1)(n-2)/2 = 498501); with a tail pointer 0
+
+--- Example 8.8: What one element costs in memory
+malloc(n) chunk on 64-bit glibc: 1->32 16->32 24->32 25->48 100->112 1000->1008
+bytes per int: array 4, ListNode 16, ListNode from its own malloc 32 (8x the array)
+
+--- Example 8.9: The course stack
+push 11  push 22  push 33  push 44  
+peek -> 44 (stays on the stack)
+pops in LIFO order: 44 33 22 11 
+
+--- Example 8.10: Overflow and underflow as return values
+pushes accepted: 16 of 17 (capacity 16); push 17 returned false
+top was 16; after emptying: pop false, peek false, out-parameter untouched (-12345)
+
+--- Example 8.11: Matching brackets with a stack
+(a[i] + b) * {c - d}   balanced
+([)]                   wrong closer at index 2
+((x)                   opener never closed at index 4
+x)                     closer with no opener at index 1
+(empty)                balanced
+
+--- Example 8.12: The course queue and its wrapped slots
+enqueue 100  enqueue 200  enqueue 300  enqueue 400  
+dequeues in FIFO order: 100 200 300 400 
+enqueue 1..6   : slots [1 2 3 4 5 6 . .]  head 0  size 6
+dequeue 4      : slots [. . . . 5 6 . .]  head 4  size 2
+enqueue 7..11  : slots [9 10 11 . 5 6 7 8]  head 4  size 7
+dequeue order  : 5 6 7 8 9 10 11
+
+--- Example 8.13: Why the queue stores size, not tail
+empty queue: head 3 size 0 -> tail 3
+full queue : head 3 size 8 -> tail 3
+
+--- Example 8.14: Thousands of wraparounds
+course Queue: 3815 items through an 8-slot ring, head now 7, 476 full laps
+
+--- Example 8.15: Masking instead of dividing
+i % 8 == (i & 7) for all i < 2^20: yes
+i % 10 == (i & 9) for all i < 2^20: no (first failure at i = 2)
+-1 % 8 = -1, (unsigned)-1 % 8 = 7, (unsigned)-1 & 7 = 7
+
+--- Example 8.16: Free-running counters across the 2^32 wrap
+start 4294967292; after 64 pushes: head 52, tail 60, size = tail - head = 8
+window holds pushes 56..63: yes
+capacity 10: counter 4294967295 -> slot 5, counter 0 -> slot 0 (should be 6)
+
+--- Example 8.17: A lock-free single-producer, single-consumer ring
+200000 values through a 64-slot ring: sum 20000100000 (n(n+1)/2 = 20000100000), order preserved: yes
+
+--- Example 8.18: An 8-tap moving average on a ring
+ring tail wrapped to 60; running-sum vs direct max err 1.78e-15
+8-tap moving average of a fs/8 cosine: max |y| = 3.89e-16 (a spectral zero)
+f = fs/4 : |H| = 0.0000, max |y| = 0.0000
+f = fs/16: |H| = 0.6407, max |y| = 0.6284
+
+--- Example 8.19: Integer integrators that overflow on purpose
+100000 samples < 2^24: integrator wrapped 195 times; comb output vs direct sum: 0 mismatches
+
+--- Example 8.20: Values per cache line
+per 64-byte line: 16 ints in an array, 4 ListNodes in a pool, 2 ListNodes malloc'd one by one
+lines touched to sum 2^22 values: 262144, 1048576, 2097152
+
+--- Example 8.21: Little's law for a pointer chase
+latency 100 ns = 300 cycles at 3 GHz
+pointer chase, 1 miss in flight : 100.000 ns per element
+array stream, 10 lines in flight: 0.625 ns per element (160x faster)
+
+--- Example 8.22: Fisher-Yates against the naive shuffle
+permutation     012 021 102 120 201 210
+Fisher-Yates      1   1   1   1   1   1   (of 6 paths)
+naive swap-any    4   5   5   5   4   4   (of 27 paths)
+
+--- Example 8.23: Array, list in order, list shuffled
+sum of 2^22 ints: array 2145386496, list in order 2145386496, list shuffled 2145386496
+the shuffle is a permutation of 0..2^22-1: yes
+list shuffled slower than list in order: yes
+list shuffled more than 3x slower than the array: yes
+
+--- Example 8.24: Array of structures against structure of arrays
+sizeof(ParticleAoS) = 32 (29 bytes of fields, 3 of padding)
+bytes streamed to sum x over 1000 particles: AoS 32000, SoA 8000
+
+--- Example 8.25: An intrusive list and container_of
+offsetof(Task, link) = 24
+walk: 1:parse 2:compile 3:link
+
+--- Example 8.26: A list linked by indices
+sizeof(IdxNode) = 8, 8 per 64-byte line; 1000 nodes, sum 499500, one free() for all
+
+--- Example 8.27: The course BST
+inserted       : [50, 30, 70, 20, 40, 60, 80]
+in-order       : 20 30 40 50 60 70 80 (sorted!)
+contains 40    : yes
+contains 55    : no
+height         : 3
+
+--- Example 8.28: Insertion order decides the shape
+BST of 1023 keys: height 1023 sorted, 24 shuffled, 10 perfect
+mean depth      : 511.00 sorted, 11.00 shuffled, 8.01 perfect
+random-BST theory: mean depth 2(1+1/n)H_n - 4 = 11.03; height ~ 4.311 ln n - 1.953 ln ln n = 26.1
+
+--- Example 8.29: Counting the calls of a macro-based height
+tree              nodes  height  calls with MAX(f(l), f(r))  calls fixed
+chain (sorted)       10      10                        3070           21
+chain (sorted)       20      20                     3145726           41
+perfect               7       3                          40           15
+perfect            1023      10                       88573         2047
+
+--- Example 8.30: Arguments with side effects
+MAX(i++, j)  with i = 5, j = 3: result 6, i is now 7
+imax(i++, j) with i = 5, j = 3: result 5, i is now 6
+
+--- Example 8.31: The course hash table
+bob   -> 26 (updated from 25)
+alice -> 30
+dave  -> not found
+alice after remove -> not found
+
+--- Example 8.32: Why every anagram collides
+key     byte sum  (5381+sum)%16  djb2%16  djb2%32  djb2%17  mixed%16
+listen       655              4        4       20       16         4
+silent       655              4        4       20       15         2
+enlist       655              4        4       20       16         2
+tinsel       655              4        4       20       10         8
+inlets       655              4        4       20        6         1
+distinct buckets: djb2%16 1, djb2%17 4, mixed%16 4
+
+--- Example 8.33: Load factor and probe counts
+n = 4096 keys, m = 1024 buckets: load factor 4.00, longest chain 15, empty buckets 21
+probes per hit : 3.010  (theory 1 + (n-1)/(2m) = 2.9995)
+probes per miss: 3.965  (theory alpha = 4.00)
+empty buckets expected m e^-alpha = 18.8
+
+--- Exercise answers
+8.1: sizeof DNode 16, CNode 16
+8.7: (n-1)(n-2)/2 for n = 1e5: 4999850001
+8.8: sizeof DLNode 24, chunk 32
+8.12: head 5 size 7 next slot 4
+8.15: size 11
+8.18: |H(fs/10)| for N = 5: 0.6472
+8.22: chase of 2^22 nodes at 120 ns: 0.503 s
+8.27: sizeof Bad 32, Good 24
+8.30: height 4
+8.31: orders giving height 3: 4 of 6
+8.33: 3*2^30 - 2 = 3221225470, 6.4 s at 2 ns
+8.34: MIN(i++, j) = 3, i = 4
+8.36: djb2(ab) 5863208, djb2(ba) 5863240, both %16 = 8
+
+Chapter 8 examples: 131 checks passed, 0 failed

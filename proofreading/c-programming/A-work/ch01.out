@@ -1,0 +1,248 @@
+
+--- Example 1.1: A first complete program
+  0 F =  -17 C (int)  =  -17.8 C (double)
+ 20 F =   -6 C (int)  =   -6.7 C (double)
+ 40 F =    4 C (int)  =    4.4 C (double)
+ 60 F =   15 C (int)  =   15.6 C (double)
+ 80 F =   26 C (int)  =   26.7 C (double)
+100 F =   37 C (int)  =   37.8 C (double)
+
+--- Example 1.2: What the preprocessor hands to the compiler
+
+=============================================
+ CHAPTER 1 - FUNDAMENTALS
+=============================================
+sizeof samples = 16, sizeof samples[0] = 4, ARRAY_LEN = 4
+MAX(3, 7) = 7, MIN(3, 7) = 3
+
+--- Example 1.3: A loop the compiler may replace by a formula
+sum_to(1000000) = 500000500000, n(n+1)/2 = 500000500000
+
+--- Example 1.4: A volatile sink keeps the work observable
+stored 500000500000 in the volatile sink and read back 500000500000
+
+--- Example 1.5: One behaviour of each kind
+CHAR_MIN = -128, CHAR_MAX = 127  (plain char is signed here)
+sizeof(int) = 4, sizeof(long) = 8, sizeof(void *) = 8
+-7 >> 1 = -4  (implementation-defined: GCC shifts arithmetically)
+-7 / 2 = -3  (defined: C99 and later truncate toward zero)
+
+--- Example 1.6: An unsigned loop bound that wraps
+len = 0, len - 1 = 18446744073709551615 (SIZE_MAX = 18446744073709551615)
+len = 0: 'i + 1 < len' runs 0 times
+len = 1: 'i + 1 < len' runs 0 times
+len = 5: 'i + 1 < len' runs 4 times
+
+--- Example 1.7: The course's demo_data_types
+char      A   (size 1 byte)
+int       -42  (size 4 bytes, range -2147483648..2147483647)
+unsigned  42   (size 4 bytes)
+long      1234567890 (size 8 bytes)
+long long 9876543210 (size 8 bytes)
+float     3.140000 (size 4 bytes)
+double    2.718281828 (size 8 bytes)
+bool      true (size 1 byte)
+
+--- Example 1.8: Bit patterns of int values
+         42  0x0000002a          42
+        -42  0xffffffd6  4294967254
+         -1  0xffffffff  4294967295
+ 2147483647  0x7fffffff  2147483647
+-2147483648  0x80000000  2147483648
+~42 + 1 = -42
+
+--- Example 1.9: Characters are small integers
+'A' = 65, 'a' - 'A' = 32, '7' - '0' = 7
+sizeof c = 1, sizeof 'a' = 4, CHAR_BIT = 8
+type of c: char, type of 'a': int, type of c + 1: int
+
+--- Example 1.10: Integer constants have types
+42             int
+42u            unsigned
+1234L          long
+2147483647     int
+2147483648     long
+0x7fffffff     int
+0x80000000     unsigned
+-2147483648    long
+3.14           double
+3.14f          float
+
+--- Example 1.11: printf conversion specifiers
+[42] [   42] [42   ] [00042] [+42]
+[ff] [FF] [377] [0xff] [255]
+[3.141590] [3.14] [3.141590e+04] [0.0001] [1e-05]
+[C] [text] [8] [%] [   0.667]
+
+--- Example 1.12: Decoding doubles bit by bit
+1      bits 0x3ff0000000000000  sign 0  exponent 1023 - 1023 =     0  fraction 0x0000000000000
+-2.5   bits 0xc004000000000000  sign 1  exponent 1024 - 1023 =     1  fraction 0x4000000000000
+0.1    bits 0x3fb999999999999a  sign 0  exponent 1019 - 1023 =    -4  fraction 0x999999999999a
+1e+300 bits 0x7e37e43c8800759c  sign 0  exponent 2019 - 1023 =   996  fraction 0x7e43c8800759c
+DBL_MANT_DIG = 53, DBL_EPSILON = 2.2204460492503131e-16 = 2^-52
+
+--- Example 1.13: 0.1 is not one tenth
+0.1 is stored as 0x1.999999999999ap-4 = 0.1000000000000000055511151
+0.1 + 0.2 = 0.30000000000000004, 0.3 = 0.29999999999999999, ulp distance 1
+0.1 + 0.2 == 0.3 is 0
+
+--- Example 1.14: Exact integers and special values
+(float)16777217 = 16777216.0, (double)9007199254740993 = 9007199254740992.0
+NAN == NAN is 0, -0.0 == 0.0 is 1, 1/-0.0 = -inf
+signbit(-0.0) = 1, isnan(NAN) = 1, isinf(1/-0.0) = 1
+
+--- Example 1.15: The course's demo_operators
+a = 17, b = 5
+a + b = 22, a - b = 12, a * b = 85
+a / b = 3      (integer division truncates)
+a % b = 2      (remainder / modulo)
+(double)a / b = 3.40 (cast forces real division)
+a > b: 1, a == b: 0, a != b: 1
+(a > 0 && b > 0): 1, (a < 0 || b > 0): 1, !(a > b): 0
+x = 5; x++ evaluates to 5, then x is 6
+x = 5; ++x evaluates to 6, then x is 6
+acc += 5  -> 15
+acc -= 3  -> 12
+acc *= 2  -> 24
+acc /= 4  -> 6
+ternary: bigger of 17 and 5 is 17
+
+--- Example 1.16: Division truncates toward zero
+  7 /  2 =  3     7 %  2 =  1   (a/b)*b + a%b =   7
+  7 / -2 = -3     7 % -2 =  1   (a/b)*b + a%b =   7
+ -7 /  2 = -3    -7 %  2 = -1   (a/b)*b + a%b =  -7
+ -7 / -2 =  3    -7 % -2 = -1   (a/b)*b + a%b =  -7
+
+--- Example 1.17: Precedence surprises, parsed the way the compiler parses them
+x & 1 == 0   parses as x & (1 == 0)  = 0;  (x & 1) == 0 = 1
+3 < 2 < 1    parses as (3 < 2) < 1   = 1
+1 << 2 + 1   parses as 1 << (2 + 1)  = 8;  (1 << 2) + 1 = 5
+
+--- Example 1.18: Integer promotions
+type of uc1 + uc2 = int, value 300, sizeof 4
+stored back in an unsigned char: 44
+type of (short)1 + (unsigned short)1 = int
+type of -uc1 = int, value -200
+
+--- Example 1.19: The usual arithmetic conversions
+1u + 1L      long
+1u + 1LL     long long
+1u + 1       unsigned
+1L + 1ul     unsigned long
+0.1f * 2     float
+1L + 1.0     double
+-1 < 0u is 0, -1L < 1u is 1, (unsigned)-1 = 4294967295
+
+--- Example 1.20: Two unsigned shorts that overflow an int
+type of us * us = int; 65535 * 65535 = 4294836225 > INT_MAX = 2147483647
+(uint32_t)us * us = 4294836225, type unsigned
+
+--- Example 1.21: Unsigned arithmetic wraps modulo 2^N
+UINT_MAX + 1u = 0, 0u - 1u = 4294967295
+4000000000u + 500000000u = 205032704
+(uint8_t)(250 + 10) = 4
+
+--- Example 1.22: What -O2 makes of x + 1 > x
+plus_one_greater(0) = 1
+plus_one_greater(41) = 1
+plus_one_greater(2147483646) = 1
+wrapping INT_MAX + 1 gives -2147483648, so a wrapping x + 1 > x would be 0
+
+--- Example 1.23: Checking before computing
+checked_add(INT_MAX, 1)  -> refused
+checked_add(INT_MAX, -1) -> ok, 2147483646
+checked_add(INT_MIN, -1) -> refused
+__builtin_add_overflow(INT_MAX, 1, &w) = 1, w = -2147483648
+
+--- Example 1.24: Converting out-of-range values
+(int)3000000000u = -1294967296  (implementation-defined; GCC reduces mod 2^32)
+(signed char)200 = -56, (unsigned char)300 = 44
+(int)3.99 = 3, (int)-3.99 = -3
+
+--- Example 1.25: Prefix and postfix increment
+x = 5; a = x++; b = ++x; c = x--; d = --x;
+a = 5, b = 7, c = 7, d = 5, x = 5
+
+--- Example 1.26: Argument evaluation order is unspecified
+add3(logged a, logged b, logged c) = 6, evaluation order "cba"
+sequenced next_id() calls: 1, 2, 3
+
+--- Example 1.27: Operators that sequence: && || ?: and comma
+f(-1) && f(2) = 0 after 1 call(s)
+f(1)  || f(2) = 1 after 1 call(s)
+f(-1) || f(2) = 1 after 2 call(s)
+p != NULL && *p > 0 with p == NULL: 0 (no dereference)
+i = 5; i = (i++, i + 1);  ->  i = 7
+MAX(m++, 7) with m = 3: 7, m = 4;  with q = 9: 10, q = 11
+
+--- Example 1.28: The course's demo_control_flow
+ -7 is negative
+  0 is zero
+  4 is positive even
+  9 is positive odd
+day 3 is Wednesday, day 9 is invalid day
+
+--- Example 1.29: switch: stacked labels and deliberate fall-through
+1900: leap 0, February 28 days, year 365 days
+2000: leap 1, February 29 days, year 366 days
+2024: leap 1, February 29 days, year 366 days
+2025: leap 0, February 28 days, year 365 days
+countdown_from(3): three two one
+countdown_from(2): two one
+countdown_from(1): one
+countdown_from(0): nothing
+
+--- Example 1.30: The course's demo_loops
+for      : 0 1 2 3 4 
+while    : 5 4 3 2 1 
+do-while : 0 1 2 
+break    : 0 1 2 3 
+continue : 1 3 5 7 9 (odd numbers only)
+nested loops (3x3 multiplication table):
+   1   2   3
+   2   4   6
+   3   6   9
+
+--- Example 1.31: while, break and continue at work
+Collatz from 27: 111 steps, peak 9232
+smallest n with n*n > 2026: 46  (45*45 = 2025)
+sum of 1..100 skipping multiples of 3: 3367  (5050 - 3*561 = 3367)
+
+--- Example 1.32: Counting loops and fenceposts
+i = 3; i < 10: 7 trips   i = 3; i <= 10: 8 trips   i = 0; i < 10; i += 3: 4 trips
+countdown with size_t: 4 3 2 1 0 (5 values)
+
+--- Example 1.33: Correct rounding and ties to even
+eps = 2^-52 = 2.2204460492503131e-16, u = 2^-53 = 1.1102230246251565e-16
+1 + eps/2    -> 1 + 0 eps
+1 + 0.75 eps -> 1 + 1 eps
+1 + 1.5 eps  -> 1 + 2 eps
+
+--- Example 1.34: Addition is not associative
+(1e16 + 1) - 1e16 = 0, (1e16 - 1e16) + 1 = 1
+spacing of doubles at 1e16: 2
+0.1 added ten times = 0.99999999999999989
+FLT_EVAL_METHOD = 0 (0: each operation rounds to its own type)
+
+--- Example 1.35: Comparing doubles with a tolerance
+0.1 + 0.2 == 0.3: 0;  nearly_equal(0.1 + 0.2, 0.3, 1e-12, 0): 1
+neighbours at 1e6 differ by 1.1641532182693481e-10; |a - b| <= DBL_EPSILON: 0
+nearly_equal(1e-20, 0, 1e-12, 1e-15): 1;  with abs_tol 0: 0
+
+--- Example 1.36: Catastrophic cancellation in (1 - cos x)/x^2
+x = 1e-02  naive 0.49999583334736641  stable 0.49999583334722214
+x = 1e-04  naive 0.49999999696126451  stable 0.49999999958333341
+x = 1e-06  naive 0.50004445029117051  stable 0.49999999999995831
+x = 1e-08  naive 0.00000000000000000  stable 0.50000000000000000
+
+--- Example 1.37: A simulation clock: t += dt drifts
+t += 0.001, 10^7 steps: double err 1.579e-06, float err -2.198e+02, Kahan err 0.000e+00
+t = n*dt at n = 10^7: 10000
+float spacing at 8192: 0.000976562, at 16384: 0.001953125
+
+--- Exercise answers
+2 * BADMAX(3, 7) = 7, 2 * MAX(3, 7) = 14
+longest Collatz trajectory below 100: n = 97, 118 steps
+sqrt(1e12+1) - sqrt(1e12): naive 5.0000380724668503e-07, stable 4.9999999999987493e-07
+
+Chapter 1 examples: 200 checks passed, 0 failed

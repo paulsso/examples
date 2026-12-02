@@ -1,0 +1,169 @@
+cannot open /tmp/ch10-tIEG3d/no-such-file.txt for reading: No such file or directory
+
+--- Example 10.1: the course's text round trip
+write_lines_to_file: true, append_line_to_file: true
+  line 1: First line written from C.
+  line 2: Files are streams of bytes.
+  line 3: Always check fopen's return value.
+  line 4: This line was appended.
+read_file_lines returned 4; file size 114 bytes
+
+--- Example 10.2: text and binary mode read the same bytes on POSIX
+mode r   reads 5 bytes: 61 0d 0a 62 0a
+mode rb  reads 5 bytes: 61 0d 0a 62 0a
+
+--- Example 10.3: the standard streams and stdio's limits
+fileno: stdin 0, stdout 1, stderr 2
+EOF = -1, BUFSIZ = 8192, FOPEN_MAX = 16, FILENAME_MAX = 4096
+
+--- Example 10.4: what each mode does to an existing file
+each run starts from a file holding "old\n"
+r    read-only "old\n"
+w    wrote NEW "NEW"
+a    wrote NEW "old\nNEW"
+r+   wrote NEW "NEW\n"
+w+   wrote NEW "NEW"
+a+   wrote NEW "old\nNEW"
+wx   fopen failed: File exists
+
+--- Example 10.5: why fopen failed: errno and strerror
+fopen(missing, "r")   -> NULL, errno ENOENT: No such file or directory
+fopen(directory, "w") -> NULL, errno EISDIR: Is a directory
+read_file_lines(missing) returned -1
+
+--- Example 10.6: tmpfile and mkstemp
+tmpfile: wrote and reread 3 numbers, sum 42
+mkstemp: name keeps its length (yes), file exists, size 0
+
+--- Example 10.7: the data reaches the file at fclose
+fprintf returned 90 bytes in all; on disk before fclose: 0, fclose returned 0, after: 90
+
+--- Example 10.8: copy_file with a single cleanup path
+copy_file(src, dst) = 0, copied 10000 bytes, identical: yes
+copy_file(missing, dst) = -1, copied 0 bytes
+
+--- Example 10.9: why fgetc returns int
+int c : 5 bytes counted
+char c: 2 bytes counted (char is signed here)
+
+--- Example 10.10: fgets with a small buffer
+call 1: "Files a"
+call 2: "re stre"
+call 3: "ams of "
+call 4: "bytes.\n"  <- ends a line
+call 5: "OK\n"  <- ends a line
+strcspn strip: "no newline" (10), "with newline" (12)
+
+--- Example 10.11: a line of any length
+lines 2, lengths 1000 and 5, reallocations 6
+
+--- Example 10.12: fprintf returns the bytes it produced
+fprintf returned 16, snprintf(NULL, 0, ...) says 16, ftell says 16
+
+--- Example 10.13: fscanf counts conversions
+call 1 returned 3: Alice 1001 3.85
+call 2 returned 1: name "Bob", then stopped; next unread char 'x'
+call 3 returned 3: name "x", id 3, gpa 0.42  (out of step)
+
+--- Example 10.14: fgets, strtol and strtod
+line 1: ok -> Student { name: Alice    id: 1001, gpa: 3.85 }
+line 2: id not a number
+line 3: id out of range
+line 4: gpa not a number
+line 5: missing field
+line 6: ok -> Student { name: Frank    id: 1006, gpa: 3.60 }
+
+--- Example 10.15: the while (!feof(f)) bug
+wrong loop: [one] [two] [three] [three]  -> 4 iterations
+right loop: [one] [two] [three]  -> 3 iterations
+
+--- Example 10.16: end of file or error?
+fread(100) on a 10-byte file: returned 10, feof 1, ferror 0
+fgetc on a "w" stream: returned EOF, feof 0, ferror 1, errno EBADF
+after clearerr: ferror 0
+
+--- Example 10.17: end-of-file is sticky
+read 1 line; another writer appends; fgets now returns NULL (EOF indicator still set)
+after clearerr: "second"
+
+--- Example 10.18: full, line and no buffering
+_IOFBF, 64-byte buffer:   4 writes (first after 64 bytes)
+_IOLBF, 64-byte buffer:  10 writes (first after 20 bytes)
+_IONBF               : 200 writes (first after 1 bytes)
+
+--- Example 10.19: a crash loses the buffer
+child ends with exit(0):  file holds 30 bytes
+child ends with _Exit(0): file holds 0 bytes
+
+--- Example 10.20: flushing every line against once
+fflush per line:  100000 write(2) calls for 1100000 bytes
+fflush at end:       269 write(2) calls for 1100000 bytes
+
+--- Example 10.21: an error that surfaces only at fclose
+fwrite returned 150 (all of it); fclose returned -1, errno EFBIG: File too large
+the file holds 100 of the 150 bytes
+
+--- Example 10.22: save, fsync, rename
+save_atomically: true; file now "version 2\n"; temporary left behind: no
+
+--- Example 10.23: random access and an in-place update
+file 400 bytes; record 37 = 1369, position after reading it 152
+after the update records 36..38 are 1296 -1369 1444; file still 400 bytes
+
+--- Example 10.24: the course's binary round trip
+saved: true, file 96 bytes, loaded 2 students:
+  Student { name: Alice    id: 1001, gpa: 3.85 }
+  Student { name: Bob      id: 1002, gpa: 3.42 }
+
+--- Example 10.25: what a Student dump contains
+sizeof(Student) = 48; offsets: name 0, id 32, gpa 40
+fwrite wrote 48 bytes
+bytes  0..7 : 41 6c 69 63 65 00 00 00   ("Alice" and its NUL)
+bytes 32..35: e9 03 00 00               (id = 1001 = 0x3e9, little-endian)
+bytes 36..39: 00 00 00 00               (padding)
+bytes 40..47: cd cc cc cc cc cc 0e 40   (gpa 3.85)
+this machine is little-endian
+
+--- Example 10.26: a truncated file
+70-byte file: load_students_binary returned 1; fread: 1, feof 1, ferror 0
+
+--- Example 10.27: integers and doubles byte by byte
+1001 little-endian: e9 03 00 00
+1001 big-endian:    00 00 03 e9
+memcpy on this host: e9 03 00 00
+decoded: 1001 and 1001
+3.85 = 0x400ecccccccccccd: sign 0, exponent 1024 (2^1), fraction 0xecccccccccccd
+little-endian bytes: cd cc cc cc cc cc 0e 40
+decoded 3.8500000000000001, bit-identical: yes
+
+--- Example 10.28: the 44-byte record and its golden bytes
+record: 44 bytes on disk (struct: 48)
+bytes 32..43: e9 03 00 00 cd cc cc cc cc cc 0e 40
+matches golden vector: yes; decoded: Student { name: Alice    id: 1001, gpa: 3.85 }
+
+--- Example 10.29: a header, and rejecting corrupt files
+saved: true; file 100 bytes = 12 header + 2 x 44
+header: 43 53 54 55 01 00 00 00 02 00 00 00  ("CSTU", version 1, reserved 0, count 2)
+load: ok, 2 records; Student { name: Bob      id: 1002, gpa: 3.42 }
+loading corrupted copies:
+intact file           (100 bytes) -> ok
+first byte changed    (100 bytes) -> bad magic
+version set to 2      (100 bytes) -> unsupported version
+count set to 1000000  (100 bytes) -> count exceeds file size
+last 10 bytes cut     ( 90 bytes) -> count exceeds file size
+name filled with 'A'  (100 bytes) -> name not terminated
+gpa set to NaN        (100 bytes) -> gpa not finite
+
+--- Example 10.30: text that round-trips a double
+x = 0.1 + 0.2
+%g    -> 0.3                  reads back equal: no
+%.17g -> 0.30000000000000004  reads back equal: yes
+CSV with %.17g: 58 bytes for 2 students, gpa exact after reading back: yes
+
+--- Exercise answers
+ex 10.4: r+ NEWER over old\n -> 5 bytes
+ex 10.11: 300-char line, buffer 256: 2 calls, first 255 chars
+ex 10.21: 1000 bytes, 64-byte buffer: 16 writes
+ex 10.31: largest v1 file 188978560992 bytes
+
+Chapter 10 examples: 121 checks passed, 0 failed

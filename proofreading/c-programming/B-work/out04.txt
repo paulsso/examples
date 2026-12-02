@@ -1,0 +1,217 @@
+
+--- Example 4.1: The shape of a two-dimensional array
+int t[2][4]:
+      1   2   3   4
+      5   6   7   8
+sizeof t       = 32 bytes  (8 ints of 4 bytes)
+sizeof t[0]    = 16 bytes  (one row of 4 ints)
+sizeof t[0][0] =  4 bytes  (one int)
+rows = ARRAY_LEN(t) = 2, cols = ARRAY_LEN(t[0]) = 4
+
+--- Example 4.2: Initializers: nested, flat, designated, inferred
+int z[3][4] = { {1}, {2, 3} };
+      1   0   0   0
+      2   3   0   0
+      0   0   0   0
+int f[3][4] = { 1, 2, 3, 4, 5 };
+      1   2   3   4
+      5   0   0   0
+      0   0   0   0
+int d[3][4] = { [2][1] = 7, [0][3] = 9 };
+      0   0   0   9
+      0   0   0   0
+      0   7   0   0
+int u[][3] = { {1, 2, 3}, {4, 5, 6} };  -> 2 rows
+
+--- Example 4.3: Byte offsets of the course's matrix a
+offset of &a[r][c] from the start of a, in bytes:
+         c=0  c=1  c=2
+  r=0    0    4    8
+  r=1   12   16   20
+  r=2   24   28   32
+(r*3 + c)*sizeof(int) matches all 9 offsets: yes
+
+--- Example 4.4: Strides: a + 1, a[0] + 1 and &a + 1
+expression  type            step in bytes
+a + 1       int (*)[3]      12
+a[0] + 1    int *            4
+&a + 1      int (*)[3][3]   36
+a, *a, a[0], &a[0][0] all hold the same address: yes
+*(*(a + 2) + 1) = 8 = a[2][1]
+
+--- Example 4.5: Row-major and column-major storage
+A = [[1 2 3], [4 5 6]]
+row-major (C):           1 2 3 4 5 6
+column-major (Fortran):  1 4 2 5 3 6
+column-major A has the same bytes as row-major A^T: yes
+
+--- Example 4.6: Walking the whole matrix, the defined ways
+nested loops:        sum = 45
+bytes via (char *)a: sum = 45
+memcpy to int[9]:    sum = 45, flat[5] = 6 = a[1][2]
+a[0] + 3 == a[1] (one past row 0 is row 1's address): yes
+
+--- Example 4.7: A bounds-checked accessor
+mat_get(a, 3, 1, 2) -> 6
+mat_get(a, 3, 0, 3) -> rejected (out of range)
+mat_get(a, 3, 3, 0) -> rejected (out of range)
+mat_get(a, 3, 2, 2) -> 9
+
+--- Example 4.8: What a matrix parameter really is
+inside show_param: m has type int (*)[3], sizeof *m = 12
+matrix_print(a):
+       1   2   3
+       4   5   6
+       7   8   9
+
+--- Example 4.9: matrix_add and matrix_transpose on the course's matrix
+a + identity:
+       2   2   3
+       4   6   6
+       7   8  10
+transpose of a:
+       1   4   7
+       2   5   8
+       3   6   9
+
+--- Example 4.10: matrix_multiply on a non-symmetric pair
+b:
+       2   0   1
+       1   3   0
+       0   1   4
+a * b:
+       4   9  13
+      13  21  28
+      22  33  43
+out[1][2] = 4*1 + 5*0 + 6*4 = 28
+
+--- Example 4.11: A transposed-index bug that the identity test misses
+test a * I == a:     correct passes, buggy passes
+test a * b == hand:  correct 0 mismatches, buggy 9 mismatches
+buggy a * b (really a * b^T):
+       5   7  14
+      14  19  29
+      23  31  44
+
+--- Example 4.12: Algebraic properties as tests
+(ab)^T == b^T a^T : yes
+(a^T)^T == a      : yes
+a I == I a == a   : yes
+a b == b a        : no
+b * a:
+       9  12  15
+      13  17  21
+      32  37  42
+
+--- Example 4.13: A const-correct function and the cast it needs
+matrix_trace((const int (*)[3])a) = 15
+
+--- Example 4.14: Wrapping the matrix in a struct
+sizeof(Mat3) = 36, sizeof(int[3][3]) = 36
+after copy = ma; copy.v[0][0] = 100: ma.v[0][0] = 1, copy.v[0][0] = 100
+mat3_trace(&ma) = 15 (no cast needed)
+mat3_mul(&ma, &mb) returned by value equals matrix_multiply(a, b): yes
+
+--- Example 4.15: A VLA-parameter multiply for any shape
+(2x3) * (3x2) =
+     58  64
+    139 154
+inside the callee, sizeof a[0] = 12 for a 2x3 int matrix
+
+--- Example 4.16: Asking the implementation about optional features
+__STDC_VERSION__ = 201112L
+__STDC_NO_VLA__ is not defined: variable-length arrays are available
+__STDC_NO_COMPLEX__ is not defined: <complex.h> is available
+
+--- Example 4.17: A Hilbert matrix in one heap block
+sizeof(double[n][n]) = 200 bytes for n = 5; row stride = 40 bytes
+   1.0000 0.5000 0.3333 0.2500 0.2000
+   0.5000 0.3333 0.2500 0.2000 0.1667
+   0.3333 0.2500 0.2000 0.1667 0.1429
+   0.2500 0.2000 0.1667 0.1429 0.1250
+   0.2000 0.1667 0.1429 0.1250 0.1111
+h[3][4] = 0.125 = 1/8 exactly: yes
+
+--- Example 4.18: How big a VLA the default 8 MiB stack could hold
+stack limit (ulimit -s 8192): 8388608 bytes
+   n   sizeof(double[n][n])   fits?
+  512                2097152   yes, 6291456 bytes to spare
+ 1023                8372232   yes, 16376 bytes to spare
+ 1024                8388608   no
+ 2048               33554432   no
+largest n with n*n*8 < 8 MiB: 1023
+
+--- Example 4.19: A flat array with manual indexing
+flat[IDX(r, c)] = 10*r + c for a 3x4 matrix:
+      0   1   2   3
+     10  11  12  13
+     20  21  22  23
+flat[IDX(2, 1)] = 21, view[2][1] = 21, same object: yes
+
+--- Example 4.20: Pascal's triangle as a jagged array of row pointers
+  row 0: 1   (sum 1)
+  row 1: 1 1   (sum 2)
+  row 2: 1 2 1   (sum 4)
+  row 3: 1 3 3 1   (sum 8)
+  row 4: 1 4 6 4 1   (sum 16)
+  row 5: 1 5 10 10 5 1   (sum 32)
+  row 6: 1 6 15 20 15 6 1   (sum 64)
+malloc calls: 8; bytes: 56 pointers + 112 ints = 168 (a 7x7 int array: 196)
+
+--- Example 4.21: Cache lines touched by one inner loop, N = 1024 doubles
+row of 1024 doubles = 8192 bytes = 128 lines of 64 bytes; column stride = 8192 bytes
+order  inner loop        lines of A  lines of B  lines of C  lines per iteration
+ijk    k: A[i][k] B[k][j]       128        1024           0                1.125
+ikj    j: B[k][j] C[i][j]         0         128         128                0.250
+
+--- Example 4.22: ijk and ikj compute the same doubles
+N = 64, entries pseudo-random in [-1, 1), seed 12345
+max |C_ijk - C_ikj| = 0; bitwise identical: yes
+
+--- Example 4.23: Blocked multiplication, b = 32
+N = 96, b = 32: 27 tile products of 32x32
+three 32x32 tiles of doubles = 24576 bytes (an L1 data cache of 32 KiB holds 32768)
+blocked result bitwise equal to ikj: yes
+
+--- Example 4.24: Arithmetic intensity and a roofline estimate
+model machine: memory bandwidth 20 GB/s, peak 100 GFLOP/s
+scheme            bytes per 2 flops  flop/byte  attainable GFLOP/s
+ijk (new line)               64.000      0.031               0.625
+ikj (streaming)               8.000      0.250               5.000
+blocked b = 16                1.000      2.000              40.000
+blocked b = 32                0.500      4.000              80.000
+blocked b = 64                0.250      8.000             100.000
+
+--- Example 4.25: double complex in <complex.h>
+z = 3 + 4i: creal 3, cimag 4, cabs 5, conj(z) = 3-4i
+I * I = -1
+sizeof(double complex) = 16 = 2 * sizeof(double); stored as {3, 4}
+
+--- Example 4.26: The Pauli algebra, checked exactly
+sx sy      = [[i, 0], [0, -i]]
+sy sx      = [[-i, 0], [0, i]]
+[sx, sy]   = [[2i, 0], [0, -2i]]
+{sx, sy}   = [[0, 0], [0, 0]]
+sx^2 = sy^2 = sz^2 = 1 exactly: yes
+sx sy = i sz, sy sz = i sx, sz sx = i sy exactly: yes
+[sx, sy] = 2i sz and {sx, sy} = 0 exactly: yes
+
+--- Exercise answers
+Ex 4.1: sizeof g = 160, g[0] = 40, g[0][0] = 8
+Ex 4.2: k = {{1,2,3},{4,0,0}}
+Ex 4.4: 6 rows, 96 bytes
+Ex 4.5: offset of m[2][5] = 68
+Ex 4.6: 80, 8, 800
+Ex 4.13: a*a row 0 = 30 36 42
+Ex 4.14: matrix_transpose(a, a) gives
+       1   2   3
+       2   5   6
+       3   6   9
+Ex 4.15: matrix_multiply(a, b, a) row 0 = 4 9 16 (correct: 4 9 13)
+Ex 4.22: matmul_vla(3, a, b, out) == matrix_multiply(a, b, out): yes
+Ex 4.26: largest n with n*n*8 <= 1 MiB: 362
+Ex 4.30: jki touches 1024 + 1024 lines per 1024 iterations
+Ex 4.31: reversed k order: 3500 of 4096 entries differ, max difference 5.3e-15
+Ex 4.35: max |U sx U^dag - (cos t sx + sin t sy)| = 1.1e-16 at t = 0.3
+
+Chapter 4 examples: 122 checks passed, 0 failed

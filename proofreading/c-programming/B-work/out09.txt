@@ -1,0 +1,247 @@
+
+--- Example 9.1: linear_search on unsorted data
+data              : [12, 5, 8, 30, 2, 19]
+linear_search(30) -> 3
+linear_search(99) -> -1
+linear_search(12) -> 0   (first element)
+linear_search(19) -> 5   (last element)
+in {4, 7, 4, 7}, linear_search(7) -> 1   (first match wins)
+
+--- Example 9.2: counting the comparisons of a linear search
+n = 1000, target present at each position in turn:
+  mean comparisons 500.5   worst 1000
+target absent: 1000 comparisons, result -1
+
+--- Example 9.3: demo_searching and a binary search trace
+unsorted data  : [12, 5, 8, 30, 2, 19]
+linear_search(30)  -> index 3
+linear_search(99)  -> index -1 (not found)
+sorted data    : [2, 5, 8, 12, 19, 30]
+binary_search(19)  -> index 4
+binary_search(3)   -> index -1 (not found)
+search 19:
+  lo=0 hi=6 mid=3 arr[mid]=12  go right
+  lo=4 hi=6 mid=5 arr[mid]=30  go left
+  lo=4 hi=5 mid=4 arr[mid]=19  found
+search 3:
+  lo=0 hi=6 mid=3 arr[mid]=12  go left
+  lo=0 hi=3 mid=1 arr[mid]=5  go left
+  lo=0 hi=1 mid=0 arr[mid]=2  go right
+  lo=1 hi=1  empty range, not found
+
+--- Example 9.4: the worst case of binary search is floor(log2 n) + 1 probes
+        n   worst probes (hit)   worst probes (miss)   floor(log2 n)+1
+        1                    1                     1                 1
+        2                    2                     2                 2
+        3                    2                     2                 2
+        7                    3                     3                 3
+        8                    4                     4                 4
+     1000                   10                    10                10
+  1000000                   20                    20                20
+
+--- Example 9.5: the (lo + hi) / 2 overflow
+int lo = 1500000000, hi = 2000000000, INT_MAX = 2147483647
+true lo + hi        = 3500000000  (does not fit in int)
+wrapped to 32 bits  = -794967296 -> mid = -397483648
+lo + (hi - lo) / 2  = 1750000000
+uint32_t lo = 3000000000, hi = 4000000000: (lo + hi) / 2 = 1352516352, lo + (hi - lo) / 2 = 3500000000
+
+--- Example 9.6: bsearch with the course comparator
+bsearch(19) -> element 4, value 19
+bsearch(3)  -> NULL
+
+--- Example 9.7: duplicates: lower_bound and upper_bound
+a                    : [1, 2, 2, 2, 3, 5, 5, 8]
+binary_search_int(2) -> 2
+lower_bound(2) = 1, upper_bound(2) = 4, count = 3
+lower_bound(4) = 5   (where 4 would be inserted)
+lower_bound(9) = 8   (past the end)
+
+--- Example 9.8: demo_sorting
+original       : [42, 7, 19, 3, 88, 27, 1, 65]
+bubble_sort    : [1, 3, 7, 19, 27, 42, 65, 88]
+selection_sort : [1, 3, 7, 19, 27, 42, 65, 88]
+insertion_sort : [1, 3, 7, 19, 27, 42, 65, 88]
+merge_sort     : [1, 3, 7, 19, 27, 42, 65, 88]
+qsort (desc)   : [88, 65, 42, 27, 19, 7, 3, 1]
+
+--- Example 9.9: bubble sort passes, comparisons and swaps
+input       passes  comparisons  swaps  inversions
+demo             7           28     14          14
+sorted           1            7      0           0
+reversed         7           28     28          28
+
+--- Example 9.10: selection sort: always n(n-1)/2 comparisons, at most n-1 swaps
+n = 100      selection: comparisons  swaps   bubble: comparisons  swaps
+sorted                      4950      0                    99      0
+reversed                    4950     50                  4950   4950
+random                      4950     92                  4929   2636
+
+--- Example 9.11: insertion sort, one step at a time
+start        : [42, 7, 19, 3, 88, 27, 1, 65]
+insert  7 -> [7, 42, 19, 3, 88, 27, 1, 65]  (1 shift)
+insert 19 -> [7, 19, 42, 3, 88, 27, 1, 65]  (1 shift)
+insert  3 -> [3, 7, 19, 42, 88, 27, 1, 65]  (3 shifts)
+insert 88 -> [3, 7, 19, 42, 88, 27, 1, 65]  (0 shifts)
+insert 27 -> [3, 7, 19, 27, 42, 88, 1, 65]  (2 shifts)
+insert  1 -> [1, 3, 7, 19, 27, 42, 88, 65]  (6 shifts)
+insert 65 -> [1, 3, 7, 19, 27, 42, 65, 88]  (1 shift)
+total shifts : 14
+
+--- Example 9.12: 100 random values: inversions equal shifts
+inversions 2563, insertion-sort shifts 2563
+expected n(n-1)/4 = 2475, standard deviation 167.9, z = 0.52
+tied pairs among the 100 values: 6
+
+--- Example 9.13: nearly sorted input: Theta(n + I)
+n = 1000          inversions  shifts  comparisons
+10 swapped pairs         10      10         1009
+reversed             499500  499500       499500
+
+--- Example 9.14: four sorts, three inputs, n = 100
+comparisons / writes   sorted         reversed       random
+bubble (swaps)         99 / 0         4950 / 4950    4949 / 2563
+selection (swaps)      4950 / 0       4950 / 50      4950 / 96
+insertion (shifts)     99 / 0         4950 / 4950    2655 / 2563
+merge (copies)         316 / 672      356 / 672      544 / 672
+
+--- Example 9.15: inversions over all 40320 permutations of 8
+permutations 40320, mean inversions 14.000, variance 16.333, max 28, sorted ones 1
+formulas: n(n-1)/4 = 14.000, n(n-1)(2n+5)/72 = 16.333, n(n-1)/2 = 28
+
+--- Example 9.16: merging two sorted runs
+compare  3 <=  1 ? no  -> take  1
+compare  3 <= 27 ? yes -> take  3
+compare  7 <= 27 ? yes -> take  7
+compare 19 <= 27 ? yes -> take 19
+compare 42 <= 27 ? no  -> take 27
+compare 42 <= 65 ? yes -> take 42
+left run exhausted; copy the rest: 65 88
+merged: [1, 3, 7, 19, 27, 42, 65, 88]
+comparisons: 6 (at most 7 = m + n - 1)
+
+--- Example 9.17: the shape of the recursion
+    n   range calls   merges   max depth   buffer bytes
+    8            15        7           4             32
+ 1000          1999      999          11           4000
+
+--- Example 9.18: merge sort comparisons for n = 1024
+sorted input        5120   (n/2) lg n          = 5120
+worst-case input    9217   n lg n - n + 1      = 9217
+random permutation  8936   expected value      = 8947.2
+n lg n = 10240
+
+--- Example 9.19: a stable sort keeps ties in input order
+input        : Ana:85 Ben:72 Cai:85 Dee:90 Eli:72 Fay:85 Gus:60 Hal:72
+merge (<=)   : Gus:60 Ben:72 Eli:72 Hal:72 Ana:85 Cai:85 Fay:85 Dee:90
+
+--- Example 9.20: the same merge with < instead of <=
+merge (<)    : Gus:60 Hal:72 Eli:72 Ben:72 Fay:85 Cai:85 Ana:85 Dee:90
+sorted by key: yes, ties in input order: no
+
+--- Example 9.21: making qsort stable with a tie-breaking key
+qsort (key,idx): Gus:60 Ben:72 Eli:72 Hal:72 Ana:85 Cai:85 Fay:85 Dee:90
+identical to the stable merge sort: yes
+sizeof(Rec) = 16 bytes
+
+--- Example 9.22: a decision tree for n = 3
+input    insertion  merge
+1 2 3          2      2
+1 3 2          3      2
+2 1 3          2      3
+2 3 1          3      3
+3 1 2          3      3
+3 2 1          3      3
+leaves 3! = 6, ceil(log2 6) = 3
+worst: insertion 3, merge 3; total: insertion 16, merge 16
+
+--- Example 9.23: merge sort on all 40320 permutations of 8
+permutations 40320: worst 17, mean 15.733 comparisons
+permutations that need the worst case: 10240
+information bound ceil(log2 8!) = 16; n lg n - n + 1 = 17
+course merge_sort agrees on every permutation: yes
+
+--- Example 9.24: lower bound, merge sort and merge insertion, n = 1..12
+ n  ceil(lg n!)  n lg n - 1.443n  merge worst  merge-insertion
+ 1            0             -1.4            0                0
+ 2            1             -0.9            1                1
+ 3            3              0.4            3                3
+ 4            5              2.2            5                5
+ 5            7              4.4            8                7
+ 6           10              6.9           11               10
+ 7           13              9.6           14               13
+ 8           16             12.5           17               16
+ 9           19             15.5           21               19
+10           22             18.8           25               22
+11           26             22.2           29               26
+12           29             25.7           33               30
+
+--- Example 9.25: qsort both ways with the course comparators
+qsort (asc)  : [1, 3, 7, 19, 27, 42, 65, 88]
+qsort (desc) : [88, 65, 42, 27, 19, 7, 3, 1]
+compare_ints_asc(5, 9) = -1, compare_ints_desc(5, 9) = 1
+
+--- Example 9.26: sorting strings and structs
+names : bentley dijkstra floyd hoare knuth
+Student { name: Chen     id: 1003, gpa: 3.95 }
+Student { name: Alice    id: 1001, gpa: 3.80 }
+Student { name: Dana     id: 1004, gpa: 3.50 }
+Student { name: Bob      id: 1002, gpa: 3.10 }
+sizeof(Student) = 48, qsort moves that many bytes per element
+
+--- Example 9.27: checking the comparator contract on extreme values
+7 values, 49 ordered pairs, 343 triples
+compare_ints_asc  : antisymmetry violations  0, transitivity violations  0
+x - y (wrapping)  : antisymmetry violations  6, transitivity violations 51
+
+--- Example 9.28: why x - y is wrong
+INT_MIN - 1 = -2147483649; reduced to 32 bits = 2147483647 (positive!)
+compare_ints_asc(INT_MIN, 1) = -1
+x - y says: INT_MIN < 0 (-2147483648), 0 < INT_MAX (-2147483647), INT_MAX < INT_MIN (-1)
+
+--- Example 9.29: finding a bad comparator with random triples
+100000 random triples: x - y fails 12619 times, compare_ints_asc 0 times
+first failing triple: x = -257014107, y = 1797038552, z = 1999834401
+insertion sort with x - y: 0 1 2147483647 -2147483648 -1
+insertion sort with compare_ints_asc: -2147483648 -1 0 1 2147483647
+
+--- Example 9.30: a hybrid merge sort with an insertion-sort cutoff
+cutoff   range calls   comparisons   element writes
+     1          2047          8945            10240
+     8           255          9347             8914
+    16           127         10719            10030
+    32            63         13905            13057
+
+--- Example 9.31: every course sort against qsort on 2000 values with duplicates
+bubble_sort     matches qsort
+selection_sort  matches qsort
+insertion_sort  matches qsort
+merge_sort      matches qsort
+4 of 4 agree; distinct values 50, min -25, max 24
+
+--- Exercise answers
+9.1 mean comparisons n=6: 3.5
+9.4 floor(lg 1e9)+1 = 30, floor(lg 2^32)+1 = 33
+9.5 search 30: index 5 in 2 probes; search 31: -1 in 2 probes
+9.8 bsearch(12) -> 3
+9.10 count(5) = 2, count(4) = 0
+9.12 {2,3,4,5,1}: 4 passes 4 swaps; {5,1,2,3,4}: 2 passes 4 swaps
+9.13 selection on (2a,2b,1c): 1c 2b 2a
+9.14 ten equal values: selection 0 swaps; bubble 1 pass, 9 comparisons
+9.15 {2,3,4,5,1}: 4 shifts, 7 comparisons
+9.16 demo reversed: 14 inversions
+9.19 new strict minima 7; 2563 + 99 - 7 = 2655 comparisons
+9.20 bubble passes on the random input: 98
+9.21 n=1000: mean 249750, sd 5274.4
+9.22 merge-count inversions: demo 14, 100 values 2563
+9.23 bottom-up n=8: worst 17, mean 15.733
+9.23 n=5 worst: bottom-up 9, top-down 8
+9.24 buffer for 1e8 ints: 400 MB
+9.25 merge worst n=1000: 8977; ceil(log2 1000!) = 8530
+9.29 ceil(lg 4!) = 5, ceil(lg 5!) = 7, merge worst 5 = 8
+9.31 Stirling lg 8! ~ 15.28, exact 15.30, lg e = 1.4427
+9.32 (1.5 > 2.5) - (1.5 < 2.5) = -1
+9.35 extremes of x - y on [0, INT_MAX]: 2147483647 and -2147483647
+9.38 cutoff 64: 31 range calls
+
+Chapter 9 examples: 1186 checks passed, 0 failed

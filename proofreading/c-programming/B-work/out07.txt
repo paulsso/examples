@@ -1,0 +1,186 @@
+
+--- Example 7.1: Three lifetimes
+static counter across three calls:    1 2 3
+automatic counter across three calls: 1 1 1
+make_range(5) on the heap: 0 1 2 3 4 (the caller frees it)
+
+--- Example 7.2: A heap string outlives the function that made it
+make_greeting("world") -> "hello, world" (12 chars, 13 bytes on the heap)
+
+--- Example 7.3: A matrix too big for the stack
+default stack limit (ulimit -s 8192): 8388608 bytes
+double m[1000][1000] needs 8000000 bytes = 7.63 MiB
+heap matrix filled with i + j: sum = 999000000
+
+--- Example 7.4: make_range and the sizeof *p idiom
+make_range(5): [0, 1, 2, 3, 4]
+bytes requested: 5 * sizeof *arr = 20 (int is 4 bytes)
+same idiom for double: 5 * sizeof *d = 40
+
+--- Example 7.5: calloc returns zeroed memory
+calloc'd zeros: [0, 0, 0, 0]
+all-bits-zero double == 0.0: yes
+all-bits-zero pointer == NULL: yes (true here, not promised by C11)
+
+--- Example 7.6: realloc keeps the prefix
+before: 1 2 3 4 (4 ints)
+after realloc to 8: 1 2 3 4 5 6 7 8
+after shrinking to 2: 1 2
+realloc(NULL, 3 * sizeof(int)) acts as malloc: got a block
+
+--- Example 7.7: Alignment of malloc and aligned_alloc
+_Alignof(max_align_t) = 16
+malloc(1) .. malloc(64): 0 pointers not a multiple of 16
+aligned_alloc(64, 256): address mod 64 = 0
+
+--- Example 7.8: A zero-byte request
+malloc(0) on this platform: a unique non-null pointer
+either way it may be passed to free, and never dereferenced
+
+--- Example 7.9: Testing the failure path
+make_range_with(malloc, 3):      0 1 2
+make_range_with(always_fail, 3): NULL, caller reports out of memory
+
+--- Example 7.10: my_strdup and the +1
+strlen("heap string") = 11, my_strdup allocates 12 bytes
+my_strdup      : "heap string"
+after copy[0] = 'H': copy "Heap string", original "heap string"
+
+--- Example 7.11: vec_free leaves a safe, empty vector
+after vec_free: data NULL, size 0, capacity 0
+second vec_free: harmless, free(NULL) does nothing
+reused after free: size 1, capacity 4, element 42
+
+--- Example 7.12: goto cleanup under injected failures
+failure at allocation 1: record_init false, live blocks afterwards 0
+failure at allocation 2: record_init false, live blocks afterwards 0
+failure at allocation 3: record_init false, live blocks afterwards 0
+no failure: record_init true, live blocks 3; after record_free 0
+
+--- Example 7.13: Finding a leak with a tracking allocator
+parse_leaky("42"):        42, live blocks afterwards 0
+parse_leaky("# comment"): -1, live blocks afterwards 1 (64 bytes leaked)
+parse_fixed("# comment"): -1, live blocks afterwards 0
+
+--- Example 7.14: FREE_AND_NULL
+after FREE_AND_NULL(p): p == NULL
+FREE_AND_NULL(p) again: free(NULL) does nothing, p still NULL
+
+--- Example 7.15: Measure, allocate, fill
+bytes needed for "", "a", "heap string": 1, 2, 12
+join_words("heap", "string"): "heap string" (11 chars, 12 bytes allocated)
+
+--- Example 7.16: Shadow bytes
+shadow of 0x602000000010 is 0x0c047fff8002
+malloc(13): shadow 00 05 then redzone
+malloc(16): shadow 00 00 then redzone
+malloc( 1): shadow 01    then redzone
+
+--- Example 7.17: Overflows near and far
+a[ 100]:    0 bytes past the end -> inside the minimum 16-byte redzone
+a[ 103]:   12 bytes past the end -> inside the minimum 16-byte redzone
+a[ 104]:   16 bytes past the end -> beyond the minimum redzone
+a[1000]: 3600 bytes past the end -> beyond the minimum redzone
+
+--- Example 7.18: Chunk sizes for five requests
+malloc(1): usable 24, next block +32
+malloc(24): usable 24, next block +32
+malloc(25): usable 40, next block +48
+malloc(100): usable 104, next block +112
+malloc(1000): usable 1000, next block +1008
+
+--- Example 7.19: Decoding size fields
+size field 0x71     -> chunk    112 bytes, PREV_INUSE 1, IS_MMAPPED 0, NON_MAIN_ARENA 0
+size field 0x31002  -> chunk 200704 bytes, PREV_INUSE 0, IS_MMAPPED 1, NON_MAIN_ARENA 0
+size field 0x30d51  -> chunk 200016 bytes, PREV_INUSE 1, IS_MMAPPED 0, NON_MAIN_ARENA 0
+
+--- Example 7.20: The price of small objects
+1000 separate 16-byte nodes:  32000 bytes of heap (50.0% overhead)
+one array of 1000 nodes:      16016 bytes of heap (0.1% overhead)
+
+--- Example 7.21: Which tcache bin?
+request    1 -> chunk   32 -> tcache bin  0
+request   24 -> chunk   32 -> tcache bin  0
+request   25 -> chunk   48 -> tcache bin  1
+request  100 -> chunk  112 -> tcache bin  5
+request 1000 -> chunk 1008 -> tcache bin 61
+request 1032 -> chunk 1040 -> tcache bin 63
+request 1033 -> chunk 1056 -> too large for the 64 tcache bins
+
+--- Example 7.22: Where 200,000 bytes come from
+malloc(200000), threshold 131072: mmap, chunk 200704 bytes (49 pages), usable 200688
+free() unmaps it and raises the threshold to 200704
+malloc(200000) again: heap, chunk 200016 bytes, usable 200008
+
+--- Example 7.23: How many arenas?
+cores  1 -> at most   8 arenas
+cores  4 -> at most  32 arenas
+cores 16 -> at most 128 arenas
+
+--- Example 7.24: Three allocations in a fresh arena
+alloc 100/200/100 -> payload offsets 16, 144, 368
+rounded sizes 112, 208, 112; each preceded by a 16-byte header
+remaining free block: 3600 bytes at header offset 480
+
+--- Example 7.25: First fit reuses a hole, freeing merges neighbours
+free(b); d = alloc(150): d == b (offset 144)
+the 208-byte hole split into 160 for d and a free 32-byte remainder
+after freeing everything: 1 block, 4080 bytes free
+
+--- Example 7.26: External fragmentation
+after free(a): 5 blocks, 3744 bytes free, largest hole 3600
+alloc(3744): fails although that many bytes are free
+internal fragmentation in the live blocks d and c: 22 bytes of rounding
+
+--- Example 7.27: Invariants under a random workload
+2000 random steps (seed 12345): every step tiled the arena with no adjacent free blocks: yes
+arena alignment: 16; after freeing the survivors: 1 block
+
+--- Example 7.28: Ten squares
+vector of squares (size 10, capacity 16): [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+vec_get(&v, 3) = 16
+capacity went 0 -> 4 -> 8 -> 16 (3 reallocations)
+
+--- Example 7.29: A failing realloc leaves the vector intact
+pushed 1..4: size 4, capacity 4
+push 5 with a failing realloc: false; size 4, capacity 4, contents 1 2 3 4
+push 5 with the real realloc:  true; size 5, capacity 8
+
+--- Example 7.30: A non-aborting bounds check
+vec_try_get(&v, 2): true, value 30
+vec_try_get(&v, 3): false, out unchanged (-1); size is 3, capacity 4
+
+--- Example 7.31: A million pushes
+vec_push x 10^6: 19 reallocations, final capacity 1048576
+elements copied by realloc: 1048572 = 4 + 8 + ... + 524288 (1.05 per push)
+
+--- Example 7.32: The potential function at work
+push 1: actual cost 1, Phi goes 0 -> -2, amortized cost -1
+pushes 2 .. 10^6: amortized cost exactly 3 every time
+total actual cost 2048572 <= 3n + 2 = 3000002; final Phi = 951424
+
+--- Example 7.33: Three growth policies
+growth x2  :      1048572 element copies (     1.05 per push), final capacity 1048576
+growth x1.5:      2099747 element copies (     2.10 per push), final capacity 1049869
+growth +16 :  31249500000 element copies ( 31249.50 per push), final capacity 1000000
+
+--- Example 7.34: When can freed buffers be reused?
+g = 1.5: freed blocks first hold the request at growth 5 (8.125 >= 7.594)
+g = 1.6: freed blocks first hold the request at growth 8 (43.073 >= 42.950)
+g = 2.0: never within 200 growths (freed sum < half the request)
+course-style x1.5 from 4: growing 13 -> 19, the freed 4 + 6 + 9 = 19 suffice
+
+--- Example 7.35: A wrapped request
+(SIZE_MAX/2 + 2) * sizeof(int) wraps to 4 bytes
+checked_mul(SIZE_MAX/2 + 2, 4): refused
+checked_mul(1000000, 4): accepted, 4000000 bytes
+__builtin_mul_overflow agrees: yes
+
+--- Example 7.36: Shrink at a quarter, not a half
+start full at size 1024, then push, pop, push, pop, ... (1000 operations)
+shrink when size == cap/2: 1024000 element copies (1024.0 per operation)
+shrink when size == cap/4:    1024 element copies (   1.0 per operation)
+
+--- Exercise answers
+
+Chapter 7 examples: 131 checks passed, 0 failed

@@ -1,0 +1,172 @@
+
+--- Example 3.1: Layout of an int array
+sizeof a = 20, sizeof a[0] = 4, elements = 5
+byte offset of a[i] from a[0]: 0 4 8 12 16
+
+--- Example 3.2: Partial and designated initializers
+p = [1, 2, 0, 0, 0, 0]
+d = [0, 3, 0, 0, 7, 0]
+z = [0, 0, 0, 0]
+ARRAY_LEN(g) = 10, sizeof w = 3
+
+--- Example 3.3: A checked accessor and the one-past-the-end pointer
+get_checked(a, 5, 3) -> true, value 40
+get_checked(a, 5, 4) -> true, value 50
+get_checked(a, 5, 5) -> false
+sum by pointer loop up to a + 5 = 150
+
+--- Example 3.4: The course's demo_arrays
+array          : [8, 3, 5, 1, 9, 2]
+sum = 28, max = 9, min = 1, average = 4.67
+reversed       : [2, 9, 1, 5, 3, 8]
+
+--- Example 3.5: Where the cast goes
+(double)sum / len   = 4.666667
+(double)(sum / len) = 4.000000
+-7 / 2 = -3, -7 % 2 = -1
+
+--- Example 3.6: A wide accumulator
+INT_MAX = 2147483647, LONG_MAX = 9223372036854775807
+array_sum of four INT_MAX = 8589934588 (33 value bits + sign = 34 bits)
+
+--- Example 3.7: Tracing the two-pointer reversal
+  swap a[0]=8 <-> a[5]=2
+  swap a[1]=3 <-> a[4]=9
+  swap a[2]=5 <-> a[3]=1
+result: [2, 9, 1, 5, 3, 8]
+n = 6: 3 swaps; n = 7: 3 swaps, middle element a[3] = 4 untouched
+
+--- Example 3.8: The unsigned wrap at zero
+len = 0: len - 1 = 18446744073709551615
+SIZE_MAX       = 18446744073709551615
+array_reverse(NULL, 0) and array_reverse({42}, 1): no-ops, one[0] = 42
+
+--- Example 3.9: Types before and after decay
+arr      : int *
+&arr     : int (*)[10]
+arr + 0  : int *
+sizeof arr = 40, sizeof (arr + 0) = 8, sizeof &arr = 8, sizeof *&arr = 40
+
+--- Example 3.10: Subscripting is pointer arithmetic
+b[3] = 40, *(b + 3) = 40, 3[b] = 40
+"0123456789abcdef"[11] = 'b', 11[hex] = 'b'
+
+--- Example 3.11: The parameter is a pointer
+caller: sizeof arr = 40; inside f(int arr[10]): int *, sizeof is 8
+
+--- Example 3.12: Carrying the length
+ARRAY_LEN(numbers) = 6
+the same formula on an int *: sizeof(int *) / sizeof(int) = 2
+sum6(&numbers) = 28, sizeof *(&numbers) = 24
+
+--- Example 3.13: arr + 1 against &arr + 1
+arr + 1 is 4 bytes on; &arr + 1 is 40 bytes on
+(void *)arr == (void *)&arr: true
+
+--- Example 3.14: An array of arrays decays once
+m decays to: int (*)[3]
+sizeof m = 36, sizeof m[0] = 12, sizeof m[0][0] = 4
+m + 1 steps 12 bytes; m[1] + 1 steps 4 bytes
+m[1][2] = 6, *(*(m + 1) + 2) = 6
+
+--- Example 3.15: Character arrays from string literals
+sizeof "abc" = 4, sizeof (char *)"abc" = 8
+char s[] = "abc":    sizeof 4, bytes 'a' 'b' 'c' \0
+char t[10] = "abc":  sizeof 10, bytes 'a' 'b' 'c' \0 \0 \0 \0 \0 \0 \0
+char u[3] = "abc":   sizeof 3, bytes 'a' 'b' 'c'
+sizeof "ab" "cd" = 5
+
+--- Example 3.16: Length by scanning
+my_strlen("hello world") = 11
+my_strlen("") = 0
+"ab\0cd": sizeof 6, my_strlen 2
+
+--- Example 3.17: A writable copy of a literal
+copy = "Xbc", lit = "abc"
+
+--- Example 3.18: The course's demo_strings
+my_strlen("hello world")   = 11
+copy + concat              = "hello, world"
+my_strcmp("apple","banana") = -1 (negative: apple < banana)
+reversed                   = "dlrow ,olleh"
+is_palindrome("Racecar!")  = true
+is_palindrome("hello")     = false
+count_vowels("programming") = 3
+count_words("the quick brown fox") = 4
+string_to_upper            = "MAKE IT LOUD"
+
+--- Example 3.19: Comparing as unsigned char
+apple    banana   my_strcmp   -1  sign(strcmp) -1  naive signed   -1
+abc      abd      my_strcmp   -1  sign(strcmp) -1  naive signed   -1
+abc      ab       my_strcmp   99  sign(strcmp)  1  naive signed   99
+abc      abc      my_strcmp    0  sign(strcmp)  0  naive signed    0
+"\xff"   a        my_strcmp  158  sign(strcmp)  1  naive signed  -98
+
+--- Example 3.20: Bounded copies
+snprintf into char[8]: "hello, ", returned 12 -> truncated
+my_strlcpy into char[8]: "hello, ", returned 12
+strncpy(d, "hello, world", 8): bytes 'h' 'e' 'l' 'l' 'o' ',' ' ' 'w'
+strncpy(d, "hi", 8):           bytes 'h' 'i' \0 \0 \0 \0 \0 \0
+
+--- Example 3.21: Bytes scanned with strlen in the loop condition
+n =   10: in condition      121 bytes, hoisted    11 bytes
+n =  100: in condition    10201 bytes, hoisted   101 bytes
+n = 1000: in condition  1002001 bytes, hoisted  1001 bytes
+n = 2000: in condition  4004001 bytes, hoisted  2001 bytes
+
+--- Example 3.22: Schlemiel the painter
+k =   10 pieces of "ab": strcat scans     100 bytes, end pointer scans 0; length 20
+k =  100 pieces of "ab": strcat scans   10000 bytes, end pointer scans 0; length 200
+k = 1000 pieces of "ab": strcat scans 1000000 bytes, end pointer scans 0; length 2000
+
+--- Example 3.23: A length-prefixed string
+len = 5, bytes 'a' 'b' \0 'c' 'd'
+strlen of the same bytes = 2
+append 59 more: ok (len 64); append 1 more: refused
+
+--- Example 3.24: A byte above 0x7F in a plain char
+CHAR_MIN = -128, CHAR_MAX = 127
+(char)0xE9 = -23, (unsigned char) of it = 233
+isalpha((unsigned char)c) in the "C" locale = 0
+(char)0xFF = -1, EOF = -1, equal: true
+
+--- Example 3.25: Case conversion and set membership
+string_to_upper("make it loud") = "MAKE IT LOUD"
+count_vowels("programming") = 3
+count_vowels("rhythm") = 0
+count_vowels("AEIOU aeiou") = 10
+strchr("aeiouAEIOU", '\0') finds offset 10
+
+--- Example 3.26: string_reverse at its edges
+"hello, world" -> "dlrow ,olleh"; "" -> ""; "a" -> "a"
+reversed twice -> "hello, world"
+
+--- Example 3.27: is_palindrome against an oracle
+Racecar!                           true
+hello                              false
+A man, a plan, a canal: Panama     true
+(empty)                            true
+ab                                 false
+!!                                 true
+No 'x' in Nixon                    true
+
+--- Example 3.28: count_words as a state machine
+count_words("the quick brown fox") = 4
+count_words("  two   words ") = 2
+count_words("") = 0
+count_words("\tone\n") = 1
+count_words("a b c") = 3
+
+--- Example 3.29: Bytes against code points in UTF-8
+naive cafe (ASCII)       bytes 10, code points 10, count_words 2
+naive cafe with accents  bytes 12, code points 10, count_words 2
+euro sign + '5'          bytes  4, code points  2, count_words 1
+
+--- Example 3.30: Random differential test of my_strcmp
+pairs 100000, sign agreements with strcmp 100000, equal pairs 1480
+pairs where the naive signed version gets the sign wrong: 56743
+
+--- Exercise answers
+(checked)
+
+Chapter 3 examples: 134 checks passed, 0 failed
