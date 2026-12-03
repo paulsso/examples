@@ -30,6 +30,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
 from .build import ASSETS, Site
+from . import notebook as notebook_mod
 from .highlight import highlight_file, pygments_light_css
 from .markdown import MarkdownRenderer, strip_tags
 from .pages import Course, esc
@@ -584,7 +585,10 @@ def _source_appendix(course: Course) -> Division:
     files = []
     for sp in course.sources:
         text = sp.src.read_text(encoding="utf-8", errors="replace")
-        code, n = highlight_file(text, sp.src.name)
+        if sp.src.suffix == ".ipynb":  # print a notebook as a percent-format script
+            code, n = highlight_file(notebook_mod.to_script(text), sp.src.stem + ".py")
+        else:
+            code, n = highlight_file(text, sp.src.name)
         # Print has no use for the per-line links; keep the numbers as text.
         code = re.sub(r'<a href="#L\d+" aria-hidden="true" tabindex="-1">(\d+)</a>', r'<span class="lnum">\1</span>', code)
         code = re.sub(r'<span class="ln" id="L\d+">', '<span class="ln">', code)
