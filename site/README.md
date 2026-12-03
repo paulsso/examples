@@ -67,7 +67,7 @@ glyphs across `unicode-range` splits (β printed as Ä). A test guards this.
 | `<course>/index.html` | The course README, plus a generated list of its source files |
 | `<course>/documentation.html` | The course text (`DOCUMENTATION.md`) |
 | `<course>/theory.html` | The theory companion (`THEORY.md`) |
-| `<course>/code/<path>.html` | Each tracked source file, highlighted, with linkable line numbers (`#L42`) |
+| `<course>/code/<path>.html` | Each tracked source file, highlighted, with linkable line numbers (`#L42`). A Jupyter notebook (`.ipynb`) is shown as a page instead: Markdown cells as text, code cells highlighted |
 | `assets/search-index.js` | Full-text search index (loaded on first search) |
 | `sitemap.xml`, `robots.txt`, `404.html` | For the host |
 
@@ -144,6 +144,7 @@ typesetting on top:
 | `ssg/pages.py` | The abstract `Page`, with `MarkdownPage`, `SourcePage`, `HomePage` and `NotFoundPage` |
 | `ssg/routes.py` | `RouteTable`: repository path → site path, and link rewriting |
 | `ssg/markdown.py` | Markdown rendering: anchors, links, math typesetting, search sections |
+| `ssg/notebook.py` | Jupyter notebooks: to Markdown for their pages, to a percent-format script for the PDF |
 | `ssg/highlight.py` | Pygments highlighting and light/dark token colours |
 | `ssg/templates.py` | The page shell: navigation, contents rail, pager, search dialog |
 | `pdf.py`, `ssg/book.py`, `assets/book.css` | PDF books: CLI, assembly and link policy, paged-media layout |

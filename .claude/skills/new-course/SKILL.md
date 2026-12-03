@@ -130,6 +130,41 @@ failed. Keep the run under about 30 seconds: the root `make theory` runs
 every course. Python courses use the standard library, plus NumPy where
 needed, listed in `requirements.txt`.
 
+## Notebook courses (light on programming)
+
+For a course whose code only illustrates the theory (physics or
+mathematics, for example), replace `main.<ext>` with notebooks:
+
+```
+<course>/
+  <module>.py                   the shared functions: the course code that gets checked
+  notebooks/chNN-<slug>.ipynb   one notebook per chapter: explanation, plots, explorations
+  theory_examples.py            imports <module>, checks every THEORY.md number
+  requirements.txt              numpy, scipy, matplotlib (the notebooks also need jupyter)
+```
+
+- **The notebooks import `<module>`.** Anything a notebook computes that
+  THEORY.md or DOCUMENTATION.md quotes lives in the module, so that
+  `theory_examples.py` checks it. The notebooks add plots, parameter
+  sweeps and exploration. `make theory` must not need Jupyter.
+- **Commit notebooks without outputs** (`jupyter nbconvert
+  --clear-output --inplace`), with `"kernelspec": {"name": "python3", …}`.
+  Seed every RNG.
+- **`make run`** executes every notebook into `out/`, which is
+  gitignored:
+  `jupyter nbconvert --to notebook --execute --output-dir out notebooks/*.ipynb`.
+  Each notebook must run top to bottom without errors.
+- **Each notebook starts with a Markdown cell:**
+  `# Chapter N — <title>`, a link to the chapter in `../THEORY.md#…`, and
+  what the reader will explore. The site renders notebooks as pages
+  (`site/ssg/notebook.py`), and links in their Markdown cells are checked
+  like any other.
+- **DOCUMENTATION.md** keeps `## Chapter N — Title`. Under each chapter, it
+  documents the module's functions (`### \`function(args)\``) and what the
+  notebook does.
+- **Step 4 of the loop** writes the module and the notebooks. Check the
+  notebooks run with `make run` before committing.
+
 ## The loop
 
 Work on a branch (`git switch -c course-<name>`). Put scratch files in

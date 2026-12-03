@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from .config import CourseConfig
 from .highlight import highlight_file, lexer_label
 from .markdown import Heading, MarkdownRenderer, Section
+from . import notebook
 from .routes import LinkRef, rel_href
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -145,6 +146,31 @@ class SourcePage(Page):
 
     def toc(self) -> list[Heading]:
         return []
+
+
+class NotebookPage(SourcePage):
+    """A Jupyter notebook: its Markdown cells as text, its code cells highlighted."""
+
+    def prepare(self, site: "Site") -> None:
+        text = self.src.read_text(encoding="utf-8")
+        r = site.renderer.render(notebook.to_markdown(text), self.src_rel, self.out)
+        n_cells = len(notebook.cells(text))
+        self.language = "Jupyter notebook"
+        self.title = r.title or str(self.path_in_course)
+        self.headings, self.links, self.sections = r.headings, r.links, r.sections
+        self.ids = set(r.ids)
+        self.description = r.summary or f"{self.path_in_course}: notebook of the {self.course.cfg.short} course."
+        repo = ""
+        if site.config.repo_url:
+            url = f"{site.config.repo_url}/blob/{site.config.repo_branch}/{self.src_rel}"
+            repo = f' · <a class="ext" rel="noopener" href="{esc(url)}">view in repository</a>'
+        self.body = (
+            f'<p class="page-meta"><span class="src-dir">{esc(self.course.dir)}/</span>{esc(str(self.path_in_course))}'
+            f' · {esc(self.language)} · {n_cells} cells{repo}</p>\n' + r.html
+        )
+
+    def toc(self) -> list[Heading]:
+        return Page.toc(self)
 
 
 class HomePage(Page):

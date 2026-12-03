@@ -20,6 +20,7 @@ REPO = SITE.parent
 sys.path.insert(0, str(SITE))
 
 import ssg.book as book_mod  # noqa: E402
+import ssg.notebook as notebook_mod  # noqa: E402
 import theory_check  # noqa: E402
 from ssg.book import BookLinks, assemble, book_font_css  # noqa: E402
 from ssg.build import Site, build  # noqa: E402
@@ -450,6 +451,58 @@ value {n}
         self.assertIs(f, g)
         self.assertIsNot(f, h)
         self.assertEqual([x.n for x in bib.entries], [1, 2, 3, 4, 5])
+
+
+class NotebookTest(unittest.TestCase):
+    """A course with a Jupyter notebook: rendered as a page, linked and checked."""
+
+    NOTEBOOK = {
+        "cells": [
+            {"cell_type": "markdown", "metadata": {},
+             "source": ["# Chapter 1 — Waves\n", "\n", "See [the theory](../THEORY.md#chapter-1--one).\n",
+                        "\n", "## Setup\n"]},
+            {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+             "source": "import math\nprint(math.pi)"},
+            {"cell_type": "code", "metadata": {}, "execution_count": 1,
+             "outputs": [{"output_type": "stream", "name": "stdout", "text": ["3.14159\n"]}],
+             "source": ["x = 1"]},
+        ],
+        "metadata": {"kernelspec": {"name": "python3", "language": "python"}},
+        "nbformat": 4, "nbformat_minor": 5,
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        repo = Path(cls.tmp.name)
+        c = repo / "demo"
+        (c / "notebooks").mkdir(parents=True)
+        (c / "README.md").write_text("# Demo Course\n\nA demo. [Notebook](notebooks/ch01-waves.ipynb).\n")
+        (c / "DOCUMENTATION.md").write_text("# Demo — Docs\n\n## Chapter 1 — One\n\nFunctions.\n")
+        (c / "THEORY.md").write_text("# Demo — Theory\n\n## Chapter 1 — One\n\nShort.\n")
+        (c / "notebooks" / "ch01-waves.ipynb").write_text(json.dumps(cls.NOTEBOOK))
+        (repo / "site.toml").write_text('[site]\nname = "t"\nbase_url = "https://example.org"\n'
+                                        '[[tracks]]\ntitle = "T"\ncourses = [{ dir = "demo", short = "Demo" }]\n')
+        cls.config = load_config(repo / "site.toml")
+        cls.site = build(repo, cls.config, repo / "_site")
+        cls.out = repo / "_site"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_notebook_page_shows_cells_not_json(self):
+        page = (self.out / "demo" / "code" / "notebooks" / "ch01-waves.ipynb.html").read_text()
+        self.assertIn("Chapter 1 — Waves", page)
+        self.assertIn('data-lang="Python"', page)
+        self.assertIn("3.14159", page)                   # a saved text output
+        self.assertNotIn("execution_count", page)        # not the raw JSON
+        self.assertIn("theory.html#chapter-1--one", page)  # its links are rewritten (and checked)
+
+    def test_notebook_as_a_script_for_print(self):
+        script = notebook_mod.to_script(json.dumps(self.NOTEBOOK))
+        self.assertTrue(script.startswith("# %% [markdown]\n# # Chapter 1 — Waves"))
+        self.assertIn("# %%\nimport math\nprint(math.pi)", script)
 
 
 class TheoryCheckTest(unittest.TestCase):

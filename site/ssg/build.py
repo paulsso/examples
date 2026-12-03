@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape as xml_escape
 from .config import SiteConfig
 from .highlight import pygments_css
 from .markdown import MarkdownRenderer
-from .pages import Course, HomePage, MarkdownPage, NotFoundPage, Page, SourcePage
+from .pages import Course, HomePage, MarkdownPage, NotebookPage, NotFoundPage, Page, SourcePage
 from .routes import RouteTable
 from .templates import render_page
 
@@ -87,7 +87,8 @@ class Site:
             for rel in self._source_files(cc.dir):
                 src_rel = PurePosixPath(rel)
                 out = PurePosixPath(cc.dir, "code", *src_rel.parts[1:]).with_name(src_rel.name + ".html")
-                sp = SourcePage(self.repo / rel, src_rel, out, course)
+                page_cls = NotebookPage if src_rel.suffix == ".ipynb" else SourcePage
+                sp = page_cls(self.repo / rel, src_rel, out, course)
                 course.sources.append(sp)
                 self.routes.add_file(src_rel, out)
                 for parent in list(src_rel.parents)[:-2]:  # sub-directories inside the course
