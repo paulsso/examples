@@ -13,7 +13,8 @@ read `STATUS.md` (next to this file) for the current state, and
 ## What a course book is
 
 - **Content.** A course's `THEORY.md` is the outline. The book fills out the
-  chapters the course already has, and adds no new chapters.
+  chapters the course already has, and adds no new chapters. New courses
+  come from the `new-course` skill, which writes `THEORY.md` first.
 - **Structure:**
   - `<course>/book/00-introduction.md`, then `01-<slug>.md` … `NN-<slug>.md`;
   - one self-checking example program per chapter, `<course>/book/examples/chNN.<ext>`.

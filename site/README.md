@@ -147,6 +147,7 @@ typesetting on top:
 | `ssg/highlight.py` | Pygments highlighting and light/dark token colours |
 | `ssg/templates.py` | The page shell: navigation, contents rail, pager, search dialog |
 | `pdf.py`, `ssg/book.py`, `assets/book.css` | PDF books: CLI, assembly and link policy, paged-media layout |
+| `theory_check.py` | Checks a new course's `THEORY.md`: chapter format, agreement with `DOCUMENTATION.md` and `README.md`, and that every `text` block is real `make theory` output |
 | `assets/` | `style.css`, `app.js`, vendored fonts (SIL OFL, licences included), favicon |
 | `tests/test_ssg.py` | Unit tests and the end-to-end link crawl |
 
