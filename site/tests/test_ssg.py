@@ -20,6 +20,7 @@ REPO = SITE.parent
 sys.path.insert(0, str(SITE))
 
 import ssg.book as book_mod  # noqa: E402
+import theory_check  # noqa: E402
 from ssg.book import BookLinks, assemble, book_font_css  # noqa: E402
 from ssg.build import Site, build  # noqa: E402
 from ssg.config import load_config  # noqa: E402
@@ -449,6 +450,37 @@ value {n}
         self.assertIs(f, g)
         self.assertIsNot(f, h)
         self.assertEqual([x.n for x in bib.entries], [1, 2, 3, 4, 5])
+
+
+class TheoryCheckTest(unittest.TestCase):
+    """site/theory_check.py: the THEORY.md format the new-course skill writes."""
+
+    GOOD = (
+        "# Demo — Theory Companion\n\nIntro.\n\n"
+        "## Chapter 1 — One\n\n### Theory\nx\n\n### Worked example\n```text\nout\n```\n\n"
+        "### Exercises\n1. q\n\n<details><summary>Answers</summary>\n\n1. a\n</details>\n\n"
+        "### Test sketch\n```python\n# ### not a heading\nassert True\n```\n\n"
+        "## Further reading\n\n- A. Author, *Title*, Publisher, 2000.\n"
+    )
+
+    def errors(self, text):
+        errs = []
+        n = theory_check.check_theory(text, errs)
+        return n, errs
+
+    def test_a_well_formed_companion_passes(self):
+        self.assertEqual(self.errors(self.GOOD), (1, []))
+
+    def test_missing_part_gap_and_answers_are_reported(self):
+        _, errs = self.errors(self.GOOD.replace("### Test sketch", "### Sketch"))
+        self.assertTrue(any("Test sketch" in e for e in errs), errs)
+        _, errs = self.errors(self.GOOD.replace("Chapter 1 — One", "Chapter 2 — One"))
+        self.assertTrue(any("not 1, 2, 3" in e for e in errs), errs)
+        _, errs = self.errors(self.GOOD.replace("<details>", "<div>"))
+        self.assertTrue(any("<details>" in e for e in errs), errs)
+
+    def test_the_model_course_passes_the_structure_check(self):
+        self.assertEqual(theory_check.main(["python-fluids", "--no-run"]), 0)
 
 
 if __name__ == "__main__":
