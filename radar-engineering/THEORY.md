@@ -7,12 +7,13 @@ from the radar equation to SAR image formation, the closed forms the
 simulations are checked against, and the places where intuition or a naive
 design gives the wrong answer. Each chapter keeps the course's numbering and
 has four parts: *Theory*, *Worked example*, *Exercises* (with answers) and
-*Test sketch*.
+*Test sketch*. The test sketches run as written after `import numpy as np`
+and `import radar`, from this directory.
 
-The reader: a third-year undergraduate in electrical engineering or physics:
-signals and systems (Fourier transforms, convolution, sampling), probability
-(Gaussian and Rayleigh densities), basic electromagnetics, and Python with
-NumPy.
+The reader is a third-year undergraduate in electrical engineering or
+physics who knows signals and systems (Fourier transforms, convolution,
+sampling), probability (Gaussian and Rayleigh densities), basic
+electromagnetics, and Python with NumPy.
 
 Every number below is printed and checked by
 [`theory_examples.py`](theory_examples.py), which uses the same module the
@@ -24,7 +25,7 @@ make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
 
 ```text
 =============================================
- theory scorecard: 290 / 290 checks passed
+ theory scorecard: 295 / 295 checks passed
 =============================================
 ```
 
@@ -195,7 +196,7 @@ interval (`fft_correlate`).
   [PASS] apparent_range(160 km) = 160 km - R_u: got 10103.771, expected 10103.771 (tol 1e-06)
     echo power ratio -17.04 dB; read at the apparent range, a 1 m^2 target looks like -47.99 dBsm
   [PASS] echo power ratio = 40 log10(60/160) dB: got -17.03874929, expected -17.03874929 (tol 1e-09)
-  [PASS] apparent RCS = 40 log10(R_app/R) dBsm: got -47.98677515, expected -47.98677515 (tol 1e-09)
+  [PASS] radar equation: sigma_app at R_app gives the SNR of 1 m^2 at 160 km: got 13.82808093, expected 13.82808093 (tol 1e-09)
 ```
 
 The column adds to 21.99 dB, the linear formula to the same nine digits.
@@ -206,8 +207,10 @@ the 160 km target shows up at 10.103 km, within half a 15 m range bin of
 `160 − 149.896` km, with an echo 17.04 dB below the 60 km one. A processor
 that believes the apparent range would credit the 1 m² target with an RCS of
 −47.99 dBsm (`(R_app/R)⁴`) and probably drop it as clutter. Real radars break
-the ambiguity by changing the PRF from dwell to dwell
-([Chapter 8](#chapter-8--doppler-processing)).
+the ambiguity by changing the PRF from dwell to dwell: a folded echo moves
+while a true one stays put, and the apparent ranges at staggered PRFs are
+unfolded with the same residue (Chinese-remainder) arithmetic that
+[Chapter 8](#chapter-8--doppler-processing) develops for Doppler.
 
 ### Exercises
 
@@ -384,6 +387,8 @@ Chapter 1's range with `α = 0.01 dB/km`.
   [PASS] circular uniform: numerical pattern = closed form to 1e-6 (max err 2.8e-15)
   circular      parabolic       1.2697        1.6347         -24.64 dB       -
   [PASS] circular parabolic: numerical pattern = closed form to 1e-6 (max err 1.1e-15)
+  Hamming line: peak sidelobe -42.6750 dB from the closed form, -42.6749 dB from the 2000-point integral
+  [PASS] Hamming line: integral sidelobe vs closed form (dB): got -42.67492796, expected -42.67503104 (tol 0.0002)
   uniform line: half power at u = 0.4429, first sidelobe at u = 1.4303 (tan(pi u) = pi u)
   [PASS] uniform line: HPBW = 2u, sinc^2(u) = 1/2: got 0.885893037, expected 0.8858929414 (tol 1e-06)
   [PASS] uniform line: sidelobe at tan(pi u) = pi u, 20 log|sinc|: got -13.26145158, expected -13.26145888 (tol 2e-05)
@@ -396,7 +401,7 @@ Chapter 1's range with `α = 0.01 dB/km`.
   [PASS] cosine line: efficiency 8/pi^2: got 0.8105696358, expected 0.8105694691 (tol 1e-06)
   [PASS] Hamming line: efficiency 0.54^2/(0.54^2 + 0.46^2/2): got 0.7337695018, expected 0.7337695018 (tol 1e-06)
   Hamming vs uniform line: sidelobe -29.41 dB, beamwidth x 1.471, gain x 0.7338 (-1.344 dB)
-  [PASS] Hamming gain loss = 10 log10 of (sum w)^2/(N sum w^2) in closed form (dB): got -1.344403431, expected -1.344403431 (tol 1e-06)
+  [PASS] Hamming gain loss = SNR loss of a Hamming pulse-compression taper, Chapter 6 (dB): got 1.344403431, expected 1.344403431 (tol 1e-06)
   the 40 dBi dish: HPBW = 1.029 lam/D = 1.852 deg
   [PASS] dish beamwidth (deg) from the Airy closed form: got 1.852189146, expected 1.852189146 (tol 1e-06)
   4/3-earth horizon: d = sqrt(2 k R_e h) = 4.1218 sqrt(h) km (h in m)
@@ -424,7 +429,9 @@ Chapter 1's range with `α = 0.01 dB/km`.
 ```
 
 The quadrature matches the closed forms to 10⁻⁶ and gives the classical
-constants. The Hamming taper buys 29.41 dB of sidelobe with a beam 1.471
+constants. The Hamming sidelobe is −42.675 dB in closed form, which rounds
+to the −42.68 dB quoted in Chapter 6; the table prints −42.67 because the
+2000-point integral lands 10⁻⁴ dB above it. The Hamming taper buys 29.41 dB of sidelobe with a beam 1.471
 times wider and 1.344 dB of gain, the same loss a Hamming window costs in
 pulse compression ([Chapter 6](#chapter-6--pulse-compression-with-linear-fm)).
 The 3.181 m dish has a 1.852° beam. The sea skimmer is in line of sight to
@@ -470,7 +477,7 @@ factor 0.850 for 2.82 dB: range is expensive to buy and cheap to lose.
   2. mast at 25 m, sea skimmer at 5 m: 29.83 km
   [PASS] 2. 4.1218 (sqrt 25 + sqrt 5) km: got 29.82571109, expected 29.82571109 (tol 1e-09)
   3. lowest lobe at elevation lam/(4 h_r) = 0.3747 mrad = 0.0215 deg
-  [PASS] 3. lobe peak elevation = h_t/R_peak: got 0.0003747405725, expected 0.0003747405725 (tol 1e-15)
+  [PASS] 3. lowest lobe: height of the F maximum at 10 km / 10 km (rad): got 0.0003747405725, expected 0.0003747405725 (tol 1e-09)
 ```
 </details>
 
@@ -757,7 +764,7 @@ which is why a low-noise amplifier comes before the lossy mixer.
 noise is `n = n_I + i n_Q`, with independent Gaussian quadratures of variance
 `σ²`, so its power is `2σ²`. The envelope `r = |n|` has the Rayleigh density.
 A constant phasor of amplitude `A` added to the noise gives the Rice density
-(Rice 1944):
+(Rice 1945):
 
     p₀(r) = (r/σ²) e^{−r²/(2σ²)},
     p₁(r) = (r/σ²) e^{−(r² + A²)/(2σ²)} I₀(rA/σ²),
@@ -857,7 +864,7 @@ densities numerically.
   [PASS] P_fa = 1e-10: Marcum P_d at required SNR: got 0.9, expected 0.9 (tol 1e-10)
      1e-12        15.73          15.78         7.434
   [PASS] P_fa = 1e-12: Marcum P_d at required SNR: got 0.9, expected 0.9 (tol 1e-10)
-  from 1e-6 to 1e-12 (six decades): +2.55 dB; Albersheim within 0.07 dB of Marcum in every row
+  from 1e-6 to 1e-12 (six decades): +2.55 dB; Albersheim within 0.075 dB of Marcum in every row
   [PASS] Albersheim within 0.1 dB of the exact single-pulse SNR for 1e-12 <= P_fa <= 1e-3
   N = 10 pulses: coherent 3.18 dB/pulse (gain 10.00 dB); noncoherent 5.27 dB/pulse (gain 7.92 dB, loss 2.08 dB); Albersheim 4.99 dB
   [PASS] coherent: SNR_1 - 10 log10 N: got 13.18349006, expected 13.18349006 (tol 1e-12)
@@ -872,13 +879,14 @@ densities numerically.
 
 With the low-noise amplifier first the cascade has a 2.185 dB noise figure,
 and the mixer's 8 dB is suppressed by the amplifier's 20 dB gain. With the
-mixer first it is 9.591 dB, worse than the mixer alone because its loss
-amplifies the following stages' noise. The Monte Carlo agrees in both cases.
+mixer first it is 9.591 dB, worse than the mixer alone because its 8 dB loss
+raises the following stages' noise, referred to the input, by a factor `1/G₁`. The Monte Carlo agrees in both cases.
 The Marcum SNR for `P_d = 0.9`, `P_fa = 10⁻⁶` is 13.183 dB, and Albersheim's
 formula gives 13.115 dB. The Monte Carlo finds `P_d = 0.9010` there. The
 table shows how little rarer false alarms cost: each further factor of 100
 in `P_fa` costs less SNR than the one before. Albersheim's formula stays
-within 0.07 dB of the exact values, even outside its stated range. Coherent integration of
+within 0.075 dB of the exact values (the worst row is `P_fa = 10⁻⁴`), even
+outside its stated range. Coherent integration of
 10 pulses gains exactly 10 dB. Noncoherent square-law integration gains
 7.92 dB, an integration loss of 2.08 dB. At `N = 10` Albersheim's 4.99 dB is
 0.28 dB below the square-law value but only 0.10 dB below the linear
@@ -1125,6 +1133,7 @@ to 2.5 dB, at twice the data rate.
 ### Test sketch
 
 ```python
+rng = np.random.default_rng(5)
 snr, se = radar.matched_filter_output_snr(radar.rect_pulse(16, 1.0, 2.0), 1.0, 4000, rng)
 assert abs(snr - 64) < 3 * se                     # energy, not peak power
 bt, loss = radar.optimum_mismatch("rc")
@@ -1162,12 +1171,13 @@ which tends to `T |sinc(Bτ)|` when `BT ≫ 1`. Its 3-dB width is `0.886/B`.
 The Rayleigh resolution (peak to first null) is `1/B`, or `c/(2B)` in range.
 The first sidelobe is at `−13.26 dB`. The **compression ratio**, uncompressed
 width `T` over compressed width `1/B`, is the time–bandwidth product `BT`.
-The SNR is still `2E/N₀` with `E = P·T`, so a long, low-power pulse resolves
-like a short, high-power one. At modest `BT`, the finite sweep adds Fresnel
+The SNR is still `2E/N₀` with `E = P·T`, so a long, low-power pulse detects
+like a short, high-power pulse of the same energy, and resolves like a pulse
+of width `1/B`. At modest `BT`, the finite sweep adds Fresnel
 ripples to the spectrum, and the sidelobes differ slightly from the sinc's.
 
-**Weighting: no free lunch.** A −13 dB sidelobe hides a weak target 1/B
-away from a strong one. The cure is to taper the receive filter,
+**Weighting: no free lunch.** A −13 dB sidelobe hides a weak target about
+1.4/B away from a strong one. The cure is to taper the receive filter,
 `H(f) = W(f) S*(f)`. For a chirp, frequency maps onto time (`f = kt`), so a
 time taper on the reference does the same job. The Hamming taper
 `0.54 + 0.46 cos(2πx)` has the continuous transform
@@ -1530,9 +1540,9 @@ canceller `y_n = x_n − x_{n−1}` has
     H(f) = 1 − e^{−i2πf/PRF},   |H(f)| = 2|sin(πf/PRF)|,
 
 and the three-pulse canceller `x_n − 2x_{n−1} + x_{n−2}` squares it. Both
-are FIR comb filters, the feed-forward comb of
+are FIR comb filters: the feed-forward comb of
 [python-audio §10](../python-audio/THEORY.md#10-effects-combs-waveshaping-modulation)
-with gain −1. Their nulls sit at every multiple of the PRF, which are the
+with gain −1, and its square. Their nulls sit at every multiple of the PRF, which are the
 blind speeds. Real clutter moves: wind sways trees, and the antenna scans.
 A Gaussian clutter spectrum of standard deviation `σ_f` has the
 pulse-to-pulse correlation `ρ(τ) = exp(−2π²σ_f²τ²)`. The **improvement
@@ -1573,7 +1583,7 @@ search for the unfolding that best fits all PRFs, and use three or more
 PRFs.
 
 **Where intuition fails.** A fast target is not guaranteed to show up as
-fast. At 10 GHz with a 1 kHz PRF, a car at 30 m/s is within 0.02 m/s of the
+fast. At 10 GHz with a 1 kHz PRF, a car at 30 m/s is within 0.021 m/s of the
 second blind speed, and an MTI canceller suppresses it by 41 dB. With a
 10 kHz PRF, a 120 m/s aircraft folds to −29.9 m/s and appears to recede.
 
@@ -1589,7 +1599,7 @@ the samples:
 10 GHz (lambda = 2.9979 cm), v = 30 m/s: f_d = 2v/lambda = 2001.38 Hz; phase advance over 64 pulses at 20 kHz PRF: 2001.38 Hz
   [PASS] f_d from the pulse-to-pulse phase of R(t) = R0 - v t: got 2001.3846, expected 2001.3846 (tol 1e-06)
   Doppler cycles within a 1 us pulse: 0.0020
-PRF 1 kHz: blind speeds 14.99 and 29.98 m/s; the 30 m/s target folds to 1.385 Hz
+PRF 1 kHz: blind speeds 14.99 and 29.98 m/s; the 30 m/s target, 0.021 m/s above the second, folds to 1.385 Hz
   two-pulse canceller: |H| = -41.2 dB (direct |x1 - x0| = -41.2 dB); three-pulse: -82.4 dB (direct -82.4 dB)
   [PASS] first blind speed lambda PRF/2 (m/s): got 14.989623, expected 14.989623 (tol 1e-09)
   [PASS] folded Doppler = f_d - 2 PRF (Hz): got 1.3845712, expected 1.3845712 (tol 1e-06)
@@ -1628,7 +1638,7 @@ range-Doppler map: PRF 10 kHz, N = 64 pulses: Doppler bin 156.25 Hz = 2.342 m/s,
   [PASS] gate 45: map peak within half a bin of the folded velocity: got -49.1847, expected -50 (tol 1.2)
   gate  70: true +120.00 m/s, folded  -29.90 m/s, map peak  -30.45 m/s
   [PASS] gate 70: map peak within half a bin of the folded velocity: got -30.447672, expected -29.896229 (tol 1.2)
-  [PASS] unambiguous velocity lambda PRF/4 (m/s): got 74.948115, expected 74.948115 (tol 1e-09)
+  [PASS] unambiguous velocity lambda PRF/4: its Doppler shift is PRF/2 (Hz): got 5000, expected 5000 (tol 1e-06)
 ```
 
 Every peak is within half a 2.34 m/s bin of the folded velocity. The
@@ -1743,7 +1753,7 @@ gives
     P_d = (1 + α/(N(1 + S)))^{−(N−1)} · (1 + α(1 + I)/(N(1 + S)))^{−1},
 
 and two equal targets a few cells apart mask each other. A clutter edge does
-the same to targets on its clear side. Ordered-statistic CFAR (Rohling 1983)
+the same to targets on its clear side. Order-statistic CFAR (Rohling 1983)
 sets the threshold `α x_(k)` on the `k`-th smallest reference cell instead.
 Order statistics of exponentials give
 
@@ -1790,7 +1800,7 @@ the closed forms. The `N = 16` entry is checked against a root of the
 ```text
   CA-CFAR, N = 16, P_fa = 1e-6: alpha = 21.9420 = 13.41 dB (known noise: ln(1/P_fa) = 13.8155 = 11.40 dB)
   fixed threshold set for P_fa = 1e-6, noise power 1 dB higher: P_fa = 1.714e-05 (17.1 times)
-  [PASS] 1 dB noise rise: P_fa = (1e-6)^(10^-0.1): got 1.714078043e-05, expected 1.714078043e-05 (tol 1e-15)
+  [PASS] 1 dB noise rise: exponential tail exp(-T/1.259) = (1e-6)^(10^-0.1): got 1.714078043e-05, expected 1.714078043e-05 (tol 1e-15)
   conditional Monte Carlo, 10^6 noise estimates: P_fa = 9.920e-07 +- 2.2e-08
   [PASS] P_fa(alpha) by conditional Monte Carlo = 1e-6 (3 standard errors): got 9.919918959e-07, expected 1e-06 (tol 6.6e-08)
   sliding CA-CFAR (8 + 8 reference, 2 + 2 guard cells) on 2097132 noise cells, alpha = 8.6388 for P_fa = 1e-3: 2154 false alarms, P_fa = 1.0271e-03
@@ -1829,7 +1839,9 @@ close to the limit for a very strong interferer: the `k`-th of the
     Rayleigh (Weibull c = 2)     13.816 = 11.40 dB
     Weibull c = 1                95.434 = 19.80 dB
     K, nu = 1                    59.545 = 17.75 dB
+    over Rayleigh: Weibull c = 1 +8.39 dB, K nu = 1 +6.34 dB
   [PASS] Rayleigh threshold = ln 1e6 = 6 ln 10: got 13.81551056, expected 13.81551056 (tol 1e-12)
+  [PASS] Weibull c = 1: exceedance of its own threshold = 1e-6: got 1e-06, expected 1e-06 (tol 1e-15)
   [PASS] K, nu = 1: compound integral of exp(-t/x) over Exp(1) texture = 1e-6: got 1e-06, expected 1e-06 (tol 1e-12)
   [PASS] Weibull c = 1 samples: exceedance of the 1e-3 threshold (3 s.e.): got 0.001001, expected 0.001 (tol 9.5e-05)
   [PASS] K nu = 1 samples: exceedance of the 1e-3 threshold (3 s.e.): got 0.000959, expected 0.001 (tol 9.5e-05)
@@ -1839,8 +1851,8 @@ close to the limit for a very strong interferer: the `k`-th of the
 
 At 10 km a −20 dB surface fills a 1.5° by 150 m cell with 392 m² of RCS. A
 1 m² target sits 26 dB below it before any Doppler processing. Against
-`P_fa = 10⁻⁶`, the threshold must sit 8.40 dB higher in Weibull (`c = 1`) clutter
-and 6.35 dB higher in K (`ν = 1`) clutter than in Rayleigh. A threshold set
+`P_fa = 10⁻⁶`, the threshold must sit 8.39 dB higher in Weibull (`c = 1`) clutter
+and 6.34 dB higher in K (`ν = 1`) clutter than in Rayleigh. A threshold set
 for Rayleigh clutter passes about 2,100 times too many false alarms in K clutter.
 
 ### Exercises
@@ -1941,8 +1953,8 @@ keep every `θ_g` out of visible space (`|sin θ| ≤ 1`) at scan angles up to
 
     d ≤ λ / (1 + |sin θ₀|).
 
-Half-wavelength spacing is safe to endfire, and it is the spatial Nyquist
-rate. A wider spacing saves elements but limits the scan.
+Half-wavelength spacing keeps grating lobes out for every scan short of
+endfire, and it is the spatial Nyquist rate. A wider spacing saves elements but limits the scan.
 
 **Sidelobes and tapers.** The uniform array has a first sidelobe of
 −13.26 dB as `N → ∞`. A Taylor taper (Taylor 1955) holds the first `n̄ − 1`
@@ -1975,7 +1987,7 @@ direction `v`, Sherman–Morrison gives
     SINR = (P_s/σ²) [N − J |aᴴv|² / (1 + JN)].
 
 A jammer in a sidelobe (`|aᴴv|² ≪ N²`) costs almost nothing. The response
-toward it, `aᴴv / ((1 + JN) aᴴR⁻¹a)`, is a null whose depth grows with the
+toward it, `aᴴv / (σ²(1 + JN) aᴴR⁻¹a)`, is a null whose depth grows with the
 jammer's power. In practice `R` is estimated from `K` signal-free snapshots.
 With sample-matrix inversion (SMI), the ratio `ρ` of the achieved to the
 optimal SINR is Beta distributed with mean
@@ -2130,8 +2142,9 @@ Riccati equation
 
 and the gain converges to a constant `K = [α, β/T]ᵀ`. The steady-state
 filter is an **α–β filter**. Kalata (1984) showed that the pair depends on a
-single number, the tracking index `Λ = σ_w T²/σ_v` (process noise over
-measurement noise, in metres):
+single number, the tracking index `Λ = σ_w T²/σ_v` (the process-noise displacement
+`σ_w T²` over the measurement noise `σ_v`, both in metres, so `Λ` is
+dimensionless):
 
     α = (−Λ² − 8Λ + (Λ + 4)√(Λ² + 8Λ))/8,   β = (Λ² + 4Λ − Λ√(Λ² + 8Λ))/4,
     β = 2(2 − α) − 4√(1 − α),               Λ² = β²/(1 − α).
@@ -2175,8 +2188,9 @@ solves the Riccati equation with SciPy, compares the gain with Kalata's
 closed form, and iterates the predict/update recursion until it reaches
 the same `P`. It then runs 4,000 seeded trajectories for 100 steps. It
 compares the empirical error covariance with the filter's `P`, at three
-standard errors of a variance (`3√(2/n)` relative). It pairs the two
-independent axes into 2-D innovations to test the 99 % gate.
+standard errors of a variance (`3√(2/n)` relative). To test the 99 % gate
+it adds the squared normalized innovations of two different steps of each
+run (independent, since the innovations are white) to form χ²(2) samples.
 
 ```text
   T = 1 s, sigma_w = 1 m/s^2, sigma_v = 10 m: tracking index Lambda = 0.10
@@ -2197,7 +2211,7 @@ independent axes into 2-D innovations to test the 99 % gate.
   [PASS] position error variance vs P (3 s.e. = 3 sqrt(2/runs)): got 36.65303909, expected 36 (tol 2.4)
   [PASS] velocity error variance vs P (3 s.e. = 3 sqrt(2/runs)): got 4.195772304, expected 4 (tol 0.27)
   [PASS] mean NEES vs 2 (3 s.e. = 3 sqrt(4/runs)): got 2.041241125, expected 2 (tol 0.095)
-  chi-square gate, 2 dof, 99 %: 9.2103; fraction of true 2-D innovations inside 0.99002 (100000 samples)
+  chi-square gate, 2 dof, 99 %: 9.2103; fraction of summed innovation pairs inside 0.99002 (100000 samples)
   [PASS] 2-dof 99 % gate = -2 ln 0.01: got 9.210340372, expected 9.210340372 (tol 1e-09)
   [PASS] innovations inside the gate = 0.99 (3 s.e.): got 0.99002, expected 0.99 (tol 0.00094)
   NN with S = diag(100, 4) m^2: candidates at (12, 0) and (0, 5) m -> picks #0 (d^2 = 1.44 vs 6.25)
@@ -2298,7 +2312,7 @@ This is the stretch processing of
 cheap ADC can deliver centimetre resolution.
 
 **Chirp sequences.** Repeat the chirp every `T_r` and stack `N` of them. A
-target with range rate `v` advances the term `f_c τ` by `4πvT_r/λ` per
+target with range rate `v` advances the phase `2π f_c τ` by `4πvT_r/λ` per
 chirp. A second FFT, across chirps, therefore measures Doppler exactly as
 the slow-time FFT of
 [Chapter 8](#chapter-8--doppler-processing). The range–Doppler map has
@@ -2306,8 +2320,9 @@ the slow-time FFT of
     |v| < v_max = λ/(4T_r),     Δv = λ/(2N T_r).
 
 Faster targets fold back into the interval. The beat also carries the
-Doppler shift `2v/λ` (range–Doppler coupling), but at kHz against MHz bins
-it is negligible here. The target also moves `vNT_r` during the frame,
+Doppler shift `2v/λ` (range–Doppler coupling). Against range bins `1/T` =
+19.5 kHz wide, the 1–2 kHz of the example targets shifts them by about a
+tenth of a bin, but near `v_max` the shift approaches half a bin. The target also moves `vNT_r` during the frame,
 which must stay below `ΔR` or the peak smears across range cells: range
 migration, in miniature.
 
@@ -2355,7 +2370,8 @@ slow time, every target at the same `R₀` follows the same curve:
 The algorithm compresses each echo in range with the matched filter of
 [Chapter 5](#chapter-5--the-matched-filter), then takes an FFT over slow
 time. Range-cell migration correction (RCMC) shifts each Doppler row back
-by `R₀(1/D − 1)`, as a phase ramp over range frequency. Each range bin is
+by `R₀(1/D − 1)`, as a phase ramp over range frequency, evaluated at a
+reference range (bulk RCMC; here 3 km, ample for targets spread over 50 m). Each range bin is
 then multiplied by `exp(i4πR₀(D(f_η) − 1)/λ)`, the azimuth matched filter
 given by stationary phase, and an inverse FFT returns the image.
 
@@ -2380,6 +2396,8 @@ impulse-response widths (IRW) by FFT interpolation and compares them with
   [PASS] beat frequency at 5 m vs phase slope of the simulated beat signal: got 2605969.494, expected 2605969.494 (tol 0.001)
   [PASS] chirp-to-chirp phase at v_max: 4 pi v_max T_r/lambda = pi: got 3.141592654, expected 3.141592654 (tol 1e-12)
   [PASS] Doppler bin of the slow-time FFT, 1/(N T_r), = 2 dv/lambda: got 130.2083333, expected 130.2083333 (tol 1e-09)
+    range-Doppler coupling: range bin 1/T = 19.53 kHz; Doppler 2v/lambda 1.03 kHz = 0.05 bin, 2.31 kHz = 0.12 bin, 8.33 kHz = 0.43 bin (v = 2, 4.5 m/s, v_max)
+  [PASS] beat shift at v_max, simulated = Doppler 2v/lambda + range walk in the chirp 2vB/c (0.1 %): got 8765.106203, expected 8766.233766 (tol 8.8)
     range-Doppler map peaks:  range (m)   range rate (m/s)    truth (mid-frame)
                                 5.022       +2.028          5.008 m, +2.0 m/s
   [PASS] target at 5.0 m, +2.0 m/s found within one range and one Doppler bin
@@ -2388,8 +2406,12 @@ impulse-response widths (IRW) by FFT interpolation and compares them with
 ```
 
 Both FMCW targets land within a bin of their mid-frame range and range
-rate. The bins are 3.75 cm and 0.25 m/s, and the ±16.2 m/s Doppler span is
-set by the 60 μs chirp period, not by the carrier.
+rate. The bins are 3.75 cm and 0.25 m/s, and the ±16.2 m/s Doppler span,
+`λ/(4T_r)`, is set by the carrier wavelength and the 60 μs chirp period,
+not by the sweep bandwidth. The range–Doppler coupling moves the example
+targets by 0.05 and 0.12 of a range bin, and a target at `v_max` by 0.43;
+the simulated beat of that target also carries `2vB/c` of range walk within
+the chirp.
 
 ```text
   SAR, L band (lambda = 0.2398 m), v = 100 m/s, PRF = 200 Hz, B = 100 MHz, R0 = 3 km
@@ -2402,7 +2424,7 @@ set by the 60 μs chirp period, not by the carrier.
   [PASS] D = 4: migration vs L^2/(8R): got 1.347829994, expected 1.348132768 (tol 0.0027)
   [PASS] D = 4: v/B_d = D/2: got 2, expected 2 (tol 1e-12)
   [PASS] D = 4: L vs illuminated pulses x v/PRF in the simulation (1 m): got 179.8754748, expected 179.5 (tol 1)
-  [PASS] range compression of one line = fft_correlate (first 300 lags): got 2.966207603e-14, expected 0 (tol 1e-09)
+  [PASS] sar_range_compress of one line = fft_correlate (first 300 lags): got 2.966207603e-14, expected 0 (tol 1e-09)
   image (D = 2 m):  target         peak pixel (x, R)        azimuth IRW   range IRW
     ( +0.0, 2999.93) m   ( +0.0, 2999.93) m     0.886 m      1.338 m
   [PASS] target (+0 m, 3000 m) imaged at its own pixel
@@ -2458,7 +2480,7 @@ leaves the energy spread over 4.3 range cells, and the peak falls by
   2. lambda = 5.66 cm, D = 10 m, R = 850 km: L = 4.81 km, resolution 5 m, migration 3.40 m
   [PASS] 2. migration vs L^2/(8R): got 3.403775685, expected 3.4037825 (tol 0.001)
   3. max range with 10 MHz complex sampling: 19.187 m
-  [PASS] 3. R_max = N_s c/(2B): got 19.18671731, expected 19.18671731 (tol 1e-12)
+  [PASS] 3. beat frequency at R_max = the sampling rate (Hz): got 10000000, expected 10000000 (tol 1e-06)
 ```
 </details>
 
@@ -2500,7 +2522,7 @@ assert abs(radar.impulse_response_width(img[:, ir]) * 0.5 - 0.886) < 0.02
 - D. O. North, "An analysis of the factors which determine signal/noise discrimination in pulsed-carrier systems", *Proceedings of the IEEE* 51, 1016–1027 (1963).
 - H. Nyquist, "Thermal agitation of electric charge in conductors", *Physical Review* 32, 110–113 (1928).
 - I. S. Reed, J. D. Mallett and L. E. Brennan, "Rapid convergence rate in adaptive arrays", *IEEE Transactions on Aerospace and Electronic Systems* AES-10, 853–863 (1974).
-- S. O. Rice, "Mathematical analysis of random noise", *Bell System Technical Journal* 23, 282–332 (1944).
+- S. O. Rice, "Mathematical analysis of random noise" (concluded), *Bell System Technical Journal* 24, 46–156 (1945). Part III; §3.10 treats a sine wave plus noise.
 - H. Rohling, "Radar CFAR thresholding in clutter and multiple target situations", *IEEE Transactions on Aerospace and Electronic Systems* AES-19, 608–621 (1983).
 - G. T. Ruck, D. E. Barrick, W. D. Stuart and C. K. Krichbaum, *Radar Cross Section Handbook*, Plenum Press, 1970.
 - M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.

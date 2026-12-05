@@ -109,8 +109,9 @@ def chapter_1():
     print(f"    echo power ratio {10 * math.log10(ratio):.2f} dB; read at the apparent range, a 1 m^2 target"
           f" looks like {10 * math.log10(sig_app):.2f} dBsm")
     check_close("echo power ratio = 40 log10(60/160) dB", 10 * math.log10(ratio), 40 * math.log10(60 / 160), 1e-9)
-    check_close("apparent RCS = 40 log10(R_app/R) dBsm", 10 * math.log10(sig_app),
-                40 * math.log10(found[2][0][0] / 160e3), 1e-9)
+    check_close("radar equation: sigma_app at R_app gives the SNR of 1 m^2 at 160 km",
+                float(course.db10(course.radar_equation_snr(**dict(radar, rcs=sig_app), target_range=found[2][0][0]))),
+                float(course.db10(course.radar_equation_snr(**radar, target_range=160e3))), 1e-9)
 
     exercise_answers()
     prf_300 = 1.0 / float(course.delay_from_range(300e3))
@@ -178,6 +179,10 @@ def chapter_2():
         print(f"  {kind:12s}  {taper:10s}  {m[0]:10.4f}    {m[1]:10.4f}       {m[2]:+8.2f} dB    {eff_s}")
         check(f"{kind} {taper}: numerical pattern = closed form to 1e-6 (max err {err:.1e})", err < 1e-6)
     # independent closed-form constants
+    psl_hc = course.beam_metrics(closed[("line", "hamming")])[2]
+    print(f"  Hamming line: peak sidelobe {psl_hc:.4f} dB from the closed form, "
+          f"{metrics[('line', 'hamming')][2]:.4f} dB from the 2000-point integral")
+    check_close("Hamming line: integral sidelobe vs closed form (dB)", metrics[("line", "hamming")][2], psl_hc, 2e-4)
     u_h = optimize.brentq(lambda u: sinc(u) ** 2 - 0.5, 0.1, 0.9)
     u_s = optimize.brentq(lambda u: math.tan(math.pi * u) - math.pi * u, 1.2, 1.49)
     print(f"  uniform line: half power at u = {u_h:.4f}, first sidelobe at u = {u_s:.4f} (tan(pi u) = pi u)")
@@ -202,8 +207,8 @@ def chapter_2():
     eff_h = course.taper_efficiency("hamming")
     print(f"  Hamming vs uniform line: sidelobe {mh[2] - mu[2]:+.2f} dB, beamwidth x {mh[0] / mu[0]:.3f},"
           f" gain x {eff_h:.4f} ({10 * math.log10(eff_h):+.3f} dB)")
-    check_close("Hamming gain loss = 10 log10 of (sum w)^2/(N sum w^2) in closed form (dB)", 10 * math.log10(eff_h),
-                10 * math.log10(0.54**2 / (0.54**2 + 0.46**2 / 2)), 1e-6)
+    check_close("Hamming gain loss = SNR loss of a Hamming pulse-compression taper, Chapter 6 (dB)",
+                -10 * math.log10(eff_h), course.window_snr_loss_db(course.compression_taper("hamming", 4000)), 1e-6)
     bw = metrics[("circular", "uniform")][0] * lam / dish
     print(f"  the 40 dBi dish: HPBW = {metrics[('circular', 'uniform')][0]:.3f} lam/D = {math.degrees(bw):.3f} deg")
     check_close("dish beamwidth (deg) from the Airy closed form", math.degrees(bw), math.degrees(2 * a_h * lam / dish), 1e-6)
@@ -269,7 +274,10 @@ def chapter_2():
     check_close("2. 4.1218 (sqrt 25 + sqrt 5) km", d2 / 1e3, coef * (5 + math.sqrt(5)), 1e-9)
     el1 = lam1 / (4 * h_r)
     print(f"  3. lowest lobe at elevation lam/(4 h_r) = {el1 * 1e3:.4f} mrad = {math.degrees(el1):.4f} deg")
-    check_close("3. lobe peak elevation = h_t/R_peak", el1, h_t / r_peak, 1e-15)
+    h_pk = optimize.minimize_scalar(lambda h: -float(course.flat_earth_propagation_factor(10e3, h_r, h, f1)),
+                                    bounds=(0.0, lam1 * 10e3 / (2 * h_r)), method="bounded",
+                                    options={"xatol": 1e-9}).x
+    check_close("3. lowest lobe: height of the F maximum at 10 km / 10 km (rad)", h_pk / 10e3, el1, 1e-9)
 
 
 def _ch02_airy(u, order):
@@ -504,7 +512,7 @@ def chapter_4():
         print(f"     1e-{e:<3d}   {s:9.2f}     {float(course.albersheim_snr_db(pd, p)):10.2f}       {float(course.envelope_threshold(p)):7.3f}")
         check_close(f"P_fa = 1e-{e}: Marcum P_d at required SNR", float(course.detection_probability(10 ** (s / 10), p)), pd, 1e-10)
     print(f"  from 1e-6 to 1e-12 (six decades): +{course.required_snr_db(pd, 1e-12) - s_exact:.2f} dB;"
-          f" Albersheim within {worst:.2f} dB of Marcum in every row")
+          f" Albersheim within {worst:.3f} dB of Marcum in every row")
     check("Albersheim within 0.1 dB of the exact single-pulse SNR for 1e-12 <= P_fa <= 1e-3", worst < 0.1)
 
     # --- integration of N = 10 pulses ----------------------------------------------------
@@ -648,11 +656,12 @@ def chapter_5():
     print(f"  ex 3: Delta = {delta:.4f} tau (fs = {1 / delta:.3f} MHz for tau = 1 us): worst {worst1:.3f} dB")
     cc("ex 3: worst straddle loss at Delta = 0.2175 tau", worst1, -1.0, 2e-3)
     # 4. equal energies, different resolutions
-    e_long, e_short = 1e3 * 10e-6, 10e3 * 1e-6
+    e_long = course.energy(course.rect_pulse(10e-6, 10e6, math.sqrt(1e3)), 1 / 10e6)     # 1 kW for 10 us
+    e_short = course.energy(course.rect_pulse(1e-6, 10e6, math.sqrt(10e3)), 1 / 10e6)    # 10 kW for 1 us
     r_long, r_short = course.C_LIGHT * 10e-6 / 2, course.C_LIGHT * 1e-6 / 2
     print(f"  ex 4: energies {e_long * 1e3:.1f} mJ and {e_short * 1e3:.1f} mJ; "
           f"resolutions {r_long:.0f} m and {r_short:.1f} m")
-    check("ex 4: equal energies 10 mJ", abs(e_long - 0.01) < 1e-15 and abs(e_short - 0.01) < 1e-15)
+    check("ex 4: equal energies 10 mJ (energy of the sampled pulses)", abs(e_long - 0.01) < 1e-12 and abs(e_short - 0.01) < 1e-12)
     cc("ex 4: c tau/2 for 10 us (m)", r_long, 1498.96229, 1e-4)
 
 def chapter_6():
@@ -899,7 +908,7 @@ def chapter_7():
     shift5 = d5[int(np.argmax(np.abs(y5)))]
     print(f"  ex 2: B = 1 MHz, T = 100 us, f_d = 10 kHz: ridge at tau = {shift5 * 1e6:+.2f} us "
           f"({course.C_LIGHT * abs(shift5) / 2:.1f} m); f_d/k = {10e3 / 1e10 * 1e6:.2f} us")
-    cc("ex 2: delay of the peak (us) = -f_d/k", shift5 * 1e6, -1.0, 0.25)
+    cc("ex 2: delay of the peak (us) = -f_d/k, to half a lag sample", shift5 * 1e6, -1.0, 0.125)
     # 3. Barker 11
     s11 = course.barker_code(11)
     ac = np.abs(course.fft_correlate(s11, s11))
@@ -943,7 +952,8 @@ def chapter_8():
     two = abs(x1[1] - x1[0])
     three = abs(x1[2] - 2 * x1[1] + x1[0])
     h2, h3 = (float(course.mti_response(app, prf, n)) for n in (2, 3))
-    print(f"PRF 1 kHz: blind speeds {vb[0]:.2f} and {vb[1]:.2f} m/s; the 30 m/s target folds to {app:.3f} Hz")
+    print(f"PRF 1 kHz: blind speeds {vb[0]:.2f} and {vb[1]:.2f} m/s; the 30 m/s target, {30 - vb[1]:.3f} m/s "
+          f"above the second, folds to {app:.3f} Hz")
     print(f"  two-pulse canceller: |H| = {20 * math.log10(h2):.1f} dB (direct |x1 - x0| = {20 * math.log10(two):.1f} dB); "
           f"three-pulse: {20 * math.log10(h3):.1f} dB (direct {20 * math.log10(three):.1f} dB)")
     cc("first blind speed lambda PRF/2 (m/s)", vb[0], c / f0 * prf / 2, 1e-9)
@@ -991,7 +1001,8 @@ def chapter_8():
         v_fold = float(course.fold_doppler(course.doppler_shift(v, f0), prf2)) * lam / 2
         print(f"  gate {gate:3d}: true {v:+7.2f} m/s, folded {v_fold:+7.2f} m/s, map peak {v_meas:+7.2f} m/s")
         cc(f"gate {gate}: map peak within half a bin of the folded velocity", v_meas, v_fold, v_res / 2)
-    cc("unambiguous velocity lambda PRF/4 (m/s)", v_amb, c / f0 * prf2 / 4, 1e-9)
+    cc("unambiguous velocity lambda PRF/4: its Doppler shift is PRF/2 (Hz)", float(course.doppler_shift(v_amb, f0)),
+       prf2 / 2, 1e-6)
 
     # --- 8.5 staggered PRFs and the Chinese remainder theorem
     prfs = [7e3, 8e3]
@@ -1054,7 +1065,8 @@ def chapter_9():
     p_rise = math.exp(-math.log(1 / pfa) / 10 ** 0.1)
     print(f"  fixed threshold set for P_fa = 1e-6, noise power 1 dB higher: P_fa = {p_rise:.3e} "
           f"({p_rise / pfa:.1f} times)")
-    check_close("1 dB noise rise: P_fa = (1e-6)^(10^-0.1)", p_rise, pfa ** (10 ** -0.1), 1e-15)
+    check_close("1 dB noise rise: exponential tail exp(-T/1.259) = (1e-6)^(10^-0.1)",
+                float(course.weibull_exceedance(math.log(1 / pfa) / 10 ** 0.1, 2.0)), pfa ** (10 ** -0.1), 1e-15)
     zbar = rng.gamma(n, 1.0, 1_000_000) / n            # the CA noise estimate in unit noise
     cond = np.exp(-alpha * zbar)                       # P(x > alpha zbar | zbar) for x ~ Exp(1)
     est, se = cond.mean(), cond.std() / math.sqrt(len(cond))
@@ -1138,7 +1150,10 @@ def chapter_9():
     print(f"    Rayleigh (Weibull c = 2)   {t_ray:8.3f} = {course.db10(t_ray):.2f} dB")
     print(f"    Weibull c = 1              {t_wei:8.3f} = {course.db10(t_wei):.2f} dB")
     print(f"    K, nu = 1                  {t_k:8.3f} = {course.db10(t_k):.2f} dB")
+    print(f"    over Rayleigh: Weibull c = 1 {course.db10(t_wei / t_ray):+.2f} dB, K nu = 1 {course.db10(t_k / t_ray):+.2f} dB")
     check_close("Rayleigh threshold = ln 1e6 = 6 ln 10", t_ray, 6 * math.log(10), 1e-12)
+    check_close("Weibull c = 1: exceedance of its own threshold = 1e-6", float(course.weibull_exceedance(t_wei, 1.0)),
+                pfa, 1e-15)
     quad = integrate.quad(lambda x: math.exp(-t_k / x) * math.exp(-x), 0, np.inf)[0]
     check_close("K, nu = 1: compound integral of exp(-t/x) over Exp(1) texture = 1e-6", quad, pfa, 1e-12)
     for name, x, t3 in (("Weibull c = 1", course.weibull_clutter(1.0, 1_000_000, rng),
@@ -1240,6 +1255,13 @@ def chapter_10():
     snr_t = course.output_sinr(tay * a_bs, a_bs, np.eye(n))
     check_close("taper efficiency = output SNR of the tapered beam / N (white noise)", eta, snr_t / n, 1e-12)
     check("tapering widens the beam and loses SNR", bw_t > bw_u and eta < 1)
+    ham = np.hamming(n)
+    bw_h = course.array_beamwidth(ham, d)
+    print(f"  Hamming ({n} elements): HPBW {math.degrees(bw_h):.3f} deg; Taylor weights: mean {tay.mean():.3f}, "
+          f"peak {tay.max():.3f}")
+    check_close("Hamming: |AF|^2 at the beam edge +-HPBW/2 = 1/2",
+                float(np.max(np.abs(course.array_factor(np.array([-bw_h, bw_h]) / 2, ham, d)) ** 2)), 0.5, 1e-9)
+    check_close("Taylor weights (norm=False): unit mean", float(tay.mean()), 1.0, 1e-12)
 
     # --- grating lobes -------------------------------------------------------
     d2, t45 = 0.7, math.radians(45)
@@ -1376,9 +1398,9 @@ def chapter_11():
                     3 * math.sqrt(2 / runs) * pk[i, i])
     check_close("mean NEES vs 2 (3 s.e. = 3 sqrt(4/runs))", nees, 2.0, 3 * math.sqrt(4 / runs))
     nis = np.concatenate(nis)
-    nis2 = nis[: len(nis) // 2] + nis[len(nis) // 2:]   # two independent axes -> 2-D innovation
+    nis2 = nis[: len(nis) // 2] + nis[len(nis) // 2:]   # steps k and k + 25 of one run -> chi-square(2)
     inside = np.mean(nis2 <= gate)
-    print(f"  chi-square gate, 2 dof, 99 %: {gate:.4f}; fraction of true 2-D innovations inside "
+    print(f"  chi-square gate, 2 dof, 99 %: {gate:.4f}; fraction of summed innovation pairs inside "
           f"{inside:.5f} ({len(nis2)} samples)")
     check_close("2-dof 99 % gate = -2 ln 0.01", gate, -2 * math.log(0.01), 1e-9)
     check_close("innovations inside the gate = 0.99 (3 s.e.)", inside, 0.99, 3 * math.sqrt(0.0099 / len(nis2)))
@@ -1452,6 +1474,14 @@ def chapter_12():
     check_close("chirp-to-chirp phase at v_max: 4 pi v_max T_r/lambda = pi", 4 * math.pi * vmax * tr / lam,
                 math.pi, 1e-12)
     check_close("Doppler bin of the slow-time FFT, 1/(N T_r), = 2 dv/lambda", 1 / (nch * tr), 2 * dv / lam, 1e-9)
+    print(f"    range-Doppler coupling: range bin 1/T = {1 / tc / 1e3:.2f} kHz; Doppler 2v/lambda "
+          + ", ".join(f"{2 * vv / lam / 1e3:.2f} kHz = {2 * vv / lam * tc:.2f} bin" for vv in (2.0, 4.5, vmax))
+          + " (v = 2, 4.5 m/s, v_max)")
+    one_v = course.fmcw_chirp_sequence([5.0], [vmax], fc, bw, tc, ns, 1, tr)[0]
+    f_v = np.angle(np.sum(one_v[1:] * np.conj(one_v[:-1]))) / (2 * math.pi) * fs
+    want_v = 2 * vmax / lam + 2 * vmax * bw / course.C_LIGHT
+    check_close("beat shift at v_max, simulated = Doppler 2v/lambda + range walk in the chirp 2vB/c (0.1 %)",
+                f_v - f_meas, want_v, 1e-3 * want_v)
     truth = ((5.0, 2.0, 1.0), (12.3, -4.5, 0.5))
     beat = course.fmcw_chirp_sequence([t[0] for t in truth], [t[1] for t in truth], fc, bw, tc, ns, nch, tr,
                                       [t[2] for t in truth])
@@ -1499,8 +1529,8 @@ def chapter_12():
     rep = course.sar_lfm_replica(br, tau, fs_s)
     line = int(np.argmax(np.abs(raw2[:, 80])))
     rc_ref = course.fft_correlate(raw2[line], rep)[len(rep) - 1:]
-    rc_mod = np.fft.ifft(np.fft.fft(raw2[line]) * np.conj(np.fft.fft(rep, n_rg)))
-    check_close("range compression of one line = fft_correlate (first 300 lags)",
+    rc_mod = course.sar_range_compress(raw2[line], br, tau, fs_s)
+    check_close("sar_range_compress of one line = fft_correlate (first 300 lags)",
                 float(np.max(np.abs(rc_ref[:300] - rc_mod[:300]))), 0.0, 1e-9)
     print("  image (D = 2 m):  target         peak pixel (x, R)        azimuth IRW   range IRW")
     for x0, r0, _ in tg:
@@ -1540,7 +1570,8 @@ def chapter_12():
     check_close("2. migration vs L^2/(8R)", msat, lsat ** 2 / (8 * rc_), 1e-3)
     rmax = fs * course.C_LIGHT * tc / (2 * bw)
     print(f"  3. max range with {fs / 1e6:.0f} MHz complex sampling: {rmax:.3f} m")
-    check_close("3. R_max = N_s c/(2B)", rmax, ns * dr, 1e-12)
+    check_close("3. beat frequency at R_max = the sampling rate (Hz)", float(course.fmcw_beat_frequency(rmax, bw, tc)),
+                fs, 1e-6)
 
 
 TITLES = [

@@ -37,8 +37,9 @@ Units: SI and dB throughout, with `10 log₁₀` for power ratios and
 `20 log₁₀` for amplitudes. Gains are in dBi, RCS in m² or dBsm, noise at
 the reference temperature `T₀ = 290 K`. Signals are complex baseband
 NumPy arrays. Every random function takes a seeded `np.random.Generator`
-(`rng`); pass your own to get independent draws, since the default is a
-fresh generator seeded with 0.
+(`rng`); pass your own to get independent draws, since the default
+(`rng=None`) is a fresh generator seeded with 0 on every call, so two calls
+without `rng` return the same noise.
 
 ---
 
@@ -183,6 +184,8 @@ quadrature. Uniform illumination gives the Airy pattern `2J₁(πu)/(πu)`.
 
 `|∫w|²/∫w²` of a line aperture, the gain relative to uniform illumination:
 `8/π²` = 0.8106 for the cosine taper and 0.7338 (−1.344 dB) for Hamming.
+`taper` is a name (sampled at `n_points` midpoints) or an array of weights
+of any length; both go through `array_taper_efficiency`.
 
 ### `beam_metrics(pattern, u_max=6.0, n_grid=6001)`
 
@@ -194,7 +197,7 @@ pattern `E(u)` given as a callable, all in units of `λ/D` and dB. Returns
 |---|---|---|---|
 | line, uniform | 0.8859 | 1.0000 | −13.26 dB |
 | line, cosine | 1.1890 | 1.5000 | −23.00 dB |
-| line, Hamming | 1.3030 | 2.0000 | −42.67 dB |
+| line, Hamming | 1.3030 | 2.0000 | −42.67 dB (exact −42.675, so −42.68) |
 | circular, uniform | 1.0290 | 1.2197 | −17.57 dB |
 | circular, parabolic | 1.2697 | 1.6347 | −24.64 dB |
 
@@ -384,8 +387,8 @@ Theory: [THEORY.md, Chapter 4](THEORY.md#chapter-4--noise-and-detection).
 The notebook [notebooks/ch05-matched-filter.ipynb](notebooks/ch05-matched-filter.ipynb)
 sends four pulses of energy 64 (two rectangular pulses of different peak
 power, a chirp and a random-phase code) through their matched filters,
-plots their autocorrelations and finds all four output SNRs at 18.06 dB by
-Monte Carlo. It pulls an echo out of noise four times its power, plots the
+plots their autocorrelations and finds all four output SNRs within Monte
+Carlo error of 18.06 dB. It pulls an echo out of noise four times its power, plots the
 mismatch loss of an RC and an ideal low-pass filter against `Bτ` with their
 optima, and measures the straddle loss of a sampled matched-filter output.
 The last cell lets you put in your own pulse.
@@ -470,7 +473,8 @@ array) on the reference, by `fft_correlate`; the zero lag is at index
 
 ### `window_snr_loss_db(window)`
 
-The SNR loss in dB of a taper on a matched filter, `10 log₁₀(NΣw²/(Σw)²)`:
+The SNR loss in dB of a taper on a matched filter, `10 log₁₀(NΣw²/(Σw)²)`
+(−10 log₁₀ of `array_taper_efficiency`):
 1.34 dB for Hamming, `10 log₁₀ 1.5` = 1.76 dB for Hann.
 
 ### `compressed_pulse_metrics(output, sample_rate, upsample=16)`
@@ -531,8 +535,9 @@ phasor) held for `samples_per_chip` samples.
 `χ(τ, f) = ∫ s(t) s*(t − τ) e^{i2πft} dt` on every lag `m/fs` and
 `n_doppler` Doppler frequencies (fftshifted), scaled so that `|χ(0, 0)| = E`
 in J at 1 Ω. Returns `(delays in s, dopplers in Hz, χ[delay, doppler])`.
-Choose `n_doppler` so that the frequencies you need fall on the grid (for
-a pulse train, a multiple of the PRF). For the pulse train of 8 pulses of
+Choose `n_doppler` so that the frequencies you need fall on the grid: the
+default (the next power of two ≥ 2N) generally misses multiples of a pulse
+train's PRF, so make `fs/n_doppler` divide the PRF. For the pulse train of 8 pulses of
 1 μs every 5 μs: `|χ(mT_r, 0)|/E = (N − |m|)/N`, and `|χ(0, n·PRF)|/E` =
 0.9365 and 0.7599 for `n = 1, 2`.
 
@@ -609,8 +614,9 @@ Seeded realizations of zero-Doppler clutter with that correlation, shape
 
 ### `range_doppler_map(data, prf, window="hann")`
 
-An FFT over slow time of a `(n_pulses, n_range)` cube with a Hann (default)
-or no (`None`) taper. Returns `(Doppler frequencies, fftshifted, and the
+An FFT over slow time of a `(n_pulses, n_range)` cube with a periodic Hann
+taper (`"hann"`, the default) or none (`None` or `"rect"`); other names
+raise `ValueError`. Returns `(Doppler frequencies, fftshifted, and the
 complex map)`. For 64 pulses at 10 kHz and 10 GHz the bins are 156.25 Hz,
 2.342 m/s, over ±74.95 m/s.
 
@@ -659,7 +665,7 @@ dB. At `P_d = 0.9`, `P_fa = 10⁻⁶`: losses of 9.45, 4.27, 2.01, 0.97 and
 
 ### `os_cfar_pfa(alpha, n_ref, k)`, `os_cfar_alpha(n_ref, k, pfa)`, `os_cfar_pd_swerling1(snr, alpha, n_ref, k)`
 
-The ordered-statistic CFAR with threshold `α x_(k)`: its false-alarm
+The order-statistic CFAR with threshold `α x_(k)`: its false-alarm
 probability `Π_{i<k} (N − i)/(N − i + α)`, the `α` for a given `P_fa`
 (20.95, 13.21 dB, for `k = 12` of 16 at `10⁻⁶`), and its Swerling 1 `P_d`
 (0.9182 at 25 dB). Its homogeneous loss is 2.93 dB.
@@ -669,7 +675,7 @@ probability `Π_{i<k} (N − i)/(N − i + α)`, the `α` for a given `P_fa`
 A sliding-window threshold for a line of square-law samples: `n_guard`
 guard cells and `n_ref/2` reference cells on each side, `α` times their
 mean (CA, `k=None`) or their `k`-th smallest (OS). Cells without a full
-window get NaN. On 2²¹ noise cells at `P_fa = 10⁻³` it gives
+window get NaN. On about 2²¹ noise cells at `P_fa = 10⁻³` it gives
 1.0271 × 10⁻³.
 
 ### `area_clutter_rcs(sigma0, range_m, az_beamwidth, pulse_width, grazing=0.0)`
@@ -684,9 +690,10 @@ Complex clutter samples with Weibull amplitude of shape `c` (`c = 2` is
 Rayleigh) or K-distributed with shape `ν` (Gaussian speckle with a gamma
 texture), scaled to mean power `mean_power`.
 
-### `weibull_threshold_ratio(pfa, shape)`, `k_clutter_exceedance(t_over_mean, nu)`, `k_clutter_threshold_ratio(pfa, nu)`
+### `weibull_threshold_ratio(pfa, shape)`, `weibull_exceedance(t_over_mean, shape)`, `k_clutter_exceedance(t_over_mean, nu)`, `k_clutter_threshold_ratio(pfa, nu)`
 
-Threshold over mean power for a given `P_fa` in Weibull clutter, the K
+Threshold over mean power for a given `P_fa` in Weibull clutter and its
+inverse, the Weibull tail `P(|x|² > t) = exp(−(tΓ(1 + 2/c))^{c/2})`; the K
 tail `P(|x|² > t)`, and its threshold by root-finding. For `10⁻⁶`:
 13.816 (11.40 dB) for Rayleigh, 95.434 (19.80 dB) for Weibull `c = 1` and
 for K `ν = ½`, 59.545 (17.75 dB) for K `ν = 1`. The Rayleigh `10⁻⁶`
@@ -725,9 +732,12 @@ form to 10⁻¹² for uniform weights.
 
 ### `array_beamwidth(weights, d_over_lambda, theta0=0.0)`
 
-The exact half-power width in rad, root-found on each side of `θ₀`. For
+The exact half-power width in rad: on each side of `θ₀` it steps outward
+in `sin θ` to the first point below half power, then root-finds, so any
+taper works (it raises `ValueError` if the beam reaches endfire first). For
 16 elements at λ/2: 6.359° at broadside, 7.349° at 30° and 12.993° at
-60°, against 6.346°, 7.327° and 12.691° from `0.886λ/(Nd cos θ₀)`.
+60°, against 6.346°, 7.327° and 12.691° from `0.886λ/(Nd cos θ₀)`; a
+16-element Hamming taper gives 9.739° at broadside.
 
 ### `array_peak_sidelobe_db(weights, oversample=64)`
 
@@ -736,7 +746,8 @@ for 16 uniform elements, −13.26 dB for 1024.
 
 ### `taylor_weights(n, sll_db=30.0, nbar=5)`, `array_taper_efficiency(weights)`
 
-A Taylor taper (SciPy's window, peak 1) and the taper efficiency
+A Taylor taper (SciPy's `taylor` window with `norm=False`: unit mean, peak
+1.545 for 16 elements at −30 dB) and the taper efficiency
 `|Σw|²/(NΣ|w|²)`. The −30 dB, `n̄ = 5` taper on 16 elements gives
 −30.01 dB sidelobes, an 8.049° beam (1.266 times uniform) and 0.68 dB of
 loss.
@@ -744,8 +755,10 @@ loss.
 ### `grating_lobe_directions(d_over_lambda, theta0)`, `max_scan_without_grating_lobes(d_over_lambda)`
 
 The grating-lobe directions `sin θ = sin θ₀ + mλ/d` in visible space, and
-the largest grating-free scan `arcsin(λ/d − 1)`. A 0.7λ array steered to
-45° has a lobe at −46.18°; its scan limit is 25.38°, and 41.81° for 0.6λ.
+the largest grating-free scan `arcsin(λ/d − 1)` (`π/2` for `d ≤ λ/2`, NaN
+for `d > λ`, where even broadside has grating lobes). A 0.7λ array steered
+to 45° has a lobe at −46.18°; its scan limit is 25.38°, and 41.81° for
+0.6λ.
 
 ### `scan_loss_db(theta0, exponent=1.0)`
 
@@ -789,7 +802,7 @@ watches the Kalman gain converge to `α = 0.36`, `β = 0.08`, plots Kalata's
 covariance and NEES against a seeded Monte Carlo of 2000 trajectories. It
 tracks a target through a 5 m/s² turn with `Λ = 0.1` and `Λ = 0.01`, with
 the 99 % chi-square gate on the innovations. The last cell plots the lag
-against `Λ` and the M-of-N confirmation probabilities.
+against `Λ` and prints the M-of-N confirmation probabilities.
 
 ### `cv_model(period, accel_std, meas_std)`
 
@@ -863,7 +876,8 @@ The beat frequency `2RB/(cT)` in Hz: 2.6060 MHz at 5 m for 4 GHz in
 
 ### `fmcw_range_resolution(bandwidth)`
 
-`c/(2B)` in metres: 3.747 cm (3.75 cm) for 4 GHz.
+`c/(2B)` in metres, the `pulse_range_resolution` of a compressed pulse of
+width `1/B`: 3.747 cm (3.75 cm) for 4 GHz.
 
 ### `fmcw_max_velocity(carrier, chirp_period)`, `fmcw_velocity_resolution(carrier, chirp_period, n_chirps)`
 
@@ -895,7 +909,16 @@ migration `√(R² + (L/2)²) − R`. At L band (λ = 0.2398 m), 100 m/s and
 
 ### `sar_lfm_replica(pulse_bw, pulse_width, fs)`
 
-The baseband LFM range pulse sweeping `−B/2 … +B/2` over `pulse_width`.
+The baseband LFM range pulse sweeping `−B/2 … +B/2` over `pulse_width`,
+sampled at `t = n/fs − τ/2`: `lfm_chirp` on a grid shifted by half a sample,
+the grid `sar_raw_data` samples its echoes on.
+
+### `sar_range_compress(raw, pulse_bw, pulse_width, fs)`
+
+Range compression of SAR raw data (rows = pulses, or a single line): the
+matched filter for `sar_lfm_replica` along the last axis, by FFT circular
+correlation, so column `n` holds the echo that started at fast-time sample
+`n`. Away from the wrap-around it equals `fft_correlate` to 10⁻¹³.
 
 ### `sar_raw_data(targets, carrier, speed, prf, n_pulses, antenna_length, pulse_bw, pulse_width, fs, r_near, n_range)`
 
@@ -906,7 +929,7 @@ received while the target is inside a flat beam of width `λ/D`.
 
 ### `sar_range_doppler_image(raw, carrier, speed, prf, pulse_bw, pulse_width, fs, r_near, rcmc=True, r_ref=None)`
 
-The range–Doppler algorithm: range compression, azimuth FFT, optional
+The range–Doppler algorithm: range compression (`sar_range_compress`), azimuth FFT, optional
 range-cell-migration correction at the reference range, the azimuth
 matched filter `exp(i4πR₀(D(f_η) − 1)/λ)`, inverse FFT. Rows are azimuth on
 the raw data's grid, columns slant range `r_near + n c/(2fs)`. The
@@ -939,8 +962,8 @@ temperature; `R_EARTH = 6371.0e3` m, the mean Earth radius.
 ### `db10(x)`, `db20(x)`, `from_db10(db)`, `from_db20(db)`
 
 Power ratio in dB (`10 log₁₀ x`), amplitude ratio in dB (`20 log₁₀ |x|`),
-and their inverses. Vectorized. `db20` of zero is −∞ with a NumPy warning;
-clip before plotting.
+and their inverses. Vectorized. `db10` and `db20` of zero are −∞, without
+a NumPy warning; clip before plotting.
 
 ### `wavelength(frequency)`
 

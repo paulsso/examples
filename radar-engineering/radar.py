@@ -4,6 +4,10 @@ The chapter notebooks (notebooks/chNN-*.ipynb) import this module, and
 theory_examples.py checks every number THEORY.md quotes through it.
 Units: SI and dB (10 log₁₀ for power, 20 log₁₀ for amplitude), as each
 function's docstring says. Signals are complex baseband arrays.
+
+Random functions take an `rng` argument (a np.random.Generator). With
+rng=None each call makes a fresh generator seeded with 0, so two calls
+give the same noise: pass one shared generator for independent draws.
 """
 
 # ============================================================================
@@ -11,19 +15,14 @@ function's docstring says. Signals are complex baseband arrays.
 #  Chapter functions follow below, one block per chapter.
 # ============================================================================
 
-import numpy as np
-from scipy import constants as sc
-from scipy import linalg
-from scipy import optimize as _optimize
-from scipy import special as _special
-from scipy import stats as _stats
-from scipy import optimize
-from scipy import signal as sps
 import math
-from scipy import optimize, special
+
+import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
-from scipy.signal import windows as _ch10_windows
-from scipy import stats
+from scipy import constants as sc
+from scipy import linalg, optimize, special, stats
+from scipy import signal as sps
+from scipy.signal import windows
 
 # --- Physical constants (CODATA 2022, via scipy.constants) ------------------
 C_LIGHT = sc.c                 # m/s
@@ -34,13 +33,15 @@ R_EARTH = 6371.0e3             # m, mean Earth radius
 
 # --- Decibels -----------------------------------------------------------------
 def db10(x):
-    """Power ratio in dB: 10 log₁₀ x. Vectorized."""
-    return 10.0 * np.log10(np.asarray(x, dtype=float))
+    """Power ratio in dB: 10 log₁₀ x. Vectorized; 0 gives −inf (no warning)."""
+    with np.errstate(divide="ignore"):
+        return 10.0 * np.log10(np.asarray(x, dtype=float))
 
 
 def db20(x):
-    """Amplitude ratio in dB: 20 log₁₀ |x|. Vectorized."""
-    return 20.0 * np.log10(np.abs(np.asarray(x)))
+    """Amplitude ratio in dB: 20 log₁₀ |x|. Vectorized; 0 gives −inf (no warning)."""
+    with np.errstate(divide="ignore"):
+        return 20.0 * np.log10(np.abs(np.asarray(x)))
 
 
 def from_db10(db):
@@ -264,15 +265,17 @@ def circular_aperture_pattern(u, taper="uniform", n_points=200):
     rho = 0.5 * (nodes + 1.0)
     wq = 0.5 * weights * rho * aperture_taper(taper, rho)
     u = np.asarray(u, dtype=float)
-    return _special.j0(np.pi * np.multiply.outer(u, rho)) @ wq / np.sum(wq)
+    return special.j0(np.pi * np.multiply.outer(u, rho)) @ wq / np.sum(wq)
 
 
 def taper_efficiency(taper, n_points=2000):
     """Aperture (taper) efficiency of a line aperture, |∫w|²/∫w² (≤ 1): the gain
-    relative to uniform illumination of the same length."""
-    x = (np.arange(n_points) + 0.5) / n_points - 0.5
-    w = aperture_taper(taper, x) if isinstance(taper, str) else np.asarray(taper, dtype=float)
-    return float(np.sum(w) ** 2 / (n_points * np.sum(w**2)))
+    relative to uniform illumination of the same length. taper is a name for
+    aperture_taper (sampled at n_points midpoints) or an array of weights, of
+    any length; both go through array_taper_efficiency."""
+    if isinstance(taper, str):
+        taper = aperture_taper(taper, (np.arange(n_points) + 0.5) / n_points - 0.5)
+    return array_taper_efficiency(np.asarray(taper, dtype=float))
 
 
 def beam_metrics(pattern, u_max=6.0, n_grid=6001):
@@ -285,14 +288,14 @@ def beam_metrics(pattern, u_max=6.0, n_grid=6001):
     u = np.linspace(0.0, u_max, n_grid)
     a = np.abs(pattern(u))
     i_half = int(np.argmax(a**2 < 0.5))
-    hpbw = 2.0 * _optimize.brentq(lambda v: abs(float(pattern(v))) ** 2 - 0.5, u[i_half - 1], u[i_half])
+    hpbw = 2.0 * optimize.brentq(lambda v: abs(float(pattern(v))) ** 2 - 0.5, u[i_half - 1], u[i_half])
     i_null = i_half + int(np.argmax(np.diff(a[i_half:]) > 0))
-    null = _optimize.minimize_scalar(lambda v: abs(float(pattern(v))),
+    null = optimize.minimize_scalar(lambda v: abs(float(pattern(v))),
                                      bounds=(u[i_null - 1], u[i_null + 1]), method="bounded",
                                      options={"xatol": 1e-10}).x
     j = i_null + int(np.argmax(a[i_null:]))
     lo, hi = u[max(j - 1, i_null)], u[min(j + 1, n_grid - 1)]
-    peak = -_optimize.minimize_scalar(lambda v: -abs(float(pattern(v))), bounds=(lo, hi),
+    peak = -optimize.minimize_scalar(lambda v: -abs(float(pattern(v))), bounds=(lo, hi),
                                       method="bounded", options={"xatol": 1e-10}).fun
     return float(hpbw), float(null), float(db20(peak))
 
@@ -348,7 +351,7 @@ def max_detection_range_attenuated(snr_required_db, one_way_db_per_km, peak_powe
                                  noise_figure_db, losses_db, temperature)
         return float(db10(snr)) - float(two_way_atmospheric_loss_db(r, one_way_db_per_km)) - snr_required_db
 
-    return float(_optimize.brentq(excess, 1e-3 * r_free, r_free)) if one_way_db_per_km > 0 else r_free
+    return float(optimize.brentq(excess, 1e-3 * r_free, r_free)) if one_way_db_per_km > 0 else r_free
 
 
 # ============================================================================
@@ -363,8 +366,8 @@ def _sphere_mie_terms(ka):
     n_max = x + 4x^{1/3} + 2) of a perfectly conducting sphere, x = ka."""
     x = float(ka)
     n = np.arange(1, int(x + 4.0 * x ** (1.0 / 3.0) + 2.0) + 1)
-    j, jp = _special.spherical_jn(n, x), _special.spherical_jn(n, x, derivative=True)
-    y, yp = _special.spherical_yn(n, x), _special.spherical_yn(n, x, derivative=True)
+    j, jp = special.spherical_jn(n, x), special.spherical_jn(n, x, derivative=True)
+    y, yp = special.spherical_yn(n, x), special.spherical_yn(n, x, derivative=True)
     h, hp = j + 1j * y, jp + 1j * yp
     return n, j / h, (j + x * jp) / (h + x * hp)
 
@@ -442,7 +445,7 @@ def swerling_detection_probability(mean_snr, pfa, case=0):
 def swerling_required_snr_db(pd, pfa, case=0):
     """Mean single-pulse SNR in dB needed for P_d at P_fa for Swerling `case`
     (root of swerling_detection_probability)."""
-    return float(_optimize.brentq(
+    return float(optimize.brentq(
         lambda s_db: float(swerling_detection_probability(from_db10(s_db), pfa, case)) - pd, -20.0, 80.0,
         xtol=1e-12))
 
@@ -489,7 +492,7 @@ def rician_pdf(r, amplitude, sigma=1.0):
     Rayleigh density. r, A, σ in the same (volt-like) units. Vectorized."""
     r = np.asarray(r, dtype=float)
     z = r * amplitude / sigma**2
-    return r / sigma**2 * np.exp(-((r - amplitude) ** 2) / (2.0 * sigma**2)) * _special.i0e(z)
+    return r / sigma**2 * np.exp(-((r - amplitude) ** 2) / (2.0 * sigma**2)) * special.i0e(z)
 
 
 def envelope_threshold(pfa, sigma=1.0):
@@ -503,7 +506,7 @@ def marcum_q(a, b):
     probability that a Rician envelope with A/σ = a exceeds b·σ
     (noncentral chi-square, 2 dof). Vectorized."""
     a, b = np.broadcast_arrays(np.asarray(a, dtype=float), np.asarray(b, dtype=float))
-    return np.where(a == 0, np.exp(-b**2 / 2.0), _stats.ncx2.sf(b**2, 2, np.where(a == 0, 1.0, a**2)))
+    return np.where(a == 0, np.exp(-b**2 / 2.0), stats.ncx2.sf(b**2, 2, np.where(a == 0, 1.0, a**2)))
 
 
 def detection_probability(snr, pfa, n_pulses=1):
@@ -513,15 +516,15 @@ def detection_probability(snr, pfa, n_pulses=1):
     The threshold of the sum of n unit-mean exponentials is the inverse
     regularized gamma function; with signal, 2·sum is noncentral χ²(2n, 2n·SNR).
     Vectorized in snr."""
-    eta = _special.gammainccinv(n_pulses, pfa)
+    eta = special.gammainccinv(n_pulses, pfa)
     s = np.asarray(snr, dtype=float)
-    return _stats.ncx2.sf(2.0 * eta, 2 * n_pulses, 2.0 * n_pulses * s)
+    return stats.ncx2.sf(2.0 * eta, 2 * n_pulses, 2.0 * n_pulses * s)
 
 
 def required_snr_db(pd, pfa, n_pulses=1):
     """Per-pulse SNR in dB for P_d at P_fa with n pulses noncoherently
     integrated (steady target, square law; root of detection_probability)."""
-    return float(_optimize.brentq(lambda s_db: float(detection_probability(from_db10(s_db), pfa, n_pulses)) - pd,
+    return float(optimize.brentq(lambda s_db: float(detection_probability(from_db10(s_db), pfa, n_pulses)) - pd,
                                   -30.0, 40.0, xtol=1e-12))
 
 
@@ -546,7 +549,7 @@ def monte_carlo_detection_probability(snr, pfa, n_trials, n_pulses=1, swerling=0
     pulse; 3, 4: the same with chi-square 4-dof power. snr = 0 measures P_fa.
     Seed rng for reproducible runs; the standard error is √(p(1 − p)/n_trials)."""
     rng = np.random.default_rng(0) if rng is None else rng
-    eta = _special.gammainccinv(n_pulses, pfa)
+    eta = special.gammainccinv(n_pulses, pfa)
     shape = (n_trials, n_pulses)
     if swerling == 0:
         power = np.full(shape, float(snr))
@@ -682,16 +685,15 @@ def instantaneous_frequency(signal, sample_rate):
 
 
 def compression_taper(name, n):
-    """Amplitude taper of length n: "rect", "hamming" (0.54 + 0.46 cos) or
-    "hann", in the symmetric form that is zero-phase about the pulse centre."""
+    """Amplitude taper of length n: "rect", "hamming" (0.54 + 0.46 cos, the
+    aperture_taper of Chapter 2) or "hann", in the symmetric form that is
+    zero-phase about the pulse centre."""
     x = (np.arange(n) - (n - 1) / 2.0) / n
     if name in (None, "rect"):
         return np.ones(n)
-    if name == "hamming":
-        return 0.54 + 0.46 * np.cos(2.0 * np.pi * x)
     if name == "hann":
         return 0.5 + 0.5 * np.cos(2.0 * np.pi * x)
-    raise ValueError(f"unknown taper {name!r}")
+    return aperture_taper(name, x)
 
 
 def pulse_compress(received, reference, window=None):
@@ -708,9 +710,9 @@ def pulse_compress(received, reference, window=None):
 
 def window_snr_loss_db(window):
     """SNR loss in dB (positive) of an amplitude taper w on a matched filter:
-    10 log₁₀(N Σw² / (Σw)²), the taper's equivalent noise bandwidth in bins."""
-    w = np.asarray(window, dtype=float)
-    return float(db10(len(w) * np.sum(w ** 2) / np.sum(w) ** 2))
+    10 log₁₀(N Σw² / (Σw)²), the taper's equivalent noise bandwidth in bins
+    (−10 log₁₀ of array_taper_efficiency)."""
+    return float(db10(1.0 / array_taper_efficiency(np.asarray(window, dtype=float))))
 
 
 def compressed_pulse_metrics(output, sample_rate, upsample=16):
@@ -834,7 +836,10 @@ def ambiguity_function(signal, sample_rate, n_doppler=None):
     For each lag the product s[n] s*[n − m] is Fourier transformed over n; the
     sum is scaled by dt = 1/fs, so |χ(0, 0)| = E = Σ|s|² dt (J at 1 Ω). Use
     n_doppler ≥ N (default: the next power of two ≥ 2N) for the full Doppler
-    period. Returns (delays in s, dopplers in Hz, χ[delay, doppler])."""
+    period. The default grid spacing fs/n_doppler need not divide a pulse
+    train's PRF, so to sample the Doppler cuts at multiples of the PRF choose
+    n_doppler with fs/n_doppler a divisor of the PRF. Returns (delays in s,
+    dopplers in Hz, χ[delay, doppler])."""
     s = np.asarray(signal, dtype=complex)
     n = len(s)
     n_doppler = 1 << (2 * n - 1).bit_length() if n_doppler is None else n_doppler
@@ -954,12 +959,18 @@ def gaussian_clutter(n_pulses, n_realizations, sigma_f, prf, power=1.0, rng=None
 
 def range_doppler_map(data, prf, window="hann"):
     """Pulse-Doppler processing: an FFT over slow time of a (n_pulses,
-    n_range) data cube, with a Hann (default) or rectangular (None) taper.
+    n_range) data cube, with a periodic Hann taper 0.5 − 0.5 cos(2πm/N)
+    ("hann", the default) or none (None or "rect"); other names raise.
     Returns (Doppler frequencies in Hz, fftshifted to −PRF/2 … PRF/2, and the
     complex map of shape (n_pulses, n_range)). Doppler bin width = PRF/N."""
     data = np.asarray(data, dtype=complex)
     n = data.shape[0]
-    w = np.ones(n) if window is None else 0.5 - 0.5 * np.cos(2.0 * np.pi * np.arange(n) / n)
+    if window in (None, "rect"):
+        w = np.ones(n)
+    elif window == "hann":
+        w = 0.5 - 0.5 * np.cos(2.0 * np.pi * np.arange(n) / n)
+    else:
+        raise ValueError(f"unknown window {window!r}")
     rd = np.fft.fftshift(np.fft.fft(data * w[:, None], axis=0), axes=0)
     return np.fft.fftshift(np.fft.fftfreq(n, 1.0 / prf)), rd
 
@@ -1043,7 +1054,7 @@ def ca_cfar_loss_db(n_ref, pfa, pd):
 
 
 def os_cfar_pfa(alpha, n_ref, k):
-    """False-alarm probability of an ordered-statistic CFAR that sets the
+    """False-alarm probability of an order-statistic CFAR that sets the
     threshold α·x_(k), x_(k) the k-th smallest of n_ref exponential reference
     cells (Rohling 1983): P_fa = Π_{i=0}^{k−1} (N − i)/(N − i + α)."""
     i = np.arange(k, dtype=float)
@@ -1115,6 +1126,14 @@ def weibull_threshold_ratio(pfa, shape):
     return np.log(1.0 / pfa) ** (2.0 / shape) / special.gamma(1.0 + 2.0 / shape)
 
 
+def weibull_exceedance(t_over_mean, shape):
+    """P(|x|² > t) for Weibull clutter of amplitude shape c, t in units of the
+    mean power: exp(−(t Γ(1 + 2/c))^(c/2)), the inverse of
+    weibull_threshold_ratio (c = 2: the Rayleigh e^(−t)). Vectorized."""
+    t = np.asarray(t_over_mean, dtype=float)
+    return np.exp(-(t * special.gamma(1.0 + 2.0 / shape)) ** (shape / 2.0))
+
+
 def k_clutter_exceedance(t_over_mean, nu):
     """P(|x|² > t) for K-distributed clutter of shape ν, t in units of the mean
     power: (2/Γ(ν)) (ν t)^(ν/2) K_ν(2√(ν t)). Vectorized."""
@@ -1166,14 +1185,28 @@ def array_factor(theta, weights, d_over_lambda, theta0=0.0):
 
 def array_beamwidth(weights, d_over_lambda, theta0=0.0):
     """Exact half-power (−3 dB) beamwidth in rad of a steered linear array,
-    from the roots of |AF|² = 1/2 on each side of θ₀ (no element pattern)."""
+    from the roots of |AF|² = 1/2 on each side of θ₀ (no element pattern).
+    Each side steps outward from θ₀ in sin θ, in steps of 0.05λ/(Nd) (a
+    twentieth of the uniform array's null-to-peak width), to the first point
+    below half power, then root-finds in that step; so any taper works.
+    Raises ValueError if the beam does not fall to half power before endfire."""
     w = np.asarray(weights, dtype=float)
     n = len(w)
     f = lambda t: abs(array_factor(t, w, d_over_lambda, theta0)) ** 2 - 0.5
-    step = 0.6 / (n * d_over_lambda)                   # well inside the first null in sin θ
-    lo = np.arcsin(max(np.sin(theta0) - step, -1.0))
-    hi = np.arcsin(min(np.sin(theta0) + step, 1.0))
-    return optimize.brentq(f, theta0, hi) - optimize.brentq(f, lo, theta0)
+    step = 0.05 / (n * d_over_lambda)
+
+    def edge(sign):
+        a = np.sin(theta0)
+        while True:
+            b = float(np.clip(a + sign * step, -1.0, 1.0))
+            if f(np.arcsin(b)) < 0.0:
+                lo, hi = sorted((np.arcsin(a), np.arcsin(b)))
+                return optimize.brentq(f, lo, hi)
+            if abs(b) >= 1.0:
+                raise ValueError("the beam does not fall to half power before endfire")
+            a = b
+
+    return edge(+1) - edge(-1)
 
 
 def array_peak_sidelobe_db(weights, oversample=64):
@@ -1190,8 +1223,9 @@ def array_peak_sidelobe_db(weights, oversample=64):
 
 def taylor_weights(n, sll_db=30.0, nbar=5):
     """Taylor amplitude taper for n elements with design sidelobe level
-    −sll_db dB and nbar nearly equal sidelobes (scipy's taylor window, peak 1)."""
-    return _ch10_windows.taylor(n, nbar=nbar, sll=sll_db, norm=False)
+    −sll_db dB and nbar nearly equal sidelobes (SciPy's taylor window with
+    norm=False: unit mean, peak ≈ 1.55 for 16 elements at −30 dB)."""
+    return windows.taylor(n, nbar=nbar, sll=sll_db, norm=False)
 
 
 def array_taper_efficiency(weights):
@@ -1203,15 +1237,21 @@ def array_taper_efficiency(weights):
 
 def grating_lobe_directions(d_over_lambda, theta0):
     """Directions (rad) of the grating lobes of a linear array with spacing d
-    (wavelengths) steered to θ₀: sin θ = sin θ₀ + m λ/d, m ≠ 0, |sin θ| ≤ 1."""
-    s = np.sin(theta0) + np.arange(-10, 11) / d_over_lambda
-    s = s[(np.abs(s) <= 1.0) & (np.arange(-10, 11) != 0)]
-    return np.arcsin(s)
+    (wavelengths) steered to θ₀: sin θ = sin θ₀ + m λ/d, m ≠ 0, |sin θ| ≤ 1
+    (every such m has |m| ≤ 2d/λ)."""
+    m_max = int(np.ceil(2.0 * d_over_lambda)) + 1
+    m = np.arange(-m_max, m_max + 1)
+    s = np.sin(theta0) + m / d_over_lambda
+    return np.arcsin(s[(np.abs(s) <= 1.0) & (m != 0)])
 
 
 def max_scan_without_grating_lobes(d_over_lambda):
     """Largest scan angle θ₀ (rad) with no grating lobe in visible space,
-    from d ≤ λ/(1 + |sin θ₀|): θ₀ = arcsin(λ/d − 1) (π/2 if d ≤ λ/2)."""
+    from d ≤ λ/(1 + |sin θ₀|): θ₀ = arcsin(λ/d − 1) (π/2 if d ≤ λ/2; 0 at
+    d = λ, where the grating lobes sit at ±90°; NaN for d > λ, where even
+    broadside has grating lobes)."""
+    if d_over_lambda > 1.0:
+        return float("nan")
     return float(np.arcsin(min(1.0 / d_over_lambda - 1.0, 1.0)))
 
 
@@ -1389,8 +1429,9 @@ def fmcw_beat_frequency(range_m, bandwidth, chirp_time):
 
 
 def fmcw_range_resolution(bandwidth):
-    """Range resolution (m) c/(2B) of a radar of swept bandwidth B (Hz)."""
-    return C_LIGHT / (2.0 * np.asarray(bandwidth, dtype=float))
+    """Range resolution (m) c/(2B) of a radar of swept bandwidth B (Hz): the
+    pulse_range_resolution of a compressed pulse of width 1/B."""
+    return pulse_range_resolution(1.0 / np.asarray(bandwidth, dtype=float))
 
 
 def fmcw_max_velocity(carrier, chirp_period):
@@ -1458,9 +1499,21 @@ def sar_range_migration(wavelength_m, range_m, antenna_length):
 
 def sar_lfm_replica(pulse_bw, pulse_width, fs):
     """Baseband LFM pulse (replica) sweeping −B/2 … +B/2 Hz over pulse_width (s),
-    sampled at fs (Hz): exp(iπ(B/τ)t²), |t| ≤ τ/2."""
+    sampled at fs (Hz): exp(iπ(B/τ)t²) at t = n/fs − τ/2. This is lfm_chirp on
+    a grid shifted by half a sample, the one sar_raw_data samples its echoes on."""
     t = np.arange(int(round(pulse_width * fs))) / fs - pulse_width / 2.0
     return np.exp(1j * np.pi * pulse_bw / pulse_width * t ** 2)
+
+
+def sar_range_compress(raw, pulse_bw, pulse_width, fs):
+    """Range compression of SAR raw data (rows = pulses, or one line): the
+    matched filter for sar_lfm_replica along the last axis, by FFT circular
+    correlation over the line length, so column n is the echo that started
+    at fast-time sample n (equal to fft_correlate away from the wrap-around)."""
+    raw = np.asarray(raw, dtype=complex)
+    rep = sar_lfm_replica(pulse_bw, pulse_width, fs)
+    n_r = raw.shape[-1]
+    return np.fft.ifft(np.fft.fft(raw, axis=-1) * np.conj(np.fft.fft(rep, n_r)), axis=-1)
 
 
 def sar_raw_data(targets, carrier, speed, prf, n_pulses, antenna_length, pulse_bw, pulse_width,
@@ -1472,7 +1525,7 @@ def sar_raw_data(targets, carrier, speed, prf, n_pulses, antenna_length, pulse_b
     LFM pulse delayed by 2R(η)/c with phase −4πR(η)/λ, R(η) = √(R₀² + (vη − x)²),
     and is received while |sin(squint)| ≤ λ/(2D) (a beam of width λ/D with flat
     gain, so the Doppler bandwidth is exactly 2v/D)."""
-    lam = C_LIGHT / carrier
+    lam = float(wavelength(carrier))
     eta = (np.arange(n_pulses) - n_pulses / 2) / prf
     t = 2.0 * r_near / C_LIGHT + np.arange(n_range) / fs
     k = pulse_bw / pulse_width
@@ -1489,19 +1542,17 @@ def sar_raw_data(targets, carrier, speed, prf, n_pulses, antenna_length, pulse_b
 
 def sar_range_doppler_image(raw, carrier, speed, prf, pulse_bw, pulse_width, fs, r_near, rcmc=True,
                             r_ref=None):
-    """Range–Doppler algorithm: range compression (matched filter, as
-    fft_correlate on each line), azimuth FFT, range-cell-migration correction
+    """Range–Doppler algorithm: range compression (sar_range_compress),
+    azimuth FFT, range-cell-migration correction
     by a range-frequency phase ramp (bulk: the shift r_ref(1/D − 1) of the
     reference range r_ref, default the swath centre), azimuth matched filter
     exp(+i4πR₀(D(f_η) − 1)/λ) with R₀ the range of each bin and
     D = √(1 − (λ f_η/(2v))²) (the constant phase −4πR₀/λ of each target is
     kept), inverse azimuth FFT. Returns the complex image, rows = azimuth
     (same η grid as the raw data), columns = slant range r_near + n c/(2 fs)."""
-    lam = C_LIGHT / carrier
+    lam = float(wavelength(carrier))
     n_az, n_r = raw.shape
-    rep = sar_lfm_replica(pulse_bw, pulse_width, fs)
-    rc = np.fft.ifft(np.fft.fft(raw, axis=1) * np.conj(np.fft.fft(rep, n_r)), axis=1)
-    rd = np.fft.fft(rc, axis=0)
+    rd = np.fft.fft(sar_range_compress(raw, pulse_bw, pulse_width, fs), axis=0)
     f_eta = np.fft.fftfreq(n_az, 1.0 / prf)
     dfac = np.sqrt(1.0 - (lam * f_eta / (2.0 * speed)) ** 2)
     r_bins = r_near + np.arange(n_r) * C_LIGHT / (2.0 * fs)
