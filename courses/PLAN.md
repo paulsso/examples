@@ -6,13 +6,13 @@ findings and fix logs. It is on the never-merged `book-work-notes` branch.
 Update the status table at every milestone, then commit and push this
 branch.
 
-## Status (last updated: radar fix stage running; PR #23 awaiting the user's merge go-ahead)
+## Status (last updated: radar done, PR #24 open; PRs #23 and #24 await the user's merge go-ahead; books starting)
 
 | Item | Branch / PR | State |
 |---|---|---|
 | quantum-mechanics, advanced-quantum-mechanics, quantum-field-theory, quantum-field-dynamics | `quantum-courses`, PR #23 | Done and verified: theory checks 339 / 386 / 239 / 257, theory_check ok, 48 notebooks run, strict site build and site tests pass, PDFs 70–80 pp. **Not merged: the user must give an explicit go-ahead for PR #23** (the permission check blocks merges without it). |
-| radar-engineering | `course-radar-engineering` (based on `quantum-courses`) | Theory assembled (290 checks), notebooks + DOCUMENTATION + README committed, registered. Reviews A and B done (`radar-engineering/review-A.md`, `review-B.md`). **Fix stage running** (FIX-BRIEF.md; log → `radar-engineering/applied.md`). Then verify, commit, push, PR, merge with go-ahead. If the fix agent was cut off: check `git diff` in the radar worktree, finish the remaining findings, re-verify. |
-| Books for the 5 courses | none yet | **Requested by the user, to start after the radar course is done.** See "Books" below. |
+| radar-engineering | `course-radar-engineering`, PR #24 (based on `quantum-courses`; merge #23 first) | Done and verified: 295 checks, theory_check ok, 12 notebooks run, strict site build (289 pages) and 39 site tests pass, PDF 74 pp. Both reviews applied (log `radar-engineering/applied.md`). **Not merged: needs the user's explicit go-ahead.** |
+| Books for the 5 courses | `books-quantum-radar` (based on `course-radar-engineering`) | **Started.** See "Books" below and `books/` in this folder. |
 
 The per-course branches `course-quantum-*` exist only locally (merged into
 `quantum-courses`); nothing else depends on them.
