@@ -55,7 +55,7 @@ The quantum oscillator has the Hamiltonian
 
 with `p = −iħ d/dx` the momentum operator of [§3.2.1](03-uncertainty.md#321-the-momentum-operator). From `ħ`, `m` and `ω` one can build exactly one length, one momentum and one energy:
 
-    x₀ = √(ħ/(mω)),     p₀ = ħ/x₀ = √(ħmω),     E₀ = ħω.
+    x₀ = √(ħ/(mω)),     p₀ = ħ/x₀ = √(ħmω),     ħω.
 
 Measuring `x` in `x₀`, `p` in `ħ/x₀`, energies in `ħω` and times in `1/ω` turns the Hamiltonian into
 
@@ -603,15 +603,15 @@ a *Poisson distribution*, the law of counts of independent random events, such a
     10.0    250    100.000000   10.000000   0.100000   0.100000
 ```
 
-One quantum on average comes with a 100% spread, a hundred quanta with 10%. A macroscopic oscillation, with `|α|²` of order `10²⁷` (Example 5.2), fluctuates by parts in `10¹³`: one way the classical world emerges from the quantum one.
+One quantum on average comes with a 100% spread, a hundred quanta with 10%. A macroscopic oscillation, with `|α|²` of order `10²⁷` (Example 5.2), fluctuates by a few parts in `10¹⁴`: one way the classical world emerges from the quantum one.
 
 #### The Coherent State in Position Space
 
-Write `α = (x₀ + ip₀)/√2`. In position space `aψ = αψ` reads `(x + d/dx)ψ = (x₀ + ip₀)ψ`, a first-order equation whose normalized solution is
+Write `α = (x_c + ip_c)/√2`, with the centre `(x_c, p_c)` in phase space (`x0` and `p0` in the code below). In position space `aψ = αψ` reads `(x + d/dx)ψ = (x_c + ip_c)ψ`, a first-order equation whose normalized solution is
 
-    ψ_α(x) = π^{−1/4} exp(−(x − x₀)²/2 + i p₀ x − i x₀p₀/2):
+    ψ_α(x) = π^{−1/4} exp(−(x − x_c)²/2 + i p_c x − i x_c p_c/2):
 
-the ground-state Gaussian moved to `x₀` and given momentum `p₀` by the plane wave `e^{ip₀x}` of [§2.1.2](02-schrodinger-equation.md#212-phase-what-can-and-cannot-be-measured). The constant phase `e^{−ix₀p₀/2}` makes it agree exactly with the number-basis sum. The module implements this as `coherent_wavefunction`:
+the ground-state Gaussian moved to `x_c` and given momentum `p_c` by the plane wave `e^{ip_c x}` of [§2.1.2](02-schrodinger-equation.md#212-phase-what-can-and-cannot-be-measured). The constant phase `e^{−ix_c p_c/2}` makes it agree exactly with the number-basis sum. The module implements this as `coherent_wavefunction`:
 
 ```python
 x0, p0 = np.sqrt(2) * alpha.real, np.sqrt(2) * alpha.imag
@@ -715,12 +715,12 @@ the equations of a cloud of points each turning rigidly, `x(t) = x cos t + p sin
 
 and the same about a moving centre. The width breathes at `2ω`, twice the orbital frequency, unless `σ² = ½`; an ellipse looks the same after half a turn, so its projection repeats twice per orbit. Such states are called *squeezed*: one quadrature is pressed below the ground-state value, at the cost of the other.
 
-**Example 5.21** (A squeezed packet breathes at 2 omega). The program takes `σ = 0.35`, half the ground-state width, displaced to `x₀ = 2√2` as in the notebook, expands it in 120 Hermite functions by quadrature, and evolves it exactly:
+**Example 5.21** (A squeezed packet breathes at 2 omega). The program takes `σ = 0.35`, half the ground-state width, displaced to `x_c = 2√2` as in the notebook, expands it in 120 Hermite functions by quadrature, and evolves it exactly:
 
 ```text
 --- Example 5.21: A squeezed packet breathes at 2 omega
-sigma = 0.35, x0 = 2 sqrt2: 120 number states hold 1.000000000000 of the norm
-     t      <x>        x0 cos t     dx        formula    dp        formula
+sigma = 0.35, x_c = 2 sqrt2: 120 number states hold 1.000000000000 of the norm
+     t      <x>        x_c cos t    dx        formula    dp        formula
   0.0000  +2.828427  +2.828427   0.350000  0.350000   1.428571  1.428571
   0.7854  +2.000000  +2.000000   1.040028  1.040028   1.040028  1.040028
   1.5708  +0.000000  +0.000000   1.428571  1.428571   0.350000  0.350000
@@ -758,7 +758,7 @@ The packet reaches the far turning point with its width intact, within a few tim
 
 <details><summary>Answer</summary>
 
-`x₀ = 0` and `p₀ = 2√2`: it starts at the centre moving right at full speed. With `arg α = π/2`, `⟨x⟩ = 2√2 sin t`, which is `2.380039` at `t = 1` and reaches `2√2` at `t = π/2`.
+`x_c = 0` and `p_c = 2√2`: it starts at the centre moving right at full speed. With `arg α = π/2`, `⟨x⟩ = 2√2 sin t`, which is `2.380039` at `t = 1` and reaches `2√2` at `t = π/2`.
 
 </details>
 
@@ -871,13 +871,13 @@ Halving `h` divides every error by 4.00 to 4.01, and the formula `−h²(2n² + 
 
 ### 5.4.2 Not Variational, and What Comes Next
 
-A method whose levels are guaranteed to lie above the true ones is called *variational*. The finite-difference method is not; it errs low. This section explains the difference, uses the known form of the error to remove it, and maps out the range of levels a given grid can be trusted for.
+A method whose levels are guaranteed to lie above the true ones is called *variational*. The finite-difference method is not; for the oscillator it errs low. This section explains the difference, uses the known form of the error to remove it, and maps out the range of levels a given grid can be trusted for.
 
 #### Levels Below the Truth
 
 The *variational principle*, which [§11.4.1](11-approximation-methods.md#1141-an-upper-bound-from-any-trial-state) develops, says that for any normalized trial function `φ`, the average `⟨φ|H|φ⟩` is at least the ground-state energy `E₀`. Expanding `φ = Σ c_n ψ_n` gives `⟨φ|H|φ⟩ = Σ |c_n|² E_n`, a weighted average of the levels, which cannot lie below the smallest. The *Rayleigh–Ritz method* restricts `H` to a finite set of basis functions and diagonalizes; each eigenvalue it gives is an upper bound to the corresponding exact level.
 
-The grid does not work this way. It does not restrict the true `H` to a subspace; it replaces `H` by a different operator, with a smaller kinetic energy, and no bound survives the change of operator. The grid levels lie below because the grid's operator is smaller, not because of any principle.
+The grid does not work this way. It does not restrict the true `H` to a subspace; it replaces `H` by a different operator, with a smaller kinetic energy, and no bound survives the change of operator. For a smooth potential like this one the grid levels lie below because the grid's kinetic operator is smaller, not because of any principle; at a step in the potential the sampling error can push them above ([§4.4.1](04-square-wells.md#441-the-grid-hamiltonian-in-a-box), Example 4.20).
 
 **Example 5.25** (Finite differences below, Rayleigh-Ritz above). For a variational comparison the program uses the eigenfunctions of the infinite well of [§4.1.1](04-square-wells.md#411-standing-waves-between-hard-walls), `√(2/L) sin(kπ(x + L/2)/L)` on `[−10, 10]`, as a basis. The kinetic energy is diagonal in that basis, `(kπ/L)²/2`, and the matrix of `x²/2` is computed by Gauss–Legendre quadrature. Diagonalizing the `K × K` matrix gives Ritz upper bounds:
 

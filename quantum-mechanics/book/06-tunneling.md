@@ -22,7 +22,7 @@ Take a potential that settles to a constant far away on both sides; set that con
 
     −½ ψ″(x) + V(x) ψ(x) = E ψ(x).
 
-Far to the left `V = 0`, the equation reads `ψ″ = −k²ψ` with `k = √(2E)`, and for `E > 0` its solutions are `e^{ikx}` and `e^{−ikx}`. Neither grows or decays. When `E < 0` the solutions are `e^{±κx}` instead, one of which blows up, and demanding that `ψ` stay finite on both sides is a condition only special energies can meet: that is how the bound-state energies of Chapter 4 were found. For `E > 0` nothing blows up, no condition is imposed, and **every** positive energy is allowed. The spectrum is continuous.
+Far to the left `V = 0`, the equation reads `ψ″ = −k²ψ` with `k = √(2E)`, and for `E > 0` its solutions are `e^{ikx}` and `e^{−ikx}`. Neither grows or decays. When `E < 0` the solutions are `e^{±κx}` instead, one of which blows up, and demanding that `ψ` stay finite on both sides is a condition only special energies can meet: that is how the bound-state energies of [Chapter 4](04-square-wells.md) were found. For `E > 0` nothing blows up, no condition is imposed, and **every** positive energy is allowed. The spectrum is continuous.
 
 The price is normalization. The wave `A e^{ikx}` has `|ψ|² = |A|²` everywhere, so over a box of length `L` its integral is `|A|² L`, which grows without bound. A plane wave describes a particle equally likely to be anywhere on an infinite line. No real particle is like that, but over the region where the scattering happens a very long wave train looks exactly like a plane wave. In SI the wave number is `k = √(2mE)/ħ`, the wavelength `λ = 2π/k`, and the speed `v = ħk/m`.
 
@@ -52,7 +52,7 @@ This is the trade-off between a drum hit and a sustained note: a short click con
      50   0.010000   0.010000      0.020000
 ```
 
-A packet of width 2, a third of a wavelength, has an energy spread of 50%: a "click" that probes many energies at once. A packet of width 50, eight wavelengths, has a spread of 2%, and for most purposes it *is* a plane wave of energy `E₀`.
+A packet of width 2, a third of a wavelength, has an energy spread of 50%: a "click" that probes many energies at once. A packet of width 50, eight wavelengths, has a spread of 2%, and it is practically a plane wave of energy `E₀`.
 
 #### Probability Current of a Plane Wave
 
@@ -64,7 +64,7 @@ the rate at which probability flows past the point `x`, in probability per unit 
 
     j = ħk|A|²/m = v |A|².
 
-The current is the density `|A|²` times the speed `v = ħk/m`, the same law as for cars on a road: the number passing a checkpoint per hour is the number per kilometre times the speed.
+The current is the density `|A|²` times the speed `v = ħk/m`, the same law as for cars on a road (cars per kilometre times speed).
 
 The current, not the density, is what a detector counts. A counter far to the right of a barrier clicks at a rate proportional to the transmitted current, one far to the left counts the reflected current. So we define
 
@@ -161,7 +161,7 @@ psi = 0.3 e^(x) + e^(0.5i) e^(-x): j from -0.28765532 to -0.28765532
 
 The mixture carries `2κ Im(a b*) = −2(0.3) sin 0.5 = −0.2877` at every point, although `|ψ|²` varies across the interval. The sign is negative, so probability flows to the left; reversing the relative phase reverses the flow. The phase between the two exponentials, invisible in the density, carries the particle through.
 
-The optical analogy, met in [§4.2.1](04-square-wells.md#421-inside-outside-and-the-matching-conditions), is **frustrated total internal reflection**. Light in glass striking the surface beyond the critical angle is totally reflected, and the evanescent field that leaks into the air carries no energy. Bring a second prism within a fraction of a wavelength, and light appears in it, transmitted across a gap it could not cross as a ray. The field in the gap is a mixture of growing and decaying exponentials, like `ψ` under a barrier. Section 6.3.1 computes the quantum version.
+The optical analogy, met in [§4.2.1](04-square-wells.md#421-inside-outside-and-the-matching-conditions), is **frustrated total internal reflection**. Light in glass striking the surface beyond the critical angle is totally reflected, and the evanescent field that leaks into the air carries no energy. Bring a second prism within a fraction of a wavelength, and light appears in it, transmitted across a gap it could not cross as a ray. The field in the gap is a mixture of growing and decaying exponentials, like `ψ` under a barrier. [§6.3.1](#631-tunnelling-below-the-top) computes the quantum version.
 
 #### Exercises
 
@@ -169,7 +169,7 @@ The optical analogy, met in [§4.2.1](04-square-wells.md#421-inside-outside-and-
 
 <details><summary>Answer</summary>
 
-`cos(kx)` is real, so `ψ*ψ′` is real and `j = 0`. Writing `cos kx = (e^{ikx} + e^{−ikx})/2` shows equal incident and reflected waves, `|r| = 1`, so `R = 1` and the net current vanishes. The program confirms `max |j| < 10⁻¹³` on a grid. Bound states (Chapters 4 and 5) can be chosen real and carry no current.
+`cos(kx)` is real, so `ψ*ψ′` is real and `j = 0`. Writing `cos kx = (e^{ikx} + e^{−ikx})/2` shows equal incident and reflected waves, `|r| = 1`, so `R = 1` and the net current vanishes. The program confirms `max |j| < 10⁻¹³` on a grid. Bound states ([Chapters 4](04-square-wells.md) and [5](05-harmonic-oscillator.md)) can be chosen real and carry no current.
 
 </details>
 
@@ -221,7 +221,7 @@ The transmitted amplitude is **larger than 1**. The wave slows down at the step,
 
 #### R, T and the Flux Factor
 
-Section 6.1.2 showed that the probabilities are `R = |r|²` and `T = (k₂/k₁)|t|²`. For the step,
+[§6.1.2](#612-the-continuity-equation-and-r--t--1) showed that the probabilities are `R = |r|²` and `T = (k₂/k₁)|t|²`. For the step,
 
     R = (k₁ − k₂)²/(k₁ + k₂)²,     T = (k₂/k₁)·4k₁²/(k₁ + k₂)² = 4k₁k₂/(k₁ + k₂)².
 
@@ -300,7 +300,7 @@ Below the step the wave number on the right is imaginary, `k₂ = iκ` with `κ 
 
     r = (k − iκ)/(k + iκ),       t = 2k/(k + iκ),
 
-with `k = k₁`. The numerator and denominator of `r` are complex conjugates, so they have the same modulus: **`|r| = 1` exactly**. Every particle is reflected, `R = 1`, and `T = 0` because the evanescent wave carries no current (Section 6.1.2). Write `k + iκ = ρe^{iα}` with `tan α = κ/k`. Then `r = e^{−iα}/e^{iα} = e^{−2iα}`, a pure phase:
+with `k = k₁`. The numerator and denominator of `r` are complex conjugates, so they have the same modulus: **`|r| = 1` exactly**. Every particle is reflected, `R = 1`, and `T = 0` because the evanescent wave carries no current ([§6.1.2](#612-the-continuity-equation-and-r--t--1)). Write `k + iκ = ρe^{iα}` with `tan α = κ/k`. Then `r = e^{−iα}/e^{iα} = e^{−2iα}`, a pure phase:
 
     r = e^{−2i arctan(κ/k)}.
 
@@ -320,7 +320,7 @@ At `E = V₀/2`, `κ = k` and `r = (1 − i)/(1 + i) = −i`, a quarter-period d
 
 #### Penetration into the Forbidden Region
 
-The density inside the step is `|t|² e^{−2κx}`. Over the **penetration depth** `1/κ` the amplitude falls by a factor `e` and the density by `e²`; [§4.2.1](04-square-wells.md#421-inside-outside-and-the-matching-conditions) met the same tails outside a finite well. The particle has a nonzero density where its kinetic energy `E − V` would be negative, yet no measurement finds a negative kinetic energy. To catch the particle within a depth `1/κ`, a measurement must localize it to that width and so, by the uncertainty principle of Chapter 3, give it momentum of order `ħκ`, a kinetic energy of order `ħ²κ²/2m = V₀ − E`: exactly enough to make up the deficit.
+The density inside the step is `|t|² e^{−2κx}`. Over the **penetration depth** `1/κ` the amplitude falls by a factor `e` and the density by `e²`; [§4.2.1](04-square-wells.md#421-inside-outside-and-the-matching-conditions) met the same tails outside a finite well. The particle has a nonzero density where its kinetic energy `E − V` would be negative, yet no measurement finds a negative kinetic energy. To catch the particle within a depth `1/κ`, a measurement must localize it to that width and so, by the uncertainty principle of [§3.3.2](03-uncertainty.md#332-robertsons-inequality), give it momentum of order `ħκ`, a kinetic energy of order `ħ²κ²/2m = V₀ − E`: exactly enough to make up the deficit.
 
 **Example 6.10** (How far the wave gets in). An electron with 1 eV meets a step of 2 eV. Then `V₀ − E = E`, so `κ = k`, and the module (in SI, with `mass=M_E, hbar=HBAR`) gives `t = 2k/(k + ik) = 1 − i`:
 
@@ -386,7 +386,7 @@ The trial solution now has three regions:
     0 < x < a:  C e^{κx} + D e^{−κx},
     x > a:      t e^{ikx},
 
-with `k = √(2mE)/ħ` outside and `κ = √(2m(V₀ − E))/ħ` inside. Four unknowns, `r`, `C`, `D`, `t`, meet four conditions: `ψ` and `ψ′` continuous at each edge. Inside, both exponentials are kept: the region is finite, so neither blows up, and Section 6.1.2 showed that a mixture is needed to carry current.
+with `k = √(2mE)/ħ` outside and `κ = √(2m(V₀ − E))/ħ` inside. Four unknowns, `r`, `C`, `D`, `t`, meet four conditions: `ψ` and `ψ′` continuous at each edge. Inside, both exponentials are kept: the region is finite, so neither blows up, and [§6.1.2](#612-the-continuity-equation-and-r--t--1) showed that a mixture is needed to carry current.
 
 The algebra is cleanest if one works from the right, where only `t` is unknown. At `x = a`,
 
@@ -428,11 +428,11 @@ The two agree, and `|r|² + |t|² = 1` without having been imposed. A barrier ab
 
 #### Tunnelling and Frustrated Total Internal Reflection
 
-The word **tunnelling** describes the result, not a mechanism: the particle appears beyond a hill as if it had gone through a tunnel, but it is never observed "halfway through" with negative kinetic energy (Section 6.2.2). What happens is the two-prism effect of Section 6.1.2. The evanescent wave has not died out at the far edge, where it turns back into a travelling wave, and the current is carried by the phase between the growing and decaying exponentials. Close two prisms to a fraction of a wavelength and light crosses; thin a barrier to a fraction of `1/κ` and electrons cross.
+The word **tunnelling** describes the result, not a mechanism: the particle appears beyond a hill as if it had gone through a tunnel, but it is never observed "halfway through" with negative kinetic energy ([§6.2.2](#622-below-the-step-total-reflection-and-penetration)). What happens is the two-prism effect of [§6.1.2](#612-the-continuity-equation-and-r--t--1). The evanescent wave has not died out at the far edge, where it turns back into a travelling wave, and the current is carried by the phase between the growing and decaying exponentials. Close two prisms to a fraction of a wavelength and light crosses; thin a barrier to a fraction of `1/κ` and electrons cross.
 
 At `E = V₀/2`, `κ = k` and the formula collapses to `T = 1/cosh²(κa)`.
 
-**Example 6.13** (An electron at a thin barrier). An electron at 1 eV meets a 2 eV barrier. The program calls `transfer_matrix_scattering` (Section 6.4.1) in SI units and compares it with `1/cosh²(κa)`:
+**Example 6.13** (An electron at a thin barrier). An electron at 1 eV meets a 2 eV barrier. The program calls `transfer_matrix_scattering` ([§6.4.1](#641-transfer-matrices-for-any-staircase)) in SI units and compares it with `1/cosh²(κa)`:
 
 ```text
 --- Example 6.13: An electron at a thin barrier (SI)
@@ -443,7 +443,7 @@ E = 1 eV, V0 = 2 eV: kappa = 5.1232 /nm
    1.00    1.419393e-04          1.419393e-04
 ```
 
-A quarter-nanometre barrier, about one atom, passes 27% of the electrons, half a nanometre 2.4%, a full nanometre 0.014%. Doubling the width from 0.5 to 1 nm divides `T` not by 2 but by 166. That exponential sensitivity is the story of tunnelling technology: a tunnel junction in a superconducting circuit or a magnetic memory cell is an oxide layer one or two nanometres thick, whose resistance is set by its thickness to the ångström.
+A quarter-nanometre barrier, about one atom, passes 27% of the electrons, half a nanometre 2.4%, a full nanometre 0.014%. Doubling the width from 0.5 to 1 nm divides `T` not by 2 but by 166. That exponential sensitivity is the story of tunnelling technology: a tunnel junction in a superconducting circuit is an oxide layer one or two nanometres thick, whose resistance is set by its thickness to the ångström.
 
 #### The Thick-Barrier Limit
 
@@ -488,7 +488,7 @@ The current changes by a factor of almost 9 per ångström, so a feedback loop t
 
 <details><summary>Answer</summary>
 
-As `E → V₀` from below, `κ → 0` and `sinh κa ≈ κa`, so `sinh²(κa)/(V₀ − E) → κ²a²/(V₀ − E) = 2ma²/ħ²`. From above, `sin²(qa)/(E − V₀) → q²a²/(E − V₀) = 2ma²/ħ²` (Section 6.3.2). Both give `T → 1/(1 + mV₀a²/(2ħ²))`, which is `2/3 = 0.666667` here. `barrier_transmission` uses this value at `E = V₀`, where its branches would divide by zero; `transfer_matrix_scattering` at `E = V₀ ± 10⁻⁷` gives 0.66666670 and 0.66666663, within `4×10⁻⁸` of the limit.
+As `E → V₀` from below, `κ → 0` and `sinh κa ≈ κa`, so `sinh²(κa)/(V₀ − E) → κ²a²/(V₀ − E) = 2ma²/ħ²`. From above, `sin²(qa)/(E − V₀) → q²a²/(E − V₀) = 2ma²/ħ²` ([§6.3.2](#632-above-the-top-transmission-resonances)). Both give `T → 1/(1 + mV₀a²/(2ħ²))`, which is `2/3 = 0.666667` here. `barrier_transmission` uses this value at `E = V₀`, where its branches would divide by zero; `transfer_matrix_scattering` at `E = V₀ ± 10⁻⁷` gives 0.66666670 and 0.66666663, within `4×10⁻⁸` of the limit.
 
 </details>
 
@@ -514,7 +514,7 @@ For `E > V₀` a classical particle always passes. The wave is reflected at both
 
 #### The sin² Formula
 
-Above the top the wave number inside is real, `q = √(2m(E − V₀))/ħ`. Nothing in the derivation of Section 6.3.1 needs redoing. Replace `κ` by `iq`: then `sinh(κa) = sinh(iqa) = i sin(qa)`, so `sinh²(κa) = −sin²(qa)`, while `V₀ − E = −(E − V₀)`. The two sign changes cancel, and
+Above the top the wave number inside is real, `q = √(2m(E − V₀))/ħ`. Nothing in the derivation of [§6.3.1](#631-tunnelling-below-the-top) needs redoing. Replace `κ` by `iq`: then `sinh(κa) = sinh(iqa) = i sin(qa)`, so `sinh²(κa) = −sin²(qa)`, while `V₀ − E = −(E − V₀)`. The two sign changes cancel, and
 
     T = [ 1 + V₀² sin²(qa) / (4E(E − V₀)) ]⁻¹,     E > V₀.
 
@@ -556,7 +556,7 @@ The energies `E_n − V₀ = n²π²ħ²/(2ma²)` are also exactly the levels of
 
 `T` is 1 to ten digits at each resonance, where the wavelengths are 2, 1 and 2/3 times the width. Between the first two `T` dips only to 0.973, and the dip lies below the midpoint `qa = 3π/2` because the prefactor `V₀²/(4E(E − V₀))` falls with energy. In the notebook's plot the barrier with `a = 2` tunnels less than `a = 1` below the top and oscillates faster above it, as `n²/a²` says.
 
-In three dimensions the same physics produces the **Ramsauer–Townsend effect**: electrons of about 1 eV pass through argon or xenon gas almost without scattering, because the wave crossing each atom's attractive well picks up just the phase for the scattered waves to cancel (Exercise 6.13 is a one-dimensional version).
+In three dimensions the same physics produces the **Ramsauer–Townsend effect**: electrons of a fraction of an electronvolt pass through argon or xenon gas almost without scattering, because the wave crossing each atom's attractive well picks up just the phase for the scattered waves to cancel (Exercise 6.13 is a one-dimensional version).
 
 #### Exercises
 
@@ -769,7 +769,7 @@ In a crude model the alpha rattles inside at speed `v`, hits the wall every `2R/
   lifetime ratio U/Po: estimate 1.1e+25, measured 4.7e+23, off by a factor 23
 ```
 
-The nuclei have similar sizes and charges, but polonium's alpha has twice the energy, so its turning point is less than half as far and its exponent is 40 instead of 97. The difference, a factor `e^{57} ≈ 10²⁴` in the tunnelling probability, is why uranium-238 lives 4.5 billion years and polonium-212 about 0.3 microseconds. The absolute lifetimes come out too long, by 10⁴ and 400, because the model is crude and a 10% change in `G` moves `τ` by orders of magnitude. The *ratio*, across 24 orders of magnitude, is right to within a factor of 23.
+The nuclei have similar sizes and charges, but polonium's alpha has twice the energy, so its turning point is less than half as far and its exponent is 40 instead of 97. The difference, a factor `e^{57} ≈ 7 × 10²⁴` in the tunnelling probability, is why uranium-238 lives 4.5 billion years and polonium-212 about 0.3 microseconds. The absolute lifetimes come out too long, by 10⁴ and 400, because the model is crude and a 10% change in `G` moves `τ` by orders of magnitude. The *ratio*, across 24 orders of magnitude, is right to within a factor of 23.
 
 #### Exercises
 

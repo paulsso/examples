@@ -10,7 +10,7 @@ The chapter collects what [Chapter 2](02-schrodinger-equation.md) and [Chapter 3
 
 ## 7.1 Kets, Bras and Bases
 
-A quantum state is a vector in a complex vector space. Section 7.1.1 defines kets, bras and the inner product. Section 7.1.2 introduces the completeness relation, which turns operator equations into matrix equations, and uses it to change basis. The wave function of [Chapter 2](02-schrodinger-equation.md#21-the-wave-function-and-the-born-rule) reappears as the components of a ket in one particular basis.
+A quantum state is a vector in a complex vector space. [§7.1.1](#711-states-as-vectors) defines kets, bras and the inner product. [§7.1.2](#712-completeness-and-change-of-basis) introduces the completeness relation, which turns operator equations into matrix equations, and uses it to change basis. The wave function of [§2.1](02-schrodinger-equation.md#21-the-wave-function-and-the-born-rule) reappears as the components of a ket in one particular basis.
 
 ### 7.1.1 States as Vectors
 
@@ -32,7 +32,7 @@ with the left vector's components conjugated. Three properties define it:
 
 The second property forces the first slot to be *antilinear*: `⟨aφ|ψ⟩ = a*⟨φ|ψ⟩`. It also makes `⟨ψ|ψ⟩` real, so the **norm** `‖ψ‖ = √⟨ψ|ψ⟩` is a genuine length. A state is **normalized** if `⟨ψ|ψ⟩ = 1`, and two states are **orthogonal** if `⟨φ|ψ⟩ = 0`.
 
-Why the conjugate? Without it the vector `(1, i)` would have "length" `1² + i² = 0`. The conjugate makes `⟨ψ|ψ⟩ = Σ|ψ_j|²`, a sum of non-negative numbers, which is the total probability of the Born rule. For wave functions the sum becomes the integral of [Chapter 2](02-schrodinger-equation.md), `⟨φ|ψ⟩ = ∫ φ*(x) ψ(x) dx`. This is the physicists' convention, linear in the second slot; many mathematics texts use the mirror image.
+Why the conjugate? Without it the vector `(1, i)` would have "length" `1² + i² = 0`. The conjugate makes `⟨ψ|ψ⟩ = Σ|ψ_j|²`, a sum of non-negative numbers, which is the total probability of the Born rule. For wave functions the sum becomes the integral of [Chapter 2](02-schrodinger-equation.md), `⟨φ|ψ⟩ = ∫ φ*(x) ψ(x) dx`.
 
 **Example 7.1** (Inner products in C^3). Take `|ψ⟩ = (1, i, 1 − i)/2` and `|φ⟩ = (1, 1, i)/√3`. By hand, `⟨ψ|ψ⟩ = (1 + 1 + 2)/4 = 1` and `⟨φ|φ⟩ = (1 + 1 + 1)/3 = 1`, so both are normalized. The overlap is
 
@@ -78,7 +78,7 @@ Multiplying the ket by `c = 2i` multiplies the bra by `c* = −2i`, so `⟨2iχ|
 rank of |psi><chi| = 1,  Tr |psi><chi| = 0.67082039+0.00000000i
 ```
 
-`|ψ⟩⟨χ|` sends `|χ⟩` to `|ψ⟩` and every ket orthogonal to `|χ⟩` to zero: it recognizes one direction and replaces it by another. When the two directions are the same, it is the projector of Section 7.2.2.
+`|ψ⟩⟨χ|` sends `|χ⟩` to `|ψ⟩` and every ket orthogonal to `|χ⟩` to zero: it recognizes one direction and replaces it by another. When the two directions are the same, it is the projector of [§7.2.2](#722-the-spectral-theorem-and-functions-of-operators).
 
 #### Rays and the Born Rule in Dirac Notation
 
@@ -86,7 +86,7 @@ rank of |psi><chi| = 1,  Tr |psi><chi| = 0.67082039+0.00000000i
 
     P(n) = |⟨n|ψ⟩|²,
 
-and the probabilities add to one because `|ψ⟩` is normalized (Section 7.1.2 shows why). [§3.1.2](03-uncertainty.md#312-the-measurement-postulate) met this rule as the measurement postulate. Multiplying `|ψ⟩` by a **global phase** `e^{iα}` changes no probability, since `|⟨n|e^{iα}ψ⟩|² = |e^{iα}|²|⟨n|ψ⟩|² = |⟨n|ψ⟩|²`. All the vectors `e^{iα}|ψ⟩` describe the same physical state, and the state is really the whole set, called a **ray**. A **relative phase**, a phase on one component and not the others, is different. It changes the state, and some measurement can detect it, although measurements in the original basis cannot.
+and the probabilities add to one because `|ψ⟩` is normalized ([§7.1.2](#712-completeness-and-change-of-basis) shows why). [§3.1.2](03-uncertainty.md#312-the-measurement-postulate) met this rule as the measurement postulate. Multiplying `|ψ⟩` by a **global phase** `e^{iα}` changes no probability, since `|⟨n|e^{iα}ψ⟩|² = |e^{iα}|²|⟨n|ψ⟩|² = |⟨n|ψ⟩|²`. All the vectors `e^{iα}|ψ⟩` describe the same physical state, and the state is really the whole set, called a **ray**. A **relative phase**, a phase on one component and not the others, is different. It changes the state, and some measurement can detect it, although measurements in the original basis cannot.
 
 Picture a pair of clocks. A global phase turns both hands by the same angle, and nothing that compares the clocks can notice. A relative phase turns one hand only, and a comparison (an interference experiment, like the double slit of [§1.4.1](01-planck-and-photons.md#141-the-two-slit-pattern)) sees it.
 
@@ -102,7 +102,7 @@ probability of |+i> = (|1> + i|2>)/sqrt2:
   psi 0.5000   e^(0.7i) psi 0.5000   psi' 0.0000
 ```
 
-In the original basis `|ψ⟩` and `|ψ′⟩` look identical; along `|+i⟩` one gives the outcome half the time and the other never. Section 7.4.3 returns to this distinction: it is why eigenvectors from two programs can disagree while both are correct.
+In the original basis `|ψ⟩` and `|ψ′⟩` look identical; along `|+i⟩` one gives the outcome half the time and the other never. [§7.4.3](#743-eigenvectors-have-no-phase) returns to this distinction: it is why eigenvectors from two programs can disagree while both are correct.
 
 #### Exercises
 
@@ -174,7 +174,7 @@ The wave function of [Chapter 2](02-schrodinger-equation.md) is the list of comp
 
     φ(p) = ⟨p|ψ⟩ = ∫ ⟨p|x⟩⟨x|ψ⟩ dx = (2πħ)^{−1/2} ∫ e^{−ipx/ħ} ψ(x) dx.
 
-This is the Fourier transform of [§3.2.2](03-uncertainty.md#322-momentum-space), now with a meaning: a change of basis. A piece of music is the same whether stored as a waveform or as a spectrum; the Fourier transform only rewrites it in the other basis.
+This is the Fourier transform of [§3.2.2](03-uncertainty.md#322-momentum-space), now with a meaning: a change of basis. A piece of music can be stored as a waveform or as a spectrum.
 
 **Example 7.5** (The momentum wave function as a change of basis). For the packet `gaussian_packet(x, 1, 2)` of [§2.3.1](02-schrodinger-equation.md#231-solving-the-free-particle-in-fourier-space) (`σ₀ = 1`, `k₀ = 2`, `ħ = 1`), the program sums the change-of-basis integral over 1601 points on `[−20, 20]` with the kernel `⟨p|x_j⟩ = e^{−ipx_j}/√(2π)`, compares with the closed form `φ(p) = (2σ₀²/π)^{1/4} e^{−σ₀²(p − k₀)²}`, and also uses the FFT-based `momentum_distribution`:
 
@@ -247,7 +247,7 @@ In the new basis `σ_z` has become `σ_x`: the operator did not change, only the
 
 ## 7.2 Hermitian Operators and the Spectral Theorem
 
-[§3.1](03-uncertainty.md#31-observables-are-hermitian-operators) postulated that observables are Hermitian operators. This sub chapter explains why they are the right objects: their eigenvalues are real, so they can be measurement results, and their eigenvectors form an orthonormal basis, the **spectral theorem**. Section 7.2.1 proves the first fact. Section 7.2.2 states the theorem and uses it to define functions of operators, of which the time-evolution operator of Sub chapter 7.3 is the most important.
+[§3.1](03-uncertainty.md#31-observables-are-hermitian-operators) postulated that observables are Hermitian operators. This sub chapter explains why they are the right objects: their eigenvalues are real, so they can be measurement results, and their eigenvectors form an orthonormal basis, the **spectral theorem**. [§7.2.1](#721-hermitian-operators) proves the first fact. [§7.2.2](#722-the-spectral-theorem-and-functions-of-operators) states the theorem and uses it to define functions of operators, of which the time-evolution operator of [§7.3](#73-time-evolution-and-unitary-operators) is the most important.
 
 ### 7.2.1 Hermitian Operators
 
@@ -363,7 +363,7 @@ The spectral theorem adds that a Hermitian operator on an `N`-dimensional space 
 
     A = Σ_n a_n |n⟩⟨n|.
 
-The formula follows from completeness: `A = A·1 = Σ_n A|n⟩⟨n| = Σ_n a_n|n⟩⟨n|`. The hard part is the existence of the basis, proved by induction on the dimension: `A` has at least one eigenvector (its characteristic polynomial has a root), a Hermitian `A` maps the subspace orthogonal to it into itself, and the argument repeats there. Within a degenerate eigenspace the eigenvectors can be chosen orthogonal by Gram–Schmidt; Section 7.4.3 returns to the freedom in that choice.
+The formula follows from completeness: `A = A·1 = Σ_n A|n⟩⟨n| = Σ_n a_n|n⟩⟨n|`. The hard part is the existence of the basis, proved by induction on the dimension: `A` has at least one eigenvector (its characteristic polynomial has a root), a Hermitian `A` maps the subspace orthogonal to it into itself, and the argument repeats there. Within a degenerate eigenspace the eigenvectors can be chosen orthogonal by Gram–Schmidt; [§7.4.3](#743-eigenvectors-have-no-phase) returns to the freedom in that choice.
 
 In matrix language `A = VDV†`, with `D = diag(a_1, …, a_N)` and the eigenvectors as the columns of the unitary `V`. A graphic equalizer is a good picture: it splits sound into frequency bands (the eigenvectors), multiplies each band by its own gain (the eigenvalue), and adds the bands back together.
 
@@ -410,7 +410,7 @@ In the equalizer picture, `f` changes each gain from `a_n` to `f(a_n)`. For poly
 
     f(B) = f(1) (1 + B)/2 + f(−1) (1 − B)/2,
 
-since `(1 ± B)/2` are the projectors onto the two eigenspaces. For `f(b) = e^{iθb}` this is `e^{iθB} = cos θ · 1 + i sin θ · B`, a matrix version of Euler's formula. The Pauli matrices square to 1, and so does the `n̂·σ` of Section 7.4.1, so this identity will produce the Rabi propagator there and the spin rotations of [§8.4.2](08-spin.md#842-rotations-of-spinors).
+since `(1 ± B)/2` are the projectors onto the two eigenspaces. For `f(b) = e^{iθb}` this is `e^{iθB} = cos θ · 1 + i sin θ · B`, a matrix version of Euler's formula. The Pauli matrices square to 1, and so does the `n̂·σ` of [§7.4.1](#741-rabi-oscillations), so this identity will produce the Rabi propagator there and the spin rotations of [§8.4.2](08-spin.md#842-rotations-of-spinors).
 
 **Example 7.12** (Functions of an operator). The program computes `e^{0.8iσ_x}` from the spectral formula, the closed form and 39 Taylor terms, shows the trap of `np.exp` applied entry by entry, and takes the square root of `A = H − (E_1 − 1)·1`, whose eigenvalues are at least 1:
 
@@ -452,7 +452,7 @@ With `f(b) = e^b`, `e^{σ_x} = cosh 1 · 1 + sinh 1 · σ_x = [[1.5430806, 1.175
 
 ## 7.3 Time Evolution and Unitary Operators
 
-Time evolution is described by a unitary operator, which turns the state vector without changing its length. Section 7.3.1 shows that the Schrödinger equation is solved by `U(t) = e^{−iHt/ħ}`, builds it from the spectral theorem as `unitary_propagator` does, and checks it against an independent algorithm. Section 7.3.2 looks at the dynamics in the energy basis, and at what happens when the evolution is chopped into time steps.
+Time evolution is described by a unitary operator, which turns the state vector without changing its length. [§7.3.1](#731-unitary-operators-and-the-propagator) shows that the Schrödinger equation is solved by `U(t) = e^{−iHt/ħ}`, builds it from the spectral theorem as `unitary_propagator` does, and checks it against an independent algorithm. [§7.3.2](#732-dynamics-in-the-energy-basis) looks at the dynamics in the energy basis, and at what happens when the evolution is chopped into time steps.
 
 ### 7.3.1 Unitary Operators and the Propagator
 
@@ -464,7 +464,7 @@ An operator `U` is **unitary** if `U†U = UU† = 1`, that is, if its inverse i
 
     ⟨Uφ|Uψ⟩ = ⟨φ|U†U|ψ⟩ = ⟨φ|ψ⟩,
 
-so all inner products, and with them all norms and all transition probabilities `|⟨φ|ψ⟩|²`, are unchanged. In a basis, the columns of a unitary matrix are orthonormal, and so are its rows. The change-of-basis matrix `S` of Section 7.1.2 is unitary for this reason: its rows are the bras of an orthonormal basis.
+so all inner products, and with them all norms and all transition probabilities `|⟨φ|ψ⟩|²`, are unchanged. In a basis, the columns of a unitary matrix are orthonormal, and so are its rows. The change-of-basis matrix `S` of [§7.1.2](#712-completeness-and-change-of-basis) is unitary for this reason: its rows are the bras of an orthonormal basis.
 
 Unitary and Hermitian operators are close relatives. Both are diagonalized by an orthonormal basis, and their eigenvalues lie on the unit circle and on the real line respectively. If `A` is Hermitian, `e^{iA}` is unitary, as a real angle generates the rotation `e^{iθ}` of the complex plane.
 
@@ -494,7 +494,7 @@ Each component keeps its modulus and turns its phase at the rate `E_n/ħ`. Putti
     |ψ(t)⟩ = Σ_n e^{−iE_n t/ħ} |n⟩⟨n|ψ(0)⟩ = U(t)|ψ(0)⟩,
     U(t) = e^{−iHt/ħ} = Σ_n e^{−iE_n t/ħ} |n⟩⟨n|.
 
-The **propagator** `U(t)` is the function `f(E) = e^{−iEt/ħ}` of `H`, in the sense of Section 7.2.2. Its properties follow directly from the formula:
+The **propagator** `U(t)` is the function `f(E) = e^{−iEt/ħ}` of `H`, in the sense of [§7.2.2](#722-the-spectral-theorem-and-functions-of-operators). Its properties follow directly from the formula:
 
 - **Unitary.** `U†U = Σ_n |e^{−iE_n t/ħ}|² |n⟩⟨n| = Σ_n |n⟩⟨n| = 1`, because the `E_n` are real. This is why `H` must be Hermitian: total probability is conserved.
 - **Group property.** `U(t₁)U(t₂) = U(t₁ + t₂)`, since the exponentials multiply. Evolving for `t₁` and then for `t₂` is evolving for `t₁ + t₂`.
@@ -634,7 +634,7 @@ In the energy basis the step multiplies component `n` by `(1 − ix)/(1 + ix)` w
 
 ## 7.4 The Driven Two-Level System
 
-With two states the spectral theorem can be carried out by hand. Section 7.4.1 drives a transition with an oscillating field and derives Rabi's formula. Section 7.4.2 couples two levels with a static term and finds that they refuse to cross. Section 7.4.3 deals with a fact the first two lean on: an eigenvector is defined only up to a phase.
+With two states the spectral theorem can be carried out by hand. [§7.4.1](#741-rabi-oscillations) drives a transition with an oscillating field and derives Rabi's formula. [§7.4.2](#742-avoided-crossings) couples two levels with a static term and finds that they refuse to cross. [§7.4.3](#743-eigenvectors-have-no-phase) deals with a fact the first two lean on: an eigenvector is defined only up to a phase.
 
 ### 7.4.1 Rabi Oscillations
 
@@ -646,7 +646,7 @@ In the basis `(|g⟩, |e⟩)`, with the energy of `|g⟩` set to zero, the Hamil
 
     H(t) = ħω₀ |e⟩⟨e| + ħΩ cos(ωt) (|g⟩⟨e| + |e⟩⟨g|).
 
-The coupling `ħΩ` is the dipole moment times the field amplitude, and `Ω` is the **Rabi frequency**. The **detuning** is `Δ = ω − ω₀`. Because `H` depends on time, two steps are needed before the propagator of Sub chapter 7.3 applies. The first is a **rotating frame**: write the state as `|ψ⟩ = c_g|g⟩ + c_e e^{−iωt}|e⟩`, taking out of the excited amplitude a phase that turns at the drive frequency. Substituting into the Schrödinger equation and using `cos ωt = (e^{iωt} + e^{−iωt})/2` gives
+The coupling `ħΩ` is the dipole moment times the field amplitude, and `Ω` is the **Rabi frequency**. The **detuning** is `Δ = ω − ω₀`. Because `H` depends on time, two steps are needed before the propagator of [§7.3](#73-time-evolution-and-unitary-operators) applies. The first is a **rotating frame**: write the state as `|ψ⟩ = c_g|g⟩ + c_e e^{−iωt}|e⟩`, taking out of the excited amplitude a phase that turns at the drive frequency. Substituting into the Schrödinger equation and using `cos ωt = (e^{iωt} + e^{−iωt})/2` gives
 
     i dc_g/dt = (Ω/2)(1 + e^{−2iωt}) c_e,
     i dc_e/dt = −Δ c_e + (Ω/2)(1 + e^{2iωt}) c_g.
@@ -679,7 +679,7 @@ The rotating-frame Hamiltonian has the form `(ħW/2) n̂·σ` with the unit vect
 
     (n̂·σ)² = (1/W²) [[Δ, Ω], [Ω, −Δ]]² = ((Δ² + Ω²)/W²) · 1 = 1,
 
-so `n̂·σ` is one of the operators with `B² = 1` of Section 7.2.2. With `θ = −Wt/2` the identity `e^{iθB} = cos θ + i sin θ B` gives the propagator in closed form:
+so `n̂·σ` is one of the operators with `B² = 1` of [§7.2.2](#722-the-spectral-theorem-and-functions-of-operators). With `θ = −Wt/2` the identity `e^{iθB} = cos θ + i sin θ B` gives the propagator in closed form:
 
     U(t) = e^{−iHt/ħ} = cos(Wt/2) · 1 − i sin(Wt/2) n̂·σ.
 
@@ -789,7 +789,7 @@ with a real parameter `ε` (an applied field, a distance between atoms) and a co
 
 The gap has its minimum `2|V|` at `ε = 0` and approaches `|ε|` far away. The eigenvalues trace a hyperbola whose asymptotes are the crossing lines. This is **level repulsion**, and the near-miss is an **avoided crossing**. `qm.two_level_energies(e1, e2, coupling)` gives the eigenvalues of the general matrix `[[E₁, V], [V*, E₂]]`, `(E₁ + E₂)/2 ∓ √(((E₁ − E₂)/2)² + |V|²)`.
 
-The Rabi Hamiltonian is the same matrix with `ε = ħΔ` and `V = ħΩ/2`. Resonance is the avoided crossing of the rotating-frame levels, and `Ω` is the minimum gap over `ħ`: the population beats between the diabatic states at the Bohr frequency of the two eigenstates (Section 7.3.2). Classically, the normal-mode frequencies of two coupled pendulums repel in the same way when one length is varied (normal modes are in the computational-physics book, Chapter 4).
+The Rabi Hamiltonian is the same matrix with `ε = ħΔ` and `V = ħΩ/2`. Resonance is the avoided crossing of the rotating-frame levels, and `Ω` is the minimum gap over `ħ`: the population beats between the diabatic states at the Bohr frequency of the two eigenstates ([§7.3.2](#732-dynamics-in-the-energy-basis)). Classically, the normal-mode frequencies of two coupled pendulums repel in the same way when one length is varied.
 
 **Example 7.21** (An avoided crossing, V = 0.3). The program evaluates `two_level_energies(ε/2, −ε/2, 0.3)` at 4001 values of `ε` in `[−2, 2]` and checks it against `np.linalg.eigvalsh` of the matrix:
 
@@ -875,7 +875,7 @@ Eigenvectors returned by a library carry an arbitrary phase, and code that forge
 
 #### Eigenvectors Are Rays
 
-If `H|v⟩ = E|v⟩`, then also `H(e^{iφ}|v⟩) = E(e^{iφ}|v⟩)` for any real `φ`. The eigenvalue equation fixes a ray, not a vector, as the Born rule did in Section 7.1.1. A solver returns one member of the ray by a convention of its own, which can differ between `eig` and `eigh`, LAPACK builds or library versions, and a test comparing raw eigenvectors can fail after an upgrade for no physical reason. Compare phase-independent quantities instead: overlaps `|⟨u|v⟩|`, projectors `|v⟩⟨v|` and expectation values. The axis of a spinning wheel is well defined, but nothing says which spoke points up.
+If `H|v⟩ = E|v⟩`, then also `H(e^{iφ}|v⟩) = E(e^{iφ}|v⟩)` for any real `φ`. The eigenvalue equation fixes a ray, not a vector, as the Born rule did in [§7.1.1](#711-states-as-vectors). A solver returns one member of the ray by a convention of its own, which can differ between `eig` and `eigh`, LAPACK builds or library versions, and a test comparing raw eigenvectors can fail after an upgrade for no physical reason. Compare phase-independent quantities instead: overlaps `|⟨u|v⟩|`, projectors `|v⟩⟨v|` and expectation values. The axis of a spinning wheel is well defined, but nothing says which spoke points up.
 
 **Example 7.24** (Eigenvectors are rays: an arbitrary phase changes nothing physical). The program multiplies the eigenvectors of the test matrix by the phases `e^{ik/2}`, `k = 0, …, 5`, and compares `eigh` with `numpy.linalg.eig` through gauge-invariant quantities:
 
@@ -957,7 +957,7 @@ Near an avoided crossing the lower eigenvector turns from `|1⟩` to `|2⟩` whi
 
 ## Further reading
 
-- P. A. M. Dirac, *A new notation for quantum mechanics*, Mathematical Proceedings of the Cambridge Philosophical Society, 1939.
+- P. A. M. Dirac, *A new notation for quantum mechanics*, Proceedings of the Cambridge Philosophical Society, 1939.
 - P. A. M. Dirac, *The Principles of Quantum Mechanics*, 4th ed., Oxford University Press, 1958.
 - I. I. Rabi, *Space quantization in a gyrating magnetic field*, Physical Review, 1937.
 - F. Bloch and A. Siegert, *Magnetic resonance for nonrotating fields*, Physical Review, 1940.
