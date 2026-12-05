@@ -3,7 +3,8 @@
 #
 # Targets:
 #   make run    - execute every chapter notebook into out/ (needs Jupyter)
-#   make theory - run theory_examples.py (THEORY.md's worked examples, self-checking)
+#   make theory - run theory_examples.py (THEORY.md's worked examples, self-checking;
+#                 single-threaded BLAS: faster for these small matrices)
 #   make deps   - install the dependencies (requirements.txt)
 #   make clean  - remove executed notebooks and caches
 # ============================================================================
@@ -18,7 +19,7 @@ run:
 
 .PHONY: theory
 theory:
-	$(PYTHON) -B theory_examples.py
+	OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 $(PYTHON) -B theory_examples.py
 
 .PHONY: deps
 deps:
