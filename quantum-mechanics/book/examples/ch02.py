@@ -677,4 +677,9 @@ print(f"Ex 2.26: k0 = 70 sampled on the grid has <p> = {alias:.2f} (70 - 2 pi/dx
 CHECK_CLOSE(alias, 70 - 2 * math.pi / DX, 1e-6, "Ex 2.26 aliasing")
 CHECK_CLOSE(70 - 2 * math.pi / DX, -58.68, 5e-5, "Ex 2.26 -58.68")
 
+tau_mm = 2 * qm.M_E * (1e-3) ** 2 / qm.HBAR
+print(f"Sec 2.3.2: electron tau for sigma0 = 1 mm: {tau_mm * 1e3:.2f} ms (hbar/m = {qm.HBAR / qm.M_E:.3e} m^2/s)")
+CHECK_CLOSE(tau_mm * 1e3, 17.0, 0.02, "Sec 2.3.2 tau about 17 ms per mm^2")
+CHECK_CLOSE(qm.HBAR / qm.M_E, 1.16e-4, 0.005, "Sec 2.3.2 hbar/m")
+
 sys.exit(book_finish(2))

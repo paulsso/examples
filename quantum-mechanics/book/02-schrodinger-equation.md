@@ -1,6 +1,6 @@
 # Chapter 2 — The Wave Function and the Schrödinger Equation
 
-[Chapter 1](01-planck-and-photons.md#142-one-particle-at-a-time) ended with a puzzle. Electrons sent one at a time through two slits land at single points on a screen, like particles, yet the points pile up into interference fringes, like a wave. Something passes through both slits and adds with a phase, and something else arrives at one place. This chapter gives that something a name and an equation. The name is the *wave function* `ψ(x, t)`, a complex number at every point of space. The equation is Schrödinger's, which says how `ψ` changes in time. Together they replace Newton's `F = ma` for everything small.
+[Chapter 1](01-planck-and-photons.md) ended with a puzzle. Electrons sent one at a time through two slits land at single points on a screen, like particles, yet the points pile up into interference fringes, like a wave. Something passes through both slits and adds with a phase, and something else arrives at one place. This chapter gives that something a name and an equation. The name is the *wave function* `ψ(x, t)`, a complex number at every point of space. The equation is Schrödinger's, which says how `ψ` changes in time. Together they replace Newton's `F = ma` for everything small.
 
 The chapter answers four questions. What does `ψ` mean? Where does the equation come from? What does a free particle do? And how does probability flow?
 
@@ -70,15 +70,15 @@ P(-2 < x < 2) = 0.95449974   erf(sqrt 2)         = 0.95449974
 P(x > 3)      = 0.00134990   erfc(3/sqrt 2) / 2  = 0.00134990
 ```
 
-These are the 68–95–99.7 numbers of statistics, with a physical reading: of a thousand electrons prepared in this state, about 683 are found within one unit of the origin and one or two beyond `x = 3`. The probability does not express ignorance of a position the particle already had; [Chapter 12](12-entanglement-and-bell.md) shows, with Bell's theorem, that no such hidden position reproduces all the predictions.
+These are the 68–95–99.7 numbers of statistics, with a physical reading: of a thousand electrons prepared in this state, about 683 are found within one unit of the origin and one or two beyond `x = 3`. The probability does not express ignorance of a position the particle already had; [Chapter 12](12-entanglement-and-bell.md) shows, with Bell's theorem, that no *local* hidden variables, values fixed in advance and carried by each particle, reproduce all the predictions of quantum mechanics.
 
 Two mistakes are common. One is to integrate `ψ` instead of `|ψ|²`; the result is a complex number with no probabilistic meaning. The other is to compute `ψ²` without the conjugate. The density is always `ψ*ψ`, real and non-negative.
 
 #### Normalizable States
 
-Not every function can be a wave function. `∫|ψ|² dx` must be finite, so that a constant can scale it to one. Such functions are *square-integrable*, and they form the space `L²` that [Chapter 7](07-two-level-systems.md) treats as a vector space. Because the Schrödinger equation contains `∂²ψ/∂x²`, physical states are also continuous, with continuous slopes except at infinite steps of the potential. Decay at large `|x|` is necessary but not sufficient: the density must fall off fast enough for its integral to converge.
+Not every function can be a wave function. `∫|ψ|² dx` must be finite, so that a constant can scale it to one. Such functions are *square-integrable*, and they form the space `L²` that [Chapter 7](07-two-level-systems.md) treats as a vector space. Because the Schrödinger equation contains `∂²ψ/∂x²`, physical states are also continuous, with continuous slopes except where the potential is infinite (an infinite wall, or the delta function of [§4.3.1](04-square-wells.md#431-the-limit-of-a-narrow-deep-well)). Decay at large `|x|` is necessary but not sufficient: the density must fall off fast enough for its integral to converge.
 
-**Example 2.3** (Normalizable and non-normalizable). The program integrates three candidate densities, `e^{−2|x|}`, `1/(1 + x²)` and `1/√(1 + x²)`, over `[−L, L]`:
+**Example 2.3** (Normalizable and non-normalizable). The program integrates `|ψ|²` for three candidate wave functions, `e^{−|x|}`, `(1 + x²)^{−1/2}` and `(1 + x²)^{−1/4}` (the column headings), whose densities are `e^{−2|x|}`, `1/(1 + x²)` and `1/√(1 + x²)`, over `[−L, L]`:
 
 ```text
 --- Example 2.3: Normalizable and non-normalizable
@@ -172,7 +172,7 @@ For a general state the mean momentum is
 
     ⟨p⟩ = ∫ ψ*(x) (−iħ ∂ψ/∂x) dx,
 
-which [Chapter 3](03-uncertainty.md#321-the-momentum-operator) derives as the expectation value of the operator `p̂ = −iħ∂/∂x`. Write `ψ = g(x) e^{ik₀x}` with a real envelope `g`. Then `−iħψ′ = ħk₀ψ − iħg′e^{ik₀x}`, and
+which [§3.2.1](03-uncertainty.md#321-the-momentum-operator) derives as the expectation value of the operator `p̂ = −iħ∂/∂x`. Write `ψ = g(x) e^{ik₀x}` with a real envelope `g`. Then `−iħψ′ = ħk₀ψ − iħg′e^{ik₀x}`, and
 
     ⟨p⟩ = ħk₀ ∫ g² dx − iħ ∫ g g′ dx = ħk₀ − (iħ/2)[g²]_{−∞}^{∞} = ħk₀.
 
@@ -227,7 +227,7 @@ Schrödinger (1926) did not derive his equation from anything more basic; no one
 
 #### Planck and de Broglie in One Wave
 
-[Chapter 1](01-planck-and-photons.md#132-diffraction-and-the-matter-wave) put `E = ħω` and `p = ħk` into one plane wave, `ψ(x, t) = e^{i(kx − ωt)}`, and noted that it satisfies a wave equation. Here we take that equation seriously. On the plane wave, `iħ ∂ψ/∂t = ħωψ = Eψ` and `−iħ ∂ψ/∂x = ħkψ = pψ`: the derivatives act as multiplication by energy and momentum, the seed of the operators of [Chapter 3](03-uncertainty.md). For a free particle `E = p²/(2m)`, and a second derivative brings down `p²`, so the plane wave satisfies
+[§1.3.2](01-planck-and-photons.md#132-diffraction-and-the-matter-wave) put `E = ħω` and `p = ħk` into one plane wave, `ψ(x, t) = e^{i(kx − ωt)}`, and noted that it satisfies a wave equation. Here we take that equation seriously. On the plane wave, `iħ ∂ψ/∂t = ħωψ = Eψ` and `−iħ ∂ψ/∂x = ħkψ = pψ`: the derivatives act as multiplication by energy and momentum, the seed of the operators of [Chapter 3](03-uncertainty.md). For a free particle `E = p²/(2m)`, and a second derivative brings down `p²`, so the plane wave satisfies
 
     iħ ∂ψ/∂t = −(ħ²/2m) ∂²ψ/∂x²
 
@@ -644,7 +644,7 @@ The width formula explains why electrons are quantum objects and dust grains are
 
 #### The Spreading Time
 
-At `t = τ = 2mσ₀²/ħ` the width has grown by `√2`. `τ` grows with the mass, since a heavier particle has a smaller velocity spread for the same momentum spread, and with the *square* of the width, since a wider packet has a smaller momentum spread and more width to double. For an electron `ħ/m ≈ 1.16 × 10⁻⁴ m²/s`, so `τ` is about 17 seconds times the square of `σ₀` in millimetres.
+At `t = τ = 2mσ₀²/ħ` the width has grown by `√2`. `τ` grows with the mass, since a heavier particle has a smaller velocity spread for the same momentum spread, and with the *square* of the width, since a wider packet has a smaller momentum spread and more width to double. For an electron `ħ/m ≈ 1.16 × 10⁻⁴ m²/s`, so `τ` is about 17 milliseconds times the square of `σ₀` in millimetres.
 
 **Example 2.18** (Spreading times in SI units). The program evaluates `τ` for an electron localized to 0.1 nm (an atom's size) and to 1 μm, and for a C₆₀ fullerene (720 u) localized to 10 nm, and checks with `gaussian_width` in SI units that `σ(τ) = √2 σ₀`:
 

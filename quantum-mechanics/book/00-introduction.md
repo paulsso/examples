@@ -91,15 +91,16 @@ scientists build with.
 periodic table has its shape and why chemical bonds form: all are quantum
 mechanical. The size of hydrogen
 is the Bohr radius `a₀ = 0.52917721 Å`, built from `ħ`, the electron mass
-and its charge, and its binding energy is 13.605693 eV. Chapter 10
-derives both, and Chapter 11 gets within a few percent of the ground state
+and its charge, and its binding energy is 13.6 eV (13.605693 eV for an
+infinitely heavy nucleus, 13.598287 eV with the proton's motion). [Chapter 10](10-hydrogen.md)
+derives both, and [Chapter 11](11-approximation-methods.md) gets within a few percent of the ground state
 of helium, the first atom with two electrons.
 
 **Electronics and optics.** The band structure of semiconductors, the
 transistor, the light-emitting diode and the laser are applications of the
-ideas in this book: bound states in wells (Chapter 4), tunnelling through
-barriers (Chapter 6) and driven transitions between two levels (Chapter
-7). The resonant-tunnelling diode is the double barrier of Chapter 6,
+ideas in this book: bound states in wells ([Chapter 4](04-square-wells.md)), tunnelling through
+barriers ([Chapter 6](06-tunneling.md)) and driven transitions between two levels ([Chapter
+7](07-two-level-systems.md)). The resonant-tunnelling diode is the double barrier of [Chapter 6](06-tunneling.md),
 which, at the right energy, transmits everything although each barrier
 alone passes only a few percent. A scanning tunnelling microscope (Binnig
 et al. 1982) images single atoms because its current falls by a factor of
@@ -108,21 +109,21 @@ about 8.8 for each ångström of extra gap.
 **Measurement and medicine.** Nuclear magnetic resonance and magnetic
 resonance imaging flip proton spins with radio waves near 127.7 MHz in a
 3 T scanner; electron spin resonance works near 9.8 GHz at 0.35 T. Both
-numbers come from the Larmor precession of Chapter 8. Atomic clocks, the
+numbers come from the Larmor precession of [Chapter 8](08-spin.md). Atomic clocks, the
 definition of the second and the precision spectroscopy that measures the
-fundamental constants rest on driven two-level systems (Chapter 7) and on
-spectra as well understood as hydrogen's (Chapter 10).
+fundamental constants rest on driven two-level systems ([Chapter 7](07-two-level-systems.md)) and on
+spectra as well understood as hydrogen's ([Chapter 10](10-hydrogen.md)).
 
 **Information.** A two-level system is a qubit. The Bloch sphere of
-Chapter 8, the unitary evolution and Rabi oscillations of Chapter 7, and
-the entanglement and Bell correlations of Chapter 12 are the vocabulary of
-quantum computing and quantum communication. Chapter 12 also proves the
+[Chapter 8](08-spin.md), the unitary evolution and Rabi oscillations of [Chapter 7](07-two-level-systems.md), and
+the entanglement and Bell correlations of [Chapter 12](12-entanglement-and-bell.md) are the vocabulary of
+quantum computing and quantum communication. [Chapter 12](12-entanglement-and-bell.md) also proves the
 limit on all such schemes: entanglement cannot carry a message by itself.
 
 **Understanding.** A theory that predicts probabilities, not outcomes,
 and whose correlations break an inequality that every local,
 pre-determined model obeys (Bell 1964), forces a careful look at what "the
-state" of a system means. Chapters 3, 8 and 12 take that question up.
+state" of a system means. [Chapters 3](03-uncertainty.md), [8](08-spin.md) and [12](12-entanglement-and-bell.md) take that question up.
 
 ## How this book teaches quantum mechanics
 
@@ -185,39 +186,39 @@ It draws on physical analogies such as these:
 It also compares: classical against quantum, the infinite well against the
 finite one, a step up against a step down, a uniform grid against a
 logarithmic one, the variational bound against perturbation theory. And it
-calls back. The ladder operators of the oscillator in Chapter 5 come back
-as the angular-momentum ladders of Chapter 9 and the anharmonic
-perturbation series of Chapter 11. The infinite-well states of Chapter 4
-return as the orbitals of identical particles in Chapter 12. The
-commutator `[x, p] = iħ` of Chapter 3 returns in the oscillator of Chapter
-5 and the angular momentum of Chapter 9.
+calls back. The ladder operators of the oscillator in [Chapter 5](05-harmonic-oscillator.md) come back
+as the angular-momentum ladders of [Chapter 9](09-angular-momentum.md) and the anharmonic
+perturbation series of [Chapter 11](11-approximation-methods.md). The infinite-well states of [Chapter 4](04-square-wells.md)
+return as the orbitals of identical particles in [Chapter 12](12-entanglement-and-bell.md). The
+commutator `[x, p] = iħ` of [Chapter 3](03-uncertainty.md) returns in the oscillator of [Chapter
+5](05-harmonic-oscillator.md) and the angular momentum of [Chapter 9](09-angular-momentum.md).
 
 ## The thread through the twelve chapters
 
 Read in order, the chapters tell one story in four parts.
 
-**Part I, waves and probability** (Chapters 1–3), starts from the
+**Part I, waves and probability** ([Chapters 1](01-planck-and-photons.md)–[3](03-uncertainty.md)), starts from the
 experiments that broke classical physics: cavity radiation, the
 photoelectric effect and electron diffraction. It introduces the wave
 function, its probability interpretation and the Schrödinger equation, and
 it ends with the formal rules: observables as operators, measurement,
 commutators and the uncertainty relation.
 
-**Part II, one dimension** (Chapters 4–6), solves the Schrödinger equation
+**Part II, one dimension** ([Chapters 4](04-square-wells.md)–[6](06-tunneling.md)), solves the Schrödinger equation
 for the standard one-dimensional problems. Bound states in wells give
 discrete energies; the oscillator gives the ladder of equally spaced
 levels and the first quantum states that move like classical particles;
 scattering from steps and barriers gives reflection above a barrier and
 transmission below it.
 
-**Part III, matrices, spin and rotation** (Chapters 7–9), changes the
+**Part III, matrices, spin and rotation** ([Chapters 7](07-two-level-systems.md)–[9](09-angular-momentum.md)), changes the
 language from functions to vectors. Dirac notation and the spectral
 theorem make the time evolution of any finite system a matrix
 exponential; spin one-half is the simplest such system and the first that
 has no classical wave at all; angular momentum in general follows from its
 commutators alone.
 
-**Part IV, atoms, approximations and many particles** (Chapters 10–12),
+**Part IV, atoms, approximations and many particles** ([Chapters 10](10-hydrogen.md)–[12](12-entanglement-and-bell.md)),
 applies everything to the hydrogen atom, then develops the two
 approximation methods that reach the problems with no closed form,
 perturbation theory and the variational principle, and ends with two
@@ -225,21 +226,21 @@ particles: exchange symmetry, entanglement and Bell's theorem.
 
 Four more ideas run under all four parts, besides the eigenproblem.
 
-- **Commutators.** `[x, p] = iħ` gives the uncertainty relation (Chapter
-  3), the oscillator ladder (5) and, through `L = r × p`, the
+- **Commutators.** `[x, p] = iħ` gives the uncertainty relation ([Chapter
+  3](03-uncertainty.md)), the oscillator ladder (5) and, through `L = r × p`, the
   angular-momentum algebra (9). No finite matrices can satisfy it, and the
   book shows exactly how a grid (3) and a truncated basis (5) fail.
-- **Amplitudes add.** Two slits (Chapter 1), resonant tunnelling through
+- **Amplitudes add.** Two slits ([Chapter 1](01-planck-and-photons.md)), resonant tunnelling through
   two barriers (6), a chain of Stern–Gerlach magnets (8) and the CHSH
   combination (12) are the same rule at work: add amplitudes, then square.
 - **Symmetry and degeneracy.** Parity splits the well states into even
-  and odd (Chapter 4), rotations give `2l + 1` equal levels (9), hidden
+  and odd ([Chapter 4](04-square-wells.md)), rotations give `2l + 1` equal levels (9), hidden
   symmetries give the extra degeneracies of the 3D oscillator (9) and of
   hydrogen (10), the Stark effect is linear only because of that
   degeneracy (11), and exchange symmetry separates bosons from fermions
   (12).
 - **The discretization is physics too.** A grid has a dispersion relation
-  of its own: it slows wave packets (Chapter 2), biases the momentum
+  of its own: it slows wave packets ([Chapter 2](02-schrodinger-equation.md)), biases the momentum
   spread (3), lowers the oscillator levels by a predictable amount (5),
   and meets the nuclear cusp of hydrogen head-on (10). Each error is
   predicted in closed form and then measured.
@@ -263,8 +264,8 @@ lies below the peak of the spectrum at `x = 2.821`. Wien's peak
 constant. Einstein's photons explain the photoelectric line
 `eV_s = hν − φ` (a 2.28 eV work function has its threshold at 543.8 nm);
 de Broglie's matter waves give a 100 eV electron the wavelength 0.1226 nm,
-which is why Davisson and Germer saw electrons diffract from nickel at
-50.9°, against the 50° they measured. A two-slit pattern, built one
+and a 54 eV electron 0.1669 nm, which is why Davisson and Germer saw 54 eV
+electrons diffract from nickel at 50.9°, against the 50° they measured. A two-slit pattern, built one
 detection at a time, shows that what interferes is an amplitude.
 
 **[Chapter 2](02-schrodinger-equation.md), The Wave Function and the Schrödinger Equation.** Born's
@@ -331,7 +332,8 @@ rectangular barrier partly transmits below its top and partly reflects
 above it, with `T = 1` exactly at the transmission resonances. A transfer-matrix method
 handles any staircase potential and agrees with the closed forms to
 `10⁻¹²`. The WKB estimate `e^{−2∫κ dx}` gets the exponent right but
-misses a prefactor that tends to 4 for a thick rectangular barrier.
+misses a prefactor, `16E(V₀ − E)/V₀²` for a thick rectangular barrier
+(4 at half the barrier height).
 Two barriers that each pass 2.2% transmit everything at resonance, and an
 STM current falls by a factor 8.8 per ångström.
 
@@ -423,35 +425,38 @@ a light dependence, one section or one comparison.
 | 1 Planck, photons, de Broglie | (none) | 2, (10) |
 | 2 Schrödinger equation | 1 | 3, 4, 6, 7, (5) |
 | 3 Operators, uncertainty | 2 | 4, 5, 7, 8, 9, (12) |
-| 4 Square wells | 2, 3 | 5, 6, 9, (10), (12) |
+| 4 Square wells | 2, 3 | 5, 6, 9, (10), (11), (12) |
 | 5 Harmonic oscillator | 3, 4, (2) | 9, 11 |
-| 6 Scattering, tunneling | 2, 4 | (none) |
+| 6 Scattering, tunneling | 2, 4 | (11) |
 | 7 Dirac notation, two levels | 2, 3 | 8, 11, 12 |
 | 8 Spin one-half | 3, 7 | 9, 12 |
-| 9 Angular momentum | 3, 4, 5, 8 | 10, 11 |
+| 9 Angular momentum | 3, 4, 5, 8 | 10, 11, (12) |
 | 10 Hydrogen | 9, (1), (4) | 11 |
-| 11 Approximation methods | 5, 7, 9, 10 | (none) |
-| 12 Identical particles, Bell | 7, 8, (3), (4) | (none) |
+| 11 Approximation methods | 5, 7, 9, 10, (4), (6) | (12) |
+| 12 Identical particles, Bell | 7, 8, (3), (4), (9), (11) | (none) |
 
-Read down the "Uses" column and the structure is clear. Chapters 2 and 3
-are the foundation of everything after them. Chapter 6 is a branch that
-nothing later needs, and Chapter 12 can follow Chapter 8 directly. The
-heaviest chapter in prerequisites is Chapter 11, which draws on the
+Read down the "Uses" column and the structure is clear. [Chapters 2](02-schrodinger-equation.md) and [3](03-uncertainty.md)
+are the foundation of everything after them. [Chapter 6](06-tunneling.md) is a branch that
+later chapters touch only lightly, and [Chapter 12](12-entanglement-and-bell.md) can follow [Chapter 8](08-spin.md)
+directly, borrowing `s(s + 1)` from [§9.1.2](09-angular-momentum.md#912-ladder-operators-and-the-spectrum)
+and the first-order energy shift from
+[§11.1.1](11-approximation-methods.md#1111-expanding-in-a-small-parameter). The
+heaviest chapter in prerequisites is [Chapter 11](11-approximation-methods.md), which draws on the
 oscillator, the matrix language, angular momentum and hydrogen at once.
 
 Some reading paths follow.
 
-- **The core**: Chapters 1–5. They contain the wave function, the
+- **The core**: [Chapters 1](01-planck-and-photons.md)–[5](05-harmonic-oscillator.md). They contain the wave function, the
   Schrödinger equation, the uncertainty relation and the two exactly
   solvable bound-state problems that everything else builds on. A reader
-  who knows the experimental history may skim Chapter 1, but its results
-  (`E = hν`, `p = h/λ`) are used from Chapter 2 on.
+  who knows the experimental history may skim [Chapter 1](01-planck-and-photons.md), but its results
+  (`E = hν`, `p = h/λ`) are used from [Chapter 2](02-schrodinger-equation.md) on.
 - **Toward devices and engineering**: 1, 2, 3, 4, 6, then 7. Wells,
   barriers and transmission are the physics of semiconductor
-  heterostructures and tunnelling devices, and Chapter 7's driven two-level
+  heterostructures and tunnelling devices, and [Chapter 7](07-two-level-systems.md)'s driven two-level
   system is at the heart of lasers and atomic clocks.
-- **Toward quantum information**: 2, 3, 7, 8, 12. Chapter 7 can be read
-  right after Chapter 3; it needs only the Schrödinger equation and the
+- **Toward quantum information**: 2, 3, 7, 8, 12. [Chapter 7](07-two-level-systems.md) can be read
+  right after [Chapter 3](03-uncertainty.md); it needs only the Schrödinger equation and the
   idea of a Hermitian operator. This path reaches the Bloch sphere, Rabi
   oscillations, entanglement and Bell's theorem in five chapters.
 - **Toward atoms and chemistry**: 2, 3, 4, 5, 9, 10, 11, with 8 for spin.
@@ -459,8 +464,8 @@ Some reading paths follow.
   quantum chemistry.
 
 A fourteen-week semester can take one chapter a week and leave two weeks
-for a project. A shorter course can stop after Chapter 8 with a complete
-account of wave mechanics and spin, or replace Chapter 6 by Chapter 12.
+for a project. A shorter course can stop after [Chapter 8](08-spin.md) with a complete
+account of wave mechanics and spin, or replace [Chapter 6](06-tunneling.md) by [Chapter 12](12-entanglement-and-bell.md).
 
 ## What you need to know beforehand
 
@@ -478,7 +483,7 @@ engineering degree, and no quantum mechanics.
   orthonormal bases, and, for complex vectors, the conjugate transpose and
   Hermitian matrices. The central fact, that a Hermitian matrix has real
   eigenvalues and an orthonormal basis of eigenvectors, is used in every
-  chapter and established in Chapters 3 and 7.
+  chapter and established in [Chapters 3](03-uncertainty.md) and [7](07-two-level-systems.md).
 - **Ordinary differential equations**: linear second-order equations with
   constant coefficients, the oscillator `y″ = −ω²y`, exponential and
   oscillating solutions, and boundary conditions.
@@ -487,22 +492,22 @@ engineering degree, and no quantum mechanics.
   a current loop, and the Coulomb potential.
 - **Probability**: mean, variance and standard deviation of a
   distribution, discrete and continuous. The Poisson distribution of
-  Chapter 5 and the entropy of Chapter 12 are introduced where they appear.
+  [Chapter 5](05-harmonic-oscillator.md) and the entropy of [Chapter 12](12-entanglement-and-bell.md) are introduced where they appear.
 - **Python**: functions, loops, and enough NumPy to make and slice arrays
   and multiply matrices with `@`. New NumPy and SciPy calls are explained
   where they first appear.
 
-The book develops the rest. The Fourier transform enters in Chapter 2 and
-becomes the change from position to momentum in Chapter 3. Dirac notation,
-used informally from Chapter 3, is set out in full in Chapter 7. Spherical coordinates and the
-spherical harmonics are set up in Chapter 9, and the special functions
+The book develops the rest. The Fourier transform enters in [Chapter 2](02-schrodinger-equation.md) and
+becomes the change from position to momentum in [Chapter 3](03-uncertainty.md). Dirac notation,
+used informally from [Chapter 3](03-uncertainty.md), is set out in full in [Chapter 7](07-two-level-systems.md). Spherical coordinates and the
+spherical harmonics are set up in [Chapter 9](09-angular-momentum.md), and the special functions
 (Hermite, Laguerre, Legendre) are built from recurrences or taken from
 SciPy, with a check that they are what the text says.
 
 No numerical analysis is assumed either. The finite-difference
 approximation of a second derivative, its `h²` error, Richardson
 extrapolation and the idea of a convergence order are developed in
-Chapters 2 and 4, where they are first needed. Readers who want the
+[Chapters 2](02-schrodinger-equation.md) and [4](04-square-wells.md), where they are first needed. Readers who want the
 algorithms behind the eigenvalue solvers, or a time-stepping alternative
 to diagonalization, will find them in the computational-physics book,
 §2.3–2.4 and §12.2, which treat the same Schrödinger problems in C.
@@ -560,8 +565,8 @@ All of the course's code is one module, `qm.py`. Its first block is a
 through `scipy.constants`), grids, the finite-difference Hamiltonian,
 time evolution, and small linear-algebra helpers such as `commutator`,
 `kron`, `expectation` and `partial_trace`. One block of functions per
-chapter follows, from `planck_radiance_nu` in Chapter 1 to
-`bob_state_after_alice_measures` in Chapter 12. The book refers to the
+chapter follows, from `planck_radiance_nu` in [Chapter 1](01-planck-and-photons.md) to
+`bob_state_after_alice_measures` in [Chapter 12](12-entanglement-and-bell.md). The book refers to the
 functions by name and quotes them where the code teaches something.
 
 The core's most-used function shows the style. It builds the matrix that
@@ -580,10 +585,10 @@ def fd_hamiltonian(potential, h, mass=1.0, hbar=1.0):
 A few lines, and a tridiagonal matrix with `V(x_i) + ħ²/(mh²)` on the
 diagonal and `−ħ²/(2mh²)` beside it. The same matrix, built by this
 function or handed straight to a tridiagonal eigensolver, gives the naive
-wave-packet grid of Chapter 2, the box state of Chapter 3, the finite well
-of Chapter 4 and the oscillator of Chapter 5; with a centrifugal term added
-to the potential and a wall at `r = 0`, the radial equation of Chapter 9; and a modified form of the same stencil, on a logarithmic grid,
-hydrogen and helium in Chapters 10 and 11. Learning what this matrix does
+wave-packet grid of [Chapter 2](02-schrodinger-equation.md), the box state of [Chapter 3](03-uncertainty.md), the finite well
+of [Chapter 4](04-square-wells.md) and the oscillator of [Chapter 5](05-harmonic-oscillator.md); with a centrifugal term added
+to the potential and a wall at `r = 0`, the radial equation of [Chapter 9](09-angular-momentum.md); and a modified form of the same stencil, on a logarithmic grid,
+hydrogen and helium in [Chapters 10](10-hydrogen.md) and [11](11-approximation-methods.md). Learning what this matrix does
 well, and what it does badly, is learning much of the numerical side of
 the book.
 
@@ -673,7 +678,7 @@ asserts it.* If the module changes and a number moves, the build fails
 before the text can go out of date.
 
 The numbers were produced on x86-64 Linux with Python 3.11, NumPy 2.4 and
-SciPy 1.17. They are printed to at most about eight significant digits, so
+SciPy 1.17. They are printed to the precision their checks support, so
 that they do not depend on the linear-algebra library underneath.
 
 ## Why every number is checked
@@ -687,18 +692,18 @@ surprising right one. The book practises three habits against both.
 
 **Check against something independent.** Every computed result is
 compared with a quantity the computation did not use. The transfer-matrix
-method of Chapter 6 is compared with the closed-form barrier
+method of [Chapter 6](06-tunneling.md) is compared with the closed-form barrier
 transmission; but in a stack of eleven random layers there is no closed
 form, and the check becomes `R + T = 1`, which nothing in the algorithm
-enforces and only the physics guarantees. The CHSH maximum of Chapter 12 is
+enforces and only the physics guarantees. The CHSH maximum of [Chapter 12](12-entanglement-and-bell.md) is
 checked against Tsirelson's bound.
 
 **Check the scaling, not only the value.** One number can agree by luck; a
 convergence order cannot. When the grid spacing halves and the error falls
 by 4.00, the method is second order, as the theory says; when it falls by
-only 2, something in the problem is not smooth. That test is how Chapter 3
-finds the kinks of the box state in an FFT estimate of `Δp`, how Chapter 4
-finds the cost of sampling a step naively, and how Chapter 10 separates
+only 2, something in the problem is not smooth. That test is how [Chapter 3](03-uncertainty.md)
+finds the kinks of the box state in an FFT estimate of `Δp`, how [Chapter 4](04-square-wells.md)
+finds the cost of sampling a step naively, and how [Chapter 10](10-hydrogen.md) separates
 the second-order error of its solver from the constant shift of its inner
 wall.
 
@@ -706,22 +711,22 @@ wall.
 so each gap between a computed and an exact value is traced to its cause.
 Some of the book's most useful lessons come from that tracing.
 
-- A wave packet on the finite-difference grid of Chapter 2 arrives at
+- A wave packet on the finite-difference grid of [Chapter 2](02-schrodinger-equation.md) arrives at
   9.921 instead of 10. The cause is not an inaccurate time step, since the
   evolution is exact; it is the dispersion relation of the lattice, which
   predicts 9.921057 to every printed digit.
 - The sixth level of the `z₀ = 8` well extrapolates to `−0.3394` instead of
-  `−0.3405` (Chapter 4). No refinement of the grid removes this: the
+  `−0.3405` ([Chapter 4](04-square-wells.md)). No refinement of the grid removes this: the
   state's tail, with decay length 1.2, still feels the walls of the box.
-- At a step, the transmitted wave has `|t|² = 1.37` (Chapter 6). That is
+- At a step, the transmitted wave has `|t|² = 1.37` ([Chapter 6](06-tunneling.md)). That is
   not a probability above one; it is an amplitude, and the probability
   needs the ratio of velocities.
 - On a uniform grid the 1s level of hydrogen comes out too *high*, though
-  the same grid puts 2p slightly low (Chapter 10). The kink of the 1s
+  the same grid puts 2p slightly low ([Chapter 10](10-hydrogen.md)). The kink of the 1s
   wave function at the nucleus, Kato's cusp, makes the difference, and a
   short calculation predicts `+h²/8` and `−h²/384` for the two errors.
-- Bohr's levels put Hα at 656.470 nm, the tables at 656.28 nm (Chapter
-  10). The first is a vacuum wavelength. In standard air, where light is
+- Bohr's levels put Hα at 656.470 nm, the tables at 656.28 nm ([Chapter
+  10](10-hydrogen.md)). The first is a vacuum wavelength. In standard air, where light is
   slower by a factor `1 + 2.76 × 10⁻⁴`, the same line is at 656.288 nm,
   and fine structure accounts for the last hundredths of a nanometre.
 
@@ -735,20 +740,20 @@ rather than accepted because it sounds right.
 Quantum mechanics works at many scales, and the book uses the units that
 suit each one, always saying which.
 
-- **SI units** wherever physical constants appear: in Chapter 1, in the
-  device estimates of Chapters 4 and 6, in the magnetic resonance of
-  Chapter 8 and in the spectroscopy of Chapter 10. The constants come from
+- **SI units** wherever physical constants appear: in [Chapter 1](01-planck-and-photons.md), in the
+  device estimates of [Chapters 4](04-square-wells.md) and [6](06-tunneling.md), in the magnetic resonance of
+  [Chapter 8](08-spin.md) and in the spectroscopy of [Chapter 10](10-hydrogen.md). The constants come from
   CODATA 2022 through `scipy.constants`; since 2019 `h`, `e` and `k_B`,
   like `c`, have exact values. Energies of photons and electrons are often given in
   electronvolts, and the useful combination `hc = 1239.842 eV nm` converts
   a photon energy to a wavelength.
-- **Model units `ħ = m = 1`** in the grid calculations of Chapters 2–4
-  and 6, and `ħ = 1` in the two-level problems of Chapter 7. If lengths are measured in some unit `a`, energies are then in
+- **Model units `ħ = m = 1`** in the grid calculations of [Chapters 2](02-schrodinger-equation.md)–[4](04-square-wells.md)
+  and [6](06-tunneling.md), and `ħ = 1` in the two-level problems of [Chapter 7](07-two-level-systems.md). If lengths are measured in some unit `a`, energies are then in
   units of `ħ²/(ma²)` and times in units of `ma²/ħ`; a box level written
   `n²π²/2` means `n²π²ħ²/(2ma²)`. Nothing is lost: the units only choose
   the scales.
-- **Oscillator units `ħ = m = ω = 1`** in Chapter 5 and the oscillator
-  problems of Chapters 9 and 11. Lengths are then in
+- **Oscillator units `ħ = m = ω = 1`** in [Chapter 5](05-harmonic-oscillator.md) and the oscillator
+  problems of [Chapters 9](09-angular-momentum.md) and [11](11-approximation-methods.md). Lengths are then in
   `x₀ = √(ħ/(mω))`, energies in `ħω` and times in `1/ω`, and the
   Hamiltonian becomes `H = (p² + x²)/2`.
 - **Atomic units** (`ħ = m_e = e = k_e = 1`, with `k_e = 1/(4πε₀)`) for
@@ -772,7 +777,7 @@ stand on their own, indented:
     iħ ∂ψ/∂t = −(ħ²/2m) ∂²ψ/∂x² + V(x)ψ ≡ Hψ.
 
 - **Wave functions and states.** `ψ(x, t)` is a wave function and `ψ*` its
-  complex conjugate. From Chapter 7 a state is also written as a ket
+  complex conjugate. From [Chapter 7](07-two-level-systems.md) a state is also written as a ket
   `|ψ⟩`, its conjugate transpose as a bra `⟨ψ|`, and the components in a
   basis as `⟨n|ψ⟩`; the wave function itself is `ψ(x) = ⟨x|ψ⟩`.
 - **Inner products** are linear in the second argument and conjugate
@@ -797,7 +802,7 @@ stand on their own, indented:
 - **Symbols.** `δ_ij` is the Kronecker delta, `ε_ijk` the totally
   antisymmetric symbol, `θ(x)` the unit step function, `⌈y⌉` the
   smallest integer not below `y`, and `ln` the natural logarithm. Entropy
-  in Chapter 12 is in bits, with `log₂`.
+  in [Chapter 12](12-entanglement-and-bell.md) is in bits, with `log₂`.
 
 **Counting quantum numbers.** Different problems start counting at
 different places, by long convention. Box states are `n = 1, 2, 3, …`, so
@@ -823,7 +828,7 @@ chapter program, never pseudocode.
 - **Eigenvectors are columns.** `eigenstates(H, k)` returns the lowest
   `k` eigenvalues in ascending order and the eigenvectors as the columns of
   a matrix, as `scipy.linalg.eigh` does. Their overall phase is whatever
-  the solver chose (Chapter 7 explains why that matters).
+  the solver chose ([Chapter 7](07-two-level-systems.md) explains why that matters).
 - **Matrices in a basis.** The element `⟨m|A|n⟩` is `A[i, k]`, where `i`
   and `k` are the positions of `|m⟩` and `|n⟩` in the basis. In the
   truncated oscillator basis the state `|n⟩` sits at position `n`. For
@@ -839,9 +844,10 @@ in Example 4.3 or Exercise 5.2. The literature is cited by author and year
 and collected in the Bibliography. Two sister books in the same series are
 cited in plain text: the computational-physics book, whose Chapters 11 and
 12 solve the stationary and time-dependent Schrödinger equation in C, and
-the C book. The topics this book leaves for later (density operators, the
+the C book. The topics this book leaves for later (density operators beyond the
+spin and reduced density matrices of [Chapters 8](08-spin.md) and [12](12-entanglement-and-bell.md), the general
 addition of angular momenta, time-dependent perturbation theory, the WKB
-method in full, fine structure, relativistic equations) are said to
+method in full, the derivation of fine structure, relativistic equations) are said to
 belong to "a second course".
 
 The book starts where the subject started: with an oven that classical

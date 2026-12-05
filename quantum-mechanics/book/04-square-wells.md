@@ -4,7 +4,7 @@ A particle that cannot escape has a discrete set of allowed energies. That one s
 
 No real potential has vertical walls, but square wells earn their place. On each flat piece the Schrödinger equation is solved by sines, cosines and exponentials, so every step is visible. They already contain the whole story of bound states: quantized energies, a zero-point energy, waves that leak into the classically forbidden region, a number of levels that grows with the depth, and the fact that in one dimension every attractive well binds. And they are a severe test of numerical methods, because a step in the potential is what a grid handles worst.
 
-Sub chapter 4.1 solves the infinite well and restores the units for an electron in a nanometre box. Sub chapter 4.2 solves the finite well by matching inside and outside solutions, reduces it to one dimensionless number `z₀`, counts its bound states and finds them by root finding. Sub chapter 4.3 squeezes the well into a delta function, which binds exactly one state. Sub chapter 4.4 solves the same well independently, as the eigenvalues of the finite-difference Hamiltonian of [§2.4.2](02-schrodinger-equation.md#242-exact-and-naive-propagation), and learns what that method needs: a careful treatment of the step, Richardson's extrapolation, and a box big enough for the tails. Afterwards you will be able to solve any piecewise-constant well by hand, predict how many states it binds, compute its levels to ten digits, and judge which digits of a grid calculation to believe.
+[§4.1](#41-the-infinite-square-well) solves the infinite well and restores the units for an electron in a nanometre box. [§4.2](#42-the-finite-square-well) solves the finite well by matching inside and outside solutions, reduces it to one dimensionless number `z₀`, counts its bound states and finds them by root finding. [§4.3](#43-the-delta-function-well) squeezes the well into a delta function, which binds exactly one state. [§4.4](#44-finite-differences-for-bound-states) solves the same well independently, as the eigenvalues of the finite-difference Hamiltonian of [§2.4.2](02-schrodinger-equation.md#242-exact-and-naive-propagation), and learns what that method needs: a careful treatment of the step, Richardson's extrapolation, and a box big enough for the tails. Afterwards you will be able to solve any piecewise-constant well by hand, predict how many states it binds, compute its levels to ten digits, and judge which digits of a grid calculation to believe.
 
 Units are `ħ = m = 1` in the grid calculations and most examples, so the equation reads `−½ψ″ + Vψ = Eψ`, with lengths in some unit `a` and energies in `ħ²/(ma²)`. SI units and electronvolts appear where an electron is involved, and each example says which. The functions come from the course module `qm.py`; the notebook `ch04-square-wells.ipynb` draws the figures this chapter describes in words, and the program `book/examples/ch04.py` prints and checks every number quoted below.
 
@@ -57,7 +57,7 @@ This is no accident of sines. [§3.1.1](03-uncertainty.md#311-operators-and-expe
 
 The state `ψ_n` has `n − 1` *nodes*, interior points where it crosses zero. Each extra node adds a half-wavelength and so more curvature, and the kinetic energy `(ħ²/2m)∫(ψ′)² dx` (after an integration by parts) is large when `ψ` bends sharply and often. The ground state is the smoothest function that fits, a single arch; each higher state buys its extra nodes with energy. This "more nodes, more energy" rule holds for every one-dimensional potential, as the finite well will confirm.
 
-**Example 4.2** (Orthonormal sines and their nodes). The program integrates `ψ_m ψ_n` over `[0, 1]` by the trapezoid rule. It then builds the finite-difference Hamiltonian of the free box on 199 interior points (Sub chapter 4.4 explains the matrix), takes its four lowest eigenvectors from `qm.eigenstates`, counts their sign changes and overlaps them with the exact sines:
+**Example 4.2** (Orthonormal sines and their nodes). The program integrates `ψ_m ψ_n` over `[0, 1]` by the trapezoid rule. It then builds the finite-difference Hamiltonian of the free box on 199 interior points ([§4.4](#44-finite-differences-for-bound-states) explains the matrix), takes its four lowest eigenvectors from `qm.eigenstates`, counts their sign changes and overlaps them with the exact sines:
 
 ```text
 --- Example 4.2: Orthonormal sines and their nodes
@@ -205,7 +205,7 @@ Normalizability kills the growing exponential, `D = 0`, so `ψ` decays outside a
 
 The tail has an exact optical counterpart. Light in glass that meets the surface beyond the critical angle is totally reflected, yet an *evanescent* field reaches a fraction of a wavelength into the air, decaying exponentially. Bring a second piece of glass within that distance and light crosses the gap: *frustrated total internal reflection*. A bound state's tail is the same evanescent wave, and [§6.3.1](06-tunneling.md#631-tunnelling-below-the-top) adds the second piece of glass as a tunnelling barrier.
 
-**Example 4.6** (Wavenumbers and decay lengths). The chapter's standard well is `a = 1`, `V₀ = 32` with `ħ = m = 1`. Taking the energies of its lowest and highest bound states from root finding (Section 4.2.3):
+**Example 4.6** (Wavenumbers and decay lengths). The chapter's standard well is `a = 1`, `V₀ = 32` with `ħ = m = 1`. Taking the energies of its lowest and highest bound states from root finding ([§4.2.3](#423-root-finding-and-the-spectrum)):
 
 ```text
 --- Example 4.6: Wavenumbers and decay lengths
@@ -261,7 +261,7 @@ and `P(|x| > a)` is the outside part over the total. For an odd state `cos` beco
 
 A particle found outside has, classically, negative kinetic energy. There is no contradiction: a measurement that locates it in the tail confines it within about `1/κ`, and the uncertainty relation then gives it enough momentum spread to pay for the visit. "The kinetic energy at the point `x`" is not an observable.
 
-**Example 4.8** (How much of each state lies outside). The closed form against the eigenvectors of the grid Hamiltonian of Sub chapter 4.4 (`h = 0.01`, box `L = 10`, edge points counted half):
+**Example 4.8** (How much of each state lies outside). The closed form against the eigenvectors of the grid Hamiltonian of [§4.4](#44-finite-differences-for-bound-states) (`h = 0.01`, box `L = 10`, edge points counted half):
 
 ```text
 --- Example 4.8: How much of each state lies outside
@@ -272,7 +272,7 @@ level   P(|x| > a) closed form   FD eigenvector (h = 0.01, L = 10)
   5          0.54204                  0.53603
 ```
 
-The ground state spends 0.34% of its probability outside, level 4 already 14%, and level 5 *more than half*: it is more likely to be found in the forbidden region than in the well. The grid agrees to `10⁻⁴` for the deep states; for level 5 it gives `0.536`, because the box walls at `±5` cut off the far end of its long tail, an effect Section 4.4.3 measures.
+The ground state spends 0.34% of its probability outside, level 4 already 14%, and level 5 *more than half*: it is more likely to be found in the forbidden region than in the well. The grid agrees to `10⁻⁴` for the deep states; for level 5 it gives `0.536`, because the box walls at `±5` cut off the far end of its long tail, an effect [§4.4.3](#443-the-box-around-the-well) measures.
 
 #### Exercises
 
@@ -292,7 +292,7 @@ The jump of `ψ′` across `[a − ε, a + ε]` is `(2m/ħ²)∫(V − E)ψ dx`,
 
 </details>
 
-**Exercise 4.9.** Derive `P(|x| > a)` for an odd state, and evaluate it for level 2 of the standard well (even, `E = −23.32709173`).
+**Exercise 4.9.** Derive `P(|x| > a)` for an odd state, and evaluate the even-state formula for level 2 of the standard well (`E = −23.32709173`).
 
 <details><summary>Answer</summary>
 
@@ -400,7 +400,7 @@ The second state appears at `z₀ = π/2`, so `V₀ = (π/2)²ħ²/(2ma²) = π�
 
 <details><summary>Answer</summary>
 
-`u(0) = 0` allows only `sin kr` inside, the odd branches, the first of which starts at `z = π/2`. Since `−z cot z ≤ 0` for `z ≤ π/2`, it reaches `√(z₀² − z²)` before `z₀` only if `z₀ > π/2`. A weak three-dimensional attraction need not bind, which is why the barely bound deuteron has no excited states.
+`u(0) = 0` allows only `sin kr` inside, the odd branches, the first of which starts at `z = π/2`. Since `−z cot z ≤ 0` for `z ≤ π/2`, it reaches `√(z₀² − z²)` before `z₀` only if `z₀ > π/2`. A weak three-dimensional attraction need not bind. The deuteron's well is only just above the first threshold `z₀ = π/2`, far below the `z₀ = 3π/2` that a second s state would need, which is why it has no excited states.
 
 </details>
 
@@ -444,19 +444,19 @@ level   brentq (finite_well_energies)   bisection on the phase form   difference
   5           -0.34051732                 -0.34051732           +1.3e-13
 ```
 
-Two root finders on two forms of the conditions agree to `10⁻¹³`. These energies are the reference for the grid calculations of Sub chapter 4.4.
+Two root finders on two forms of the conditions agree to `10⁻¹³`. These energies are the reference for the grid calculations of [§4.4](#44-finite-differences-for-bound-states).
 
 #### Below the Infinite Well
 
-An infinite well of the same width `2a` has `z = nπ/2`, the *right* end of each branch, or `E_n + V₀ = n²π²ħ²/(8ma²)`. Every finite-well root lies strictly inside its branch, so
+An infinite well of the same width `2a` has its levels at `z = nπ/2`, `n = 1, 2, …`, the *right* ends of the branches, or `E + V₀ = n²π²ħ²/(8ma²)`. Branch `k` ends at `n = k + 1`. Every finite-well root lies strictly inside its branch, so for level `k` of the finite well
 
-    E_n + V₀ < n²π²ħ²/(8ma²)   for every level.
+    E_k + V₀ < (k + 1)²π²ħ²/(8ma²)   for every level.
 
 The reason is the leak. The wave continues into the walls, so its inside part need not fit whole half-wavelengths into `2a`; a longer wavelength means lower kinetic energy.
 
 The leak gives an estimate. A deep level has `κ ≈ √(2mV₀)/ħ = z₀/a`, so its tail reaches about `a/z₀` beyond each edge. Treat the well as an infinite well widened by that much:
 
-    E_n + V₀ ≈ n²π²ħ²/(8ma²(1 + 1/z₀)²).
+    E_k + V₀ ≈ (k + 1)²π²ħ²/(8ma²(1 + 1/z₀)²).
 
 The conditions say the same: for the ground state, `z tan z ≈ z₀` makes `tan z` large, so `z ≈ π/2 − z/z₀`, which is `z ≈ (π/2)·z₀/(z₀ + 1)`. A drumhead held by a soft rubber ring instead of a rigid hoop behaves alike: it vibrates as if slightly larger, at a slightly lower pitch.
 
@@ -610,7 +610,7 @@ With `ħ²/m = 0.0762 eV nm²`, `E = −α²/(2ħ²/m) = −6.5617 eV` and `1/κ
 
 ### 4.3.2 The Delta Well on a Grid
 
-A grid cannot hold a function of zero width, but it can hold a single spike. The lattice problem is exactly solvable, and it previews Sub chapter 4.4.
+A grid cannot hold a function of zero width, but it can hold a single spike. The lattice problem is exactly solvable, and it previews [§4.4](#44-finite-differences-for-bound-states).
 
 #### A One-Point Potential
 
@@ -645,7 +645,7 @@ h = 0.03, V = -alpha/h = -33.3333 at x = 0 only
   finite well a = 1e-6, V0 = alpha/(2a): 1 bound state, E = -0.499999
 ```
 
-The grid equals the lattice formula to all printed digits, `1.1 × 10⁻⁴` above `−0.5`. The next eigenvalue is positive: the lattice delta well, too, binds exactly one state, and the rest of the spectrum belongs to the box (Section 4.4.3). The program also checks that the eigenvector decays as `r^{|j|}`.
+The grid equals the lattice formula to all printed digits, `1.1 × 10⁻⁴` above `−0.5`. The next eigenvalue is positive: the lattice delta well, too, binds exactly one state, and the rest of the spectrum belongs to the box ([§4.4.3](#443-the-box-around-the-well)). The program also checks that the eigenvector decays as `r^{|j|}`.
 
 #### Second-Order Convergence
 
@@ -666,7 +666,7 @@ a positive, second-order error with coefficient `α⁴/8`.
   0.03    -0.49988755    1.124494e-04    0.124944
 ```
 
-The error over `h²` tends to `1/8`, approached as the next term `−α⁶h²/16` predicts. Compare the step of the finite well in Section 4.4.2. The delta function is the most singular potential in this chapter, yet the grid treats it at second order, because the spike sits exactly on a grid point with exactly the right area. A naively sampled step is much milder, yet converges only at first order, because its edge becomes uncertain by a fraction of `h`.
+The error over `h²` tends to `1/8`, approached as the next term `−α⁶h²/16` predicts. Compare the step of the finite well in [§4.4.2](#442-convergence-and-the-edge-of-a-step). The delta function is the most singular potential in this chapter, yet the grid treats it at second order, because the spike sits exactly on a grid point with exactly the right area. A naively sampled step is much milder, yet converges only at first order, because its edge becomes uncertain by a fraction of `h`.
 
 #### Exercises
 
@@ -742,7 +742,7 @@ def finite_well_potential(x, a, v0, edge_average=True):
     return v
 ```
 
-A point exactly on an edge gets the average `−V₀/2`, for a reason Section 4.4.2 explains. `qm.finite_well_fd_energies(a, v0, box_length, n, k)` combines the two and returns the lowest `k` eigenvalues and `h`.
+A point exactly on an edge gets the average `−V₀/2`, for a reason [§4.4.2](#442-convergence-and-the-edge-of-a-step) explains. `qm.finite_well_fd_energies(a, v0, box_length, n, k)` combines the two and returns the lowest `k` eigenvalues and `h`.
 
 **Example 4.20** (Six negative eigenvalues). The standard well in a box `L = 10` on 999 points, so `h = 0.01` with points exactly at `x = ±1`:
 
@@ -759,12 +759,12 @@ level   root finding    FD h = 0.01    FD - root     kinetic      edge         s
   6         --           +0.304839    (box state)
 ```
 
-Exactly six eigenvalues are negative, the six bound states. The seventh, `+0.30`, is a standing wave of the box (Section 4.4.3). The errors range from `1.6 × 10⁻⁴` to `6.3 × 10⁻³` and have *both* signs: levels 0 to 2 lie above the root-finding values, levels 3 to 5 below. Two errors compete, and both can be computed from the exact state (model units):
+Exactly six eigenvalues are negative, the six bound states. The seventh, `+0.30`, is a standing wave of the box ([§4.4.3](#443-the-box-around-the-well)). The errors range from `1.6 × 10⁻⁴` to `6.3 × 10⁻³` and have *both* signs: levels 0 to 2 lie above the root-finding values, levels 3 to 5 below. Two errors compete, and both can be computed from the exact state (model units):
 
-- *Kinetic.* The three-point formula sees `ψ″ + h²ψ⁗/12` (Section 4.4.2), so the grid's kinetic energy is off by `−(h²/24)∫ψψ⁗ dx = −(h²/24)∫(ψ″)² dx`, after two integrations by parts whose edge terms cancel (`ψ″` and `ψ‴` jump there by `2V₀ψ` and `2V₀ψ′`). With `ψ″ = 2(V − E)ψ` this is `−(h²/6)[(E + V₀)²P_in + E²P_out]`, where `P_in` and `P_out` are the probabilities inside and outside: always negative, as for the free box, and largest for states that oscillate fast.
+- *Kinetic.* The three-point formula sees `ψ″ + h²ψ⁗/12` ([§4.4.2](#442-convergence-and-the-edge-of-a-step)), so the grid's kinetic energy is off by `−(h²/24)∫ψψ⁗ dx = −(h²/24)∫(ψ″)² dx`, after two integrations by parts whose edge terms cancel (`ψ″` and `ψ‴` jump there by `2V₀ψ` and `2V₀ψ′`). With `ψ″ = 2(V − E)ψ` this is `−(h²/6)[(E + V₀)²P_in + E²P_out]`, where `P_in` and `P_out` are the probabilities inside and outside: always negative, as for the free box, and largest for states that oscillate fast.
 - *Edge.* With the edge points at `−V₀/2`, the grid's potential energy `Σ V_j|ψ_j|²h` is exactly the trapezoid rule for `∫V|ψ|² dx` on the inside piece. The trapezoid rule's leading error is set by the slopes of the integrand at the ends of the piece, `(h²/12)[f′]` (the Euler–Maclaurin formula), and with `f = −V₀ψ²` and `ψ′/ψ = −κ` at the edge it overestimates the potential energy by `(h²/3)V₀κ|ψ(a)|²`: always positive.
 
-Their sum reproduces the measured error to better than 1% for levels 0 to 4. The deep states oscillate slowly, so the edge term wins; higher up the kinetic term wins. For level 5 the remaining `+0.9 × 10⁻³` is a third error, the push of the box walls on its long tail, which Section 4.4.3 computes.
+Their sum reproduces the measured error to better than 1% for levels 0 to 4. The deep states oscillate slowly, so the edge term wins; higher up the kinetic term wins. For level 5 the remaining `+0.9 × 10⁻³` is a third error, the push of the box walls on its long tail, which [§4.4.3](#443-the-box-around-the-well) computes.
 
 #### Exercises
 
@@ -821,7 +821,7 @@ This is *Richardson's extrapolation* (Richardson 1911): knowing the *form* of th
    5     -0.34051732     -0.369049      -0.346837      -0.339433     +1.1e-03
 ```
 
-For levels 0 to 4 the extrapolation agrees with root finding to a few `10⁻⁶`, two to four orders of magnitude better than the `h = 0.01` grid, and the program checks that the two grids' errors are in the ratio 4. Level 5 lands at `−0.339433` instead of `−0.340517`, a thousand times worse than its neighbours, and on the wrong side. Richardson removes errors that depend on `h`; this one does not. It is the box wall pressing on the long tail (decay length 1.2), which no refinement of `h` removes, and Section 4.4.3 computes it.
+For levels 0 to 4 the extrapolation agrees with root finding to a few `10⁻⁶`, two to four orders of magnitude better than the `h = 0.01` grid, and the program checks that the two grids' errors are in the ratio 4. Level 5 lands at `−0.339433` instead of `−0.340517`, a thousand times worse than its neighbours, and on the wrong side. Richardson removes errors that depend on `h`; this one does not. It is the box wall pressing on the long tail (decay length 1.2), which no refinement of `h` removes, and [§4.4.3](#443-the-box-around-the-well) computes it.
 
 #### Sampling a Step
 
@@ -931,7 +931,7 @@ For level 4 the formula is good to a few parts in `10⁴` over shifts from `10�
 
 #### Bound States or Box States?
 
-The positive eigenvalues are not bound states. At `E > 0` the true solution oscillates outside the well out to infinity: a scattering state of [§6.1.1](06-tunneling.md#611-plane-waves-that-cannot-be-normalized), whose energy can take any positive value. The box quantizes it, as the walls of Sub chapter 4.1 quantize a free particle, and its energy, of order `(ħ²/2m)(π/L)²`, changes with the box. That gives a test worth applying to any computed spectrum: move the walls and see which eigenvalues move. A guitar body has resonances of its own that change when the body changes, while the string's pitch belongs to the string. Bound states are the string; box states are the body.
+The positive eigenvalues are not bound states. At `E > 0` the true solution oscillates outside the well out to infinity: a scattering state of [§6.1.1](06-tunneling.md#611-plane-waves-that-cannot-be-normalized), whose energy can take any positive value. The box quantizes it, as the walls of [§4.1](#41-the-infinite-square-well) quantize a free particle, and its energy, of order `(ħ²/2m)(π/L)²`, changes with the box. That gives a test worth applying to any computed spectrum: move the walls and see which eigenvalues move. A guitar body has resonances of its own that change when the body changes, while the string's pitch belongs to the string. Bound states are the string; box states are the body.
 
 **Example 4.26** (Eigenvalues that move with L). Levels 5, 6 and 7 at `h = 0.01` in boxes of length 10, 20 and 40:
 
