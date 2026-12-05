@@ -109,7 +109,7 @@ proofreading.
 - Infrastructure: done (commit 6b7b0be on `book-quantum-mechanics`): `book/examples/book_check.py` + `book-check` target in all five courses; root `book-check` picks courses with chapters.
 - Writer brief: `books/BOOK-WRITER-BRIEF.md`; per-course parameters: `books/<course>.md` (quantum-mechanics written; write the others the same way, from the notebook slugs and THEORY.md titles).
 - Worktree: `~/Projects/examples-wt/books` (branch `book-quantum-mechanics`, based on `course-radar-engineering`). Writers' scratch: `~/scratch/qc/books/<course>/chNN/`.
-- quantum-mechanics book: 13 writers launched (Introduction + 12 chapters). As each reports: `make -C quantum-mechanics book-check CH=N`, spot-check, commit and push that chapter alone. Chapters committed so far: none.
+- quantum-mechanics book: Introduction + chapters 1–9, 11, 12 committed and pushed on `book-quantum-mechanics` (each passes book-check and the site build); Chapter 10 writer still running. Next: commit ch10, run the Introduction's `linkify_roadmap.py` (see `books/quantum-mechanics/proof-known.md`), full verification (book-check, site build, site tests, PDF page count 300–400, render a page), then three proofreaders with `books/PROOF-BRIEF.md` (A front→back, B back→front, C from the middle). Course errors found by writers: `books/quantum-mechanics/course-errors.md` (report to the user; don't fix course code unasked).
 
 ## The user's decisions (this round)
 
