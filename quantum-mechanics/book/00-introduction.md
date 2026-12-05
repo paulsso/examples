@@ -250,7 +250,7 @@ One paragraph per chapter follows, with the result each builds to. The
 numbers are printed and checked by the course's programs, and the chapter
 named derives each one.
 
-**Chapter 1, Why Quantum: Planck, Photons and de Broglie Waves.**
+**[Chapter 1](01-planck-and-photons.md), Why Quantum: Planck, Photons and de Broglie Waves.**
 Classical statistical mechanics gives each mode of cavity radiation the
 energy `k_B T`, and the number of modes grows as `ν²` without bound: the
 ultraviolet catastrophe. Planck's quantized oscillators give
@@ -267,7 +267,7 @@ which is why Davisson and Germer saw electrons diffract from nickel at
 50.9°, against the 50° they measured. A two-slit pattern, built one
 detection at a time, shows that what interferes is an amplitude.
 
-**Chapter 2, The Wave Function and the Schrödinger Equation.** Born's
+**[Chapter 2](02-schrodinger-equation.md), The Wave Function and the Schrödinger Equation.** Born's
 rule, the Schrödinger equation, and the probability current that makes
 probability flow like a conserved fluid. Stationary states turn the
 equation into the eigenvalue problem `Hφ = Eφ`, and a general solution is
@@ -280,7 +280,7 @@ about a million years. The naive alternative, a finite-difference grid
 with `h = 0.1`, delivers a packet to 9.921 instead of 10: 0.8% slow, as
 the lattice group velocity `ħ sin(kh)/(mh)` predicts exactly.
 
-**Chapter 3, Observables, Operators and Uncertainty.** Observables become
+**[Chapter 3](03-uncertainty.md), Observables, Operators and Uncertainty.** Observables become
 Hermitian operators, and measurement becomes a statement about
 eigenvalues and probabilities. Momentum space is a Fourier transform away.
 From `[x, p] = iħ` and the Cauchy–Schwarz inequality follows Robertson's
@@ -295,7 +295,7 @@ expectation is almost `−iħ`. The chapter separates the uncertainty
 relation, a property of a state, from the disturbance caused by a
 measurement.
 
-**Chapter 4, Square Wells and Bound States.** The infinite well gives
+**[Chapter 4](04-square-wells.md), Square Wells and Bound States.** The infinite well gives
 `E_n = n²π²ħ²/(2mL²)`, with `E₁ = 0.376 eV` for an electron in a 1 nm
 box. The finite well is solved twice: by root finding on the matching
 conditions, and as an eigenproblem on a grid. A well with `z₀ = 8` holds
@@ -309,7 +309,7 @@ and a box that is too small pushes the weakly bound sixth state up through
 zero and out of the spectrum. The delta well,
 `E = −mα²/(2ħ²)`, closes the chapter.
 
-**Chapter 5, The Harmonic Oscillator.** The ladder operators `a` and `a†`
+**[Chapter 5](05-harmonic-oscillator.md), The Harmonic Oscillator.** The ladder operators `a` and `a†`
 give the spectrum `E_n = ħω(n + ½)` without solving a differential
 equation, and the Hermite functions follow from a recurrence that is
 stable for any `n`. Truncating the infinite matrices to `N` levels breaks
@@ -335,7 +335,7 @@ misses a prefactor that tends to 4 for a thick rectangular barrier.
 Two barriers that each pass 2.2% transmit everything at resonance, and an
 STM current falls by a factor 8.8 per ångström.
 
-**Chapter 7, Dirac Notation and Two-Level Systems.** Kets, bras,
+**[Chapter 7](07-two-level-systems.md), Dirac Notation and Two-Level Systems.** Kets, bras,
 completeness and the spectral theorem turn operator algebra into matrix
 algebra. The time-evolution operator `U(t) = e^{−iHt/ħ}` is built from the
 eigendecomposition and checked against an independent matrix exponential.
@@ -347,7 +347,7 @@ completely. Two coupled levels never cross; their gap has the minimum
 solvers can disagree about them; the chapter shows what to compare
 instead.
 
-**Chapter 8, Spin One-Half.** Silver atoms in a field gradient make two
+**[Chapter 8](08-spin.md), Spin One-Half.** Silver atoms in a field gradient make two
 spots, not a smear (Gerlach and Stern 1922). Spin is a two-dimensional
 complex vector space with the Pauli matrices, whose algebra holds exactly
 in floating point. Every spin state is a point on the Bloch sphere, and a
@@ -359,7 +359,7 @@ GHz/T for the electron and 42.57748 MHz/T for the proton, a ratio of
 has changed sign; only `4π` restores it, as neutron interferometers have
 shown.
 
-**Chapter 9, Angular Momentum in Three Dimensions.** From the commutators
+**[Chapter 9](09-angular-momentum.md), Angular Momentum in Three Dimensions.** From the commutators
 alone follow `j = 0, ½, 1, 3/2, …`, `m = −j … j` and the ladder matrix
 elements, a recipe for the matrices of any `j`. Orbital angular momentum
 has integer `l` and the spherical harmonics as eigenfunctions, checked to
@@ -371,7 +371,7 @@ angular momentum can never point along `z`, its smallest cone angle falls
 from 45° at `l = 1` to 17.5° at `l = 10`, and the state `|l, l⟩` is the
 minimum-uncertainty state of rotations.
 
-**Chapter 10, The Hydrogen Atom.** In atomic units the radial equation
+**[Chapter 10](10-hydrogen.md), The Hydrogen Atom.** In atomic units the radial equation
 gives `E_n = −13.605693 eV · Z²/n²`, independent of `l`, with degeneracy
 `n²`. The finite mass of the proton moves the ground state to
 `−13.598287 eV`, a shift of 7.4 meV. The Balmer line Hα is at 656.470 nm in
@@ -399,7 +399,7 @@ helium the chain of approximations runs from `−2.75` (first order) through
 `−2.86168` to the exact `−2.903724` hartree; the last gap, `−0.0420`
 hartree, is the correlation energy.
 
-**Chapter 12, Identical Particles, Entanglement and Bell's Theorem.**
+**[Chapter 12](12-entanglement-and-bell.md), Identical Particles, Entanglement and Bell's Theorem.**
 Identical particles are symmetric or antisymmetric under exchange, and
 the antisymmetric Slater determinant enforces Pauli exclusion. With the
 same two box orbitals and no interaction at all, bosons sit closer
