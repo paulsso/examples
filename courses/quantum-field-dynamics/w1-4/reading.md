@@ -1,0 +1,13 @@
+- C. M. Bender and T. T. Wu, "Anharmonic oscillator", *Phys. Rev.* 184, 1231–1260 (1969).
+- F. A. Berezin, *The Method of Second Quantization*, Academic Press, 1966.
+- C. G. Bollini and J. J. Giambiagi, "Dimensional renormalization: the number of dimensions as a regularizing parameter", *Nuovo Cimento B* 12, 20–26 (1972).
+- S. Coleman, "There are no Goldstone bosons in two dimensions", *Commun. Math. Phys.* 31, 259–264 (1973).
+- F. J. Dyson, "Divergence of perturbation theory in quantum electrodynamics", *Phys. Rev.* 85, 631–632 (1952).
+- R. P. Feynman, "Space-time approach to quantum electrodynamics", *Phys. Rev.* 76, 769–789 (1949).
+- G. Jona-Lasinio, "Relativistic field theories with symmetry-breaking solutions", *Nuovo Cimento* 34, 1790–1795 (1964).
+- K. Osterwalder and R. Schrader, "Axioms for Euclidean Green's functions", *Commun. Math. Phys.* 31, 83–112 (1973).
+- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995.
+- G. 't Hooft and M. Veltman, "Regularization and renormalization of gauge fields", *Nucl. Phys. B* 44, 189–213 (1972).
+- S. Weinberg, "High-energy behavior in quantum field theory", *Phys. Rev.* 118, 838–849 (1960).
+- G. C. Wick, "Properties of Bethe–Salpeter wave functions", *Phys. Rev.* 96, 1124–1134 (1954).
+- J. Zinn-Justin, *Quantum Field Theory and Critical Phenomena*, 4th ed., Oxford University Press, 2002.

@@ -1,0 +1,8 @@
+- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995.
+- T. D. Newton and E. P. Wigner, "Localized States for Elementary Systems", *Rev. Mod. Phys.* 21, 400–406 (1949).
+- G. C. Hegerfeldt, "Remark on causality and particle localization", *Phys. Rev. D* 10, 3320–3321 (1974).
+- E. Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* 1918, 235–257 (1918).
+- F. J. Belinfante, "On the current and the density of the electric charge, the energy, the linear momentum and the angular momentum of arbitrary fields", *Physica* 7, 449–474 (1940).
+- H. B. G. Casimir, "On the attraction between two perfectly conducting plates", *Proc. K. Ned. Akad. Wet.* 51, 793–795 (1948).
+- P. Jordan and W. Pauli, "Zur Quantenelektrodynamik ladungsfreier Felder", *Z. Phys.* 47, 151–173 (1928).
+- R. P. Feynman, "The Theory of Positrons", *Phys. Rev.* 76, 749–759 (1949).

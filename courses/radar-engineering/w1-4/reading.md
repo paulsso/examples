@@ -1,0 +1,14 @@
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
+- C. A. Balanis, *Antenna Theory: Analysis and Design*, 4th ed., Wiley, 2016.
+- G. T. Ruck, D. E. Barrick, W. D. Stuart and C. K. Krichbaum, *Radar Cross Section Handbook*, Plenum Press, 1970.
+- E. F. Knott, J. F. Shaeffer and M. T. Tuley, *Radar Cross Section*, 2nd ed., Artech House, 1993.
+- G. Mie, "Beiträge zur Optik trüber Medien, speziell kolloidaler Metallösungen", *Annalen der Physik* 330, 377–445 (1908).
+- W. J. Wiscombe, "Improved Mie scattering algorithms", *Applied Optics* 19, 1505–1509 (1980).
+- P. Swerling, "Probability of detection for fluctuating targets", *IRE Transactions on Information Theory* IT-6, 269–308 (1960).
+- J. I. Marcum, "A statistical theory of target detection by pulsed radar", *IRE Transactions on Information Theory* IT-6, 59–267 (1960).
+- W. J. Albersheim, "A closed-form approximation to Robertson's detection characteristics", *Proceedings of the IEEE* 69, 839 (1981).
+- J. B. Johnson, "Thermal agitation of electricity in conductors", *Physical Review* 32, 97–109 (1928).
+- H. Nyquist, "Thermal agitation of electric charge in conductors", *Physical Review* 32, 110–113 (1928).
+- H. T. Friis, "Noise figures of radio receivers", *Proceedings of the IRE* 32, 419–422 (1944).
+- S. O. Rice, "Mathematical analysis of random noise", *Bell System Technical Journal* 23, 282–332 (1944).
+- J. Neyman and E. S. Pearson, "On the problem of the most efficient tests of statistical hypotheses", *Philosophical Transactions of the Royal Society A* 231, 289–337 (1933).

@@ -1,0 +1,4 @@
+- D. O. North, "An analysis of the factors which determine signal/noise discrimination in pulsed-carrier systems", *Proceedings of the IEEE* 51, 1016–1027 (1963).
+- P. M. Woodward, *Probability and Information Theory, with Applications to Radar*, Pergamon Press, 1953.
+- N. Levanon and E. Mozeson, *Radar Signals*, Wiley, 2004.
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.

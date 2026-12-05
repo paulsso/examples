@@ -1,0 +1,20 @@
+- M. Born and V. Fock, "Beweis des Adiabatensatzes", *Zeitschrift für Physik* 51, 165–180 (1928).
+- C. Zener, "Non-adiabatic crossing of energy levels", *Proceedings of the Royal Society of London A* 137, 696–702 (1932).
+- M. V. Berry, "Quantal phase factors accompanying adiabatic changes", *Proceedings of the Royal Society of London A* 392, 45–57 (1984).
+- Y. Aharonov and D. Bohm, "Significance of electromagnetic potentials in the quantum theory", *Physical Review* 115, 485–491 (1959).
+- Y. Aharonov and J. Anandan, "Phase change during a cyclic quantum evolution", *Physical Review Letters* 58, 1593–1596 (1987).
+- T. Fukui, Y. Hatsugai and H. Suzuki, "Chern numbers in discretized Brillouin zone: efficient method of computing (spin) Hall conductances", *Journal of the Physical Society of Japan* 74, 1674–1677 (2005).
+- X.-L. Qi, Y.-S. Wu and S.-C. Zhang, "Topological quantization of the spin Hall effect in two-dimensional paramagnetic semiconductors", *Physical Review B* 74, 085308 (2006).
+- E. Rutherford, "The scattering of α and β particles by matter and the structure of the atom", *Philosophical Magazine* 21, 669–688 (1911).
+- H. M. Nussenzveig, *Diffraction Effects in Semiclassical Scattering*, Cambridge University Press, 1992.
+- G. Gamow, "Zur Quantentheorie des Atomkernes", *Zeitschrift für Physik* 51, 204–212 (1928).
+- R. E. Langer, "On the connection formulas and the solutions of the wave equation", *Physical Review* 51, 669–676 (1937).
+- C. M. Bender and S. A. Orszag, *Advanced Mathematical Methods for Scientists and Engineers*, McGraw-Hill, 1978.
+- L. D. Landau and E. M. Lifshitz, *Quantum Mechanics: Non-Relativistic Theory*, 3rd ed., Pergamon Press, 1977.
+- J. Zinn-Justin, *Quantum Field Theory and Critical Phenomena*, 4th ed., Oxford University Press, 2002.
+- A. Garg, "Tunnel splittings for one-dimensional potential wells revisited", *American Journal of Physics* 68, 430–437 (2000).
+- R. P. Feynman, "Space-time approach to non-relativistic quantum mechanics", *Reviews of Modern Physics* 20, 367–387 (1948).
+- R. P. Feynman and A. R. Hibbs, *Quantum Mechanics and Path Integrals*, McGraw-Hill, 1965.
+- M. Creutz and B. Freedman, "A statistical approach to quantum mechanics", *Annals of Physics* 132, 427–462 (1981).
+- R. H. Cameron, "A family of integrals serving to connect the Wiener and Feynman integrals", *Journal of Mathematics and Physics* 39, 126–140 (1960).
+- L. S. Schulman, *Techniques and Applications of Path Integration*, Wiley, 1981.

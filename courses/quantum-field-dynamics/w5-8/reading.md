@@ -1,0 +1,17 @@
+- G. 't Hooft and M. Veltman, "Regularization and renormalization of gauge fields", *Nuclear Physics B* 44, 189–213 (1972).
+- W. A. Bardeen, A. J. Buras, D. W. Duke and T. Muta, "Deep-inelastic scattering beyond the leading order in asymptotically free gauge theories", *Physical Review D* 18, 3998–4017 (1978).
+- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995.
+- C. G. Callan, "Broken scale invariance in scalar field theory", *Physical Review D* 2, 1541–1547 (1970).
+- K. Symanzik, "Small distance behaviour in field theory and power counting", *Communications in Mathematical Physics* 18, 227–246 (1970).
+- K. G. Wilson and J. Kogut, "The renormalization group and the ε expansion", *Physics Reports* 12, 75–199 (1974).
+- M. Aizenman, "Proof of the triviality of φ⁴_d field theory and some mean-field features of Ising models for d > 4", *Physical Review Letters* 47, 1–4 (1981).
+- M. Aizenman and H. Duminil-Copin, "Marginal triviality of the scaling limits of critical 4D Ising and φ⁴₄ models", *Annals of Mathematics* 194, 163–235 (2021).
+- L. Onsager, "Crystal statistics. I. A two-dimensional model with an order-disorder transition", *Physical Review* 65, 117–149 (1944).
+- C. N. Yang, "The spontaneous magnetization of a two-dimensional Ising model", *Physical Review* 85, 808–816 (1952).
+- L. P. Kadanoff, "Notes on Migdal's recursion formulas", *Annals of Physics* 100, 359–394 (1976).
+- M. Kardar, *Statistical Physics of Fields*, Cambridge University Press, 2007.
+- K. G. Wilson and M. E. Fisher, "Critical exponents in 3.99 dimensions", *Physical Review Letters* 28, 240–243 (1972).
+- A. Pelissetto and E. Vicari, "Critical phenomena and renormalization-group theory", *Physics Reports* 368, 549–727 (2002).
+- S. Coleman and E. Weinberg, "Radiative corrections as the origin of spontaneous symmetry breaking", *Physical Review D* 7, 1888–1910 (1973).
+- E. J. Weinberg and A. Wu, "Understanding complex perturbative effective potentials", *Physical Review D* 36, 2474 (1987).
+- J. Goldstone, A. Salam and S. Weinberg, "Broken symmetries", *Physical Review* 127, 965–970 (1962).

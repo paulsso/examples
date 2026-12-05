@@ -1,0 +1,46 @@
+# quantum-field-theory: applied findings
+
+A-1: applied (THEORY.md Ch 10, Compton kinematics: callback to the introductory course's Compton history dropped, as decided)
+A-2: applied (THEORY.md Ch 9 worked example: spinors now "of [Chapter 7](#chapter-7--the-dirac-field)")
+A-3: applied (THEORY.md Ch 5 Exercise 1 and answer: "192 of the 9!! = 945 contractions, so S = 4!²·2!/192 = 6"; theory_examples.py ex 1 label fixed and now also checks the 945 total)
+A-4: applied, together with B-1 (THEORY.md Ch 5 prose "off by 0.044 (4.8 %)"; theory_examples.py prints the relative error and checks it; text block re-pasted)
+A-5: applied (THEORY.md Ch 9 "Why 1 + cos²θ" and Exercise 5 answer: interference below the pole, Z exchange alone on it)
+A-6: applied (THEORY.md Ch 1: Newton and Wigner constructed the position operator; tails of size 1/m; Hegerfeldt's theorem kept)
+A-7: applied (THEORY.md Ch 7: "for free fields")
+A-8: applied (THEORY.md Ch 8: Lamoreaux sphere–plate with proximity-force approximation; Bressi, Carugno, Onofrio, Ruoso, PRL 88, 041804 (2002) for parallel plates, added to Further reading)
+A-9: applied (THEORY.md Ch 1: "about 193 m_e")
+A-10: applied with B-3's fuller wording (THEORY.md Ch 4 worked-example discussion: where the iε sits decides)
+A-11: applied (THEORY.md Ch 7: "The largest entry of S†S − 1 is exactly sinh η")
+A-12: applied (THEORY.md Ch 2: masses a, springs 1/a, on-site stiffness am²; checked that aφ̈ = Δφ/a − amφ gives the stated φ̈)
+A-13: applied (THEORY.md Ch 3 and DOCUMENTATION.md chain_fock_hamiltonian: largest truncation error 1.3 × 10⁻⁷ flips the last digit; verified 1.272e-7)
+A-14: applied (THEORY.md Ch 11; same wording in notebook ch11 and the qft.electron_anomaly_heavy_vp docstring)
+A-15: applied (Further reading: duplicate Casimir 1948 removed; = N-3)
+A-16: applied (Further reading: 't Hooft–Veltman moved after Higgs; Gell-Mann–Low 1951 before 1954)
+A-17: applied (whole THEORY.md: Ch 1–4 inline math put in backticks, 58 paragraphs, validated to differ from the old text only by backticks; `course.` → `qft.` everywhere, alias stated once in the preamble; Lagrangian densities `L` → `ℒ` in Ch 6–8, lattice Lagrangian L of Ch 2 kept; Ch 6, 9 and 11 sketches now define their own momenta, masses and Fraction; all 12 sketches run with only np and qft)
+A-18: applied (THEORY.md Ch 4 "Where it fails": D keeps the e^{−mr} tail of Chapter 1's amplitude and nothing in D removes it)
+A-19: applied (THEORY.md Ch 12: "the Pauli matrices σ_a of qft.py's shared core")
+A-20: applied (THEORY.md Ch 2: "at every step of both runs")
+A-21: applied (THEORY.md Ch 9: "falls short by about twice that"; 1.52e-4 against 7.1e-5)
+B-1: applied (= A-4; notebook ch05, DOCUMENTATION.md phi4_optimal_truncation, theory_examples.py label, THEORY.md text block and prose)
+B-2: applied differently: clipping at 0 alone removes the NaN but leaves sqrt(+1e-16) = 1e-8 (N = 10 still gave 6.3137515267); chain_zero_point_energy now zeroes eigenvalues with |ω²| ≤ n·ε_machine·max ω² (N = 10 gives cot(π/20) to 1e-15; N = 160, 161, 400 exact). Docstring and DOCUMENTATION.md say so; theory_examples.py Ch 3 ex 1 calls the function directly, and the notebook ch03 "Try this" now works
+B-3: applied (notebook ch04 cell 6; THEORY.md via A-10)
+B-4: applied differently (mix of the two options): independent checks for Ch 8 P(100 nm) (central difference), Ch 9 σ(20 GeV) (quadrature at 20 GeV), Ch 9 ex 4 (quadrature of ee_mumu_dcs), Ch 9 ex 5 (A_FB from the 16 spinor amplitudes), Ch 10 Mott (mott_dcs against the spinor |M|²/(16π²)), Ch 11 ex 4 (against a numerical angular integral of the eikonal soft-photon factor rather than the suggested 0.0877, which would only restate the printed value), Ch 12 ex 2 (numerical minimum and Hessian of the doublet potential) and ex 4 (gauge_boson_mass_matrix and Hessian); print-only for Ch 9 ex 3, Ch 11 ex 3 and β ln 10, Ch 12 dof count. Headers softened in theory_examples.py, the THEORY.md preamble and README.md; scorecard 244 → 239; text blocks re-pasted
+B-5: applied (qft.lattice_field_force docstring and DOCUMENTATION.md: right-hand side of φ̈_j = −(1/a)∂H/∂φ_j*; verified)
+B-6: applied (qft.lattice_kg_stiffness builds the ring with np.roll; checked n = 1, 2, 3, 5 against the dispersion formula; docstring and DOCUMENTATION.md updated)
+B-7: applied (qft.casimir_cutoff_energy docstring and DOCUMENTATION.md: up to n = 60L/(πε), damping below e^{−60})
+B-8: applied (coordinator decision: kept 91.1876, labelled "LEP average; PDG through 2023" in qft.py and DOCUMENTATION.md)
+B-9: applied (THEORY.md Ch 9: "16 spin amplitudes (spins quantized along z)"; notebook ch09 "Try this" likewise)
+B-10: applied (notebook ch11 cell 6: "after four loops and the muon and tau loops")
+B-11: applied (notebook ch06 cell 2)
+B-12: applied (a: GEV2_TO_MB aliases GEV_INV2_MB, GEV2_TO_NB = GEV_INV2_MB·1e6; b: M_E_GEV = M_E_MEV·1e-3, LEPTON_MASSES_GEV["e"] = M_E_GEV; c: compton_msq_spinors uses feynman_slash and minkowski_dot, bhabha_msq_spinors minkowski_dot; d: METRIC in vector_transformation and photon_gram_matrix; e: cross_section_2to2 and dsigma_domega_cm use two_body_phase_space. make theory output byte-identical before and after)
+B-13: applied (DOCUMENTATION.md transverse_projector: the numbers are attributed to THEORY.md's Ward-identity check over the photon_polarizations vectors)
+B-14: applied (notebook ch01 cell 7 label "exp(−ms), m = 1")
+B-15: applied (DOCUMENTATION.md ee_mumu_msq_spinors)
+B-16: applied (THEORY.md Ch 11, notebook ch11 cell 2, DOCUMENTATION.md vacuum_polarization_leading_log)
+N-1: applied (qft.py imports merged)
+N-2: applied (= B-12 a, b)
+N-3: applied (= A-15)
+
+Also checked: no notebook, qft.py or theory_examples.py uses NumPy-2-only functions (np.trapezoid etc.).
+Left alone: README.md line 3 ("every quoted number checked") is the course's one-line description; only the
+README's THEORY paragraph was softened.

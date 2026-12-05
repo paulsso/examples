@@ -1,0 +1,16 @@
+- L. P. Hughston, R. Jozsa and W. K. Wootters, "A complete classification of quantum ensembles having a given density matrix", *Phys. Lett. A* 183, 14–18 (1993).
+- A. M. Gleason, "Measures on the closed subspaces of a Hilbert space", *J. Math. Mech.* 6, 885–893 (1957).
+- A. Peres, "Separability criterion for density matrices", *Phys. Rev. Lett.* 77, 1413–1415 (1996).
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge University Press, 2000.
+- E. P. Wigner, *Group Theory and Its Application to the Quantum Mechanics of Atomic Spectra*, Academic Press, 1959.
+- E. Wigner, "Über die Operation der Zeitumkehr in der Quantenmechanik", *Nachr. Ges. Wiss. Göttingen, Math.-Phys. Kl.* 1932, 546–559 (1932).
+- H. A. Kramers, "Théorie générale de la rotation paramagnétique dans les cristaux", *Proc. Acad. Sci. Amsterdam* 33, 959–972 (1930).
+- F. J. Dyson, "The threefold way. Algebraic structure of symmetry groups and ensembles in quantum mechanics", *J. Math. Phys.* 3, 1199–1215 (1962).
+- C. Eckart, "The application of group theory to the quantum dynamics of monatomic systems", *Rev. Mod. Phys.* 2, 305–380 (1930).
+- G. Racah, "Theory of complex spectra. II", *Phys. Rev.* 62, 438–462 (1942).
+- A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957.
+- J. J. Sakurai and J. Napolitano, *Modern Quantum Mechanics*, 2nd ed., Addison-Wesley, 2011.
+- P. A. M. Dirac, "The quantum theory of the emission and absorption of radiation", *Proc. R. Soc. Lond. A* 114, 243–265 (1927).
+- V. Weisskopf and E. Wigner, "Berechnung der natürlichen Linienbreite auf Grund der Diracschen Lichttheorie", *Z. Phys.* 63, 54–73 (1930).
+- E. Fermi, *Nuclear Physics*, University of Chicago Press, 1950.
+- M. Bixon and J. Jortner, "Intramolecular radiationless transitions", *J. Chem. Phys.* 48, 715–726 (1968).

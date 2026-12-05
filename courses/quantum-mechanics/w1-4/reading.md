@@ -1,0 +1,14 @@
+- Lord Rayleigh, "Remarks upon the law of complete radiation", *Philosophical Magazine* 49, 539–540 (1900).
+- M. Planck, "Ueber das Gesetz der Energieverteilung im Normalspectrum", *Annalen der Physik* 4, 553–563 (1901).
+- A. Einstein, "Über einen die Erzeugung und Verwandlung des Lichtes betreffenden heuristischen Gesichtspunkt", *Annalen der Physik* 17, 132–148 (1905).
+- R. A. Millikan, "A direct photoelectric determination of Planck's 'h'", *Physical Review* 7, 355–388 (1916).
+- L. de Broglie, "Recherches sur la théorie des quanta", *Annales de Physique* 3, 22–128 (1925).
+- C. Davisson and L. H. Germer, "Diffraction of electrons by a crystal of nickel", *Physical Review* 30, 705–740 (1927).
+- A. Tonomura, J. Endo, T. Matsuda, T. Kawasaki and H. Ezawa, "Demonstration of single-electron buildup of an interference pattern", *American Journal of Physics* 57, 117–120 (1989).
+- M. Born, "Zur Quantenmechanik der Stoßvorgänge", *Zeitschrift für Physik* 37, 863–867 (1926).
+- E. Schrödinger, "Quantisierung als Eigenwertproblem (Erste Mitteilung)", *Annalen der Physik* 79, 361–376 (1926).
+- W. Heisenberg, "Über den anschaulichen Inhalt der quantentheoretischen Kinematik und Mechanik", *Zeitschrift für Physik* 43, 172–198 (1927).
+- E. H. Kennard, "Zur Quantenmechanik einfacher Bewegungstypen", *Zeitschrift für Physik* 44, 326–352 (1927).
+- H. P. Robertson, "The uncertainty principle", *Physical Review* 34, 163–164 (1929).
+- D. Gabor, "Theory of communication", *Journal of the Institution of Electrical Engineers* 93, 429–457 (1946).
+- L. F. Richardson, "The approximate arithmetical solution by finite differences of physical problems involving differential equations, with an application to the stresses in a masonry dam", *Philosophical Transactions of the Royal Society A* 210, 307–357 (1911).

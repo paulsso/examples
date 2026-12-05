@@ -1,0 +1,10 @@
+- H. M. Finn and R. S. Johnson, "Adaptive detection mode with threshold control as a function of spatially sampled clutter-level estimates", *RCA Review* 29, 414–464 (1968).
+- H. Rohling, "Radar CFAR thresholding in clutter and multiple target situations", *IEEE Transactions on Aerospace and Electronic Systems* AES-19, 608–621 (1983).
+- T. T. Taylor, "Design of line-source antennas for narrow beamwidth and low side lobes", *IRE Transactions on Antennas and Propagation* AP-3, 16–28 (1955).
+- J. Capon, "High-resolution frequency-wavenumber spectrum analysis", *Proceedings of the IEEE* 57, 1408–1418 (1969).
+- I. S. Reed, J. D. Mallett and L. E. Brennan, "Rapid convergence rate in adaptive arrays", *IEEE Transactions on Aerospace and Electronic Systems* AES-10, 853–863 (1974).
+- R. E. Kalman, "A new approach to linear filtering and prediction problems", *Journal of Basic Engineering* 82, 35–45 (1960).
+- T. R. Benedict and G. W. Bordner, "Synthesis of an optimal set of radar track-while-scan smoothing equations", *IRE Transactions on Automatic Control* AC-7, 27–32 (1962).
+- P. R. Kalata, "The tracking index: a generalized parameter for α-β and α-β-γ target trackers", *IEEE Transactions on Aerospace and Electronic Systems* AES-20, 174–182 (1984).
+- Y. Bar-Shalom, X. R. Li and T. Kirubarajan, *Estimation with Applications to Tracking and Navigation*, Wiley, 2001.
+- I. G. Cumming and F. H. Wong, *Digital Processing of Synthetic Aperture Radar Data: Algorithms and Implementation*, Artech House, 2005.

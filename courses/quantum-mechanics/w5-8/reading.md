@@ -1,0 +1,15 @@
+- G. Binnig, H. Rohrer, Ch. Gerber and E. Weibel, "Surface Studies by Scanning Tunneling Microscopy", *Physical Review Letters* 49, 57–61 (1982).
+- P. A. M. Dirac, "A new notation for quantum mechanics", *Mathematical Proceedings of the Cambridge Philosophical Society* 35, 416–418 (1939).
+- G. Gamow, "Zur Quantentheorie des Atomkernes", *Zeitschrift für Physik* 51, 204–212 (1928).
+- W. Gerlach and O. Stern, "Der experimentelle Nachweis der Richtungsquantelung im Magnetfeld", *Zeitschrift für Physik* 9, 349–352 (1922).
+- R. J. Glauber, "Coherent and Incoherent States of the Radiation Field", *Physical Review* 131, 2766–2788 (1963).
+- G. H. Golub and J. H. Welsch, "Calculation of Gauss Quadrature Rules", *Mathematics of Computation* 23, 221–230 (1969).
+- L. D. Landau and E. M. Lifshitz, *Quantum Mechanics: Non-Relativistic Theory*, 3rd ed., Pergamon Press, 1977.
+- W. Pauli, "Zur Quantenmechanik des magnetischen Elektrons", *Zeitschrift für Physik* 43, 601–623 (1927).
+- I. I. Rabi, "Space Quantization in a Gyrating Magnetic Field", *Physical Review* 51, 652–654 (1937).
+- H. Rauch, A. Zeilinger, G. Badurek, A. Wilfing, W. Bauspiess and U. Bonse, "Verification of coherent spinor rotation of fermions", *Physics Letters A* 54, 425–427 (1975).
+- E. Schrödinger, "Der stetige Übergang von der Mikro- zur Makromechanik", *Die Naturwissenschaften* 14, 664–666 (1926).
+- R. Tsu and L. Esaki, "Tunneling in a finite superlattice", *Applied Physics Letters* 22, 562–564 (1973).
+- G. E. Uhlenbeck and S. Goudsmit, "Ersetzung der Hypothese vom unmechanischen Zwang durch eine Forderung bezüglich des inneren Verhaltens jedes einzelnen Elektrons", *Die Naturwissenschaften* 13, 953–954 (1925).
+- J. von Neumann and E. P. Wigner, "Über das Verhalten von Eigenwerten bei adiabatischen Prozessen", *Physikalische Zeitschrift* 30, 467–470 (1929).
+- S. A. Werner, R. Colella, A. W. Overhauser and C. F. Eagen, "Observation of the Phase Shift of a Neutron Due to Precession in a Magnetic Field", *Physical Review Letters* 35, 1053–1055 (1975).

@@ -1,0 +1,22 @@
+- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995.
+- F. Halzen and A. D. Martin, *Quarks and Leptons: An Introductory Course in Modern Particle Physics*, Wiley, 1984.
+- M. D. Schwartz, *Quantum Field Theory and the Standard Model*, Cambridge University Press, 2014.
+- A. H. Compton, "A Quantum Theory of the Scattering of X-rays by Light Elements", *Physical Review* 21, 483–502 (1923).
+- O. Klein and Y. Nishina, "Über die Streuung von Strahlung durch freie Elektronen nach der neuen relativistischen Quantendynamik von Dirac", *Zeitschrift für Physik* 52, 853–868 (1929).
+- N. F. Mott, "The Scattering of Fast Electrons by Atomic Nuclei", *Proceedings of the Royal Society of London A* 124, 425–442 (1929).
+- H. J. Bhabha, "The Scattering of Positrons by Electrons with Exchange on Dirac's Theory of the Positron", *Proceedings of the Royal Society of London A* 154, 195–206 (1936).
+- E. A. Uehling, "Polarization Effects in the Positron Theory", *Physical Review* 48, 55–63 (1935).
+- F. Bloch and A. Nordsieck, "Note on the Radiation Field of the Electron", *Physical Review* 52, 54–59 (1937).
+- J. Schwinger, "On Quantum-Electrodynamics and the Magnetic Moment of the Electron", *Physical Review* 73, 416–417 (1948).
+- M. Gell-Mann and F. E. Low, "Quantum Electrodynamics at Small Distances", *Physical Review* 95, 1300–1312 (1954).
+- A. Petermann, "Fourth order magnetic moment of the electron", *Helvetica Physica Acta* 30, 407–408 (1957).
+- C. M. Sommerfield, "Magnetic Dipole Moment of the Electron", *Physical Review* 107, 328–329 (1957).
+- G. 't Hooft and M. Veltman, "Regularization and renormalization of gauge fields", *Nuclear Physics B* 44, 189–213 (1972).
+- S. Laporta and E. Remiddi, "The analytical value of the electron (g − 2) at order α³ in QED", *Physics Letters B* 379, 283–291 (1996).
+- S. Laporta, "High-precision calculation of the 4-loop contribution to the electron g-2 in QED", *Physics Letters B* 772, 232–238 (2017).
+- X. Fan, T. G. Myers, B. A. D. Sukra and G. Gabrielse, "Measurement of the Electron Magnetic Moment", *Physical Review Letters* 130, 071801 (2023).
+- J. Goldstone, "Field theories with «Superconductor» solutions", *Il Nuovo Cimento* 19, 154–164 (1961).
+- J. Goldstone, A. Salam and S. Weinberg, "Broken Symmetries", *Physical Review* 127, 965–970 (1962).
+- F. Englert and R. Brout, "Broken Symmetry and the Mass of Gauge Vector Mesons", *Physical Review Letters* 13, 321–323 (1964).
+- P. W. Higgs, "Broken Symmetries and the Masses of Gauge Bosons", *Physical Review Letters* 13, 508–509 (1964).
+- S. Weinberg, "A Model of Leptons", *Physical Review Letters* 19, 1264–1266 (1967).

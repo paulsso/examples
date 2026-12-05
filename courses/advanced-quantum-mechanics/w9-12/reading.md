@@ -1,0 +1,28 @@
+- H. A. Bethe and E. E. Salpeter, *Quantum Mechanics of One- and Two-Electron Atoms*, Springer, 1957.
+- W. E. Lamb and R. C. Retherford, "Fine Structure of the Hydrogen Atom by a Microwave Method", *Phys. Rev.* 72, 241–243 (1947).
+- H. A. Bethe, "The Electromagnetic Shift of Energy Levels", *Phys. Rev.* 72, 339–341 (1947).
+- H. I. Ewen and E. M. Purcell, "Observation of a Line in the Galactic Radio Spectrum", *Nature* 168, 356 (1951).
+- H.-P. Breuer and F. Petruccione, *The Theory of Open Quantum Systems*, Oxford University Press, 2002.
+- V. Gorini, A. Kossakowski and E. C. G. Sudarshan, "Completely positive dynamical semigroups of N-level systems", *J. Math. Phys.* 17, 821–825 (1976).
+- G. Lindblad, "On the generators of quantum dynamical semigroups", *Commun. Math. Phys.* 48, 119–130 (1976).
+- L. Allen and J. H. Eberly, *Optical Resonance and Two-Level Atoms*, Wiley, 1975.
+- W. H. Zurek, "Decoherence, einselection, and the quantum origins of the classical", *Rev. Mod. Phys.* 75, 715–775 (2003).
+- M. Brune et al., "Observing the Progressive Decoherence of the 'Meter' in a Quantum Measurement", *Phys. Rev. Lett.* 77, 4887–4890 (1996).
+- B. Misra and E. C. G. Sudarshan, "The Zeno's paradox in quantum theory", *J. Math. Phys.* 18, 756–763 (1977).
+- W. M. Itano, D. J. Heinzen, J. J. Bollinger and D. J. Wineland, "Quantum Zeno effect", *Phys. Rev. A* 41, 2295–2300 (1990).
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge University Press, 2000.
+- A. Barenco et al., "Elementary gates for quantum computation", *Phys. Rev. A* 52, 3457–3467 (1995).
+- C. M. Dawson and M. A. Nielsen, "The Solovay–Kitaev algorithm", *Quantum Inf. Comput.* 6, 81–95 (2006).
+- W. K. Wootters and W. H. Zurek, "A single quantum cannot be cloned", *Nature* 299, 802–803 (1982).
+- C. H. Bennett et al., "Teleporting an unknown quantum state via dual classical and Einstein–Podolsky–Rosen channels", *Phys. Rev. Lett.* 70, 1895–1899 (1993).
+- C. H. Bennett and S. J. Wiesner, "Communication via one- and two-particle operators on Einstein–Podolsky–Rosen states", *Phys. Rev. Lett.* 69, 2881–2884 (1992).
+- D. Deutsch and R. Jozsa, "Rapid solution of problems by quantum computation", *Proc. R. Soc. Lond. A* 439, 553–558 (1992).
+- L. K. Grover, "Quantum mechanics helps in searching for a needle in a haystack", *Phys. Rev. Lett.* 79, 325–328 (1997).
+- C. H. Bennett, E. Bernstein, G. Brassard and U. Vazirani, "Strengths and weaknesses of quantum computing", *SIAM J. Comput.* 26, 1510–1523 (1997).
+- S. Massar and S. Popescu, "Optimal extraction of information from finite quantum ensembles", *Phys. Rev. Lett.* 74, 1259–1263 (1995).
+- P. A. M. Dirac, "The quantum theory of the electron", *Proc. R. Soc. Lond. A* 117, 610–624 (1928).
+- C. G. Darwin, "The wave equations of the electron", *Proc. R. Soc. Lond. A* 118, 654–680 (1928).
+- W. Gordon, "Die Energieniveaus des Wasserstoffatoms nach der Diracschen Quantentheorie des Elektrons", *Z. Phys.* 48, 11–14 (1928).
+- O. Klein, "Die Reflexion von Elektronen an einem Potentialsprung nach der relativistischen Dynamik von Dirac", *Z. Phys.* 53, 157–165 (1929).
+- J. Schwinger, "On quantum-electrodynamics and the magnetic moment of the electron", *Phys. Rev.* 73, 416–417 (1948).
+- J. D. Bjorken and S. D. Drell, *Relativistic Quantum Mechanics*, McGraw-Hill, 1964.

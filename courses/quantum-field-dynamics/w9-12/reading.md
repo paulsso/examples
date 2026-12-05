@@ -1,0 +1,36 @@
+- C. N. Yang and R. L. Mills, "Conservation of isotopic spin and isotopic gauge invariance", *Phys. Rev.* 96, 191 (1954).
+- L. D. Faddeev and V. N. Popov, "Feynman diagrams for the Yang–Mills field", *Phys. Lett. B* 25, 29 (1967).
+- C. Becchi, A. Rouet and R. Stora, "Renormalization of gauge theories", *Ann. Phys.* 98, 287 (1976).
+- T. Kugo and I. Ojima, "Local covariant operator formalism of non-Abelian gauge theories and quark confinement problem", *Prog. Theor. Phys. Suppl.* 66, 1 (1979).
+- V. N. Gribov, "Quantization of non-Abelian gauge theories", *Nucl. Phys. B* 139, 1 (1978).
+- I. M. Singer, "Some remarks on the Gribov ambiguity", *Commun. Math. Phys.* 60, 7 (1978).
+- H. Neuberger, "Nonperturbative BRS invariance and the Gribov problem", *Phys. Lett. B* 183, 337 (1987).
+- D. J. Gross and F. Wilczek, "Ultraviolet behavior of non-Abelian gauge theories", *Phys. Rev. Lett.* 30, 1343 (1973).
+- H. D. Politzer, "Reliable perturbative results for strong interactions?", *Phys. Rev. Lett.* 30, 1346 (1973).
+- W. E. Caswell, "Asymptotic behavior of non-Abelian gauge theories to two-loop order", *Phys. Rev. Lett.* 33, 244 (1974).
+- D. R. T. Jones, "Two-loop diagrams in Yang–Mills theory", *Nucl. Phys. B* 75, 531 (1974).
+- O. V. Tarasov, A. A. Vladimirov and A. Yu. Zharkov, "The Gell-Mann–Low function of QCD in the three-loop approximation", *Phys. Lett. B* 93, 429 (1980).
+- T. van Ritbergen, J. A. M. Vermaseren and S. A. Larin, "The four-loop β-function in quantum chromodynamics", *Phys. Lett. B* 400, 379 (1997).
+- N. K. Nielsen, "Asymptotic freedom as a spin effect", *Am. J. Phys.* 49, 1171 (1981).
+- T. Appelquist and J. Carazzone, "Infrared singularities and massive fields", *Phys. Rev. D* 11, 2856 (1975).
+- M. Davier, A. Höcker, B. Malaescu, C.-Z. Yuan and Z. Zhang, "Update of the ALEPH non-strange spectral functions from hadronic τ decays", *Eur. Phys. J. C* 74, 2803 (2014).
+- S. Navas et al. (Particle Data Group), "Review of Particle Physics", *Phys. Rev. D* 110, 030001 (2024).
+- T. Banks and A. Zaks, "On the phase structure of vector-like gauge theories with massless fermions", *Nucl. Phys. B* 196, 189 (1982).
+- S. L. Adler, "Axial-vector vertex in spinor electrodynamics", *Phys. Rev.* 177, 2426 (1969).
+- J. S. Bell and R. Jackiw, "A PCAC puzzle: π⁰ → γγ in the σ-model", *Nuovo Cim. A* 60, 47 (1969).
+- S. L. Adler and W. A. Bardeen, "Absence of higher-order corrections in the anomalous axial-vector divergence equation", *Phys. Rev.* 182, 1517 (1969).
+- K. Fujikawa, "Path-integral measure for gauge-invariant fermion theories", *Phys. Rev. Lett.* 42, 1195 (1979).
+- D. J. Gross and R. Jackiw, "Effect of anomalies on quasi-renormalizable theories", *Phys. Rev. D* 6, 477 (1972).
+- E. Witten, "An SU(2) anomaly", *Phys. Lett. B* 117, 324 (1982).
+- A. A. Belavin, A. M. Polyakov, A. S. Schwartz and Yu. S. Tyupkin, "Pseudoparticle solutions of the Yang–Mills equations", *Phys. Lett. B* 59, 85 (1975).
+- G. 't Hooft, "Symmetry breaking through Bell–Jackiw anomalies", *Phys. Rev. Lett.* 37, 8 (1976).
+- M. Lüscher, "Topology of lattice gauge fields", *Commun. Math. Phys.* 85, 39 (1982).
+- I. Larin et al. (PrimEx-II Collaboration), "Precision measurement of the neutral pion lifetime", *Science* 368, 506 (2020).
+- S. Coleman, *Aspects of Symmetry*, Cambridge University Press, 1985.
+- J. Zinn-Justin, *Quantum Field Theory and Critical Phenomena*, 4th ed., Oxford University Press, 2002.
+- K. G. Wilson, "Confinement of quarks", *Phys. Rev. D* 10, 2445 (1974).
+- N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller and E. Teller, "Equation of state calculations by fast computing machines", *J. Chem. Phys.* 21, 1087 (1953).
+- U. Wolff, "Monte Carlo errors with less errors", *Comput. Phys. Commun.* 156, 143 (2004).
+- H. Flyvbjerg and H. G. Petersen, "Error estimates on averages of correlated data", *J. Chem. Phys.* 91, 461 (1989).
+- H. B. Nielsen and M. Ninomiya, "Absence of neutrinos on a lattice (I). Proof by homotopy theory", *Nucl. Phys. B* 185, 20 (1981).
+- P. H. Ginsparg and K. G. Wilson, "A remedy for the chiral symmetry breaking on the lattice", *Phys. Rev. D* 25, 2649 (1982).

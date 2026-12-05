@@ -5,6 +5,8 @@ course books. It is **never merged**. The books themselves live on the
 working branch and in `main`. Use this branch to resume the work in a new
 session.
 
+**New courses and their books (December 2026):** the four quantum courses and radar-engineering, and the books planned for them, are resumed from [`courses/PLAN.md`](courses/PLAN.md).
+
 ## Where things stand (updated at each milestone)
 
 | Step | Status |

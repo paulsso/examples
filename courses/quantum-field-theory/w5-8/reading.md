@@ -1,0 +1,10 @@
+- G. C. Wick, "The evaluation of the collision matrix", *Phys. Rev.* 80, 268 (1950).
+- M. Gell-Mann and F. Low, "Bound states in quantum field theory", *Phys. Rev.* 84, 350 (1951).
+- F. J. Dyson, "Divergence of perturbation theory in quantum electrodynamics", *Phys. Rev.* 85, 631 (1952).
+- C. M. Bender and T. T. Wu, "Anharmonic oscillator", *Phys. Rev.* 184, 1231 (1969).
+- H. Lehmann, K. Symanzik and W. Zimmermann, "Zur Formulierung quantisierter Feldtheorien", *Nuovo Cimento* 1, 205 (1955).
+- W. Pauli, "The connection between spin and statistics", *Phys. Rev.* 58, 716 (1940).
+- S. N. Gupta, "Theory of longitudinal photons in quantum electrodynamics", *Proc. Phys. Soc. A* 63, 681 (1950).
+- K. Bleuler, "Eine neue Methode zur Behandlung der longitudinalen und skalaren Photonen", *Helv. Phys. Acta* 23, 567 (1950).
+- H. B. G. Casimir, "On the attraction between two perfectly conducting plates", *Proc. K. Ned. Akad. Wet.* 51, 793 (1948).
+- S. K. Lamoreaux, "Demonstration of the Casimir force in the 0.6 to 6 μm range", *Phys. Rev. Lett.* 78, 5 (1997).

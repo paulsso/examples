@@ -1,0 +1,15 @@
+- E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University Press, 1935.
+- B. Edlén, "The refractive index of air", *Metrologia* 2, 71–80 (1966).
+- D. C. Morton, "Atomic data for resonance absorption lines. II. Wavelengths longward of the Lyman limit for heavy elements", *Astrophys. J. Suppl. Ser.* 130, 403–436 (2000).
+- T. Kato, "On the eigenfunctions of many-particle systems in quantum mechanics", *Commun. Pure Appl. Math.* 10, 151–177 (1957).
+- F. J. Dyson, "Divergence of perturbation theory in quantum electrodynamics", *Phys. Rev.* 85, 631–632 (1952).
+- C. M. Bender and T. T. Wu, "Anharmonic oscillator", *Phys. Rev.* 184, 1231–1260 (1969).
+- C. M. Bender and T. T. Wu, "Anharmonic oscillator. II. A study of perturbation theory in large order", *Phys. Rev. D* 7, 1620–1636 (1973).
+- E. Clementi and C. Roetti, "Roothaan-Hartree-Fock atomic wavefunctions", *At. Data Nucl. Data Tables* 14, 177–478 (1974).
+- W. Pauli, "The connection between spin and statistics", *Phys. Rev.* 58, 716–722 (1940).
+- A. Einstein, B. Podolsky and N. Rosen, "Can quantum-mechanical description of physical reality be considered complete?", *Phys. Rev.* 47, 777–780 (1935).
+- J. S. Bell, "On the Einstein Podolsky Rosen paradox", *Physics Physique Fizika* 1, 195–200 (1964).
+- J. F. Clauser, M. A. Horne, A. Shimony and R. A. Holt, "Proposed experiment to test local hidden-variable theories", *Phys. Rev. Lett.* 23, 880–884 (1969).
+- B. S. Tsirelson (Cirel'son), "Quantum generalizations of Bell's inequality", *Lett. Math. Phys.* 4, 93–100 (1980).
+- A. Aspect, J. Dalibard and G. Roger, "Experimental test of Bell's inequalities using time-varying analyzers", *Phys. Rev. Lett.* 49, 1804–1807 (1982).
+- B. Hensen et al., "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres", *Nature* 526, 682–686 (2015).
