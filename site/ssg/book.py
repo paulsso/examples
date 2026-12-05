@@ -240,6 +240,10 @@ class BookLinks:
     def __init__(self, course_dir: str, site_routes: RouteTable, files: dict[str, tuple[str, str, str]] | None = None):
         self.files = {PurePosixPath(course_dir, f): v for f, v in (files or BOOK_FILES).items()}
         self.site_routes = site_routes
+        # With book chapters THEORY.md is not printed: a link to its chapter N
+        # ("THEORY.md#chapter-3--…") goes to the book's Chapter N instead.
+        self.theory = PurePosixPath(course_dir, "THEORY.md")
+        self.book_chapters: set[int] = set()
 
     def resolve(self, href: str, src: PurePosixPath, page: PurePosixPath) -> tuple[str, LinkRef | None]:
         if not href:
@@ -256,6 +260,10 @@ class BookLinks:
             prefix, whole, _name = self.files[target]
             if fragment == "further-reading":  # it became the Bibliography
                 return "xref:bibliography", None
+            m = re.match(r"chapter-(\d+)--", fragment)
+            if target == self.theory and m and int(m.group(1)) in self.book_chapters:
+                anchor = f"chapter-{int(m.group(1))}"
+                return "xref:" + anchor, LinkRef(page, href, page, anchor)
             anchor = prefix + fragment if fragment else whole
             return "xref:" + anchor, LinkRef(page, href, page, anchor)
         joined = posixpath.join(posixpath.dirname(str(src)), path) + ("/" if path.endswith("/") else "")
@@ -427,6 +435,7 @@ def assemble(site: Site, course: Course, *, with_source: bool = False, paper: st
         first = files[f"book/{chapters[0].name}"][1]
         files["THEORY.md"] = ("", first, "this book")
     links = BookLinks(course.dir, site.routes, files)
+    links.book_chapters = {int(md.name[:2]) for md in chapters if int(md.name[:2]) > 0}
     renderer = MarkdownRenderer(links, heading_anchors=False)
     page = PurePosixPath(course.dir, "book.html")
     rendered: dict[str, str] = {}

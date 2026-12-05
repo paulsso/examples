@@ -69,11 +69,17 @@ read `STATUS.md` (next to this file) for the current state, and
 - **`book_check.h`** (in any existing `book/examples/`): `example("N.j", "title")`,
   `CHECK(cond, fmt, ...)`, `CHECK_CLOSE(got, want, tol, msg)` and
   `book_finish(N)`. It compiles as C and C++.
-  - For Python, Rust or shell courses there is no helper yet. Write an
-    equivalent first (same printed format: `--- Example N.j: title` and a
-    final `Chapter N examples: X checks passed, Y failed`, with exit status
-    1 on failure). Then wire `book-check` to run it as `book/examples/build/chNN`,
-    for example a small wrapper script. `book_check.py` just runs that path.
+  - **Python courses:** `book/examples/book_check.py` (in the quantum and
+    radar courses) has the same functions and printed format, and puts the
+    course directory on `sys.path` so a chapter can `import` the course
+    module. The `book-check` target writes a two-line wrapper
+    `book/examples/build/chNN` that runs `chNN.py`. To add both to another
+    Python course, copy the target from `quantum-mechanics/Makefile` and the
+    helper.
+  - For Rust or shell courses there is no helper yet. Write an equivalent
+    first (same printed format: `--- Example N.j: title` and a final
+    `Chapter N examples: X checks passed, Y failed`, with exit status 1 on
+    failure). Then wire `book-check` to run it as `book/examples/build/chNN`.
 - **Reusing the course's code:** a chapter program can include it with
   `#define main course_main` / `#include "../../main.c"` / `#undef main`.
 - **Verification commands** (from the repo root):

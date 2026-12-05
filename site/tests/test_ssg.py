@@ -419,6 +419,13 @@ value {n}
         overview = (self.out / "demo" / "index.html").read_text()
         self.assertIn("side-book", overview)
 
+    def test_links_to_theory_chapters_go_to_book_chapters(self):
+        links = BookLinks("demo", self.site.routes, {"THEORY.md": ("", "chapter-1", "this book")})
+        links.book_chapters = {1, 2}
+        src, page = PurePosixPath("demo/DOCUMENTATION.md"), PurePosixPath("demo/book.html")
+        self.assertEqual(links.resolve("THEORY.md#chapter-2--two", src, page)[0], "xref:chapter-2")
+        self.assertEqual(links.resolve("THEORY.md#chapter-9--nine", src, page)[0], "xref:chapter-9--nine")
+
     def test_pdf_main_text_is_the_book(self):
         self.assertEqual(self.book.problems, [])
         kinds = [(d.kind, d.label) for d in self.book.divisions]
