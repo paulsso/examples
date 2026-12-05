@@ -49,7 +49,8 @@ pdf:
 pdf-deps:
 	python3 -m pip install -r site/requirements-pdf.txt
 
-BOOK_COURSES := $(patsubst %/book/.,%,$(wildcard $(addsuffix /book/.,$(COURSES))))
+# Courses whose book has chapters (book/NN-*.md); a book/ folder alone doesn't count.
+BOOK_COURSES := $(sort $(foreach c,$(COURSES),$(if $(wildcard $(c)/book/[0-9][0-9]-*.md),$(c))))
 
 book-check:
 	@for c in $(BOOK_COURSES); do echo "==== $$c book"; $(MAKE) --no-print-directory -C $$c book-check || exit 1; done
