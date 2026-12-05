@@ -104,6 +104,13 @@ proofreading.
 5. Commit and push every verified chapter as it lands. Update this PLAN
    at each milestone, so a usage limit costs only the chapters in flight.
 
+### Book progress
+
+- Infrastructure: done (commit 6b7b0be on `book-quantum-mechanics`): `book/examples/book_check.py` + `book-check` target in all five courses; root `book-check` picks courses with chapters.
+- Writer brief: `books/BOOK-WRITER-BRIEF.md`; per-course parameters: `books/<course>.md` (quantum-mechanics written; write the others the same way, from the notebook slugs and THEORY.md titles).
+- Worktree: `~/Projects/examples-wt/books` (branch `book-quantum-mechanics`, based on `course-radar-engineering`). Writers' scratch: `~/scratch/qc/books/<course>/chNN/`.
+- quantum-mechanics book: 13 writers launched (Introduction + 12 chapters). As each reports: `make -C quantum-mechanics book-check CH=N`, spot-check, commit and push that chapter alone. Chapters committed so far: none.
+
 ## The user's decisions (this round)
 
 - Four quantum courses: QM, advanced QM ("concepts and exercises"), QFT,
