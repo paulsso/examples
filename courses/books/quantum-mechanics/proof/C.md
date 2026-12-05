@@ -1,6 +1,30 @@
 # Proofreader C — quantum-mechanics book
 
-(Summary to be added at the top when all files are read.)
+## Summary
+
+All 13 files read in full (order 06–12, 00, 01–05); all 12 example programs run and exit 0; theory scorecard 339/339. 21 entries (C-1 … C-21).
+
+Counts by category (primary category of each entry):
+- 1 physics/maths: 3 (C-5, C-12, C-17)
+- 2 numbers: 4 (C-4, C-11, C-15, C-19)
+- 3 cross-references: 9 (C-1, C-2, C-3, C-8, C-9, C-10, C-14, C-16, C-18) — 7 of these are bare unlinked "Section N.k"/"Sub chapter N.k"/"Chapter N" lists (≈120 occurrences in Ch 3, 4, 6, 7, 8, 12 and the Intro body)
+- 4 consistency: 2 (C-7, C-13)
+- 5 citations: 1 (C-6, format only)
+- 6 language/Markdown: 2 (C-20, C-21)
+
+By severity: error 5 (C-4, C-11, C-15, C-17, C-20); imprecise 16; typo 0.
+
+Five most serious:
+1. C-15 (Ch 2, §2.3.2): "τ is about 17 seconds times σ₀² in mm" — it is 17 *milliseconds* (factor 1000; Example 2.18 itself gives 17.28 ns at 1 μm).
+2. C-11 (Intro roadmap, Ch 1): ties Davisson–Germer's 50.9° to the 100 eV wavelength 0.1226 nm; the 50.9° is for 54 eV (0.1669 nm). A 100 eV beam would give 34.8°.
+3. C-4 (Ch 10, Ex. 10.9): garbled answer "121.568/9, without the reduced mass 13.500 nm"; 121.568/9 = 13.508 nm; the infinite-mass value is 121.502/9 = 13.500 nm.
+4. C-17 (Ch 4, Ex. 4.12): repeats THEORY's wrong causal link "a weak 3D attraction need not bind, which is why the deuteron has no excited states" (listed in course-errors.md); the reason is z₀ ≪ 3π/2.
+5. C-20 (Ch 8, §8.3.2 table): `|` inside backticks in a table splits the cells — the table renders broken.
+
+Also notable: C-10 (Ch 12 cites §3.4.3 for "quantum particles have no trajectories", which §3.4.3 never says), C-12 (Intro: WKB prefactor "tends to 4" only at E = V₀/2), C-13 (Intro dependency table omits Ch 12 → 9, 11 and Ch 11 → 6, contradicting Ch 12's own opening), C-7 (Ch 11 says the book "does not treat" fine structure; §10.3.2 computes it).
+
+proof-known.md items: Ch 8 unlinked refs — confirmed and extended to Ch 3, 4, 6, 7, 12 and Intro (C-1/2/3/8/14/16/18). Rayleigh/Jeans — Ch 1 and Intro fine. Intro roadmap — now fully linked. Ch 5 "smaller on every state" — phrase gone; remaining wording correct. Ch 2 "Example 1.21" — matches. Ch 10 Example 10.20 garbage eigenvalues — agree it is platform-dependent output. course-errors.md corrections are used correctly everywhere I checked (Bertrand/oscillator, inversion symmetry for Stark, "or leaves it unchanged", HF one-orbital product, same-spin Pauli, symmetrization postulate, second-moment-only, real-packet current, FFT Δp sign, grid errors of both signs, −2.77e-5 sign, 4,000/8,000 intervals, |V| in the gap) except C-17 (deuteron).
+
 
 Reading order: 06, 07, 08, 09, 10, 11, 12, 00, 01, 02, 03, 04, 05.
 All example programs ch01–ch12 run and exit 0 (outputs saved in C-work/outNN.txt).
@@ -178,4 +202,33 @@ Fix: Link each, e.g. "[§4.4](#44-finite-differences-for-bound-states)", "[§4.2
 Verified: C-work/unlinked.py plus manual check of lines 68/719.
 
 Note on ch04 otherwise: checked E ≥ ħ²/(2mL²) floor; Example 4.3 (3.8258, 1.2899 = (0.5679/0.5)²); Ex. 4.3 period 4/(3π); ħ²/m = 0.0762 eV nm²; Examples 4.4/4.5 (274.8, 538.5, 4396 nm; 6.61 nm); Ex. 4.4/4.5; matching conditions and log derivatives; Example 4.6 (κ, 1/κ, quarter wave); Ex. 4.9 (0.0346); Example 4.9 (9.7536 eV, levels); phase-form root equations of Example 4.12; effective-width estimate and its derivation, Example 4.13 percentages, Ex. 4.14 (−126.9072, 1.7e-4); delta well (jump, κ = mα/ħ², a = π²/4 threshold, (2/3)α³a); Example 4.16 deficit scaling; Ex. 4.16–4.18; lattice delta well (r² + 2αhr − 1 = 0, E(h), α⁴h²/8, −α⁶h²/16; Ex. 4.19 r = 0.9704499); Example 4.19/Ex. 4.21 (π⁴h²/24, π⁶h⁴/720); kinetic and edge error formulas of Example 4.20 (incl. (h²/3)V₀κψ(a)² via Euler–Maclaurin; +0.94e-3 remainder = wall shift); Richardson table; naive-step 54.6× and −(dE₀/da)h/2; Ex. 4.24 (5.762e-3, 2.653e-4); E = 0 crossing d = 0.850, L = 3.70; wall-shift Wronskian derivation and sign; Ex. 4.26 (d = 8.19, L = 18.4, 1.4 per decade); Example 4.26 factors 4.4–5.7. All correct. The course-errors item that grid errors have both signs is handled correctly (Example 4.20, Ex. 4.22). Citations correct.
+
+## 05-harmonic-oscillator.md
+
+### C-19  [2 numbers] [severity: imprecise] [confidence: medium]
+File: 05-harmonic-oscillator.md, after Example 5.17 (line ~606)
+Text: "A macroscopic oscillation, with `|α|²` of order `10²⁷` (Example 5.2), fluctuates by parts in `10¹³`"
+Problem: Δn/⟨n⟩ = 1/|α| = 1/√(2.98 × 10²⁷) = 1.8 × 10⁻¹⁴ (or 3 × 10⁻¹⁴ for exactly 10²⁷), i.e. a few parts in 10¹⁴, not parts in 10¹³.
+Fix: "…fluctuates by a few parts in `10¹⁴`".
+Verified: hand computation with Example 5.2's n = 2.98e27.
+
+Note on ch05 otherwise: checked the Lennard-Jones curvature 72ε/r_m² and V‴ = −1512ε/r_m³; Example 5.2 (x₀ = 15.896 nm, 48 μK, 1.296e-16 m, 2.98e27); Ex. 5.1/5.2; factorization and [a, a†]; Ex. 5.4; H_n(0) formula; recurrence; classical 1/3; Ex. 5.8 (0.11161); x, p matrix elements and signs; ⟨x⁴⟩ = 3(2n²+2n+1)/4; Ex. 5.10, 5.12 (13.75; N ≥ n + k/2 + 1); truncation diag(1,…,1,−(N−1)) and (N−1)/2; D_N recurrence and Γ(9/2); coherent-state algebra, Ex. 5.14/5.15; ⟨x⟩(t) general arg α (course-errors item handled); Ehrenfest; (|0⟩+|1⟩)/√2 widths; squeezed-state moment equations, 1.081658, −6.11 dB; Ex. 5.17–5.19 (2.380039; 0.998437 → −2.828393; 0.416667); Example 5.23/5.24 and Ex. 5.21; Ritz/FD comparison; Richardson ×1597; Example 5.27 turning points; Ex. 5.22–5.24 (221/336, h = 0.0123, h = 0.04, −1/6, n ≈ 64). The proof-known "smaller on every state" phrase does not occur any more; the remaining statements ("smaller than p²/2 for every p", "the grid's operator is smaller") are about the kinetic operator / the oscillator and are correct. Sister refs (computational-physics §11.1.2 oscillator ladder with the same −h²(2n²+2n+1)/32, §11.3 Numerov) verified. Citations correct. No unlinked references (line 64 "every Chapter 5 function of qm.py" is a module grouping, fine).
+
+## Additional items found by automated scans (all files)
+
+### C-20  [6 language / Markdown] [severity: error] [confidence: high]
+File: 08-spin.md, table "50/50 mixture … superposition" (lines ~615–622)
+Text: header `| | 50/50 mixture of `|+z⟩` and `|−z⟩` | superposition `(|+z⟩ + |−z⟩)/√2` |` and row `| each atom is | up or down, we don't know which | in one definite state, `|+x⟩` |`
+Problem: A `|` inside backticks in a table cell splits the cell in GitHub-flavoured Markdown (the known pitfall in course-errors.md). The header row has 8 unescaped pipes against 4 in the separator row, so the table renders broken.
+Fix: Escape the ket bars inside the table: `` `\|+z⟩` ``, `` `\|−z⟩` ``, `` `(\|+z⟩ + \|−z⟩)/√2` ``, `` `\|+x⟩` `` (GFM accepts `\|` inside code spans in tables), or write the kets without code spans.
+Verified: pipe-count scan of every table row in all 13 files (C-work script); this is the only table affected.
+
+### C-21  [6 language] [severity: imprecise] [confidence: low]
+File: 11-approximation-methods.md, Exercise 11.17 (line ~751)
+Text: "for any trial family `φ_s(x) = s^{−1/2}φ(x/s)` and `H = p²/2 + |x|ᵖ`, the optimal `s` satisfies `2⟨T⟩ = p⟨V⟩`"
+Problem: `p` is used both for the momentum and for the power of the potential in the same formula, which is confusing for a first-time reader.
+Fix: Use another letter for the exponent, e.g. `H = p²/2 + |x|^q` and `2⟨T⟩ = q⟨V⟩`, `−2T₁/s³ + qV₁s^{q−1} = 0`, "For `q = 4`".
+Verified: reading.
+
+Automated scans found no doubled words, no `$…$` LaTeX, and no other broken tables; the code span split across lines 650–651 of the Introduction is valid CommonMark.
 

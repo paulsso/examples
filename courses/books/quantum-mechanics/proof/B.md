@@ -1,6 +1,23 @@
 # Proofreader B notes: quantum-mechanics
 
-(Summary to be added at the end.)
+## Summary
+
+30 findings (B-1 … B-30).
+
+By category: physics/maths 9 (B-2, B-3, B-4, B-7, B-9, B-16, B-18, B-24, B-29); numbers 4 (B-8, B-10, B-23, B-26); cross-references 10 (B-1, B-11, B-12, B-13, B-14, B-15, B-21, B-22, B-25, B-27); consistency 3 (B-17, B-19, B-28); citations 1 (B-6); language/notation/markdown 3 (B-5, B-20, B-30).
+
+By severity: error 6 (B-2, B-7, B-8, B-18, B-23, B-24), imprecise 21, typo 3 (B-6, B-20, B-30).
+By confidence: low 3 (B-10, B-16, B-22), medium 5 (B-3, B-6, B-14, B-27, B-28), high 22.
+
+Top 5:
+1. B-23 (Ch 2 §2.3.2): "τ is about 17 seconds times σ₀² in millimetres" — it is 17 *milliseconds* (Example 2.18's own 17.3 ns at 1 μm).
+2. B-7 (Ch 10 Ex 10.25): says a hard wall moving outward *lowers* the energy; it raises it (the text above says so); the answer contradicts itself.
+3. B-24 (Ch 2 after Ex 2.2): "Bell's theorem shows no hidden position reproduces all the predictions" — Bell excludes *local* hidden variables; de Broglie–Bohm hidden positions reproduce everything.
+4. B-2 (Ch 12 Ex 12.19): (|00⟩+|11⟩)/√2 is claimed perfectly (anti)correlated along every axis; along (x̂+ŷ)/√2 the correlation is 0.
+5. B-18 (Ch 4 Ex 4.12): repeats THEORY's wrong reason for the deuteron having no excited state (course-errors item); also B-8 (Ch 10 Ex 10.9: "121.568/9 … 13.500 nm" mixes reduced-mass and infinite-mass values) and B-3 (Ch 11 Ex 11.14 ignores that 2s₁/₂ and 2p₁/₂ stay degenerate under fine structure).
+
+Systematic items: unlinked "Section N.k"/"Sub chapter N.k"/"Chapter N" references in Ch 3, 4, 6, 7, 8, 12 and the Introduction (B-1, B-12, B-13, B-15, B-21, B-25), and 40 "[Chapter N](…#section)" links in Ch 9 whose text does not match the section target (B-11). All anchors resolve (scripted check).
+
 
 ## Chapter 12 (12-entanglement-and-bell.md)
 
@@ -255,4 +272,15 @@ Fix: "…misses a prefactor, `16E(V₀ − E)/V₀²` for a thick rectangular ba
 Verified: Ch 6 thick-barrier formula and Example 6.21.
 
 (Intro checks that passed: all roadmap numbers against the chapters' outputs (1.00502/1.71828/2202.5, 2.6908 < 2.821, b, 543.8 nm, 0.1226 nm, 50.9°, 29.9 fs, ~10⁶ years, 9.921, 0.568ħ, 13.6%, 54.6×, 0.3%, |t|² = 1.37/T = 0.97, 2.2%, 8.8 per Å, 80% at 1.118Ω, Larmor ratios, 17.5°, −13.598287 eV, 7.4 meV, 656.470/656.288 nm, 48×, series coefficients, 2.0%, helium chain, rms 0.20/0.32/0.41 L); theory scorecard 339/339 (ran it); CHECK_CLOSE tolerance rule and final-line format match book_check.py; NumPy 2.4.6 / SciPy 1.17.1 / Python 3.11 in the venv; sister-book section numbers (§2.3–2.4, §11.x, §12.x) all exist in computational-physics/book with the stated topics.)
+
+## Markdown (all files)
+
+### B-30  [language/markdown] [severity: typo] [confidence: high]
+File: 08-spin.md, table "Mixtures and superpositions" (lines 615 and 617)
+Text: "| | 50/50 mixture of `|+z⟩` and `|−z⟩` | superposition `(|+z⟩ + |−z⟩)/√2` |" and "| each atom is | up or down, we don't know which | in one definite state, `|+x⟩` |"
+Problem: a `|` inside backticks in a table cell splits the cell in GitHub-flavoured Markdown (the course-errors note on the Introduction); these rows will render with extra columns.
+Fix: escape the bars inside the code spans as `\|` (e.g. `` `\|+z⟩` ``), which GFM renders as a literal bar inside table cells; check the PDF pipeline treats `\|` the same, or write the kets without code formatting in this table.
+Verified: scripted scan of every table row for `|` inside code spans (only these two rows in the book).
+
+(Other scans: no doubled words outside formulas, no `$…$` LaTeX, no unbalanced backticks except a deliberate two-line code span in the Introduction lines 650–651.)
 
