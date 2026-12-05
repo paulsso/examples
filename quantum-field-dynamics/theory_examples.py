@@ -169,7 +169,6 @@ def chapter_2():
     print(f"  effective mass ln(G(n)/G(n+1))/a, n = 0..4: {m_eff[0]:.8f} at every n")
     check("effective mass = mhat/a for n = 0..4", float(np.max(np.abs(m_eff - mh / a))) < 1e-10)
     print(f"  correlation length xi = a/mhat = {a / mh:.6f} (continuum 1/m = {1 / m:.6f})")
-    check_close("xi = 1/(mhat/a)", a / mh, 1 / (2 / a * math.asinh(m * a / 2)), 1e-12)
 
     print("lattice mass vs bare mass as a -> 0 (m = 1):")
     for sp in (0.5, 0.25, 0.125):
@@ -485,8 +484,7 @@ def chapter_5():
     print("  scheme independence: lambda_MOM given at q_ref = 10, predict Gamma4 at Q = 1000 (m = 1):")
     diffs = []
     for lm in (0.5, 0.25):
-        pred_mom = lm + 1.5 * lm**2 * (course.phi4_bubble_msbar(100.0, 1.0, 10.0)
-                                       - course.phi4_bubble_msbar(1e6, 1.0, 10.0))
+        pred_mom = course.phi4_mom_prediction(lm, 10.0, 1000.0, 1.0)
         ls = course.phi4_msbar_from_mom(lm, 10.0, 1.0, 10.0)
         pred_ms = course.phi4_symmetric_vertex(1000.0, ls, 1.0, 10.0)
         diffs.append(pred_ms - pred_mom)
@@ -550,8 +548,8 @@ def chapter_6():
     lead = float(course.phi4_fixed_order_vertex(math.exp(40.0), 1.0))
     improved = float(course.phi4_running_coupling(40.0, 1.0))
     print(f"  q/mu = e^40, lambda(mu) = 1: fixed order Gamma4 = {lead:.6f}, RG-improved lambda(q) = {improved:.6f}")
-    close("RG-improved = geometric sum of the leading logs 1/(1 - b ln)", improved,
-                1 / (1 - (lead - 1)), 1e-12)
+    close("RG-improved closed form vs the RK flow to t = 40", improved,
+                float(course.phi4_flow_numeric([40.0], 1.0)[0]), 1e-9)
 
     lam2 = 9 * 16 * math.pi**2 / 17
     from scipy import optimize
@@ -892,7 +890,7 @@ def chapter_10():
     tf = course.dynkin_index(course.gell_mann_matrices() / 2)
     print("beta0 = (11 C_A - 4 T_F n_f)/3 with C_A, T_F from the SU(3) matrices:")
     print("  " + ", ".join(f"n_f={nf}: {(11 * ca - 4 * tf * nf) / 3:.4f}" for nf in (3, 4, 5, 6)))
-    check("course.qcd_beta0 = (11 C_A - 4 T_F n_f)/3 from the matrices, n_f = 0..6",
+    check("qcd_beta0 = (11 C_A - 4 T_F n_f)/3 from the matrices, n_f = 0..6",
           all(abs(course.qcd_beta0(nf) - (11 * ca - 4 * tf * nf) / 3) < 1e-12 for nf in range(7)))
     nf_star = optimize.brentq(lambda x: float(course.qcd_beta0(x)), 0, 30)
     print(f"  beta0 = 0 at n_f = {nf_star:.6f}")
@@ -1111,7 +1109,7 @@ def chapter_11():
     lam_s = course.double_well_parameters(s_star)[0]
     ratio = course.double_well_splitting_instanton(lam_s) / course.double_well_parameters(s_star)[1]
     print(f"  Ex3 splitting = 1e-6 omega at S0 = {s_star:.4f}")
-    check_close("Ex3 dilute-gas ΔE/ω at that S0", r8(ratio), 1e-6, 1e-13)
+    check_close("Ex3 consistency: the module's dilute-gas ΔE/ω at that S0", r8(ratio), 1e-6, 1e-13)
 
 def chapter_12():
     def r8(x):  # 8 significant digits: printed values independent of platform rounding
@@ -1216,7 +1214,10 @@ def chapter_12():
     # Ex 3: Wilson loop of area A: (I1/I0)^A, so a 2x2 loop at β = 2:
     w22 = float(course.u1_plaquette_exact(2.0)) ** 4
     print(f"  Ex3 <W(2x2)> at beta = 2: {w22:.6f}; sigma a^2 = {float(course.u1_string_tension(2.0)):.6f}")
-    check_close("Ex3 −ln⟨W(2x2)⟩/4 = σa²", r8(-math.log(w22) / 4), r8(course.u1_string_tension(2.0)), 1e-12)
+    # independent: I1/I0 at β = 2 as a ratio of θ integrals, raised to the area 4
+    num = integrate.quad(lambda t: math.cos(t) * math.exp(2.0 * math.cos(t)), -math.pi, math.pi, epsabs=0, epsrel=1e-13)[0]
+    den = integrate.quad(lambda t: math.exp(2.0 * math.cos(t)), -math.pi, math.pi, epsabs=0, epsrel=1e-13)[0]
+    check_close("Ex3 ⟨W(2x2)⟩ vs (θ-integral I1/I0)^4", r8(w22), r8((num / den) ** 4), 1e-12)
     # Ex 4: doublers in d dimensions: 2^d; Wilson masses multiplicities sum to 2^d.
     check("Ex4 Wilson multiplicities sum to 2^d for d = 1..4",
           all(sum(course.wilson_doubler_masses(d).values()) == 2**d for d in (1, 2, 3, 4)))

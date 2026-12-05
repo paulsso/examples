@@ -26,7 +26,7 @@ notebooks add pictures, not new numbers.
 ```bash
 make deps     # python3 -m pip install -r requirements.txt (NumPy, SciPy, matplotlib, Jupyter)
 make run      # execute all 12 notebooks into out/ (needs Jupyter)
-make theory   # THEORY.md's worked examples, self-checking: 258 / 258 checks, NumPy and SciPy only
+make theory   # THEORY.md's worked examples, self-checking: 257 / 257 checks, NumPy and SciPy only
 make clean    # remove out/ and caches
 ```
 
@@ -59,7 +59,7 @@ seeded, so the output is the same on every run.
 
 **Notebook:** [notebooks/ch01-path-integrals.ipynb](notebooks/ch01-path-integrals.ipynb).
 It checks the N-dimensional Gaussian integral by brute force on a grid
-(the trapezoid rule converges exponentially), counts Wick's pairings,
+(an equal-weight sum, which converges exponentially), counts Wick's pairings,
 compares Berezin integrals of random non-symmetric matrices with det A,
 inverts the kernel of the free field on an 8×8 lattice against the
 momentum sum, and plots one mode of the Minkowski path integral spiralling
@@ -75,8 +75,10 @@ otherwise). For the worked example's A = [[2, 0.5, 0], [0.5, 1.5, 0.3],
 
 ### `gaussian_integral_grid(a_matrix, source=None, half_width=10.0, points=61)`
 
-The same integral by the trapezoid rule on a tensor-product grid of
-`points` nodes per axis on [−half_width, half_width]^N (fine for N ≤ 3).
+The same integral by an equal-weight sum (weight h per node, equivalent
+to the trapezoid rule here, since the endpoints are negligible) on a
+tensor-product grid of `points` nodes per axis on
+[−half_width, half_width]^N (fine for N ≤ 3).
 Returns `(Z, mean, second)` with `mean[i] = ⟨x_i⟩` and
 `second[i, j] = ⟨x_i x_j⟩` under the normalized weight. On the 61³ grid it
 reproduces 12.21475627, ⟨x⟩ = A⁻¹J and the covariance A⁻¹ to 10⁻¹⁰.
@@ -186,7 +188,8 @@ For the free field it is 0.98986585 = m̂/a at every n = 0 … 4.
 
 The transfer matrix T(φ, φ') = exp(−¼M²φ² − ½(φ − φ')² − ¼M²φ'²), M = ma,
 in lattice-field units (φ_lat = φ/√a), on a uniform grid of `points` field
-values with the trapezoid weight. Returns `(T, phi)`. Its eigenvalues are
+values with the equal weight h (equivalent to the trapezoid rule here,
+since the endpoints are negligible). Returns `(T, phi)`. Its eigenvalues are
 λ_k = √(2π)e^{−m̂(k+½)}: for m = 1, a = 0.5, λ_k/√(2π) = 0.78077641,
 0.47597051, 0.29015724, 0.17688327, and ln(λ₀/λ₁) = m̂. So
 T/√(2π) = e^{−aH} with H an oscillator of frequency ω = m̂/a.
@@ -204,6 +207,7 @@ already close to ω/2 = 0.49493292.
 ξ (in sites) of the 1D Ising chain at K = J/(k_BT), from the eigenvalues
 2 cosh K and 2 sinh K of its 2×2 transfer matrix: ξ = 1/ln coth K =
 1.2954428 at K = 0.5. Finite at every K: no phase transition in 1D.
+Chapter 7's `ising_chain_xi_closed_form` gives the same ξ in closed form.
 
 Theory: [THEORY.md, Chapter 2](THEORY.md#chapter-2--euclidean-field-theory-and-statistical-mechanics).
 
@@ -275,6 +279,8 @@ like Λ².
 [g] = d − n(d − 2)/2 for the coupling of gφⁿ/n! in d dimensions, with
 [φ] = (d − 2)/2. Renormalizable by power counting if [g] ≥ 0. For φ³, φ⁴,
 φ⁶ in d = 4: 1, 0, −2; φ⁶ in d = 3 and φ³ in d = 6: 0; φ⁸ in d = 2: 2.
+Chapter 6's `operator_coupling_dimension(n, k, d)` extends it to operators
+with k derivatives.
 
 ### `superficial_degree(dim, external, vertices, field_power=4)`
 
@@ -311,6 +317,8 @@ The MS-bar bubble at Euclidean p² ≥ 0, (1/16π²)∫₀¹dx ln(μ²/(m² + x(
 by Feynman-parameter quadrature. 16π²B = −0.15204470 at p² = m² = μ², and
 −0.49290096 at p² = 4m², μ = m, both equal to
 ln(μ²/m²) + 2 − β ln((β + 1)/(β − 1)) with β = √(1 + 4m²/p²).
+Chapter 5's `phi4_bubble_msbar(p2, m, mu)` is the same integral, written in
+terms of m and μ.
 
 ### `feynman_parameter_integral(a, b)`
 
@@ -357,7 +365,8 @@ components: 3λ²/(16π²) for N = 1, and 1/(4π²) × λ² = 0.025330λ² for N
 ### `phi4_bubble_msbar(p2, m=1.0, mu=1.0)`
 
 The MS-bar finite part B̄(p²) = −(1/16π²)∫₀¹dx ln[(m² + x(1−x)p²)/μ²], by
-quadrature, vectorized over p². 16π²B̄ = −2.71646729 at p² = 100 and
+quadrature, vectorized over p² (it calls Chapter 4's
+`bubble_msbar(p2, m², μ²)`). 16π²B̄ = −2.71646729 at p² = 100 and
 −11.81554019 at p² = 10⁶ (m = μ = 1), equal to −J(p²) with
 J = −2 + r ln((r + 1)/(r − 1)), r = √(1 + 4m²/p²).
 
@@ -388,8 +397,14 @@ One-loop scheme conversion, λ = λ_MOM + (3/2)λ_MOM²B̄(q_ref²): the MS-bar
 coupling at μ that reproduces a measured MOM coupling. λ_MOM(10) = 0.5
 becomes λ_MS-bar(10) = 0.50448513. Predicting Γ⁽⁴⁾ at Q = 1000 from either
 gives 0.52160771 (MOM) and 0.52191627 (MS-bar). The difference, O(λ³),
-shrinks by 8.02 when λ is halved. (The MOM prediction itself,
-λ + (3/2)λ²[B̄(q_ref²) − B̄(Q²)], is one line in the notebook.)
+shrinks by 8.02 when λ is halved.
+
+### `phi4_mom_prediction(lam_mom, q_ref, q, m=1.0)`
+
+The one-loop prediction in the MOM scheme, Γ⁽⁴⁾(q) =
+λ_MOM + (3/2)λ_MOM²[B̄(q_ref²) − B̄(q²)], in which μ cancels. From
+λ_MOM(10) = 0.5 it gives 0.52160771 at q = 1000 (m = 1), the MOM side of
+the comparison above. Vectorized over `lam_mom`.
 
 Theory: [THEORY.md, Chapter 5](THEORY.md#chapter-5--renormalization-of-φ⁴-theory).
 
@@ -427,17 +442,20 @@ The RG time of the one-loop Landau pole, ln(μ_L/μ₀) = 16π²/(3λ₀):
 
 ### `phi4_flow_numeric(t_values, lam0, beta=None, rtol=1e-11, atol=1e-13)`
 
-Integrates dλ/dt = β(λ) with DOP853 to the (increasing) times `t_values`;
+Integrates dλ/dt = β(λ) with DOP853 to the times `t_values`, which must
+run monotonically away from 0 (increasing for t > 0, decreasing for t < 0);
 `beta` defaults to the one-loop function. It matches the closed form to
 10⁻⁸ relative. With `beta=phi4_beta_two_loop` from λ₀ = 1 it reaches only
 λ = 23.8971 at the one-loop pole's t_L. Any one-coupling flow can be passed,
-for instance the ε-dimensional u flow, or −β to flow into the infrared.
+for instance the ε-dimensional u flow; negative times flow into the
+infrared.
 
 ### `phi4_fixed_order_vertex(q_over_mu, lam_mu)`
 
-The massless one-loop vertex at the symmetric point in terms of the
-coupling at μ, λ(μ) + (3λ(μ)²/16π²) ln(q/μ): the first two terms of the
-leading-log series that `phi4_running_coupling` sums.
+The leading-log one-loop vertex of the massless theory at the symmetric
+point, λ(μ) + (3λ(μ)²/16π²) ln(q/μ), with λ(μ) the MOM coupling Γ⁽⁴⁾(μ):
+the first two terms of the leading-log series that `phi4_running_coupling`
+sums. In MS-bar the massless vertex has an extra constant −3λ²/16π².
 
 ### `phi4_beta_epsilon(couplings, eps)`
 
@@ -460,7 +478,8 @@ so ν = 1/(2 − ε/3).
 
 ### `operator_coupling_dimension(n_fields, n_derivatives=0, d=4)`
 
-[g] = d − n(d − 2)/2 − k for ∂ᵏφⁿ. In d = 4: φ² has 2, φ⁴ 0, φ⁶ −2,
+[g] = d − n(d − 2)/2 − k for ∂ᵏφⁿ, i.e. Chapter 4's
+`coupling_mass_dimension(d, n)` minus k. In d = 4: φ² has 2, φ⁴ 0, φ⁶ −2,
 (∂φ)²φ² −2. In d = 3: φ⁴ has 1, φ⁶ 0. In d = 6, φ³ has 0.
 
 ### `operator_relevance(n_fields, n_derivatives=0, d=4)`
@@ -519,7 +538,9 @@ so Z₈(K) = A⁴Z₄(K'). From K = 1: K' = 0.66250137, and the flow
 
 ### `ising_chain_xi_closed_form(K)`
 
-ξ = −1/ln tanh K in lattice spacings; it halves at each decimation.
+ξ = −1/ln tanh K in lattice spacings, the closed form of Chapter 2's
+transfer-matrix `ising_chain_correlation_length`; it halves at each
+decimation.
 ξ(K = 2) = 27.296, below one spacing after 5 decimations.
 
 ### `migdal_kadanoff_2d(K, bond_moving_first=True)`
@@ -749,7 +770,8 @@ above the top mass.
 
 α_s(Q) by integrating the `loops`-loop β function (1 … 4) in ln μ² with
 DOP853, changing n_f at the thresholds with α_s continuous there (exact at
-one loop; the neglected higher-loop matching steps are below 0.1%).
+one loop; the neglected higher-loop matching steps are about 0.08% at m_b
+and 0.2% at m_c).
 Scalar or array Q in GeV. From α_s(M_Z) = 0.118:
 
 | Q | 1 loop | 2 loops | 3 loops | 4 loops |
@@ -905,13 +927,14 @@ with uniform proposals in [−step, step]. Returns the plaquette series
 (B, sweeps), the topological-charge series (integers) and the acceptance
 per chain. With L = 8, 3000 sweeps, seed 7: ⟨cos θ_p⟩ = 0.44615 ± 0.00200,
 0.69759 ± 0.00156, 0.86453 ± 0.00079 at β = 1, 2, 4 (binned errors), all
-within their errors of the exact values. τ_int of Q² grows from 0.8 to 33.3
+within 1.3 binned standard errors of the exact values (β = 1 and 2 within
+0.2). τ_int of Q² grows from 0.8 to 33.3
 sweeps between β = 1 and 4, while the plaquette's stays below 2.
 
 ### `ising_exact_enumeration(L, T)`
 
 Exact ⟨E⟩/N, ⟨|M|⟩/N and C/N of the L×L periodic Ising model by summing all
-2^{L²} states (L ≤ 5). At T_c on 4×4: −1.565624, 0.843860, 0.783267.
+2^{L²} states (L ≤ 4; L = 5 needs ~15 GB). At T_c on 4×4: −1.565624, 0.843860, 0.783267.
 
 ### `ising_metropolis(L, T, sweeps, seed, chains=16, therm=200)`
 
@@ -922,7 +945,8 @@ within the binned error of the exact value.
 
 ### `integrated_autocorrelation_time(series, window=6.0)`
 
-τ_int = ½ + Σ_{t≥1}ρ(t), summed with Wolff's automatic window; for
+τ_int = ½ + Σ_{t≥1}ρ(t), summed up to the smallest window W ≥ c·τ_int(W),
+c = `window` (the automatic windowing of Madras and Sokal 1988); for
 (chains, n) input the autocorrelation function is averaged over chains.
 In sweeps. 1.201 for the 4×4 Ising energy at T_c.
 

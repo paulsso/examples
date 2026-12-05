@@ -24,7 +24,7 @@ make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
 
 ```text
 =============================================
- theory scorecard: 258 / 258 checks passed
+ theory scorecard: 257 / 257 checks passed
 =============================================
 ```
 
@@ -33,6 +33,10 @@ with CODATA 2022 constants from `scipy.constants`. The computations are
 deterministic (seeded where random); results are printed to at most about
 eight significant digits so they do not depend on the linear-algebra
 library.
+
+The test sketches run as written in this directory after `import math`,
+`from fractions import Fraction`, `import numpy as np`,
+`from scipy import special` and `import qfd`.
 
 The same object — a generating functional — read three ways: as a quantum
 amplitude, as a statistical partition function, and as a flow of couplings
@@ -100,7 +104,7 @@ G = A⁻¹. A 2n-point moment has (2n − 1)!! pairings. This is Wick's
 theorem with no operators in sight.
 
 **The free field.** For ℒ = ½∂_μφ∂^μφ − ½m²φ², integration by parts
-makes the action a quadratic form, −½ φ A φ with A = i(∂² + m² − iε), and
+makes the exponent iS a quadratic form, −½ φ A φ with A = i(∂² + m² − iε), and
 the source term is iJφ. The N-dimensional formula, read with x → φ(x)
 and sums → integrals, gives
 
@@ -127,7 +131,7 @@ signs gives the Leibniz expansion of det A. Two things change relative to
 bosons. The determinant appears to the power +1, not −½, so a closed
 fermion loop carries a factor −1 (ln det A = +Tr ln A against −½Tr ln A).
 And N real generators give the Pfaffian, ∫dθ_N…dθ_1 exp(½θᵀAθ) = Pf A,
-with Pf A² = det A for antisymmetric A. The module's `Grassmann` class
+with (Pf A)² = det A for antisymmetric A. The module's `Grassmann` class
 implements the algebra explicitly: monomials as sorted index tuples, with
 signs from counting inversions.
 
@@ -146,7 +150,8 @@ lattice example below.
 ### Worked example
 
 The module checks the Gaussian formula by brute force. It sums
-exp(−½xᵀAx + Jᵀx) over a 61³-point grid, and the trapezoid rule converges
+exp(−½xᵀAx + Jᵀx) over a 61³-point grid with equal weights (the
+trapezoid rule, up to negligible endpoint terms), which converges
 exponentially for such integrands. It reads off the moments from the
 same grid:
 
@@ -251,13 +256,13 @@ as in every Feynman integral.
 
 ```python
 A, J = [[2, .5, 0], [.5, 1.5, .3], [0, .3, 1]], [.3, -.2, .5]
-assert abs(gaussian_integral_grid(A, J)[0] - gaussian_integral_closed(A, J)) < 1e-9
-G = np.linalg.inv(free_field_kernel((8, 8), 0.5))[0].reshape(8, 8)
-assert np.allclose(G, lattice_propagator_fourier((8, 8), 0.5), atol=1e-12)
+assert abs(qfd.gaussian_integral_grid(A, J)[0] - qfd.gaussian_integral_closed(A, J)) < 1e-9
+G = np.linalg.inv(qfd.free_field_kernel((8, 8), 0.5))[0].reshape(8, 8)
+assert np.allclose(G, qfd.lattice_propagator_fourier((8, 8), 0.5), atol=1e-12)
 B = np.array([[2., 1.], [.5, 3.]])
-assert abs(grassmann_gaussian(B) - np.linalg.det(B)) < 1e-12
-assert len(wick_pairings(8)) == 105
-assert abs(abs(fresnel_truncated(20) - np.sqrt(2*np.pi)*np.exp(1j*np.pi/4)) - 0.1) < 1e-4
+assert abs(qfd.grassmann_gaussian(B) - np.linalg.det(B)) < 1e-12
+assert len(qfd.wick_pairings(8)) == 105
+assert abs(abs(qfd.fresnel_truncated(20) - np.sqrt(2*np.pi)*np.exp(1j*np.pi/4)) - 0.1) < 1e-4
 ```
 
 ---
@@ -267,19 +272,21 @@ assert abs(abs(fresnel_truncated(20) - np.sqrt(2*np.pi)*np.exp(1j*np.pi/4)) - 0.
 ### Theory
 
 **Wick rotation.** Rotate the time contour by 90°, t = −iτ, before doing
-any integral. This is the rotation that [Chapter 1](#chapter-1--path-integrals-for-fields)
-did for a single mode. The Feynman iε guarantees it crosses no pole
-(Wick 1954). The weight then becomes real and damped:
+any integral. This is the time-coordinate version of the rotation that
+[Chapter 1](#chapter-1--path-integrals-for-fields) did for a single mode.
+The Feynman iε guarantees it crosses no pole (Wick 1954). The weight then
+becomes real and damped:
 
-    i S_M = i ∫dt d³x [½φ̇² − ½(∇φ)² − V(φ)]  →  −S_E,
+    i S_M = i ∫dt d³x [½φ̇² − ½(∇φ)² − ½m²φ² − V(φ)]  →  −S_E,
     S_E = ∫ dᵈx [½ ∂_μφ ∂_μφ + ½m²φ² + V(φ)],      Z[J] = ∫ Dφ e^{−S_E + ∫Jφ}.
 
-Euclidean conventions, used from here on: x = (τ, x) with metric δ_μν,
-p² = p₄² + p² ≥ 0, so the propagator is 1/(p² + m²), with no poles on the
-integration contour. The Euclidean correlators, called Schwinger
-functions, are the Minkowski ones continued to imaginary time.
-Osterwalder and Schrader (1973) gave conditions under which the continuation
-can be run backwards. The key one is reflection positivity, below.
+Euclidean conventions, used from here on unless stated otherwise:
+x = (τ, 𝐱) with metric δ_μν, p² = p₄² + |𝐩|² ≥ 0, so the propagator is
+1/(p² + m²), with no poles on the integration contour. The Euclidean
+correlators, called Schwinger functions, are the Minkowski ones continued
+to imaginary time. Osterwalder and Schrader (1973) gave conditions under
+which the continuation can be run backwards. The key one is reflection
+positivity, below.
 
 **The quantum–statistical dictionary.** With τ ∈ [0, β] and periodic
 boundary conditions, the slicing argument of Chapter 1 run with e^{−εH} in
@@ -333,9 +340,10 @@ G(n) ∝ Σ_k |⟨0|φ|k⟩|² (λ_k/λ₀)^n. The decay rate of correlations is
 gap of −ln T: m̂ = ln(λ₀/λ₁). For this Gaussian kernel Mehler's formula
 gives the spectrum exactly, λ_k = √(2π) e^{−m̂(k+½)}. So T/√(2π) = e^{−aH}
 with H an oscillator of frequency ω = m̂/a, and Tr T^N is
-its thermal partition function at β = Na. The Ising transfer matrices of
-[computational-physics, Chapter 10](../computational-physics/THEORY.md#chapter-10--the-2d-ising-model)
-are the same construction with a discrete spin.
+its thermal partition function at β = Na. The Ising chain of Exercise 1
+below and the 16×16 transfer matrix of the 4×4 Ising model in
+[Chapter 12](#chapter-12--lattice-field-theory) are the same construction
+with a discrete spin.
 
 **Reflection positivity (stated).** For the reflection Θ: τ → −τ and any
 observable F supported at τ > 0, ⟨Θ(F)* F⟩ ≥ 0. For nearest-neighbour
@@ -377,7 +385,6 @@ practitioners read masses off correlators:
   effective mass ln(G(n)/G(n+1))/a, n = 0..4: 0.98986585 at every n
   [PASS] effective mass = mhat/a for n = 0..4
   correlation length xi = a/mhat = 1.010238 (continuum 1/m = 1.000000)
-  [PASS] xi = 1/(mhat/a): got 1.010237906, expected 1.010237906 (tol 1e-12)
 lattice mass vs bare mass as a -> 0 (m = 1):
   a = 0.500: mhat/a - m = -0.01013415   series -m^3 a^2/24 + 3 m^5 a^4/640 = -0.01012370
   [PASS] lattice-mass shift at a = 0.5: got -0.01013415381, expected -0.01012369792 (tol 1.6e-05)
@@ -452,13 +459,13 @@ ground state.
 ### Test sketch
 
 ```python
-G = np.linalg.inv(free_field_kernel((64,), 1.0, 0.5))[0]
-assert np.allclose(G, lattice_propagator_1d(np.arange(64), 1.0, 0.5, sites=64), atol=1e-12)
-assert np.allclose(effective_mass(G[:6], 0.5), 2 / 0.5 * np.arcsinh(0.25), atol=1e-10)
-T, _ = gaussian_transfer_matrix(1.0, 0.5)
+G = np.linalg.inv(qfd.free_field_kernel((64,), 1.0, 0.5))[0]
+assert np.allclose(G, qfd.lattice_propagator_1d(np.arange(64), 1.0, 0.5, sites=64), atol=1e-12)
+assert np.allclose(qfd.effective_mass(G[:6], 0.5), 2 / 0.5 * np.arcsinh(0.25), atol=1e-10)
+T, _ = qfd.gaussian_transfer_matrix(1.0, 0.5)
 lam = np.sort(np.linalg.eigvalsh(T))[::-1]
-assert abs(np.log(lam[0] / lam[1]) - lattice_mass(1.0, 0.5)) < 1e-10
-assert abs(lattice_log_partition_1d(16, 1.0, 0.5) + np.log(2 * np.sinh(8 * lattice_mass(1.0, 0.5)))) < 1e-10
+assert abs(np.log(lam[0] / lam[1]) - qfd.lattice_mass(1.0, 0.5)) < 1e-10
+assert abs(qfd.lattice_log_partition_1d(16, 1.0, 0.5) + np.log(2 * np.sinh(8 * qfd.lattice_mass(1.0, 0.5)))) < 1e-10
 ```
 
 ---
@@ -553,7 +560,8 @@ continued theory: large orders of perturbation theory are controlled by
 instantons (Bender and Wu 1969; Zinn-Justin 2002; [Chapter 11](#chapter-11--anomalies-instantons-and-topology)).
 At λ = 1 no partial sum is good to better than 4%. Γ is then
 not "S plus small corrections", and it has to be computed some other way:
-by convexity ([Chapter 8](#chapter-8--the-effective-potential-and-symmetry-breaking))
+by an exact Legendre transform, which keeps it convex
+([Chapter 8](#chapter-8--the-effective-potential-and-symmetry-breaking))
 or on a lattice ([Chapter 12](#chapter-12--lattice-field-theory)).
 
 ### Worked example
@@ -623,8 +631,11 @@ the series Z(lambda) = sum (-lambda/24)^n (4n-1)!!/n! is asymptotic:
 At λ = 0.1 perturbation theory is excellent: optimal truncation leaves an
 error of 2×10⁻⁸, yet the 60th partial sum is off by 7×10⁸. At λ = 1 the
 best partial sum is the first-order one, 0.8750, 4.8% low. The error at
-optimal truncation sits below the first omitted term, as it does for any
-alternating asymptotic series.
+optimal truncation sits below the first omitted term. That is not true of
+every alternating asymptotic series. It holds here because Z is a
+Stieltjes function: with t = x⁴/24, Z(λ) = ∫₀^∞ dt ρ(t) e^{−λt} with
+ρ ≥ 0, so Z is completely monotone, and each Taylor remainder of e^{−λt}
+has the sign of, and is smaller than, its first omitted term.
 
 ### Exercises
 
@@ -656,14 +667,14 @@ alternating asymptotic series.
 ### Test sketch
 
 ```python
-s = zero_dim_series(2)
+s = qfd.zero_dim_series(2)
 assert s["W"][1:] == [Fraction(-1, 8), Fraction(1, 12)]
 assert s["Gamma4"][1:] == [Fraction(1), Fraction(-3, 2)]
-z1 = np.exp(zero_dim_w(1.0))
+z1 = np.exp(qfd.zero_dim_w(1.0))
 assert abs(z1 - np.sqrt(3 / (2 * np.pi)) * special.kve(0.25, 0.75)) < 1e-12
-g, _ = zero_dim_effective_action(1.0, 1.0, hbar=0.0125)
+g, _ = qfd.zero_dim_effective_action(1.0, 1.0, hbar=0.0125)
 assert abs((g - 13 / 24) / 0.0125 - 0.5 * np.log(1.5)) < 1e-3
-assert np.argmin(abs(zero_dim_partial_sums(0.1, 40) - np.exp(zero_dim_w(0.1)))) == 15
+assert np.argmin(abs(qfd.zero_dim_partial_sums(0.1, 40) - np.exp(qfd.zero_dim_w(0.1)))) == 15
 ```
 
 ---
@@ -722,7 +733,8 @@ pole of Γ(2 − d/2) at d = 4. With d = 4 − 2ε and the coupling rescaled
     μ^{2ε} ∫ d^dk/(2π)^d 1/(k² + Δ)² = (1/16π²) [1/ε − γ_E + ln 4π + ln(μ²/Δ)] + O(ε).
 
 Minimal subtraction (MS) removes 1/ε. **MS-bar** removes 1/ε − γ_E + ln 4π,
-leaving (1/16π²) ln(μ²/Δ). (Peskin and Schroeder 1995 set d = 4 − ε, so their pole reads 2/ε.) Comparing with I_Λ: ln Λ² − 1 plays the role of
+leaving (1/16π²) ln(μ²/Δ). (Peskin and Schroeder 1995 set d = 4 − ε, so
+their pole reads 2/ε.) Comparing with I_Λ: ln Λ² − 1 plays the role of
 ln μ². The two schemes differ by a constant, which a counterterm absorbs,
 so predictions for physical differences agree
 ([Chapter 5](#chapter-5--renormalization-of-φ⁴-theory)).
@@ -731,7 +743,7 @@ so predictions for physical differences agree
 1/(AB) = ∫₀¹dx [xA + (1 − x)B]⁻². The general form is
 1/(A₁⋯A_n) = (n − 1)! ∫ dⁿx δ(1 − Σx_i) / (Σx_iA_i)ⁿ (Feynman 1949).
 For the bubble, A = k² + m² and B = (k + p)² + m². Shifting
-k → k − xp leaves a single denominator (k² + Δ)² with
+k → k − (1 − x)p leaves a single denominator (k² + Δ)² with
 Δ = m² + x(1 − x)p², so
 
     B(p²) = (1/16π²) ∫₀¹ dx ln(μ² / (m² + x(1 − x)p²))      (MS-bar),
@@ -759,8 +771,8 @@ gives instead
 
 a photon mass² of order e²Λ². The cutoff fails because it is not invariant
 under shifts of the loop momentum, which gauge invariance relies on. Dim
-reg is. It is the default for gauge theories
-([Chapter 9](#chapter-9--gauge-theories-ghosts-and-brst)); lattice gauge
+reg is. It is the default for gauge theories (the MS-bar running of α_s in
+[Chapter 10](#chapter-10--asymptotic-freedom-and-running-in-qcd)); lattice gauge
 theory keeps gauge invariance exactly in a different way
 ([Chapter 12](#chapter-12--lattice-field-theory)).
 
@@ -876,13 +888,13 @@ cutoff, P grows like Λ².
 ### Test sketch
 
 ```python
-assert superficial_degree(4, 4, 7) == 0 and superficial_degree(6, 4, 3) == 4
+assert qfd.superficial_degree(4, 4, 7) == 0 and qfd.superficial_degree(6, 4, 3) == 4
 for d, n in [(2, 2), (3, 2), (3.5, 2)]:
-    assert abs(loop_integral_dimreg(d, n, 1.3) - loop_integral_radial(d, n, 1.3)) < 1e-11
-assert abs(bubble_cutoff(10, 1) - loop_integral_radial(4, 2, 1.0, cutoff=10)) < 1e-12
-assert abs(feynman_parameter_integral(2, 5) - 0.1) < 1e-13
-assert abs(vacuum_polarization_zero(1.5, 1.0)) < 1e-12
-assert abs(vacuum_polarization_zero(4, 1.0, cutoff=10) + 1e4 / (32 * np.pi**2 * 101)) < 1e-9
+    assert abs(qfd.loop_integral_dimreg(d, n, 1.3) - qfd.loop_integral_radial(d, n, 1.3)) < 1e-11
+assert abs(qfd.bubble_cutoff(10, 1) - qfd.loop_integral_radial(4, 2, 1.0, cutoff=10)) < 1e-12
+assert abs(qfd.feynman_parameter_integral(2, 5) - 0.1) < 1e-13
+assert abs(qfd.vacuum_polarization_zero(1.5, 1.0)) < 1e-12
+assert abs(qfd.vacuum_polarization_zero(4, 1.0, cutoff=10) + 1e4 / (32 * np.pi**2 * 101)) < 1e-9
 ```
 
 ---
@@ -901,9 +913,11 @@ in terms of bare quantities,
     S_E = ∫ dᵈx [ ½(∂φ_B)² + ½m_B²φ_B² + (λ_B/4!)φ_B⁴ ],
 
 and rescale `φ_B = Z^{1/2}φ`, `Z m_B² = m² + δ_m`, `Z²λ_B = μ^ε(λ + δ_λ)`,
-with `Z = 1 + δ_Z` and `d = 4 − ε`. The factor `μ^ε` keeps `λ`
-dimensionless away from four dimensions. The action becomes the
-renormalized action, with the Feynman rules of
+with `Z = 1 + δ_Z` and `d = 4 − ε`. From here on this course follows
+Peskin and Schroeder in writing `d = 4 − ε` rather than Chapter 4's
+`d = 4 − 2ε`, so Chapter 4's pole `1/ε` reads `2/ε` below. The factor
+`μ^ε` keeps `λ` dimensionless away from four dimensions. The action
+becomes the renormalized action, with the Feynman rules of
 [Chapter 3](#chapter-3--perturbation-theory-from-the-generating-functional),
 plus counterterm vertices `−(δ_Z p² + δ_m)` and `−δ_λ`. At one loop
 `δ_Z = 0`, because the only self-energy diagram, the tadpole, does not
@@ -1070,10 +1084,10 @@ dependence is pushed to the order that was not computed, as it must be.
 def J(p2):                       # closed form, m = 1
     r = math.sqrt(1 + 4 / p2)
     return -2 + r * math.log((r + 1) / (r - 1))
-assert abs(phi4_bubble_msbar(100.0) + J(100.0) / (16 * pi**2)) < 1e-12
-g1, g2 = phi4_symmetric_vertex(1000.0, 0.5), phi4_symmetric_vertex(2000.0, 0.5)
-assert abs((g2 - g1) / (0.25 * math.log(2)) - 3 / (16 * pi**2)) < 1e-6
-assert abs(phi4_mom_beta(0.5, 0.1) / 0.25 - 3 / (16 * pi**2) * 0.01 / 6) < 2e-7
+assert abs(qfd.phi4_bubble_msbar(100.0) + J(100.0) / (16 * math.pi**2)) < 1e-12
+g1, g2 = qfd.phi4_symmetric_vertex(1000.0, 0.5), qfd.phi4_symmetric_vertex(2000.0, 0.5)
+assert abs((g2 - g1) / (0.25 * math.log(2)) - 3 / (16 * math.pi**2)) < 1e-6
+assert abs(qfd.phi4_mom_beta(0.5, 0.1) / 0.25 - 3 / (16 * math.pi**2) * 0.01 / 6) < 2e-7
 ```
 
 ---
@@ -1182,7 +1196,7 @@ integrates the same ODE with DOP853. `phi4_beta_two_loop` and
   Callan-Symanzik at mu = e^5 mu0, q = e^20 mu0: beta = 5.234876e-03, d Gamma4/d ln mu = 1.566144e-03
   [PASS] d Gamma4/d ln mu vs the O(lambda^3) remainder 2 b^2 lambda^3 ln(q/mu): got 0.001566144, expected 0.001566144 (tol 1e-09)
   q/mu = e^40, lambda(mu) = 1: fixed order Gamma4 = 1.759909, RG-improved lambda(q) = 4.165085
-  [PASS] RG-improved = geometric sum of the leading logs 1/(1 - b ln): got 4.165085, expected 4.165085 (tol 1e-12)
+  [PASS] RG-improved closed form vs the RK flow to t = 40: got 4.165085, expected 4.165085 (tol 1e-09)
   two-loop beta: nontrivial zero at lambda = 83.6014; two-loop lambda(t = 52.64) = 23.8971
   [PASS] two-loop zero vs 9 (16 pi^2)/17: got 83.60135, expected 83.60135 (tol 1e-08)
   at t = 50 (lambda = 19.95): |two-loop term| / one-loop term = 0.2387
@@ -1194,8 +1208,9 @@ integrates the same ODE with DOP853. `phi4_beta_two_loop` and
   [PASS] irrelevant eigenvalue vs +eps: got 1, expected 1 (tol 1e-07)
 ```
 
-Three lessons. First, the Callan–Symanzik line: the fixed-order vertex
-at a fixed `q` varies with the arbitrary `μ` by `1.57 × 10⁻³`, which is
+Three lessons. First, the Callan–Symanzik line, with `λ(μ₀) = 0.5`
+run at one loop to `μ = e⁵μ₀`: the fixed-order vertex at a fixed `q`
+varies with the arbitrary `μ` by `1.57 × 10⁻³`, which is
 not zero. But it is `O(λ³)`, the exact remainder `2b²λ³ ln(q/μ)`, and
 not the `O(λ²)` size `5.2 × 10⁻³` of `β` itself. Second, at
 `q/μ = e⁴⁰` the fixed-order vertex (1.76) and the RG-improved one (4.17)
@@ -1255,11 +1270,11 @@ The power-counting table:
 
 ```python
 t = np.array([10.0, 30.0, 50.0])
-assert np.allclose(phi4_flow_numeric(t, 1.0), phi4_running_coupling(t, 1.0), rtol=1e-8)
-assert abs(phi4_landau_pole(1.0) - 16 * pi**2 / 3) < 1e-12
-_, ev = rg_stability_matrix(lambda g: phi4_beta_epsilon(g, 1.0), phi4_wilson_fisher_point(1.0))
+assert np.allclose(qfd.phi4_flow_numeric(t, 1.0), qfd.phi4_running_coupling(t, 1.0), rtol=1e-8)
+assert abs(qfd.phi4_landau_pole(1.0) - 16 * math.pi**2 / 3) < 1e-12
+_, ev = qfd.rg_stability_matrix(lambda g: qfd.phi4_beta_epsilon(g, 1.0), qfd.phi4_wilson_fisher_point(1.0))
 assert np.allclose(ev, [-5 / 3, 1.0], atol=1e-7)
-assert operator_coupling_dimension(6, 0, 3) == 0 and operator_relevance(6, 0, 4) == "irrelevant"
+assert qfd.operator_coupling_dimension(6, 0, 3) == 0 and qfd.operator_relevance(6, 0, 4) == "irrelevant"
 ```
 
 ---
@@ -1277,7 +1292,8 @@ Its order parameter is `m = ⟨s⟩`. Near `T_c`, with
     m ∝ (−t)^β,  χ ∝ |t|^{−γ},  ξ ∝ |t|^{−ν},  C ∝ |t|^{−α},  G(r) ∝ r^{−(d−2+η)} at T_c.
 
 Only two of these exponents are independent. The scaling relations
-`α + 2β + γ = 2` and `2 − α = dν` (hyperscaling) fix the rest.
+`α + 2β + γ = 2` (Rushbrooke), `γ = ν(2 − η)` (Fisher) and `2 − α = dν`
+(hyperscaling) fix the other three.
 [computational-physics, Chapter 10](../computational-physics/THEORY.md#chapter-10--the-2d-ising-model)
 samples the 2D model by Metropolis and Wolff and compares it with
 Onsager. This chapter asks *why* the exponents take the values they do.
@@ -1435,13 +1451,13 @@ conformal bootstrap.
 ### Test sketch
 
 ```python
-assert abs(math.sinh(2 / onsager_tc()) - 1) < 1e-14
-kp, A = decimate_chain(1.0)
-assert abs(A**4 * ising_ring_partition(4, kp) / ising_ring_partition_brute(8, 1.0) - 1) < 1e-13
-k1, _ = rg_fixed_point_1d(lambda k: migdal_kadanoff_2d(k, True), (0.1, 1.0))
-k2, _ = rg_fixed_point_1d(lambda k: migdal_kadanoff_2d(k, False), (0.1, 2.0))
+assert abs(math.sinh(2 / qfd.onsager_tc()) - 1) < 1e-14
+kp, A = qfd.decimate_chain(1.0)
+assert abs(A**4 * qfd.ising_ring_partition(4, kp) / qfd.ising_ring_partition_brute(8, 1.0) - 1) < 1e-13
+k1, _ = qfd.rg_fixed_point_1d(lambda k: qfd.migdal_kadanoff_2d(k, True), (0.1, 1.0))
+k2, _ = qfd.rg_fixed_point_1d(lambda k: qfd.migdal_kadanoff_2d(k, False), (0.1, 2.0))
 assert abs(math.tanh(k2) - math.exp(-2 * k1)) < 1e-12
-assert np.allclose(epsilon_expansion_exponents(1.0, 1), (0.5 + 1 / 12 + 7 / 162, 1 / 54), atol=1e-15)
+assert np.allclose(qfd.epsilon_expansion_exponents(1.0, 1), (0.5 + 1 / 12 + 7 / 162, 1 / 54), atol=1e-15)
 ```
 
 ---
@@ -1611,13 +1627,13 @@ unstable state.
 ### Test sketch
 
 ```python
-e = math.sqrt(4 * math.pi * ALPHA)
-v, ms2, mv2 = scalar_qed_masses(e, 3 * e**4 / (8 * math.pi**2))
+e = math.sqrt(4 * math.pi * qfd.ALPHA)
+v, ms2, mv2 = qfd.scalar_qed_masses(e, 3 * e**4 / (8 * math.pi**2))
 assert abs(ms2 / mv2 / (3 * e**2 / (8 * math.pi**2)) - 1) < 1e-5
-_, ev = potential_hessian(lambda x: scalar_qed_potential(np.linalg.norm(x), e, 3 * e**4 / (8 * math.pi**2)), [v, 0])
+_, ev = qfd.potential_hessian(lambda x: qfd.scalar_qed_potential(np.linalg.norm(x), e, 3 * e**4 / (8 * math.pi**2)), [v, 0])
 assert abs(ev[0]) < 1e-5 * ms2 and abs(ev[1] / ms2 - 1) < 1e-5
-assert all(double_well_effective_action_0d(p, 10)[1] > 0 for p in np.linspace(-0.9, 0.9, 19))
-assert abs(np.imag(cw_one_loop(-1.0)) - 1 / (64 * math.pi)) < 1e-15
+assert all(qfd.double_well_effective_action_0d(p, 10)[1] > 0 for p in np.linspace(-0.9, 0.9, 19))
+assert abs(np.imag(qfd.cw_one_loop(-1.0)) - 1 / (64 * math.pi)) < 1e-15
 ```
 
 ---
@@ -1625,6 +1641,10 @@ assert abs(np.imag(cw_one_loop(-1.0)) - 1 / (64 * math.pi)) < 1e-15
 ## Chapter 9 — Gauge Theories, Ghosts and BRST
 
 ### Theory
+
+Chapters 9 to 11 return to Minkowski conventions, as in the
+quantum-field-theory course (`e^{iS}`, metric `(+, −, −, −)`), except
+where a formula is marked as Euclidean.
 
 **Non-Abelian gauge invariance.** Let ψ be a multiplet in the fundamental
 representation of SU(N), with Hermitian generators `Tᵃ` (a = 1 … N² − 1)
@@ -1756,7 +1776,7 @@ gauge model S = (|x|² - 1)², x in R², gauge group SO(2), gauge G(x) = x2 = 0:
 ```
 
 The naive Faddeev–Popov determinant counts each orbit twice; the true
-`Δ` (`1/Δ` summed over copies) restores `Z`; and the signed determinant a
+`Δ`, defined by `1/Δ = Σ_copies 1/|∂G/∂θ|`, is `Δ = r/2` and restores `Z`; and the signed determinant a
 ghost integral would produce cancels the copies exactly — the
 lattice `0/0` in miniature. The field dependence of `Δ = r` is the
 non-Abelian feature: for a translation "gauge group" `x₁ → x₁ + a` with
@@ -1884,7 +1904,7 @@ two-loop equation,
 ```text
 beta0 = (11 C_A - 4 T_F n_f)/3 with C_A, T_F from the SU(3) matrices:
   n_f=3: 9.0000, n_f=4: 8.3333, n_f=5: 7.6667, n_f=6: 7.0000
-  [PASS] course.qcd_beta0 = (11 C_A - 4 T_F n_f)/3 from the matrices, n_f = 0..6
+  [PASS] qcd_beta0 = (11 C_A - 4 T_F n_f)/3 from the matrices, n_f = 0..6
   beta0 = 0 at n_f = 16.500000
   [PASS] asymptotic freedom lost at n_f = 33/2: got 16.5, expected 16.5 (tol 1e-09)
 alpha_s(Q) from alpha_s(M_Z) = 0.118, MS-bar, thresholds m_c = 1.27, m_b = 4.18 GeV:
@@ -1968,8 +1988,8 @@ non-perturbative regime belongs to the lattice
 ```python
 assert abs(qfd.qcd_beta0(16.5)) < 1e-12 and qfd.qcd_beta0(6) > 0
 q = qfd.M_TAU_GEV
-assert abs(qfd.alpha_s_run(q, loops=1) - 1 / (1/0.118 - 23/(6*pi) * log(91.1876/4.18)
-                                              - 25/(6*pi) * log(4.18/q))) < 1e-10
+assert abs(qfd.alpha_s_run(q, loops=1) - 1 / (1/0.118 - 23/(6*math.pi) * math.log(91.1876/4.18)
+                                              - 25/(6*math.pi) * math.log(4.18/q))) < 1e-10
 assert 0.31 < qfd.alpha_s_run(q, loops=4) < 0.33
 lam = [qfd.lambda_qcd_one_loop(qfd.alpha_s_run(Q), Q, 5) for Q in (10, 30, 150)]
 assert max(lam) - min(lam) < 1e-12
@@ -2094,8 +2114,8 @@ quarks contribute `ΣY³ = −3/4` and the leptons `+3/4`. With any other
 `N_c`, `ΣY³ = (3 − N_c)/4` and the theory is inconsistent.
 
 The double well, exact against semiclassical. The exact splitting comes
-from diagonalizing the finite-difference Hamiltonian of the shared core,
-on two grids with one Richardson step:
+from diagonalizing the finite-difference Hamiltonian `fd_hamiltonian` of
+the shared core, on two grids with one Richardson step:
 
 ```text
 double well V = lam (x^2 - 1)^2, hbar = m = 1; instanton x(tau) = tanh(omega tau / 2):
@@ -2135,8 +2155,8 @@ winding numbers of e^(i k phi), k = -2, 0, 1, 3: [-2, 0, 1, 3]
 correction to a symmetry. It is not. The π⁰ width is *all* anomaly,
 exact at one loop (Adler–Bardeen), and its `N_c²` dependence is a factor
 of 9. Instanton effects, conversely, are invisible at every order of
-perturbation theory: `e^{−S₀}` has a vanishing Taylor series in the
-coupling.
+perturbation theory: at fixed `ω`, `S₀ = ω³/(12λ)`, and `e^{−S₀}` has a
+vanishing Taylor series in `λ`.
 
 ### Exercises
 
@@ -2209,8 +2229,9 @@ critical slowing down for Ising spins. Here we build on it. Variables
 that share no plaquette (or no bond) can be updated simultaneously, so
 links are swept in four interleaved sublattices and Ising spins in a
 checkerboard. Successive measurements are correlated over the integrated
-autocorrelation time `τ_int = ½ + Σ_{t≥1} ρ(t)`, which we sum with an
-automatic window (Wolff 2004). The true error of a mean of N samples is
+autocorrelation time `τ_int = ½ + Σ_{t≥1} ρ(t)`, which we sum up to the
+smallest window `W ≥ 6τ_int(W)` (the automatic windowing of Madras and
+Sokal 1988). The true error of a mean of N samples is
 `σ√(2τ_int/N)`, not `σ/√N`. Binning estimates it without computing ρ.
 Average blocks of `2^k` successive samples; once blocks outlast
 `τ_int`, the block means are independent, and the naive error of the
@@ -2269,7 +2290,7 @@ continuum limit: sigma/g^2 = beta * sigma a^2 -> 1/2, with O(a^2) = O(1/beta) co
 ```
 
 All three Monte Carlo plaquettes agree with the exact torus value within
-their binned errors. Those errors exceed the naive ones by about
+1.3 binned standard errors (β = 1 and 2 within 0.2). Those errors exceed the naive ones by about
 `√(2τ_int)`. Topology is the slow mode. The integrated autocorrelation
 time of `Q²` (with `Q` the integer charge of
 [Chapter 11](#chapter-11--anomalies-instantons-and-topology)) grows
@@ -2355,8 +2376,8 @@ plaq, q, acc = qfd.u1_metropolis(8, (2.0,), 3000, seed=7)
 err = qfd.binning_errors(plaq[0])[-1]
 assert abs(plaq[0].mean() - qfd.u1_plaquette_exact(2.0, volume=64)) < 3 * err
 assert abs(64 * (64 * qfd.u1_string_tension(64.0) - 0.5) - 0.25) < 0.01
-e_exact = qfd.ising_exact_enumeration(4, 2 / log(1 + sqrt(2)))[0]
-e = qfd.ising_metropolis(4, 2 / log(1 + sqrt(2)), 2000, seed=3)
+e_exact = qfd.ising_exact_enumeration(4, 2 / math.log(1 + math.sqrt(2)))[0]
+e = qfd.ising_metropolis(4, 2 / math.log(1 + math.sqrt(2)), 2000, seed=3)
 assert abs(e.mean() - e_exact) < 3 * qfd.binning_errors(e)[-1]
 assert qfd.naive_fermion_zero_modes(4) == 16
 assert qfd.wilson_doubler_masses(4) == {0.0: 1, 2.0: 4, 4.0: 6, 6.0: 4, 8.0: 1}
@@ -2368,65 +2389,64 @@ assert qfd.wilson_doubler_masses(4) == {0.0: 1, 2.0: 4, 4.0: 6, 6.0: 4, 8.0: 1}
 
 - G. 't Hooft, "Symmetry breaking through Bell–Jackiw anomalies", *Phys. Rev. Lett.* 37, 8 (1976).
 - G. 't Hooft and M. Veltman, "Regularization and renormalization of gauge fields", *Nucl. Phys. B* 44, 189–213 (1972).
-- G. 't Hooft and M. Veltman, "Regularization and renormalization of gauge fields", *Nuclear Physics B* 44, 189–213 (1972).
 - S. L. Adler, "Axial-vector vertex in spinor electrodynamics", *Phys. Rev.* 177, 2426 (1969).
 - S. L. Adler and W. A. Bardeen, "Absence of higher-order corrections in the anomalous axial-vector divergence equation", *Phys. Rev.* 182, 1517 (1969).
-- M. Aizenman, "Proof of the triviality of φ⁴_d field theory and some mean-field features of Ising models for d > 4", *Physical Review Letters* 47, 1–4 (1981).
-- M. Aizenman and H. Duminil-Copin, "Marginal triviality of the scaling limits of critical 4D Ising and φ⁴₄ models", *Annals of Mathematics* 194, 163–235 (2021).
+- M. Aizenman, "Proof of the triviality of φ⁴_d field theory and some mean-field features of Ising models for d > 4", *Phys. Rev. Lett.* 47, 1–4 (1981).
+- M. Aizenman and H. Duminil-Copin, "Marginal triviality of the scaling limits of critical 4D Ising and φ⁴₄ models", *Ann. Math.* 194, 163–235 (2021).
 - T. Appelquist and J. Carazzone, "Infrared singularities and massive fields", *Phys. Rev. D* 11, 2856 (1975).
 - T. Banks and A. Zaks, "On the phase structure of vector-like gauge theories with massless fermions", *Nucl. Phys. B* 196, 189 (1982).
-- W. A. Bardeen, A. J. Buras, D. W. Duke and T. Muta, "Deep-inelastic scattering beyond the leading order in asymptotically free gauge theories", *Physical Review D* 18, 3998–4017 (1978).
+- W. A. Bardeen, A. J. Buras, D. W. Duke and T. Muta, "Deep-inelastic scattering beyond the leading order in asymptotically free gauge theories", *Phys. Rev. D* 18, 3998–4017 (1978).
 - C. Becchi, A. Rouet and R. Stora, "Renormalization of gauge theories", *Ann. Phys.* 98, 287 (1976).
 - A. A. Belavin, A. M. Polyakov, A. S. Schwartz and Yu. S. Tyupkin, "Pseudoparticle solutions of the Yang–Mills equations", *Phys. Lett. B* 59, 85 (1975).
 - J. S. Bell and R. Jackiw, "A PCAC puzzle: π⁰ → γγ in the σ-model", *Nuovo Cim. A* 60, 47 (1969).
 - C. M. Bender and T. T. Wu, "Anharmonic oscillator", *Phys. Rev.* 184, 1231–1260 (1969).
 - F. A. Berezin, *The Method of Second Quantization*, Academic Press, 1966.
-- C. G. Bollini and J. J. Giambiagi, "Dimensional renormalization: the number of dimensions as a regularizing parameter", *Nuovo Cimento B* 12, 20–26 (1972).
-- C. G. Callan, "Broken scale invariance in scalar field theory", *Physical Review D* 2, 1541–1547 (1970).
+- C. G. Bollini and J. J. Giambiagi, "Dimensional renormalization: the number of dimensions as a regularizing parameter", *Nuovo Cim. B* 12, 20–26 (1972).
+- C. G. Callan, "Broken scale invariance in scalar field theory", *Phys. Rev. D* 2, 1541–1547 (1970).
 - W. E. Caswell, "Asymptotic behavior of non-Abelian gauge theories to two-loop order", *Phys. Rev. Lett.* 33, 244 (1974).
 - S. Coleman, "There are no Goldstone bosons in two dimensions", *Commun. Math. Phys.* 31, 259–264 (1973).
 - S. Coleman, *Aspects of Symmetry*, Cambridge University Press, 1985.
-- S. Coleman and E. Weinberg, "Radiative corrections as the origin of spontaneous symmetry breaking", *Physical Review D* 7, 1888–1910 (1973).
+- S. Coleman and E. Weinberg, "Radiative corrections as the origin of spontaneous symmetry breaking", *Phys. Rev. D* 7, 1888–1910 (1973).
 - M. Davier, A. Höcker, B. Malaescu, C.-Z. Yuan and Z. Zhang, "Update of the ALEPH non-strange spectral functions from hadronic τ decays", *Eur. Phys. J. C* 74, 2803 (2014).
 - F. J. Dyson, "Divergence of perturbation theory in quantum electrodynamics", *Phys. Rev.* 85, 631–632 (1952).
 - L. D. Faddeev and V. N. Popov, "Feynman diagrams for the Yang–Mills field", *Phys. Lett. B* 25, 29 (1967).
 - R. P. Feynman, "Space-time approach to quantum electrodynamics", *Phys. Rev.* 76, 769–789 (1949).
 - H. Flyvbjerg and H. G. Petersen, "Error estimates on averages of correlated data", *J. Chem. Phys.* 91, 461 (1989).
 - K. Fujikawa, "Path-integral measure for gauge-invariant fermion theories", *Phys. Rev. Lett.* 42, 1195 (1979).
-- P. H. Ginsparg and K. G. Wilson, "A remedy for the chiral symmetry breaking on the lattice", *Phys. Rev. D* 25, 2649 (1982).
-- J. Goldstone, A. Salam and S. Weinberg, "Broken symmetries", *Physical Review* 127, 965–970 (1962).
+- P. H. Ginsparg and K. G. Wilson, "A remnant of chiral symmetry on the lattice", *Phys. Rev. D* 25, 2649 (1982).
+- J. Goldstone, A. Salam and S. Weinberg, "Broken symmetries", *Phys. Rev.* 127, 965–970 (1962).
 - V. N. Gribov, "Quantization of non-Abelian gauge theories", *Nucl. Phys. B* 139, 1 (1978).
 - D. J. Gross and F. Wilczek, "Ultraviolet behavior of non-Abelian gauge theories", *Phys. Rev. Lett.* 30, 1343 (1973).
 - D. J. Gross and R. Jackiw, "Effect of anomalies on quasi-renormalizable theories", *Phys. Rev. D* 6, 477 (1972).
-- G. Jona-Lasinio, "Relativistic field theories with symmetry-breaking solutions", *Nuovo Cimento* 34, 1790–1795 (1964).
+- G. Jona-Lasinio, "Relativistic field theories with symmetry-breaking solutions", *Nuovo Cim.* 34, 1790–1795 (1964).
 - D. R. T. Jones, "Two-loop diagrams in Yang–Mills theory", *Nucl. Phys. B* 75, 531 (1974).
-- L. P. Kadanoff, "Notes on Migdal's recursion formulas", *Annals of Physics* 100, 359–394 (1976).
+- L. P. Kadanoff, "Notes on Migdal's recursion formulas", *Ann. Phys.* 100, 359–394 (1976).
 - M. Kardar, *Statistical Physics of Fields*, Cambridge University Press, 2007.
 - T. Kugo and I. Ojima, "Local covariant operator formalism of non-Abelian gauge theories and quark confinement problem", *Prog. Theor. Phys. Suppl.* 66, 1 (1979).
 - I. Larin et al. (PrimEx-II Collaboration), "Precision measurement of the neutral pion lifetime", *Science* 368, 506 (2020).
 - M. Lüscher, "Topology of lattice gauge fields", *Commun. Math. Phys.* 85, 39 (1982).
+- N. Madras and A. D. Sokal, "The pivot algorithm: a highly efficient Monte Carlo method for the self-avoiding walk", *J. Stat. Phys.* 50, 109 (1988).
 - N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller and E. Teller, "Equation of state calculations by fast computing machines", *J. Chem. Phys.* 21, 1087 (1953).
 - S. Navas et al. (Particle Data Group), "Review of Particle Physics", *Phys. Rev. D* 110, 030001 (2024).
 - H. Neuberger, "Nonperturbative BRS invariance and the Gribov problem", *Phys. Lett. B* 183, 337 (1987).
 - N. K. Nielsen, "Asymptotic freedom as a spin effect", *Am. J. Phys.* 49, 1171 (1981).
 - H. B. Nielsen and M. Ninomiya, "Absence of neutrinos on a lattice (I). Proof by homotopy theory", *Nucl. Phys. B* 185, 20 (1981).
-- L. Onsager, "Crystal statistics. I. A two-dimensional model with an order-disorder transition", *Physical Review* 65, 117–149 (1944).
+- L. Onsager, "Crystal statistics. I. A two-dimensional model with an order-disorder transition", *Phys. Rev.* 65, 117–149 (1944).
 - K. Osterwalder and R. Schrader, "Axioms for Euclidean Green's functions", *Commun. Math. Phys.* 31, 83–112 (1973).
-- A. Pelissetto and E. Vicari, "Critical phenomena and renormalization-group theory", *Physics Reports* 368, 549–727 (2002).
+- A. Pelissetto and E. Vicari, "Critical phenomena and renormalization-group theory", *Phys. Rep.* 368, 549–727 (2002).
 - M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995.
 - H. D. Politzer, "Reliable perturbative results for strong interactions?", *Phys. Rev. Lett.* 30, 1346 (1973).
 - I. M. Singer, "Some remarks on the Gribov ambiguity", *Commun. Math. Phys.* 60, 7 (1978).
-- K. Symanzik, "Small distance behaviour in field theory and power counting", *Communications in Mathematical Physics* 18, 227–246 (1970).
+- K. Symanzik, "Small distance behaviour in field theory and power counting", *Commun. Math. Phys.* 18, 227–246 (1970).
 - O. V. Tarasov, A. A. Vladimirov and A. Yu. Zharkov, "The Gell-Mann–Low function of QCD in the three-loop approximation", *Phys. Lett. B* 93, 429 (1980).
 - T. van Ritbergen, J. A. M. Vermaseren and S. A. Larin, "The four-loop β-function in quantum chromodynamics", *Phys. Lett. B* 400, 379 (1997).
 - S. Weinberg, "High-energy behavior in quantum field theory", *Phys. Rev.* 118, 838–849 (1960).
-- E. J. Weinberg and A. Wu, "Understanding complex perturbative effective potentials", *Physical Review D* 36, 2474 (1987).
+- E. J. Weinberg and A. Wu, "Understanding complex perturbative effective potentials", *Phys. Rev. D* 36, 2474 (1987).
 - G. C. Wick, "Properties of Bethe–Salpeter wave functions", *Phys. Rev.* 96, 1124–1134 (1954).
 - K. G. Wilson, "Confinement of quarks", *Phys. Rev. D* 10, 2445 (1974).
-- K. G. Wilson and J. Kogut, "The renormalization group and the ε expansion", *Physics Reports* 12, 75–199 (1974).
-- K. G. Wilson and M. E. Fisher, "Critical exponents in 3.99 dimensions", *Physical Review Letters* 28, 240–243 (1972).
+- K. G. Wilson and J. Kogut, "The renormalization group and the ε expansion", *Phys. Rep.* 12, 75–199 (1974).
+- K. G. Wilson and M. E. Fisher, "Critical exponents in 3.99 dimensions", *Phys. Rev. Lett.* 28, 240–243 (1972).
 - E. Witten, "An SU(2) anomaly", *Phys. Lett. B* 117, 324 (1982).
-- U. Wolff, "Monte Carlo errors with less errors", *Comput. Phys. Commun.* 156, 143 (2004).
-- C. N. Yang, "The spontaneous magnetization of a two-dimensional Ising model", *Physical Review* 85, 808–816 (1952).
+- C. N. Yang, "The spontaneous magnetization of a two-dimensional Ising model", *Phys. Rev.* 85, 808–816 (1952).
 - C. N. Yang and R. L. Mills, "Conservation of isotopic spin and isotopic gauge invariance", *Phys. Rev.* 96, 191 (1954).
 - J. Zinn-Justin, *Quantum Field Theory and Critical Phenomena*, 4th ed., Oxford University Press, 2002.

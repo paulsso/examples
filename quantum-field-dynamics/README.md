@@ -42,7 +42,7 @@ the notebooks.
 ```bash
 make deps     # python3 -m pip install -r requirements.txt
 make run      # execute all 12 notebooks into out/
-make theory   # THEORY.md's worked examples, self-checking: 258 / 258 checks (no Jupyter needed)
+make theory   # THEORY.md's worked examples, self-checking: 257 / 257 checks (no Jupyter needed)
 make clean    # remove out/ and caches
 ```
 

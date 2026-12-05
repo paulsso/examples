@@ -11,24 +11,14 @@ units) inside the calculations, as each function's docstring says.
 #  Chapter functions follow below, one block per chapter.
 # ============================================================================
 
-import numpy as np
-from scipy import constants as sc
-from scipy import linalg
-from math import factorial
-from scipy import special
+import itertools
 import math
 from fractions import Fraction
-from scipy import optimize
-from scipy import integrate as _ch4_integrate
-from scipy import special as _ch4_special
-from scipy import integrate
-from scipy import integrate as _ch06_integrate
-import itertools
-from scipy import optimize as _ch07_optimize
-from scipy import optimize as _ch08_optimize
-from scipy import integrate as _ch10_integrate
-from scipy.special import zeta as _ch10_zeta
-from scipy import special as _ch12_special
+from math import factorial
+
+import numpy as np
+from scipy import constants as sc
+from scipy import integrate, linalg, optimize, special
 
 # --- Physical constants (CODATA 2022, via scipy.constants) ------------------
 HBAR = sc.hbar                 # J s
@@ -144,20 +134,22 @@ PAULI = (SIGMA_X, SIGMA_Y, SIGMA_Z)
 def gaussian_integral_closed(a_matrix, source=None):
     """Closed form of the N-dimensional Gaussian integral (dimensionless):
         ∫ dᴺx exp(−½ xᵀAx + Jᵀx) = (2π)^{N/2} (det A)^{−1/2} exp(½ JᵀA⁻¹J).
-    A must be symmetric positive definite; `source` is J (default 0)."""
+    A must be symmetric positive definite (ValueError otherwise); `source`
+    is J (default 0)."""
     a = np.asarray(a_matrix, dtype=float)
     n = a.shape[0]
     j = np.zeros(n) if source is None else np.asarray(source, dtype=float)
+    if not np.allclose(a, a.T) or np.linalg.eigvalsh(a).min() <= 0:
+        raise ValueError("A must be symmetric positive definite")
     sign, logdet = np.linalg.slogdet(a)
-    if sign <= 0:
-        raise ValueError("A must be positive definite")
     return float((2 * np.pi) ** (n / 2) * np.exp(-0.5 * logdet + 0.5 * j @ linalg.solve(a, j)))
 
 
 def gaussian_integral_grid(a_matrix, source=None, half_width=10.0, points=61):
-    """The same integral by brute force: the trapezoid rule on a tensor-product
-    grid of `points` nodes per axis on [−half_width, half_width]^N
-    (dimensionless; fine for N ≤ 3). Returns (Z, mean, second) where
+    """The same integral by brute force: an equal-weight sum (weight h per
+    node, equivalent to the trapezoid rule here, since the endpoints are
+    negligible) on a tensor-product grid of `points` nodes per axis on
+    [−half_width, half_width]^N (dimensionless; fine for N ≤ 3). Returns (Z, mean, second) where
     mean[i] = ⟨x_i⟩ and second[i, j] = ⟨x_i x_j⟩ under the normalized weight."""
     a = np.asarray(a_matrix, dtype=float)
     n = a.shape[0]
@@ -176,7 +168,8 @@ def gaussian_integral_grid(a_matrix, source=None, half_width=10.0, points=61):
 
 def gaussian_moment_grid(a_matrix, powers, half_width=10.0, points=61):
     """⟨Π_i x_i^{powers[i]}⟩ for the normalized weight exp(−½xᵀAx) by the
-    same tensor-product trapezoid rule (dimensionless)."""
+    same tensor-product equal-weight sum (equivalent to the trapezoid rule
+    here, since the endpoints are negligible; dimensionless)."""
     a = np.asarray(a_matrix, dtype=float)
     n = a.shape[0]
     axis = np.linspace(-half_width, half_width, points)
@@ -397,7 +390,8 @@ def effective_mass(correlator, spacing=1.0):
 def gaussian_transfer_matrix(mass, spacing, phi_max=10.0, points=201):
     """Transfer matrix of the 1D free lattice field in lattice-field units
     (φ_lat = φ/√a, so S = Σ[½(φ_{n+1}−φ_n)² + ½M²φ_n²], M = ma), discretized on
-    a uniform φ grid with the trapezoid weight h:
+    a uniform φ grid with the equal weight h (equivalent to the trapezoid rule
+    here, since the endpoints are negligible):
         T_ij = h exp(−¼M²φ_i² − ½(φ_i − φ_j)² − ¼M²φ_j²).
     Symmetric. Returns (T, phi). Its eigenvalues are λ_k = √(2π) e^{−m̂(k+½)},
     i.e. T/√(2π) = e^{−aH} with H the oscillator of frequency ω = m̂/a."""
@@ -421,7 +415,8 @@ def lattice_log_partition_1d(sites, mass, spacing):
 def ising_chain_correlation_length(coupling):
     """Correlation length (in lattice sites) of the 1D Ising chain at reduced
     coupling K = J/(k_B T), from the eigenvalues of its 2×2 transfer matrix
-    T = [[e^K, e^−K], [e^−K, e^K]]: ξ = 1/ln(λ₀/λ₁)."""
+    T = [[e^K, e^−K], [e^−K, e^K]]: ξ = 1/ln(λ₀/λ₁). The closed form
+    ξ = −1/ln tanh K is ising_chain_xi_closed_form (Chapter 7)."""
     k = float(coupling)
     t = np.array([[np.exp(k), np.exp(-k)], [np.exp(-k), np.exp(k)]])
     lam = np.sort(np.linalg.eigvalsh(t))[::-1]
@@ -567,7 +562,7 @@ def loop_integral_dimreg(dim, power, delta):
     analytic in d; it has poles where n − d/2 = 0, −1, … (e.g. n = 2, d = 4).
     Δ in mass², result in mass^{d − 2n}. Vectorized in dim and delta."""
     dim = np.asarray(dim, dtype=float)
-    return (_ch4_special.gamma(power - dim / 2) / ((4 * np.pi) ** (dim / 2) * _ch4_special.gamma(power))
+    return (special.gamma(power - dim / 2) / ((4 * np.pi) ** (dim / 2) * special.gamma(power))
             * np.asarray(delta, dtype=float) ** (dim / 2 - power))
 
 
@@ -576,12 +571,12 @@ def loop_integral_radial(dim, power, delta, cutoff=np.inf, numerator=0):
         S_d/(2π)^d ∫₀^Λ dk k^{d−1} k^{2·numerator} / (k² + Δ)ⁿ,
     S_d = 2π^{d/2}/Γ(d/2) the area of the unit sphere in d dimensions.
     Λ = cutoff (∞ when it converges). Natural units; Δ in mass²."""
-    sphere = 2 * np.pi ** (dim / 2) / _ch4_special.gamma(dim / 2)
+    sphere = 2 * np.pi ** (dim / 2) / special.gamma(dim / 2)
     f = lambda k: k ** (dim - 1 + 2 * numerator) / (k * k + delta) ** power
     if np.isinf(cutoff):
-        val = _ch4_integrate.quad(f, 0, np.inf, epsabs=0, epsrel=1e-12, limit=400)[0]
+        val = integrate.quad(f, 0, np.inf, epsabs=0, epsrel=1e-12, limit=400)[0]
     else:
-        val = _ch4_integrate.quad(f, 0, cutoff, epsabs=0, epsrel=1e-12, limit=400)[0]
+        val = integrate.quad(f, 0, cutoff, epsabs=0, epsrel=1e-12, limit=400)[0]
     return float(sphere / (2 * np.pi) ** dim * val)
 
 
@@ -599,13 +594,13 @@ def bubble_msbar(p2, mass2, mu2):
     parameter integral done by quadrature:
         B(p²) = (1/16π²) ∫₀¹ dx ln(μ² / (m² + x(1−x)p²))."""
     f = lambda x: np.log(mu2 / (mass2 + x * (1 - x) * p2))
-    return float(_ch4_integrate.quad(f, 0.0, 1.0, epsabs=0, epsrel=1e-13)[0] / (16 * np.pi**2))
+    return float(integrate.quad(f, 0.0, 1.0, epsabs=1e-14, epsrel=1e-13)[0] / (16 * np.pi**2))
 
 
 def feynman_parameter_integral(a, b):
     """∫₀¹ dx 1/[x a + (1 − x) b]², which Feynman's identity says equals
     1/(ab) for a, b > 0. By quadrature."""
-    return float(_ch4_integrate.quad(lambda x: 1.0 / (x * a + (1 - x) * b) ** 2, 0, 1,
+    return float(integrate.quad(lambda x: 1.0 / (x * a + (1 - x) * b) ** 2, 0, 1,
                                      epsabs=0, epsrel=1e-13)[0])
 
 
@@ -643,20 +638,15 @@ def phi4_beta_one_loop(lam, n_components=1):
     return (n_components + 8) * lam**2 / (3 * LOOP_16PI2)
 
 
-def _phi4_feynman_log(p2, m, mu):
-    return integrate.quad(lambda x: np.log((m**2 + x * (1 - x) * p2) / mu**2), 0.0, 1.0,
-                          epsabs=1e-13, epsrel=1e-12, limit=200)[0]
-
-
 def phi4_bubble_msbar(p2, m=1.0, mu=1.0):
     """MS-bar finite part of the Euclidean one-loop bubble
         B(p²) = ∫ d^dk/(2π)^d 1/((k² + m²)((k + p)² + m²)),
     i.e. B̄(p²) = −(1/16π²) ∫₀¹ dx ln[(m² + x(1−x)p²)/μ²], by quadrature over the
     Feynman parameter. p2 = Euclidean p² ≥ 0 (unit²); m, mu in the same unit.
-    Dimensionless. Vectorized over p2."""
+    Dimensionless. Vectorized over p2. The same integral as Chapter 4's
+    bubble_msbar(p2, m², μ²), which takes squared masses."""
     p2 = np.asarray(p2, dtype=float)
-    f = np.vectorize(lambda q: -_phi4_feynman_log(q, m, mu) / LOOP_16PI2)
-    out = f(p2)
+    out = np.vectorize(lambda q: bubble_msbar(q, m**2, mu**2))(p2)
     return float(out) if out.ndim == 0 else out
 
 
@@ -697,6 +687,16 @@ def phi4_msbar_from_mom(lam_mom, q_ref, m=1.0, mu=1.0):
     return lam_mom + 1.5 * lam_mom**2 * phi4_bubble_msbar(q_ref**2, m, mu)
 
 
+def phi4_mom_prediction(lam_mom, q_ref, q, m=1.0):
+    """One-loop prediction in the MOM scheme: Γ⁽⁴⁾ at the symmetric point at
+    scale q from its measured value λ_MOM at q_ref,
+        Γ⁽⁴⁾(q) = λ_MOM + (3/2)λ_MOM² [B̄(q_ref²) − B̄(q²)],
+    in which μ cancels (B̄ is evaluated at μ = q_ref). q_ref, q, m in one unit;
+    dimensionless. Vectorized over lam_mom."""
+    return lam_mom + 1.5 * lam_mom**2 * (phi4_bubble_msbar(q_ref**2, m, q_ref)
+                                         - phi4_bubble_msbar(q**2, m, q_ref))
+
+
 # ============================================================================
 #  Chapter 6 — The Renormalization Group
 # ============================================================================
@@ -729,19 +729,23 @@ def phi4_landau_pole(lam0):
 
 
 def phi4_flow_numeric(t_values, lam0, beta=None, rtol=1e-11, atol=1e-13):
-    """Integrate dλ/dt = β(λ) from λ(0) = λ₀ to the RG times t_values (increasing,
-    t = ln(μ/μ₀)) with an adaptive Runge–Kutta method (DOP853). `beta` defaults to
+    """Integrate dλ/dt = β(λ) from λ(0) = λ₀ to the RG times t_values,
+    t = ln(μ/μ₀), with an adaptive Runge–Kutta method (DOP853). The times must
+    run monotonically away from 0: increasing for the ultraviolet (t > 0),
+    decreasing for the infrared (t < 0). `beta` defaults to
     the one-loop phi4_beta_one_loop. Returns λ at t_values (dimensionless)."""
     beta = phi4_beta_one_loop if beta is None else beta
     t_values = np.atleast_1d(np.asarray(t_values, dtype=float))
-    sol = _ch06_integrate.solve_ivp(lambda t, y: [float(beta(y[0]))], (0.0, float(t_values[-1])), [lam0],
+    sol = integrate.solve_ivp(lambda t, y: [float(beta(y[0]))], (0.0, float(t_values[-1])), [lam0],
                                     method="DOP853", t_eval=t_values, rtol=rtol, atol=atol)
     return sol.y[0]
 
 
 def phi4_fixed_order_vertex(q_over_mu, lam_mu):
-    """Massless one-loop four-point vertex at the symmetric point, in terms of
-    the coupling at scale μ: Γ⁽⁴⁾(q) = λ(μ) + (3λ(μ)²/16π²) ln(q/μ). Dimensionless."""
+    """Leading-log one-loop four-point vertex of the massless theory at the
+    symmetric point, Γ⁽⁴⁾(q) = λ(μ) + (3λ(μ)²/16π²) ln(q/μ), with λ(μ) the MOM
+    coupling Γ⁽⁴⁾(μ). (With λ(μ) in MS-bar the massless vertex has an extra
+    constant −3λ²/16π².) Dimensionless."""
     return lam_mu + 3 * lam_mu**2 / (16 * np.pi**2) * np.log(q_over_mu)
 
 
@@ -778,8 +782,9 @@ def rg_stability_matrix(beta, point, step=1e-6):
 def operator_coupling_dimension(n_fields, n_derivatives=0, d=4):
     """Mass dimension of the coupling g of a scalar operator ∂^k φ^n in d
     dimensions: [g] = d − n(d − 2)/2 − k. Positive: relevant; zero: marginal;
-    negative: irrelevant. Vectorized."""
-    return d - np.asarray(n_fields) * (d - 2) / 2 - np.asarray(n_derivatives)
+    negative: irrelevant. Vectorized. With k = 0 this is Chapter 4's
+    coupling_mass_dimension(d, n)."""
+    return coupling_mass_dimension(d, n_fields) - np.asarray(n_derivatives)
 
 
 def operator_relevance(n_fields, n_derivatives=0, d=4):
@@ -800,15 +805,16 @@ def operator_relevance(n_fields, n_derivatives=0, d=4):
 
 
 def curie_weiss_magnetization(T, h=0.0, z=4, J=1.0):
-    """Mean-field (Curie–Weiss) magnetization per spin, the largest root of
-    m = tanh((zJm + h)/T); z is the coordination number (4: square lattice),
+    """Mean-field (Curie–Weiss) magnetization per spin, the stable root of
+    m = tanh((zJm + h)/T): the largest root (m ≥ 0) for h = 0, and for h ≠ 0
+    the root of largest |m| with the sign of h; z is the coordination number (4: square lattice),
     so T_c^MF = zJ. T and h in units of J (k_B = 1). Vectorized over T."""
     def one(tt):
         f = lambda m: m - np.tanh((z * J * m + h) / tt)
         if h == 0.0 and tt >= z * J:
             return 0.0
         lo = 1e-300 if h == 0.0 else -1.0
-        return _ch07_optimize.brentq(f, lo, 1.0, xtol=1e-15, rtol=2e-15, maxiter=500)
+        return optimize.brentq(f, lo, 1.0, xtol=1e-15, rtol=2e-15, maxiter=500)
     out = np.vectorize(one)(np.asarray(T, dtype=float))
     return float(out) if out.ndim == 0 else out
 
@@ -854,7 +860,9 @@ def decimate_chain(K):
 
 def ising_chain_xi_closed_form(K):
     """Correlation length of the 1D Ising chain in lattice spacings,
-    ξ = −1/ln tanh K (from ⟨s₀s_r⟩ = tanh^r K)."""
+    ξ = −1/ln tanh K (from ⟨s₀s_r⟩ = tanh^r K). The same ξ from the
+    eigenvalues of the transfer matrix is ising_chain_correlation_length
+    (Chapter 2)."""
     return -1.0 / np.log(np.tanh(np.asarray(K, dtype=float)))
 
 
@@ -870,7 +878,7 @@ def rg_fixed_point_1d(recursion, bracket):
     """Nontrivial fixed point K* = R(K*) of a one-coupling recursion inside
     `bracket`, and the thermal exponent ν = ln b / ln R'(K*) for b = 2.
     Both dimensionless."""
-    k_star = _ch07_optimize.brentq(lambda k: recursion(k) - k, *bracket, xtol=1e-15, rtol=2e-15)
+    k_star = optimize.brentq(lambda k: recursion(k) - k, *bracket, xtol=1e-15, rtol=2e-15)
     h = 1e-6
     slope = (recursion(k_star + h) - recursion(k_star - h)) / (2 * h)
     return float(k_star), float(np.log(2.0) / np.log(slope))
@@ -952,7 +960,7 @@ def scalar_qed_masses(e, lam, mu=1.0):
     V = lambda p: float(scalar_qed_potential(p, e, lam, mu))
     # dV/dφ = φ³ g(φ) with g monotonic in ln φ; bracket the nonzero root
     g = lambda lp: _ch08_derivative(V, np.exp(lp), 1e-6 * np.exp(lp)) / np.exp(3 * lp)
-    lv = _ch08_optimize.brentq(g, np.log(mu / e) - 40, np.log(mu / e) + 40, xtol=1e-14)
+    lv = optimize.brentq(g, np.log(mu / e) - 40, np.log(mu / e) + 40, xtol=1e-14)
     v = float(np.exp(lv))
     h = 1e-3 * v
     ms2 = (V(v + h) - 2 * V(v) + V(v - h)) / h**2
@@ -1001,7 +1009,7 @@ def double_well_effective_action_0d(phi_c, n):
     by Legendre transform: W = ln Z, φ_c = W'(J), Γ(φ_c) = Jφ_c − W(J).
     N plays the role of the volume (or 1/ħ). Returns (Γ/N, Γ''(φ_c)/N) with
     Γ'' = 1/W''(J) > 0: Γ is convex. Dimensionless; |φ_c| < 1.5."""
-    J = _ch08_optimize.brentq(lambda j: _ch08_moments(j, n)[1] - phi_c, -60.0 * n, 60.0 * n, xtol=1e-13)
+    J = optimize.brentq(lambda j: _ch08_moments(j, n)[1] - phi_c, -60.0 * n, 60.0 * n, xtol=1e-13)
     w, _, var = _ch08_moments(J, n)
     return (J * phi_c - w) / n, 1.0 / (var * n)
 
@@ -1161,7 +1169,7 @@ def qcd_beta_coefficients(n_f):
     """(β₀, β₁, β₂, β₃) of QCD (n_c = 3) in the MS-bar scheme, in the
     a = α_s/4π convention above (β₂, β₃: Tarasov–Vladimirov–Zharkov 1980;
     van Ritbergen–Vermaseren–Larin 1997). Dimensionless."""
-    z3 = _ch10_zeta(3)
+    z3 = special.zeta(3)
     b0 = 11 - 2 * n_f / 3
     b1 = 102 - 38 * n_f / 3
     b2 = 2857 / 2 - 5033 * n_f / 18 + 325 * n_f**2 / 54
@@ -1201,7 +1209,8 @@ def alpha_s_run(q, alpha_ref=ALPHA_S_MZ, q_ref=M_Z_GEV, loops=1):
     """α_s(Q) from α_s(Q_ref) by integrating the 'loops'-loop β function
     (1 ≤ loops ≤ 4) numerically in ln μ², changing n_f at the quark
     thresholds with α_s continuous there (exact at one loop; at higher loops
-    the MS-bar matching adds O(α_s³) steps, below 0.1 %). Q in GeV; scalar
+    the MS-bar matching adds O(α_s³) steps, about 0.08 % at m_b and 0.2 % at
+    m_c). Q in GeV; scalar
     or array."""
     def one(qq):
         edges = [M_CHARM_GEV, M_BOTTOM_GEV, M_TOP_GEV]
@@ -1214,7 +1223,7 @@ def alpha_s_run(q, alpha_ref=ALPHA_S_MZ, q_ref=M_Z_GEV, loops=1):
 
             def rhs(_t, y, b=b):
                 return [-sum(bk * y[0] ** (k + 2) for k, bk in enumerate(b))]
-            sol = _ch10_integrate.solve_ivp(rhs, (2 * np.log(start), 2 * np.log(stop)), [a],
+            sol = integrate.solve_ivp(rhs, (2 * np.log(start), 2 * np.log(stop)), [a],
                                             method="DOP853", rtol=1e-12, atol=1e-15)
             a = sol.y[0, -1]
         return 4 * np.pi * a
@@ -1399,11 +1408,11 @@ def u1_plaquette_exact(beta, volume=None):
     Z = Σ_n I_n(β)^V: ⟨cos θ_p⟩ = Σ_n I_n^{V−1} I_n' / Σ_n I_n^V. Vectorized in β."""
     beta = np.asarray(beta, dtype=float)
     if volume is None:
-        return _ch12_special.ive(1, beta) / _ch12_special.ive(0, beta)
+        return special.ive(1, beta) / special.ive(0, beta)
     b = beta.reshape(1, -1)
     n = np.arange(-40, 41)[:, None]
-    i_n = _ch12_special.ive(n, b)                         # e^{−β} I_n(β)
-    di_n = 0.5 * (_ch12_special.ive(n - 1, b) + _ch12_special.ive(n + 1, b))
+    i_n = special.ive(n, b)                         # e^{−β} I_n(β)
+    di_n = 0.5 * (special.ive(n - 1, b) + special.ive(n + 1, b))
     w = (i_n / i_n[40]) ** (volume - 1)                  # scaled by I_0^{V−1}
     return (np.sum(w * di_n, axis=0) / np.sum(w * i_n, axis=0)).reshape(beta.shape)
 
@@ -1453,7 +1462,7 @@ def u1_metropolis(L, betas, sweeps, seed, step=1.5, therm=200):
 # --- 2D Ising model ---------------------------------------------------------------
 def ising_exact_enumeration(L, T):
     """Exact ⟨E⟩/N, ⟨|M|⟩/N and C/N (k_B = J = 1) of the L×L periodic Ising
-    model by summing all 2^(L²) states (L ≤ 5). T scalar."""
+    model by summing all 2^(L²) states (L ≤ 4; L = 5 needs ~15 GB). T scalar."""
     n = L * L
     states = np.arange(2**n, dtype=np.int64)
     spins = 1 - 2 * ((states[:, None] >> np.arange(n)) & 1).astype(np.int8)
@@ -1490,7 +1499,7 @@ def ising_metropolis(L, T, sweeps, seed, chains=16, therm=200):
 # --- error analysis -----------------------------------------------------------------
 def integrated_autocorrelation_time(series, window=6.0):
     """τ_int = ½ + Σ_{t≥1} ρ(t), summed up to the first t ≥ window·τ_int
-    (automatic windowing, as in Wolff 2004). `series` is one chain, or (chains, n): the
+    (the automatic windowing of Madras and Sokal 1988, with c = window). `series` is one chain, or (chains, n): the
     autocorrelation function is then averaged over chains. Units: Monte
     Carlo sweeps (steps of the series)."""
     x = np.atleast_2d(np.asarray(series, dtype=float))
