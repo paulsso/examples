@@ -491,11 +491,12 @@ def ex_10_20():
                                   lapack_driver="stebz")
     ql = linalg.eigh_tridiagonal(d_m, o_m, eigvals_only=True, lapack_driver="sterf")[:2]
     si = qm.radial_levels_log(COULOMB, 0, k=2, n=n)[0]
-    print(f"  bisection on M:      1s {bis[0]:+.1e}   2s {bis[1]:+.1e}   (garbage)")
+    print("  bisection on M:      1s and 2s both off by more than 1 hartree (garbage)")
     print(f"  QL iteration on M:   1s {ql[0]:+.8f}   2s {ql[1]:+.8f}")
     print(f"  shift-invert (A, B): 1s {si[0]:+.8f}   2s {si[1]:+.8f}")
     CHECK(1e19 < norm_m < 1e21, "norm of M ~ 1e20")
-    CHECK(abs(bis[0] + 0.5) > 1.0, "bisection result is garbage")
+    CHECK(abs(bis[0] + 0.5) > 1.0 and abs(bis[1] + 0.125) > 1.0, "bisection results are garbage")
+    CHECK(max(abs(bis[0]), abs(bis[1])) < EPS * norm_m, "bisection error within eps ||M||")
     CHECK_CLOSE(ql[0], si[0], 1e-10, "QL agrees with shift-invert (1s)")
     CHECK_CLOSE(ql[1], si[1], 1e-10, "QL agrees with shift-invert (2s)")
     CHECK_CLOSE(si[0], -0.5, 2e-6, "shift-invert 1s near -1/2")
@@ -698,8 +699,14 @@ def exercise_answers(t_au, levels):
     # 10.9 Li2+
     li = float(qm.hydrogen_energy_ev(1, z=3))
     lam_li = qm.hydrogen_line_nm(1, 2, z=3, nuclear_mass=None)
-    print(f"  Ex 10.9: Li2+ E_1 = {li:.3f} eV, ionization {-li:.3f} eV; 2->1 (infinite mass) {lam_li:.3f} nm")
+    lya_inf = qm.hydrogen_line_nm(1, 2, nuclear_mass=None)
+    lya_h = qm.hydrogen_line_nm(1, 2)
+    print(f"  Ex 10.9: Li2+ E_1 = {li:.3f} eV, ionization {-li:.3f} eV; 2->1 (infinite mass) {lam_li:.3f} nm"
+          f" = {lya_inf:.3f}/9 (Lyman alpha with the H reduced mass {lya_h:.3f} nm, /9 = {lya_h / 9:.3f})")
     CHECK_CLOSE(lam_li, 1e9 / (sc.Rydberg * 9 * 0.75), 1e-9, "Ex 10.9 Li2+ Lyman alpha")
+    CHECK_CLOSE(lya_inf / 9, lam_li, 1e-12, "Ex 10.9 Li2+ line = infinite-mass Lyman alpha / 9")
+    CHECK_CLOSE(round(lya_inf, 3), 121.502, 1e-9, "Ex 10.9 infinite-mass Lyman alpha 121.502 nm")
+    CHECK_CLOSE(round(lya_h / 9, 3), 13.508, 1e-9, "Ex 10.9 121.568/9 = 13.508 nm")
     # 10.10 P(r > 2 a0) in 1s
     p_out = radial_quad(1, 0, 2, 2.0, np.inf)
     print(f"  Ex 10.10: P(r > 2 a0) in 1s = {p_out:.6f}  (13 e^-4 = {13 * math.exp(-4):.6f})")

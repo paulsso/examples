@@ -2,7 +2,7 @@
 
 Every chapter so far has followed one particle at a time. With two particles, two features appear that a single particle cannot show. The first is **identity**. Two electrons are not merely similar, like two coins from one mint. They are interchangeable, and the wave function of a pair must be symmetric or antisymmetric when the two are swapped. That rule gives the Pauli exclusion principle, the shell structure of atoms, and an apparent "exchange force" that pushes electrons apart and aligns their spins in a magnet, although no such force appears in the Hamiltonian. The second feature is **entanglement**. A pair can be in a definite state while neither member is. Its correlations are stronger than any mechanism with local instructions can produce, as Bell's theorem proves, and yet they cannot carry a message.
 
-Both features come from one piece of mathematics: the state of two particles is a function of *both* coordinates, `ψ(x₁, x₂)`, a vector in the tensor product of the one-particle spaces, not a pair of one-particle states. Sub chapters 12.1 and 12.2 ask what follows when the particles are identical and the function must respect the exchange of its arguments. Sub chapters 12.3 and 12.4 ask what follows when the subsystems are distinguishable but the function does not factorize.
+Both features come from one piece of mathematics: the state of two particles is a function of *both* coordinates, `ψ(x₁, x₂)`, a vector in the tensor product of the one-particle spaces, not a pair of one-particle states. [§12.1](#121-identical-particles) and [§12.2](#122-the-exchange-force) ask what follows when the particles are identical and the function must respect the exchange of its arguments. [§12.3](#123-entanglement) and [§12.4](#124-epr-bell-and-no-signaling) ask what follows when the subsystems are distinguishable but the function does not factorize.
 
 After this chapter you will be able to build symmetrized states and Slater determinants; compute the exchange shift of two particles in a box and the singlet–triplet splitting behind Hund's rule; test a state for entanglement with a singular value decomposition and compute its entropy and reduced density matrix; derive the CHSH bound `|S| ≤ 2` and its quantum violation `2√2`; and show that Alice's measurement cannot change anything Bob can measure.
 
@@ -10,7 +10,7 @@ The chapter draws on the box of [Chapter 4](04-square-wells.md), the Dirac notat
 
 ## 12.1 Identical Particles
 
-Two classical billiard balls can always be told apart: follow each along its trajectory, or paint a dot on one. Quantum particles have no trajectories ([§3.4.3](03-uncertainty.md#343-what-the-uncertainty-principle-says)), and when two electrons' wave packets overlap there is no fact about which is which. This sub chapter turns that observation into a rule for the wave function and draws its first consequences.
+Two classical billiard balls can always be told apart: follow each along its trajectory, or paint a dot on one. Quantum particles have no trajectories, since position and momentum are never both sharp ([§3.3.2](03-uncertainty.md#332-robertsons-inequality)), and when two electrons' wave packets overlap there is no fact about which is which. This sub chapter turns that observation into a rule for the wave function and draws its first consequences.
 
 ### 12.1.1 The Exchange Operator
 
@@ -41,11 +41,11 @@ joint density |psi(x1, x2)|^2 for orbitals n = 1, 2 in the unit box
   on the 1200 x 1200 grid: max | |psi(x1,x2)|^2 - |psi(x2,x1)|^2 | = 4.0000 (distinguishable), < 1e-12 (boson and fermion)
 ```
 
-"Particle 1 at `1/4`, particle 2 at `1/2`" is impossible while the reverse is likely, a distinction that means nothing for identical particles. The two combinations treat the labels evenhandedly.
+"Particle 1 at `1/4`, particle 2 at `1/2`" is impossible while the reverse is likely, a distinction that means nothing for identical particles.
 
 #### Bosons and Fermions
 
-The **exchange operator** swaps the arguments, `P₁₂ ψ(x₁, x₂) = ψ(x₂, x₁)`. Swapping twice changes nothing, `P₁₂² = 1`, so if `P₁₂ψ = λψ` then `λ² = 1`: the only eigenvalues are `+1` (symmetric functions) and `−1` (antisymmetric ones). `P₁₂` is Hermitian and unitary, both an observable and a symmetry in the sense of [§7.2.1](07-two-level-systems.md#721-hermitian-operators).
+The **exchange operator** swaps the arguments, `P₁₂ ψ(x₁, x₂) = ψ(x₂, x₁)`. Swapping twice changes nothing, `P₁₂² = 1`, so if `P₁₂ψ = λψ` then `λ² = 1`: the only eigenvalues are `+1` (symmetric functions) and `−1` (antisymmetric ones). `P₁₂` is Hermitian ([§7.2.1](07-two-level-systems.md#721-hermitian-operators)) and unitary ([§7.3.1](07-two-level-systems.md#731-unitary-operators-and-the-propagator)): both an observable and a symmetry operation.
 
 For identical particles `H` is unchanged by the swap, so `[H, P₁₂] = 0`, and the exchange symmetry of a state is conserved. Which symmetry a pair has is settled by the **symmetrization postulate**: states of identical particles are eigenstates of every exchange operator. Nature uses both eigenvalues:
 
@@ -84,7 +84,7 @@ def two_particle_box_state(n1, n2, x, kind, length=1.0):
   product = (psi_+ + psi_-)/sqrt2: weights |<psi_+|prod>|^2 = 0.500000, |<psi_-|prod>|^2 = 0.500000
 ```
 
-`ψ_±` are eigenfunctions with eigenvalues `±1`. The product is not: its `⟨P₁₂⟩ = |⟨1|2⟩|² = 0` is the equal-weight average of `+1` and `−1`. Indeed `ψ₁(x₁)ψ₂(x₂) = (ψ_+ + ψ_−)/√2`, so a "distinguishable" pair in orthogonal orbitals is half boson pair and half fermion pair. That is why, in Sub chapter 12.2, the distinguishable result is always the average of the other two.
+`ψ_±` are eigenfunctions with eigenvalues `±1`. The product is not: its `⟨P₁₂⟩ = |⟨1|2⟩|² = 0` is the equal-weight average of `+1` and `−1`. Indeed `ψ₁(x₁)ψ₂(x₂) = (ψ_+ + ψ_−)/√2`, so a "distinguishable" pair in orthogonal orbitals is half boson pair and half fermion pair. That is why, in [§12.2](#122-the-exchange-force), the distinguishable result is always the average of the other two.
 
 #### Exercises
 
@@ -108,7 +108,7 @@ Renaming `x₁ ↔ x₂` in `∫∫ φ*(x₁, x₂) ψ(x₂, x₁)` gives `∫�
 
 <details><summary>Answer</summary>
 
-`d²` products; `d(d + 1)/2` symmetric states (`d` with both in one orbital, `d(d − 1)/2` symmetrized pairs); `d(d − 1)/2` antisymmetric pairs. The last two add to `d²`. The program finds 3 and 1 for `d = 2`, 6 and 3 for `d = 3`, 10 and 6 for `d = 4`. For two spins (`d = 2`) they are the triplet and the singlet of Section 12.2.2.
+`d²` products; `d(d + 1)/2` symmetric states (`d` with both in one orbital, `d(d − 1)/2` symmetrized pairs); `d(d − 1)/2` antisymmetric pairs. The last two add to `d²`. The program finds 3 and 1 for `d = 2`, 6 and 3 for `d = 3`, 10 and 6 for `d = 4`. For two spins (`d = 2`) they are the triplet and the singlet of [§12.2.2](#1222-overlap-spin-and-hunds-rule).
 
 </details>
 
@@ -157,7 +157,7 @@ A determinant with two equal columns vanishes too, so two identical fermions are
   two-fermion grid state (n = 1, 2): max |psi(x, x)| on the diagonal < 1e-12
 ```
 
-All three vanish to rounding. In the notebook's density plot the fermion zero is a dark valley along `x₁ = x₂`, where the boson density is enhanced.
+In the notebook's density plot the fermion zero is a dark valley along `x₁ = x₂`, where the boson density is enhanced.
 
 #### Filling the Levels
 
@@ -345,7 +345,7 @@ Overlap is necessary but not sufficient. Box orbitals with odd `n` are even abou
 
 An electron's state has a spatial part and a spin part. When `H` does not involve spin, the two-electron state can be written `Ψ = ψ(x₁, x₂) χ(spin₁, spin₂)`, and the Pauli principle requires `Ψ` to be antisymmetric under the exchange of *everything*. So either the space part is symmetric and the spin part antisymmetric, or the reverse.
 
-Two spins have the basis `|↑↑⟩, |↑↓⟩, |↓↑⟩, |↓↓⟩` (formalized in Sub chapter 12.3). By Exercise 12.3, three combinations are symmetric and one antisymmetric:
+Two spins have the basis `|↑↑⟩, |↑↓⟩, |↓↑⟩, |↓↓⟩` (formalized in [§12.3](#123-entanglement)). By Exercise 12.3, three combinations are symmetric and one antisymmetric:
 
     triplet (symmetric):      |↑↑⟩,   (|↑↓⟩ + |↓↑⟩)/√2,   |↓↓⟩;
     singlet (antisymmetric):  (|↑↓⟩ − |↓↑⟩)/√2.
@@ -446,7 +446,7 @@ If A has an orthonormal basis `|i⟩` (`i = 1, …, d_A`) and B has `|j⟩` (`j 
 
     |ψ⟩ = Σ_ij c_ij |i⟩|j⟩,      Σ_ij |c_ij|² = 1.
 
-The two-particle wave function of Sub chapter 12.1 is the same thing with continuous labels: `ψ(x₁, x₂)` is the coefficient of `|x₁⟩|x₂⟩`. Operators act factor by factor, `(A ⊗ B)(|α⟩|β⟩) = (A|α⟩)(B|β⟩)`, and an operator on A alone is `A ⊗ 1`. In components the tensor product is the Kronecker product of the core function `kron`. For two qubits the module orders the basis `|00⟩, |01⟩, |10⟩, |11⟩`, with `|0⟩ = |↑⟩` and `|1⟩ = |↓⟩`, so `c_ij` sits at position `i·d_B + j`; reshaped into a `d_A × d_B` array, the state vector *is* the coefficient matrix `c`.
+The two-particle wave function of [§12.1](#121-identical-particles) is the same thing with continuous labels: `ψ(x₁, x₂)` is the coefficient of `|x₁⟩|x₂⟩`. Operators act factor by factor, `(A ⊗ B)(|α⟩|β⟩) = (A|α⟩)(B|β⟩)`, and an operator on A alone is `A ⊗ 1`. In components the tensor product is the Kronecker product of the core function `kron`. For two qubits the module orders the basis `|00⟩, |01⟩, |10⟩, |11⟩`, with `|0⟩ = |↑⟩` and `|1⟩ = |↓⟩`, so `c_ij` sits at position `i·d_B + j`; reshaped into a `d_A × d_B` array, the state vector *is* the coefficient matrix `c`.
 
 Compare classical physics: ten classical spins are ten directions, twenty angles, but ten quantum spins need `2¹⁰ = 1024` complex amplitudes, one for every pattern of ups and downs. That exponential growth is why many-particle quantum systems are hard to simulate classically.
 
@@ -473,7 +473,7 @@ A **product state** `|α⟩|β⟩` has `c_ij = α_i β_j`, so `c = αβᵀ` has 
 
 A state that is not a product is **entangled**. For two qubits the test is one number: `|ψ⟩` is a product when `det c = c₀₀c₁₁ − c₀₁c₁₀ = 0`. Entanglement is a property of the *state*, not of a force acting now: a pair entangled long ago stays entangled kilometres apart. Nor can it be judged by eye.
 
-**Example 12.13** (Product or entangled? The rank test). The rank and determinant of the coefficient matrix for five states, with the product `s₁s₂` of the singular values introduced in Section 12.3.2:
+**Example 12.13** (Product or entangled? The rank test). The rank and determinant of the coefficient matrix for five states, with the product `s₁s₂` of the singular values introduced in [§12.3.2](#1232-the-schmidt-decomposition):
 
 ```text
 --- Example 12.13: Product or entangled? The rank test
@@ -547,7 +547,7 @@ is the **entanglement entropy**: 0 for one term (a product), at most `log₂ min
 
 For `cos t|00⟩ + sin t|11⟩` the coefficients are `|cos t|`, `|sin t|`, so `S(t) = H₂(cos²t)`, the binary entropy `H₂(p) = −p log₂ p − (1 − p) log₂(1 − p)`, rising from 0 at `t = 0` to 1 bit at `t = π/4`.
 
-**Example 12.15** (Entanglement entropy and purity along a family). `entanglement_entropy` against `H₂(cos²t)`, with the purity `Tr ρ_A²` of Section 12.3.3 against its closed form `cos⁴t + sin⁴t = 1 − ½ sin²2t`:
+**Example 12.15** (Entanglement entropy and purity along a family). `entanglement_entropy` against `H₂(cos²t)`, with the purity `Tr ρ_A²` of [§12.3.3](#1233-density-matrices-and-the-partial-trace) against its closed form `cos⁴t + sin⁴t = 1 − ½ sin²2t`:
 
 ```text
 --- Example 12.15: Entanglement entropy and purity along a family
@@ -647,7 +647,7 @@ The eigenvalues are the squared Schmidt coefficients. Geometrically, the product
 
 [§8.3.2](08-spin.md#832-measuring-along-an-arbitrary-axis) wrote every spin state as `ρ = (1 + r·σ)/2` with `|r| ≤ 1`: pure states on the surface, mixed states inside. Picture the Bloch sphere as a globe. A pure state is a city on the surface, with a direction from the centre; a mixed state is underground; half a singlet is at the Earth's centre, with no direction at all.
 
-"Up or down with probability ½" can mean two different things, as Example 8.17 found for an atomic beam. The superposition `|+x⟩ = (|↑⟩ + |↓⟩)/√2` is a pure state pointing along `+x`; the mixture `𝟙/2` points nowhere. Along `z` they agree. Along `x` the superposition gives `+1` every time, the mixture half the time. A mixture can also be made in many ways: a coin deciding between `|↑⟩` and `|↓⟩` gives `𝟙/2`, and so does a coin deciding between `|+x⟩` and `|−x⟩`. Since every statistic follows from `ρ`, *no measurement whatever* can tell these preparations apart. Section 12.4.3 rests on that fact.
+"Up or down with probability ½" can mean two different things, as Example 8.17 found for an atomic beam. The superposition `|+x⟩ = (|↑⟩ + |↓⟩)/√2` is a pure state pointing along `+x`; the mixture `𝟙/2` points nowhere. Along `z` they agree. Along `x` the superposition gives `+1` every time, the mixture half the time. A mixture can also be made in many ways: a coin deciding between `|↑⟩` and `|↓⟩` gives `𝟙/2`, and so does a coin deciding between `|+x⟩` and `|−x⟩`. Since every statistic follows from `ρ`, *no measurement whatever* can tell these preparations apart. [§12.4.3](#1243-no-signaling) rests on that fact.
 
 **Example 12.18** (Mixed is not the same as superposed). `𝟙/2` against `|+⟩⟨+|`, and the two 50/50 mixtures:
 
@@ -674,7 +674,7 @@ Half a singlet is therefore not "really up or down, we just do not know which": 
 
 <details><summary>Answer</summary>
 
-Both give equal `z` results every time and `ρ_A = ρ_B = 𝟙/2`. Along `x` the entangled state, which is also `(|++⟩ + |−−⟩)/√2`, has `⟨σ_x ⊗ σ_x⟩ = +1`, while the classical mixture has 0. Classical correlation lives in one basis; the entangled state is perfectly correlated or anticorrelated along every axis at once, which is what the Bell test of Sub chapter 12.4 exploits.
+Both give equal `z` results every time and `ρ_A = ρ_B = 𝟙/2`. Along `x` the entangled state, which is also `(|++⟩ + |−−⟩)/√2`, has `⟨σ_x ⊗ σ_x⟩ = +1`, while the classical mixture has 0. Classical correlation lives in one basis; the entangled state is correlated perfectly along `x` and `z` and anticorrelated along `y`, so every axis of Alice's has a perfectly correlated partner axis for Bob, which is what the Bell test of [§12.4](#124-epr-bell-and-no-signaling) exploits.
 
 </details>
 
@@ -696,7 +696,7 @@ Alice measures along the unit vector `a`, Bob along `b`, each recording `±1`, t
 
     E(a, b) = −cos θ = −a·b,
 
-the last form for any axes by the rotational invariance of Section 12.3.2 (Exercise 12.20). Each marginal is ½, and the joint probabilities are `P(same) = sin²(θ/2)` and `P(opposite) = cos²(θ/2)`, whose difference is `E`. The module's version, for analyzers in the `x–z` plane, is two lines:
+the last form for any axes by the rotational invariance of [§12.3.2](#1232-the-schmidt-decomposition) (Exercise 12.20). Each marginal is ½, and the joint probabilities are `P(same) = sin²(θ/2)` and `P(opposite) = cos²(θ/2)`, whose difference is `E`. The module's version, for analyzers in the `x–z` plane, is two lines:
 
 ```python
 def spin_correlation(state, theta_a, theta_b):
@@ -914,6 +914,8 @@ for sign in (1, -1):
     conds.append(branch / p)
 ```
 
+The division assumes `p > 0`, which holds for every state below.
+
 **Example 12.24** (What Bob holds when Alice has looked). For four of Alice's axes at angle `θ` from `z`, the outcome probabilities and Bob's conditional Bloch vectors:
 
 ```text
@@ -966,7 +968,7 @@ The correlations live in the *comparison* of the records. Alice and Bob each wri
 
 Bob's fraction of `+1` stays within two standard deviations (`0.5/√20000 ≈ 0.0035`) of ½ for every choice of Alice's, while the matched records follow `−cos θ`. Nothing in Bob's notebook depends on Alice's axis, so she cannot send a bit with it.
 
-Quantum mechanics is nonlocal in Bell's sense: its correlations cannot be explained by instructions carried from the source. It is local in the sense that matters for causality: no choice on one side changes the statistics on the other, and relativity is safe. Entanglement correlates results but cannot carry a message. Its uses as a resource, in teleportation and key distribution, belong to a second course.
+Quantum mechanics is nonlocal in Bell's sense: its correlations cannot be explained by instructions carried from the source. It is local in the sense that matters for causality: no choice on one side changes the statistics on the other, and relativity is safe. Its uses as a resource, in teleportation and key distribution, belong to a second course.
 
 #### Exercises
 

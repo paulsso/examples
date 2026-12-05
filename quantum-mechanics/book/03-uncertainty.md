@@ -1,6 +1,6 @@
 # Chapter 3 — Observables, Operators and Uncertainty
 
-[Chapter 2](02-schrodinger-equation.md#21-the-wave-function-and-the-born-rule) gave the state of a particle as a complex wave function `ψ(x, t)` and told us how to read one number out of it: `|ψ(x)|² dx` is the probability of finding the particle near `x`. Physics also wants momentum, energy and angular momentum, and what a measurement of each will show. This chapter answers that question in general. Every measurable quantity, an *observable*, is represented by a linear operator acting on wave functions. A measurement returns one of the operator's eigenvalues, with probabilities that come from expanding `ψ` in its eigenfunctions. The rule is the same for every observable.
+[Chapter 2](02-schrodinger-equation.md) gave the state of a particle as a complex wave function `ψ(x, t)` and told us how to read one number out of it: `|ψ(x)|² dx` is the probability of finding the particle near `x`. Physics also wants momentum, energy and angular momentum, and what a measurement of each will show. This chapter answers that question in general. Every measurable quantity, an *observable*, is represented by a linear operator acting on wave functions. A measurement returns one of the operator's eigenvalues, with probabilities that come from expanding `ψ` in its eigenfunctions. The rule is the same for every observable.
 
 Once observables are operators, a new possibility appears that has no classical counterpart: two operators need not commute. The order in which you apply position and momentum matters, `xp − px = iħ`, and from that one line follows the uncertainty principle `Δx Δp ≥ ħ/2`. The proof needs nothing more than the Cauchy–Schwarz inequality. We will find exactly which states reach the bound (the Gaussians) and measure how far others stay above it: a spreading packet, the ground state of a box, a random vector on a grid. With time and frequency in place of position and momentum, the same inequality limits every spectrum analyser.
 
@@ -22,9 +22,9 @@ A *linear operator* `A` takes a function `ψ` to a new function `Aψ` and respec
 
 - **position**, `x`, which multiplies: `(xψ)(x) = x ψ(x)`;
 - **momentum**, `p = −iħ d/dx`, which differentiates and multiplies by `−iħ`;
-- **the Hamiltonian**, `H = p²/(2m) + V(x) = −(ħ²/2m) d²/dx² + V(x)`, the operator on the right of the Schrödinger equation of Chapter 2.
+- **the Hamiltonian**, `H = p²/(2m) + V(x) = −(ħ²/2m) d²/dx² + V(x)`, the operator on the right of the Schrödinger equation of [Chapter 2](02-schrodinger-equation.md).
 
-Why momentum should be a derivative is the subject of [§3.2.1](03-uncertainty.md#321-the-momentum-operator); for now take it as given. An operator is not a number, and `Aψ` is not in general a multiple of `ψ`. When it is, `Aφ = aφ`, the function `φ` is an *eigenfunction* of `A` with *eigenvalue* `a`, exactly as for matrices.
+Why momentum should be a derivative is the subject of [§3.2.1](#321-the-momentum-operator); for now take it as given. An operator is not a number, and `Aψ` is not in general a multiple of `ψ`. When it is, `Aφ = aφ`, the function `φ` is an *eigenfunction* of `A` with *eigenvalue* `a`, exactly as for matrices.
 
 The bridge between operators and numbers is the *inner product* of two wave functions,
 
@@ -34,9 +34,9 @@ the continuous version of `f†g = Σ f_j* g_j` for complex column vectors. With
 
     ⟨A⟩ = ⟨ψ|Aψ⟩ = ∫ ψ*(x) (Aψ)(x) dx.
 
-For position this is `∫ x |ψ|² dx`, the familiar mean of the probability density. For momentum it is `−iħ ∫ ψ* ψ′ dx`, which depends on the *phase* of `ψ` through the derivative. Section 3.1.2 shows that `⟨A⟩` is the average of many measurements.
+For position this is `∫ x |ψ|² dx`, the familiar mean of the probability density. For momentum it is `−iħ ∫ ψ* ψ′ dx`, which depends on the *phase* of `ψ` through the derivative. [§3.1.2](#312-the-measurement-postulate) shows that `⟨A⟩` is the average of many measurements.
 
-**Example 3.1** (Operators acting on the Gaussian of Chapter 2). Take the Gaussian packet of Chapter 2 with `σ₀ = 1` and `k₀ = 2`, built by `gaussian_packet` on the periodic grid of `fft_periodic_grid(4096, 200)`. The program computes the norm, `⟨x⟩` and `Δx` with `position_moments`, and `⟨p⟩ = ∫ψ*(−iħψ′)dx` with an exact FFT derivative:
+**Example 3.1** (Operators acting on the Gaussian of [Chapter 2](02-schrodinger-equation.md)). Take the Gaussian packet of [Chapter 2](02-schrodinger-equation.md) with `σ₀ = 1` and `k₀ = 2`, built by `gaussian_packet` on the periodic grid of `fft_periodic_grid(4096, 200)`. The program computes the norm, `⟨x⟩` and `Δx` with `position_moments`, and `⟨p⟩ = ∫ψ*(−iħψ′)dx` with an exact FFT derivative:
 
 ```text
 --- Example 3.1: Operators acting on the Gaussian of Chapter 2
@@ -53,7 +53,7 @@ An operator `A` is *Hermitian* if it can be moved from one side of the inner pro
 
     ⟨f|Ag⟩ = ⟨Af|g⟩   for all admissible f, g.
 
-"Admissible" means square-integrable and smooth enough for `A` to act, and it can include boundary conditions; [§3.2.1](03-uncertainty.md#321-the-momentum-operator) shows why that fine print matters. For a matrix the definition says `f†Ag = (Af)†g = f†A†g` for all vectors, that is `A = A†`: the matrix equals its own conjugate transpose. Hermitian operators are the operator version of real numbers, in the same sense that `A = A†` is the matrix version of `z = z*`.
+"Admissible" means square-integrable and smooth enough for `A` to act, and it can include boundary conditions; [§3.2.1](#321-the-momentum-operator) shows why that fine print matters. For a matrix the definition says `f†Ag = (Af)†g = f†A†g` for all vectors, that is `A = A†`: the matrix equals its own conjugate transpose. Hermitian operators are the operator version of real numbers, in the same sense that `A = A†` is the matrix version of `z = z*`.
 
 Take `f = g = ψ`: `⟨ψ|Aψ⟩ = ⟨Aψ|ψ⟩ = ⟨ψ|Aψ⟩*`, so every expectation value of a Hermitian operator is real, the minimum we must demand of anything a meter displays.
 
@@ -119,7 +119,7 @@ The general solver, which imposes nothing, finds real eigenvalues and orthogonal
 
 <details><summary>Answer</summary>
 
-`⟨f|ABg⟩ = ⟨Af|Bg⟩ = ⟨BAf|g⟩`, so the adjoint of `AB` is `BA`. Then `(AB + BA)† = BA + AB` and `(i(AB − BA))† = −i(BA − AB) = i(AB − BA)`. The second result is used in [§3.3.1](03-uncertainty.md#331-commutators).
+`⟨f|ABg⟩ = ⟨Af|Bg⟩ = ⟨BAf|g⟩`, so the adjoint of `AB` is `BA`. Then `(AB + BA)† = BA + AB` and `(i(AB − BA))† = −i(BA − AB) = i(AB − BA)`. The second result is used in [§3.3.1](#331-commutators).
 
 </details>
 
@@ -127,7 +127,7 @@ The general solver, which imposes nothing, finds real eigenvalues and orthogonal
 
 <details><summary>Answer</summary>
 
-For real `ψ`, `⟨p⟩ = −iħ∫ψψ′dx = −iħ[ψ²/2]` evaluated at `±∞`, which is 0. With `ψ_k = e^{ik₀x}ψ`, `ψ_k′ = e^{ik₀x}(ψ′ + ik₀ψ)`, so `⟨p⟩_k = ⟨p⟩ + ħk₀∫|ψ|²dx = ⟨p⟩ + ħk₀`. This is why Chapter 2's real packets spread in place.
+For real `ψ`, `⟨p⟩ = −iħ∫ψψ′dx = −iħ[ψ²/2]` evaluated at `±∞`, which is 0. With `ψ_k = e^{ik₀x}ψ`, `ψ_k′ = e^{ik₀x}(ψ′ + ik₀ψ)`, so `⟨p⟩_k = ⟨p⟩ + ħk₀∫|ψ|²dx = ⟨p⟩ + ħk₀`. This is why [Chapter 2](02-schrodinger-equation.md)'s real packets spread in place.
 
 </details>
 
@@ -196,7 +196,7 @@ exact <H^2> = (1/4) integral |psi''|^2 dx = 30,  Delta H = sqrt(30 - 25) = 2.236
 
 The two routes agree to round-off; the offset from 5 is the trapezoid sum of `30x(1 − x)`, `5 − 5h²`. The mean lies above `E₁ = 4.935`, as it must, since an average of numbers that are all at least `E₁` cannot fall below `E₁`. That observation is the variational principle of [§11.4.1](11-approximation-methods.md#1141-an-upper-bound-from-any-trial-state).
 
-The series for `⟨H²⟩` converges slowly. Its terms are `(960/(n⁶π⁶))(n⁴π⁴/4) = 240/(π²n²)`, which fall only as `n⁻²`, and the partial sums approach 30 like `30 − 120/(π²N)`. Rare high-energy outcomes matter for the spread. The amplitudes fall only as `n⁻³` because a sine series sees the odd periodic continuation of `ψ`, whose curvature jumps from `−2√30` to `+2√30` at every wall. [§3.2.3](03-uncertainty.md#323-a-state-with-corners-the-box-ground-state) meets the same mechanism in momentum space.
+The series for `⟨H²⟩` converges slowly. Its terms are `(960/(n⁶π⁶))(n⁴π⁴/4) = 240/(π²n²)`, which fall only as `n⁻²`, and the partial sums approach 30 like `30 − 120/(π²N)`. Rare high-energy outcomes matter for the spread. The amplitudes fall only as `n⁻³` because a sine series sees the odd periodic continuation of `ψ`, whose curvature jumps from `−2√30` to `+2√30` at every wall. [§3.2.3](#323-a-state-with-corners-the-box-ground-state) meets the same mechanism in momentum space.
 
 #### Collapse and Repeated Measurements
 
@@ -252,7 +252,7 @@ The momentum operator is de Broglie's relation `p = ħk` written so that it acts
 
 #### From de Broglie's Relation to −iħ d/dx
 
-A plane wave `e^{ikx}` has a single wave number `k`, so by Chapter 1 it describes a particle of definite momentum `ħk`. Differentiation pulls out exactly that number:
+A plane wave `e^{ikx}` has a single wave number `k`, so by [Chapter 1](01-planck-and-photons.md) it describes a particle of definite momentum `ħk`. Differentiation pulls out exactly that number:
 
     −iħ (d/dx) e^{ikx} = ħk e^{ikx}.
 
@@ -291,7 +291,7 @@ The first difference is the boundary term `−iħ f(1)g(1)`; the second is zero.
 
 #### Kinetic Energy and the Hamiltonian
 
-With `p` in hand, the kinetic energy is `T = p²/(2m) = −(ħ²/2m) d²/dx²`, and the Hamiltonian of Chapter 2 is `H = T + V`. One integration by parts, with vanishing boundary terms, gives a form that is easier to evaluate and obviously non-negative:
+With `p` in hand, the kinetic energy is `T = p²/(2m) = −(ħ²/2m) d²/dx²`, and the Hamiltonian of [Chapter 2](02-schrodinger-equation.md) is `H = T + V`. One integration by parts, with vanishing boundary terms, gives a form that is easier to evaluate and obviously non-negative:
 
     ⟨p²⟩ = −ħ² ∫ ψ* ψ″ dx = ħ² ∫ |ψ′|² dx.
 
@@ -321,7 +321,7 @@ closed form hbar^2 (k0^2 + 1/(4 sigma0^2)):         4.2500000000
 
 <details><summary>Answer</summary>
 
-`⟨p²⟩ = ⟨pψ|pψ⟩` by Hermiticity, and `pψ = −iħψ′`. It vanishes only if `ψ′ = 0` everywhere, so `ψ` is constant, and a nonzero constant cannot be normalized on the line or vanish at box walls. Every bound state therefore has positive kinetic energy, the "zero-point" energy of Chapters 4 and 5.
+`⟨p²⟩ = ⟨pψ|pψ⟩` by Hermiticity, and `pψ = −iħψ′`. It vanishes only if `ψ′ = 0` everywhere, so `ψ` is constant, and a nonzero constant cannot be normalized on the line or vanish at box walls. Every bound state therefore has positive kinetic energy, the "zero-point" energy of [Chapters 4](04-square-wells.md) and [5](05-harmonic-oscillator.md).
 
 </details>
 
@@ -361,7 +361,7 @@ sum |phi|^2 Delta p = 1.0000000000
 Delta x Delta p = 0.50000000
 ```
 
-The product `Δx Δp = ħ/2` for this state. [§3.3.2](03-uncertainty.md#332-robertsons-inequality) proves that nothing can do better.
+The product `Δx Δp = ħ/2` for this state. [§3.3.2](#332-robertsons-inequality) proves that nothing can do better.
 
 #### Momentum Space on a Grid
 
@@ -384,7 +384,7 @@ pad = 8: 32768 momenta, spacing 0.0039269908 = 2 pi hbar/(8 x 200), from -64.339
 dx = 0.048828125, Nyquist momentum pi hbar/dx = 64.339818; |phi| there is exp(-(p_max - k0)^2) ~ 1e-1688 of its peak
 ```
 
-The Gaussian's tail at the zone edge is beyond any floating-point number, and padding refines the grid eightfold without changing `Δp`, which is already exact. [§3.4.1](03-uncertainty.md#341-two-estimates-of-the-momentum-spread) shows a heavy-tailed state behaving very differently.
+The Gaussian's tail at the zone edge is beyond any floating-point number, and padding refines the grid eightfold without changing `Δp`, which is already exact. [§3.4.1](#341-two-estimates-of-the-momentum-spread) shows a heavy-tailed state behaving very differently.
 
 #### Position in Momentum Space
 
@@ -432,7 +432,7 @@ Differentiate the Fourier integral under the sign: `iħ dφ/dp = (2πħ)^{−1/2
 
 ### 3.2.3 A State with Corners: the Box Ground State
 
-The ground state of the infinite well, `φ₁ = √(2/L) sin(πx/L)` on `[0, L]`, is smooth inside but has corners at the walls. They leave a mark in momentum space that matters for the numerics of [§3.4.1](03-uncertainty.md#341-two-estimates-of-the-momentum-spread).
+The ground state of the infinite well, `φ₁ = √(2/L) sin(πx/L)` on `[0, L]`, is smooth inside but has corners at the walls. They leave a mark in momentum space that matters for the numerics of [§3.4.1](#341-two-estimates-of-the-momentum-spread).
 
 #### Position Spread
 
@@ -479,7 +479,7 @@ partial <p^4>: integral_{-P}^{P} p^4 |phi|^2 dp / P
   P = 100: 13.4519   P = 400: 12.7816   P = 1600: 12.6209   -> 4 pi = 12.5664: grows without bound
 ```
 
-The FFT density follows the closed form, with a discrepancy that grows slowly with `p` (0.37% at `p = 60`). That growth is the first sign of the aliasing analysed in [§3.4.1](03-uncertainty.md#341-two-estimates-of-the-momentum-spread). The partial integral of `p⁴|φ|²` grows in proportion to `P`, with slope `4π` (the integrand `4π cos²(p/2)` averages `2π`, over both signs of `p`), so `⟨p⁴⟩` is infinite.
+The FFT density follows the closed form, with a discrepancy that grows slowly with `p` (0.37% at `p = 60`). That growth is the first sign of the aliasing analysed in [§3.4.1](#341-two-estimates-of-the-momentum-spread). The partial integral of `p⁴|φ|²` grows in proportion to `P`, with slope `4π` (the integrand `4π cos²(p/2)` averages `2π`, over both signs of `p`), so `⟨p⁴⟩` is infinite.
 
 #### Exercises
 
@@ -503,7 +503,7 @@ Write `sin(πx) = (e^{iπx} − e^{−iπx})/(2i)`. Then `∫₀¹ sin(πx)e^{�
 
 <details><summary>Answer</summary>
 
-A jump (in the zeroth derivative) gives `|φ|² ∝ p⁻²`, so `∫p²|φ|²dp` diverges: infinite kinetic energy. It is a state, but not one in the domain of `H`. [§3.4.3](03-uncertainty.md#343-what-the-uncertainty-principle-says) meets the same tail in a rectangular audio window.
+A jump (in the zeroth derivative) gives `|φ|² ∝ p⁻²`, so `∫p²|φ|²dp` diverges: infinite kinetic energy. It is a state, but not one in the domain of `H`. [§3.4.3](#343-what-the-uncertainty-principle-says) meets the same tail in a rectangular audio window.
 
 </details>
 
@@ -580,7 +580,7 @@ d<x>/dt (from evolve, dt = 1e-3) = 0.499792   <[x, H]>/(i hbar) = 0.499792   <p>
 d<p>/dt (from evolve)            = -0.999375   <[p, V]>/(i hbar) = -0.999375   -<V'> = -<x> = -1.000000
 ```
 
-The first line holds exactly on the lattice, because `[X, T_fd] = iħP/m` with the central-difference `P`. In the second, the matrix commutator `[P, V]` gives `−⟨x⟩` times `cos(k₀h) e^{−h²/8} = 0.999375`, the average of `cos kh` that reappears in [§3.4.2](03-uncertainty.md#342-the-commutator-on-a-grid). The grid obeys Ehrenfest's theorem for *its own* operators.
+The first line holds exactly on the lattice, because `[X, T_fd] = iħP/m` with the central-difference `P`. In the second, the matrix commutator `[P, V]` gives `−⟨x⟩` times `cos(k₀h) e^{−h²/8} = 0.999375`, the average of `cos kh` that reappears in [§3.4.2](#342-the-commutator-on-a-grid). The grid obeys Ehrenfest's theorem for *its own* operators.
 
 #### Compatible and Incompatible Observables
 
@@ -735,13 +735,13 @@ A free Gaussian starts at the bound. Free evolution multiplies each momentum com
 
     Δx Δp = (ħ/2) √(1 + (ħt/(2mσ₀²))²),
 
-which rises above `ħ/2` for every `t ≠ 0`, even though the packet is still Gaussian. The proof of [§3.3.2](03-uncertainty.md#332-robertsons-inequality) shows where the extra goes. The packet becomes *chirped*: fast components run ahead, slow ones lag, so position and momentum become correlated. That correlation is the real part of `⟨f|g⟩`, the *covariance*
+which rises above `ħ/2` for every `t ≠ 0`, even though the packet is still Gaussian. The proof of [§3.3.2](#332-robertsons-inequality) shows where the extra goes. The packet becomes *chirped*: fast components run ahead, slow ones lag, so position and momentum become correlated. That correlation is the real part of `⟨f|g⟩`, the *covariance*
 
     cov(x, p) = Re ⟨(x − ⟨x⟩)(p − ⟨p⟩)⟩,
 
 which Robertson's proof throws away. Keeping it gives a sharper inequality, Schrödinger's form `Δx²Δp² ≥ cov² + ħ²/4` (Schrödinger 1930). For the free Gaussian the covariance grows linearly, `cov = tΔp²/m = ħ²t/(4mσ₀²)`, and the sharper inequality stays an equality for all `t`.
 
-**Example 3.22** (The spreading Gaussian and its chirp). The program evolves the Chapter 2 packet with `free_evolve_fft` and measures everything at three times (`σ₀ = 1`, `ħ = m = 1`):
+**Example 3.22** (The spreading Gaussian and its chirp). The program evolves the [Chapter 2](02-schrodinger-equation.md) packet with `free_evolve_fft` and measures everything at three times (`σ₀ = 1`, `ħ = m = 1`):
 
 ```text
 --- Example 3.22: The spreading Gaussian and its chirp
@@ -755,7 +755,7 @@ The product rises from 0.5 to 1.346 at `t = 5`, but `Δx²Δp² − cov²` stays
 
 #### The Box Ground State Is Not Minimal
 
-For the infinite-well ground state, [§3.2.3](03-uncertainty.md#323-a-state-with-corners-the-box-ground-state) gave `Δx = L√(1/12 − 1/(2π²))`, and Exercise 3.9 gave `⟨p⟩ = 0`, `⟨p²⟩ = (πħ/L)²`, so `Δp = πħ/L`. The product is independent of `L`:
+For the infinite-well ground state, [§3.2.3](#323-a-state-with-corners-the-box-ground-state) gave `Δx = L√(1/12 − 1/(2π²))`, and Exercise 3.9 gave `⟨p⟩ = 0`, `⟨p²⟩ = (πħ/L)²`, so `Δp = πħ/L`. The product is independent of `L`:
 
     Δx Δp = ħ √(π²/12 − 1/2) = 0.568 ħ,
 
@@ -866,7 +866,7 @@ Spectral accuracy needs a smooth function, and the box state has corners. The FF
 
     Φ(p) = Σ_m φ(p + 2πħm/h).
 
-For a Gaussian the copies are negligible. For the box ground state each copy has the `p⁻²` amplitude tail of [§3.2.3](03-uncertainty.md#323-a-state-with-corners-the-box-ground-state), proportional to `(1 + e^{−ip})`. Because `1/h = n + 1` is an integer, every copy carries the same phase factor, so the copies add *coherently*: amplitudes, not probabilities, add. Summing `Σ_m (p + 2πm/h)⁻² = (h/2)²/sin²(ph/2)` gives `|Φ|² ≈ 4π cos²(p/2)(h/2)⁴/sin⁴(ph/2)`, which at the zone edge is `π⁴/16 = 6.09` times the continuum density. The FFT therefore puts too much weight just where `p²` is largest. Integrating the difference over the zone and subtracting the true tail beyond it gives (with `ħ = L = 1`)
+For a Gaussian the copies are negligible. For the box ground state each copy has the `p⁻²` amplitude tail of [§3.2.3](#323-a-state-with-corners-the-box-ground-state), proportional to `(1 + e^{−ip})`. Because `1/h = n + 1` is an integer, every copy carries the same phase factor, so the copies add *coherently*: amplitudes, not probabilities, add. Summing `Σ_m (p + 2πm/h)⁻² = (h/2)²/sin²(ph/2)` gives `|Φ|² ≈ 4π cos²(p/2)(h/2)⁴/sin⁴(ph/2)`, which at the zone edge is `π⁴/16 = 6.09` times the continuum density. The FFT therefore puts too much weight just where `p²` is largest. Integrating the difference over the zone and subtracting the true tail beyond it gives (with `ħ = L = 1`)
 
     ⟨p²⟩_FFT − π² = (π²/3)(4 ln 2 − 1) h + O(h²) = 5.83 h.
 
@@ -948,7 +948,7 @@ all 199 sine modes: max |<[X, P]>/(i hbar) - cos(m pi/200)| < 1e-12
 
 #### Robertson's Inequality Survives
 
-The proof of [§3.3.2](03-uncertainty.md#332-robertsons-inequality) used only Cauchy–Schwarz. It never assumed `[X, P] = iħ`; it uses whatever `⟨[X, P]⟩` is. So on the grid, `ΔX ΔP ≥ ½|⟨[X, P]⟩|` holds for every state, with a state-dependent right side.
+The proof of [§3.3.2](#332-robertsons-inequality) used only Cauchy–Schwarz. It never assumed `[X, P] = iħ`; it uses whatever `⟨[X, P]⟩` is. So on the grid, `ΔX ΔP ≥ ½|⟨[X, P]⟩|` holds for every state, with a state-dependent right side.
 
 **Example 3.30** (Robertson's inequality holds on the grid anyway). Five hundred seeded random states and the lattice Gaussian:
 
@@ -992,7 +992,7 @@ The principle is quoted more often than it is understood, so its meaning deserve
 
 #### Spreads over an Ensemble
 
-`Δx` and `Δp` are standard deviations over an *ensemble* of identically prepared systems. Prepare many copies, measure position on half of them and momentum on the other half, and the two histograms have standard deviations whose product is at least `ħ/2`. No copy is measured twice. The inequality is a property of the state, like the width of a lens's focus, not an account of a measurement kicking the particle. (A second course makes ensembles precise as density operators.)
+`Δx` and `Δp` are standard deviations over an *ensemble* of identically prepared systems. Prepare many copies, measure position on half of them and momentum on the other half, and the two histograms have standard deviations whose product is at least `ħ/2`. No copy is measured twice. The inequality is a property of the state, like the width of a lens's focus, not an account of a measurement kicking the particle. ([§8.3.2](08-spin.md#832-measuring-along-an-arbitrary-axis) and [§12.3.3](12-entanglement-and-bell.md#1233-density-matrices-and-the-partial-trace) describe ensembles by density matrices.)
 
 **Example 3.31** (Measuring x on half the copies and p on the other half). The program draws 20,000 positions from `|ψ|²` and 20,000 momenta from `|φ|²` (seeded), at `t = 0` and `t = 5`:
 
@@ -1039,7 +1039,7 @@ rectangular window |t| < 10 ms: Delta f grows with the sample rate fs (T = sampl
   fs = 128000 Hz: Delta t = 5.7712 ms, Delta f =  670.56 Hz,  sqrt(ln 2 fs/(pi^2 T)) =  670.56 Hz
 ```
 
-The rectangle's `Δf` doubles each time the sample rate quadruples: it grows as `√f_s` without limit, just as `⟨p²⟩` of the rectangular state of Exercise 3.15 diverges. The `ln 2` in the formula comes from the same coherent sum over aliases as in [§3.4.1](03-uncertainty.md#341-two-estimates-of-the-momentum-spread), now applied to a jump instead of a kink. Smooth windows are not a matter of taste.
+The rectangle's `Δf` doubles each time the sample rate quadruples: it grows as `√f_s` without limit, just as `⟨p²⟩` of the rectangular state of Exercise 3.15 diverges. The `ln 2` in the formula comes from the same coherent sum over aliases as in [§3.4.1](#341-two-estimates-of-the-momentum-spread), now applied to a jump instead of a kink. Smooth windows are not a matter of taste.
 
 #### Exercises
 

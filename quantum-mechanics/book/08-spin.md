@@ -28,7 +28,7 @@ The energy is lowest when the moment points along the field, which is why a comp
 
 A moment with `μ_z > 0` is pulled toward the strong field and one with `μ_z < 0` is pushed away, as a compass needle near a bar magnet is drawn in when aligned and repelled when turned around. A magnet with a strong gradient therefore sorts atoms by `μ_z`.
 
-Stern and Gerlach used neutral silver atoms, since on a charged particle the Lorentz force `qv × B` would swamp the tiny force on the moment. Of silver's 47 electrons, 46 sit in closed shells whose angular momenta and moments cancel, and the last occupies an `s` orbital with no orbital angular momentum. The atom's moment belongs to that single outer electron. Today we know that this moment has the size `μ_z = (|g_e|/2) μ_B ≈ 1.00116 μ_B`, where `μ_B = eħ/(2m_e) = 9.274 × 10⁻²⁴ J/T` is the *Bohr magneton* and `g_e = −2.0023` is the electron's *g-factor* (Sub chapter 8.4 explains both).
+Stern and Gerlach used neutral silver atoms, since on a charged particle the Lorentz force `qv × B` would swamp the tiny force on the moment. Of silver's 47 electrons, 46 sit in closed shells whose angular momenta and moments cancel, and the last occupies an `s` orbital with no orbital angular momentum. The atom's moment belongs to that single outer electron. Today we know that this moment has the size `μ_z = (|g_e|/2) μ_B ≈ 1.00116 μ_B`, where `μ_B = eħ/(2m_e) = 9.274 × 10⁻²⁴ J/T` is the *Bohr magneton* and `g_e = −2.0023` is the electron's *g-factor* ([§8.4](#84-spin-in-a-magnetic-field) explains both).
 
 **Example 8.1** (Deflection of a silver atom). Take illustrative values: a gradient `∂B_z/∂z = 1000 T/m` (10 T/cm), a magnet `L = 3.5 cm` long, and atoms from an oven moving at `v = 500 m/s`. The force is constant, so the atom falls sideways like a ball in a uniform gravitational field: the time in the magnet is `t = L/v`, and the deflection at the exit is `z = ½(F/m)t²`. The program uses the CODATA value of `μ_B` and the mean atomic mass of silver, 107.8682 u, and checks the closed form against a step-by-step (velocity Verlet) integration of `m z̈ = F`:
 
@@ -46,7 +46,7 @@ The atoms leave a hot oven with their moments pointing in random directions. Cla
 
 For random directions `cos θ` is *uniform*, by Archimedes' hat-box theorem: a band of a sphere between two horizontal planes has the same area as the matching band of the circumscribed cylinder, so equal slices of height `z = cos θ` hold equal numbers of randomly pointing arrows. The magnet maps `μ_z` linearly to a deflection, so the classical prediction is a band of uniform density, from `−0.127 mm` to `+0.127 mm` in Example 8.1.
 
-The torque `μ × B` makes each moment precess about the field (Section 8.4.1), but precession about `z` leaves `μ_z` unchanged, so the band stays a band.
+The torque `μ × B` makes each moment precess about the field ([§8.4.1](#841-larmor-precession)), but precession about `z` leaves `μ_z` unchanged, so the band stays a band.
 
 **Example 8.2** (A classical band against two quantum spots). The program draws 100,000 random directions for classical moments and sorts them into five equal bins of `μ_z/|μ|`. It then simulates a spin-½ beam, in which each atom gives `+1` or `−1` with probability ½ each:
 
@@ -68,7 +68,7 @@ In 1925 Uhlenbeck and Goudsmit proposed that the electron carries an intrinsic a
 
 "Intrinsic" means that it belongs to the particle, like its charge and mass. The name suggests a tiny rotating ball, a picture that helps to remember that spin has a direction and a magnetic moment, but it cannot be taken literally: a classical sphere small enough to be an electron would need its surface to move faster than light to carry `ħ/2`.
 
-Why two spots? [Chapter 9](09-angular-momentum.md#912-ladder-operators-and-the-spectrum) shows that an angular momentum with quantum number `j` has `2j + 1` components along an axis, `m = −j, …, j`. Orbital angular momentum has integer `j = ℓ` and gives an odd number of spots. Two spots require `j = ½`. The electron is a spin-½ particle, and so are the proton, the neutron and the quarks. The length of the spin vector is `√(s(s + 1)) ħ`, not `ħ/2` (Section 8.2.1), so it can never point exactly along the axis. In the semiclassical *vector model* it lies on a cone around `z` with half-angle `arccos(m/√(j(j + 1)))`, which `vector_model_angle(l, m)` computes for half-integer `j` too.
+Why two spots? [§9.1.2](09-angular-momentum.md#912-ladder-operators-and-the-spectrum) shows that an angular momentum with quantum number `j` has `2j + 1` components along an axis, `m = −j, …, j`. Orbital angular momentum has integer `j = ℓ` and gives an odd number of spots. Two spots require `j = ½`. The electron is a spin-½ particle, and so are the proton, the neutron and the quarks. The length of the spin vector is `√(s(s + 1)) ħ`, not `ħ/2` ([§8.2.1](#821-products-commutators-and-anticommutators)), so it can never point exactly along the axis. In the semiclassical *vector model* it lies on a cone around `z` with half-angle `arccos(m/√(j(j + 1)))`, which `vector_model_angle(l, m)` computes for half-integer `j` too.
 
 **Example 8.3** (The length of a spin-1/2 vector). The program diagonalizes the `J²` of [§9.1.3](09-angular-momentum.md#913-matrices-for-any-j) for `j = ½, 1, 3/2` and checks `vector_model_angle` against the angle from the eigenvalues of `J_z` and `J²`:
 
@@ -80,7 +80,7 @@ Why two spots? [Chapter 9](09-angular-momentum.md#912-ladder-operators-and-the-s
  1.5      4        1.936492    39.2315
 ```
 
-A spin-½ vector has length `√3/2 ħ = 0.866 ħ` and leans at `54.7356°` from the axis, the angle whose cosine is `1/√3`. Larger `j` lets the vector lean closer to the axis, toward the classical limit; spin one-half is as far from classical as an angular momentum can be. The cone pictures uncertainty, not a hidden definite direction: Section 8.2.1 shows that `S_x`, `S_y` and `S_z` cannot all be sharp at once.
+A spin-½ vector has length `√3/2 ħ = 0.866 ħ` and leans at `54.7356°` from the axis, the angle whose cosine is `1/√3`. Larger `j` lets the vector lean closer to the axis, toward the classical limit; spin one-half is as far from classical as an angular momentum can be. The cone pictures uncertainty, not a hidden definite direction: [§8.2.1](#821-products-commutators-and-anticommutators) shows that `S_x`, `S_y` and `S_z` cannot all be sharp at once.
 
 #### Exercises
 
@@ -126,7 +126,7 @@ is also a state. A column of two complex numbers that represents a spin state is
 
     ⟨S_z⟩ = (ħ/2)(|a|² − |b|²).
 
-A spinor does not list the components of the spin; it lists the *amplitudes* for the two outcomes of a `z` measurement. Directions in space come back through the phases of `a` and `b` (Section 8.3.1).
+A spinor does not list the components of the spin; it lists the *amplitudes* for the two outcomes of a `z` measurement. Directions in space come back through the phases of `a` and `b` ([§8.3.1](#831-every-spinor-points-somewhere)).
 
 **Example 8.4** (Probabilities from a spinor). Take `|ψ⟩ = (3, 4i)/5`. Its norm is `9/25 + 16/25 = 1`. The probabilities are `9/25 = 0.36` for up and `16/25 = 0.64` for down, the mean is `(ħ/2)(0.36 − 0.64) = −0.14ħ`, and since `S_z² = ħ²/4` for every state, the spread is `ΔS_z = √(1/4 − 0.14²) ħ = 0.48ħ`. The program computes the mean and spread with the module's `expectation` and `operator_spread`:
 
@@ -263,7 +263,7 @@ The *Levi-Civita symbol* `ε_ijk` packs the six lines into one. It is `+1` when 
 
     σ_i σ_j = δ_ij 1 + i ε_ijk σ_k,
 
-with a sum over `k` understood. The rule has a famous ancestor. In 1843 Hamilton invented the *quaternions*, numbers built from three units `i`, `j`, `k` with `i² = j² = k² = ijk = −1`. The matrices `−iσ_x`, `−iσ_y`, `−iσ_z` obey exactly these rules, so the Pauli algebra is the quaternion algebra in matrix form. Quaternions still represent rotations in computer graphics and spacecraft control, for the reason Sub chapter 8.4 shows.
+with a sum over `k` understood. The rule has a famous ancestor. In 1843 Hamilton invented the *quaternions*, numbers built from three units `i`, `j`, `k` with `i² = j² = k² = ijk = −1`. The matrices `−iσ_x`, `−iσ_y`, `−iσ_z` obey exactly these rules, so the Pauli algebra is the quaternion algebra in matrix form. Quaternions still represent rotations in computer graphics and spacecraft control, for the reason [§8.4](#84-spin-in-a-magnetic-field) shows.
 
 **Example 8.7** (Nine products, exactly). The program checks all nine products against the rule:
 
@@ -281,7 +281,7 @@ Subtract the two orders of a product. The `δ` term is symmetric in `i` and `j` 
 
     [σ_i, σ_j] = 2i ε_ijk σ_k,   so   [S_i, S_j] = iħ ε_ijk S_k.
 
-These are the commutators that orbital angular momentum `L = r × p` inherits from `[x, p] = iħ`. [Chapter 9](09-angular-momentum.md#91-the-angular-momentum-algebra) turns the logic around: any three Hermitian operators with these commutators are an angular momentum, and their spectrum follows from the commutators alone. Spin is the case `j = ½`. The total spin squared is
+These are the commutators that orbital angular momentum `L = r × p` inherits from `[x, p] = iħ`. [§9.1](09-angular-momentum.md#91-the-angular-momentum-algebra) turns the logic around: any three Hermitian operators with these commutators are an angular momentum, and their spectrum follows from the commutators alone. Spin is the case `j = ½`. The total spin squared is
 
     S² = S_x² + S_y² + S_z² = (ħ²/4)(1 + 1 + 1) = (3/4)ħ² · 1,
 
@@ -295,7 +295,7 @@ which is `s(s + 1)ħ²` with `s = ½`. Every spinor is an eigenvector of `S²` w
 | state space | functions on the sphere | `ℂ²` |
 | magnitude | `√(ℓ(ℓ + 1)) ħ` | `√3/2 ħ` |
 
-By [§3.3.1](03-uncertainty.md#331-commutators), operators that do not commute have no complete set of common eigenvectors: no spin can have a sharp value along `x` and along `z` at once. Sub chapter 8.3 watches this incompatibility at work.
+By [§3.3.1](03-uncertainty.md#331-commutators), operators that do not commute have no complete set of common eigenvectors: no spin can have a sharp value along `x` and along `z` at once. [§8.3](#83-the-bloch-sphere-and-measurement) watches this incompatibility at work.
 
 **Example 8.8** (Spin commutators and S^2). With `S = spin_operators()` (`ħ = 1`), the program forms the three cyclic commutators with the module's `commutator` and the sum of squares, and checks that the `angular_momentum_matrices(0.5)` of [§9.1.3](09-angular-momentum.md#913-matrices-for-any-j) gives the same three matrices:
 
@@ -317,7 +317,7 @@ Distinct Pauli matrices *anticommute*. Each is traceless, and the product rule g
 
     M = a₀ 1 + a·σ,      a₀ = Tr(M)/2,   a_i = Tr(σ_i M)/2.
 
-`M` is Hermitian exactly when all four coefficients are real. Then `M − a₀` is `|a|` times `â·σ`, whose eigenvalues are `±1`, so the eigenvalues of `M` are `a₀ ± |a|` and its eigenvectors are `|â±⟩`. This is a strong statement: **every two-level Hamiltonian is a spin in a magnetic field**. The constant `a₀` shifts both levels, and the vector `a` plays the role of the field. The driven two-level system of [§7.4.1](07-two-level-systems.md#741-rabi-oscillations) is exactly this, with `H = (ħ/2)(Ωσ_x + Δσ_z)`, so `a = (ħ/2)(Ω, 0, Δ)`. Section 8.4.1 uses the picture to read Rabi's formula off a sphere.
+`M` is Hermitian exactly when all four coefficients are real. Then `M − a₀` is `|a|` times `â·σ`, whose eigenvalues are `±1`, so the eigenvalues of `M` are `a₀ ± |a|` and its eigenvectors are `|â±⟩`. This is a strong statement: **every two-level Hamiltonian is a spin in a magnetic field**. The constant `a₀` shifts both levels, and the vector `a` plays the role of the field. The driven two-level system of [§7.4.1](07-two-level-systems.md#741-rabi-oscillations) is exactly this, with `H = (ħ/2)(Ωσ_x + Δσ_z)`, so `a = (ħ/2)(Ω, 0, Δ)`. [§8.4.1](#841-larmor-precession) uses the picture to read Rabi's formula off a sphere.
 
 **Example 8.9** (Expanding a Hermitian 2x2 matrix in Pauli matrices). The program takes `M = random_hermitian(2, seed=3)`, extracts the four coefficients by traces, rebuilds `M`, and compares `a₀ ± |a|` with a numerical eigensolver and with `two_level_energies` from [§7.4.2](07-two-level-systems.md#742-avoided-crossings):
 
@@ -396,7 +396,7 @@ Because `(n̂·σ)² = 1`, the matrix `n̂·σ` behaves like a number whose squa
 
 This is Euler's formula `e^{iα} = cos α + i sin α` in disguise. There the imaginary unit squares to `−1`; here `−i n̂·σ` does, and the series splits into cosine and sine in the same way. The spectral theorem of [§7.2.2](07-two-level-systems.md#722-the-spectral-theorem-and-functions-of-operators) gives the same result by a second route. `n̂·σ` has eigenvalues `±1` with projectors `P_± = (1 ± n̂·σ)/2`, so any function is `f(n̂·σ) = f(1)P₊ + f(−1)P₋`. With `f(λ) = e^{−iϑλ/2}`, the cosine and sine appear again.
 
-Section 8.4.2 shows that this operator rotates a spin by the angle `ϑ` about the axis `n̂`, and calls it `R(ϑ, n̂)`. The module's `spin_rotation` implements the closed form:
+[§8.4.2](#842-rotations-of-spinors) shows that this operator rotates a spin by the angle `ϑ` about the axis `n̂`, and calls it `R(ϑ, n̂)`. The module's `spin_rotation` implements the closed form:
 
 ```python
 def spin_rotation(angle, axis):
@@ -416,7 +416,7 @@ rotation about (1,1,0)/sqrt2:  angle   R_00 = cos(angle/2)   max |R - expm|
                               4.0pi    +1.000000             < 1e-14
 ```
 
-Both routes agree to `10⁻¹⁴`. Look at the middle line: a full turn, `ϑ = 2π`, gives `cos π · 1 = −1`, not `+1`; only `4π` gives the identity. Sub chapter 8.4 shows that this is a physical fact.
+Both routes agree to `10⁻¹⁴`. Look at the middle line: a full turn, `ϑ = 2π`, gives `cos π · 1 = −1`, not `+1`; only `4π` gives the identity. [§8.4](#84-spin-in-a-magnetic-field) shows that this is a physical fact.
 
 #### Exercises
 
@@ -477,7 +477,7 @@ The vector `r = ⟨σ⟩` is the *Bloch vector* of the state, named after Felix 
 
     ⟨σ⟩ = (sin θ cos φ, sin θ sin φ, cos θ) = n̂.
 
-The mean spin is `⟨S⟩ = (ħ/2)n̂`, and the Bloch vector has unit length for every pure state. The module's `bloch_vector` accepts a density matrix as well as a spinor (Section 8.3.2):
+The mean spin is `⟨S⟩ = (ħ/2)n̂`, and the Bloch vector has unit length for every pure state. The module's `bloch_vector` accepts a density matrix as well as a spinor ([§8.3.2](#832-measuring-along-an-arbitrary-axis)):
 
 ```python
 def bloch_vector(state):
@@ -496,7 +496,7 @@ The state points almost along `+y`, tipped 16° below the equator. The factor `i
 
 #### Antipodes Are Orthogonal
 
-The overlap of states along `n̂` and `m̂` follows from the Bloch vector, with the projector onto `|m̂+⟩` written as `(1 + m̂·σ)/2` (Section 8.3.2):
+The overlap of states along `n̂` and `m̂` follows from the Bloch vector, with the projector onto `|m̂+⟩` written as `(1 + m̂·σ)/2` ([§8.3.2](#832-measuring-along-an-arbitrary-axis)):
 
     |⟨m̂+|n̂+⟩|² = ⟨n̂+| (1 + m̂·σ)/2 |n̂+⟩ = (1 + m̂·n̂)/2 = cos²(Θ/2),
 
@@ -600,11 +600,11 @@ At 0° and 180° the outcome is certain; in between, every count lies within 1.2
 
 #### Mixed States Inside the Ball
 
-The atoms leaving the oven of Section 8.1.1 are not in any spinor state. Every spinor points somewhere and would give `+` with certainty along its own axis, while the oven beam gives ½ along every axis. Such a beam is a *mixture*: each atom is in some pure state, but we only know the probabilities `p_k` of the states `|ψ_k⟩`. It is described by the *density matrix*
+The atoms leaving the oven of [§8.1.1](#811-the-sterngerlach-experiment) are not in any spinor state. Every spinor points somewhere and would give `+` with certainty along its own axis, while the oven beam gives ½ along every axis. Such a beam is a *mixture*: each atom is in some pure state, but we only know the probabilities `p_k` of the states `|ψ_k⟩`. It is described by the *density matrix*
 
     ρ = Σ_k p_k |ψ_k⟩⟨ψ_k|,      P(outcome) = Tr(ρ P).
 
-Any 2×2 Hermitian matrix with trace 1 can be written, by Section 8.2.1, as
+Any 2×2 Hermitian matrix with trace 1 can be written, by [§8.2.1](#821-products-commutators-and-anticommutators), as
 
     ρ = (1 + r·σ)/2,
 
@@ -612,9 +612,9 @@ with Bloch vector `r = Tr(ρσ)`. Positivity of the probabilities requires `|r| 
 
 Mixtures and superpositions are easily confused:
 
-| | 50/50 mixture of `|+z⟩` and `|−z⟩` | superposition `(|+z⟩ + |−z⟩)/√2` |
+| | 50/50 mixture of `+z` and `−z` | equal-phase superposition of `+z` and `−z` |
 |---|---|---|
-| each atom is | up or down, we don't know which | in one definite state, `|+x⟩` |
+| each atom is | up or down, we don't know which | in one definite state, `+x` |
 | Bloch vector | `0` (centre of the ball) | `(1, 0, 0)` (surface) |
 | `P(+z)` | ½ | ½ |
 | `P(+x)` | ½ | 1 |
@@ -686,7 +686,7 @@ Adding a filter, which can only remove atoms, has *increased* the number of `−
 
 #### Measurement Erases: Incompatible Observables
 
-The `x` filter does not just select atoms; it prepares them. Whatever passes is in the state `|+x⟩`, on the equator, equally far from both poles, with no memory of the north pole it came from. In the language of Section 8.2.1, `S_x` and `S_z` do not commute, so no state can carry sharp values of both, and gaining sharp information about `S_x` costs all the information about `S_z`. The probabilities along the chain multiply because each magnet acts on the state that the previous one left behind.
+The `x` filter does not just select atoms; it prepares them. Whatever passes is in the state `|+x⟩`, on the equator, equally far from both poles, with no memory of the north pole it came from. In the language of [§8.2.1](#821-products-commutators-and-anticommutators), `S_x` and `S_z` do not commute, so no state can carry sharp values of both, and gaining sharp information about `S_x` costs all the information about `S_z`. The probabilities along the chain multiply because each magnet acts on the state that the previous one left behind.
 
 Three sheets of polarizing film show the same effect. Polarized light passes a polarizer at angle `α` to its polarization with intensity `cos²α` (Malus's law). Crossed polarizers (0° and 90°) pass nothing, yet inserting a third one at 45° between them lets through `cos²45° · cos²45° = ¼`. Photon polarization is a two-state system too, and the dictionary between the two is simple: a polarizer at angle `α` corresponds to a spin axis at `2α`. Polarizations 90° apart are orthogonal, like spins 180° apart, and the sphere of polarization states (the Poincaré sphere) doubles angles just as the Bloch sphere does.
 
@@ -760,7 +760,7 @@ A spin in a field turns about it like a gyroscope. This sub chapter derives Larm
 
 ### 8.4.1 Larmor Precession
 
-For a spin the Hamiltonian `−μ·B` is a 2×2 matrix of the kind Section 8.2.1 diagonalized at a glance.
+For a spin the Hamiltonian `−μ·B` is a 2×2 matrix of the kind [§8.2.1](#821-products-commutators-and-anticommutators) diagonalized at a glance.
 
 #### The Hamiltonian −μ·B
 
@@ -788,11 +788,11 @@ A splitting of 116 μeV is tiny next to the thermal energy at room temperature, 
 
 #### The Bloch Vector Precesses
 
-The time evolution of [§7.3.1](07-two-level-systems.md#731-unitary-operators-and-the-propagator) is `U(t) = e^{−iHt/ħ} = e^{−iω₀t σ_z/2}`. By Section 8.2.2 this is the rotation operator `R(ω₀t, ẑ)`. Acting on a state at `(θ, φ)` it multiplies the components by `e^{∓iω₀t/2}`:
+The time evolution of [§7.3.1](07-two-level-systems.md#731-unitary-operators-and-the-propagator) is `U(t) = e^{−iHt/ħ} = e^{−iω₀t σ_z/2}`. By [§8.2.2](#822-vectors-dotted-into-σ) this is the rotation operator `R(ω₀t, ẑ)`. Acting on a state at `(θ, φ)` it multiplies the components by `e^{∓iω₀t/2}`:
 
     |ψ(t)⟩ = e^{−iω₀t/2} cos(θ/2)|↑⟩ + e^{iφ} e^{iω₀t/2} sin(θ/2)|↓⟩.
 
-Up to an overall phase, the latitude `θ` is unchanged and the longitude advances as `φ + ω₀t`. The Bloch vector circles the field axis at the *Larmor frequency* `|ω₀| = |γ|B`, at constant tilt. The same follows for the mean spin from Ehrenfest's theorem, `d⟨S⟩/dt = (i/ħ)⟨[H, S]⟩`, which the commutators of Section 8.2.1 turn into
+Up to an overall phase, the latitude `θ` is unchanged and the longitude advances as `φ + ω₀t`. The Bloch vector circles the field axis at the *Larmor frequency* `|ω₀| = |γ|B`, at constant tilt. The same follows for the mean spin from Ehrenfest's theorem, `d⟨S⟩/dt = (i/ħ)⟨[H, S]⟩`, which the commutators of [§8.2.1](#821-products-commutators-and-anticommutators) turn into
 
     d⟨S⟩/dt = γ ⟨S⟩ × B.
 
@@ -815,7 +815,7 @@ The spin goes `+x → +y → −x → −y` round the equator, counterclockwise 
 
 #### Precession About a Tilted Field
 
-For a field in any direction `b̂` the Hamiltonian is `(ħ|ω|/2) b̂·σ` up to sign, and the same argument says that the Bloch vector precesses about `b̂` at `|ω|`. Its component along `b̂` is conserved, so it moves on a cone around the field axis. A spin that starts at `+z`, at angle `α` from the field axis, sweeps down to latitude `z = cos 2α` and back.
+For a field in any direction `b̂` the Hamiltonian is `(ħ|ω|/2) b̂·σ` up to sign, and the same argument says that the Bloch vector precesses about `b̂` at `|ω|`. Its component along `b̂` is conserved, so it moves on a cone around the field axis. A spin that starts at `+z`, at angle `α` from the field axis, sweeps down to height `z = cos 2α` and back.
 
 This explains Rabi's formula of [§7.4.1](07-two-level-systems.md#741-rabi-oscillations). The rotating-frame Hamiltonian `H = (ħ/2)(Ωσ_x + Δσ_z)` is a spin in an effective field along `(Ω, 0, Δ)`, tilted from `z` by `α` with `tan α = Ω/Δ`. Starting from `|↑⟩`, the lowest point of the cone has `z = cos 2α`, so the largest probability of `|↓⟩` is `(1 − cos 2α)/2 = sin²α = Ω²/(Ω² + Δ²)`. On resonance, `Δ = 0`, the effective field lies in the equatorial plane, the cone becomes a great circle through both poles, and the spin flips completely: the π pulse. This is magnetic resonance as Rabi (1937) described it: a weak oscillating field, static in the frame rotating with it, turns a spin whose own precession matches its frequency.
 
@@ -862,7 +862,7 @@ Larmor precession is a rotation performed by a field. This section shows that ev
 
 #### R(ϑ, n̂) Rotates the Bloch Vector
 
-If `|ψ⟩` has Bloch vector `r`, then `R(ϑ, n̂)|ψ⟩` has Bloch vector `ℛr`, where `ℛ` is the ordinary 3×3 rotation by `ϑ` about `n̂`. Section 8.4.1 showed this for a field along any axis. In particular every spin state can be reached from `|↑⟩` by two rotations, `R(φ, ẑ)R(θ, ŷ)|↑⟩ = e^{−iφ/2}|n̂(θ, φ)+⟩`: tip the arrow down by `θ`, then swing it round by `φ`. The 2×2 unitary matrices with determinant 1 form the group SU(2), each an `R(ϑ, n̂)`; the rotations of space form SO(3); the next example checks the map between them.
+If `|ψ⟩` has Bloch vector `r`, then `R(ϑ, n̂)|ψ⟩` has Bloch vector `ℛr`, where `ℛ` is the ordinary 3×3 rotation by `ϑ` about `n̂`. [§8.4.1](#841-larmor-precession) showed this for a field along any axis. In particular every spin state can be reached from `|↑⟩` by two rotations, `R(φ, ẑ)R(θ, ŷ)|↑⟩ = e^{−iφ/2}|n̂(θ, φ)+⟩`: tip the arrow down by `θ`, then swing it round by `φ`. The 2×2 unitary matrices with determinant 1 form the group SU(2), each an `R(ϑ, n̂)`; the rotations of space form SO(3); the next example checks the map between them.
 
 **Example 8.24** (Spinor rotation against vector rotation). The program rotates `|n̂+⟩` (`θ = 1.1`, `φ = 0.7`) by 1 rad about `(1, 2, 2)/3` with `spin_rotation`, and compares the new Bloch vector with Rodrigues' formula for a 3×3 rotation, `ℛ = 1 + sin ϑ K + (1 − cos ϑ)K²`, where `K` is the cross-product matrix of `n̂`:
 
@@ -879,7 +879,7 @@ The 2×2 complex matrix does to the spinor what the 3×3 real matrix does to the
 
 #### Rotations That Do Not Commute
 
-Hold a book flat in front of you. Turn it 90° about the `x` axis, then 90° about `y`; return it and do the same turns in the other order. It ends up in two different orientations. Spinor rotations reproduce this. By the product rule,
+Hold a book flat in front of you. Turn it 90° about the `y` axis, then 90° about `x`; return it and do the same turns in the other order. It ends up in two different orientations. Spinor rotations reproduce this. By the product rule,
 
     R_x(90°) R_y(90°) = ½ − (i/2)(σ_x + σ_y + σ_z),
     R_y(90°) R_x(90°) = ½ − (i/2)(σ_x + σ_y − σ_z).

@@ -448,8 +448,8 @@ g_s = qm.gaussian_packet(xs, sig_s, x0=x0s)
 c_s = np.array([integral(qm.hermite_function(n, xs) * g_s, dxs) for n in range(n_s)])
 ns = np.arange(n_s)
 xm_s, pm_s = qm.oscillator_xp_matrices(n_s)
-print(f"sigma = {sig_s}, x0 = 2 sqrt2: {n_s} number states hold {np.sum(np.abs(c_s)**2):.12f} of the norm")
-print("     t      <x>        x0 cos t     dx        formula    dp        formula")
+print(f"sigma = {sig_s}, x_c = 2 sqrt2: {n_s} number states hold {np.sum(np.abs(c_s)**2):.12f} of the norm")
+print("     t      <x>        x_c cos t    dx        formula    dp        formula")
 sq = {}
 for t in (0.0, math.pi / 4, math.pi / 2, 3 * math.pi / 4, math.pi):
     psi = np.exp(-1j * (ns + 0.5) * t) * c_s
@@ -612,6 +612,11 @@ x0_e_alt = qm.HBARC_MEV_FM * 1e6 * 1e-15 / math.sqrt(sc.physical_constants["elec
 print(f"5.2  electron, hbar omega = 1 meV: x0 = {x0_e * 1e9:.3f} nm (hbar c / sqrt(mc^2 hbar omega) = {x0_e_alt * 1e9:.3f} nm)")
 CHECK_CLOSE(x0_e, x0_e_alt, 1e-9, "5.2 two routes to x0")
 CHECK_CLOSE(x0_e * 1e9, 8.729, 1e-3, "5.2 x0 = 8.729 nm")
+
+# Text after Example 5.17: relative number fluctuation of the 1 g oscillator of Example 5.2
+rel_fluct = 1 / math.sqrt(n_lab)
+print(f"text 5.3.1: 1 g at 1 Hz, 1 cm swing: dn/<n> = 1/|alpha| = {rel_fluct:.2e} (a few parts in 1e14)")
+CHECK(1e-14 < rel_fluct < 1e-13, "macroscopic oscillation fluctuates by a few parts in 1e14")
 
 # 5.8 psi_1 outside its turning points
 a1 = math.sqrt(3)
