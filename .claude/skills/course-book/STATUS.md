@@ -46,6 +46,7 @@ which course to do next before starting.**
 | rust-embedded | 15 | Rust (Cargo) | needs a Rust helper; chapter programs as examples/binaries |
 | kubernetes-web | 12 | YAML/shell/Go (Makefile) | "example programs" must be checkable offline: no cluster in the sandbox |
 | kubernetes-devsecops | 12 | YAML/shell (Makefile) | same offline constraint |
+| advanced-quantum-mechanics | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `aqm.py` is the material, not a main program; examples can import it |
 | quantum-field-theory | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `qft.py` is the material, not a main program; examples can import it |
 | quantum-field-dynamics | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `qfd.py` is the material, not a main program; examples can import it |
 

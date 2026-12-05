@@ -204,7 +204,8 @@ class BuildIntegrationTest(unittest.TestCase):
                     "computational-physics": 12, "cpp-game-engine": 15, "kubernetes-web": 12,
                     "kubernetes-devsecops": 12, "python-audio": 13, "python-fluids": 12, "rust-embedded": 15,
                     "quantum-field-dynamics": 12,
-                    "quantum-field-theory": 12}
+                    "quantum-field-theory": 12,
+                    "advanced-quantum-mechanics": 12}
         self.assertEqual({c.dir: c.chapters for c in self.site.courses}, expected)
 
     def test_no_markdown_links_survive(self):
