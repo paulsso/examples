@@ -66,7 +66,7 @@ make site-test   # generator tests, including a crawl of the built site
 ```
 
 Each course is also a typeset PDF textbook: the theory as the main text,
-the code reference as an appendix, and a numbered bibliography (A4, 36–53
+the code reference as an appendix, and a numbered bibliography (A4, 36–80
 pages):
 
 ```bash
