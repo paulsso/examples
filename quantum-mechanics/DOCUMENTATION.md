@@ -8,8 +8,9 @@ A first course in quantum mechanics, from Planck's radiation law to Bell's
 theorem. The thread: each chapter turns one physical question into a
 linear-algebra problem on a grid or a small matrix, solves it numerically,
 and checks the number against the closed form. The same finite-difference
-Hamiltonian serves the box, the oscillator, tunneling, hydrogen's radial
-equation and helium.
+Hamiltonian serves the box, the oscillator and the radial equation; the same
+three-point stencil on a logarithmic grid serves hydrogen and helium;
+scattering uses transfer matrices.
 
 The course is light on programming. All of its code is one module,
 [`qm.py`](qm.py), which the twelve chapter notebooks in
@@ -135,8 +136,9 @@ default `slit_width=0` the slits are points and there is no envelope.
 
 The small-angle fringe spacing `Δy = λL/d` in m. For a HeNe laser
 (632.8 nm), `d = 0.25 mm` and `L = 1 m` it is 2.5312 mm. The maxima of
-`double_slit_intensity` over ±12 mm are spaced 2.5313 mm, the difference
-between `sinθ` and `tanθ` at the outer fringes.
+`double_slit_intensity` over ±12 mm are spaced 2.5313 mm on average; the
+0.13 μm excess is the difference between `sinθ` and `tanθ` at the outer
+fringes.
 
 Theory: [THEORY.md, Chapter 1](THEORY.md#chapter-1--why-quantum-planck-photons-and-de-broglie-waves).
 
@@ -404,7 +406,7 @@ plots `R`, `T` and `|t|²` for the potential step and the barrier
 transmission `T(E)` for widths 1 and 2, with transfer-matrix points on the
 closed form and the resonances marked. It compares the exact and WKB
 transmissions against barrier width, with their ratio tending to 4, and a
-`sech²` barrier as a 3000-step staircase. It shows resonant tunneling
+`sech²` barrier as a 6000-step staircase. It shows resonant tunneling
 through two barriers against one barrier and against the naive product of
 probabilities. Last, two SI examples: an electron at a thin barrier and the
 STM current against the gap. Units `ħ = m = 1` unless SI is stated; every
@@ -492,8 +494,9 @@ step, applied repeatedly.
 ### `rabi_hamiltonian(rabi, detuning, hbar=1.0)`
 
 The rotating-frame two-level Hamiltonian
-`H = (ħ/2)[[−Δ, Ω], [Ω, Δ]]` in the basis `(|g⟩, |e⟩)`, within the
-rotating-wave approximation. `Ω` and `Δ` are angular frequencies.
+`H = (ħ/2)(Ωσ_x + Δσ_z) = (ħ/2)[[Δ, Ω], [Ω, −Δ]]` in the basis
+`(|g⟩, |e⟩)`, within the rotating-wave approximation, with the detuning
+`Δ = ω − ω₀`. `Ω` and `Δ` are angular frequencies.
 
 ### `rabi_probability(t, rabi, detuning)`
 
@@ -537,6 +540,11 @@ rad s⁻¹ T⁻¹.
 ### `MU_B`, `MU_N`
 
 The Bohr and nuclear magnetons in J/T (CODATA 2022).
+
+### `G_ELECTRON`, `G_PROTON`
+
+The electron and proton g-factors (CODATA 2022): `−2.00231930` and
+`5.58569469`. With the magnetons they give the gyromagnetic ratios.
 
 ### `spin_operators(hbar=1.0)`
 
@@ -684,7 +692,8 @@ the Bohr energies with the reduced mass. Lyman α 121.568 nm, Balmer Hα
 
 The refractive index of standard dry air from the vacuum wavelength: the
 Edlén formula as revised by Birch & Downs (Morton 2000), valid from 200 nm
-to 2 μm. Dividing by it gives air wavelengths: Hα 656.288 nm
+to 2 μm; below 200 nm (Lyman α, for instance) it raises `ValueError`, since
+tables quote vacuum wavelengths there. Dividing by it gives air wavelengths: Hα 656.288 nm
 (`n − 1 = 2.7625 × 10⁻⁴`), Hβ 486.138 nm. The familiar 656.28 nm is the
 measured air wavelength.
 
@@ -740,7 +749,7 @@ the partial sums of the perturbation series to order 25 for three values of
 `λ`: an asymptotic series. It draws the linear Stark splitting of `n = 2`
 against field, the Gaussian trial energy `E(a)` with the trial and exact
 densities on a log scale, and the helium energy `E(ζ)` with the ladder of
-approximations. `ħ = m = ω = 1` for the oscillator; atomic units for hydrogen
+approximations down to the measured energy. `ħ = m = ω = 1` for the oscillator; atomic units for hydrogen
 and helium.
 
 ### `oscillator_basis_xp(size, omega=1.0)`
@@ -950,7 +959,7 @@ grid with Dirichlet walls, as a dense tridiagonal matrix; `potential` is the
 array `V(x_i)`. Its eigenvalues converge as `h²` for smooth potentials, lie
 below the exact ones for the free box and the oscillator, and its waves
 travel at the lattice group velocity `ħ sin(kh)/(mh)`. The same matrix
-serves Chapters 2–5, 9, 10 and 11.
+serves Chapters 2–5 and 9–12.
 
 ### `eigenstates(hamiltonian, k=None, h=None)`
 

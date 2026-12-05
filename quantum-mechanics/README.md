@@ -5,7 +5,9 @@ A first course in quantum mechanics, from Planck's radiation law to Bell's theor
 Each chapter turns one physical question into a linear-algebra problem on a
 grid or a small matrix, solves it numerically, and checks the number against
 the closed form. The same finite-difference Hamiltonian serves the box, the
-oscillator, tunneling, hydrogen's radial equation and helium. The reader
+oscillator and the radial equation; the same three-point stencil on a
+logarithmic grid serves hydrogen and helium; scattering uses transfer
+matrices. The reader
 needs calculus, linear algebra and basic Python, and no prior quantum
 mechanics.
 

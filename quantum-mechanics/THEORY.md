@@ -23,7 +23,7 @@ make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
 
 ```text
 =============================================
- theory scorecard: 336 / 336 checks passed
+ theory scorecard: 339 / 339 checks passed
 =============================================
 ```
 
@@ -36,8 +36,20 @@ library.
 Each chapter turns one physical question into a linear-algebra problem on a
 grid or a small matrix, solves it numerically in the module, and checks the
 number against the closed form: the same finite-difference Hamiltonian
-serves the box, the oscillator, tunneling, hydrogen's radial equation and
-helium.
+serves the box, the oscillator and the radial equation; the same
+three-point stencil on a logarithmic grid serves hydrogen and helium;
+scattering uses transfer matrices.
+
+Each chapter's *Test sketch* is a set of assertions that runs as written,
+from this directory, after
+
+```python
+import math
+import numpy as np
+from scipy import constants as sc, linalg, special, stats
+from scipy.special import lambertw
+import qm
+```
 
 ## Table of Contents
 
@@ -180,8 +192,8 @@ CODATA constants in `scipy.constants`, and `π⁴/15`.
 ```
 
 The ratio column shows the failure growing: Rayleigh–Jeans is right to
-0.5% at `x = 0.01`, too high by `e − 1` at `x = 1`, and too high by a
-factor 2202 at `x = 10`.
+0.5% at `x = 0.01`, too high by a factor `e − 1 = 1.72` at `x = 1`, and
+too high by a factor 2202 at `x = 10`.
 
 The photoelectric law with a work function of 2.28 eV (about that of
 sodium) gives a threshold in the green, at 543.8 nm:
@@ -211,14 +223,16 @@ the nickel surface, and the first-order maximum `sin θ = λ/d` falls at
 
 Finally `double_slit_intensity` evaluates the Fraunhofer pattern
 `cos²(πd sin θ/λ)` on a fine grid across ±12 mm of screen. The maxima
-are located numerically and their spacing is compared with `λL/d`. The
-small excess, 0.1 μm per fringe, is the difference between `sin θ` and
+are located numerically. The window holds the maxima `m = −4 … 4` at
+`y_m = L tan θ_m`, `sin θ_m = mλ/d`, so their mean spacing is exactly
+`L tan θ₄/4`, which the computed pattern reproduces to 0.01 μm. It
+exceeds `λL/d` by 0.13 μm per fringe: the difference between `sin θ` and
 `tan θ` at the outer fringes.
 
 ```text
 --- 1.4 Double slit (HeNe 632.8 nm, d = 0.25 mm, L = 1 m)
   fringe spacing from the computed pattern: 2.5313 mm; lambda L/d = 2.5312 mm
-  [PASS] mean peak spacing [mm] vs lambda L / d: got 2.531325, expected 2.5312 (tol 0.0002)
+  [PASS] mean peak spacing [mm] vs L tan(asin(4 lambda/d))/4: got 2.531325, expected 2.531329749 (tol 2e-05)
 ```
 
 ### Exercises
@@ -244,7 +258,9 @@ small excess, 0.1 μm per fringe, is the difference between `sin θ` and
 2. `∫x³e^{−nx}dx = 6/n⁴`, and `Σ 6/n⁴ = 6ζ(4) = 6π⁴/90 = π⁴/15`.
    Multiply by `2πk_B⁴/(h³c²)`.
 3. `λ = h/√(2m_n K) = 0.1798 nm`, comparable to interatomic spacings,
-   with no charge to scatter from the electrons.
+   and, having no charge, they scatter from the nuclei and (through their
+   magnetic moment) from unpaired electron spins, not from the electron
+   cloud as X-rays do.
 4. Photon: `λ = hc/E = 12.40 nm`. Electron: 0.1226 nm. The ratio
    `(hc/K)/(h/√(2mK)) = √(2mc²/K) = 101.1`.
 </details>
@@ -252,11 +268,11 @@ small excess, 0.1 μm per fringe, is the difference between `sin θ` and
 ### Test sketch
 
 ```python
-assert abs(course.wien_peak_x(5) - (5 + lambertw(-5 * exp(-5)).real)) < 1e-12
-assert abs(course.wien_displacement_constant() - 2.897771955e-3) < 1e-12
-assert abs(course.stefan_boltzmann_from_planck() / sc.Stefan_Boltzmann - 1) < 1e-11
-assert abs(course.de_broglie_wavelength(100.0) - 0.1226426e-9) < 1e-16
-assert course.stopping_voltage(550e-9, 2.28) == 0.0
+assert abs(qm.wien_peak_x(5) - (5 + lambertw(-5 * math.exp(-5)).real)) < 1e-12
+assert abs(qm.wien_displacement_constant() - 2.897771955e-3) < 1e-12
+assert abs(qm.stefan_boltzmann_from_planck() / sc.Stefan_Boltzmann - 1) < 1e-11
+assert abs(qm.de_broglie_wavelength(100.0) - 0.1226426e-9) < 1e-16
+assert qm.stopping_voltage(550e-9, 2.28) == 0.0
 ```
 
 ---
@@ -428,7 +444,7 @@ and fast packets need a finer grid.
 3. Show that `∫ j dx = ⟨p⟩/m` and that `j ≡ 0` for any real `ψ`.
 4. Derive the lattice group velocity `ħ sin(kh)/(mh)` from
    `fd_hamiltonian`'s plane-wave eigenvalues. What grid spacing keeps the
-   speed of a `k₀ = 2` packet within 0.1% of `ħk₀/m`?
+   speed of a `k₀ = 2`, `σ₀ = 1` packet within 0.1% of `ħk₀/m`?
 
 <details><summary>Answers</summary>
 
@@ -441,19 +457,21 @@ and fast packets need a finer grid.
 3. Integrate `−iħψ*∂_x ψ` by parts; the real part of `ψ*∂_x ψ` is
    `∂_x ρ/2`, which integrates to zero. For real `ψ`, `ψ*∂_x ψ` is real.
 4. `E(k) = ħ²(1 − cos kh)/(mh²)` gives `dE/(ħ dk) = ħ sin(kh)/(mh)`, and
-   `(kh)²/6 < 10⁻³` needs `h < 0.0387`.
+   for a plane wave `(kh)²/6 < 10⁻³` needs `h < 0.0387`. The packet
+   also loses the factor `e^{−h²/(8σ₀²)}`, so
+   `(k₀²/6 + 1/(8σ₀²))h² < 10⁻³`, and `h < 0.0355`.
 </details>
 
 ### Test sketch
 
 ```python
-x, dx, _ = course.fft_periodic_grid(4096, 200.0)
-psi = course.free_evolve_fft(course.gaussian_packet(x, 1.0, 2.0), dx, 10.0)
-norm, mean, width = course.position_moments(psi, x)
+x, dx, _ = qm.fft_periodic_grid(4096, 200.0)
+psi = qm.free_evolve_fft(qm.gaussian_packet(x, 1.0, 2.0), dx, 10.0)
+norm, mean, width = qm.position_moments(psi, x)
 assert abs(norm - 1) < 1e-13 and abs(mean - 20) < 1e-10
 assert abs(width - math.sqrt(26)) < 1e-10
-assert np.max(np.abs(psi - course.free_gaussian_exact(x, 10.0, 1.0, 2.0))) < 1e-12
-assert abs(np.sum(course.probability_current(psi, dx)) * dx - 2.0) < 1e-10
+assert np.max(np.abs(psi - qm.free_gaussian_exact(x, 10.0, 1.0, 2.0))) < 1e-12
+assert abs(np.sum(qm.probability_current(psi, dx)) * dx - 2.0) < 1e-10
 ```
 
 ---
@@ -497,7 +515,8 @@ normalization above.
     [x, p] = iħ.
 
 Operators that do not commute have no complete set of common
-eigenvectors, so their values cannot be sharp in the same state.
+eigenvectors, so in general their values cannot both be sharp. For `x`
+and `p`, whose commutator is a non-zero constant, they never can.
 
 **Robertson's inequality.** Let `f = (A − ⟨A⟩)ψ` and
 `g = (B − ⟨B⟩)ψ`, so that `ΔA² = ⟨f|f⟩` and `ΔB² = ⟨g|g⟩`. By
@@ -576,9 +595,9 @@ exactly ½ at `t = 0`, and at `t = 5` it is the chirped value
 
 Next the infinite-well ground state, computed as the lowest eigenvector
 of `fd_hamiltonian` (`L = 1`). `Δp` is taken two ways. `momentum_spread_fd`
-computes `ħ²Σ|ψ_{j+1} − ψ_j|²/h`, the kinetic energy of the same
-finite-difference operator. `momentum_spread_fft` sums `p²|φ(p)|²` over
-the FFT of the zero-padded state:
+computes `⟨p²⟩ = ħ²Σ|ψ_{j+1} − ψ_j|²/h`, which is `2m` times the kinetic
+energy of the same finite-difference operator. `momentum_spread_fft` sums
+`p²|φ(p)|²` over the FFT of the zero-padded state:
 
 ```text
 --- 3.2 Infinite-well ground state (L = 1): Delta x Delta p = sqrt(pi^2/12 - 1/2)
@@ -595,10 +614,11 @@ the FFT of the zero-padded state:
 ```
 
 The finite-difference product converges to `√(π²/12 − 1/2)` at second
-order. The momentum-space sum converges only at *first* order: the
-`p⁻²` tail of `p²|φ|²` beyond the Nyquist momentum `πħ/h` contributes an
-error `∝ h`. Spectral accuracy needs a smooth function, and the box
-state has corners at the walls.
+order. The momentum-space sum converges only at *first* order: on the
+grid, the `p⁻²` tail of `p²|φ|²` beyond the Nyquist momentum `πħ/h` is
+aliased back into the zone near its edge, where `p²` is largest. The
+error is `∝ h`, and positive. Spectral accuracy needs a smooth function,
+and the box state has corners at the walls.
 
 Last, the commutator on a grid of 199 points with `h = 0.1`. The trace
 of `[X, P]` vanishes. For a Gaussian the expectation of `[X, P]` is
@@ -648,16 +668,16 @@ bound, and the lattice Gaussian sits just above it:
 ### Test sketch
 
 ```python
-x, dx, _ = course.fft_periodic_grid(4096, 200.0)
-psi = course.gaussian_packet(x, 1.0, 2.0)
-_, sx = course.position_moments(psi, x)[1:]
-assert abs(sx * course.momentum_spread_fft(psi, x)[1] - 0.5) < 1e-10
-xb, h = course.grid(399, 1.0, centered=False)
-_, v = course.eigenstates(course.fd_hamiltonian(np.zeros(399), h), k=1, h=h)
-prod = course.position_moments(v[:, 0], xb)[2] * course.momentum_spread_fd(v[:, 0], h)[1]
+x, dx, _ = qm.fft_periodic_grid(4096, 200.0)
+psi = qm.gaussian_packet(x, 1.0, 2.0)
+_, sx = qm.position_moments(psi, x)[1:]
+assert abs(sx * qm.momentum_spread_fft(psi, x)[1] - 0.5) < 1e-10
+xb, h = qm.grid(399, 1.0, centered=False)
+_, v = qm.eigenstates(qm.fd_hamiltonian(np.zeros(399), h), k=1, h=h)
+prod = qm.position_moments(v[:, 0], xb)[2] * qm.momentum_spread_fd(v[:, 0], h)[1]
 assert abs(prod - math.sqrt(math.pi**2 / 12 - 0.5)) < 2e-6
-X, P = np.diag(xb), course.fd_momentum_matrix(399, h)
-assert abs(np.trace(course.commutator(X, P))) < 1e-10
+X, P = np.diag(xb), qm.fd_momentum_matrix(399, h)
+assert abs(np.trace(qm.commutator(X, P))) < 1e-10
 ```
 
 ---
@@ -747,7 +767,9 @@ bound states at all; they are the discretized continuum of
 
 ### Worked example
 
-Units `ħ = m = 1`, a well with `a = 1` and `V₀ = 32`, so `z₀ = 8` and
+Block 4.1 first checks the infinite well: `E₁` for an electron in a
+1 nm box against `h²/(8mL²)`. Block 4.2 then takes units `ħ = m = 1` and
+a finite well with `a = 1` and `V₀ = 32`, so `z₀ = 8` and
 `⌈16/π⌉ = 6` bound states. Root finding is compared with the eigenvalues
 of `fd_hamiltonian` in a box `L = 10` (`finite_well_fd_energies`, which
 passes the tridiagonal matrix to `eigh_tridiagonal`) at two spacings, and
@@ -858,13 +880,13 @@ energy:
 ### Test sketch
 
 ```python
-e = course.finite_well_energies(1.0, 32.0)
-assert len(e) == course.finite_well_bound_count(8.0) == 6
-w1, _ = course.finite_well_fd_energies(1.0, 32.0, 10.0, 499, k=6)
-w2, _ = course.finite_well_fd_energies(1.0, 32.0, 10.0, 999, k=6)
+e = qm.finite_well_energies(1.0, 32.0)
+assert len(e) == qm.finite_well_bound_count(8.0) == 6
+w1, _ = qm.finite_well_fd_energies(1.0, 32.0, 10.0, 499, k=6)
+w2, _ = qm.finite_well_fd_energies(1.0, 32.0, 10.0, 999, k=6)
 assert np.max(np.abs((4 * w2 - w1)[:5] / 3 - e[:5])) < 1e-5
-assert len(course.finite_well_energies(1e-6, 0.5e6)) == 1
-assert np.sum(course.finite_well_fd_energies(1.0, 32.0, 3.0, 299, k=7)[0] < 0) == 5
+assert len(qm.finite_well_energies(1e-6, 0.5e6)) == 1
+assert np.sum(qm.finite_well_fd_energies(1.0, 32.0, 3.0, 299, k=7)[0] < 0) == 5
 ```
 
 ---
@@ -1216,14 +1238,18 @@ error is easy to read:
   V0 sech²(x/2), E = 0.5: exact T = 7.208327e-03, 6000-step staircase 7.208357e-03, WKB 5.488165e-03 (exact/WKB 1.3134)
   [PASS] staircase transfer matrix / exact sech² formula: got 1.000004268, expected 1 (tol 1e-05)
   [PASS] wkb_transmission / closed-form WKB exponent: got 0.9999997681, expected 1 (tol 1e-06)
+  exact/WKB at E = 0.1, 0.3, 0.5: 1.3134, 1.3223, 1.3134; exp(pi alpha/(4 sqrt(2 V0))) = 1.3201
+  [PASS] exact/WKB within 0.01 of exp(pi alpha/(4 sqrt(2 V0))) at E = 0.1, 0.3, 0.5
 ```
 
 At `a = 0.5` WKB underestimates by a factor 2.1; for thick barriers the
 ratio tends to the missing prefactor, 4. For the smooth `sech²` barrier of
 the same height the 6000-step staircase reproduces the exact formula to
 `4×10⁻⁶`, and WKB is off by a factor 1.31 even though the barrier is
-smooth: `α = 0.5` is not small compared with `k = 1`. Two barriers of width 2
-with a gap of 3, and the SI numbers:
+smooth. The factor hardly depends on `E`: it is
+`≈ exp(πα/(4√(2V₀))) = 1.32`, from the `−¼` in `s`, and goes to 1 only
+when `α ≪ √(2mV₀)/ħ = 1.41`. Two barriers of width 2 with a gap of 3, and
+the SI numbers:
 
 ```text
   double barrier: first resonance E = 0.244935, T = 1.00000000; one barrier alone T = 0.021544
@@ -1282,8 +1308,9 @@ assert abs(qm.barrier_transmission(0.5, 1, 5) / np.exp(-10) - 4) < 1e-3
 ### Theory
 
 **Kets and bras.** A state is a vector `|ψ⟩` in a complex vector space with
-inner product `⟨φ|ψ⟩`, antilinear in the first slot:
-`⟨φ|ψ⟩ = ⟨ψ|φ⟩*`. The bra `⟨φ|` is the linear map `|ψ⟩ ↦ ⟨φ|ψ⟩`; in
+inner product `⟨φ|ψ⟩`, linear in the second slot and conjugate
+symmetric, `⟨φ|ψ⟩ = ⟨ψ|φ⟩*` (hence antilinear in the first). The bra
+`⟨φ|` is the linear map `|ψ⟩ ↦ ⟨φ|ψ⟩`; in
 components it is the conjugate transpose of the column `|φ⟩` (Dirac 1939).
 In an orthonormal basis `{|n⟩}`, `|ψ⟩ = Σ_n |n⟩⟨n|ψ⟩` for every `|ψ⟩`,
 which is the **completeness relation**
@@ -1326,7 +1353,9 @@ is an independent route. The eigenvalue algorithms themselves are in
 dropping the terms that oscillate at `2ω` (the rotating-wave approximation,
 good for `Ω, |Δ| ≪ ω`),
 
-    H = (ħ/2)(Ω σ_x − Δ σ_z) = (ħW/2) n̂·σ,    W = √(Ω² + Δ²),   n̂ = (Ω, 0, −Δ)/W.
+    H = (ħ/2)(Ω σ_x + Δ σ_z) = (ħW/2) n̂·σ,    W = √(Ω² + Δ²),   n̂ = (Ω, 0, Δ)/W,
+
+in the basis (`|g⟩`, `|e⟩`), where `σ_z|g⟩ = |g⟩`.
 
 Since `(n̂·σ)² = 1`, its eigenvalues are `±1` and the spectral theorem gives
 `U(t) = cos(Wt/2) − i sin(Wt/2) n̂·σ`. Then
@@ -1508,10 +1537,11 @@ rotation about `z` by the angle `ω₀t`, and the Bloch vector precesses at
 
 by the spectral theorem of
 [Chapter 7](#chapter-7--dirac-notation-and-two-level-systems). With
-`γ = |g| μ/ħ`, the electron (`g = −2.0023`, Bohr magneton `μ_B`) gives
-`γ/2π ≈ 28.0 GHz/T`, the scale of electron spin resonance, and the proton
-(`g = 5.5857`, nuclear magneton `μ_N`) gives `42.58 MHz/T`, the scale of
-NMR and MRI. The ratio, `≈ 658`, is `(|g_e|/g_p)(m_p/m_e)`. That the
+`γ = gμ/ħ` (negative for the electron), `|γ|/2π` is `≈ 28.0 GHz/T` for the
+electron (`g = −2.0023`, Bohr magneton `μ_B`), the scale of electron spin
+resonance, and `42.58 MHz/T` for the proton (`g = 5.5857`, nuclear
+magneton `μ_N`), the scale of NMR and MRI; `gyromagnetic_ratio` returns
+`|γ|`. The ratio, `≈ 658`, is `(|g_e|/g_p)(m_p/m_e)`. That the
 electron's `g` is 2 and not 1 is explained by the Dirac equation
 ([advanced-quantum-mechanics, Chapter 12](../advanced-quantum-mechanics/THEORY.md#chapter-12--relativistic-quantum-mechanics-kleingordon-and-dirac));
 the Zeeman effect in atoms is in
@@ -1587,7 +1617,7 @@ compared with CODATA's own listed values:
   γ_e/γ_p = 658.211
   [PASS] electron γ/2π vs CODATA listed value (MHz/T): got 28024.95139, expected 28024.95139 (tol 0.0001)
   [PASS] proton γ/2π vs CODATA listed value (MHz/T): got 42.57747846, expected 42.57747846 (tol 1e-07)
-  [PASS] γ_e/γ_p = (|g_e|/g_p)(m_p/m_e): got 658.2106879, expected 658.2106879 (tol 1e-06)
+  [PASS] γ_e/γ_p vs CODATA γ_e/γ_p (listed ratios): got 658.2106879, expected 658.2106879 (tol 1e-05)
 ```
 
 An ESR spectrometer at 0.35 T works near 9.8 GHz (X band), and a 3 T MRI
@@ -1623,6 +1653,8 @@ scanner near 127.7 MHz.
 ### Test sketch
 
 ```python
+eps = np.zeros((3, 3, 3)); eps[0, 1, 2] = eps[1, 2, 0] = eps[2, 0, 1] = 1; eps[0, 2, 1] = eps[2, 1, 0] = eps[1, 0, 2] = -1
+th, ph = 1.1, 0.7
 for i in range(3):
     for j in range(3):
         assert np.array_equal(qm.PAULI[i] @ qm.PAULI[j], (i == j) * qm.SIGMA_0 + 1j * sum(eps[i, j, k] * qm.PAULI[k] for k in range(3)))
@@ -1875,9 +1907,12 @@ nodes. Hence
     E_n = −Z²/(2n²) hartree = −13.605693 eV · Z²/n²,
 
 independent of `l`. With `l = 0 … n − 1` and `2l + 1` values of `m`
-each, the degeneracy is `n²` (`2n²` with spin). The `l`-degeneracy is
-special to `1/r` (a conserved Runge–Lenz vector); screening in alkali
-atoms splits it. The normalized radial functions are
+each, the degeneracy is `n²` (`2n²` with spin). Among potentials that
+vanish at infinity, the `l`-degeneracy is special to `1/r` (a conserved
+Runge–Lenz vector); the isotropic oscillator of
+[Chapter 9](#chapter-9--angular-momentum-in-three-dimensions) is the other
+exception. Screening in alkali atoms splits the `l`-degeneracy. The
+normalized radial functions are
 
     R_nl(r) = √((2Z/n)³ (n − l − 1)!/(2n (n + l)!)) e^{−ρ/2} ρ^l L_{n−l−1}^{2l+1}(ρ),      ρ = 2Zr/n,
 
@@ -1960,15 +1995,16 @@ reduced mass: mu/m_e = 0.999455679, hydrogen E_1 = -13.598287 eV (shift +0.00740
   [PASS] He+ (Z = 2, infinite mass) E_1 = 4 x 13.6057 eV: got -54.42277249, expected -54.42277249 (tol 1e-07)
 ```
 
-The lines, checked against the Rydberg formula with SciPy's `R∞`, and
-converted to air with two versions of Edlén's formula (agreeing to
-`10⁻⁵` nm):
+The lines, checked against the Rydberg formula with SciPy's `R∞`. Those
+above 200 nm are converted to air with two versions of Edlén's formula
+(agreeing to `10⁻⁵` nm); Lyman α, in the vacuum ultraviolet, has only a
+vacuum wavelength, and `air_refractive_index` refuses it:
 
 ```text
 lines of hydrogen (Bohr levels with reduced mass):
-  Lyman alpha     2->1: vacuum 121.568 nm, standard air 121.512 nm (n - 1 = 4.6386e-04)
+  Lyman alpha     2->1: vacuum 121.568 nm (vacuum UV: no air wavelength)
   [PASS] Lyman alpha: 1/lambda = R_H (1/1^2 - 1/2^2) with scipy's R_inf (nm): got 121.5684456, expected 121.5684456 (tol 1e-08)
-  [PASS] Lyman alpha: air wavelength vs Edlen (1966) (nm): got 121.512081, expected 121.5120837 (tol 0.0001)
+  [PASS] Lyman alpha: air_refractive_index refuses 121.568 nm (valid from 200 nm)
   Balmer H-alpha  3->2: vacuum 656.470 nm, standard air 656.288 nm (n - 1 = 2.7625e-04)
   [PASS] Balmer H-alpha: 1/lambda = R_H (1/2^2 - 1/3^2) with scipy's R_inf (nm): got 656.4696063, expected 656.4696063 (tol 1e-08)
   [PASS] Balmer H-alpha: air wavelength vs Edlen (1966) (nm): got 656.2883061, expected 656.288315 (tol 0.0001)
@@ -2015,37 +2051,37 @@ levels recovers the `n²` degeneracy:
 log-grid radial solver, r in [1e-8, 200] a0: E_nl + 1/(2n^2) (hartree)
   1s: dx = 0.00593: -8.957e-07   dx/2: -2.089e-07   ratio 4.287   Richardson +2.00e-08   nodes 0
   [PASS] 1s: radial nodes = n - l - 1 = 0
-  [PASS] 1s: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.49999998, expected -0.5 (tol 3e-08)
+  [PASS] 1s: Richardson E - 2 r_min/n^3 = -1/(2n^2) to 1e-11 hartree: got -0.499999999999, expected -0.5 (tol 1e-11)
   2s: dx = 0.00593: -7.529e-07   dx/2: -1.864e-07   ratio 4.040   Richardson +2.50e-09   nodes 1
   [PASS] 2s: radial nodes = n - l - 1 = 1
-  [PASS] 2s: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.124999997, expected -0.125 (tol 3e-08)
+  [PASS] 2s: Richardson E - 2 r_min/n^3 = -1/(2n^2) to 1e-11 hartree: got -0.124999999998, expected -0.125 (tol 1e-11)
   3s: dx = 0.00593: -7.386e-07   dx/2: -1.841e-07   ratio 4.012   Richardson +7.44e-10   nodes 2
   [PASS] 3s: radial nodes = n - l - 1 = 2
-  [PASS] 3s: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.0555555548, expected -0.0555555556 (tol 3e-08)
+  [PASS] 3s: Richardson E - 2 r_min/n^3 = -1/(2n^2) to 1e-11 hartree: got -0.0555555555522, expected -0.0555555555556 (tol 1e-11)
   4s: dx = 0.00593: -7.351e-07   dx/2: -1.835e-07   ratio 4.005   Richardson +3.18e-10   nodes 3
   [PASS] 4s: radial nodes = n - l - 1 = 3
-  [PASS] 4s: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.0312499997, expected -0.03125 (tol 3e-08)
+  [PASS] 4s: Richardson E - 2 r_min/n^3 = -1/(2n^2) to 1e-11 hartree: got -0.0312499999942, expected -0.03125 (tol 1e-11)
   [PASS] l = 0: error ratio for dx -> dx/2, wall shift removed (second order: 4): got 4.00001, expected 4 (tol 0.01)
   2p: dx = 0.00593: -2.518e-07   dx/2: -6.295e-08   ratio 4.000   Richardson +3.59e-13   nodes 0
   [PASS] 2p: radial nodes = n - l - 1 = 0
-  [PASS] 2p: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.125, expected -0.125 (tol 3e-08)
+  [PASS] 2p: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.125, expected -0.125 (tol 1e-11)
   3p: dx = 0.00593: -4.273e-07   dx/2: -1.068e-07   ratio 4.000   Richardson +1.50e-12   nodes 1
   [PASS] 3p: radial nodes = n - l - 1 = 1
-  [PASS] 3p: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.0555555556, expected -0.0555555556 (tol 3e-08)
+  [PASS] 3p: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0555555555541, expected -0.0555555555556 (tol 1e-11)
   4p: dx = 0.00593: -5.351e-07   dx/2: -1.338e-07   ratio 4.000   Richardson +3.56e-12   nodes 2
   [PASS] 4p: radial nodes = n - l - 1 = 2
-  [PASS] 4p: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.03125, expected -0.03125 (tol 3e-08)
+  [PASS] 4p: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0312499999964, expected -0.03125 (tol 1e-11)
   [PASS] l = 1: error ratio for dx -> dx/2, wall shift removed (second order: 4): got 4.000017, expected 4 (tol 0.01)
   3d: dx = 0.00593: -1.153e-07   dx/2: -2.883e-08   ratio 4.000   Richardson +2.21e-13   nodes 0
   [PASS] 3d: radial nodes = n - l - 1 = 0
-  [PASS] 3d: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.0555555556, expected -0.0555555556 (tol 3e-08)
+  [PASS] 3d: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0555555555553, expected -0.0555555555556 (tol 1e-11)
   4d: dx = 0.00593: -2.661e-07   dx/2: -6.653e-08   ratio 4.000   Richardson +1.23e-12   nodes 1
   [PASS] 4d: radial nodes = n - l - 1 = 1
-  [PASS] 4d: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.03125, expected -0.03125 (tol 3e-08)
+  [PASS] 4d: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0312499999988, expected -0.03125 (tol 1e-11)
   [PASS] l = 2: error ratio for dx -> dx/2, wall shift removed (second order: 4): got 4.000023, expected 4 (tol 0.01)
   4f: dx = 0.00593: -6.581e-08   dx/2: -1.645e-08   ratio 4.000   Richardson +1.59e-13   nodes 0
   [PASS] 4f: radial nodes = n - l - 1 = 0
-  [PASS] 4f: Richardson E = -1/(2n^2) to 3e-8 hartree: got -0.03125, expected -0.03125 (tol 3e-08)
+  [PASS] 4f: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0312499999998, expected -0.03125 (tol 1e-11)
   [PASS] l = 3: error ratio for dx -> dx/2, wall shift removed (second order: 4): got 4.000029, expected 4 (tol 0.01)
   [PASS] 1s residual after Richardson = wall shift 2 r_min = 2e-8 hartree: got 2.000076e-08, expected 2e-08 (tol 2e-10)
   n = 1: degeneracy from the computed levels (sum of 2l + 1) = 1
@@ -2270,7 +2306,7 @@ n = 2 Stark block: <2s|z|2p0> = -3.000000 a0, eigenvalues of z: -3.000000 +0.000
   at F = 1e6 V/m the n = 2 level splits by +-3 e F a0 = +-0.1588 meV
   [PASS] <2s|z|2p0> = -3 a0 (closed form): got -3, expected -3 (tol 1e-09)
   [PASS] eigenvalues of z in n = 2: -3, 0, 0, +3 (a0)
-  [PASS] 3 e F a0 at 1 MV/m (meV): got 0.1587531632, expected 0.1587531632 (tol 1e-12)
+  [PASS] max eigenvalue x e F at 1 MV/m (meV) vs 3 a0 F, a0 = hbar^2/(k_e m_e e^2): got 0.1587531632, expected 0.1587531632 (tol 1e-09)
 ```
 
 The variational bounds, and the wave-function test of the last section:
@@ -2475,8 +2511,8 @@ two particles in a box of width L = 1, states n = 1 and n = 2: <(x1 - x2)^2> / L
   [PASS] Slater determinant with a repeated orbital vanishes
 ```
 
-The bosons sit 0.20 L apart on average and the fermions 0.41 L, against
-0.32 L for distinguishable particles, with the same orbitals and no
+The bosons have an rms separation of 0.20 L and the fermions 0.41 L,
+against 0.32 L for distinguishable particles, with the same orbitals and no
 interaction.
 
 Entanglement, computed two ways: from the SVD of the coefficient matrix,

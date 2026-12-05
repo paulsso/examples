@@ -13,12 +13,7 @@ units) inside the calculations, as each function's docstring says.
 
 import numpy as np
 from scipy import constants as sc
-from scipy import linalg
-from scipy import integrate, optimize
-from scipy import optimize
-from scipy import special
-from scipy import integrate
-from scipy import sparse
+from scipy import integrate, linalg, optimize, sparse, special
 from scipy.sparse.linalg import eigsh
 
 # --- Physical constants (CODATA 2022, via scipy.constants) ------------------
@@ -54,6 +49,18 @@ def fd_hamiltonian(potential, h, mass=1.0, hbar=1.0):
     return np.diag(v + 2 * t) - t * np.eye(n, k=1) - t * np.eye(n, k=-1)
 
 
+def _fd_lowest_levels(potential, h, k=None, mass=1.0, hbar=1.0, vectors=False):
+    """Lowest k eigenvalues (all if k is None), and with vectors=True the
+    eigenvectors, of fd_hamiltonian(potential, h, mass, hbar). The matrix is
+    tridiagonal, so its two diagonals go straight to linalg.eigh_tridiagonal
+    (O(n·k), no dense n × n matrix)."""
+    v = np.asarray(potential, dtype=float)
+    t = hbar**2 / (2 * mass * h**2)
+    select, rng = ("a", None) if k is None else ("i", (0, k - 1))
+    return linalg.eigh_tridiagonal(v + 2 * t, np.full(v.size - 1, -t), eigvals_only=not vectors,
+                                   select=select, select_range=rng)
+
+
 def eigenstates(hamiltonian, k=None, h=None):
     """Lowest k eigenvalues and eigenvectors (columns) of a Hermitian matrix.
     With the grid spacing h, eigenvectors are normalized so sum |ψ|² h = 1."""
@@ -66,7 +73,9 @@ def eigenstates(hamiltonian, k=None, h=None):
 
 
 def evolve(hamiltonian, psi0, t, hbar=1.0):
-    """ψ(t) = exp(-iHt/ħ) ψ(0) through the eigendecomposition of H."""
+    """ψ(t) = exp(-iHt/ħ) ψ(0) through the eigendecomposition of H. It
+    re-diagonalizes H on every call; for many time steps build
+    unitary_propagator(H, dt) once and apply it repeatedly."""
     w, v = linalg.eigh(hamiltonian)
     return v @ (np.exp(-1j * w * t / hbar) * (v.conj().T @ psi0))
 
@@ -123,6 +132,16 @@ SIGMA_X = np.array([[0, 1], [1, 0]], dtype=complex)
 SIGMA_Y = np.array([[0, -1j], [1j, 0]], dtype=complex)
 SIGMA_Z = np.array([[1, 0], [0, -1]], dtype=complex)
 PAULI = (SIGMA_X, SIGMA_Y, SIGMA_Z)
+
+
+def _polar_unit(theta, phi):
+    """Unit vector (sin θ cos φ, sin θ sin φ, cos θ); angles in radians."""
+    return (np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi), np.cos(theta))
+
+
+def _n_sigma(n):
+    """n·σ = n_x σ_x + n_y σ_y + n_z σ_z for a 3-vector n, as a 2×2 matrix."""
+    return sum(ni * s for ni, s in zip(n, PAULI))
 
 # ============================================================================
 #  Chapter 1 — Why Quantum: Planck, Photons and de Broglie Waves
@@ -428,10 +447,7 @@ def finite_well_fd_energies(a, v0, box_length, n, k=None, edge_average=True, mas
     (spacing box_length/(n+1)). The matrix is tridiagonal, so its eigenvalues
     come from linalg.eigh_tridiagonal in O(n·k). Returns (energies, h)."""
     x, h = grid(n, box_length)
-    ham = fd_hamiltonian(finite_well_potential(x, a, v0, edge_average), h, mass, hbar)
-    select, rng = ("a", None) if k is None else ("i", (0, k - 1))
-    w = linalg.eigh_tridiagonal(np.diag(ham).copy(), np.diag(ham, 1).copy(),
-                                eigvals_only=True, select=select, select_range=rng)
+    w = _fd_lowest_levels(finite_well_potential(x, a, v0, edge_average), h, k, mass, hbar)
     return w, h
 
 
@@ -609,9 +625,10 @@ def unitary_propagator(hamiltonian, t, hbar=1.0):
 
 def rabi_hamiltonian(rabi, detuning, hbar=1.0):
     """Two-level Hamiltonian in the rotating frame (rotating-wave approximation),
-    H = (ħ/2) [[−Δ, Ω], [Ω, Δ]] in the basis (|g⟩, |e⟩). Ω and Δ are angular
-    frequencies (rad per time unit); H is in units of ħ × that rate."""
-    return 0.5 * hbar * np.array([[-detuning, rabi], [rabi, detuning]], dtype=complex)
+    H = (ħ/2)(Ωσx + Δσz) = (ħ/2) [[Δ, Ω], [Ω, −Δ]] in the basis (|g⟩, |e⟩),
+    with the detuning Δ = ω − ω₀ (drive minus transition frequency). Ω and Δ
+    are angular frequencies (rad per time unit); H is in units of ħ × that rate."""
+    return 0.5 * hbar * np.array([[detuning, rabi], [rabi, -detuning]], dtype=complex)
 
 
 def rabi_probability(t, rabi, detuning):
@@ -649,6 +666,8 @@ def fix_eigenvector_gauge(vectors):
 
 MU_B = sc.physical_constants["Bohr magneton"][0]        # J/T
 MU_N = sc.physical_constants["nuclear magneton"][0]     # J/T
+G_ELECTRON = sc.physical_constants["electron g factor"][0]   # ≈ −2.00231930
+G_PROTON = sc.physical_constants["proton g factor"][0]       # ≈ 5.58569469
 
 
 def spin_operators(hbar=1.0):
@@ -670,16 +689,14 @@ def bloch_vector(state):
 
 def spin_projector(theta, phi):
     """Projector |n̂+⟩⟨n̂+| = (1 + n̂·σ)/2 for the '+' outcome along n̂ (radians)."""
-    n = (np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi), np.cos(theta))
-    return 0.5 * (SIGMA_0 + sum(ni * s for ni, s in zip(n, PAULI)))
+    return 0.5 * (SIGMA_0 + _n_sigma(_polar_unit(theta, phi)))
 
 
 def spin_rotation(angle, axis):
     """Rotation of a spinor by `angle` (radians) about the unit vector `axis`,
     R = exp(−i angle n̂·σ/2) = cos(angle/2) − i sin(angle/2) n̂·σ."""
     n = np.asarray(axis, dtype=float) / np.linalg.norm(axis)
-    n_sigma = sum(ni * s for ni, s in zip(n, PAULI))
-    return np.cos(angle / 2) * SIGMA_0 - 1j * np.sin(angle / 2) * n_sigma
+    return np.cos(angle / 2) * SIGMA_0 - 1j * np.sin(angle / 2) * _n_sigma(n)
 
 
 def gyromagnetic_ratio(g_factor, magneton):
@@ -762,9 +779,7 @@ def radial_levels_uniform(potential, l, r_max, n, k=5, mass=1.0, hbar=1.0):
     ħ and m (default ħ = m = 1). Returns (energies, eigenvectors, r, h)."""
     r, h = grid(n, r_max, centered=False)
     v = potential(r) + centrifugal_potential(l, r, mass, hbar)
-    ham = fd_hamiltonian(v, h, mass, hbar)              # tridiagonal: use the fast solver
-    w, vec = linalg.eigh_tridiagonal(np.diag(ham), np.diag(ham, 1),
-                                     select="i", select_range=(0, k - 1))
+    w, vec = _fd_lowest_levels(v, h, k, mass, hbar, vectors=True)
     return w, vec / np.sqrt(h), r, h
 
 
@@ -809,8 +824,13 @@ def hydrogen_line_nm(n_lower, n_upper, z=1, nuclear_mass=M_P):
 def air_refractive_index(vacuum_nm):
     """Refractive index of standard dry air (15 °C, 101.325 kPa, 0.045 %
     CO₂) from the vacuum wavelength in nm: the Edlén formula as revised by
-    Birch & Downs and adopted by the IAU (Morton 2000). Valid 200 nm–2 μm."""
-    s2 = (1e3 / np.asarray(vacuum_nm, dtype=float)) ** 2          # (1/μm)²
+    Birch & Downs and adopted by the IAU (Morton 2000). Valid 200 nm–2 μm;
+    raises ValueError below 200 nm (vacuum UV, where tables quote vacuum
+    wavelengths and the formula does not apply)."""
+    vacuum_nm = np.asarray(vacuum_nm, dtype=float)
+    if np.any(vacuum_nm < 200):
+        raise ValueError("air_refractive_index: valid from 200 nm; below that, use vacuum wavelengths")
+    s2 = (1e3 / vacuum_nm) ** 2                                  # (1/μm)²
     return 1 + 8.34254e-5 + 2.406147e-2 / (130 - s2) + 1.5998e-4 / (38.9 - s2)
 
 
@@ -820,7 +840,6 @@ def hydrogen_radial_function(n, l, r, z=1):
         R_nl = √((2Z/n)³ (n−l−1)!/(2n (n+l)!)) e^(−ρ/2) ρ^l L_(n−l−1)^(2l+1)(ρ),
     ρ = 2Zr/n. Vectorized over r."""
     from math import factorial
-    from scipy import special
     rho = 2 * z * np.asarray(r, dtype=float) / n
     norm = np.sqrt((2 * z / n) ** 3 * factorial(n - l - 1) / (2 * n * factorial(n + l)))
     return norm * np.exp(-rho / 2) * rho**l * special.eval_genlaguerre(n - l - 1, 2 * l + 1, rho)
@@ -891,7 +910,7 @@ def oscillator_basis_xp(size, omega=1.0):
 def quartic_oscillator_levels(lam, omega2=1.0, size=120, basis_omega=None, k=4):
     """Lowest k levels of H = p²/2 + ω²x²/2 + λx⁴ (ħ = m = 1) by exact
     diagonalization in a truncated oscillator basis of frequency Ω
-    (default: Ω = 1, or Ω = λ^(1/3) when ω² = 0, the pure quartic). Matrix
+    (default: Ω = 1, or Ω = 2λ^(1/3) when ω² = 0, the pure quartic). Matrix
     products are built at size + 4 so the kept block is exact."""
     if basis_omega is None:
         basis_omega = 1.0 if omega2 > 0 else 2 * lam ** (1 / 3)
@@ -1008,8 +1027,7 @@ def quartic_ground_state_on_grid(lam, omega2=1.0, n=3000, length=12.0):
     finite-difference Hamiltonian on n points of [−L/2, L/2] (error O(h²)).
     Returns (x, h, ψ, E₀) with Σ ψ² h = 1 and ψ > 0."""
     x, h = grid(n, length)
-    ham = fd_hamiltonian(omega2 * x**2 / 2 + lam * x**4, h)
-    w, v = linalg.eigh_tridiagonal(np.diag(ham), np.diag(ham, 1), select="i", select_range=(0, 0))
+    w, v = _fd_lowest_levels(omega2 * x**2 / 2 + lam * x**4, h, k=1, vectors=True)
     psi = v[:, 0] / np.sqrt(h)
     return x, h, psi * np.sign(psi[n // 2]), float(w[0])
 
@@ -1083,8 +1101,7 @@ def singlet_state():
 def spin_observable(theta, phi=0.0):
     """n·σ for the unit vector n at polar angle θ and azimuth φ (radians):
     the ±1-valued spin measurement along n, as a 2 × 2 matrix."""
-    n = (np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi), np.cos(theta))
-    return sum(c * s for c, s in zip(n, PAULI))
+    return _n_sigma(_polar_unit(theta, phi))
 
 
 def spin_correlation(state, theta_a, theta_b):

@@ -32,8 +32,8 @@ def check(label: str, ok: bool) -> None:
     print(f"  [{'PASS' if ok else 'FAIL'}] {label}")
 
 
-def check_close(label: str, got: float, want: float, tol: float) -> None:
-    check(f"{label}: got {got:.10g}, expected {want:.10g} (tol {tol:.2g})", abs(got - want) <= tol)
+def check_close(label: str, got: float, want: float, tol: float, digits: int = 10) -> None:
+    check(f"{label}: got {got:.{digits}g}, expected {want:.{digits}g} (tol {tol:.2g})", abs(got - want) <= tol)
 
 
 def exercise_answers() -> None:
@@ -112,7 +112,10 @@ def chapter_1():
     spacing = float(np.mean(np.diff(peaks)))
     print(f"  fringe spacing from the computed pattern: {spacing * 1e3:.4f} mm;"
           f" lambda L/d = {course.fringe_spacing(lam, d, screen) * 1e3:.4f} mm")
-    check_close("mean peak spacing [mm] vs lambda L / d", spacing * 1e3, lam * screen / d * 1e3, 2e-4)
+    # peaks at y_m = L tan(theta_m), sin(theta_m) = m lambda/d; the window holds m = -4..4,
+    # so the mean spacing is exactly y_4/4 (the excess over lambda L/d is tan vs sin)
+    exact = screen * math.tan(math.asin(4 * lam / d)) / 4
+    check_close("mean peak spacing [mm] vs L tan(asin(4 lambda/d))/4", spacing * 1e3, exact * 1e3, 2e-5)
 
     exercise_answers()
     lam_sun = b / t_sun
@@ -123,11 +126,16 @@ def chapter_1():
           f" nu = {nu_peak / 1e12:.1f} THz, c/nu = {lam_nu * 1e9:.0f} nm")
     check_close("ex1: lambda_max(5772 K) [nm]", lam_sun * 1e9, 502.04, 0.01)
     check_close("ex1: x for B_nu vs 3 + W0(-3 e^-3)", x3, 3 + lambertw(-3 * math.exp(-3)).real, 1e-12)
-    check_close("ex1: c/nu_max [nm] = (x5/x3) lambda_max", lam_nu * 1e9, lam_sun * 1e9 * x5 / x3, 1e-9)
+    # independent route: maximize B_nu itself numerically
+    nu_num = optimize.minimize_scalar(lambda f: -course.planck_radiance_nu(f * 1e14, t_sun),
+                                      bracket=(3.0, 3.4, 3.8), tol=1e-12).x * 1e14
+    check_close("ex1: c/nu_max [nm] vs c/(numerical maximum of B_nu)", lam_nu * 1e9,
+                sc.c / nu_num * 1e9, 1e-3)
     lam_n = float(course.de_broglie_wavelength(0.0253, mass=sc.m_n))
     print(f"  ex3: thermal neutron 0.0253 eV: lambda = {lam_n * 1e9:.4f} nm")
-    check_close("ex3: neutron lambda [nm] vs h/sqrt(2 m_n K)", lam_n * 1e9,
-                sc.h / math.sqrt(2 * sc.m_n * 0.0253 * sc.e) * 1e9, 1e-12)
+    mnc2 = sc.physical_constants["neutron mass energy equivalent in MeV"][0] * 1e6
+    check_close("ex3: neutron lambda [nm] vs hc/sqrt(2 m_n c^2 K)", lam_n * 1e9,
+                hc_ev_nm / math.sqrt(2 * mnc2 * 0.0253), 1e-12)
     check_close("ex3: neutron lambda [nm] vs 0.1798", lam_n * 1e9, 0.1798, 1e-4)
     print(f"  ex4: hc/lambda = 100 eV  ->  lambda = {hc_ev_nm / 100:.2f} nm,"
           f" photon at 100 eV vs electron: ratio {hc_ev_nm / 100 / (lam100 * 1e9):.1f}")
@@ -235,6 +243,14 @@ def chapter_2():
     check_close("ex4: h_max = sqrt(6e-3)/k0", h_max, 0.03873, 1e-5)
     check("ex4: sin(k0 h)/(k0 h) at h = 0.038 is within 0.1% of 1",
           abs(math.sin(k0 * 0.038) / (k0 * 0.038) - 1) < 1e-3)
+    # the packet's speed carries the extra factor exp(-h^2/(8 sigma0^2))
+    h_pk = math.sqrt(1e-3 / (k0**2 / 6 + 1 / (8 * sigma0**2)))
+    from scipy import optimize
+    h_exact = optimize.brentq(lambda hh: math.sin(k0 * hh) / (k0 * hh)
+                              * math.exp(-hh**2 / (8 * sigma0**2)) - (1 - 1e-3), 1e-3, 0.1, xtol=1e-14)
+    print(f"  ex4: sigma0 = {sigma0:g} packet: (k0^2/6 + 1/(8 sigma0^2)) h^2 < 1e-3 needs h < {h_pk:.4f}")
+    check_close("ex4: packet h_max vs root of sin(k0 h)/(k0 h) exp(-h^2/8) = 0.999", h_pk, h_exact, 1e-4)
+    check_close("ex4: packet h_max vs 0.0355", h_pk, 0.0355, 5e-5)
 
 def chapter_3():
     print("--- 3.1 The Gaussian saturates Robertson's bound (hbar = 1)")
@@ -282,7 +298,8 @@ def chapter_3():
     check_close("FD product at n = 399 vs sqrt(pi^2/12 - 1/2)", errs_fd[2] + want, want, 2e-6)
     check_close("FD error ratio -> 4", round(r_fd, 6), 4.0, 0.01)
     check_close("FFT error ratio -> 2 (kink at the walls: |phi|^2 ~ p^-4)", round(r_fft, 6), 2.0, 0.05)
-    check("box product 0.568 exceeds the Gaussian's 0.5", want > 0.5 and abs(want - 0.567862) < 5e-7)
+    check("box product 0.568 exceeds the Gaussian's 0.5",
+          errs_fd[2] + want > 0.5 and abs(errs_fd[2] + want - 0.567862) < 5e-6)
 
     print("--- 3.3 [x, p] on a grid (n = 199, L = 20, h = 0.1)")
     xg, h = course.grid(199, 20.0)
@@ -423,7 +440,7 @@ def chapter_4():
     de = 3 * e1
     lam = course.H_PLANCK * course.C_LIGHT / (de * course.EV)
     print(f"  ex1: E_2 - E_1 = {de:.5f} eV, photon wavelength {lam * 1e9:.1f} nm")
-    check_close("ex1: wavelength [nm] = 8 m c L^2 / (3 h)", lam * 1e9,
+    check_close("ex1: wavelength [nm] = 8 m c L^2 / (3 h) (the answer's formula; E_1 is checked in 4.1)", lam * 1e9,
                 8 * course.M_E * course.C_LIGHT * 1e-18 / (3 * course.H_PLANCK) * 1e9, 1e-6)
     e_weak = course.finite_well_energies(1.0, 0.005)
     print(f"  ex2: z0 = 0.1 (a = 1, V0 = 0.005): E = {e_weak[0]:.5e}; delta limit -z0^4/2 = {-0.1**4 / 2:.5e};"
@@ -433,7 +450,12 @@ def chapter_4():
     n_e = len(course.finite_well_energies(0.5e-9, 10 * course.EV, mass=course.M_E, hbar=course.HBAR))
     print(f"  ex3: electron, depth 10 eV, width 1 nm: z0 = {z0_e:.4f}, {n_e} bound states")
     check("ex3: root count = ceil(2 z0/pi) = 6", n_e == course.finite_well_bound_count(z0_e) == 6)
-    check_close("ex3: z0 = a sqrt(2 m V0)/hbar", z0_e, 0.5e-9 * math.sqrt(2 * course.M_E * 10 * course.EV) / course.HBAR, 1e-12)
+    # independent route: z0 = a sqrt(2 mc^2 V0)/(hbar c) with CODATA mc^2 [eV] and hbar c [eV nm]
+    from scipy.constants import physical_constants as pc
+    mc2_ev = pc["electron mass energy equivalent in MeV"][0] * 1e6
+    hbarc_ev_nm = pc["reduced Planck constant times c in MeV fm"][0]
+    check_close("ex3: z0 vs (0.5 nm) sqrt(2 mc^2 V0)/(hbar c)", z0_e,
+                0.5 * math.sqrt(2 * mc2_ev * 10) / hbarc_ev_nm, 1e-9)
 
 def chapter_5():
     from scipy import special, stats
@@ -598,6 +620,17 @@ def chapter_6():
           f"WKB {t_wkb:.6e} (exact/WKB {t_exact / t_wkb:.4f})")
     check_close("staircase transfer matrix / exact sech² formula", t_stair / t_exact, 1.0, 1e-5)
     check_close("wkb_transmission / closed-form WKB exponent", t_wkb / t_wkb_closed, 1.0, 1e-6)
+    # the factor exact/WKB barely depends on E: it comes from the -1/4 in s
+    def sech2_ratio(en):
+        kk = math.sqrt(2 * en)
+        sh2 = math.sinh(np.pi * kk / al) ** 2
+        return sh2 / (sh2 + math.cosh(np.pi * s) ** 2) / math.exp(-2 * np.pi * (math.sqrt(2 * v0) - kk) / al)
+    ratios = [sech2_ratio(en) for en in (0.1, 0.3, 0.5)]
+    approx = math.exp(np.pi * al / (4 * math.sqrt(2 * v0)))
+    print(f"  exact/WKB at E = 0.1, 0.3, 0.5: {ratios[0]:.4f}, {ratios[1]:.4f}, {ratios[2]:.4f};"
+          f" exp(pi alpha/(4 sqrt(2 V0))) = {approx:.4f}")
+    check("exact/WKB within 0.01 of exp(pi alpha/(4 sqrt(2 V0))) at E = 0.1, 0.3, 0.5",
+          max(abs(r - approx) for r in ratios) < 0.01)
 
     # --- (d) resonant tunneling through two barriers (V₀ = 1, widths 2, gap 3)
     def t_double(en):
@@ -630,11 +663,12 @@ def chapter_6():
     t_top = float(course.barrier_transmission(1.0, 1.0, 1.0))
     t_near = course.transfer_matrix_scattering(1.0 + 1e-7, [0.0, 1.0], [0.0, 1.0, 0.0])[1]
     print(f"  2. E = V0 = 1, a = 1: T = {t_top:.6f} (transfer matrix at E = V0 + 1e-7: {t_near:.6f})")
-    check_close("2. T(E = V0) = 1/(1 + V0a²/2) = 2/3", t_top, 2 / 3, 1e-14)
+    check_close("2. barrier_transmission's E = V0 branch: 1/(1 + V0a²/2) = 2/3", t_top, 2 / 3, 1e-14)
     check_close("2. transfer matrix approaches the limit", t_near, 2 / 3, 5e-8)
     half = math.exp(2 * kappa_stm * 0.5e-10)
     print(f"  3. STM: 0.5 Å closer multiplies the current by {half:.3f}")
-    check_close("3. factor per 0.5 Å = √(factor per Å)", half, math.sqrt(math.exp(2 * kappa_stm * 1e-10)), 1e-12)
+    check_close("3. factor per 0.5 Å vs exp(2κ·0.5 Å), κ = √(φ/(Ry·a0²))", half,
+                math.exp(math.sqrt(4.5 / ry_a0sq) * 1.0), 1e-9)
 
 def chapter_7():
     from scipy import linalg
@@ -800,7 +834,9 @@ def chapter_8():
                 sc.physical_constants["electron gyromag. ratio in MHz/T"][0], 1e-4)
     check_close("proton γ/2π vs CODATA listed value (MHz/T)", f_p / 1e6,
                 sc.physical_constants["proton gyromag. ratio in MHz/T"][0], 1e-7)
-    check_close("γ_e/γ_p = (|g_e|/g_p)(m_p/m_e)", gam_e / gam_p, abs(g_e) / g_p * course.M_P / course.M_E, 1e-6)
+    check_close("γ_e/γ_p vs CODATA γ_e/γ_p (listed ratios)", gam_e / gam_p,
+                sc.physical_constants["electron gyromag. ratio"][0]
+                / sc.physical_constants["proton gyromag. ratio"][0], 1e-5)
 
     exercise_answers()
     p_tilt = float(abs(np.vdot(course.spin_state(np.radians(120), 0.0), up)) ** 2)
@@ -922,9 +958,6 @@ def chapter_10():
     from scipy import constants as sc
     from scipy import integrate
 
-    def _near(label, got, want, tol, digits=7):
-        check(f"{label}: got {got:.{digits}g}, expected {want:.{digits}g} (tol {tol:.2g})", abs(got - want) <= tol)
-
     # --- scales: Bohr radius and Rydberg energy from the SI formulas ----------
     k_e = 1 / (4 * math.pi * sc.epsilon_0)
     a0_si = course.HBAR**2 / (k_e * course.M_E * course.E_CHARGE**2)
@@ -947,9 +980,20 @@ def chapter_10():
     print("lines of hydrogen (Bohr levels with reduced mass):")
     for name, lo, up in (("Lyman alpha", 1, 2), ("Balmer H-alpha", 2, 3), ("Balmer H-beta", 2, 4)):
         lam = course.hydrogen_line_nm(lo, up)
+        r_h = sc.Rydberg / (1 + sc.m_e / sc.m_p)
+        if lam < 200:                                        # vacuum UV: no air wavelength
+            print(f"  {name:15s} {up}->{lo}: vacuum {lam:.3f} nm (vacuum UV: no air wavelength)")
+            check_close(f"{name}: 1/lambda = R_H (1/{lo}^2 - 1/{up}^2) with scipy's R_inf (nm)", lam,
+                        1e9 / (r_h * (1 / lo**2 - 1 / up**2)), 1e-8)
+            try:
+                course.air_refractive_index(lam)
+                refused = False
+            except ValueError:
+                refused = True
+            check(f"{name}: air_refractive_index refuses {lam:.3f} nm (valid from 200 nm)", refused)
+            continue
         n_air = course.air_refractive_index(lam)
         print(f"  {name:15s} {up}->{lo}: vacuum {lam:.3f} nm, standard air {lam / n_air:.3f} nm (n - 1 = {n_air - 1:.4e})")
-        r_h = sc.Rydberg / (1 + sc.m_e / sc.m_p)
         check_close(f"{name}: 1/lambda = R_H (1/{lo}^2 - 1/{up}^2) with scipy's R_inf (nm)", lam,
                     1e9 / (r_h * (1 / lo**2 - 1 / up**2)), 1e-8)
         s2 = (1e3 / lam) ** 2                                # Edlen (1966), an older fit
@@ -975,6 +1019,8 @@ def chapter_10():
         e1, u1, r1, dx1 = course.radial_levels_log(coulomb, l, k=4 - l if l < 3 else 1, n=3999)
         e2, u2, r2, dx2 = course.radial_levels_log(coulomb, l, k=4 - l if l < 3 else 1, n=7999)
         sols[l] = e2
+        if l == 0:
+            e1_1s, e2_1s = e1[0], e2[0]
         exact = -0.5 / np.arange(l + 1, l + 1 + e1.size) ** 2
         rich = (4 * e2 - e1) / 3
         for i in range(e1.size):
@@ -984,15 +1030,18 @@ def chapter_10():
                   f"   ratio {(e1[i] - exact[i]) / (e2[i] - exact[i]):.3f}   Richardson {rich[i] - exact[i]:+.2e}"
                   f"   nodes {nodes}")
             check(f"{nn}{'spdf'[l]}: radial nodes = n - l - 1 = {nn - l - 1}", nodes == nn - l - 1)
-            _near(f"{nn}{'spdf'[l]}: Richardson E = -1/(2n^2) to 3e-8 hartree", rich[i], exact[i], 3e-8, 9)
+            if l == 0:      # s waves keep the hard-wall shift 2 r_min/n^3 (see below)
+                check_close(f"{nn}s: Richardson E - 2 r_min/n^3 = -1/(2n^2) to 1e-11 hartree",
+                            rich[i] - 2e-8 / nn**3, exact[i], 1e-11, digits=12)
+            else:
+                check_close(f"{nn}{'spdf'[l]}: Richardson E = -1/(2n^2) to 1e-11 hartree",
+                            rich[i], exact[i], 1e-11, digits=12)
         wall = 2e-8 / (l + 1) ** 3 if l == 0 else 0.0       # hard wall at r_min (s waves only)
-        _near(f"l = {l}: error ratio for dx -> dx/2, wall shift removed (second order: 4)",
-                    (e1[0] - exact[0] - wall) / (e2[0] - exact[0] - wall), 4.0, 0.01)
+        check_close(f"l = {l}: error ratio for dx -> dx/2, wall shift removed (second order: 4)",
+                    (e1[0] - exact[0] - wall) / (e2[0] - exact[0] - wall), 4.0, 0.01, digits=7)
     # the residual after Richardson is the hard wall at r_min: (1/2) u'(0)^2 r_min = 2 r_min/n^3
-    e1, _, _, _ = course.radial_levels_log(coulomb, 0, k=1, n=3999)
-    e2, _, _, _ = course.radial_levels_log(coulomb, 0, k=1, n=7999)
-    _near("1s residual after Richardson = wall shift 2 r_min = 2e-8 hartree",
-                (4 * e2[0] - e1[0]) / 3 + 0.5, 2e-8, 2e-10)
+    check_close("1s residual after Richardson = wall shift 2 r_min = 2e-8 hartree",
+                (4 * e2_1s - e1_1s) / 3 + 0.5, 2e-8, 2e-10, digits=7)
     levels = sorted((round(e, 5), 2 * l + 1) for l, es in sols.items() for e in es)
     for n in range(1, 5):
         deg = sum(g for e, g in levels if abs(e + 0.5 / n**2) < 1e-5)
@@ -1038,9 +1087,6 @@ def chapter_11():
     from scipy import optimize
     from scipy import constants as sc
 
-    def _near(label, got, want, tol, digits=7):
-        check(f"{label}: got {got:.{digits}g}, expected {want:.{digits}g} (tol {tol:.2g})", abs(got - want) <= tol)
-
     # --- Rayleigh-Schrodinger series for H = p^2/2 + x^2/2 + lam x^4 ----------
     order = 25
     size = 4 * order + 2                                 # x^4 reaches 4 quanta per order
@@ -1054,7 +1100,7 @@ def chapter_11():
     k = order
     bw = (-1) ** (k + 1) * math.sqrt(6) / math.pi**1.5 * 3**k * math.gamma(k + 0.5) * (1 - 95 / (72 * k))
     print(f"  c{k} = {c[k]:.6e}; Bender-Wu large-order formula {bw:.6e} (ratio {c[k] / bw:.4f})")
-    _near(f"c_{k} / Bender-Wu asymptotics (factorial growth, alternating)", c[k] / bw, 1.0, 0.01)
+    check_close(f"c_{k} / Bender-Wu asymptotics (factorial growth, alternating)", c[k] / bw, 1.0, 0.01, digits=7)
 
     # --- exact diagonalization vs second order --------------------------------
     print("ground energy: exact diagonalization (100 and 200 states) vs 1/2 + 3lam/4 - 21lam^2/8")
@@ -1083,13 +1129,15 @@ def chapter_11():
     zmat = course.stark_matrix_n2()
     w = np.linalg.eigvalsh(zmat)
     field = 1e6                                          # V/m
-    shift_mev = 3 * course.A0 * field * 1e3              # e F a0 in eV is F a0 numerically
+    shift_mev = w.max() * course.A0 * field * 1e3        # e F z in eV is F z numerically
     print(f"n = 2 Stark block: <2s|z|2p0> = {zmat[0, 1]:.6f} a0, eigenvalues of z: "
           + " ".join(f"{round(e, 6) + 0.0:+.6f}" for e in w))
     print(f"  at F = 1e6 V/m the n = 2 level splits by +-3 e F a0 = +-{shift_mev:.4f} meV")
     check_close("<2s|z|2p0> = -3 a0 (closed form)", zmat[0, 1], -3.0, 1e-9)
     check("eigenvalues of z in n = 2: -3, 0, 0, +3 (a0)", np.allclose(w, [-3, 0, 0, 3], atol=1e-9))
-    check_close("3 e F a0 at 1 MV/m (meV)", shift_mev, 3 * sc.physical_constants["Bohr radius"][0] * 1e9, 1e-12)
+    a0_si = sc.hbar**2 * 4 * math.pi * sc.epsilon_0 / (sc.m_e * sc.e**2)     # hbar^2/(k_e m_e e^2)
+    check_close("max eigenvalue x e F at 1 MV/m (meV) vs 3 a0 F, a0 = hbar^2/(k_e m_e e^2)", shift_mev,
+                3 * a0_si * field * 1e3, 1e-9)
 
     # --- the variational principle with a Gaussian trial ----------------------
     print("Gaussian trial psi ~ exp(-a x^2):")
@@ -1097,8 +1145,8 @@ def chapter_11():
     e_q_exact = course.quartic_oscillator_levels(1.0, omega2=0.0, size=200, k=1)[0]
     print(f"  H = p^2/2 + x^4:        a* = {a_q:.6f}, E = {e_q:.6f}, exact {e_q_exact:.6f} "
           f"(+{100 * (e_q / e_q_exact - 1):.2f}%)")
-    _near("pure quartic: a* = (3/4)^(1/3)", a_q, 0.75 ** (1 / 3), 1e-7)
-    _near("pure quartic: E* = (3/4)^(4/3)", e_q, 0.75 ** (4 / 3), 1e-12, 10)
+    check_close("pure quartic: a* = (3/4)^(1/3)", a_q, 0.75 ** (1 / 3), 1e-7, digits=7)
+    check_close("pure quartic: E* = (3/4)^(4/3)", e_q, 0.75 ** (4 / 3), 1e-12)
     check_close("pure quartic: exact E_0 vs the literature value 0.667986259", e_q_exact, 0.667986259, 1e-9)
     a_a, e_a = course.gaussian_variational_ground(0.1)
     print(f"  H = p^2/2 + x^2/2 + 0.1x^4: a* = {a_a:.6f}, E = {e_a:.6f}, exact {e01:.6f} "
@@ -1110,13 +1158,13 @@ def chapter_11():
     xg, h, psi, e_grid = course.quartic_ground_state_on_grid(1.0, omega2=0.0)
     trial = (2 * a_q / math.pi) ** 0.25 * np.exp(-a_q * xg**2)
     fid = (np.sum(trial * psi) * h) ** 2
-    e2_grid = course.quartic_oscillator_levels(1.0, omega2=0.0, size=200, k=3)[2]
+    e2_basis = course.quartic_oscillator_levels(1.0, omega2=0.0, size=200, k=3)[2]
     tail = lambda f: np.sum(f[np.abs(xg) > 2] ** 2) * h
     print(f"  quartic: |<trial|exact>|^2 = {fid:.5f}; Eckart bound 1 - F <= (E - E0)/(E2 - E0) = "
-          f"{(e_q - e_q_exact) / (e2_grid - e_q_exact):.5f}")
+          f"{(e_q - e_q_exact) / (e2_basis - e_q_exact):.5f}")
     print(f"  P(|x| > 2): exact {tail(psi):.3e}, trial {tail(trial):.3e} (x{tail(trial) / tail(psi):.1f})")
     check_close("grid ground state agrees with the basis result", e_grid, e_q_exact, 5e-6)
-    check("Eckart: 1 - F <= (E_trial - E0)/(E2 - E0)", 1 - fid <= (e_q - e_q_exact) / (e2_grid - e_q_exact))
+    check("Eckart: 1 - F <= (E_trial - E0)/(E2 - E0)", 1 - fid <= (e_q - e_q_exact) / (e2_basis - e_q_exact))
     check("the 2% energy error hides a tail probability off by a factor > 10", tail(trial) / tail(psi) > 10)
 
     # --- helium ---------------------------------------------------------------
@@ -1142,7 +1190,7 @@ def chapter_11():
     print(f"  exact nonrelativistic:                 {e_exact:.6f}  {e_exact * he:.2f} eV")
     print(f"  measured (24.587 + 54.418 eV):        {e_meas / he:.6f}  {e_meas:.3f} eV")
     print(f"  correlation energy E_exact - E_HF = {e_exact - e_hf:.5f} hartree = {(e_exact - e_hf) * he:.3f} eV")
-    _near("variational minimum at zeta = Z - 5/16 = 27/16", res.x, 27 / 16, 1e-7)
+    check_close("variational minimum at zeta = Z - 5/16 = 27/16", res.x, 27 / 16, 1e-7, digits=7)
     check_close("E_var = -(27/16)^2 hartree", e_var, -(27 / 16) ** 2, 1e-14)
     check_close("E_var = -77.49 eV as quoted", e_var * he, -77.49, 0.005)
     check_close("first order = -Z^2 + 5Z/8 = -2.75 hartree (-74.83 eV)", e_pt1 * he, -2.75 * he, 1e-12)
@@ -1159,19 +1207,16 @@ def chapter_11():
     res_h = optimize.minimize_scalar(lambda al: 1.5 * al - 2 * math.sqrt(2 * al / math.pi),
                                      bounds=(0.01, 2), method="bounded", options={"xatol": 1e-10})
     print(f"  Ex 3: Gaussian trial for hydrogen: alpha* = {res_h.x:.6f}, E = {res_h.fun:.6f} hartree")
-    _near("Ex 3: alpha* = 8/(9 pi)", res_h.x, 8 / (9 * math.pi), 1e-7)
-    _near("Ex 3: E = -4/(3 pi)", res_h.fun, -4 / (3 * math.pi), 1e-12, 10)
+    check_close("Ex 3: alpha* = 8/(9 pi)", res_h.x, 8 / (9 * math.pi), 1e-7, digits=7)
+    check_close("Ex 3: E = -4/(3 pi)", res_h.fun, -4 / (3 * math.pi), 1e-12)
     zeta_h = optimize.minimize_scalar(lambda zt: course.helium_variational_energy(zt, z=1),
                                       bounds=(0.1, 1.5), method="bounded", options={"xatol": 1e-10})
     print(f"  Ex 4: H- with the same trial: zeta* = {zeta_h.x:.6f}, E = {zeta_h.fun:.6f} hartree (H atom: -0.5)")
-    _near("Ex 4: E(H-) = -(11/16)^2", zeta_h.fun, -(11 / 16) ** 2, 1e-12, 10)
+    check_close("Ex 4: E(H-) = -(11/16)^2", zeta_h.fun, -(11 / 16) ** 2, 1e-12)
     check("Ex 4: the trial does not bind H- (E > -1/2)", zeta_h.fun > -0.5)
 
 def chapter_12():
     from scipy import optimize
-
-    def _near(label, got, want, tol, digits=7):
-        check(f"{label}: got {got:.{digits}g}, expected {want:.{digits}g} (tol {tol:.2g})", abs(got - want) <= tol)
 
     # --- the exchange "force" in a box (L = 1, states n = 1 and 2) ------------
     x, h = course.grid(1200, 1.0, centered=False)
@@ -1243,7 +1288,7 @@ def chapter_12():
     print(f"  local deterministic strategies: {len(strategies)}, max |S| = {s_local}, "
           f"values taken: {sorted(set(sv for _, sv in strategies))}")
     check_close("|S| at the optimal angles = 2 sqrt 2", abs(s_q), 2 * math.sqrt(2), 1e-13)
-    _near("Tsirelson: no angles do better than 2 sqrt 2", best, 2 * math.sqrt(2), 1e-8)
+    check_close("Tsirelson: no angles do better than 2 sqrt 2", best, 2 * math.sqrt(2), 1e-8, digits=7)
     check("local strategies: max |S| = 2 (S = A(B - B') + A'(B + B'), one bracket is 0)", s_local == 2)
     check("quantum violation: 2 sqrt 2 > 2", abs(s_q) > s_local)
 
