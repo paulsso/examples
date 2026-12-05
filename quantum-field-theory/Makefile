@@ -15,7 +15,7 @@ JUPYTER ?= $(PYTHON) -m jupyter
 .PHONY: run
 run:
 	mkdir -p out
-	$(JUPYTER) nbconvert --to notebook --execute --output-dir out notebooks/*.ipynb
+	OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 $(JUPYTER) nbconvert --to notebook --execute --output-dir out notebooks/*.ipynb
 
 .PHONY: theory
 theory:

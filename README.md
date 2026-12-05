@@ -34,8 +34,10 @@ failure, so the theory is tested as well as the code.
 
 Related courses cross-reference each other. Examples: analog-synthesis ↔
 python-audio (the same oscillators and filters in analog and digital form),
-computational-physics ↔ python-fluids (integrators, spectral methods), and
-c-programming → c-cpp-patterns → cpp-game-engine.
+computational-physics ↔ python-fluids (integrators, spectral methods),
+c-programming → c-cpp-patterns → cpp-game-engine, and the quantum sequence
+quantum-mechanics → advanced-quantum-mechanics → quantum-field-theory →
+quantum-field-dynamics.
 
 ## Running
 
@@ -47,7 +49,8 @@ make list                # course directories
 
 Each course's own `make run` runs its chapters; see the course README for
 its prerequisites. Toolchains used across the repo: gcc/g++ (C11, C++17–23),
-Rust (std only), Python 3.10+ with NumPy.
+Rust (std only), Python 3.10+ with NumPy (the quantum courses also use SciPy,
+and Jupyter for their notebooks).
 
 ## Website
 
