@@ -265,7 +265,7 @@ One paragraph per chapter follows, with the result each builds to. The
 numbers are printed and checked by the course's programs, and the chapter
 named derives each one.
 
-**Chapter 1, Density Operators and the Structure of Quantum Theory.** A
+**[Chapter 1](01-density-operators.md), Density Operators and the Structure of Quantum Theory.** A
 preparation that yields `|ψ_k⟩` with probability `p_k` is described by
 `ρ = Σ_k p_k|ψ_k⟩⟨ψ_k|`, and every prediction is `Tr(ρA)`. Qubit states
 fill the Bloch ball, with the pure states on its surface. A mixture is not
@@ -280,7 +280,7 @@ probabilities `2/3, 1/6, 1/6` for `|0⟩`, and Naimark's theorem realizes
 it as a projective measurement in `ℂ³`. On the trine states it extracts
 `1/3` bit, below the Holevo bound of 1 bit.
 
-**Chapter 2, Symmetries, Conservation Laws and Time Reversal.** By
+**[Chapter 2](02-time-reversal.md), Symmetries, Conservation Laws and Time Reversal.** By
 Wigner's theorem a symmetry is unitary or antiunitary, and only discrete
 symmetries can be antiunitary. Continuous ones have Hermitian generators,
 which are conserved when they commute with `H` and force degenerate
@@ -295,7 +295,7 @@ to `10⁻¹²`, while in 600 integer-spin samples no two levels come closer
 than 0.045. The trap: the matrix `−iσ_y` has eigenvalues `±i`, yet `Θ`
 has no eigenvectors at all.
 
-**Chapter 3, Adding Angular Momenta: Clebsch–Gordan and Wigner–Eckart.**
+**[Chapter 3](03-clebsch-gordan.md), Adding Angular Momenta: Clebsch–Gordan and Wigner–Eckart.**
 Two angular momenta combine into `J = |j₁ − j₂|, …, j₁ + j₂`, and the
 Clebsch–Gordan coefficients form the orthogonal matrix between uncoupled
 and coupled bases. `coupled_basis` builds them by diagonalization and
@@ -308,7 +308,7 @@ and a Zeeman shift of 27.9925 GHz for `m_J = 3/2` in 1 T. The warning is
 about conventions: `⟨1 1; ½ −½|½ ½⟩ = +0.816497`, but with the coupling
 order swapped `⟨½ −½; 1 1|½ ½⟩ = −0.816497`.
 
-**Chapter 4, Time-Dependent Perturbation Theory and Fermi's Golden Rule.**
+**[Chapter 4](04-golden-rule.md), Time-Dependent Perturbation Theory and Fermi's Golden Rule.**
 The Dyson series gives transition amplitudes order by order. A harmonic
 perturbation makes a `sinc²` line whose height grows as `t²` and width
 shrinks as `1/t`, so its area grows linearly: decay into a continuum runs
@@ -321,7 +321,7 @@ the band edges explain to `1.2 × 10⁻⁵`. The sudden limit gives
 state. The golden rule with photon modes gives the 2p
 lifetime of hydrogen: `A = (2/3)⁸α⁵m_ec²/ħ = 6.27 × 10⁸ s⁻¹`, 1.60 ns.
 
-**Chapter 5, Adiabatic Evolution and Geometric Phases.** A slowly changed
+**[Chapter 5](05-geometric-phases.md), Adiabatic Evolution and Geometric Phases.** A slowly changed
 system stays in its instantaneous eigenstate, where "slowly" is measured
 against the square of the gap. At an avoided crossing the probability of
 jumping is the Landau–Zener `exp(−2πV²/(ħ|α|))`, which an integration of
@@ -335,7 +335,7 @@ Aharonov–Bohm phase for 1 mT through 1 µm² is 1.5193 rad, and plaquette
 products over a Brillouin zone give the Chern numbers `+1, −1, 0` of a
 lattice model, which change only where the gap closes.
 
-**Chapter 6, Scattering Theory in Three Dimensions.** A scattering state
+**[Chapter 6](06-scattering.md), Scattering Theory in Three Dimensions.** A scattering state
 is a plane wave plus an outgoing spherical wave of amplitude `f(θ)`, and
 `dσ/dΩ = |f|²`. The Lippmann–Schwinger equation gives `f` exactly; its
 first iterate, the Born approximation, is a Fourier transform of the
@@ -350,7 +350,7 @@ wavelength to `2πa²` at short, twice the classical value, because a shadow
 needs a diffraction peak. The exercises include 5 MeV alphas on gold,
 5.176 b/sr at 90°.
 
-**Chapter 7, The WKB Approximation and Semiclassical Physics.** Writing
+**[Chapter 7](07-wkb.md), The WKB Approximation and Semiclassical Physics.** Writing
 `ψ = e^{iS/ħ}` and expanding in `ħ` gives the WKB wave function, valid
 where the wavelength changes slowly. The Airy region at a turning point
 supplies the Maslov phase `π/4` and with it Bohr–Sommerfeld,
@@ -364,7 +364,7 @@ Geiger–Nuttall law. The double-well splitting needs the instanton; the
 textbook WKB formula stays off by `√(e/π) ≈ 0.93` however deep the
 barrier.
 
-**Chapter 8, Path Integrals in Quantum Mechanics.** Slicing the evolution
+**[Chapter 8](08-path-integrals.md), Path Integrals in Quantum Mechanics.** Slicing the evolution
 and inserting position states turns the propagator into a sum over
 polygonal paths weighted by `e^{iS/ħ}`. For the oscillator the module
 evaluates the sliced integral in closed form,
@@ -391,7 +391,7 @@ measured 1420.406 MHz. Bethe's estimate of the Lamb shift, 1039.3 MHz
 against 1057.8 MHz measured, leaves the chapter at the door of quantum
 electrodynamics.
 
-**Chapter 10, Open Quantum Systems and Decoherence.** After the partial
+**[Chapter 10](10-open-systems.md), Open Quantum Systems and Decoherence.** After the partial
 trace, a system coupled to an environment evolves by a Kraus map
 `ρ → Σ_k K_kρK_k†`, completely positive and trace preserving; Choi's
 theorem tests complete positivity, and the transpose fails it. A
@@ -420,7 +420,7 @@ periodic: after 50 it is `2.3 × 10⁻⁴`. The quantum Fourier transform needs
 `n = 1 … 6`, and its action on periodic states is the heart of Shor's
 algorithm.
 
-**Chapter 12, Relativistic Quantum Mechanics: Klein–Gordon and Dirac.**
+**[Chapter 12](12-dirac.md), Relativistic Quantum Mechanics: Klein–Gordon and Dirac.**
 Quantizing `E² = p² + m²` gives the Klein–Gordon equation, whose density
 is not positive and whose hydrogen fine structure is wrong for the
 electron. Dirac's first-order equation needs four anticommuting matrices,
