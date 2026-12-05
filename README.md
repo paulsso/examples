@@ -26,6 +26,7 @@ failure, so the theory is tested as well as the code.
 | [kubernetes-devsecops](kubernetes-devsecops/) | YAML, Python | 12 | attack trees, Merkle digests, NetworkPolicy reachability, RBAC lattices, base-rate effects in detection |
 | [python-audio](python-audio/) | Python | 13 | aliasing and PolyBLEP, Z-transform, FFT and leakage, STFT/COLA, Gabor uncertainty, FM as Bessel J_n(β) |
 | [python-fluids](python-fluids/) | Python | 12 | von Neumann stability, modified equations, multigrid, Helmholtz–Hodge projection, Ghia cavity benchmark |
+| [advanced-quantum-mechanics](advanced-quantum-mechanics/) | Python, Jupyter | 12 | Kramers degeneracy, Clebsch–Gordan, the golden rule, Berry phase −Ω/2, partial waves, WKB, path integrals, Lindblad decoherence, Grover, Dirac hydrogen |
 | [rust-embedded](rust-embedded/) | Rust | 15 | type-state, SPSC Acquire/Release, CRC over GF(2), fixed-point biquad and CORDIC |
 
 Related courses cross-reference each other. Examples: analog-synthesis ↔

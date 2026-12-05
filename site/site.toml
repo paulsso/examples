@@ -42,3 +42,10 @@ courses = [
   { dir = "kubernetes-web",       short = "Kubernetes for web services", lang = "YAML · Python" },
   { dir = "kubernetes-devsecops", short = "Kubernetes DevSecOps",        lang = "YAML · Python" },
 ]
+
+[[tracks]]
+title = "Quantum physics"
+blurb = "Quantum mechanics and quantum field theory, from Planck's law to the renormalization group: each chapter with a notebook to explore and every quoted number checked by a program."
+courses = [
+  { dir = "advanced-quantum-mechanics", short = "Advanced quantum mechanics", lang = "Python · Jupyter" },
+]
