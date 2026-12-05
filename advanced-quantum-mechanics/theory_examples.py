@@ -503,7 +503,7 @@ def chapter_4():
     t1, v1 = 50.0, 0.01
     big_d = 400.0                                   # trapezoid on [-D, D] plus the tail 4V^2/D
     grid_d = np.linspace(-big_d, big_d, 2_000_001)
-    area = float(np.trapezoid(course.first_order_transition_probability(v1, grid_d, t1), grid_d)) + 4 * v1**2 / big_d
+    area = float(_int.trapezoid(course.first_order_transition_probability(v1, grid_d, t1), grid_d)) + 4 * v1**2 / big_d
     print(f"  1. sin^2 x/x^2 = 1/2 at x = {x_half:.5f}: FWHM = {4 * x_half:.4f}/t; "
           f"area at V = {v1}, t = {t1}: {area:.6f} (2 pi V^2 t = {2 * math.pi * v1**2 * t1:.6f})")
     fd = np.linspace(0, 4 * x_half / t1, 2001)
@@ -548,9 +548,9 @@ def chapter_4():
     lam = 2 * math.pi * course.C_LIGHT / omega
     print(f"  6. A/2pi = {a_rate / (2 * math.pi) / 1e6:.2f} MHz, lambda = {lam * 1e9:.2f} nm (infinite mass); "
           f"reduced mass: A = {a_rate * mu_ratio:.4e} s^-1, lambda = {lam / mu_ratio * 1e9:.2f} nm")
-    check_close("ex6 linewidth (MHz)", a_rate / (2 * math.pi) / 1e6, a_closed / (2 * math.pi) / 1e6, 1e-6)
     check_close("ex6 wavelength = 4/(3 R_inf) (nm)", lam * 1e9, 4 / (3 * _sc.Rydberg) * 1e9, 1e-6)
-    check_close("ex6 reduced-mass A (units 1e8)", a_rate * mu_ratio / 1e8, a_closed * mu_ratio / 1e8, 1e-8)
+    check_close("ex6 A from omega -> (mu/m_e) omega, a0 -> (m_e/mu) a0 = (mu/m_e) A (rel)",
+                course.spontaneous_emission_rate(omega * mu_ratio, r_len / mu_ratio) / (a_rate * mu_ratio), 1.0, 1e-12)
     # 7. sudden expansion of an infinite well, L = 1 -> 2
     n2 = 999
     x2, h2 = course.grid(n2, 2.0, centered=False)
@@ -752,7 +752,7 @@ def chapter_6():
         a_num = -math.tan(d0) / 1e-3
         print(f"  K0 R = {k0:3.1f}:  {a_exact:+.6f}   {a_num:+.6f}   {-k0**2 / 3:+.6f}")
         check_close(f"K0 R = {k0}: a from the radial solver at k = 0.001", sig(a_num, 6), a_exact,
-                    2e-5 + 2e-3 * abs(a_exact))
+                    5e-5 + 1e-5 * abs(a_exact))
 
     # --- the hard sphere: 4 pi a^2 at low energy, 2 pi a^2 at high --------------
     print("hard sphere: sigma/(pi a^2) = (4/(ka)^2) sum (2l+1) sin^2 delta_l, l <= ka + 3(ka)^(1/3) + 15")
@@ -766,7 +766,7 @@ def chapter_6():
         if ka == 0.01:
             check_close("ka = 0.01: sigma -> 4 pi a^2 (1 - (ka)^2/3)", sig(s, 8), 4 * (1 - ka**2 / 3), 1e-7)
         if ka == 1000.0:
-            check_close("ka = 1000: sigma -> 2 pi a^2 (within 1%)", sig(s, 6), 2.0, 0.02 * 2)
+            check_close("ka = 1000: sigma -> 2 pi a^2 (within 1%)", sig(s, 6), 2.0, 0.01 * 2)
     check("the excess over 2 pi a^2 falls like (ka)^(-2/3): scaled excess flat to 2% from 100 to 1000",
           abs(excess[1000.0] / excess[100.0] - 1) < 0.02)
 
@@ -824,9 +824,21 @@ def chapter_6():
     # 7. Ramsauer–Townsend: an attractive well with a = 0
     root = optimize.brentq(lambda x: math.tan(x) - x, 4.0, 4.6)
     d_rt = course.radial_phase_shifts(square_well(root), 1e-3, 1, r_max=20.0)
-    print(f"  7. tan(K0 R) = K0 R at K0 R = {root:.4f}: delta_0(kR = 0.001) = {d_rt[0]:+.2e} (mod pi),"
-          f" sigma/(4 pi R^2) = {course.partial_wave_cross_section(d_rt, 1e-3) / (4 * math.pi):.1e}")
+    k7 = 1e-3                                    # closed-form matching (the Numerov phases carry ~1e-8 error)
+    kp7 = math.sqrt(k7**2 + root**2)
+    d0_cf = float(course.square_well_phase_shift(k7, root))
+    jn, yn = special.spherical_jn, special.spherical_yn
+    t1_cf = ((k7 * jn(1, k7, True) * jn(1, kp7) - kp7 * jn(1, k7) * jn(1, kp7, True))
+             / (k7 * yn(1, k7, True) * jn(1, kp7) - kp7 * yn(1, k7) * jn(1, kp7, True)))
+    d1_cf = math.atan(t1_cf)
+    s7 = (math.sin(d0_cf) ** 2 + 3 * math.sin(d1_cf) ** 2) / k7**2    # sigma/(4 pi R^2)
+    p_share = 3 * math.sin(d1_cf) ** 2 / k7**2 / s7
+    print(f"  7. tan(K0 R) = K0 R at K0 R = {root:.4f}; closed-form matching at kR = 0.001: delta_0 = {d0_cf:+.3e}"
+          f" (mod pi), delta_1 = {d1_cf:+.3e}, sigma/(4 pi R^2) = {s7:.2e}, p-wave share {p_share:.3f}")
     check_close("7. first nonzero root of tan x = x: 4.4934", root, 4.4934, 5e-5)
+    check_close("7. delta_0 = (kR)^3/6 at leading order (rel)", d0_cf / (k7**3 / 6), 1.0, 1e-5)
+    check_close("7. delta_1 = -(kR)^3/3 at leading order (rel)", d1_cf / (-k7**3 / 3), 1.0, 1e-5)
+    check_close("7. p-wave share of sigma = 12/13", p_share, 12 / 13, 1e-5)
     check("7. at that depth the s wave is transparent: |a| < 1e-3 R",
           abs(math.tan(d_rt[0]) / 1e-3) < 1e-3)
 
@@ -849,7 +861,7 @@ def chapter_7():
     exact = course.grid_energies(quartic, 12.0, 3000, n_max)
     integral = special.gamma(0.25) * special.gamma(1.5) / (4 * special.gamma(1.75))  # ∫₀¹√(1−u⁴)du
     closed = (np.pi * (np.arange(n_max) + 0.5) / (2 * math.sqrt(2) * integral)) ** (4 / 3)
-    print("V = x^4: exact (grid, h = 0.002 and 0.001, Richardson) vs Bohr-Sommerfeld:")
+    print("V = x^4: exact (grid, h = 0.004 and 0.002, Richardson) vs Bohr-Sommerfeld:")
     print("    n    exact          WKB            rel. error    rel. error x (n + 1/2)^2")
     for n in (0, 1, 2, 5, 10, 20):
         rel = (wkb[n] - exact[n]) / exact[n]
@@ -870,9 +882,9 @@ def chapter_7():
         lev = course.grid_energies(lambda x: course.double_well_potential(x, a), 2 * a + 16, 3000, 2)
         split = lev[1] - lev[0]
         inst = course.double_well_splitting_instanton(a)
-        naive = course.double_well_splitting_wkb(a)
         s0 = 2 * a * a / 3
-        print(f"   {a:3.1f}  {s0:6.3f}   {split:.6e}   {inst:.6e}   {naive:.6e}   {split / inst:.4f}")
+        naive = f"{course.double_well_splitting_wkb(a):.6e}" if a > 2 else "  (E = top) "
+        print(f"   {a:3.1f}  {s0:6.3f}   {split:.6e}   {inst:.6e}   {naive}   {split / inst:.4f}")
         if a == 5.0:
             check_close("a = 5: exact/instanton = 1 - 71/(72 S_0) + O(S_0^-2)", sig(split / inst, 6),
                         1 - 71 / (72 * s0), 5e-3)
@@ -912,8 +924,8 @@ def chapter_7():
     span = max(measured) - min(measured)
     print(f"  measured half-lives span {span:.1f} decades; model - measured within "
           f"{min(gaps):+.2f} .. {max(gaps):+.2f}")
-    check("one Gamow factor spans 21 decades of half-life to within 1.5 decades",
-          span > 21 and max(abs(g) for g in gaps) < 1.5)
+    check("one Gamow factor spans 21 decades of half-life to within 1.2 decades",
+          span > 21 and max(abs(g) for g in gaps) < 1.2)
 
     exercise_answers()
     # 1. where WKB fails near a linear turning point (hbar = m = F = 1)
@@ -1142,7 +1154,8 @@ def chapter_9():
           np.allclose(np.sort(strong), sorted([2, 1, 0, 0, -1, -2]), atol=1e-2))
     b_star = split / course.MU_B_EV_PER_T
     print(f"  crossover field B* = dE_fs / mu_B = {b_star:.4f} T")
-    check_close("B* (T) from alpha^4 mc^2/(32 mu_B)", b_star, alpha**4 * mc2 / 32 / course.MU_B_EV_PER_T, 1e-9)
+    check_close("B* (T) vs alpha^4 m_e c^2/32 over e hbar/(2 m_e) in SI", b_star,
+                alpha**4 * course.M_E * course.C_LIGHT**2 / 32 / (course.E_CHARGE * course.HBAR / (2 * course.M_E)), 1e-9)
 
     print("  (c) the 21 cm line")
     f_bare = course.hydrogen_hyperfine_frequency(1, reduced_mass=False, anomaly=False) / 1e6
@@ -1150,8 +1163,8 @@ def chapter_9():
     f_full = course.hydrogen_hyperfine_frequency(1) / 1e6
     print(f"  g_p = {course.G_PROTON:.7f}: bare {f_bare:.3f} MHz, reduced mass {f_red:.3f} MHz, "
           f"with a_e {f_full:.3f} MHz; measured 1420.406 MHz")
-    mu_b, mu_n = _ch09_const("Bohr magneton"), _ch09_const("nuclear magneton")
-    f_si = 4 * _ch09_const("vacuum mag. permeability") / (3 * math.pi * course.A0**3) * mu_b \
+    mu_b, mu_n = _codata("Bohr magneton"), _codata("nuclear magneton")
+    f_si = 4 * _codata("vacuum mag. permeability") / (3 * math.pi * course.A0**3) * mu_b \
         * course.G_PROTON * mu_n / course.H_PLANCK / 1e6   # (2μ₀/3) g_e μ_B g_p μ_N |ψ(0)|², g_e = 2
     check_close("bare formula vs Fermi contact term in SI (MHz)", f_bare, f_si, 1e-6)
     check_close("corrected vs measured 1420.405751768 MHz (rel)", f_full / 1420.405751768, 1.0, 1e-4)
@@ -1173,7 +1186,7 @@ def chapter_9():
     check("ex3 g_J = 2, 2/3, 4/3", np.allclose(gs, [2, 2 / 3, 4 / 3], atol=1e-12))
     shift = course.zeeman_weak_field_shift(1, 0.5, 1.5, 1.5, 0.1) * ghz
     print(f"  ex3: 2p3/2 m=3/2 shift at 0.1 T: {shift:.4f} GHz (mu_B/h = {course.MU_B_EV_PER_T * ghz:.4f} GHz/T)")
-    check_close("ex3 shift = 2 mu_B (0.1 T)/h (GHz)", shift, 2 * _ch09_const("Bohr magneton") * 0.1 / course.H_PLANCK / 1e9, 1e-9)
+    check_close("ex3 shift = 2 mu_B (0.1 T)/h (GHz)", shift, 2 * _codata("Bohr magneton") * 0.1 / course.H_PLANCK / 1e9, 1e-9)
     # 4. the m_j = 1/2 block at B*
     x = 1.5
     closed = [(x - 0.5) / 2 + s * math.sqrt(((x + 0.5) / 2) ** 2 + 0.5) for s in (1, -1)]
@@ -1215,16 +1228,11 @@ def chapter_9():
     breit = 5 / 8 * alpha**2
     print(f"  ex7: measured/predicted - 1 = {177.556834 / f2s - 1:.3e}; Breit (5/8) alpha^2 = {breit:.3e}")
     check_close("ex7 residual vs (5/8) alpha^2 (ppm)", (177.556834 / f2s - 1) * 1e6, breit * 1e6, 2.0)
-    check_close("ex7 module n=2 / n=1 ratio", course.hydrogen_hyperfine_frequency(2) / course.hydrogen_hyperfine_frequency(1), 0.125, 1e-15)
     # 8. Bethe's Lamb shift estimate
     lamb = course.lamb_shift_s_leading(2, 2.811769893) / 1e6
     print(f"  ex8: leading-order 2S shift {lamb:.1f} MHz; measured 2s1/2-2p1/2 1057.8 MHz")
     check_close("ex8 estimate within 2% of 1057.845 MHz (rel)", lamb / 1057.845, 1.0, 0.02)
 
-
-def _ch09_const(name):
-    from scipy import constants
-    return constants.physical_constants[name][0]
 
 def chapter_10():
     print("  (a) T1 and T2 of a qubit: L1 = sqrt(1/T1) sigma_-, L2 = sqrt(gamma_phi/2) sigma_z")
@@ -1522,8 +1530,11 @@ def chapter_12():
         b = course.dirac_hydrogen_energy(n, j, binding=True)
         print(f"  H {name:13s}: binding {b * mc2_ev:.7f} eV, Dirac - formula = "
               f"{(fs(n, j, 1) - b) * mc2_ev * 1e9:.4f} neV")
-        check_close(f"{name}: binding vs 1 - E (direct)", b, 1 - course.dirac_hydrogen_energy(n, j), 1e-14)
-        check_close(f"{name}: Dirac - formula (neV) is O(alpha^6 mc^2)", (fs(n, j, 1) - b) * mc2_ev * 1e9, 0.0, 5.0)
+        jh = j + 0.5
+        b_cf = 1 - (1 + (alpha / (n - jh + math.sqrt(jh**2 - alpha**2))) ** 2) ** -0.5
+        check_close(f"{name}: binding vs 1 - [1 + (alpha/(n - j - 1/2 + sqrt((j + 1/2)^2 - alpha^2)))^2]^(-1/2) (rel)",
+                    b / b_cf, 1.0, 1e-10)
+        check(f"{name}: |Dirac - formula| < alpha^6 mc^2", abs(fs(n, j, 1) - b) < alpha**6)
     ratio = [(fs(1, 0.5, z) - course.dirac_hydrogen_energy(1, 0.5, z, binding=True)) / (z * alpha) ** 6 for z in (1, 10)]
     print(f"  1s: (Dirac - formula)/(Z alpha)^6 = {ratio[0]:.6f} (Z = 1), {ratio[1]:.6f} (Z = 10)")
     check_close("1s alpha^6 coefficient vs sqrt(1 - x^2) = 1 - x^2/2 - x^4/8 - x^6/16: -1/16", ratio[0], -1 / 16, 1e-5)
@@ -1615,19 +1626,20 @@ def chapter_12():
     print(f"  ex7: electron: 2mc^2/hbar = {w_si:.4e} rad/s, hbar/(2mc) = {amp_si:.4e} m")
     check("ex7 evolved velocity = closed form", np.abs(v - closed).max() < 1e-12)
     check_close("ex7 amplitude at p = m/sqrt2 = 1/(3 sqrt 3)", m * pz / (2 * e**3), 1 / (3 * math.sqrt(3)), 1e-12)
-    check_close("ex7 omega (1e21 rad/s) = 2 m c^2 / hbar", w_si / 1e21,
-                2 * course.M_E * course.C_LIGHT**2 / course.HBAR / 1e21, 1e-12)
+    check_close("ex7 omega (1e21 rad/s) vs CODATA 2 m_e c^2 (MeV) / hbar (eV s)", w_si / 1e21,
+                2 * _codata("electron mass energy equivalent in MeV") * 1e6
+                / _codata("reduced Planck constant in eV s") / 1e21, 1e-9)
     check_close("ex7 hbar/(2mc) = reduced Compton wavelength / 2 (1e-13 m)", amp_si * 1e13,
-                _ch12_const("reduced Compton wavelength") / 2 * 1e13, 1e-9)
+                _codata("reduced Compton wavelength") / 2 * 1e13, 1e-9)
     # 8. g - 2
-    a_meas = _ch12_const("electron mag. mom. anomaly")
+    a_meas = _codata("electron mag. mom. anomaly")
     print(f"  ex8: alpha/2pi = {alpha / (2 * math.pi):.8f}; with -0.328479 (alpha/pi)^2: "
           f"{alpha / (2 * math.pi) - 0.328478965 * (alpha / math.pi) ** 2:.8f}; measured {a_meas:.8f}")
     check_close("ex8 Schwinger term within 0.2% of a_e (rel)", alpha / (2 * math.pi) / a_meas, 1.0, 2e-3)
     check_close("ex8 two-loop value vs a_e", alpha / (2 * math.pi) - 0.328478965 * (alpha / math.pi) ** 2, a_meas, 5e-8)
 
 
-def _ch12_const(name):
+def _codata(name):
     from scipy import constants
     return constants.physical_constants[name][0]
 

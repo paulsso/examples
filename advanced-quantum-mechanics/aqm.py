@@ -15,12 +15,9 @@ import numpy as np
 from scipy import constants as sc
 from scipy import linalg
 from functools import lru_cache
-from scipy import integrate, special
+from scipy import integrate, optimize, special
 from scipy.integrate import solve_ivp
-from scipy import special
-from scipy import optimize, special
 from scipy.linalg import eigh_tridiagonal
-from scipy import special, integrate
 
 # --- Physical constants (CODATA 2022, via scipy.constants) ------------------
 HBAR = sc.hbar                 # J s
@@ -414,8 +411,13 @@ def clebsch_gordan(j1, m1, j2, m2, big_j, big_m):
         return 0.0
     if abs(m1) > j1 + 1e-9 or abs(m2) > j2 + 1e-9 or abs(big_m) > big_j + 1e-9:
         return 0.0
+    if any(abs(x - round(x)) > 1e-9 for x in (j1 - m1, j2 - m2, big_j - big_m, j1 + j2 - big_j)):
+        return 0.0                              # m not in j's ladder, or J not in the series
     c, labels = _coupled_basis_cached(*_half_int_key(j1, j2))
-    col = next(k for k, (jj, mm) in enumerate(labels) if abs(jj - big_j) < 1e-9 and abs(mm - big_m) < 1e-9)
+    col = next((k for k, (jj, mm) in enumerate(labels)
+                if abs(jj - big_j) < 1e-9 and abs(mm - big_m) < 1e-9), None)
+    if col is None:
+        return 0.0
     row = int(round(j1 - m1)) * int(round(2 * j2 + 1)) + int(round(j2 - m2))
     return float(c[row, col])
 
@@ -436,7 +438,10 @@ def spherical_components(vx, vy, vz):
 def lande_g_factor(big_j, l, s, g_s=2.0):
     """Landé g_J of an LS-coupled level (g_L = 1, electron spin g-factor g_s):
     g_J = [J(J+1) + L(L+1) − S(S+1)]/[2J(J+1)] + g_s [J(J+1) − L(L+1) + S(S+1)]/[2J(J+1)].
-    With g_s = 2 this is 1 + [J(J+1) + S(S+1) − L(L+1)]/[2J(J+1)]."""
+    With g_s = 2 this is 1 + [J(J+1) + S(S+1) − L(L+1)]/[2J(J+1)].
+    Undefined for J = 0 (ValueError): a J = 0 level has no Zeeman shift."""
+    if big_j == 0:
+        raise ValueError("g_J is undefined for J = 0")
     jj, ll, ss = big_j * (big_j + 1), l * (l + 1), s * (s + 1)
     return (jj + ll - ss) / (2 * jj) + g_s * (jj - ll + ss) / (2 * jj)
 
@@ -699,7 +704,10 @@ def chern_number_lattice(d_vector, n_k=60, band=0):
     on the Brillouin zone [−π, π)², by the gauge-invariant plaquette method
     (products of overlaps around each small square, Fukui–Hatsugai–Suzuki).
     `d_vector(kx, ky)` returns the three components (vectorized arrays);
-    band 0 is the lower band. Returns a float (an integer up to round-off)."""
+    band 0 is the lower band. Returns a float (an integer up to round-off).
+    Fukui–Hatsugai–Suzuki sign: C = (1/2π) Σ arg ∏⟨u|u′⟩, which is minus the
+    Berry flux/2π in the convention γ = −arg ∏⟨ψ_k|ψ_{k+1}⟩ of
+    berry_phase_bargmann."""
     k = -np.pi + 2 * np.pi * np.arange(n_k) / n_k
     kx, ky = np.meshgrid(k, k, indexing="ij")
     dx, dy, dz = d_vector(kx, ky)
@@ -881,8 +889,9 @@ def bohr_sommerfeld_energies(potential, n_levels, x_min, x_lo, x_hi, maslov=0.5,
                              mass=1.0, hbar=1.0, e_max=None):
     """Energies E_n, n = 0 … n_levels−1, of a single well from the
     Bohr–Sommerfeld rule ∮p dx = 2πħ(n + μ), μ = maslov (½ for two smooth
-    turning points). x_min is the bottom of the well and [x_lo, x_hi] must
-    contain both turning points of every level. Energy units of V."""
+    turning points; μ = 0 gives E₀ = V(x_min)). x_min is the bottom of the
+    well and [x_lo, x_hi] must contain both turning points of every level.
+    Energy units of V."""
     v0 = float(potential(x_min))
 
     def loop_action(e):
@@ -890,11 +899,15 @@ def bohr_sommerfeld_energies(potential, n_levels, x_min, x_lo, x_hi, maslov=0.5,
         return 2 * wkb_action(potential, e, a, b, mass, hbar)
 
     top = e_max if e_max is not None else min(float(potential(x_lo)), float(potential(x_hi)))
+    lo = v0 + 1e-12 * max(1.0, abs(v0))
     levels = []
     for n in range(n_levels):
         target = 2 * np.pi * (n + maslov)
+        if target <= loop_action(lo):               # zero action (n + μ = 0): the bottom of the well
+            levels.append(v0)
+            continue
         levels.append(optimize.brentq(lambda e: loop_action(e) - target,
-                                      v0 + 1e-12 * max(1.0, abs(v0)), top - 1e-12 * max(abs(top), 1e-300),
+                                      lo, top - 1e-12 * max(abs(top), 1e-300),
                                       xtol=1e-14, rtol=1e-15))
     return np.array(levels)
 
@@ -923,7 +936,10 @@ def double_well_potential(x, a):
 def double_well_splitting_wkb(a, energy=0.5):
     """The textbook WKB splitting of the double well above,
     ΔE = (ħω/π) exp(−∫|p|dx/ħ) between the inner turning points at
-    E = ħω/2. ħ = m = ω = 1."""
+    E = ħω/2. ħ = m = ω = 1. Needs E below the barrier top a²/8, i.e.
+    a > 2 for E = ½; otherwise there is no forbidden region (ValueError)."""
+    if energy >= a * a / 8:
+        raise ValueError(f"energy {energy} is not below the barrier top a^2/8 = {a * a / 8}")
     x0 = np.sqrt(a * a - np.sqrt(8 * a * a * energy))
     return float(np.exp(-wkb_action(lambda x: double_well_potential(x, a), energy, -x0, x0,
                                     forbidden=True)) / np.pi)
@@ -1109,17 +1125,10 @@ def fine_structure_energy(n, j, Z=1):
     return en * (1 + (Z * ALPHA / n) ** 2 * (n / (j + 0.5) - 0.75))
 
 
-def _ch09_jmats(j):
-    """(Jx, Jy, Jz) for angular momentum j, basis m = j, j−1, …, −j; units ħ."""
-    m = j - np.arange(int(round(2 * j)) + 1)
-    jp = np.diag(np.sqrt(j * (j + 1) - m[1:] * (m[1:] + 1)), k=1).astype(complex)
-    return (jp + jp.T) / 2, (jp - jp.T) / 2j, np.diag(m).astype(complex)
-
-
 def lsj_operators(l, s=0.5):
     """L = (Lx, Ly, Lz) and S = (Sx, Sy, Sz) on the product space of orbital
     l and spin s, basis |m_l⟩⊗|m_s⟩ with m descending; units ħ."""
-    lm, sm = _ch09_jmats(l), _ch09_jmats(s)
+    lm, sm = angular_momentum_matrices(l), angular_momentum_matrices(s)
     il, is_ = np.eye(int(2 * l + 1)), np.eye(int(round(2 * s + 1)))
     return tuple(np.kron(a, is_) for a in lm), tuple(np.kron(il, a) for a in sm)
 
@@ -1151,10 +1160,11 @@ def zeeman_slopes(b_tesla, xi_ev, l=1, s=0.5, g_s=2.0):
 
 def zeeman_weak_field_shift(l, s, j, mj, b_tesla, g_s=2.0):
     """Anomalous-Zeeman shift g_J μ_B B m_j in eV, with the Landé factor
-    g_J = [J(J+1)(1 + g_s) + (L(L+1) − S(S+1))(1 − g_s)] / (2J(J+1))."""
-    jj, ll, ss = j * (j + 1), l * (l + 1), s * (s + 1)
-    g = (jj * (1 + g_s) + (ll - ss) * (1 - g_s)) / (2 * jj)
-    return g * MU_B_EV_PER_T * np.asarray(b_tesla) * mj
+    g_J = [J(J+1)(1 + g_s) + (L(L+1) − S(S+1))(1 − g_s)] / (2J(J+1))
+    (lande_g_factor). Zero for J = 0, where m_j = 0."""
+    if j == 0:
+        return 0.0 * np.asarray(b_tesla, dtype=float)
+    return lande_g_factor(j, l, s, g_s) * MU_B_EV_PER_T * np.asarray(b_tesla) * mj
 
 
 def hydrogen_z_matrix_element(n1, l1, n2, l2, Z=1):
@@ -1564,8 +1574,11 @@ def dirac_step_coefficients(energy, v0, m=1.0, branch="group"):
     Dirac Hamiltonian (spin-up sector, components 0 and 2); the currents
     are ψ†α_zψ. In the Klein zone V₀ > E + m the transmitted momentum q is
     ambiguous: branch='group' picks the sign that makes the transmitted
-    current positive, 'phase' takes q > 0. Returns R, T with R + T = 1."""
-    az = dirac_gammas()[0] @ dirac_gammas()[3]
+    current positive, 'phase' takes q > 0. Returns R, T with R + T = 1;
+    (1, 0) in the gap |E − V₀| < m and at its edges V₀ = E ± m, where q = 0
+    carries no current."""
+    g = dirac_gammas()
+    az = g[0] @ g[3]
     sec = [0, 2]
 
     def spinor(pz, v):
@@ -1579,7 +1592,7 @@ def dirac_step_coefficients(energy, v0, m=1.0, branch="group"):
 
     k = np.sqrt(energy**2 - m**2)
     q2 = (energy - v0) ** 2 - m**2
-    if q2 < 0:                                       # evanescent: total reflection
+    if q2 <= 0:                                      # evanescent or q = 0: total reflection
         return 1.0, 0.0
     q = np.sqrt(q2)
     u_in, u_ref = spinor(k, 0.0), spinor(-k, 0.0)
@@ -1599,7 +1612,7 @@ def dirac_landau_levels(m, qb, n_fock=80):
     on a Fock space truncated to n_fock levels. Each eigenvector lives on two
     adjacent Fock states; those that touch the top level are truncation
     artifacts and are dropped. Exact: √(m² + 2n qB), n = 0 once, n ≥ 1 twice."""
-    a = np.diag(np.sqrt(np.arange(1, n_fock)), k=1).astype(complex)
+    a = cavity_annihilation(n_fock)
     px = np.sqrt(qb / 2) * (a + dagger(a))
     py = 1j * np.sqrt(qb / 2) * (dagger(a) - a)
     g = dirac_gammas()
@@ -1615,6 +1628,7 @@ def zitterbewegung_velocity(p, m, times):
     with momentum p along z (ħ = c = 1), evolved with the 4×4 Dirac
     Hamiltonian through the core's evolve(). Vectorized over times."""
     h = dirac_hamiltonian([0, 0, p], m)
-    az = dirac_gammas()[0] @ dirac_gammas()[3]
+    g = dirac_gammas()
+    az = g[0] @ g[3]
     psi0 = np.array([1, 0, 0, 0], dtype=complex)
     return np.array([np.real(expectation(az, evolve(h, psi0, t))) for t in np.atleast_1d(times)])

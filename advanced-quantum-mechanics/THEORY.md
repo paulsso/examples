@@ -5,7 +5,7 @@ explores and what every function of [`aqm.py`](aqm.py) computes. This
 companion explains **why**: the concepts behind each chapter, derived
 compactly, and a larger set of exercises than usual, each with a full worked
 solution whose numbers are checked by the program. Each chapter keeps the
-course's numbering and has four parts: *Theory*, *Worked example*,
+course's numbering and has four parts: *Theory*, *Worked example(s)*,
 *Exercises* (with answers) and *Test sketch*.
 
 The reader: a third-year undergraduate or first-year graduate student who
@@ -24,9 +24,12 @@ make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
 
 ```text
 =============================================
- theory scorecard: 385 / 385 checks passed
+ theory scorecard: 386 / 386 checks passed
 =============================================
 ```
+
+The test sketch at the end of each chapter runs as written after
+`import numpy as np` and `import aqm`, from this directory.
 
 Platform for every number: x86-64 Linux, Python 3.11, NumPy 2.4, SciPy 1.17,
 with CODATA 2022 constants from `scipy.constants`. The computations are
@@ -252,14 +255,15 @@ reproduces it.
 ### Test sketch
 
 ```python
-rho_a = partial_trace(pure_density_matrix(two_qubit_singlet()), [2, 2], keep=[0])
-assert np.allclose(rho_a, np.eye(2) / 2) and abs(von_neumann_entropy(rho_a) - np.log(2)) < 1e-12
-s, _, _ = schmidt_decomposition(np.array([1, 1, 1, 0]) / 3**0.5, (2, 2))
+rho_a = aqm.partial_trace(aqm.pure_density_matrix(aqm.two_qubit_singlet()), [2, 2], keep=[0])
+assert np.allclose(rho_a, np.eye(2) / 2) and abs(aqm.von_neumann_entropy(rho_a) - np.log(2)) < 1e-12
+s, _, _ = aqm.schmidt_decomposition(np.array([1, 1, 1, 0]) / 3**0.5, (2, 2))
 assert abs(s[0] - (1 + 5**0.5) / 2 / 3**0.5) < 1e-14
-V = naimark_isometry(trine_povm())
+V = aqm.naimark_isometry(aqm.trine_povm())
 assert V.shape == (3, 2) and np.allclose(V.conj().T @ V, np.eye(2))
-assert abs(povm_mutual_information([1/3] * 3, trine_states(), trine_povm(anti=True)) - np.log2(1.5)) < 1e-12
-assert np.min(np.linalg.eigvalsh(partial_transpose(werner_state(0.5), (2, 2)))) < 0
+assert abs(aqm.povm_mutual_information([1/3] * 3, aqm.trine_states(), aqm.trine_povm(anti=True))
+           - np.log2(1.5)) < 1e-12
+assert np.min(np.linalg.eigvalsh(aqm.partial_transpose(aqm.werner_state(0.5), (2, 2)))) < 0
 ```
 
 ---
@@ -437,7 +441,8 @@ the matrix `U`. That orthogonality is Kramers' theorem in its barest form.
    `Θ² = +1`.
 7. `U = exp(−iπJ_y)` maps `|1⟩ → |−1⟩`, `|0⟩ → −|0⟩` and
    `|−1⟩ → |1⟩`. Then `(|1⟩ + |−1⟩)/√2`, `i|0⟩` and `i(|1⟩ − |−1⟩)/√2`
-   are invariant (note the `i` turning `−|0⟩` back into `+i|0⟩`). Up to
+   are invariant (the `i` is needed: `K` turns `i|0⟩` into `−i|0⟩`, and
+   `U` turns that back into `+i|0⟩`). Up to
    phases these are the Cartesian states `|x⟩, |y⟩, |z⟩`. That is why real
    `p_x, p_y, p_z` orbitals exist, and why spinless T-invariant Hamiltonians
    can be taken real.
@@ -446,15 +451,15 @@ the matrix `U`. That orthogonality is Kramers' theorem in its barest form.
 ### Test sketch
 
 ```python
-U = time_reversal_unitary(0.5)
-assert np.allclose(U, -1j * SIGMA_Y) and np.allclose(U @ U.conj(), -np.eye(2))
+U = aqm.time_reversal_unitary(0.5)
+assert np.allclose(U, -1j * aqm.SIGMA_Y) and np.allclose(U @ U.conj(), -np.eye(2))
 rng = np.random.default_rng(2)
-H = random_time_reversal_invariant_hamiltonian(kron(np.eye(3), U), rng)
-assert np.max(np.abs(kramers_pair_splittings(np.linalg.eigvalsh(H)))) < 1e-12
-H1 = random_time_reversal_invariant_hamiltonian(time_reversal_unitary(1), rng)
+H = aqm.random_time_reversal_invariant_hamiltonian(aqm.kron(np.eye(3), U), rng)
+assert np.max(np.abs(aqm.kramers_pair_splittings(np.linalg.eigvalsh(H)))) < 1e-12
+H1 = aqm.random_time_reversal_invariant_hamiltonian(aqm.time_reversal_unitary(1), rng)
 assert np.min(np.diff(np.linalg.eigvalsh(H1))) > 1e-4
 v = rng.normal(size=2) + 1j * rng.normal(size=2)
-assert abs(np.vdot(v, apply_antiunitary(U, v))) < 1e-15
+assert abs(np.vdot(v, aqm.apply_antiunitary(U, v))) < 1e-15
 ```
 
 ---
@@ -565,7 +570,7 @@ order of coupling: <1 1; 1/2 -1/2|1/2 1/2> = +0.816497, <1/2 -1/2; 1 1|1/2 1/2> 
   [PASS] swap rule <j2 m2; j1 m1|J M> = (-1)^(j1+j2-J) <j1 m1; j2 m2|J M>
 ```
 
-`⟨1 1; 1 −1|0 0⟩ = 1/√3 = 0.577350`, as the spec asks. The sign flip
+`⟨1 1; 1 −1|0 0⟩ = 1/√3 = 0.577350`, as Exercise 1 derives. The sign flip
 between the last two coefficients is the convention trap in one line.
 
 Next, Wigner–Eckart. `L` acts on the first factor of `(l = 1) ⊗ (s = ½)`,
@@ -658,13 +663,13 @@ but its blocks between different `J` drop out to first order in the field.
 ### Test sketch
 
 ```python
-assert abs(clebsch_gordan(1, 1, 1, -1, 0, 0) - 1 / np.sqrt(3)) < 1e-13
-C, labels = coupled_basis(1.5, 2)
+assert abs(aqm.clebsch_gordan(1, 1, 1, -1, 0, 0) - 1 / np.sqrt(3)) < 1e-13
+C, labels = aqm.coupled_basis(1.5, 2)
 assert np.allclose(C.T @ C, np.eye(C.shape[0]), atol=1e-13)
-assert abs(clebsch_gordan(0.5, -0.5, 1, 1, 0.5, 0.5) + np.sqrt(2 / 3)) < 1e-13
-assert abs(wigner_3j(1, 1, 1, 1, -1, 0) - 1 / np.sqrt(6)) < 1e-13
-assert abs(lande_g_factor(1.5, 1, 0.5) - 4 / 3) < 1e-15
-assert abs(lande_g_factor(0.5, 1, 0.5) - 2 / 3) < 1e-15
+assert abs(aqm.clebsch_gordan(0.5, -0.5, 1, 1, 0.5, 0.5) + np.sqrt(2 / 3)) < 1e-13
+assert abs(aqm.wigner_3j(1, 1, 1, 1, -1, 0) - 1 / np.sqrt(6)) < 1e-13
+assert abs(aqm.lande_g_factor(1.5, 1, 0.5) - 4 / 3) < 1e-15
+assert abs(aqm.lande_g_factor(0.5, 1, 0.5) - 2 / 3) < 1e-15
 ```
 
 ---
@@ -705,7 +710,7 @@ density of states `ρ(E_f)` happens at a constant **rate**:
 
 This is **Fermi's golden rule**, derived by Dirac (1927) and named by
 Fermi (1950). For a two-level system the exact answer is Rabi's formula
-`P = (4|V|²/Ω²) sin²(Ωt/2)` with `Ω = √(Δ² + 4|V|²)` (first course,
+`P = (4|V|²/W²) sin²(Wt/2)` with `W = √(Δ² + 4|V|²)` (first course,
 [Chapter 7](../quantum-mechanics/THEORY.md#chapter-7--dirac-notation-and-two-level-systems)).
 The first-order result is its expansion to order `|V|²`.
 
@@ -721,7 +726,8 @@ predicts `P = |V|²t²`, which passes 1 even though the exact
   [Chapter 10](#chapter-10--open-quantum-systems-and-decoherence).
 
 Between these limits, the decay of a level into a flat continuum is
-exponential, `P = e^{−Γt}`. That holds well past `P ~ 1`, because the
+exponential, `P_surv = e^{−Γt}`. That holds well past `Γt ~ 1`, where
+first order breaks down, because the
 exact resummation of the Dyson series is exponential (Weisskopf and Wigner
 1930).
 
@@ -873,13 +879,13 @@ mass; Exercise 6 adds the reduced mass.
 ### Test sketch
 
 ```python
-assert abs(first_order_transition_probability(0.05, 0.0, np.pi / 0.1) - np.pi**2 / 4) < 1e-12
-H = discretized_continuum_hamiltonian(801, 0.025, 0.03); psi0 = np.eye(802)[0]
-t = np.linspace(2, 20, 50); g = -np.polyfit(t, np.log(survival_probability(H, psi0, t)), 1)[0]
-assert abs(g / golden_rule_rate(0.03, 40.0) - 1) < 0.01
-assert abs(sudden_transition_probability(1, 1, 0, 2, 1) - (16 * 2**0.5 / 27) ** 2) < 1e-11
-assert abs(sudden_transition_probability(2, 1, 0, 2, 1) - 0.25) < 1e-11
-assert abs(radial_dipole_integral(1, 0, 2, 1) - 128 * 6**0.5 / 243) < 1e-11
+assert abs(aqm.first_order_transition_probability(0.05, 0.0, np.pi / 0.1) - np.pi**2 / 4) < 1e-12
+H = aqm.discretized_continuum_hamiltonian(801, 0.025, 0.03); psi0 = np.eye(802)[0]
+t = np.linspace(2, 20, 50); g = -np.polyfit(t, np.log(aqm.survival_probability(H, psi0, t)), 1)[0]
+assert abs(g / aqm.golden_rule_rate(0.03, 40.0) - 1) < 0.01
+assert abs(aqm.sudden_transition_probability(1, 1, 0, 2, 1) - (16 * 2**0.5 / 27) ** 2) < 1e-11
+assert abs(aqm.sudden_transition_probability(2, 1, 0, 2, 1) - 0.25) < 1e-11
+assert abs(aqm.radial_dipole_integral(1, 0, 2, 1) - 128 * 6**0.5 / 243) < 1e-11
 ```
 
 ---
@@ -888,98 +894,98 @@ assert abs(radial_dipole_integral(1, 0, 2, 1) - 128 * 6**0.5 / 243) < 1e-11
 
 ### Theory
 
-**The adiabatic theorem.** Let H(R(t)) depend on slowly varied parameters
-R, with instantaneous eigenstates H|n(R)⟩ = E_n(R)|n(R)⟩. Expand
-ψ(t) = Σ c_n(t) e^{iθ_n(t)}|n(t)⟩ with the dynamical phase
-θ_n = −(1/ħ)∫₀ᵗ E_n dt′. The Schrödinger equation becomes
+**The adiabatic theorem.** Let `H(R(t))` depend on slowly varied parameters
+`R`, with instantaneous eigenstates `H|n(R)⟩ = E_n(R)|n(R)⟩`. Expand
+`ψ(t) = Σ c_n(t) e^{iθ_n(t)}|n(t)⟩` with the dynamical phase
+`θ_n = −(1/ħ)∫₀ᵗ E_n dt′`. The Schrödinger equation becomes
 
     ċ_m = −c_m⟨m|∂_t m⟩ − Σ_{n≠m} c_n e^{i(θ_n − θ_m)} ⟨m|Ḣ|n⟩/(E_n − E_m).
 
 The off-diagonal terms oscillate at the Bohr frequencies; integrated by
-parts, each feeds an amplitude ħ|⟨m|Ḣ|n⟩|/(E_n − E_m)² into level m. So
+parts, each feeds an amplitude `ħ|⟨m|Ḣ|n⟩|/(E_n − E_m)²` into level `m`. So
 the adiabatic condition is
 
     ħ |⟨m|Ḣ|n⟩| ≪ (E_n − E_m)²   for all m ≠ n,
 
-and a system that starts in |n⟩ stays in |n(t)⟩, acquiring the dynamical
-phase θ_n and a second phase γ_n with γ̇_n = i⟨n|∂_t n⟩ (Born and Fock
+and a system that starts in `|n⟩` stays in `|n(t)⟩`, acquiring the dynamical
+phase `θ_n` and a second phase `γ_n` with `γ̇_n = i⟨n|∂_t n⟩` (Born and Fock
 1928). The condition fails wherever a gap closes.
 
 **Landau–Zener.** The generic closing gap is the avoided crossing of
 [QM Chapter 7](../quantum-mechanics/THEORY.md#chapter-7--dirac-notation-and-two-level-systems):
-H = (αt/2)σ_z + Vσ_x. The diabatic energies ±αt/2 cross at t = 0, and the
-adiabatic ones ±½√(α²t² + 4V²) are separated by at least 2V. The exact
+`H = (αt/2)σ_z + Vσ_x`. The diabatic energies `±αt/2` cross at `t = 0`, and the
+adiabatic ones `±½√(α²t² + 4V²)` are separated by at least `2V`. The exact
 solution, in parabolic-cylinder functions (Zener 1932), gives the
 probability of jumping the gap, that is, of staying in the diabatic state:
 
     P = exp(−2πV²/(ħ|α|)).
 
-At the crossing ⟨−|Ḣ|+⟩ = α/2 and the gap is 2V, so the adiabatic
-parameter is η = ħα/(8V²) and P = e^{−π/(4η)}. As η → 0, P vanishes faster
-than any power of η, so no order of an expansion in the slowness captures
+At the crossing `⟨−|Ḣ|+⟩ = α/2` and the gap is `2V`, so the adiabatic
+parameter is `η = ħα/(8V²)` and `P = e^{−π/(4η)}`. As `η → 0`, `P` vanishes faster
+than any power of `η`, so no order of an expansion in the slowness captures
 it. In the opposite, fast limit, first-order perturbation theory
 ([Chapter 4](#chapter-4--time-dependent-perturbation-theory-and-fermis-golden-rule))
-gives |(V/ħ)∫e^{iαt²/(2ħ)}dt|² = 2πV²/(ħα) for the transition
-probability 1 − P. That is the first term of 1 − e^{−x}, and it exceeds 1
+gives `|(V/ħ)∫e^{iαt²/(2ħ)}dt|² = 2πV²/(ħα)` for the transition
+probability `1 − P`. That is the first term of `1 − e^{−x}`, and it exceeds 1
 in the adiabatic regime.
 
-**Berry's phase.** Carry R around a closed loop C. If the motion is
-adiabatic, ψ(T) = e^{iθ_n(T)} e^{iγ_n(C)} ψ(0), with
+**Berry's phase.** Carry `R` around a closed loop `C`. If the motion is
+adiabatic, `ψ(T) = e^{iθ_n(T)} e^{iγ_n(C)} ψ(0)`, with
 
     γ_n(C) = ∮_C A_n·dR,   A_n(R) = i⟨n(R)|∇_R n(R)⟩   (real),
 
-the Berry connection (Berry 1984). A gauge change |n⟩ → e^{iχ(R)}|n⟩
-sends A_n → A_n − ∇χ and γ_n by −∮∇χ·dR, a multiple of 2π since e^{iχ}
-is single-valued. By Stokes' theorem, γ_n = ∫_S F_n·dS
-with the gauge-invariant curvature F_n = ∇ × A_n. The phase depends on
+the Berry connection (Berry 1984). A gauge change `|n⟩ → e^{iχ(R)}|n⟩`
+sends `A_n → A_n − ∇χ` and `γ_n` by `−∮∇χ·dR`, a multiple of `2π` since `e^{iχ}`
+is single-valued. By Stokes' theorem, `γ_n = ∫_S F_n·dS`
+with the gauge-invariant curvature `F_n = ∇ × A_n`. The phase depends on
 the path, not on the speed: it is geometric.
 
-For spin ½ in H = (ω₀/2) n̂·σ, take |+n̂⟩ = (cos θ/2, e^{iφ} sin θ/2).
-Then A_φ = i⟨+n̂|∂_φ +n̂⟩ = −sin²(θ/2), and the cone at fixed θ gives
+For spin ½ in `H = (ω₀/2) n̂·σ`, take `|+n̂⟩ = (cos θ/2, e^{iφ} sin θ/2)`.
+Then `A_φ = i⟨+n̂|∂_φ +n̂⟩ = −sin²(θ/2)`, and the cone at fixed `θ` gives
 
     γ = −2π sin²(θ/2) = −π(1 − cos θ) = −Ω/2,
 
-with Ω the solid angle the field direction encloses. In general
-F = −n̂/(2|R|²) for the aligned state: a monopole of strength ½ at the
-degeneracy R = 0. A spin-j state with projection m along the field
-acquires γ = −mΩ.
+with `Ω` the solid angle the field direction encloses. In general
+`F = −n̂/(2|R|²)` for the aligned state: a monopole of strength ½ at the
+degeneracy `R = 0`. A spin-j state with projection `m` along the field
+acquires `γ = −mΩ`.
 
-**The discrete form.** For states ψ₁ … ψ_N around the loop, define
+**The discrete form.** For states `ψ₁ … ψ_N` around the loop, define
 
     γ_N = −arg ∏_{k=1}^{N} ⟨ψ_k|ψ_{k+1}⟩,   ψ_{N+1} ≡ ψ₁.
 
-Each state appears once as a ket and once as a bra, so γ_N does not
+Each state appears once as a ket and once as a bra, so `γ_N` does not
 depend on the phase of any of them. For spin ½ it equals −½ the solid
-angle of the geodesic polygon through the points, which converges to Ω
-as O(1/N²). Products around the plaquettes of a Brillouin zone give the
+angle of the geodesic polygon through the points, which converges to `Ω`
+as `O(1/N²)`. Products around the plaquettes of a Brillouin zone give the
 integer Chern number of a band (Fukui, Hatsugai and Suzuki 2005).
 
 **Beyond adiabaticity.** Aharonov and Anandan (1987) showed that any
-cyclic evolution, ψ(T) = e^{iϕ}ψ(0), carries the geometric phase
-β = ϕ + (1/ħ)∫⟨ψ|H|ψ⟩dt, equal for spin ½ to −½ the solid angle traced by
-the state's own Bloch vector. Let the field rotate about z at rate ω. In
-the rotating frame the Hamiltonian is static, (ω₀n̂ − ωẑ)·σ/2, and its
-eigenvector is an exactly cyclic state, tilted to the polar angle θ′ with
+cyclic evolution, `ψ(T) = e^{iϕ}ψ(0)`, carries the geometric phase
+`β = ϕ + (1/ħ)∫⟨ψ|H|ψ⟩dt`, equal for spin ½ to −½ the solid angle traced by
+the state's own Bloch vector. Let the field rotate about `z` at rate `ω`. In
+the rotating frame the Hamiltonian is static, `(ω₀n̂ − ωẑ)·σ/2`, and its
+eigenvector is an exactly cyclic state, tilted to the polar angle `θ′` with
 
     cos θ′ = (ω₀ cos θ − ω)/|ω₀n̂ − ωẑ|,   β = −π(1 − cos θ′) ≈ −Ω/2 − π(ω/ω₀) sin²θ.
 
-**Aharonov–Bohm.** A charge q carried around a flux line Φ through a
-region where B = 0 acquires γ = qΦ/ħ (Aharonov and Bohm 1959), the Berry
+**Aharonov–Bohm.** A charge `q` carried around a flux line `Φ` through a
+region where `B = 0` acquires `γ = qΦ/ħ` (Aharonov and Bohm 1959), the Berry
 phase of a boxed particle transported around the line. Fringes shift
-with period Φ₀ = h/e in the enclosed flux.
+with period `Φ₀ = h/e` in the enclosed flux.
 
-**Where it fails.** The dynamical phase dominates: −ET/ħ exceeds γ by a
-factor of order ω₀/ω, and arg⟨ψ(0)|ψ(T)⟩ is known only mod 2π. Extract γ
-by subtracting −∫⟨H⟩dt/ħ, or by the overlap product, which never contains
+**Where it fails.** The dynamical phase dominates: `−ET/ħ` exceeds `γ` by a
+factor of order `ω₀/ω`, and `arg⟨ψ(0)|ψ(T)⟩` is known only mod `2π`. Extract `γ`
+by subtracting `−∫⟨H⟩dt/ħ`, or by the overlap product, which never contains
 it. Summing phase differences of eigenvectors from a numerical
 eigensolver, each with an arbitrary phase, gives gauge noise.
 
 ### Worked examples
 
-All in ħ = 1 units. First, Landau–Zener: integrate the Schrödinger
-equation with exact 2 × 2 exponentials at the midpoint of each step
+All in `ħ = 1` units. First, Landau–Zener: integrate the Schrödinger
+equation with exact `2 × 2` exponentials at the midpoint of each step
 (`landau_zener_numerical`), starting in the lower adiabatic state at
-t = −80, and read off the upper adiabatic population at t = +80:
+`t = −80`, and read off the upper adiabatic population at `t = +80`:
 
 ```text
 Landau-Zener, H = (alpha t/2) sigma_z + V sigma_x, hbar = 1, alpha = 1,
@@ -993,12 +999,12 @@ t in [-80, 80], 160000 exact midpoint steps; P = upper adiabatic population:
   [PASS] V = 0.5: integrated P = exp(-2 pi V^2/alpha): got 0.20787805, expected 0.2078795764 (tol 1e-05)
 ```
 
-In the diabatic basis the population still oscillates at t = ±80, with
-an amplitude decaying only like 1/T; hence the projection on adiabatic
+In the diabatic basis the population still oscillates at `t = ±80`, with
+an amplitude decaying only like `1/T`; hence the projection on adiabatic
 states.
 
-Second, the Bargmann product for spin ½ around the cone θ = π/3, where
-Ω = 2π(1 − cos θ) = π:
+Second, the Bargmann product for spin ½ around the cone `θ = π/3`, where
+`Ω = 2π(1 − cos θ) = π`:
 
 ```text
 spin 1/2 around the cone theta = pi/3 (solid angle Omega = pi):
@@ -1012,8 +1018,8 @@ spin 1/2 around the cone theta = pi/3 (solid angle Omega = pi):
   [PASS] error ratio for N 64 -> 128 (O(1/N^2) => 4): got 4.002, expected 4 (tol 0.01)
 ```
 
-The error ratio of 4 is the O(1/N²) convergence of the polygon's solid
-angle. Third, the full dynamics: a field ω₀ = 1 rotating on the same
+The error ratio of 4 is the `O(1/N²)` convergence of the polygon's solid
+angle. Third, the full dynamics: a field `ω₀ = 1` rotating on the same
 cone, the exactly cyclic state followed for one period, and the dynamical
 phase subtracted from the total:
 
@@ -1032,78 +1038,79 @@ field rotating on the cone theta = pi/3, omega0 = 1, one period of the cyclic st
   [PASS] omega = 0.01: geometric -> -Omega/2 = -pi/2 up to pi omega sin^2(theta): got -0.02374, expected -0.0235619449 (tol 0.001)
 ```
 
-At ω = 0.01 the dynamical phase is −314 rad and the geometric one −1.59
-rad; the total, −1.58 mod 2π, says nothing by itself. The geometric phase
-matches the Aharonov–Anandan solid angle to 2 × 10⁻⁵, and its distance
-from −π/2 shrinks linearly in ω, as πω sin²θ predicts.
+At `ω = 0.01` the dynamical phase is −314 rad and the geometric one −1.59
+rad; the total, `−1.58 mod 2π`, says nothing by itself. The geometric phase
+matches the Aharonov–Anandan solid angle to `2 × 10⁻⁵`, and its distance
+from `−π/2` shrinks linearly in `ω`, as `πω sin²θ` predicts.
 
 ### Exercises
 
-1. For V = 0.2 and α = 0.5 (ħ = 1), find the Landau–Zener probability, and
+1. For `V = 0.2` and `α = 0.5` (`ħ = 1`), find the Landau–Zener probability, and
    the sweep rate at which the system ends up in either state with
    probability ½.
-2. Show that ⟨−|Ḣ|+⟩ = α/2 at the crossing, so that the adiabatic
-   parameter there is η = ħα/(8V²) and P = e^{−π/(4η)}. Evaluate P for
-   η = 0.5 and η = 0.1.
-3. A spin-j coherent state |j, m = j⟩ follows the field around the cone.
-   Show that γ = −jΩ. Evaluate it for spin 1 at θ = π/3, and for spin ½ and
+2. Show that `⟨−|Ḣ|+⟩ = α/2` at the crossing, so that the adiabatic
+   parameter there is `η = ħα/(8V²)` and `P = e^{−π/(4η)}`. Evaluate `P` for
+   `η = 0.5` and `η = 0.1`.
+3. A spin-j coherent state `|j, m = j⟩` follows the field around the cone.
+   Show that `γ = −jΩ`. Evaluate it for spin 1 at `θ = π/3`, and for spin ½ and
    spin 1 around the equator. Which of these is observable?
-4. Prove that the Bargmann product is unchanged when every ψ_k is
-   multiplied by its own phase e^{iχ_k}. Then check numerically, and say
+4. Prove that the Bargmann product is unchanged when every `ψ_k` is
+   multiplied by its own phase `e^{iχ_k}`. Then check numerically, and say
    why the Berry connection itself cannot be computed this way.
-5. A particle sits in the ground state of an infinite well of width L.
-   The wall moves to 2L either suddenly or adiabatically. Find the
+5. A particle sits in the ground state of an infinite well of width `L`.
+   The wall moves to `2L` either suddenly or adiabatically. Find the
    probability of ending in the new ground state in each case, and the
    final energy in the adiabatic case.
-6. An electron encircles a ring of area 1 µm² threaded by B = 1 mT. Find
+6. An electron encircles a ring of area 1 µm² threaded by `B = 1 mT`. Find
    the Aharonov–Bohm phase and the field period of the interference
    oscillations.
-7. The two-band lattice model H(k) = d(k)·σ with
-   d = (sin k_x, sin k_y, m + cos k_x + cos k_y) (Qi, Wu and Zhang 2006).
-   Compute the Chern number C = (1/2π) Σ_plaquettes arg ∏ ⟨u|u′⟩ of the
-   lower band for m = ±1 and ±3, and relate it to the degree of the map
-   k ↦ d̂(k).
+7. The two-band lattice model `H(k) = d(k)·σ` with
+   `d = (sin k_x, sin k_y, m + cos k_x + cos k_y)` (Qi, Wu and Zhang 2006).
+   Compute the Chern number `C = (1/2π) Σ_plaquettes arg ∏ ⟨u|u′⟩` of the
+   lower band for `m = ±1` and `±3`, and relate it to the degree of the map
+   `k ↦ d̂(k)`.
 
 <details><summary>Answers</summary>
 
-1. P = exp(−2π·0.04/0.5) = e^{−0.503} = **0.6049**. P = ½ when
-   2πV²/(ħα) = ln 2, so α = 2πV²/ln 2 = **0.3626**. Integration of the
+1. `P = exp(−2π·0.04/0.5) = e^{−0.503}` = **0.6049**. `P = ½` when
+   `2πV²/(ħα) = ln 2`, so `α = 2πV²/ln 2` = **0.3626**. Integration of the
    Schrödinger equation confirms both (below).
-2. At t = 0, H = Vσ_x, with eigenstates |±⟩ = (|↑⟩ ± |↓⟩)/√2 and gap 2V.
-   Ḣ = (α/2)σ_z swaps them, so |⟨−|Ḣ|+⟩| = α/2. Then
-   η = ħ(α/2)/(2V)² = ħα/(8V²), and 2πV²/(ħα) = 2π/(8η) = π/(4η). At
-   η = 0.5 (V = 0.5, α = 1), P = e^{−π/2} = **0.2079**. At η = 0.1,
-   P = e^{−7.85} = **3.88 × 10⁻⁴**, exponentially adiabatic.
-3. The state e^{−iφJ_z}e^{−iθJ_y}|j, j⟩ is not single-valued for
-   half-integer j, since e^{−2πiJ_z} = (−1)^{2j}. Multiply it by e^{ijφ}:
-   the component m then carries e^{i(j−m)φ}, an integer power, and the
-   state is smooth at the north pole. With ∂_φ acting as i(j − J_z),
-   A_φ = i⟨∂_φ⟩ = ⟨J_z⟩ − j = −j(1 − cos θ), so γ = −2πj(1 − cos θ)
-   = −jΩ. Spin 1 at θ = π/3: γ = −π. On the equator, Ω = 2π: spin ½ gets
-   −π, a sign flip observable against an unrotated beam; spin 1 gets
-   −2π ≡ 0. The flip is the spinor sign of
+2. At `t = 0`, `H = Vσ_x`, with eigenstates `|±⟩ = (|↑⟩ ± |↓⟩)/√2` and gap `2V`.
+   `Ḣ = (α/2)σ_z` swaps them, so `|⟨−|Ḣ|+⟩| = α/2`. Then
+   `η = ħ(α/2)/(2V)² = ħα/(8V²)`, and `2πV²/(ħα) = 2π/(8η) = π/(4η)`. At
+   `η = 0.5` (`V = 0.5`, `α = 1`), `P = e^{−π/2}` = **0.2079**. At `η = 0.1`,
+   `P = e^{−7.85}` = **3.88 × 10⁻⁴**, exponentially adiabatic.
+3. The state `e^{−iφJ_z}e^{−iθJ_y}|j, j⟩` is not single-valued for
+   half-integer `j`, since `e^{−2πiJ_z} = (−1)^{2j}`. Multiply it by `e^{ijφ}`:
+   the component `m` then carries `e^{i(j−m)φ}`, an integer power, and the
+   state is smooth at the north pole. With `∂_φ` acting as `i(j − J_z)`,
+   `A_φ = i⟨∂_φ⟩ = ⟨J_z⟩ − j = −j(1 − cos θ)`, so `γ = −2πj(1 − cos θ)`
+   `= −jΩ`. Spin 1 at `θ = π/3`: `γ = −π`, a sign flip. On the equator,
+   `Ω = 2π`: spin ½ also gets `−π`; spin 1 gets `−2π ≡ 0`, which no
+   interference experiment can see. The two `−π` cases are observable
+   against an unrotated beam. The spin-½ flip is the spinor sign of
    [QM Chapter 8](../quantum-mechanics/THEORY.md#chapter-8--spin-one-half),
    met geometrically.
-4. ⟨e^{iχ_k}ψ_k|e^{iχ_{k+1}}ψ_{k+1}⟩ = e^{i(χ_{k+1} − χ_k)}⟨ψ_k|ψ_{k+1}⟩.
+4. `⟨e^{iχ_k}ψ_k|e^{iχ_{k+1}}ψ_{k+1}⟩ = e^{i(χ_{k+1} − χ_k)}⟨ψ_k|ψ_{k+1}⟩`.
    Around the closed product the exponents telescope to
-   χ_{N+1} − χ₁ = 0. The connection is a phase difference between
+   `χ_{N+1} − χ₁ = 0`. The connection is a phase difference between
    *neighbouring* states, so it is gauge dependent; only closed loops (or
    plaquettes) are observable.
-5. Sudden: the overlap is ∫₀^L √(2/L) sin(πx/L) √(1/L) sin(πx/2L) dx
-   = 4√2/(3π), so P = 32/(9π²) = **0.36025**. Adiabatic: the quantum number
-   n = 1 is conserved, so P = 1, and E = π²ħ²/(2m(2L)²) drops by a factor
+5. Sudden: the overlap is `∫₀^L √(2/L) sin(πx/L) √(1/L) sin(πx/2L) dx`
+   `= 4√2/(3π)`, so `P = 32/(9π²)` = **0.36025**. Adiabatic: the quantum number
+   `n = 1` is conserved, so `P = 1`, and `E = π²ħ²/(2m(2L)²)` drops by a factor
    of **4**, the work done on the moving wall.
-6. Φ = 10⁻³ T × 10⁻¹² m² = 10⁻¹⁵ Wb. The phase is eΦ/ħ = 2πΦ/(h/e)
-   = **1.5193 rad**. One flux quantum h/e = 4.135667696 × 10⁻¹⁵ Wb through
-   the ring needs ΔB = h/(eA) = **4.1357 mT**.
-7. For m = +1, C = **+1**; for m = −1, **−1**; for |m| = 3, **0**. As
-   defined, C is minus the band's Berry flux over 2π. The lower band is
-   the state anti-aligned with d̂, whose curvature is +½ the solid-angle
-   form of d̂ (the aligned state has −½). Each covering of the sphere by
-   k ↦ d̂(k) therefore contributes −1: C = −deg(d̂), with
-   deg = (1/4π)∫ d̂·(∂_x d̂ × ∂_y d̂) d²k, computed independently by a
-   400 × 400 midpoint rule. For |m| > 2, d_z never changes sign and the
-   degree is 0. C can change only where d(k) = 0, at m = 0 and ±2: the
+6. `Φ = 10⁻³ T × 10⁻¹² m² = 10⁻¹⁵ Wb`. The phase is `eΦ/ħ = 2πΦ/(h/e)`
+   = **1.5193 rad**. One flux quantum `h/e = 4.135667696 × 10⁻¹⁵ Wb` through
+   the ring needs `ΔB = h/(eA)` = **4.1357 mT**.
+7. For `m = +1`, `C` = **+1**; for `m = −1`, **−1**; for `|m| = 3`, **0**. As
+   defined, `C` is minus the band's Berry flux over `2π`. The lower band is
+   the state anti-aligned with `d̂`, whose curvature is +½ the solid-angle
+   form of `d̂` (the aligned state has −½). Each covering of the sphere by
+   `k ↦ d̂(k)` therefore contributes −1: `C = −deg(d̂)`, with
+   `deg = (1/4π)∫ d̂·(∂_x d̂ × ∂_y d̂) d²k`, computed independently by a
+   `400 × 400` midpoint rule. For `|m| > 2`, `d_z` never changes sign and the
+   degree is 0. `C` can change only where `d(k) = 0`, at `m = 0` and `±2`: the
    gap must close to change a topological integer.
 
 ```text
@@ -1139,12 +1146,12 @@ from −π/2 shrinks linearly in ω, as πω sin²θ predicts.
 ### Test sketch
 
 ```python
-assert abs(landau_zener_numerical(0.5, 1.0, 80, 160000) - exp(-pi / 2)) < 1e-5
-assert abs(berry_phase_cone(pi / 3, 128) + pi / 2) < 3e-4
-tot, dyn, geo, c = rotating_field_phases(1.0, 0.01, pi / 3)
-assert abs(geo + pi * (1 - c)) < 2e-5                 # Aharonov–Anandan
+assert abs(aqm.landau_zener_numerical(0.5, 1.0, 80, 160000) - np.exp(-np.pi / 2)) < 1e-5
+assert abs(aqm.berry_phase_cone(np.pi / 3, 128) + np.pi / 2) < 3e-4
+tot, dyn, geo, c = aqm.rotating_field_phases(1.0, 0.01, np.pi / 3)
+assert abs(geo + np.pi * (1 - c)) < 2e-5                 # Aharonov–Anandan
 qwz = lambda kx, ky: (np.sin(kx), np.sin(ky), 1 + np.cos(kx) + np.cos(ky))
-assert round(chern_number_lattice(qwz)) == 1          # lower band, m = 1
+assert round(aqm.chern_number_lattice(qwz)) == 1          # lower band, m = 1
 ```
 
 ---
@@ -1154,98 +1161,98 @@ assert round(chern_number_lattice(qwz)) == 1          # lower band, m = 1
 ### Theory
 
 **Amplitude and cross section.** For a potential that falls faster than
-1/r, a stationary scattering state at energy E = ħ²k²/(2m), with m the
+`1/r`, a stationary scattering state at energy `E = ħ²k²/(2m)`, with `m` the
 reduced mass, has the asymptotic form
 
     ψ⁺(r) → e^{ikz} + f(θ, φ) e^{ikr}/r,   dσ/dΩ = |f(θ, φ)|².
 
-The ratio of scattered flux through r²dΩ to incident flux gives dσ/dΩ.
+The ratio of scattered flux through `r²dΩ` to incident flux gives `dσ/dΩ`.
 This chapter extends the one-dimensional reflection and transmission of
 [QM Chapter 6](../quantum-mechanics/THEORY.md#chapter-6--scattering-in-one-dimension-steps-barriers-and-tunneling)
 to three dimensions, where an angle replaces "left or right".
 
-**Lippmann–Schwinger.** Write (E − H₀)ψ = Vψ and impose outgoing waves:
+**Lippmann–Schwinger.** Write `(E − H₀)ψ = Vψ` and impose outgoing waves:
 
     ψ⁺ = φ_k + G₀⁺Vψ⁺,   G₀⁺(r, r′) = −(m/2πħ²) e^{ik|r−r′|}/|r − r′|.
 
-Far away, |r − r′| ≈ r − r̂·r′, and the amplitude can be read off:
+Far away, `|r − r′| ≈ r − r̂·r′`, and the amplitude can be read off:
 
     f(k′, k) = −(m/2πħ²) ∫ e^{−ik′·r′} V(r′) ψ⁺(r′) d³r′,   k′ = k r̂.
 
-**The first Born approximation** replaces ψ⁺ by the plane wave. Then f_B
-is the Fourier transform of V at the momentum transfer q = k′ − k,
-|q| = 2k sin(θ/2). For a central potential,
+**The first Born approximation** replaces `ψ⁺` by the plane wave. Then `f_B`
+is the Fourier transform of `V` at the momentum transfer `q = k′ − k`,
+`|q| = 2k sin(θ/2)`. For a central potential,
 
     f_B(q) = −(2m/ħ²q) ∫₀^∞ r V(r) sin(qr) dr.
 
-For the Yukawa potential V = g e^{−μr}/r this gives
-f_B = −2mg/(ħ²(μ² + q²)). As μ → 0 with g = Z₁Z₂e²,
+For the Yukawa potential `V = g e^{−μr}/r` this gives
+`f_B = −2mg/(ħ²(μ² + q²))`. As `μ → 0` with `g = Z₁Z₂e²`,
 
     dσ/dΩ = (Z₁Z₂e²/(4E))² / sin⁴(θ/2),
 
 which is Rutherford's classical result (Rutherford 1911). That Born,
 exact quantum mechanics and classical mechanics agree here is a
-peculiarity of 1/r: the exact Coulomb amplitude differs from f_B only by
+peculiarity of `1/r`: the exact Coulomb amplitude differs from `f_B` only by
 a phase. Born needs the incident wave to be barely distorted inside the
-potential. At low energy that means (2m/ħ²)|∫₀^∞ rV dr| ≪ 1, which is
-2m|g|/(ħ²μ) ≪ 1 for the Yukawa potential; the condition relaxes as the
+potential. At low energy that means `(2m/ħ²)|∫₀^∞ rV dr| ≪ 1`, which is
+`2m|g|/(ħ²μ) ≪ 1` for the Yukawa potential; the condition relaxes as the
 energy rises.
 
-**Partial waves.** For a central V, expand in Legendre polynomials (the
-m = 0 harmonics of
+**Partial waves.** For a central `V`, expand in Legendre polynomials (the
+`m = 0` harmonics of
 [QM Chapter 9](../quantum-mechanics/THEORY.md#chapter-9--angular-momentum-in-three-dimensions)).
-The radial function u_l = rR_l obeys
+The radial function `u_l = rR_l` obeys
 
     u_l″ = [l(l+1)/r² + 2mV/ħ² − k²] u_l,   u_l(0) = 0,
 
-and beyond the range of V, R_l ∝ cos δ_l j_l(kr) − sin δ_l y_l(kr). The
-phase shifts δ_l carry everything:
+and beyond the range of `V`, `R_l ∝ cos δ_l j_l(kr) − sin δ_l y_l(kr)`. The
+phase shifts `δ_l` carry everything:
 
     f(θ) = (1/k) Σ (2l+1) e^{iδ_l} sin δ_l P_l(cos θ),   σ = (4π/k²) Σ (2l+1) sin²δ_l.
 
-Each wave is bounded by 4π(2l+1)/k² (unitarity), and only l ≲ kR
-contributes: the impact parameter is b = l/k.
+Each wave is bounded by `4π(2l+1)/k²` (unitarity), and only `l ≲ kR`
+contributes: the impact parameter is `b = l/k`.
 
-**The optical theorem.** Set θ = 0, where P_l = 1:
+**The optical theorem.** Set `θ = 0`, where `P_l = 1`:
 
     Im f(0) = (1/k) Σ (2l+1) sin²δ_l = kσ/(4π).
 
 The flux the target removes from the beam is the interference of the
 forward scattered wave with the incident one. The Born amplitude is real,
-so it violates the theorem at order V². The second Born term repairs it.
+so it violates the theorem at order `V²`. The second Born term repairs it.
 
-**Low energy and the scattering length.** Since δ_l ∝ k^{2l+1}, the s
-wave dominates as k → 0. Writing δ₀ → −ka defines the scattering length
-a, and then σ → 4πa². For an attractive square well of depth
-V₀ = ħ²K₀²/(2m) and radius R, matching at R gives
-tan(kR + δ₀) = (k/k′) tan(k′R), with k′² = k² + K₀², and
+**Low energy and the scattering length.** Since `δ_l ∝ k^{2l+1}`, the s
+wave dominates as `k → 0`. Writing `δ₀ → −ka` defines the scattering length
+`a`, and then `σ → 4πa²`. For an attractive square well of depth
+`V₀ = ħ²K₀²/(2m)` and radius `R`, matching at `R` gives
+`tan(kR + δ₀) = (k/k′) tan(k′R)`, with `k′² = k² + K₀²`, and
 
     a = R[1 − tan(K₀R)/(K₀R)].
 
-a diverges at K₀R = π/2, where a bound state reaches zero energy. Just
-beyond that depth a is large and positive, and the new shallow bound state
-has E ≈ −ħ²/(2ma²). Born gives a_B = (2m/ħ²)∫V r² dr = −K₀²R³/3, which
+`a` diverges at `K₀R = π/2`, where a bound state reaches zero energy. Just
+beyond that depth `a` is large and positive, and the new shallow bound state
+has `E ≈ −ħ²/(2ma²)`. Born gives `a_B = (2m/ħ²)∫V r² dr = −K₀²R³/3`, which
 sees none of this.
 
-**The hard sphere.** Here tan δ_l = j_l(ka)/y_l(ka). For ka ≪ 1,
-δ₀ = −ka exactly and σ → 4πa², four times the geometric cross section:
+**The hard sphere.** Here `tan δ_l = j_l(ka)/y_l(ka)`. For `ka ≪ 1`,
+`δ₀ = −ka` exactly and `σ → 4πa²`, four times the geometric cross section:
 the wave is too long to see a shadow and scatters isotropically. For
-ka ≫ 1, σ → 2πa². Classical reflection supplies πa². The other πa² is
-diffraction into a forward peak of angular width ~1/(ka). That peak forms
+`ka ≫ 1`, `σ → 2πa²`. Classical reflection supplies `πa²`. The other `πa²` is
+diffraction into a forward peak of angular width `~1/(ka)`. That peak forms
 the shadow by cancelling the incident wave behind the sphere, and the
 optical theorem counts it (Nussenzveig 1992).
 
 **Where it fails.** First, Born at low energy and strong coupling. Near
-K₀R = π/2 the exact a diverges while a_B stays at −π²R/12. Second, the
-classical limit. The quantum σ tends to 2πa², not to the classical πa²,
-at every energy. The diffraction peak narrows as k grows but never
-disappears, and only a detector unable to resolve it would count πa².
+`K₀R = π/2` the exact `a` diverges while `a_B` stays at `−π²R/12`. Second, the
+classical limit. At high energy the quantum `σ` tends to `2πa²`, not to the
+classical `πa²`; it never approaches `πa²`. The diffraction peak narrows as `k` grows but never
+disappears, and only a detector unable to resolve it would count `πa²`.
 
 ### Worked examples
 
-Units ħ = m = 1, with lengths in units of the range (R, 1/μ or a). The
-module integrates the radial equation for all l at once with Numerov's
-method (h = 0.002) and matches at two radii to j_l and y_l
+Units `ħ = m = 1`, with lengths in units of the range (`R`, `1/μ` or `a`). The
+module integrates the radial equation for all `l` at once with Numerov's
+method (`h = 0.002`) and matches at two radii to `j_l` and `y_l`
 (`radial_phase_shifts`). First the square well, against its closed
 forms:
 
@@ -1255,7 +1262,7 @@ square well K0 R = 1, kR = 1, Numerov h = 0.002: delta_0 = 0.3511300, delta_1 = 
   [PASS] delta_1: matching j_1 inside to j_1, y_1 outside: got 0.02186599, expected 0.02186587516 (tol 1e-06)
 ```
 
-Then the Yukawa potential at k = μ, weak (g = −0.1) and strong (g = −1):
+Then the Yukawa potential at `k = μ`, weak (`g = −0.1`) and strong (`g = −1`):
 
 ```text
 Yukawa V = g e^{-r}/r (hbar = m = mu = 1), k = 1, l <= 25:
@@ -1275,24 +1282,24 @@ Yukawa V = g e^{-r}/r (hbar = m = mu = 1), k = 1, l <= 25:
   [PASS] numerical Born integral = -2mg/(mu^2 + q^2) at q = 0, sqrt 2, 2 (1e-9)
 ```
 
-At g = −0.1 Born is good to 15% at every angle. At g = −1 it gets the
+At `g = −0.1` Born is good to 15% at every angle. At `g = −1` it gets the
 forward direction roughly right but misses the backward cross section by
-more than a factor of 2. In both cases the total from integrating |f|² equals the optical
-theorem's (4π/k) Im f(0) to round-off. The scattering length shows the
+more than a factor of 2. In both cases the total from integrating `|f|²` equals the optical
+theorem's `(4π/k) Im f(0)` to round-off. The scattering length shows the
 low-energy failure plainly:
 
 ```text
 square-well scattering length a/R: closed form, -tan(delta_0)/k at kR = 0.001, Born -K0^2 R^2/3
   K0 R = 0.1:  -0.003347   -0.003347   -0.003333
-  [PASS] K0 R = 0.1: a from the radial solver at k = 0.001: got -0.00334667, expected -0.003346720855 (tol 2.7e-05)
+  [PASS] K0 R = 0.1: a from the radial solver at k = 0.001: got -0.00334667, expected -0.003346720855 (tol 5e-05)
   K0 R = 1.0:  -0.557408   -0.557408   -0.333333
-  [PASS] K0 R = 1.0: a from the radial solver at k = 0.001: got -0.557408, expected -0.5574077247 (tol 0.0011)
+  [PASS] K0 R = 1.0: a from the radial solver at k = 0.001: got -0.557408, expected -0.5574077247 (tol 5.6e-05)
   K0 R = 1.5:  -8.400947   -8.400924   -0.750000
-  [PASS] K0 R = 1.5: a from the radial solver at k = 0.001: got -8.40092, expected -8.400946631 (tol 0.017)
+  [PASS] K0 R = 1.5: a from the radial solver at k = 0.001: got -8.40092, expected -8.400946631 (tol 0.00013)
 ```
 
-At K₀R = 1.5, close to the threshold π/2, the exact length is −8.40R and
-Born's is −0.75R. Finally the hard sphere, from 4πa² to 2πa²:
+At `K₀R = 1.5`, close to the threshold `π/2`, the exact length is `−8.40R` and
+Born's is `−0.75R`. Finally the hard sphere, from `4πa²` to `2πa²`:
 
 ```text
 hard sphere: sigma/(pi a^2) = (4/(ka)^2) sum (2l+1) sin^2 delta_l, l <= ka + 3(ka)^(1/3) + 15
@@ -1304,74 +1311,75 @@ hard sphere: sigma/(pi a^2) = (4/(ka)^2) sum (2l+1) sin^2 delta_l, l <= ka + 3(k
        10    2.397229         0.9219
       100    2.090949         0.9797
      1000    2.019852         0.9926
-  [PASS] ka = 1000: sigma -> 2 pi a^2 (within 1%): got 2.01985, expected 2 (tol 0.04)
+  [PASS] ka = 1000: sigma -> 2 pi a^2 (within 1%): got 2.01985, expected 2 (tol 0.02)
   [PASS] the excess over 2 pi a^2 falls like (ka)^(-2/3): scaled excess flat to 2% from 100 to 1000
 ```
 
-The last column is nearly flat at large ka: the excess over 2πa² falls
-like (ka)^{−2/3}, the scale of the penumbra.
+The last column is nearly flat at large `ka`: the excess over `2πa²` falls
+like `(ka)^{−2/3}`, the scale of the penumbra.
 
 ### Exercises
 
-1. Alpha particles of 5 MeV scatter on gold (Z = 79). Find dσ/dΩ at 90°,
+1. Alpha particles of 5 MeV scatter on gold (`Z = 79`). Find `dσ/dΩ` at 90°,
    and the distance of closest approach in a head-on collision. Show that
-   the Yukawa Born formula reproduces Rutherford as μ → 0.
+   the Yukawa Born formula reproduces Rutherford as `μ → 0`.
 2. Integrate the Yukawa Born cross section over angles to get the total
-   cross section. Evaluate it for g = −0.1 and μ = k = 1 (ħ = m = 1).
+   cross section. Evaluate it for `g = −0.1` and `μ = k = 1` (`ħ = m = 1`).
 3. Show that the Born amplitude of any real potential is real, so the
    optical theorem fails at first order. With exact phase shifts, compare
-   Im f(0) with kσ_B/(4π) for the Yukawa potential at g = −0.1 and −0.01.
-4. Derive δ₀ = −ka for the hard sphere and tan δ_l ≈ −(ka)^{2l+1}/[(2l+1)!!(2l−1)!!]
-   for ka ≪ 1. Evaluate δ₀, δ₁ and σ/(πa²) at ka = 0.1.
-5. Find the scattering length of the square well with K₀R = 1.6. Compare
-   the exact bound-state energy with −ħ²/(2ma²).
-6. The neutron–proton scattering lengths are a_t = 5.42 fm (triplet) and
-   a_s = −23.7 fm (singlet). Find the low-energy cross section for
+   `Im f(0)` with `kσ_B/(4π)` for the Yukawa potential at `g = −0.1` and `−0.01`.
+4. Derive `δ₀ = −ka` for the hard sphere and `tan δ_l ≈ −(ka)^{2l+1}/[(2l+1)!!(2l−1)!!]`
+   for `ka ≪ 1`. Evaluate `δ₀`, `δ₁` and `σ/(πa²)` at `ka = 0.1`.
+5. Find the scattering length of the square well with `K₀R = 1.6`. Compare
+   the exact bound-state energy with `−ħ²/(2ma²)`.
+6. The neutron–proton scattering lengths are `a_t = 5.42 fm` (triplet) and
+   `a_s = −23.7 fm` (singlet). Find the low-energy cross section for
    unpolarized neutrons on protons.
 7. Find the shallowest attractive square well, deeper than the first
-   bound state, with zero scattering length. What is σ at k → 0? Explain
+   bound state, with zero scattering length. What is `σ` at `k → 0`? Explain
    the result with Levinson's theorem.
 
 <details><summary>Answers</summary>
 
-1. e² = αħc = 1.439965 MeV fm, so Z₁Z₂e²/(4E) = 158 × 1.44/20 = 11.38 fm,
-   and dσ/dΩ = (11.38 fm)²/sin⁴45° = **517.6 fm²/sr = 5.176 b/sr**. Head-on,
-   the kinetic energy is all Coulomb energy at d = Z₁Z₂e²/E = **45.5 fm**,
+1. `e² = αħc = 1.439965 MeV fm`, so `Z₁Z₂e²/(4E) = 158 × 1.44/20 = 11.38 fm`,
+   and `dσ/dΩ = (11.38 fm)²/sin⁴45°` = **517.6 fm²/sr = 5.176 b/sr**. Head-on,
+   the kinetic energy is all Coulomb energy at `d = Z₁Z₂e²/E` = **45.5 fm**,
    well outside the gold nucleus, so the potential the alphas see is pure
-   Coulomb. Using f_B = −2mg/(ħ²(μ² + q²)) with m = m_α, ħc = 197.33 MeV fm
-   and μ = 10⁻⁶ fm⁻¹ gives |f_B|² = 517.628 fm², matching Rutherford to
-   10⁻⁴.
-2. Use q² = 2k²(1 − cos θ), so dΩ = 2π d(cos θ) = (π/k²) dq². Then
-   σ_B = (π/k²)(2mg/ħ²)² ∫₀^{4k²} dq²/(μ² + q²)²
-   = 16πm²g²/(ħ⁴μ²(μ² + 4k²)). For g = −0.1 and μ = k = 1,
-   σ_B = 16π × 0.01/5 = **0.10053**. Gauss–Legendre quadrature of |f_B|²
+   Coulomb. Using `f_B = −2mg/(ħ²(μ² + q²))` with `m = m_α`, `ħc = 197.33 MeV fm`
+   and `μ = 10⁻⁶ fm⁻¹` gives `|f_B|² = 517.628 fm²`, matching Rutherford to
+   `10⁻⁴`.
+2. Use `q² = 2k²(1 − cos θ)`, so `dΩ = 2π d(cos θ) = (π/k²) dq²`. Then
+   `σ_B = (π/k²)(2mg/ħ²)² ∫₀^{4k²} dq²/(μ² + q²)²`
+   `= 16πm²g²/(ħ⁴μ²(μ² + 4k²))`. For `g = −0.1` and `μ = k = 1`,
+   `σ_B = 16π × 0.01/5` = **0.10053**. Gauss–Legendre quadrature of `|f_B|²`
    gives the same value.
-3. For real V, f_B(q) = −(2m/ħ²q)∫rV sin(qr) dr is real, while kσ/(4π)
-   is of order V² > 0. The order-V² term of Im f(0) comes from the second
-   Born term, Im ⟨k|VG₀⁺V|k⟩, whose imaginary part is the on-shell
-   delta function in G₀⁺. It equals kσ_B/(4π) exactly at that order. The
-   exact ratio Im f(0)/(kσ_B/4π) is **1.0634** at g = −0.1 and **1.0063**
-   at g = −0.01: the correction is O(g).
-4. j₀ = sin x/x and y₀ = −cos x/x, so tan δ₀ = −tan x and δ₀ = −ka exactly.
-   For small x, j_l ≈ x^l/(2l+1)!! and y_l ≈ −(2l−1)!!/x^{l+1}, which gives
-   the stated tan δ_l. For l = 1 that is −(ka)³/3. At ka = 0.1: δ₀ = −0.1,
-   δ₁ = **−3.3135 × 10⁻⁴** (against −3.3333 × 10⁻⁴ from the leading
-   term), and σ/(πa²) = [4 sin²(0.1) + 12 sin²δ₁]/0.01 = **3.98682**.
-5. tan 1.6 = −34.23, so a = R(1 + 34.23/1.6) = **22.395R**. The bound
-   state solves K cot(KR) = −κ with K² = K₀² − κ²: κR = **0.04568**,
-   against R/a = 0.04465, so E_B = **−1.0432 × 10⁻³** ħ²/(mR²) against
-   −1/(2a²) = −9.969 × 10⁻⁴. The 2% offset in κ is the effective-range
-   correction, κ ≈ 1/a + r_eκ²/2.
+3. For real `V`, `f_B(q) = −(2m/ħ²q)∫rV sin(qr) dr` is real, while `kσ/(4π)`
+   is of order `V² > 0`. The order-`V²` term of `Im f(0)` comes from the second
+   Born term, `Im ⟨k|VG₀⁺V|k⟩`, whose imaginary part is the on-shell
+   delta function in `G₀⁺`. It equals `kσ_B/(4π)` exactly at that order. The
+   exact ratio `Im f(0)/(kσ_B/4π)` is **1.0634** at `g = −0.1` and **1.0063**
+   at `g = −0.01`: the correction is `O(g)`.
+4. `j₀ = sin x/x` and `y₀ = −cos x/x`, so `tan δ₀ = −tan x` and `δ₀ = −ka` exactly.
+   For small `x`, `j_l ≈ x^l/(2l+1)!!` and `y_l ≈ −(2l−1)!!/x^{l+1}`, which gives
+   the stated `tan δ_l`. For `l = 1` that is `−(ka)³/3`. At `ka = 0.1`: `δ₀ = −0.1`,
+   `δ₁` = **−3.3135 × 10⁻⁴** (against `−3.3333 × 10⁻⁴` from the leading
+   term), and `σ/(πa²) = [4 sin²(0.1) + 12 sin²δ₁]/0.01` = **3.98682**.
+5. `tan 1.6 = −34.23`, so `a = R(1 + 34.23/1.6)` = **22.395R**. The bound
+   state solves `K cot(KR) = −κ` with `K² = K₀² − κ²`: `κR` = **0.04568**,
+   against `R/a = 0.04465`, so `E_B` = **−1.0432 × 10⁻³** `ħ²/(mR²)` against
+   `−1/(2a²) = −9.969 × 10⁻⁴`. The 2% offset in `κ` is the effective-range
+   correction, `κ ≈ 1/a + r_eκ²/2`.
 6. The spin weights are ¾ (triplet) and ¼ (singlet), so
-   σ = 4π(¾a_t² + ¼a_s²) = π(3a_t² + a_s²) = **20.4 b**. The triplet part
-   is only 2.77 b. The large negative a_s signals a singlet state just
+   `σ = 4π(¾a_t² + ¼a_s²) = π(3a_t² + a_s²)` = **20.4 b**. The triplet part
+   is only 2.77 b. The large negative `a_s` signals a singlet state just
    failing to bind (a virtual state), and it dominates low-energy n–p
    scattering.
-7. a = 0 needs tan(K₀R) = K₀R. The first nonzero root is **K₀R = 4.4934**,
-   between the thresholds π/2 and 3π/2, so the well holds one s bound
-   state. At k → 0 the s wave is transparent: δ₀ → π, and the radial
-   solver gives |a| < 10⁻³R. σ then comes from the p wave, ∝ k⁴, and
-   vanishes as k → 0. Levinson's theorem, δ₀(0) = πn_b, places δ₀ at π
+7. `a = 0` needs `tan(K₀R) = K₀R`. The first nonzero root is **K₀R = 4.4934**,
+   between the thresholds `π/2` and `3π/2`, so the well holds one s bound
+   state. At `k → 0` the s wave is transparent: `δ₀ → π`, and the radial
+   solver gives `|a| < 10⁻³R`. `σ` then comes mainly from the p wave: s and
+   p are both `∝ k⁴` here, with `δ₀ ≈ (kR)³/6` and `δ₁ ≈ −(kR)³/3`, so the
+   p wave carries 12/13 of `σ`, which vanishes as `k → 0`. Levinson's theorem, `δ₀(0) = πn_b`, places `δ₀` at `π`
    rather than 0. The same mechanism makes slow electrons pass through
    argon almost freely (the Ramsauer–Townsend effect).
 
@@ -1395,8 +1403,11 @@ like (ka)^{−2/3}, the scale of the penumbra.
   [PASS] 5. kappa ~ 1/a to 5%: got 1.022935859, expected 1 (tol 0.05)
   6. n-p: sigma = pi(3 a_t^2 + a_s^2) = 20.4 b (triplet part 2.77 b)
   [PASS] 6. sigma_np = 4 pi (3/4 a_t^2 + 1/4 a_s^2) = 20.4 b: got 20.41467225, expected 20.4 (tol 0.05)
-  7. tan(K0 R) = K0 R at K0 R = 4.4934: delta_0(kR = 0.001) = +1.36e-08 (mod pi), sigma/(4 pi R^2) = 1.9e-10
+  7. tan(K0 R) = K0 R at K0 R = 4.4934; closed-form matching at kR = 0.001: delta_0 = +1.667e-10 (mod pi), delta_1 = -3.333e-10, sigma/(4 pi R^2) = 3.61e-13, p-wave share 0.923
   [PASS] 7. first nonzero root of tan x = x: 4.4934: got 4.493409458, expected 4.4934 (tol 5e-05)
+  [PASS] 7. delta_0 = (kR)^3/6 at leading order (rel): got 0.9999994036, expected 1 (tol 1e-05)
+  [PASS] 7. delta_1 = -(kR)^3/3 at leading order (rel): got 0.9999993257, expected 1 (tol 1e-05)
+  [PASS] 7. p-wave share of sigma = 12/13: got 0.923076912, expected 0.9230769231 (tol 1e-05)
   [PASS] 7. at that depth the s wave is transparent: |a| < 1e-3 R
 ```
 </details>
@@ -1405,12 +1416,12 @@ like (ka)^{−2/3}, the scale of the penumbra.
 
 ```python
 well = lambda r: np.where(r < 1, -0.5, np.where(np.abs(r - 1) < 1e-12, -0.25, 0.0))
-d = radial_phase_shifts(well, 1.0, 3, r_max=20.0)
-assert abs(d[0] - square_well_phase_shift(1.0, 1.0)) < 1e-6
-amp = lambda th: partial_wave_amplitude(d, 1.0, th)
-assert abs(integrated_cross_section(amp) - 4 * pi * amp(0.0).imag) < 1e-9
-assert abs(partial_wave_cross_section(hard_sphere_phase_shifts(0.01, 15), 0.01) / pi - 4) < 1e-3
-assert abs(square_well_scattering_length(1.0) + 0.5574077) < 1e-7
+d = aqm.radial_phase_shifts(well, 1.0, 3, r_max=20.0)
+assert abs(d[0] - aqm.square_well_phase_shift(1.0, 1.0)) < 1e-6
+amp = lambda th: aqm.partial_wave_amplitude(d, 1.0, th)
+assert abs(aqm.integrated_cross_section(amp) - 4 * np.pi * amp(0.0).imag) < 1e-9
+assert abs(aqm.partial_wave_cross_section(aqm.hard_sphere_phase_shifts(0.01, 15), 0.01) / np.pi - 4) < 1e-3
+assert abs(aqm.square_well_scattering_length(1.0) + 0.5574077) < 1e-7
 ```
 
 ---
@@ -1419,102 +1430,102 @@ assert abs(square_well_scattering_length(1.0) + 0.5574077) < 1e-7
 
 ### Theory
 
-**The WKB wave function.** Write ψ = e^{iS(x)/ħ} and expand
-S = S₀ + ħS₁ + …. The Schrödinger equation gives S₀′² = p(x)² = 2m(E − V)
-and S₁ = (i/2) ln p, so
+**The WKB wave function.** Write `ψ = e^{iS(x)/ħ}` and expand
+`S = S₀ + ħS₁ + …`. The Schrödinger equation gives `S₀′² = p(x)² = 2m(E − V)`
+and `S₁ = (i/2) ln p`, so
 
     ψ(x) ≈ C₊ p^{−1/2} e^{(i/ħ)∫p dx} + C₋ p^{−1/2} e^{−(i/ħ)∫p dx}.
 
-In a forbidden region p = i|p|, and the exponentials grow and decay. The
-amplitude |ψ|² ∝ 1/p is the classical time spent per unit length. The
-expansion needs ħ|S₀″| ≪ S₀′², that is,
+In a forbidden region `p = i|p|`, and the exponentials grow and decay. The
+amplitude `|ψ|² ∝ 1/p` is the classical time spent per unit length. The
+expansion needs `ħ|S₀″| ≪ S₀′²`, that is,
 
     |dƛ/dx| = ħm|V′|/p³ ≪ 1,   ƛ = ħ/p:
 
 the wavelength must change little over one wavelength. At a turning
-point p = 0, and this fails.
+point `p = 0`, and this fails.
 
-**Connection formulas.** Near a turning point a, V ≈ V(a) + V′(a)(x − a).
+**Connection formulas.** Near a turning point `a`, `V ≈ V(a) + V′(a)(x − a)`.
 The exact solution there is an Airy function on the length scale
-ℓ = (ħ²/(2m|V′|))^{1/3}, and its asymptotic forms on the two sides fix how
+`ℓ = (ħ²/(2m|V′|))^{1/3}`, and its asymptotic forms on the two sides fix how
 WKB solutions continue through the turning point (Langer 1937; Bender and
-Orszag 1978). For an allowed region to the left of a,
+Orszag 1978). For an allowed region to the left of `a`,
 
     (2/√p) cos((1/ħ)∫_x^a p dx′ − π/4)   ↔   (1/√|p|) exp(−(1/ħ)∫_a^x |p| dx′).
 
-The −π/4 is the phase a smooth turning point imposes: the Maslov phase.
+The `−π/4` is the phase a smooth turning point imposes: the Maslov phase.
 
-**Bohr–Sommerfeld.** In a well with turning points a < b, the cosines
+**Bohr–Sommerfeld.** In a well with turning points `a < b`, the cosines
 continued from the two ends must agree, which requires
 
     ∮ p dx = 2∫_a^b p dx = 2πħ(n + μ),   n = 0, 1, 2, …,
 
-with μ = ½ for two smooth turning points. A hard wall, where ψ = 0,
-reflects with phase π instead of π/2: it adds ½ to μ instead of ¼. For
-the oscillator ∮p dx = 2πE/ω, so E = ħω(n + ½), exact (as for the Morse
-potential). The radial hydrogen problem has a singular endpoint at r = 0.
-Langer's replacement l(l+1) → (l + ½)² makes Bohr–Sommerfeld exact there
-too. For H = p²/2 + x⁴ (ħ = m = 1), x = E^{1/4}u gives
-∮p dx = 4√2 I E^{3/4} with I = ∫₀¹√(1 − u⁴)du = Γ(¼)²/(6√(2π)), so
+with `μ = ½` for two smooth turning points. A hard wall, where `ψ = 0`,
+reflects with phase `π` instead of `π/2`: it adds `½` to `μ` instead of `¼`. For
+the oscillator `∮p dx = 2πE/ω`, so `E = ħω(n + ½)`, exact (as for the Morse
+potential). The radial hydrogen problem has a singular endpoint at `r = 0`.
+Langer's replacement `l(l+1) → (l + ½)²` makes Bohr–Sommerfeld exact there
+too. For `H = p²/2 + x⁴` (`ħ = m = 1`), `x = E^{1/4}u` gives
+`∮p dx = 4√2 I E^{3/4}` with `I = ∫₀¹√(1 − u⁴)du = Γ(¼)²/(6√(2π))`, so
 
     E_n^{WKB} = [π(n + ½)/(2√2 I)]^{4/3}.
 
-**Tunneling.** Under a barrier between turning points a < b, continuing
+**Tunneling.** Under a barrier between turning points `a < b`, continuing
 the decaying solution gives the transmission
 
     T ≈ e^{−2G},   G = (1/ħ)∫_a^b √(2m(V − E)) dx,
 
-valid for G ≫ 1. The O(1) prefactor is not captured. For a rectangular
-barrier the exact T carries an extra 16E(V₀ − E)/V₀²
+valid for `G ≫ 1`. The `O(1)` prefactor is not captured. For a rectangular
+barrier the exact `T` carries an extra `16E(V₀ − E)/V₀²`
 ([QM Chapter 6](../quantum-mechanics/THEORY.md#chapter-6--scattering-in-one-dimension-steps-barriers-and-tunneling)).
 
 **Gamow's alpha decay.** Gamow (1928) modelled an alpha particle in the
-nucleus as hitting the Coulomb barrier V = 2Ze²/r (Z of the daughter)
-outside the radius R. The outer turning point is b = 2Ze²/Q, and the
+nucleus as hitting the Coulomb barrier `V = 2Ze²/r` (`Z` of the daughter)
+outside the radius `R`. The outer turning point is `b = 2Ze²/Q`, and the
 integral is elementary:
 
     2G = (2√(2μQ)/ħ) b [arccos√x − √(x(1 − x))],   x = R/b.
 
-For R ≪ b the leading term is 2G₀ = 2π(2Ze²)/(ħv) = 4πZα c/v, with
-v = √(2Q/μ). Then
+For `R ≪ b` the leading term is `2G₀ = 2π(2Ze²)/(ħv) = 4πZα c/v`, with
+`v = √(2Q/μ)`. Then
 
     log₁₀ t½ ≈ 2G/ln 10 + const ≈ [4πα√(μc²/2)/ln 10] Z/√Q + const,
 
 which is the Geiger–Nuttall law: the logarithm of the half-life is linear
-in Z/√Q. A preformed alpha hitting the wall v/(2R) times a second gives
-t½ = ln 2 · (2R/v) e^{2G}.
+in `Z/√Q`. A preformed alpha hitting the wall `v/(2R)` times a second gives
+`t½ = ln 2 · (2R/v) e^{2G}`.
 
 **Double-well splitting.** In a symmetric double well, tunneling splits
-each pair of levels. The textbook WKB result is ΔE = (ħω/π)e^{−θ}, with
-θ = (1/ħ)∫|p|dx between the inner turning points at E = ħω/2 (Landau and
+each pair of levels. The textbook WKB result is `ΔE = (ħω/π)e^{−θ}`, with
+`θ = (1/ħ)∫|p|dx` between the inner turning points at `E = ħω/2` (Landau and
 Lifshitz 1977). The instanton method treats the tunneling path as a
 classical motion in imaginary time (see [Chapter 8](#chapter-8--path-integrals-in-quantum-mechanics)
 and the instantons of
 [QFD Chapter 11](../quantum-field-dynamics/THEORY.md#chapter-11--anomalies-instantons-and-topology)).
-For V = (x² − a²)²/(8a²), with ω = 1 at the minima (ħ = m = 1), it gives
+For `V = (x² − a²)²/(8a²)`, with `ω = 1` at the minima (`ħ = m = 1`), it gives
 
     ΔE = 2ħω √(mωd²/(πħ)) e^{−S₀/ħ} [1 − 71ħ/(72S₀) + …] = (4a/√π) e^{−2a²/3} […],
 
-with d = 2a and S₀ = ∫√(2mV)dx = 2a²/3 (Zinn-Justin 2002).
+with `d = 2a` and `S₀ = ∫√(2mV)dx = 2a²/3` (Zinn-Justin 2002).
 
-**Where it fails.** WKB fails near turning points and at low n. For the
-quartic ground state it is 18% low. The ½ matters: without it every
-oscillator level is off by ħω/2. The textbook splitting formula is worse.
+**Where it fails.** WKB fails near turning points and at low `n`. For the
+quartic ground state it is 18% low. The `½` matters: without it every
+oscillator level is off by `ħω/2`. The textbook splitting formula is worse.
 It treats the harmonic bottom of each well semiclassically, where it is
-not, and stays off by a factor √(e/π) ≈ 0.93 even as S₀ → ∞ (Garg 2000).
+not, and stays off by a factor `√(e/π) ≈ 0.93` even as `S₀ → ∞` (Garg 2000).
 
 ### Worked examples
 
 Bohr–Sommerfeld is solved numerically (`bohr_sommerfeld_energies`):
-brentq on ∮p dx − 2π(n + ½), with the action computed by Gauss–Legendre
-after x = (a+b)/2 + (b−a)/2·sin φ, which smooths the square-root endpoints.
+brentq on `∮p dx − 2π(n + ½)`, with the action computed by Gauss–Legendre
+after `x = (a+b)/2 + (b−a)/2·sin φ`, which smooths the square-root endpoints.
 The exact levels come from the finite-difference Hamiltonian on two grids,
-Richardson-extrapolated (`grid_energies`). Units ħ = m = 1:
+Richardson-extrapolated (`grid_energies`). Units `ħ = m = 1`:
 
 ```text
 V = x^2/2 (hbar = m = omega = 1): Bohr-Sommerfeld E_0..E_5 = 0.5000000000 1.5000000000 2.5000000000 ...
   [PASS] oscillator: oint p dx = 2 pi (n + 1/2) gives n + 1/2 exactly (1e-12)
-V = x^4: exact (grid, h = 0.002 and 0.001, Richardson) vs Bohr-Sommerfeld:
+V = x^4: exact (grid, h = 0.004 and 0.002, Richardson) vs Bohr-Sommerfeld:
     n    exact          WKB            rel. error    rel. error x (n + 1/2)^2
     0      0.6679863      0.5462673   -1.822e-01    -0.0456
     1      2.3936440      2.3635614   -1.257e-02    -0.0283
@@ -1528,13 +1539,13 @@ V = x^4: exact (grid, h = 0.002 and 0.001, Richardson) vs Bohr-Sommerfeld:
 ```
 
 The last column settles near −0.035: the relative error falls like
-(n + ½)⁻², and by n = 20 it is below 10⁻⁴. Next, the double well, where
+`(n + ½)⁻²`, and by `n = 20` it is below 10⁻⁴. Next, the double well, where
 the exact splitting is the difference of the two lowest eigenvalues:
 
 ```text
 double well V = (x^2 - a^2)^2/(8a^2), omega = 1: splitting E_1 - E_0
     a    S_0      exact          instanton      naive WKB      exact/instanton
-   2.0   2.667   1.729462e-01   3.136147e-01   3.183099e-01   0.5515
+   2.0   2.667   1.729462e-01   3.136147e-01     (E = top)    0.5515
    3.0   6.000   1.354598e-02   1.678183e-02   1.643263e-02   0.8072
    4.0  10.667   1.895469e-04   2.104120e-04   2.025766e-04   0.9008
    5.0  16.667   6.117438e-07   6.519491e-07   6.217445e-07   0.9383
@@ -1543,13 +1554,15 @@ double well V = (x^2 - a^2)^2/(8a^2), omega = 1: splitting E_1 - E_0
   [PASS] the textbook WKB prefactor is off by sqrt(e/pi) as S_0 -> infinity: got 0.93099, expected 0.9301913671 (tol 0.001)
 ```
 
-The instanton result approaches the exact one as S₀ grows, at the rate
-its 71/(72S₀) correction predicts. The naive WKB formula is closer at
-these depths only because its prefactor error offsets part of that
-correction. Its ratio to the instanton result tends to √(e/π), so for
+The instanton result approaches the exact one as `S₀` grows, at the rate
+its `71/(72S₀)` correction predicts. At `a = 2` the energy `ħω/2` equals the
+barrier top `a²/8`, so there is no forbidden region and the naive WKB
+formula does not apply (`double_well_splitting_wkb` raises). From `a = 3`
+on it is closer than the instanton result, but only because its prefactor
+error offsets part of that correction. Its ratio to the instanton result tends to `√(e/π)`, so for
 deep barriers it is 7% too small. Last, alpha decay in MeV
-and fm. The radius is R = 1.2(A_d^{1/3} + 4^{1/3}) fm, and the half-lives
-and Q values are measured ones:
+and fm. The radius is `R = 1.2(A_d^{1/3} + 4^{1/3})` fm, and the half-lives
+and `Q` values are measured ones:
 
 ```text
 alpha decay, R = 1.2 (A_d^(1/3) + 4^(1/3)) fm, assault rate v/(2R):
@@ -1562,71 +1575,71 @@ alpha decay, R = 1.2 (A_d^(1/3) + 4^(1/3)) fm, assault rate v/(2R):
   Rn-222    5.590     35.528      26.42         +5.76          +5.52
   Po-214    7.833     29.299      16.94         -3.80          -3.78
   measured half-lives span 21.4 decades; model - measured within -1.15 .. +0.47
-  [PASS] one Gamow factor spans 21 decades of half-life to within 1.5 decades
+  [PASS] one Gamow factor spans 21 decades of half-life to within 1.2 decades
 ```
 
 The six half-lives range from 164 µs to 1.4 × 10¹⁰ years, and one
 formula with no fitted parameter follows them to within 1.2 decades.
-Po-210 and Po-214, the same element, differ in Q by 45% and in half-life
+Po-210 and Po-214, the same element, differ in `Q` by 45% and in half-life
 by eleven decades: the exponential sensitivity that puzzled experimenters
 before Gamow.
 
 ### Exercises
 
-1. For V = Fx (ħ = m = F = 1), find where |dƛ/dx| = 1, and compare with the
-   Airy length ℓ.
-2. Show that radial Bohr–Sommerfeld with Langer's (l + ½)² gives the
-   exact hydrogen energies −1/(2n²) hartree, n = n_r + l + 1.
-3. For H = p²/2 + x⁴, evaluate I and the WKB constant c in
-   E_n ≈ c(n + ½)^{4/3}. What is the relative error at n = 0?
+1. For `V = Fx` (`ħ = m = F = 1`), find where `|dƛ/dx| = 1`, and compare with the
+   Airy length `ℓ`.
+2. Show that radial Bohr–Sommerfeld with Langer's `(l + ½)²` gives the
+   exact hydrogen energies `−1/(2n²)` hartree, `n = n_r + l + 1`.
+3. For `H = p²/2 + x⁴`, evaluate `I` and the WKB constant `c` in
+   `E_n ≈ c(n + ½)^{4/3}`. What is the relative error at `n = 0`?
 4. Show that Bohr–Sommerfeld is exact for the Morse potential
-   V = D(1 − e^{−x})², E_n = ω(n + ½) − ω²(n + ½)²/(4D), ω = √(2D)
-   (ħ = m = 1). How many bound states does D = 10 have?
-5. A particle bounces on a hard floor in gravity, V = mgx for x > 0. Find
+   `V = D(1 − e^{−x})²`, `E_n = ω(n + ½) − ω²(n + ½)²/(4D)`, `ω = √(2D)`
+   (`ħ = m = 1`). How many bound states does `D = 10` have?
+5. A particle bounces on a hard floor in gravity, `V = mgx` for `x > 0`. Find
    the WKB levels with the correct Maslov index and compare with the
    exact Airy-zero levels.
-6. Derive the Geiger–Nuttall slope d(2G/ln 10)/d(Z/√Q) from the leading
-   Gamow term, for μc² of a daughter with A_d = 218.
-7. For the double well with a = 3, evaluate the instanton splitting with
+6. Derive the Geiger–Nuttall slope `d(2G/ln 10)/d(Z/√Q)` from the leading
+   Gamow term, for `μc²` of a daughter with `A_d = 218`.
+7. For the double well with `a = 3`, evaluate the instanton splitting with
    and without its first correction, and compare with the exact value.
 
 <details><summary>Answers</summary>
 
-1. p = √(2|x|) in the allowed region, so |dƛ/dx| = 1/(2|x|)^{3/2}, which
-   equals 1 at **|x| = ½**. The Airy length is (½)^{1/3} = **0.7937**.
-   WKB therefore fails within about one ℓ of the turning point, the region
+1. `p = √(2|x|)` in the allowed region, so `|dƛ/dx| = 1/(2|x|)^{3/2}`, which
+   equals 1 at **|x| = ½**. The Airy length is `(½)^{1/3}` = **0.7937**.
+   WKB therefore fails within about one `ℓ` of the turning point, the region
    the Airy function bridges.
-2. With V_eff = −1/r + (l + ½)²/(2r²), the radial action is the standard
-   integral ∫_{r₁}^{r₂} √(2E + 2/r − (l + ½)²/r²) dr
-   = π[1/√(−2E) − (l + ½)]. Setting it equal to π(n_r + ½) gives
-   1/√(−2E) = n_r + l + 1, so E = −1/(2n²). The numerical solver
-   reproduces this to 10⁻¹⁰ for n_r, l ≤ 2. With l(l+1) instead, every
+2. With `V_eff = −1/r + (l + ½)²/(2r²)`, the radial action is the standard
+   integral `∫_{r₁}^{r₂} √(2E + 2/r − (l + ½)²/r²) dr`
+   `= π[1/√(−2E) − (l + ½)]`. Setting it equal to `π(n_r + ½)` gives
+   `1/√(−2E) = n_r + l + 1`, so `E = −1/(2n²)`. The numerical solver
+   reproduces this to 10⁻¹⁰ for `n_r, l ≤ 2`. With `l(l+1)` instead, every
    level is shifted.
-3. I = **0.87402**, and c = [π/(2√2 I)]^{4/3} = **1.37651**. At n = 0, WKB
+3. `I` = **0.87402**, and `c = [π/(2√2 I)]^{4/3}` = **1.37651**. At `n = 0`, WKB
    gives 0.5463 against the exact 0.6680, an error of **−18.2%**. The
    ground-state wave function spans less than one wavelength, so there is
    no semiclassical region.
-4. With y = e^{−x}, the action integral is elementary, and
-   ∮p dx = 2π[√(2D) − √(2(D − E))]. Setting this to 2π(n + ½) and solving
-   for E gives exactly the quoted E_n, as the numerical solver confirms to
-   10⁻¹⁰. For D = 10 the levels
-   are **2.1111, 5.5832, 8.0553, 9.5275**. Bound levels need n + ½ < √(2D),
-   that is n < 3.97: **four** states. The grid's fifth level lies above D.
-5. The floor is a hard wall (½) and the top a smooth turning point (¼), so
-   ∮p dx = 2πħ(n − ¼), n = 1, 2, …. With b = E/(mg),
-   ∮p dx = (4/3)√(2m) E^{3/2}/(mg), so
-   E_n = (ħ²mg²/2)^{1/3} [3π(n − ¼)/2]^{2/3}. The exact levels are
-   −a_n (ħ²mg²/2)^{1/3}, with a_n the Airy zeros. In units of
-   (ħ²mg²/2)^{1/3}: exact **2.3381**, WKB **2.3203**, error **−0.76%** at
-   n = 1, and less above.
-6. 2G₀ = 4πZαc/v with v = c√(2Q/μc²), so 2G₀/ln 10 = [4πα√(μc²/2)/ln 10] Z/√Q.
-   With μc² = 4 × 218 × 931.494/222 = 3658.8 MeV the slope is
+4. With `y = e^{−x}`, the action integral is elementary, and
+   `∮p dx = 2π[√(2D) − √(2(D − E))]`. Setting this to `2π(n + ½)` and solving
+   for `E` gives exactly the quoted `E_n`, as the numerical solver confirms to
+   10⁻¹⁰. For `D = 10` the levels
+   are **2.1111, 5.5832, 8.0553, 9.5275**. Bound levels need `n + ½ < √(2D)`,
+   that is `n < 3.97`: **four** states. The grid's fifth level lies above `D`.
+5. The floor is a hard wall (`½`) and the top a smooth turning point (`¼`), so
+   `∮p dx = 2πħ(n − ¼)`, `n = 1, 2, …`. With `b = E/(mg)`,
+   `∮p dx = (4/3)√(2m) E^{3/2}/(mg)`, so
+   `E_n = (ħ²mg²/2)^{1/3} [3π(n − ¼)/2]^{2/3}`. The exact levels are
+   `−a_n (ħ²mg²/2)^{1/3}`, with `a_n` the Airy zeros. In units of
+   `(ħ²mg²/2)^{1/3}`: exact **2.3381**, WKB **2.3203**, error **−0.76%** at
+   `n = 1`, and less above.
+6. `2G₀ = 4πZαc/v` with `v = c√(2Q/μc²)`, so `2G₀/ln 10 = [4πα√(μc²/2)/ln 10] Z/√Q`.
+   With `μc² = 4 × 218 × 931.494/222 = 3658.8` MeV the slope is
    **1.703 MeV^{1/2}**. A finite difference of the full Gamow exponent with
-   R → 0 agrees.
-7. S₀ = 6, and the instanton gives (12/√π)e^{−6} = **0.016782**. With
-   (1 − 71/432) it gives **0.01402**, against the exact **0.01355**: the
+   `R → 0` agrees.
+7. `S₀ = 6`, and the instanton gives `(12/√π)e^{−6}` = **0.016782**. With
+   `(1 − 71/432)` it gives **0.01402**, against the exact **0.01355**: the
    correction removes most of the 24% error, and what remains (3.5%) is
-   O(S₀⁻²).
+   `O(S₀⁻²)`.
 
 ```text
   --- exercise answers
@@ -1659,12 +1672,12 @@ before Gamow.
 ### Test sketch
 
 ```python
-ho = bohr_sommerfeld_energies(lambda x: 0.5 * x**2, 6, 0.0, -20, 20)
+ho = aqm.bohr_sommerfeld_energies(lambda x: 0.5 * x**2, 6, 0.0, -20, 20)
 assert np.allclose(ho, np.arange(6) + 0.5, atol=1e-12)
-assert abs(grid_energies(lambda x: x**4, 12.0, 3000, 1)[0] - 0.6679862592) < 2e-8
-assert abs(gamow_exponent(2, 90, 4.270, 1.2 * (234**(1/3) + 4**(1/3)), 4 * 234 * 931.494 / 238)
+assert abs(aqm.grid_energies(lambda x: x**4, 12.0, 3000, 1)[0] - 0.6679862592) < 2e-8
+assert abs(aqm.gamow_exponent(2, 90, 4.270, 1.2 * (234**(1/3) + 4**(1/3)), 4 * 234 * 931.494 / 238)
            - 87.975343) < 1e-5
-assert abs(double_well_splitting_instanton(3.0) - 0.016782) < 1e-6
+assert abs(aqm.double_well_splitting_instanton(3.0) - 0.016782) < 1e-6
 ```
 
 ---
@@ -1673,56 +1686,56 @@ assert abs(double_well_splitting_instanton(3.0) - 0.016782) < 1e-6
 
 ### Theory
 
-**Time slicing.** The propagator K(x_b, t; x_a, 0) = ⟨x_b|e^{−iHt/ħ}|x_a⟩
-evolves any state, ψ(x_b, t) = ∫K ψ(x_a, 0) dx_a. Split t into N slices
-of ε = t/N and insert N − 1 complete sets of position states. Factorize
-each slice symmetrically, e^{−iεH/ħ} = e^{−iεV/2ħ} e^{−iεT/ħ} e^{−iεV/2ħ}
-+ O(ε³), and use ⟨y|e^{−iεT/ħ}|x⟩ = √(m/(2πiħε)) e^{im(y−x)²/(2ħε)}. Then
+**Time slicing.** The propagator `K(x_b, t; x_a, 0) = ⟨x_b|e^{−iHt/ħ}|x_a⟩`
+evolves any state, `ψ(x_b, t) = ∫K ψ(x_a, 0) dx_a`. Split `t` into `N` slices
+of `ε = t/N` and insert `N − 1` complete sets of position states. Factorize
+each slice symmetrically, `e^{−iεH/ħ} = e^{−iεV/2ħ} e^{−iεT/ħ} e^{−iεV/2ħ}`
+`+ O(ε³)`, and use `⟨y|e^{−iεT/ħ}|x⟩ = √(m/(2πiħε)) e^{im(y−x)²/(2ħε)}`. Then
 
     K = lim_{N→∞} (m/(2πiħε))^{N/2} ∫dx₁ ⋯ dx_{N−1} exp{(i/ħ) Σ_k [m(x_{k+1} − x_k)²/(2ε) − ε(V(x_k) + V(x_{k+1}))/2]}.
 
-The exponent is the action of a polygonal path, so K = ∫Dx e^{iS[x]/ħ}:
+The exponent is the action of a polygonal path, so `K = ∫Dx e^{iS[x]/ħ}`:
 a sum over all paths, each weighted by a phase (Feynman 1948; Feynman and
 Hibbs 1965).
 
 **The free particle.** Gaussian kernels compose exactly:
-∫K₀(x_b, y; t − s) K₀(y, x_a; s) dy = K₀(x_b, x_a; t). The N-slice
-integral therefore equals K₀ = √(m/(2πiħt)) e^{im(x_b − x_a)²/(2ħt)} for
-every N.
+`∫K₀(x_b, y; t − s) K₀(y, x_a; s) dy = K₀(x_b, x_a; t)`. The `N`-slice
+integral therefore equals `K₀ = √(m/(2πiħt)) e^{im(x_b − x_a)²/(2ħt)}` for
+every `N`.
 
-**The oscillator.** For a quadratic Lagrangian, write x = x_cl + η. The
-action is then S_cl plus a functional of η alone, with η(0) = η(t) = 0,
-so K = A(t) e^{iS_cl/ħ}. For V = mω²x²/2 this gives Mehler's kernel,
+**The oscillator.** For a quadratic Lagrangian, write `x = x_cl + η`. The
+action is then `S_cl` plus a functional of `η` alone, with `η(0) = η(t) = 0`,
+so `K = A(t) e^{iS_cl/ħ}`. For `V = mω²x²/2` this gives Mehler's kernel,
 
     K = √(mω/(2πiħ sin ωt)) exp{(imω/(2ħ sin ωt))[(x_a² + x_b²) cos ωt − 2x_a x_b]}.
 
-The prefactor is the Van Vleck determinant, |A|² = |∂²S_cl/∂x_a∂x_b|/(2πħ).
-At ωt = π every path from x_a refocuses at −x_a: a caustic. Past it the
-kernel gains a factor e^{−iπ/2} for each focal point (the Maslov index
-ν = ⌊ωt/π⌋), the same phase as at the turning points of
+The prefactor is the Van Vleck determinant, `|A|² = |∂²S_cl/∂x_a∂x_b|/(2πħ)`.
+At `ωt = π` every path from `x_a` refocuses at `−x_a`: a caustic. Past it the
+kernel gains a factor `e^{−iπ/2}` for each focal point (the Maslov index
+`ν = ⌊ωt/π⌋`), the same phase as at the turning points of
 [Chapter 7](#chapter-7--the-wkb-approximation-and-semiclassical-physics).
 
 The time-sliced kernel can be evaluated exactly. Each symmetric slice is
 itself the Mehler kernel of a lattice oscillator, with
-cos(ω̃ε) = 1 − ω²ε²/2 and mass M = m sin(ω̃ε)/(ω̃ε). Composing N of them
-gives K_N = K_Mehler(ω̃, M; t). Since ω̃ = ω(1 + ω²ε²/24 + …), the error of
-the sliced path integral is O(ε²).
+`cos(ω̃ε) = 1 − ω²ε²/2` and mass `M = m sin(ω̃ε)/(ω̃ε)`. Composing `N` of them
+gives `K_N = K_Mehler(ω̃, M; t)`. Since `ω̃ = ω(1 + ω²ε²/24 + …)`, the error of
+the sliced path integral is `O(ε²)`.
 
-**Imaginary time.** Put t = −iτ. Then e^{−iHt/ħ} becomes e^{−Hτ/ħ}, and
-the weight becomes e^{−S_E/ħ} with the Euclidean action
-S_E = ∫[mẋ²/2 + V(x)]dτ. This is positive, so the integral is real and
-convergent: the Feynman–Kac formula. Closing the paths, x(0) = x(βħ),
+**Imaginary time.** Put `t = −iτ`. Then `e^{−iHt/ħ}` becomes `e^{−Hτ/ħ}`, and
+the weight becomes `e^{−S_E/ħ}` with the Euclidean action
+`S_E = ∫[mẋ²/2 + V(x)]dτ`. This is positive, so the integral is real and
+convergent: the Feynman–Kac formula. Closing the paths, `x(0) = x(βħ)`,
 gives the partition function, from which the ground state follows:
 
     Z(β) = Tr e^{−βH} = ∮Dx e^{−S_E/ħ} = Σ_n e^{−βE_n},   E₀ = −lim_{β→∞} (1/β) ln Z.
 
-On a lattice of spacing Δτ one slice is the transfer matrix
+On a lattice of spacing `Δτ` one slice is the transfer matrix
 
     T(x, y) = √(m/(2πħΔτ)) exp{−[m(x − y)²/(2Δτ) + Δτ(V(x) + V(y))/2]/ħ},
 
-so Z = Tr Tᴺ and E₀ = −(ħ/Δτ) ln λ_max (Creutz and Freedman 1981). For
-the oscillator, T is an exact Euclidean Mehler kernel with
-cosh(ω̃Δτ) = 1 + ω²Δτ²/2, hence
+so `Z = Tr Tᴺ` and `E₀ = −(ħ/Δτ) ln λ_max` (Creutz and Freedman 1981). For
+the oscillator, `T` is an exact Euclidean Mehler kernel with
+`cosh(ω̃Δτ) = 1 + ω²Δτ²/2`, hence
 
     E₀(Δτ) = (ħ/(2Δτ)) arccosh(1 + ω²Δτ²/2) = ħω/2 − ħω³Δτ²/48 + O(Δτ⁴).
 
@@ -1731,28 +1744,28 @@ This is lattice field theory in one dimension, the starting point of
 and of the statistical-mechanics dictionary of
 [QFD Chapter 2](../quantum-field-dynamics/THEORY.md#chapter-2--euclidean-field-theory-and-statistical-mechanics).
 
-**Stationary phase.** As ħ → 0 the phase e^{iS/ħ} oscillates wildly
-except near paths with δS = 0. The classical paths dominate, and
-K ≈ Σ_cl |A| e^{iS_cl/ħ − iπ/4 − iπν/2}: the semiclassical (Van Vleck)
+**Stationary phase.** As `ħ → 0` the phase `e^{iS/ħ}` oscillates wildly
+except near paths with `δS = 0`. The classical paths dominate, and
+`K ≈ Σ_cl |A| e^{iS_cl/ħ − iπ/4 − iπν/2}`: the semiclassical (Van Vleck)
 propagator, of which WKB is the fixed-energy form. For quadratic
 Lagrangians it is exact.
 
-**Where it fails.** First, Dx is not a measure. No countably additive
+**Where it fails.** First, `Dx` is not a measure. No countably additive
 measure realizes the oscillating "Feynman measure" (Cameron 1960). The
 real-time path integral is defined as the limit of its finite-dimensional
 slices, while the Euclidean one is a genuine Wiener integral. Second,
-discretization matters. Typical paths are rough, with Δx ~ √(ħε/m), so
-(Δx)² is O(ε) and terms quadratic in Δx survive the limit. A vector
-potential term qA·ẋ must be evaluated at the midpoint of each slice. At
-the prepoint, λxΔx = λx̄Δx − λ(Δx)²/2, and the extra piece leaves an O(1)
+discretization matters. Typical paths are rough, with `Δx ~ √(ħε/m)`, so
+`(Δx)²` is `O(ε)` and terms quadratic in `Δx` survive the limit. A vector
+potential term `qA·ẋ` must be evaluated at the midpoint of each slice. At
+the prepoint, `λxΔx = λx̄Δx − λ(Δx)²/2`, and the extra piece leaves an `O(1)`
 error (Exercise 6; Schulman 1981).
 
 ### Worked examples
 
-Units ħ = m = ω = 1. The module composes the slices in closed form
+Units `ħ = m = ω = 1`. The module composes the slices in closed form
 (`time_sliced_kernel`): each intermediate Fresnel integral is done
 exactly, with the principal square root, so no grid enters. First the
-free particle, then the oscillator at t = 1 against Mehler's kernel and
+free particle, then the oscillator at `t = 1` against Mehler's kernel and
 against the lattice oscillator's:
 
 ```text
@@ -1774,10 +1787,10 @@ oscillator, omega = 1, t = 1: Mehler K = +0.38208135 -0.20773251i
 ```
 
 The sliced kernel equals the lattice oscillator's Mehler kernel to
-round-off, and it approaches the true one as ε², with an error ratio of
+round-off, and it approaches the true one as `ε²`, with an error ratio of
 4.000. In imaginary time the transfer matrix is evaluated on a
 301-point grid. The kernel is a smooth Gaussian, so the rectangle rule is
-spectrally accurate, and the only error left is Δτ's:
+spectrally accurate, and the only error left is `Δτ`'s:
 
 ```text
 Euclidean transfer matrix, V = x^2/2, grid 301 points on [-8, 8]:
@@ -1795,70 +1808,70 @@ Euclidean transfer matrix, V = x^2/2, grid 301 points on [-8, 8]:
 ```
 
 The lowest eigenvalue of the transfer matrix gives the lattice
-oscillator's E₀(Δτ) to ten digits. Its distance from ½ is the
-−Δτ²/48 of the expansion. The Euclidean computation is a matrix power
+oscillator's `E₀(Δτ)` to ten digits. Its distance from `½` is the
+`−Δτ²/48` of the expansion. The Euclidean computation is a matrix power
 of positive numbers. On a grid, the real-time one would have to resolve
-oscillations of wavelength 2πħε/(m|Δx|) in Δx.
+oscillations of wavelength `2πħε/(m|Δx|)` in `Δx`.
 
 ### Exercises
 
-1. Find the classical action of the oscillator path from x_a = 0 at t = 0
-   to x_b = 1 at t = 1 (ħ = m = ω = 1). Check it by integrating the
+1. Find the classical action of the oscillator path from `x_a = 0` at `t = 0`
+   to `x_b = 1` at `t = 1` (`ħ = m = ω = 1`). Check it by integrating the
    Lagrangian along the path.
 2. Verify the Van Vleck formula for Mehler's kernel at t = 1:
-   |K|² = |∂²S_cl/∂x_a∂x_b|/(2πħ).
-3. Show that e^{−iHπ/ω} = −iP for the oscillator, with P the parity, so
-   ψ(x, π/ω) = −iψ(−x). Confirm that the sliced kernel at ωt = 4 carries
-   the Maslov factor e^{−iπ/2}.
-4. Compute Z(β) and ⟨E⟩ for the oscillator at β = 2 (ħω = 1), and compare
-   Tr Tᴺ at Δτ = 0.01.
-5. Evaluate E₀(Δτ) for the lattice oscillator at Δτ = 0.5, exactly and
-   from the Δτ² expansion.
-6. In one dimension A(x) = λx is a pure gauge. Show that the midpoint
-   rule gives the exact kernel e^{iλ(x_b² − x_a²)/2}K₀, while the prepoint
-   rule multiplies its modulus by (1 − λε)^{−(N−1)/2} → e^{λt/2}. Evaluate
-   both at λ = t = 1 and N = 1000.
-7. Show that K_E(x, x; β)/Z(β) → |ψ₀(x)|² as β → ∞. For the oscillator at
-   x = 0, find the ratio at β = 10 in closed form and from a transfer
+   `|K|² = |∂²S_cl/∂x_a∂x_b|/(2πħ)`.
+3. Show that `e^{−iHπ/ω} = −iP` for the oscillator, with `P` the parity, so
+   `ψ(x, π/ω) = −iψ(−x)`. Confirm that the sliced kernel at `ωt = 4` carries
+   the Maslov factor `e^{−iπ/2}`.
+4. Compute `Z(β)` and `⟨E⟩` for the oscillator at `β = 2` (`ħω = 1`), and compare
+   `Tr Tᴺ` at `Δτ = 0.01`.
+5. Evaluate `E₀(Δτ)` for the lattice oscillator at `Δτ = 0.5`, exactly and
+   from the `Δτ²` expansion.
+6. In one dimension `A(x) = λx` is a pure gauge. Show that the midpoint
+   rule gives the exact kernel `e^{iλ(x_b² − x_a²)/2}K₀`, while the prepoint
+   rule multiplies its modulus by `(1 − λε)^{−(N−1)/2} → e^{λt/2}`. Evaluate
+   both at `λ = t = 1` and `N = 1000`.
+7. Show that `K_E(x, x; β)/Z(β) → |ψ₀(x)|²` as `β → ∞`. For the oscillator at
+   `x = 0`, find the ratio at `β = 10` in closed form and from a transfer
    matrix.
 
 <details><summary>Answers</summary>
 
-1. x_cl(s) = sin s/sin 1. Integrating by parts and using ẍ = −x,
-   S = ∫(ẋ²/2 − x²/2)ds = [xẋ/2]₀¹ = cos 1/(2 sin 1) = cot(1)/2
-   = **0.32105**. The trapezoid rule along x_cl agrees to 10⁻⁸.
-2. S_cl = [(x_a² + x_b²) cos t − 2x_a x_b]/(2 sin t), so
-   ∂²S_cl/∂x_a∂x_b = −1/sin 1 = **−1.18840** (finite differences agree).
-   Then |K|² = 1/(2π sin 1) = **0.18914**, which is |S_ab|/(2π), as Van
+1. `x_cl(s) = sin s/sin 1`. Integrating by parts and using `ẍ = −x`,
+   `S = ∫(ẋ²/2 − x²/2)ds = [xẋ/2]₀¹ = cos 1/(2 sin 1) = cot(1)/2`
+   = **0.32105**. The trapezoid rule along `x_cl` agrees to 10⁻⁸.
+2. `S_cl = [(x_a² + x_b²) cos t − 2x_a x_b]/(2 sin t)`, so
+   `∂²S_cl/∂x_a∂x_b = −1/sin 1` = **−1.18840** (finite differences agree).
+   Then `|K|² = 1/(2π sin 1)` = **0.18914**, which is `|S_ab|/(2π)`, as Van
    Vleck requires.
-3. e^{−iHπ} multiplies |n⟩ by e^{−iπ(n + ½)} = −i(−1)ⁿ, and (−1)ⁿ is the
-   parity of |n⟩. So e^{−iHπ} = −iP. On a grid (800 points, `evolve`), an
-   arbitrary packet returns with overlap **1.00000** with −iψ(−x) and phase
-   **−0.4996π**, where the residue is the grid's O(h²) level error. At
-   t = 4, the sliced kernel passes through a negative quadratic coefficient
-   as ωt crosses π. The principal square root then turns e^{+iπ/4} into
-   e^{−iπ/4}, and K_N agrees with the ν = 1 Mehler kernel to 6 × 10⁻⁶.
-4. Z = Σe^{−β(n+½)} = 1/(2 sinh(β/2)) = **0.42546**, and
-   ⟨E⟩ = −∂ ln Z/∂β = ½ coth(β/2) = **0.65652**. Tr T²⁰⁰ is exactly
-   1/(2 sinh(βω̃/2)) of the lattice oscillator, 0.4254614, which differs
-   from Z by O(Δτ²).
-5. arccosh(1.125) = **0.49493** = E₀(0.5), against ½ − 0.25/48 = 0.494792
-   from the expansion. The Δτ⁴ term is visible at this coarse spacing. The
+3. `e^{−iHπ}` multiplies `|n⟩` by `e^{−iπ(n + ½)} = −i(−1)ⁿ`, and `(−1)ⁿ` is the
+   parity of `|n⟩`. So `e^{−iHπ} = −iP`. On a grid (800 points, `evolve`), an
+   arbitrary packet returns with overlap **1.00000** with `−iψ(−x)` and phase
+   **−0.4996π**, where the residue is the grid's `O(h²)` level error. At
+   `t = 4`, the sliced kernel passes through a negative quadratic coefficient
+   as `ωt` crosses `π`. The principal square root then turns `e^{+iπ/4}` into
+   `e^{−iπ/4}`, and `K_N` agrees with the `ν = 1` Mehler kernel to 6 × 10⁻⁶.
+4. `Z = Σe^{−β(n+½)} = 1/(2 sinh(β/2))` = **0.42546**, and
+   `⟨E⟩ = −∂ ln Z/∂β = ½ coth(β/2)` = **0.65652**. `Tr T²⁰⁰` is exactly
+   `1/(2 sinh(βω̃/2))` of the lattice oscillator, 0.4254614, which differs
+   from `Z` by `O(Δτ²)`.
+5. `arccosh(1.125)` = **0.49493** = `E₀(0.5)`, against `½ − 0.25/48 = 0.494792`
+   from the expansion. The `Δτ⁴` term is visible at this coarse spacing. The
    transfer matrix agrees with the closed form to 10⁻⁸.
-6. Midpoint: λx̄(y − x) = λ(y² − x²)/2 exactly, a total difference, so
-   the phases telescope to e^{iλ(x_b² − x_a²)/2}. Prepoint:
-   λx(y − x) = λ(y² − x²)/2 − λ(y − x)²/2. Each slice is then a free slice
-   of mass 1 − λε with the normalization of mass 1, and composing gives
-   (1 − λε)^{−N/2} times the free kernel of mass 1 − λε, whose modulus is
-   √(1 − λε) times K₀'s. At N = 1000 the ratio is **1.64831**, and the
-   limit is e^{1/2} = **1.64872**. The prepoint error does not vanish as
-   ε → 0.
-7. K_E(x, x; β) = Σe^{−βE_n}|ψ_n(x)|² and Z = Σe^{−βE_n}, so the ratio
-   tends to |ψ₀(x)|². For the oscillator,
-   K_E(0, 0; β) = 1/√(2π sinh β), and the ratio is
-   2 sinh(β/2)/√(2π sinh β) = √(tanh(β/2)/π) = **0.564164** at β = 10. The
-   transfer matrix at Δτ = 0.025 gives 0.564186. The limit is
-   1/√π = **0.564190**.
+6. Midpoint: `λx̄(y − x) = λ(y² − x²)/2` exactly, a total difference, so
+   the phases telescope to `e^{iλ(x_b² − x_a²)/2}`. Prepoint:
+   `λx(y − x) = λ(y² − x²)/2 − λ(y − x)²/2`. Each slice is then a free slice
+   of mass `1 − λε` with the normalization of mass 1, and composing gives
+   `(1 − λε)^{−N/2}` times the free kernel of mass `1 − λε`, whose modulus is
+   `√(1 − λε)` times `K₀`'s. At `N = 1000` the ratio is **1.64831**, and the
+   limit is `e^{1/2}` = **1.64872**. The prepoint error does not vanish as
+   `ε → 0`.
+7. `K_E(x, x; β) = Σe^{−βE_n}|ψ_n(x)|²` and `Z = Σe^{−βE_n}`, so the ratio
+   tends to `|ψ₀(x)|²`. For the oscillator,
+   `K_E(0, 0; β) = 1/√(2π sinh β)`, and the ratio is
+   `2 sinh(β/2)/√(2π sinh β) = √(tanh(β/2)/π)` = **0.564164** at `β = 10`. The
+   transfer matrix at `Δτ = 0.025` gives 0.564186. The limit is
+   `1/√π` = **0.564190**.
 
 ```text
   --- exercise answers
@@ -1895,10 +1908,11 @@ oscillations of wavelength 2πħε/(m|Δx|) in Δx.
 ### Test sketch
 
 ```python
-assert abs(time_sliced_kernel(-0.5, 0.3, 1.0, 100) / free_propagator(-0.5, 0.3, 1.0) - 1) < 1e-12
-e = [abs(time_sliced_kernel(-0.5, 0.3, 1.0, n, omega=1.0) - mehler_kernel(-0.5, 0.3, 1.0)) for n in (80, 160)]
+assert abs(aqm.time_sliced_kernel(-0.5, 0.3, 1.0, 100) / aqm.free_propagator(-0.5, 0.3, 1.0) - 1) < 1e-12
+e = [abs(aqm.time_sliced_kernel(-0.5, 0.3, 1.0, n, omega=1.0) - aqm.mehler_kernel(-0.5, 0.3, 1.0))
+     for n in (80, 160)]
 assert abs(e[0] / e[1] - 4) < 1e-3
-_, en = transfer_matrix_spectrum(lambda x: 0.5 * x**2, 0.1, k=1)
+_, en = aqm.transfer_matrix_spectrum(lambda x: 0.5 * x**2, 0.1, k=1)
 assert abs(en[0] - np.arccosh(1.005) / 0.2) < 1e-11
 ```
 
@@ -1917,7 +1931,7 @@ The next terms form a hierarchy:
 |---|---|---|
 | fine structure | `(Zα)⁴mc²` | relativity and spin |
 | Lamb shift | `α(Zα)⁴mc² ln(1/α²)` | the quantized radiation field |
-| hyperfine structure | `(Zα)⁴mc² · g_p m/M` | the nuclear magnetic moment |
+| hyperfine structure | `α(Zα)³mc² · g_p m/M` | the nuclear magnetic moment |
 
 Each is first-order perturbation theory
 ([quantum-mechanics, Chapter 11](../quantum-mechanics/THEORY.md#chapter-11--approximation-methods-perturbation-theory-and-the-variational-principle))
@@ -2033,7 +2047,7 @@ by Hellmann–Feynman, `⟨L_z + 2S_z⟩`, in units of `μ_B`.
   [PASS] weak-field slopes = g_J m_j (4/3 for 2p3/2, 2/3 for 2p1/2)
   [PASS] strong-field slopes = m_l + 2 m_s (Paschen-Back)
   crossover field B* = dE_fs / mu_B = 0.7823 T
-  [PASS] B* (T) from alpha^4 mc^2/(32 mu_B): got 0.7823015269, expected 0.7823015268 (tol 1e-09)
+  [PASS] B* (T) vs alpha^4 m_e c^2/32 over e hbar/(2 m_e) in SI: got 0.7823015269, expected 0.7823015268 (tol 1e-09)
 ```
 
 The weak-field slopes are `g_J m_j`: ±2, ±2/3 for `2p₃/₂` and ±1/3 for
@@ -2135,12 +2149,13 @@ proton's finite size.
 ### Test sketch
 
 ```python
-rel, so, dar = fine_structure_terms(2, 1, 0.5)
-assert abs((rel + so + dar) - sum(fine_structure_terms(2, 0, 0.5))) < 1e-15
-assert np.allclose(sorted(zeeman_slopes(1e-6, xi)), [-2, -2/3, -1/3, 1/3, 2/3, 2], atol=1e-3)
-assert abs(hydrogen_z_matrix_element(2, 0, 2, 1) + 3) < 1e-9
-assert abs(polarizability_1s_pseudospectrum()[0] - 4.5) < 2e-3
-assert abs(hydrogen_hyperfine_frequency(1) / 1420.405751768e6 - 1) < 1e-4
+xi = 2 * (aqm.fine_structure_energy(2, 1.5) - aqm.fine_structure_energy(2, 0.5)) / 3   # eV
+rel, so, dar = aqm.fine_structure_terms(2, 1, 0.5)
+assert abs((rel + so + dar) - sum(aqm.fine_structure_terms(2, 0, 0.5))) < 1e-15
+assert np.allclose(sorted(aqm.zeeman_slopes(1e-6, xi)), [-2, -2/3, -1/3, 1/3, 2/3, 2], atol=1e-3)
+assert abs(aqm.hydrogen_z_matrix_element(2, 0, 2, 1) + 3) < 1e-9
+assert abs(aqm.polarizability_1s_pseudospectrum()[0] - 4.5) < 2e-3
+assert abs(aqm.hydrogen_hyperfine_frequency(1) / 1420.405751768e6 - 1) < 1e-4
 ```
 
 ---
@@ -2169,7 +2184,7 @@ the SWAP operator, which has eigenvalue −1.
 **The Lindblad equation.** If the environment forgets quickly (the
 Markov approximation; Breuer and Petruccione 2002), `Φ_t = e^{𝓛t}`
 forms a semigroup. Write the Kraus
-operators of one step `dt` as `K₀ = I − (iH + ½Σ L_k†L_k)dt` and
+operators of one step `dt` as `K₀ = I − (iH + ½Σ_k γ_k L_k†L_k)dt` and
 `K_k = √(γ_k dt) L_k`. Keeping first order in `dt` gives
 
     dρ/dt = −i[H, ρ] + Σ_k γ_k (L_k ρ L_k† − ½{L_k†L_k, ρ})       (ħ = 1).
@@ -2366,13 +2381,14 @@ rate, while the energy decays at `γ` regardless.
 ### Test sketch
 
 ```python
-ks = kraus_amplitude_damping(0.3)
-assert np.allclose(sum(dagger(k) @ k for k in ks), np.eye(2))
-assert np.linalg.eigvalsh(choi_matrix(lambda r: apply_kraus(r, ks), 2)).min() > -1e-12
-h, j = driven_two_level_ops(1.0, 0.0, 1.0)
-assert abs(lindblad_steady_state(h, j)[1, 1] - 1/3) < 1e-12
-assert abs(zeno_survival(10) - np.cos(np.pi / 20) ** 20) < 1e-12
-assert np.linalg.eigvalsh(lindblad_evolve(rho0, h, j, [5.0])[0]).min() > -1e-12
+rho0 = np.diag([0.0, 1.0]).astype(complex)                      # excited state |1⟩
+ks = aqm.kraus_amplitude_damping(0.3)
+assert np.allclose(sum(aqm.dagger(k) @ k for k in ks), np.eye(2))
+assert np.linalg.eigvalsh(aqm.choi_matrix(lambda r: aqm.apply_kraus(r, ks), 2)).min() > -1e-12
+h, j = aqm.driven_two_level_ops(1.0, 0.0, 1.0)
+assert abs(aqm.lindblad_steady_state(h, j)[1, 1] - 1/3) < 1e-12
+assert abs(aqm.zeno_survival(10) - np.cos(np.pi / 20) ** 20) < 1e-12
+assert np.linalg.eigvalsh(aqm.lindblad_evolve(rho0, h, j, [5.0])[0]).min() > -1e-12
 ```
 
 ---
@@ -2597,12 +2613,13 @@ convention `e^{+2πijk/N}`.
 ### Test sketch
 
 ```python
-for m0, m1, p, bob in teleport(psi):
+psi = np.array([0.6, 0.8j])
+for m0, m1, p, bob in aqm.teleport(psi):
     assert abs(p - 0.25) < 1e-12 and abs(abs(np.vdot(psi, bob)) - 1) < 1e-12
-assert abs(grover_success(10, 377, 25) - np.sin(51 * np.arcsin(1/32))**2) < 1e-12
-assert grover_optimal_iterations(1024) == 25
-assert np.allclose(circuit_unitary(qft_circuit(4), 4), qft_matrix(4))
-assert np.allclose(superdense_probabilities(), np.eye(4))
+assert abs(aqm.grover_success(10, 377, 25) - np.sin(51 * np.arcsin(1/32))**2) < 1e-12
+assert aqm.grover_optimal_iterations(1024) == 25
+assert np.allclose(aqm.circuit_unitary(aqm.qft_circuit(4), 4), aqm.qft_matrix(4))
+assert np.allclose(aqm.superdense_probabilities(), np.eye(4))
 ```
 
 ---
@@ -2654,10 +2671,11 @@ using `(σ·a)(σ·b) = a·b + iσ·(a×b)` and `π×π = iqB`. The magnetic
 moment is `(q/2m)·2S`, so `g = 2` is a prediction, not an input. The
 exact Dirac Landau levels make this explicit:
 
-    E_n = √(m² + 2nqB),   n = n_L + ½ + σ/2.
+    E_n = √(m² + 2n|qB|),   n = n_L + ½ − σ/2,
 
-Spin-up in Landau level `n_L` is degenerate with spin-down in
-`n_L + 1`, because the spin splitting equals the cyclotron spacing. QED
+with `σ = ±1` the spin along `qB`. Spin-down in Landau level `n_L` is
+degenerate with spin-up in `n_L + 1`, and the `n = 0` level (spin up,
+`n_L = 0`) is single, because the spin splitting equals the cyclotron spacing. QED
 adds the anomaly `a_e = α/2π + …` (Schwinger 1948;
 [quantum-field-theory, Chapter 11](../quantum-field-theory/THEORY.md#chapter-11--radiative-corrections-loops-regularization-and-running-α)).
 
@@ -2728,14 +2746,14 @@ rounding error in `E` itself.
 ```text
   (b) Dirac-Coulomb levels vs the fine-structure formula (Chapter 9)
   H 1s1/2        : binding 13.6058743 eV, Dirac - formula = -4.8229 neV
-  [PASS] 1s1/2: binding vs 1 - E (direct): got 2.66260317e-05, expected 2.66260317e-05 (tol 1e-14)
-  [PASS] 1s1/2: Dirac - formula (neV) is O(alpha^6 mc^2): got -4.822879204, expected 0 (tol 5)
+  [PASS] 1s1/2: binding vs 1 - [1 + (alpha/(n - j - 1/2 + sqrt((j + 1/2)^2 - alpha^2)))^2]^(-1/2) (rel): got 1, expected 1 (tol 1e-10)
+  [PASS] 1s1/2: |Dirac - formula| < alpha^6 mc^2
   H 2s1/2 = 2p1/2: binding 3.4014799 eV, Dirac - formula = -1.5825 neV
-  [PASS] 2s1/2 = 2p1/2: binding vs 1 - E (direct): got 6.656530079e-06, expected 6.656530079e-06 (tol 1e-14)
-  [PASS] 2s1/2 = 2p1/2: Dirac - formula (neV) is O(alpha^6 mc^2): got -1.582508673, expected 0 (tol 5)
+  [PASS] 2s1/2 = 2p1/2: binding vs 1 - [1 + (alpha/(n - j - 1/2 + sqrt((j + 1/2)^2 - alpha^2)))^2]^(-1/2) (rel): got 1, expected 1 (tol 1e-10)
+  [PASS] 2s1/2 = 2p1/2: |Dirac - formula| < alpha^6 mc^2
   H 2p3/2        : binding 3.4014346 eV, Dirac - formula = -0.0754 neV
-  [PASS] 2p3/2: binding vs 1 - E (direct): got 6.65644146e-06, expected 6.65644146e-06 (tol 1e-14)
-  [PASS] 2p3/2: Dirac - formula (neV) is O(alpha^6 mc^2): got -0.07535578328, expected 0 (tol 5)
+  [PASS] 2p3/2: binding vs 1 - [1 + (alpha/(n - j - 1/2 + sqrt((j + 1/2)^2 - alpha^2)))^2]^(-1/2) (rel): got 1, expected 1 (tol 1e-10)
+  [PASS] 2p3/2: |Dirac - formula| < alpha^6 mc^2
   1s: (Dirac - formula)/(Z alpha)^6 = -0.062502 (Z = 1), -0.062709 (Z = 10)
   [PASS] 1s alpha^6 coefficient vs sqrt(1 - x^2) = 1 - x^2/2 - x^4/8 - x^6/16: -1/16: got -0.06250206995, expected -0.0625 (tol 1e-05)
   [PASS] 1s: E = mc^2 sqrt(1 - alpha^2): got 0.999973374, expected 0.999973374 (tol 1e-15)
@@ -2831,7 +2849,7 @@ phase-velocity choice reflects more than it receives.
    the expansion fails, and the real ion, including QED and finite-size
    effects, is close to the Dirac value. For `Z > 1/α = 137.036` the
    point-nucleus 1s energy is complex. With a finite nucleus the level
-   survives a little longer and then dives into the negative continuum.
+   survives up to Z ≈ 170, where it dives into the negative continuum.
 6. Write `k = √3`. For `V₀ = 0.5`, `q = √(1.5² − 1)` and
    `r = (q/k)(3/2.5)`, which give `R = 0.016133` and `T = 0.983867`. For
    `V₀ = 2`, `(E − V₀)² < m²`: the wave is evanescent and `R = 1`. The
@@ -2854,12 +2872,12 @@ phase-velocity choice reflects more than it receives.
 ### Test sketch
 
 ```python
-g = dirac_gammas()
-assert all(np.allclose(g[a] @ g[b] + g[b] @ g[a], 2 * MINKOWSKI_METRIC[a, b] * np.eye(4))
+g = aqm.dirac_gammas()
+assert all(np.allclose(g[a] @ g[b] + g[b] @ g[a], 2 * aqm.MINKOWSKI_METRIC[a, b] * np.eye(4))
            for a in range(4) for b in range(4))
-assert abs(dirac_hydrogen_energy(1, 0.5) - np.sqrt(1 - ALPHA**2)) < 1e-15
-assert np.allclose(dirac_landau_levels(1.0, 0.1)[:3], np.sqrt([1, 1.2, 1.2]), atol=1e-10)
-R, T = dirac_step_coefficients(2.0, 5.0, 1.0, "group")
+assert abs(aqm.dirac_hydrogen_energy(1, 0.5) - np.sqrt(1 - aqm.ALPHA**2)) < 1e-15
+assert np.allclose(aqm.dirac_landau_levels(1.0, 0.1)[:3], np.sqrt([1, 1.2, 1.2]), atol=1e-10)
+R, T = aqm.dirac_step_coefficients(2.0, 5.0, 1.0, "group")
 assert abs(R + T - 1) < 1e-12 and T > 0
 ```
 

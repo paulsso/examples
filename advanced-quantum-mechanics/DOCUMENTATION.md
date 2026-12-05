@@ -262,7 +262,8 @@ Racah's closed form to `10⁻¹³`.
 
 ### `clebsch_gordan(j1, m1, j2, m2, big_j, big_m)`
 
-`⟨j₁ m₁; j₂ m₂|J M⟩`, zero outside the selection rules. Expect
+`⟨j₁ m₁; j₂ m₂|J M⟩`, zero outside the selection rules (including an `m`
+not in its ladder, e.g. half-integer `m₁` with integer `j₁`). Expect
 `⟨1 1; 1 −1|0 0⟩ = 1/√3 = 0.577350`, `⟨1 0; 1 0|0 0⟩ = −0.577350`,
 `⟨½ ½; ½ −½|1 0⟩ = 0.707107` and `⟨1 0; ½ ½|3/2 ½⟩ = 0.816497`. The order
 of coupling matters: `⟨1 1; ½ −½|½ ½⟩ = +0.816497` but
@@ -287,7 +288,8 @@ Exercise 7 is `−2/√3 = −1.154701`.
 The Landé factor of an LS-coupled level with electron spin factor `g_s`.
 With `g_s = 2` it is `1 + [J(J+1) + S(S+1) − L(L+1)]/[2J(J+1)]`: 4/3 for
 `²P₃/₂`, 2/3 for `²P₁/₂`, 2 for `²S₁/₂`. With `g_s = 2.0023193`, `²P₃/₂`
-has `g_J = 1.3341064` (Exercise 6).
+has `g_J = 1.3341064` (Exercise 6). Undefined for `J = 0`
+(`ValueError`).
 
 ### `bohr_magneton_frequency()`
 
@@ -458,7 +460,9 @@ the Aharonov–Anandan `−π(1 − cos θ′)` to `2 × 10⁻⁵`.
 
 The Chern number of one band of `H(k) = d(k)·σ`, from the products of
 overlaps around each plaquette of the Brillouin zone
-(Fukui–Hatsugai–Suzuki). For `d = (sin k_x, sin k_y, m + cos k_x + cos k_y)`
+(Fukui–Hatsugai–Suzuki sign: `C = (1/2π) Σ arg ∏⟨u|u′⟩`, minus the Berry
+flux/2π in THEORY's convention `γ = −arg ∏⟨ψ_k|ψ_{k+1}⟩`). For
+`d = (sin k_x, sin k_y, m + cos k_x + cos k_y)`
 the lower band has `C = +1` at `m = 1`, `−1` at `m = −1` and 0 at
 `|m| = 3` (Exercise 7).
 
@@ -574,8 +578,9 @@ well, inside `[x_lo, x_hi]`.
 The levels `n = 0 … n_levels − 1` from `∮p dx = 2πħ(n + μ)`. For
 `V = x²/2` they are `n + ½` to `10⁻¹²`. For `V = x⁴` they are
 `[π(n + ½)/(2√2 I)]^{4/3}` with `I = 0.87402`: 0.5462673 for `n = 0`,
-18.2% below the exact 0.6679863. With `maslov = 0` the `n = 0` root lies
-at the bottom of the well, so start from `n = 1` (`maslov = 1`).
+18.2% below the exact 0.6679863. With `maslov = 0` the `n = 0` level is
+the bottom of the well, `V(x_min)` (zero action), and the oscillator levels
+are `n`.
 
 ### `grid_energies(potential, length, n_points, k, mass=1.0, hbar=1.0)`
 
@@ -592,7 +597,8 @@ of length 12 with 3000 points the ground state is 0.6679862592.
 
 The textbook splitting `(ħω/π) exp(−∫|p|dx/ħ)` between the inner turning
 points at `E = ħω/2`. As the barrier deepens its ratio to the instanton
-result tends to `√(e/π) = 0.93019`.
+result tends to `√(e/π) = 0.93019`. It needs `E` below the barrier top
+`a²/8` (`a > 2` for `E = ½`) and raises `ValueError` otherwise.
 
 ### `double_well_splitting_instanton(a)`
 
@@ -742,7 +748,8 @@ in strong fields `m_l + 2m_s`. The crossover is at
 
 ### `zeeman_weak_field_shift(l, s, j, mj, b_tesla, g_s=2.0)`
 
-The anomalous Zeeman shift `g_J μ_B B m_j` in eV. The `2p₃/₂, m_j = 3/2`
+The anomalous Zeeman shift `g_J μ_B B m_j` in eV, with `g_J` from
+`lande_g_factor` (zero for `J = 0`). The `2p₃/₂, m_j = 3/2`
 level moves by 2.7992 GHz in 0.1 T (Exercise 3).
 
 ### `hydrogen_z_matrix_element(n1, l1, n2, l2, Z=1)`
@@ -763,8 +770,8 @@ in atomic units. The default box gives 4.5008 against the exact `9/2`
 The s-state hyperfine splitting `(4/3) g_p (m_e/m_p) α⁴ m_e c²/n³` in Hz,
 optionally with the reduced-mass factor and `1 + a_e`. For 1s: bare
 1421.160 MHz, with the reduced mass 1418.840 MHz, with `a_e` as well
-1420.485 MHz, 56 ppm above the measured 1420.405751768 MHz; the wavelength
-is 21.105 cm.
+1420.485 MHz, 56 ppm above the measured 1420.405751768 MHz; the predicted
+wavelength is 21.105 cm (measured 21.106 cm).
 
 ### `lamb_shift_s_leading(n, bethe_log)`
 
@@ -955,7 +962,8 @@ Theory: [THEORY.md, Chapter 11](THEORY.md#chapter-11--quantum-information-qubits
 The notebook [notebooks/ch12-dirac.ipynb](notebooks/ch12-dirac.ipynb)
 checks the Clifford algebra in both representations and draws the free
 Dirac spectrum, with the helicity of Exercise 3. It follows the
-hydrogen-like 1s binding energy from `Z = 1` to the collapse at `Zα = 1`,
+hydrogen-like 1s binding energy from `Z = 1` to the collapse of the Dirac
+level at `Zα = 1` (the Klein–Gordon level collapses already at `Zα = ½`),
 for the α⁴ formula, the Dirac equation and the Klein–Gordon equation, with
 uranium as in Exercise 5. It shows the pairing of Dirac Landau levels that
 is `g = 2`, scans the Klein step through its three regimes for both choices
@@ -1006,9 +1014,9 @@ Reflection and transmission `(R, T)` of a spin-up plane wave on the step
 by its group velocity (`"group"`) or its phase velocity (`"phase"`). For
 `E = 2`, `m = 1`, `V₀ = 5`: `R = 0.176571`, `T = 0.823429` (group) and
 `R = 5.663429`, `T = −4.663429` (phase). Below the Klein zone: `R = 0.016133`
-at `V₀ = 0.5` and `R = 1` at `V₀ = 2` (Exercise 6). Exactly at
-`V₀ = E + m` the transmitted momentum vanishes and the function fails, so
-scans should step around that point.
+at `V₀ = 0.5` and `R = 1` at `V₀ = 2` (Exercise 6). At the gap edges
+`V₀ = E ± m` the transmitted momentum vanishes, carries no current, and the
+function returns `R = 1`, `T = 0`, the limit from either side.
 
 ### `dirac_landau_levels(m, qb, n_fock=80)`
 
