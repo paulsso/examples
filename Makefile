@@ -16,7 +16,7 @@
 COURSES := algorithms analog-synthesis c-cpp-patterns c-programming \
            computational-physics cpp-game-engine kubernetes-devsecops \
            kubernetes-web python-audio python-fluids quantum-field-dynamics \
-           rust-embedded
+           quantum-field-theory rust-embedded
 
 .PHONY: theory list site site-serve site-test site-deps pdf pdf-deps book-check $(addprefix theory-,$(COURSES))
 

@@ -47,5 +47,6 @@ courses = [
 title = "Quantum physics"
 blurb = "Quantum mechanics and quantum field theory, from Planck's law to the renormalization group: each chapter with a notebook to explore and every quoted number checked by a program."
 courses = [
+  { dir = "quantum-field-theory", short = "Quantum field theory", lang = "Python · Jupyter" },
   { dir = "quantum-field-dynamics", short = "Quantum field dynamics", lang = "Python · Jupyter" },
 ]

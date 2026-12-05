@@ -26,6 +26,7 @@ failure, so the theory is tested as well as the code.
 | [kubernetes-devsecops](kubernetes-devsecops/) | YAML, Python | 12 | attack trees, Merkle digests, NetworkPolicy reachability, RBAC lattices, base-rate effects in detection |
 | [python-audio](python-audio/) | Python | 13 | aliasing and PolyBLEP, Z-transform, FFT and leakage, STFT/COLA, Gabor uncertainty, FM as Bessel J_n(β) |
 | [python-fluids](python-fluids/) | Python | 12 | von Neumann stability, modified equations, multigrid, Helmholtz–Hodge projection, Ghia cavity benchmark |
+| [quantum-field-theory](quantum-field-theory/) | Python, Jupyter | 12 | the 1D Casimir −π/24L, asymptotic perturbation series, e⁺e⁻ → μ⁺μ⁻ at 86.8 nb/s, Klein–Nishina, running α, Schwinger's α/2π, the Higgs mechanism |
 | [quantum-field-dynamics](quantum-field-dynamics/) | Python, Jupyter | 12 | Gaussian and Grassmann integrals, lattice propagators, β = 3λ²/16π², Wilson–Fisher ε-expansion, Coleman–Weinberg, asymptotic freedom, π⁰ → γγ, lattice Monte Carlo |
 | [rust-embedded](rust-embedded/) | Rust | 15 | type-state, SPSC Acquire/Release, CRC over GF(2), fixed-point biquad and CORDIC |
 
