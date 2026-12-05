@@ -26,12 +26,18 @@ failure, so the theory is tested as well as the code.
 | [kubernetes-devsecops](kubernetes-devsecops/) | YAML, Python | 12 | attack trees, Merkle digests, NetworkPolicy reachability, RBAC lattices, base-rate effects in detection |
 | [python-audio](python-audio/) | Python | 13 | aliasing and PolyBLEP, Z-transform, FFT and leakage, STFT/COLA, Gabor uncertainty, FM as Bessel J_n(β) |
 | [python-fluids](python-fluids/) | Python | 12 | von Neumann stability, modified equations, multigrid, Helmholtz–Hodge projection, Ghia cavity benchmark |
+| [quantum-mechanics](quantum-mechanics/) | Python, Jupyter | 12 | Planck and Wien's 4.965, Δx·Δp in the box, tunneling by transfer matrices, Rabi oscillations, hydrogen, helium's 27/16, CHSH 2√2 |
+| [advanced-quantum-mechanics](advanced-quantum-mechanics/) | Python, Jupyter | 12 | Kramers degeneracy, Clebsch–Gordan, the golden rule, Berry phase −Ω/2, partial waves, WKB, path integrals, Lindblad decoherence, Grover, Dirac hydrogen |
+| [quantum-field-theory](quantum-field-theory/) | Python, Jupyter | 12 | the 1D Casimir −π/24L, asymptotic perturbation series, e⁺e⁻ → μ⁺μ⁻ at 86.8 nb/s, Klein–Nishina, running α, Schwinger's α/2π, the Higgs mechanism |
+| [quantum-field-dynamics](quantum-field-dynamics/) | Python, Jupyter | 12 | Gaussian and Grassmann integrals, lattice propagators, β = 3λ²/16π², Wilson–Fisher ε-expansion, Coleman–Weinberg, asymptotic freedom, π⁰ → γγ, lattice Monte Carlo |
 | [rust-embedded](rust-embedded/) | Rust | 15 | type-state, SPSC Acquire/Release, CRC over GF(2), fixed-point biquad and CORDIC |
 
 Related courses cross-reference each other. Examples: analog-synthesis ↔
 python-audio (the same oscillators and filters in analog and digital form),
-computational-physics ↔ python-fluids (integrators, spectral methods), and
-c-programming → c-cpp-patterns → cpp-game-engine.
+computational-physics ↔ python-fluids (integrators, spectral methods),
+c-programming → c-cpp-patterns → cpp-game-engine, and the quantum sequence
+quantum-mechanics → advanced-quantum-mechanics → quantum-field-theory →
+quantum-field-dynamics.
 
 ## Running
 
@@ -43,7 +49,8 @@ make list                # course directories
 
 Each course's own `make run` runs its chapters; see the course README for
 its prerequisites. Toolchains used across the repo: gcc/g++ (C11, C++17–23),
-Rust (std only), Python 3.10+ with NumPy.
+Rust (std only), Python 3.10+ with NumPy (the quantum courses also use SciPy,
+and Jupyter for their notebooks).
 
 ## Website
 
@@ -59,7 +66,7 @@ make site-test   # generator tests, including a crawl of the built site
 ```
 
 Each course is also a typeset PDF textbook: the theory as the main text,
-the code reference as an appendix, and a numbered bibliography (A4, 36–53
+the code reference as an appendix, and a numbered bibliography (A4, 36–80
 pages):
 
 ```bash

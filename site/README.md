@@ -54,7 +54,7 @@ python3 site/pdf.py --paper letter   # US Letter instead of A4
 python3 site/pdf.py --with-source    # add the source files (much larger, slower)
 ```
 
-At A4 the books run 36–53 pages, 45.8 on average. The layout is
+At A4 the books run 36–80 pages (the four quantum courses 70–80). The layout is
 `assets/book.css`; the assembly is `ssg/book.py`. For print, each font
 subset is declared as its own family, because WeasyPrint draws the wrong
 glyphs across `unicode-range` splits (β printed as Ä). A test guards this.
