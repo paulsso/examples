@@ -5,3 +5,4 @@
 - Every one of THEORY.md's 88 worked exercises must appear somewhere in the book (as Example or Exercise with a full answer).
 - Ch 2 mentions Chapter 1 and Chapter 12 as plain text (files didn't exist yet); link them once they exist.
 - Ch 10 has six plain-text references to Chapter 1 (file didn't exist yet); link them.
+- Ch 4 cites Chapter 6 in plain text (file didn't exist yet); link it.
