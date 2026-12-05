@@ -1,9 +1,9 @@
 #!/bin/bash
 # Verify one book chapter and commit + push it alone.
-#   bash ~/scratch/qc/books/commit_chapter.sh <course> <N>     (N = 0 for the Introduction)
+#   [BOOK_WT=<worktree>] bash ~/scratch/qc/books/commit_chapter.sh <course> <N>   (N = 0 for the Introduction)
 set -e
 c=$1; n=$2; nn=$(printf '%02d' "$n")
-cd ~/Projects/examples-wt/books
+cd "${BOOK_WT:-$HOME/Projects/examples-wt/books}"
 export PATH=~/.venvs/examples/bin:$PATH
 f=$(ls $c/book/${nn}-*.md)
 if [ "$n" != "0" ]; then
