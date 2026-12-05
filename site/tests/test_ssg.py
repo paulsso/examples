@@ -206,7 +206,8 @@ class BuildIntegrationTest(unittest.TestCase):
                     "quantum-field-dynamics": 12,
                     "quantum-field-theory": 12,
                     "advanced-quantum-mechanics": 12,
-                    "quantum-mechanics": 12}
+                    "quantum-mechanics": 12,
+                    "radar-engineering": 12}
         self.assertEqual({c.dir: c.chapters for c in self.site.courses}, expected)
 
     def test_no_markdown_links_survive(self):
