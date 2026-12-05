@@ -26,6 +26,7 @@ failure, so the theory is tested as well as the code.
 | [kubernetes-devsecops](kubernetes-devsecops/) | YAML, Python | 12 | attack trees, Merkle digests, NetworkPolicy reachability, RBAC lattices, base-rate effects in detection |
 | [python-audio](python-audio/) | Python | 13 | aliasing and PolyBLEP, Z-transform, FFT and leakage, STFT/COLA, Gabor uncertainty, FM as Bessel J_n(β) |
 | [python-fluids](python-fluids/) | Python | 12 | von Neumann stability, modified equations, multigrid, Helmholtz–Hodge projection, Ghia cavity benchmark |
+| [radar-engineering](radar-engineering/) | Python, Jupyter | 12 | the R⁴ radar equation, Mie-series sphere RCS, Marcum Q and Albersheim, the matched filter's 2E/N₀, LFM and Barker sidelobes, CA-CFAR's α, MVDR nulls, Kalman tracking, SAR's D/2 |
 | [quantum-mechanics](quantum-mechanics/) | Python, Jupyter | 12 | Planck and Wien's 4.965, Δx·Δp in the box, tunneling by transfer matrices, Rabi oscillations, hydrogen, helium's 27/16, CHSH 2√2 |
 | [advanced-quantum-mechanics](advanced-quantum-mechanics/) | Python, Jupyter | 12 | Kramers degeneracy, Clebsch–Gordan, the golden rule, Berry phase −Ω/2, partial waves, WKB, path integrals, Lindblad decoherence, Grover, Dirac hydrogen |
 | [quantum-field-theory](quantum-field-theory/) | Python, Jupyter | 12 | the 1D Casimir −π/24L, asymptotic perturbation series, e⁺e⁻ → μ⁺μ⁻ at 86.8 nb/s, Klein–Nishina, running α, Schwinger's α/2π, the Higgs mechanism |
@@ -33,7 +34,8 @@ failure, so the theory is tested as well as the code.
 | [rust-embedded](rust-embedded/) | Rust | 15 | type-state, SPSC Acquire/Release, CRC over GF(2), fixed-point biquad and CORDIC |
 
 Related courses cross-reference each other. Examples: analog-synthesis ↔
-python-audio (the same oscillators and filters in analog and digital form),
+python-audio ↔ radar-engineering (the same oscillators, filters and spectra in analog,
+digital and radar form),
 computational-physics ↔ python-fluids (integrators, spectral methods),
 c-programming → c-cpp-patterns → cpp-game-engine, and the quantum sequence
 quantum-mechanics → advanced-quantum-mechanics → quantum-field-theory →

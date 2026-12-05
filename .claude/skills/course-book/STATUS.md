@@ -50,6 +50,7 @@ which course to do next before starting.**
 | advanced-quantum-mechanics | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `aqm.py` is the material, not a main program; examples can import it |
 | quantum-field-theory | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `qft.py` is the material, not a main program; examples can import it |
 | quantum-field-dynamics | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `qfd.py` is the material, not a main program; examples can import it |
+| radar-engineering | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `radar.py` is the material; examples can import it |
 
 Count the chapters again when you start, from THEORY.md's chapter headings;
 the format varies between courses.
