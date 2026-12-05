@@ -46,6 +46,7 @@ which course to do next before starting.**
 | rust-embedded | 15 | Rust (Cargo) | needs a Rust helper; chapter programs as examples/binaries |
 | kubernetes-web | 12 | YAML/shell/Go (Makefile) | "example programs" must be checkable offline: no cluster in the sandbox |
 | kubernetes-devsecops | 12 | YAML/shell (Makefile) | same offline constraint |
+| quantum-mechanics | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `qm.py` is the material, not a main program; examples can import it |
 
 Count the chapters again when you start, from THEORY.md's chapter headings;
 the format varies between courses.
