@@ -14,9 +14,11 @@ undergraduate) who knows quantum mechanics at the level of the
 advanced-quantum-mechanics course (including the Dirac equation), special
 relativity with four-vectors, and classical mechanics in Lagrangian form.
 
-Every number below is printed and checked by
+Every number below is printed by
 [`theory_examples.py`](theory_examples.py), which uses the same module the
-notebooks in [`notebooks/`](notebooks/) import:
+notebooks in [`notebooks/`](notebooks/) import and checks each result
+against an independent value (a few exercise answers that are plain
+arithmetic on a checked number are only printed):
 
 ```bash
 make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
@@ -24,7 +26,7 @@ make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
 
 ```text
 =============================================
- theory scorecard: 244 / 244 checks passed
+ theory scorecard: 239 / 239 checks passed
 =============================================
 ```
 
@@ -33,6 +35,9 @@ with CODATA 2022 constants from `scipy.constants`. The computations are
 deterministic (seeded where random); results are printed to at most about
 eight significant digits so they do not depend on the linear-algebra
 library.
+
+The test sketches run as written after `import numpy as np` and
+`import qft`; anything else a sketch needs, it defines itself.
 
 Fields as infinitely many oscillators: the course starts from a lattice of
 coupled oscillators the module can diagonalize, takes the continuum limit,
@@ -61,7 +66,7 @@ running of α, g − 2 — checking each against its closed form.
 
 ### Theory
 
-**Natural units.** Quantum field theory sets ħ = c = 1, which leaves one
+**Natural units.** Quantum field theory sets `ħ = c = 1`, which leaves one
 unit: energy, usually GeV. Mass, energy and momentum are measured in GeV,
 length and time in GeV⁻¹. Two conversion constants carry every number
 back to the laboratory:
@@ -69,28 +74,28 @@ back to the laboratory:
     ħc = 197.327 MeV fm,        (ħc)² = 0.3894 GeV² mb,
 
 so a length of 1 GeV⁻¹ is 0.1973 fm, and a cross section of 1 GeV⁻² is
-0.3894 mb. Since the 2019 SI fixed h, c and e, both are exact. A mass m
-defines a length, the reduced Compton wavelength ƛ = ħ/(mc) = 1/m. For
+0.3894 mb. Since the 2019 SI fixed `h`, `c` and `e`, both are exact. A mass `m`
+defines a length, the reduced Compton wavelength `ƛ = ħ/(mc) = 1/m`. For
 the electron it is 386.159 fm; for the charged pion it is 1.414 fm, which
 is the range of the nuclear force.
 
-**The Lorentz group.** Write four-vectors as x^μ = (t, x), with the metric
-g = diag(+1, −1, −1, −1), so x·y = x⁰y⁰ − x·y. A Lorentz transformation is
+**The Lorentz group.** Write four-vectors as `x^μ = (t, x)`, with the metric
+`g = diag(+1, −1, −1, −1)`, so `x·y = x⁰y⁰ − x·y`. A Lorentz transformation is
 any real 4 × 4 matrix with
 
     Λᵀ g Λ = g,
 
-which is the statement that it preserves every interval x·x. Rotations and
-boosts generate the proper orthochronous subgroup. A boost along x̂ is
+which is the statement that it preserves every interval `x·x`. Rotations and
+boosts generate the proper orthochronous subgroup. A boost along `x̂` is
 
     Λ = [[cosh η, sinh η, 0, 0], [sinh η, cosh η, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],
 
-with rapidity η, velocity v = tanh η and γ = cosh η. Collinear boosts
-form a one-parameter group, B(η₁)B(η₂) = B(η₁ + η₂). Rapidities add, and
-taking tanh of the sum gives relativistic velocity addition. Boosts along
+with rapidity `η`, velocity `v = tanh η` and `γ = cosh η`. Collinear boosts
+form a one-parameter group, `B(η₁)B(η₂) = B(η₁ + η₂)`. Rapidities add, and
+taking `tanh` of the sum gives relativistic velocity addition. Boosts along
 different axes do not commute, and their product is a boost times a
 rotation (the Thomas–Wigner rotation, Exercise 2). An interval is
-timelike (x² > 0), lightlike or spacelike (x² < 0). The time order of two
+timelike (`x² > 0`), lightlike or spacelike (`x² < 0`). The time order of two
 spacelike-separated events depends on the frame. So if one measurement
 could influence another at spacelike separation, some observer would see
 the effect before the cause. In quantum theory this means that
@@ -100,43 +105,44 @@ observables at spacelike separation must commute.
 Klein–Gordon equation read as a wave equation has negative-energy
 solutions and a density that is not positive
 ([advanced-quantum-mechanics, Chapter 12](../advanced-quantum-mechanics/THEORY.md#chapter-12--relativistic-quantum-mechanics-kleingordon-and-dirac)).
-The obvious repair is to keep only the positive square root, H = √(p² + m²).
+The obvious repair is to keep only the positive square root, `H = √(p² + m²)`.
 That Hamiltonian is positive but nonlocal, and the price is causality. The
-amplitude for a particle released at the origin to be found at x a time t
+amplitude for a particle released at the origin to be found at `x` a time `t`
 later is
 
     U(t, x) = ⟨x|e^{−iHt}|0⟩ = ∫ d³p/(2π)³ e^{ip·x − iE_p t},    E_p = √(p² + m²).
 
-Writing D(t, r) = ∫ d³p/((2π)³ 2E_p) e^{ip·x − iE_p t} gives U = 2i ∂D/∂t.
-For spacelike separation, D = m K₁(ms)/(4π² s) with s = √(r² − t²)
+Writing `D(t, r) = ∫ d³p/((2π)³ 2E_p) e^{ip·x − iE_p t}` gives `U = 2i ∂D/∂t`.
+For spacelike separation, `D = m K₁(ms)/(4π² s)` with `s = √(r² − t²)`
 ([Chapter 4](#chapter-4--causality-propagators-and-the-feynman-iε)), and
-d(K₁(z)/z)/dz = −K₂(z)/z gives
+`d(K₁(z)/z)/dz = −K₂(z)/z` gives
 
     U(t, r) = i m² t K₂(ms) / (2π² s²),    r > t.
 
-Since K₂(z) ≈ √(π/2z) e^{−z}, this is small, of order e^{−m√(r² − t²)},
+Since `K₂(z) ≈ √(π/2z) e^{−z}`, this is small, of order `e^{−m√(r² − t²)}`,
 but it is not zero: the particle leaks outside its light cone (Peskin and
 Schroeder (1995), §2.1, estimate the same integral by stationary phase). Newton and
-Wigner (1949) showed that no position operator for a relativistic particle
-avoids this, and Hegerfeldt (1974) proved that any state localized at
-t = 0 spreads faster than light at once.
+Wigner (1949) constructed the natural position operator for a relativistic
+particle; its localized states have tails of size `1/m`, and Hegerfeldt
+(1974) proved that any state localized at `t = 0` spreads faster than light
+at once.
 
 **Where intuition fails: localizing a particle better than its Compton
 wavelength.** Nonrelativistic intuition says a particle can be confined
 as tightly as we like, at the price of a large momentum spread. Relativity
-adds a threshold. Confining a particle to Δx ≲ ƛ = 1/m needs Δp ≳ m, so
-the energy uncertainty is ΔE ≳ m. That is enough to create a
+adds a threshold. Confining a particle to `Δx ≲ ƛ = 1/m` needs `Δp ≳ m`, so
+the energy uncertainty is `ΔE ≳ m`. That is enough to create a
 particle–antiparticle pair, and a state localized this well is no longer a
-one-particle state. To confine an electron to 1 fm takes Δp ≈ 99 MeV,
-about 190 m_e. A theory of relativistic quantum particles must allow
+one-particle state. To confine an electron to 1 fm takes `Δp ≈ 99 MeV`,
+about `193 m_e`. A theory of relativistic quantum particles must allow
 particles to be created and destroyed, and it must be local.
 
-The way out is to make the field the basic object. Operators φ(x) are
+The way out is to make the field the basic object. Operators `φ(x)` are
 attached to spacetime points and commute at spacelike separation,
-[φ(x), φ(y)] = 0 for (x − y)² < 0. Particles are the quanta of the field
+`[φ(x), φ(y)] = 0` for `(x − y)² < 0`. Particles are the quanta of the field
 ([Chapter 3](#chapter-3--canonical-quantization-of-the-free-scalar-field)).
 The amplitude computed above survives in the field theory as the
-correlator D(x − y). In the commutator its spacelike tail cancels against
+correlator `D(x − y)`. In the commutator its spacelike tail cancels against
 the antiparticle's
 ([Chapter 4](#chapter-4--causality-propagators-and-the-feynman-iε)).
 
@@ -144,15 +150,15 @@ the antiparticle's
 
 The program checks the conversion constants against the CODATA 2022
 table entries that `scipy.constants` carries. It then composes two boosts
-along x with v = 0.6 and v = 0.8. Their rapidities are ln 2 and ln 3, so
-the composition has rapidity ln 6 and v = tanh ln 6 = 35/37. Next it
+along `x` with `v = 0.6` and `v = 0.8`. Their rapidities are `ln 2` and `ln 3`, so
+the composition has rapidity `ln 6` and `v = tanh ln 6 = 35/37`. Next it
 builds a random Lorentz matrix from three boosts and three rotations
-(seeded) and checks Λᵀ g Λ = g and the invariance of x·x for a spacelike
-event. Last, it computes U(t, r) at t = 1 (units 1/m) by direct
-momentum integration. The integral ∫₀^∞ p sin(pr) e^{−iE_p t} dp does not
-converge on its own, so the program inserts e^{−εE_p}, which turns t into
-t − iε. It integrates for ε = 0.02, 0.01 and 0.005, extrapolates
-quadratically to ε = 0, and compares the result with the closed form:
+(seeded) and checks `Λᵀ g Λ = g` and the invariance of `x·x` for a spacelike
+event. Last, it computes `U(t, r)` at `t = 1` (units `1/m`) by direct
+momentum integration. The integral `∫₀^∞ p sin(pr) e^{−iE_p t} dp` does not
+converge on its own, so the program inserts `e^{−εE_p}`, which turns `t` into
+`t − iε`. It integrates for `ε = 0.02`, 0.01 and 0.005, extrapolates
+quadratically to `ε = 0`, and compares the result with the closed form:
 
 ```text
   hbar c = 197.32698 MeV fm;  electron hbar/(m_e c) = 386.15927 fm;  1 GeV^-2 = 0.38937937 mb
@@ -181,42 +187,42 @@ quadratically to ε = 0, and compares the result with the closed form:
   [PASS] regulated U(1 - 0.3i, 2): numeric = closed form at complex time to 1e-12
 ```
 
-At fixed t, the amplitude is purely imaginary and falls as e^{−ms} times a
-power, s^{−5/2}. Ten Compton wavelengths out it is 1.2 × 10⁻⁸ m³: small,
+At fixed `t`, the amplitude is purely imaginary and falls as `e^{−ms}` times a
+power, `s^{−5/2}`. Ten Compton wavelengths out it is `1.2 × 10⁻⁸ m³`: small,
 but the light cone should be a sharp boundary, and this amplitude crosses
-it. The regulated integral, at complex time 1 − 0.3i, matches the same
+it. The regulated integral, at complex time `1 − 0.3i`, matches the same
 formula to 10⁻¹², which confirms the analytic continuation behind the
-ε-trick that Chapter 4 uses again.
+`ε`-trick that Chapter 4 uses again.
 
 ### Exercises
 
 1. The range of the Yukawa potential from one-pion exchange is the pion's
-   reduced Compton wavelength. Compute it for m_π± = 139.570 MeV.
-2. Boost along x with v = 0.6, then along y with v = 0.8. Show that the
+   reduced Compton wavelength. Compute it for `m_π± = 139.570 MeV`.
+2. Boost along `x` with `v = 0.6`, then along `y` with `v = 0.8`. Show that the
    product is not a pure boost, find the leftover rotation angle, and
-   check cos θ = (γ₁ + γ₂)/(1 + γ₁γ₂).
-3. A pointlike process has σ ~ 1/s on dimensional grounds. Express this
-   in microbarns at √s = 10 GeV.
+   check `cos θ = (γ₁ + γ₂)/(1 + γ₁γ₂)`.
+3. A pointlike process has `σ ~ 1/s` on dimensional grounds. Express this
+   in microbarns at `√s = 10 GeV`.
 4. How large is the momentum spread of an electron confined to 1 fm, in
-   MeV and in units of m_e c? What does this imply for the number of
+   MeV and in units of `m_e c`? What does this imply for the number of
    particles in the box?
-5. Derive U = 2i ∂D/∂t and the closed form of U from D. Show that U → 0
-   for r > 0 as t → 0, since U(0, x) = δ³(x).
+5. Derive `U = 2i ∂D/∂t` and the closed form of `U` from `D`. Show that `U → 0`
+   for `r > 0` as `t → 0`, since `U(0, x) = δ³(x)`.
 
 <details><summary>Answers</summary>
 
-1. ƛ_π = 197.327/139.570 fm = 1.414 fm.
-2. The product Λ = B_y B_x maps the rest frame to a four-velocity u. The
-   pure boost B(u) to that four-velocity leaves R = B(u)⁻¹Λ, a rotation
-   about z by 18.92°, with cos θ = 35/37. This is the origin of Thomas
+1. `ƛ_π = 197.327/139.570 fm = 1.414 fm`.
+2. The product `Λ = B_y B_x` maps the rest frame to a four-velocity `u`. The
+   pure boost `B(u)` to that four-velocity leaves `R = B(u)⁻¹Λ`, a rotation
+   about `z` by 18.92°, with `cos θ = 35/37`. This is the origin of Thomas
    precession.
-3. 1/s = 0.01 GeV⁻² = 3.894 μb.
-4. Δp ≥ ħ/(2Δx) = 98.66 MeV/c ≈ 193 m_e c. The kinetic energy is far
-   above the pair threshold 2m_e, so the box holds an indefinite number of
-   e⁺e⁻ pairs.
-5. ∂D/∂t brings down −iE_p, which cancels the 1/(2E_p), so U = 2i ∂_t D.
-   With ∂s/∂t = −t/s and d(K₁(ms)/s)/ds = −m K₂(ms)/s, the result is
-   ∂_t D = m² t K₂(ms)/(4π² s²). At t = 0 this vanishes for r > 0.
+3. `1/s = 0.01 GeV⁻² = 3.894 μb`.
+4. `Δp ≥ ħ/(2Δx) = 98.66 MeV/c ≈ 193 m_e c`. The kinetic energy is far
+   above the pair threshold `2m_e`, so the box holds an indefinite number of
+   `e⁺e⁻` pairs.
+5. `∂D/∂t` brings down `−iE_p`, which cancels the `1/(2E_p)`, so `U = 2i ∂_t D`.
+   With `∂s/∂t = −t/s` and `d(K₁(ms)/s)/ds = −m K₂(ms)/s`, the result is
+   `∂_t D = m² t K₂(ms)/(4π² s²)`. At `t = 0` this vanishes for `r > 0`.
 
 ```text
   --- exercise answers
@@ -235,14 +241,14 @@ formula to 10⁻¹², which confirms the analytic continuation behind the
 ### Test sketch
 
 ```python
-assert np.allclose(course.boost_matrix(np.log(2)) @ course.boost_matrix(np.log(3)),
-                   course.boost_matrix(np.log(6)), atol=1e-13)
-lam = course.rotation_matrix(0.7, (1, 2, 3)) @ course.boost_matrix(1.3, (0, 1, 1))
-assert course.is_lorentz(lam, 1e-12)
-assert abs(course.velocity_addition(0.6, 0.8) - 35 / 37) < 1e-15
-u_num = course.sqrt_hamiltonian_amplitude_numeric(1.0, 2.0, 1.0, eps=0.3)
-assert abs(u_num - course.sqrt_hamiltonian_amplitude(1.0 - 0.3j, 2.0, 1.0)) < 1e-12
-assert abs(course.GEV_INV2_MB - 0.3893793721) < 1e-9
+assert np.allclose(qft.boost_matrix(np.log(2)) @ qft.boost_matrix(np.log(3)),
+                   qft.boost_matrix(np.log(6)), atol=1e-13)
+lam = qft.rotation_matrix(0.7, (1, 2, 3)) @ qft.boost_matrix(1.3, (0, 1, 1))
+assert qft.is_lorentz(lam, 1e-12)
+assert abs(qft.velocity_addition(0.6, 0.8) - 35 / 37) < 1e-15
+u_num = qft.sqrt_hamiltonian_amplitude_numeric(1.0, 2.0, 1.0, eps=0.3)
+assert abs(u_num - qft.sqrt_hamiltonian_amplitude(1.0 - 0.3j, 2.0, 1.0)) < 1e-12
+assert abs(qft.GEV_INV2_MB - 0.3893793721) < 1e-9
 ```
 
 ---
@@ -252,55 +258,55 @@ assert abs(course.GEV_INV2_MB - 0.3893793721) < 1e-9
 ### Theory
 
 **Lagrangian densities.** A field theory has an action
-S = ∫ d⁴x ℒ(φ, ∂_μφ) with a local Lagrangian density. Requiring δS = 0
+`S = ∫ d⁴x ℒ(φ, ∂_μφ)` with a local Lagrangian density. Requiring `δS = 0`
 for variations that vanish on the boundary gives the Euler–Lagrange
 equation
 
     ∂_μ ( ∂ℒ/∂(∂_μφ) ) − ∂ℒ/∂φ = 0.
 
-For ℒ = ½∂_μφ∂^μφ − ½m²φ², this is the Klein–Gordon equation
-(∂_t² − ∇² + m²)φ = 0. The momentum conjugate to φ is π = ∂ℒ/∂φ̇ = φ̇,
-and the Hamiltonian density is ℋ = ½π² + ½(∇φ)² + ½m²φ².
+For `ℒ = ½∂_μφ∂^μφ − ½m²φ²`, this is the Klein–Gordon equation
+`(∂_t² − ∇² + m²)φ = 0`. The momentum conjugate to `φ` is `π = ∂ℒ/∂φ̇ = φ̇`,
+and the Hamiltonian density is `ℋ = ½π² + ½(∇φ)² + ½m²φ²`.
 
-**Klein–Gordon from masses and springs.** Put unit masses at x_j = ja.
-Each one has a displacement φ_j, is coupled to its neighbours by springs
-of stiffness 1/a², and is tied to its rest position by a spring of
-stiffness m². Then
+**Klein–Gordon from masses and springs.** Put a mass `a`, the mass of a
+length `a` of the field, at each `x_j = ja`. Each one has a displacement `φ_j`,
+is coupled to its neighbours by springs of stiffness `1/a`, and is tied to
+its rest position by a spring of stiffness `am²`. Then
 
     L = a Σ_j [ ½φ̇_j² − (φ_{j+1} − φ_j)²/(2a²) − ½m²φ_j² ],
     φ̈_j = (φ_{j+1} − 2φ_j + φ_{j−1})/a² − m²φ_j.
 
-As a → 0, a Σ_j becomes ∫ dx, the difference quotient becomes ∂_xφ, and L
-becomes ∫ dx ℒ. Inserting φ_j ∝ e^{i(kja − ωt)} gives the lattice
+As `a → 0`, `a Σ_j` becomes `∫ dx`, the difference quotient becomes `∂_xφ`, and `L`
+becomes `∫ dx ℒ`. Inserting `φ_j ∝ e^{i(kja − ωt)}` gives the lattice
 dispersion relation
 
     ω² = m² + (2/a)² sin²(ka/2) = m² + k² − k⁴a²/12 + …,
 
-so ω/√(k² + m²) − 1 ≈ −k⁴a²/(24ω²). The wavenumbers are confined to the
-Brillouin zone |k| ≤ π/a, and the lattice is a field theory with an
+so `ω/√(k² + m²) − 1 ≈ −k⁴a²/(24ω²)`. The wavenumbers are confined to the
+Brillouin zone `|k| ≤ π/a`, and the lattice is a field theory with an
 ultraviolet cutoff (the classical chain is
 [computational-physics, Chapter 4](../computational-physics/THEORY.md#chapter-4--normal-modes-and-the-dispersion-relation)).
 Quantizing these oscillators is
 [Chapter 3](#chapter-3--canonical-quantization-of-the-free-scalar-field).
 
 **Noether's theorem.** Suppose the action is unchanged by a continuous
-transformation φ → φ + αΔφ, up to ℒ → ℒ + α∂_μK^μ (Noether 1918). Then
+transformation `φ → φ + αΔφ`, up to `ℒ → ℒ + α∂_μK^μ` (Noether 1918). Then
 
     j^μ = (∂ℒ/∂(∂_μφ)) Δφ − K^μ,     ∂_μ j^μ = 0 on solutions,
 
-and the charge Q = ∫ d³x j⁰ is constant in time. Translations x → x − b
-give Δφ = b^ν∂_νφ and K^μ = b^μℒ, one current for each ν. Together they
+and the charge `Q = ∫ d³x j⁰` is constant in time. Translations `x → x − b`
+give `Δφ = b^ν∂_νφ` and `K^μ = b^μℒ`, one current for each `ν`. Together they
 form the canonical energy–momentum tensor
 
     T^{μν} = (∂ℒ/∂(∂_μφ)) ∂^νφ − g^{μν} ℒ,     ∂_μ T^{μν} = 0,
 
-with T^{00} = ℋ and P^i = ∫ T^{0i} d³x. The complex scalar,
-ℒ = ∂_μφ*∂^μφ − m²|φ|² − (λ/4)|φ|⁴, is also invariant under φ → e^{iα}φ.
+with `T^{00} = ℋ` and `P^i = ∫ T^{0i} d³x`. The complex scalar,
+`ℒ = ∂_μφ*∂^μφ − m²|φ|² − (λ/4)|φ|⁴`, is also invariant under `φ → e^{iα}φ`.
 Its current and charge are
 
     j^μ = i(φ* ∂^μφ − φ ∂^μφ*),     Q = ∫ d³x i(φ*φ̇ − φφ̇*).
 
-For φ = f e^{−iωt} the charge is Q = 2ω∫|f|². Positive frequencies carry
+For `φ = f e^{−iωt}` the charge is `Q = 2ω∫|f|²`. Positive frequencies carry
 positive charge and negative frequencies negative charge. The
 "probability density" of the one-particle Klein–Gordon equation was this
 charge density all along
@@ -308,47 +314,47 @@ charge density all along
 
 **Noether on the computer.** Discretize time with the leapfrog
 (kick–drift–kick) integrator. A phase rotation commutes with both the kick
-and the drift, so the discrete map has the U(1) symmetry exactly, and Q is
+and the drift, so the discrete map has the U(1) symmetry exactly, and `Q` is
 conserved to rounding error. Time translation by less than one step is not
 a symmetry of the map, so the energy is not conserved exactly. Instead a
 nearby shadow Hamiltonian is conserved. The energy error stays bounded, of
-order dt², and does not drift
+order `dt²`, and does not drift
 ([computational-physics, Chapter 3](../computational-physics/THEORY.md#chapter-3--ode-integrators-order-symplecticity-shadow-hamiltonians)).
 
 **Where it fails: the canonical T^{μν} need not be symmetric.** For the
-Maxwell field, ℒ = −¼F_{μν}F^{μν} with F_{μν} = ∂_μA_ν − ∂_νA_μ, and the
+Maxwell field, `ℒ = −¼F_{μν}F^{μν}` with `F_{μν} = ∂_μA_ν − ∂_νA_μ`, and the
 recipe gives
 
     T_c^{μν} = −F^{μλ} ∂^νA_λ + ¼ g^{μν} F_{αβ}F^{αβ}.
 
 This tensor is not symmetric, it changes under gauge transformations
-A → A + ∂Λ, and T_c^{00} is not ½(E² + B²). Noether's theorem fixes T^{μν}
-only up to a term ∂_λK^{λμν} with K antisymmetric in λμ. Such a term is
+`A → A + ∂Λ`, and `T_c^{00}` is not `½(E² + B²)`. Noether's theorem fixes `T^{μν}`
+only up to a term `∂_λK^{λμν}` with `K` antisymmetric in `λμ`. Such a term is
 conserved identically and does not change the total charges. Belinfante
-(1940) added K^{λμν} = F^{μλ}A^ν, which on shell gives
+(1940) added `K^{λμν} = F^{μλ}A^ν`, which on shell gives
 
     T^{μν} = F^{μλ} F_λ^{ ν} + ¼ g^{μν} F_{αβ}F^{αβ}.
 
-This is symmetric, gauge invariant and traceless, with T^{00} = ½(E² + B²)
-and T^{0i} = (E × B)^i. Angular momentum
-conservation, ∂_μM^{μνρ} = 0 with M^{μνρ} = x^νT^{μρ} − x^ρT^{μν}, needs
-T^{νρ} = T^{ρν}. Gravity couples to the symmetric tensor. Spinning fields
+This is symmetric, gauge invariant and traceless, with `T^{00} = ½(E² + B²)`
+and `T^{0i} = (E × B)^i`. Angular momentum
+conservation, `∂_μM^{μνρ} = 0` with `M^{μνρ} = x^νT^{μρ} − x^ρT^{μν}`, needs
+`T^{νρ} = T^{ρν}`. Gravity couples to the symmetric tensor. Spinning fields
 such as the Dirac field ([Chapter 7](#chapter-7--the-dirac-field)) need
 the same improvement.
 
 ### Worked example
 
-First, the program diagonalizes the stiffness matrix K
-of a periodic chain (φ̈ = −Kφ) of length L = 10 with m = 1. It compares
+First, the program diagonalizes the stiffness matrix `K`
+of a periodic chain (`φ̈ = −Kφ`) of length `L = 10` with `m = 1`. It compares
 all eigenfrequencies with the dispersion formula, and it follows one mode,
-k = 6π/L, as a → 0. Second, it evolves a complex φ⁴ field (λ = 1) from a
+`k = 6π/L`, as `a → 0`. Second, it evolves a complex φ⁴ field (`λ = 1`) from a
 positive-frequency wave packet with the leapfrog integrator and records
-the Noether energy and charge at every step. For λ = 0 it compares the
+the Noether energy and charge at every step. For `λ = 0` it compares the
 result with two closed forms: the exact solution, and the exact solution
-of the discrete map, whose modes rotate by θ with
-cos θ = 1 − dt²ω²/2. Third, it evaluates both Maxwell tensors for
-uniform crossed fields E = x̂, B = ŷ, in the gauge A⁰ = −E·x,
-A = ½B × x.
+of the discrete map, whose modes rotate by `θ` with
+`cos θ = 1 − dt²ω²/2`. Third, it evaluates both Maxwell tensors for
+uniform crossed fields `E = x̂`, `B = ŷ`, in the gauge `A⁰ = −E·x`,
+`A = ½B × x`.
 
 ```text
   ring of length L = 10, m = 1; mode k = 6 pi/L, continuum omega = sqrt(k^2 + m^2) = 2.133789
@@ -389,46 +395,46 @@ A = ½B × x.
   [PASS] random gradient: T00 = (E^2+B^2)/2, T0i = (E x B)_i, traceless, symmetric (1e-13)
 ```
 
-The relative error of the lattice frequency falls by 4 each time a is
-halved, and at N = 80 it is the leading term −k⁴a²/(24ω²) to 0.1%. The
-charge stays at 7.926655 = 2ω₀√π to 13 digits for all 2000 steps, while
+The relative error of the lattice frequency falls by 4 each time `a` is
+halved, and at `N = 80` it is the leading term `−k⁴a²/(24ω²)` to 0.1%. The
+charge stays at `7.926655 = 2ω₀√π` to 13 digits at every step of both runs, while
 the energy wobbles by 1.5 × 10⁻⁴, a quarter of that at half the step,
 with no drift. In the linear case the leapfrog field is the exact solution
-of a modified dispersion relation. Space discretization lowers ω (the
+of a modified dispersion relation. Space discretization lowers `ω` (the
 sine), and time discretization raises it (the arccosine), which leaves a
-phase error of 4.6 × 10⁻³ at t = 20. The canonical Maxwell tensor puts
+phase error of 4.6 × 10⁻³ at `t = 20`. The canonical Maxwell tensor puts
 zero energy density in a field whose energy density is 1, and its
-momentum density T_c^{03} = 0.5 differs from its energy flux T_c^{30} = 0,
-which in units c = 1 must be equal. A gauge transformation changes it. The Belinfante tensor gives
-T^{00} = T^{03} = 1 in any gauge.
+momentum density `T_c^{03} = 0.5` differs from its energy flux `T_c^{30} = 0`,
+which in units `c = 1` must be equal. A gauge transformation changes it. The Belinfante tensor gives
+`T^{00} = T^{03} = 1` in any gauge.
 
 ### Exercises
 
-1. Find the highest frequency of the lattice field with a = 0.1 and m = 1.
+1. Find the highest frequency of the lattice field with `a = 0.1` and `m = 1`.
    Use the leapfrog map's eigenvalues to show that the integrator is stable
-   only for dt < 2/ω_max (the CFL condition), and give that bound.
-2. Show that Q = 2ω∫|f|² for φ = f e^{−iωt}, and that Q < 0 for
-   φ = f e^{+iωt}. What is Q for a real field?
+   only for `dt < 2/ω_max` (the CFL condition), and give that bound.
+2. Show that `Q = 2ω∫|f|²` for `φ = f e^{−iωt}`, and that `Q < 0` for
+   `φ = f e^{+iωt}`. What is `Q` for a real field?
 3. Show that the canonical tensor of a real scalar is symmetric, and that
-   its trace is T^μ_μ = −∂_μφ∂^μφ + 2m²φ².
+   its trace is `T^μ_μ = −∂_μφ∂^μφ + 2m²φ²`.
 4. Show that the Belinfante term changes the energy density by
-   T^{00} − T_c^{00} = −∇·(A⁰E) on shell, and check this against the
+   `T^{00} − T_c^{00} = −∇·(A⁰E)` on shell, and check this against the
    worked example.
 
 <details><summary>Answers</summary>
 
-1. ω_max = √(m² + 4/a²) = √401 = 20.025 at the zone edge k = π/a. A mode
-   rotates by θ per step with cos θ = 1 − dt²ω²/2, which is real only if
-   dt ω ≤ 2. So dt < 0.09988. The program finds bounded motion at
-   dt = 0.0995 and exponential growth at dt = 0.1005.
-2. φ̇ = −iωφ gives i(φ*φ̇ − φφ̇*) = 2ω|f|². Flipping the sign of ω flips Q.
-   For real φ the current vanishes identically: a real field has no
+1. `ω_max = √(m² + 4/a²) = √401 = 20.025` at the zone edge `k = π/a`. A mode
+   rotates by `θ` per step with `cos θ = 1 − dt²ω²/2`, which is real only if
+   `dt ω ≤ 2`. So `dt < 0.09988`. The program finds bounded motion at
+   `dt = 0.0995` and exponential growth at `dt = 0.1005`.
+2. `φ̇ = −iωφ` gives `i(φ*φ̇ − φφ̇*) = 2ω|f|²`. Flipping the sign of `ω` flips `Q`.
+   For real `φ` the current vanishes identically: a real field has no
    charge, and its particles are their own antiparticles.
-3. ∂ℒ/∂(∂_μφ) = ∂^μφ, so T^{μν} = ∂^μφ∂^νφ − g^{μν}ℒ, which is symmetric.
-   With g^μ_μ = 4 the trace is (∂φ)² − 4ℒ = −(∂φ)² + 2m²φ².
-4. For μ = ν = 0, ∂_λ(F^{0λ}A⁰) = ∂_i(F^{0i}A⁰) = −∇·(A⁰E). In the
-   example, A⁰E = −x x̂ and −∇·(A⁰E) = 1, which is 1 − 0, the Belinfante
-   minus the canonical T^{00}.
+3. `∂ℒ/∂(∂_μφ) = ∂^μφ`, so `T^{μν} = ∂^μφ∂^νφ − g^{μν}ℒ`, which is symmetric.
+   With `g^μ_μ = 4` the trace is `(∂φ)² − 4ℒ = −(∂φ)² + 2m²φ²`.
+4. For `μ = ν = 0`, `∂_λ(F^{0λ}A⁰) = ∂_i(F^{0i}A⁰) = −∇·(A⁰E)`. In the
+   example, `A⁰E = −x x̂` and `−∇·(A⁰E) = 1`, which is `1 − 0`, the Belinfante
+   minus the canonical `T^{00}`.
 
 ```text
   --- exercise answers
@@ -441,16 +447,16 @@ T^{00} = T^{03} = 1 in any gauge.
 ### Test sketch
 
 ```python
-k = course.lattice_kg_stiffness(40, 0.25, 1.0)
+k = qft.lattice_kg_stiffness(40, 0.25, 1.0)
 w = np.sqrt(np.linalg.eigvalsh(k))
 ks = 2 * np.pi * np.fft.fftfreq(40, d=0.25)
-assert np.allclose(w, np.sort(course.lattice_kg_dispersion(ks, 0.25, 1.0)), atol=1e-10)
+assert np.allclose(w, np.sort(qft.lattice_kg_dispersion(ks, 0.25, 1.0)), atol=1e-10)
 x = 0.1 * (np.arange(256) - 128)
 phi0 = np.exp(-x**2 / 2 + 2j * x)
 v0 = -1j * np.sqrt(5) * phi0
-phi, v, en, q = course.leapfrog_field(phi0, v0, 0.02, 1000, 0.1, 1.0, 1.0, record_every=1)
+phi, v, en, q = qft.leapfrog_field(phi0, v0, 0.02, 1000, 0.1, 1.0, 1.0, record_every=1)
 assert np.ptp(q) < 1e-13 * abs(q[0]) and np.ptp(en) < 3e-4 * en[0]
-tb = course.em_belinfante_stress_tensor(course.em_gradient_for_fields([1, 0, 0], [0, 1, 0]))
+tb = qft.em_belinfante_stress_tensor(qft.em_gradient_for_fields([1, 0, 0], [0, 1, 0]))
 assert np.allclose(tb, tb.T) and abs(tb[0, 0] - 1) < 1e-14
 ```
 
@@ -463,58 +469,58 @@ assert np.allclose(tb, tb.T) and abs(tb[0, 0] - 1) < 1e-14
 **A field is a set of oscillators.** Fourier-transform the Klein–Gordon
 field of [Chapter 2](#chapter-2--classical-field-theory-and-noethers-theorem).
 Each momentum mode is a harmonic oscillator of frequency
-E_p = √(p² + m²). Quantize it as in
+`E_p = √(p² + m²)`. Quantize it as in
 [quantum-mechanics, Chapter 5](../quantum-mechanics/THEORY.md#chapter-5--the-harmonic-oscillator):
 
     φ(x) = ∫ d³p/(2π)³ (2E_p)^{−1/2} ( a_p e^{ip·x} + a_p† e^{−ip·x} ),
     π(x) = ∫ d³p/(2π)³ (−i)(E_p/2)^{1/2} ( a_p e^{ip·x} − a_p† e^{−ip·x} ).
 
-The equal-time canonical commutator [φ(x), π(y)] = iδ³(x − y) holds if
+The equal-time canonical commutator `[φ(x), π(y)] = iδ³(x − y)` holds if
 and only if
 
     [a_p, a_q†] = (2π)³ δ³(p − q),     [a_p, a_q] = 0.
 
-Substituting into H = ∫ d³x ½(π² + (∇φ)² + m²φ²) gives
+Substituting into `H = ∫ d³x ½(π² + (∇φ)² + m²φ²)` gives
 
     H = ∫ d³p/(2π)³ E_p ( a_p†a_p + ½ [a_p, a_p†] ),
     P = ∫ d³p/(2π)³ p a_p†a_p.
 
-In the Heisenberg picture a_p → a_p e^{−iE_p t}, so φ(x) carries positive
-frequencies with a and negative frequencies with a†.
+In the Heisenberg picture `a_p → a_p e^{−iE_p t}`, so `φ(x)` carries positive
+frequencies with `a` and negative frequencies with `a†`.
 
-**Fock space.** The vacuum is defined by a_p|0⟩ = 0 for every p. One
-particle is |p⟩ = √(2E_p) a_p†|0⟩. The factor √(2E_p) makes the
-normalization ⟨p|q⟩ = 2E_p(2π)³δ³(p − q) Lorentz invariant, because
-d³p/(2E_p) is an invariant measure. Because the a_p† commute, a state
-a_p†a_q†|0⟩ is symmetric in p and q, and the quanta are bosons. The Hilbert
-space is the direct sum of the n-particle sectors for every n. The theory
+**Fock space.** The vacuum is defined by `a_p|0⟩ = 0` for every `p`. One
+particle is `|p⟩ = √(2E_p) a_p†|0⟩`. The factor `√(2E_p)` makes the
+normalization `⟨p|q⟩ = 2E_p(2π)³δ³(p − q)` Lorentz invariant, because
+`d³p/(2E_p)` is an invariant measure. Because the `a_p†` commute, a state
+`a_p†a_q†|0⟩` is symmetric in `p` and `q`, and the quanta are bosons. The Hilbert
+space is the direct sum of the `n`-particle sectors for every `n`. The theory
 has room for creation and annihilation from the start, which a
 one-particle wave equation lacks
 ([Chapter 1](#chapter-1--why-fields-relativity-causality-and-natural-units)).
-On a chain the same statements are finite-dimensional linear algebra. N
-coupled oscillators have normal modes ω_k. The ground state is the product
-of the mode ground states, with energy E₀ = ½Σ_k ω_k. Every eigenstate is
-labelled by occupation numbers n_k, with energy E₀ + Σ_k n_k ω_k.
+On a chain the same statements are finite-dimensional linear algebra. `N`
+coupled oscillators have normal modes `ω_k`. The ground state is the product
+of the mode ground states, with energy `E₀ = ½Σ_k ω_k`. Every eigenstate is
+labelled by occupation numbers `n_k`, with energy `E₀ + Σ_k n_k ω_k`.
 
 **Where intuition fails: the vacuum energy is infinite.** The term
-½[a_p, a_p†] = ½(2π)³δ³(0) is the zero-point energy ½E_p of every mode, and
-(2π)³δ³(0) is the volume V. So E₀ = V ∫ d³p/(2π)³ ½E_p, which with a
-momentum cutoff Λ grows like VΛ⁴/(16π²). Normal ordering, which moves all
-a† to the left, defines :H: with :H:|0⟩ = 0. Without gravity only energy
+`½[a_p, a_p†] = ½(2π)³δ³(0)` is the zero-point energy `½E_p` of every mode, and
+`(2π)³δ³(0)` is the volume `V`. So `E₀ = V ∫ d³p/(2π)³ ½E_p`, which with a
+momentum cutoff `Λ` grows like `VΛ⁴/(16π²)`. Normal ordering, which moves all
+`a†` to the left, defines `:H:` with `:H:|0⟩ = 0`. Without gravity only energy
 differences are observable, so this is legitimate. What cannot be thrown
 away is how the zero-point energy changes when the boundary conditions
 change. That change is the Casimir effect (Casimir 1948).
 
-**The 1D Casimir energy.** Take a massless field on a line with φ = 0 at
-two points a distance L apart. The modes inside are ω_n = nπ/L, and the
-zero-point energy ½Σ_n nπ/L diverges. Regulate it with a smooth cutoff
-e^{−εω_n}. With t = επ/L,
+**The 1D Casimir energy.** Take a massless field on a line with `φ = 0` at
+two points a distance `L` apart. The modes inside are `ω_n = nπ/L`, and the
+zero-point energy `½Σ_n nπ/L` diverges. Regulate it with a smooth cutoff
+`e^{−εω_n}`. With `t = επ/L`,
 
     E(L, ε) = (π/2L) Σ_n n e^{−nt} = (π/2L) e^t/(e^t − 1)²
             = (π/2L) [ 1/t² − 1/12 + t²/240 − t⁴/6048 + … ]
             = L/(2πε²) − π/(24L) + O(ε²).
 
-The divergent term is an energy density 1/(2πε²) times the length. The
+The divergent term is an energy density `1/(2πε²)` times the length. The
 field outside the two points carries the same density, so in a fixed total
 length the divergent terms add up to a constant and exert no force. The
 finite remainder
@@ -522,17 +528,17 @@ finite remainder
     E_Cas = −π/(24L),     F = −dE_Cas/dL = −π/(24L²)
 
 is independent of the regulator and attractive. Zeta-function
-regularization gets the same result in one line: ½(π/L)Σn → (π/2L)ζ(−1)
-with ζ(−1) = −1/12. A lattice with spacing a is a third regulator, and it
-has a closed form. For N interior sites, L = (N + 1)a and
-ω_j = (2/a) sin(jπ/(2(N + 1))), so
+regularization gets the same result in one line: `½(π/L)Σn → (π/2L)ζ(−1)`
+with `ζ(−1) = −1/12`. A lattice with spacing `a` is a third regulator, and it
+has a closed form. For `N` interior sites, `L = (N + 1)a` and
+`ω_j = (2/a) sin(jπ/(2(N + 1)))`, so
 
     E₀ = ½ Σ_j ω_j = (1/(2a)) [cot(πa/(4L)) − 1]
        = 2L/(πa²) − 1/(2a) − π/(24L) − π³a²/(5760 L³) + … .
 
-The divergent pieces differ: a bulk density 2/(πa²) instead of 1/(2πε²),
-plus a boundary energy −1/(2a) that does not depend on L. The
-L-dependent finite part, −π/(24L), is the same. Regularization and the
+The divergent pieces differ: a bulk density `2/(πa²)` instead of `1/(2πε²)`,
+plus a boundary energy `−1/(2a)` that does not depend on `L`. The
+`L`-dependent finite part, `−π/(24L)`, is the same. Regularization and the
 ways it can fail are the subject of
 [quantum-field-dynamics, Chapter 4](../quantum-field-dynamics/THEORY.md#chapter-4--loops-divergences-and-regularization).
 The three-dimensional version, between conducting plates, is in
@@ -542,13 +548,13 @@ The three-dimensional version, between conducting plates, is in
 
 The program checks three things. First, that the quantized chain really is
 a set of independent oscillators. It writes the Hamiltonian of three
-coupled sites (massless, a = 1, fixed ends) in the Fock basis of the
+coupled sites (massless, `a = 1`, fixed ends) in the Fock basis of the
 uncoupled sites, truncated at 12 levels per site, diagonalizes the
 1728 × 1728 matrix, and compares the six lowest levels with
-E₀ + Σn_kω_k. Second, it sums the zero-point energies of the massless
-chain from the eigenvalues of K, compares the sum with the cot formula,
+`E₀ + Σn_kω_k`. Second, it sums the zero-point energies of the massless
+chain from the eigenvalues of `K`, compares the sum with the `cot` formula,
 and extracts the finite part. Third, it does the exponentially regulated
-sum term by term, and it evaluates ζ(−1).
+sum term by term, and it evaluates `ζ(−1)`.
 
 ```text
   3 coupled oscillators (massless chain, a = 1, fixed ends): normal modes 0.765367, 1.414214, 1.847759
@@ -581,46 +587,46 @@ sum term by term, and it evaluates ζ(−1).
   [PASS] zeta(-1) = -B_2/2 = -1/12: got -0.08333333333, expected -0.08333333333 (tol 1e-14)
 ```
 
-The coupled Hamiltonian has the Fock spectrum: E₀ = ½Σω_k = 2.013670,
+The coupled Hamiltonian has the Fock spectrum: `E₀ = ½Σω_k = 2.013670`,
 then one quantum in mode 1, one in mode 2, two in mode 1, and so on. The
-fourth level differs in the sixth decimal because two quanta need higher
-site levels than the truncation keeps. The lattice and the exponential
+fourth level has the largest truncation error, 1.3 × 10⁻⁷, enough to flip
+the last printed digit. The lattice and the exponential
 cutoff disagree completely about the divergent terms, yet both give a
-finite part that converges to −π/24 = −0.1309: −0.1308999 at N = 160,
-−0.1308996 at ε = 0.001. Each approach matches its own closed-form
+finite part that converges to `−π/24 = −0.1309`: −0.1308999 at `N = 160`,
+−0.1308996 at `ε = 0.001`. Each approach matches its own closed-form
 correction to 10⁻¹⁰ and 10⁻⁸. The leftover divergence did not cancel
 here. It was identified as bulk energy and set aside, which is exactly
 what renormalization will make systematic.
 
 ### Exercises
 
-1. On a periodic ring of N sites (L = Na, massless), show that
-   E₀ = (1/a) cot(π/(2N)), and find the Casimir energy. Check it
-   numerically at N = 160.
-2. The Casimir force between plates in 3D needs Σ n³. What value does zeta
+1. On a periodic ring of `N` sites (`L = Na`, massless), show that
+   `E₀ = (1/a) cot(π/(2N))`, and find the Casimir energy. Check it
+   numerically at `N = 160`.
+2. The Casimir force between plates in 3D needs `Σ n³`. What value does zeta
    regularization assign to it?
-3. Restore units and evaluate E_Cas = −πħc/(24L) at L = 1 μm in eV.
-   Compare it with k_B T at 300 K.
-4. Replace the smooth cutoff by a sharp one, n ≤ x = ΛL/π. Show that the
-   finite part then depends on the fractional part f of x, and that its
-   average over f is −1/12.
+3. Restore units and evaluate `E_Cas = −πħc/(24L)` at `L = 1 μm` in eV.
+   Compare it with `k_B T` at 300 K.
+4. Replace the smooth cutoff by a sharp one, `n ≤ x = ΛL/π`. Show that the
+   finite part then depends on the fractional part `f` of `x`, and that its
+   average over `f` is `−1/12`.
 
 <details><summary>Answers</summary>
 
-1. ω_j = (2/a)|sin(πj/N)| and Σ_j |sin(πj/N)| = cot(π/(2N)). Expanding,
-   E₀ = 2L/(πa²) − π/(6L) − π³a²/(360L³) + …. There is no boundary term on
-   a ring, and the Casimir energy is −π/(6L), four times the Dirichlet
-   value. At N = 160, L(E₀ − 2L/π) = −0.523602 against
-   −π/6 − π³/(360N²).
-2. ζ(−3) = 1/120. In [Chapter 8](#chapter-8--the-electromagnetic-field-and-photons)
-   it gives the −π²/720 of the plate energy.
-3. −π × 0.19733 eV μm/24 = −0.02583 eV, almost exactly k_B T at 300 K
+1. `ω_j = (2/a)|sin(πj/N)|` and `Σ_j |sin(πj/N)| = cot(π/(2N))`. Expanding,
+   `E₀ = 2L/(πa²) − π/(6L) − π³a²/(360L³) + …`. There is no boundary term on
+   a ring, and the Casimir energy is `−π/(6L)`, four times the Dirichlet
+   value. At `N = 160`, `L(E₀ − 2L/π) = −0.523602` against
+   `−π/6 − π³/(360N²)`.
+2. `ζ(−3) = 1/120`. In [Chapter 8](#chapter-8--the-electromagnetic-field-and-photons)
+   it gives the `−π²/720` of the plate energy.
+3. `−π × 0.19733 eV μm/24 = −0.02583 eV`, almost exactly `k_B T` at 300 K
    (0.02585 eV). A 1D toy, but the scale is right: Casimir forces matter
    at micrometres.
-4. Σ_{n≤N} n = N(N + 1)/2 with N = x − f gives
-   x²/2 + x(½ − f) + (f² − f)/2. The term x(½ − f) grows with the cutoff
-   and jumps with L, so the force picks up a cutoff-sized sawtooth. The
-   constant (f² − f)/2 averages to (1/3 − 1/2)/2 = −1/12.
+4. `Σ_{n≤N} n = N(N + 1)/2` with `N = x − f` gives
+   `x²/2 + x(½ − f) + (f² − f)/2`. The term `x(½ − f)` grows with the cutoff
+   and jumps with `L`, so the force picks up a cutoff-sized sawtooth. The
+   constant `(f² − f)/2` averages to `(1/3 − 1/2)/2 = −1/12`.
 
 ```text
   --- exercise answers
@@ -638,12 +644,12 @@ what renormalization will make systematic.
 
 ```python
 from scipy import special
-k = course.lattice_kg_stiffness(3, 1.0, 0.0, periodic=False)
+k = qft.lattice_kg_stiffness(3, 1.0, 0.0, periodic=False)
 w = np.sqrt(np.linalg.eigvalsh(k))
-e = np.linalg.eigvalsh(course.chain_fock_hamiltonian(k, 12))
+e = np.linalg.eigvalsh(qft.chain_fock_hamiltonian(k, 12))
 assert abs(e[0] - w.sum() / 2) < 1e-6 and abs(e[1] - e[0] - w[0]) < 1e-6
-assert abs(course.casimir_lattice_energy(40) - course.casimir_lattice_closed_form(40)) < 1e-9
-assert abs(course.casimir_cutoff_finite_part(1.0, 1e-3) + np.pi / 24) < 1e-6
+assert abs(qft.casimir_lattice_energy(40) - qft.casimir_lattice_closed_form(40)) < 1e-9
+assert abs(qft.casimir_cutoff_finite_part(1.0, 1e-3) + np.pi / 24) < 1e-6
 assert abs(special.zeta(-1.0) + 1 / 12) < 1e-14
 ```
 
@@ -655,96 +661,97 @@ assert abs(special.zeta(-1.0) + 1 / 12) < 1e-14
 
 **The two-point function.** With the mode expansion of
 [Chapter 3](#chapter-3--canonical-quantization-of-the-free-scalar-field),
-only a_p a_q† survives in the vacuum expectation value:
+only `a_p a_q†` survives in the vacuum expectation value:
 
     D(x − y) = ⟨0|φ(x)φ(y)|0⟩ = ∫ d³p/((2π)³ 2E_p) e^{−ip·(x−y)},   p⁰ = E_p.
 
-The measure d³p/(2E_p) is Lorentz invariant, so D depends only on
-(x − y)² and the sign of the time difference. For spacelike separation,
+The measure `d³p/(2E_p)` is Lorentz invariant, so `D` depends only on
+`(x − y)²` and the sign of the time difference. For spacelike separation,
 go to the frame where the two events are simultaneous. The angular
 integral leaves
 
     D(r) = (1/(4π²r)) ∫₀^∞ (p/E_p) sin(pr) dp = m K₁(mr) / (4π²r),
 
-which tends to 1/(4π²r²) for mr ≪ 1 and falls like e^{−mr} for mr ≫ 1.
-The integral is only conditionally convergent: p/E_p → 1. Splitting off
-∫₀^∞ sin(pr) dp = 1/r, its Abel limit with e^{−εp}, leaves the massless
+which tends to `1/(4π²r²)` for `mr ≪ 1` and falls like `e^{−mr}` for `mr ≫ 1`.
+The integral is only conditionally convergent: `p/E_p → 1`. Splitting off
+`∫₀^∞ sin(pr) dp = 1/r`, its Abel limit with `e^{−εp}`, leaves the massless
 correlator plus an absolutely convergent correction, as the program does.
 
-**The commutator.** [φ(x), φ(y)] = D(x − y) − D(y − x) is a c-number. If
-x − y is spacelike, a proper Lorentz transformation, a rotation by π in
-the simultaneous frame, takes x − y to −(x − y). Since D is invariant, the
+**The commutator.** `[φ(x), φ(y)] = D(x − y) − D(y − x)` is a c-number. If
+`x − y` is spacelike, a proper Lorentz transformation, a rotation by `π` in
+the simultaneous frame, takes `x − y` to `−(x − y)`. Since `D` is invariant, the
 two terms are equal and
 
     [φ(x), φ(y)] = 0     for (x − y)² < 0.
 
-For a complex field the two terms are a particle going from y to x and an
-antiparticle going from x to y, and outside the light cone they cancel.
+For a complex field the two terms are a particle going from `y` to `x` and an
+antiparticle going from `x` to `y`, and outside the light cone they cancel.
 Inside, no continuous transformation reverses the
 time order, and the commutator is
 
     ⟨0|[φ(t, x), φ(0)]|0⟩ = i sgn(t) m J₁(mσ)/(4πσ),   σ = √(t² − r²),
 
-plus a δ-function on the light cone. Both statements follow from one
-formula. D(t − iε, r) = m K₁(ms)/(4π²s), s = √(r² − (t − iε)²), is analytic
-in the lower half t-plane. As ε → 0, s² approaches the positive axis
-outside the cone, where D(t) − D(−t) → 0, and the negative axis inside,
-where K₁(±imσ) become Hankel functions that combine into J₁(mσ). Jordan and
+plus a `δ`-function on the light cone. Both statements follow from one
+formula. `D(t − iε, r) = m K₁(ms)/(4π²s)`, `s = √(r² − (t − iε)²)`, is analytic
+in the lower half `t`-plane. As `ε → 0`, `s²` approaches the positive axis
+outside the cone, where `D(t) − D(−t) → 0`, and the negative axis inside,
+where `K₁(±imσ)` become Hankel functions that combine into `J₁(mσ)`. Jordan and
 Pauli (1928) found this function for the photon field.
 
 **Where it fails: the amplitude outside the light cone is not zero.**
-D(x − y) is the amplitude for a quantum created at y to be found at x, and
-for spacelike separation it is the e^{−mr} tail of
+`D(x − y)` is the amplitude for a quantum created at `y` to be found at `x`, and
+for spacelike separation it is not zero: it keeps the `e^{−mr}` tail
+of the amplitude of
 [Chapter 1](#chapter-1--why-fields-relativity-causality-and-natural-units),
-undamped. The vacuum is correlated, and entangled,
+and nothing in `D` itself removes it. The vacuum is correlated, and entangled,
 across spacelike distances. Causality is a statement about commutators, not
-amplitudes. A measurement of φ at x cannot change any probability at a
-spacelike y, because the observables commute. These are correlations without
+amplitudes. A measurement of `φ` at `x` cannot change any probability at a
+spacelike `y`, because the observables commute. These are correlations without
 signalling, of the same kind as the Bell pairs of
 [quantum-mechanics, Chapter 12](../quantum-mechanics/THEORY.md#chapter-12--identical-particles-entanglement-and-bells-theorem).
 
 **Green's functions and the iε.** A Green's function of the Klein–Gordon
-operator satisfies (□ + m²)G(x) = −iδ⁴(x). In Fourier space,
-G̃(p) = i/(p² − m²), which has poles at p⁰ = ±E_p on the integration
-contour. The p⁰ integral is undefined until we say how to pass the poles,
+operator satisfies `(□ + m²)G(x) = −iδ⁴(x)`. In Fourier space,
+`G̃(p) = i/(p² − m²)`, which has poles at `p⁰ = ±E_p` on the integration
+contour. The `p⁰` integral is undefined until we say how to pass the poles,
 and each choice is a boundary condition:
 
-- **Retarded:** both poles below the axis. D_R(x) = θ(x⁰)⟨0|[φ(x), φ(0)]|0⟩
-  vanishes for t < 0 and outside the light cone. It is the causal response
+- **Retarded:** both poles below the axis. `D_R(x) = θ(x⁰)⟨0|[φ(x), φ(0)]|0⟩`
+  vanishes for `t < 0` and outside the light cone. It is the causal response
   to a source.
-- **Feynman:** p² − m² + iε. The pole at +E_p moves below the axis and the
-  one at −E_p moves above. Closing the contour below for t > 0 and above for
-  t < 0 gives
+- **Feynman:** `p² − m² + iε`. The pole at `+E_p` moves below the axis and the
+  one at `−E_p` moves above. Closing the contour below for `t > 0` and above for
+  `t < 0` gives
 
       D_F(x) = θ(x⁰) D(x) + θ(−x⁰) D(−x) = ⟨0|T φ(x)φ(0)|0⟩.
 
   Positive frequencies propagate forward in time, and negative frequencies
   propagate backward, which Feynman (1949) read as antiparticles moving
-  forward. D_F is the propagator of every Feynman diagram
+  forward. `D_F` is the propagator of every Feynman diagram
   ([Chapter 5](#chapter-5--interacting-fields-wicks-theorem-and-feynman-diagrams)).
 
-Each spatial mode is one oscillator, D_F(x) = ∫ d³p/(2π)³ e^{ip·x} G_{E_p}(t),
+Each spatial mode is one oscillator, `D_F(x) = ∫ d³p/(2π)³ e^{ip·x} G_{E_p}(t)`,
 with
 
     G_ω(t) = ∫ dk₀/(2π) e^{−ik₀t} i/(k₀² − ω² + iε) = e^{−iω|t|}/(2ω) = ⟨0|T x(t)x(0)|0⟩.
 
-At finite ε the poles sit at ±ω′ with ω′ = √(ω² − iε), and the integral is
-exactly e^{−iω′|t|}/(2ω′). The small damping is the same iε that projects
+At finite `ε` the poles sit at `±ω′` with `ω′ = √(ω² − iε)`, and the integral is
+exactly `e^{−iω′|t|}/(2ω′)`. The small damping is the same `iε` that projects
 onto the vacuum in the path integral
 ([quantum-field-dynamics, Chapter 1](../quantum-field-dynamics/THEORY.md#chapter-1--path-integrals-for-fields)).
 
 ### Worked example
 
-The program computes, with m = 1 and lengths in 1/m:
+The program computes, with `m = 1` and lengths in `1/m`:
 
-- D(r) at equal times by numerical k-integration, with the massless part
+- `D(r)` at equal times by numerical `k`-integration, with the massless part
   done analytically and the rest by QUADPACK's Fourier quadrature;
-- the commutator at a spacelike point (t, r) = (1, 2) and a timelike point
-  (2, 1), by k-integration with e^{−εE} for three values of ε, compared at
-  each ε with the analytically continued K₁ formula, and as ε → 0 with the
-  J₁ formula;
-- one mode (ω = 1, ε = 0.1) for the three prescriptions, by integrating
-  along the real k₀ axis, compared with the residue results.
+- the commutator at a spacelike point `(t, r) = (1, 2)` and a timelike point
+  `(2, 1)`, by `k`-integration with `e^{−εE}` for three values of `ε`, compared at
+  each `ε` with the analytically continued `K₁` formula, and as `ε → 0` with the
+  `J₁` formula;
+- one mode (`ω = 1`, `ε = 0.1`) for the three prescriptions, by integrating
+  along the real `k₀` axis, compared with the residue results.
 
 ```text
   equal-time correlator D(r) = <0|phi(t, x) phi(t, 0)|0>, m = 1:
@@ -795,46 +802,47 @@ The program computes, with m = 1 and lengths in 1/m:
   [PASS] Im omega' = -sqrt((|1 - 0.1i| - 1)/2): got -0.04993777184, expected -0.04993777184 (tol 1e-15)
 ```
 
-The correlator matches m K₁(mr)/(4π²r) to 10⁻⁸ at every r. It is the
-massless 1/(4π²r²) at short distance and falls far below it beyond one
+The correlator matches `m K₁(mr)/(4π²r)` to 10⁻⁸ at every `r`. It is the
+massless `1/(4π²r²)` at short distance and falls far below it beyond one
 Compton wavelength. At the spacelike point the regulated commutator is
-−1.97 × 10⁻⁴ i at ε = 0.03 and shrinks linearly with ε to zero, while D
+`−1.97 × 10⁻⁴ i` at `ε = 0.03` and shrinks linearly with `ε` to zero, while `D`
 itself is 2.93 × 10⁻³ there. At the timelike point the commutator
-converges to 0.02662 i = i J₁(√3)/(4π√3). On the real k₀ axis there is no
-contour: the sign of ε alone decides whether the result is the time-symmetric e^{−iω′|t|}/(2ω′), a
-response only after t = 0, or one only before it.
+converges to `0.02662 i = i J₁(√3)/(4π√3)`. On the real `k₀` axis there is no
+contour: where the `iε` sits decides. Added to `k₀² − ω²`, it gives the
+time-symmetric `e^{−iω′|t|}/(2ω′)`; added to `k₀` itself, its sign picks a
+response only after `t = 0` (retarded) or one only before it (advanced).
 
 ### Exercises
 
-1. Show that D(r)/(1/(4π²r²)) = mr K₁(mr) → 1 + (x²/2)(ln(x/2) + γ − ½)
-   for x = mr ≪ 1, and evaluate it at mr = 0.01.
-2. Compare D(10) with its leading large-distance form
-   (m/(4π²r))√(π/(2mr)) e^{−mr}, and explain the 3.6% difference.
-3. For one oscillator (ω = 1, unit mass), compute ⟨0|x(t)x(0)|0⟩ at t = 2
-   from a finite-difference Hamiltonian and compare with e^{−iωt}/(2ω).
-4. For a complex field, write [φ(x), φ†(y)] as a particle term minus an
+1. Show that `D(r)/(1/(4π²r²)) = mr K₁(mr) → 1 + (x²/2)(ln(x/2) + γ − ½)`
+   for `x = mr ≪ 1`, and evaluate it at `mr = 0.01`.
+2. Compare `D(10)` with its leading large-distance form
+   `(m/(4π²r))√(π/(2mr)) e^{−mr}`, and explain the 3.6% difference.
+3. For one oscillator (`ω = 1`, unit mass), compute `⟨0|x(t)x(0)|0⟩` at `t = 2`
+   from a finite-difference Hamiltonian and compare with `e^{−iωt}/(2ω)`.
+4. For a complex field, write `[φ(x), φ†(y)]` as a particle term minus an
    antiparticle term, and show that they cancel at spacelike separation.
-5. Derive D_F(x) = θ(x⁰)D(x) + θ(−x⁰)D(−x) by closing the k₀ contour, and
-   show that (□ + m²)D_F = −iδ⁴(x).
+5. Derive `D_F(x) = θ(x⁰)D(x) + θ(−x⁰)D(−x)` by closing the `k₀` contour, and
+   show that `(□ + m²)D_F = −iδ⁴(x)`.
 
 <details><summary>Answers</summary>
 
-1. mr K₁(mr) = 0.999739 at mr = 0.01, within 3 × 10⁻⁴ of the massless
-   value; the correction carries a logarithm, ln(mr).
+1. `mr K₁(mr) = 0.999739` at `mr = 0.01`, within 3 × 10⁻⁴ of the massless
+   value; the correction carries a logarithm, `ln(mr)`.
 2. The ratio is 1.036418, the asymptotic Hankel series
-   1 + 3/(8x) − 15/(128x²) + … of K₁ at x = 10. The 3.6% is mostly the
-   first correction, 3/(8x) = 3.75%, reduced by the next terms.
-3. Only n = 1 contributes, |⟨0|x|1⟩|² = 1/(2ω), so the correlator is
-   e^{−2i}/2 = −0.20807 − 0.45465i. The grid (h = 0.02) gives
-   −0.20802 − 0.45465i.
-4. φ = ∫(a_p e^{−ipx} + b_p† e^{ipx})/√(2E_p) gives
-   [φ(x), φ†(y)] = D(x − y) − D(y − x). The first term is from a, a†
-   (particles) and the second from b, b† (antiparticles). They are equal at
+   `1 + 3/(8x) − 15/(128x²) + …` of `K₁` at `x = 10`. The 3.6% is mostly the
+   first correction, `3/(8x) = 3.75%`, reduced by the next terms.
+3. Only `n = 1` contributes, `|⟨0|x|1⟩|² = 1/(2ω)`, so the correlator is
+   `e^{−2i}/2 = −0.20807 − 0.45465i`. The grid (`h = 0.02`) gives
+   `−0.20802 − 0.45465i`.
+4. `φ = ∫(a_p e^{−ipx} + b_p† e^{ipx})/√(2E_p)` gives
+   `[φ(x), φ†(y)] = D(x − y) − D(y − x)`. The first term is from `a, a†`
+   (particles) and the second from `b, b†` (antiparticles). They are equal at
    spacelike separation by the Lorentz argument above.
-5. For t > 0, close below and pick up −2πi times the residue at
-   k₀ = E_p − iε, which gives e^{−iE_p t}/(2E_p). For t < 0, close above
-   and pick up the pole at −E_p. The jump of ∂_t D_F at t = 0 is
-   −i∫d³p e^{ip·x}/(2π)³ = −iδ³(x), which produces the −iδ⁴.
+5. For `t > 0`, close below and pick up `−2πi` times the residue at
+   `k₀ = E_p − iε`, which gives `e^{−iE_p t}/(2E_p)`. For `t < 0`, close above
+   and pick up the pole at `−E_p`. The jump of `∂_t D_F` at `t = 0` is
+   `−i∫d³p e^{ip·x}/(2π)³ = −iδ³(x)`, which produces the `−iδ⁴`.
 
 ```text
   --- exercise answers
@@ -852,12 +860,12 @@ response only after t = 0, or one only before it.
 ```python
 from scipy import special
 for r in (0.5, 1.0, 2.0):
-    assert abs(course.wightman_equal_time_numeric(r, 1.0) - special.k1(r) / (4 * np.pi**2 * r)) < 1e-10
-c = course.pauli_jordan_numeric(1.0, 2.0, 1.0, eps=0.1)
-assert abs(c - (course.wightman_function(1 - 0.1j, 2.0, 1.0) - course.wightman_function(-1 - 0.1j, 2.0, 1.0))) < 1e-11
-assert course.pauli_jordan(1.0, 2.0, 1.0) == 0
+    assert abs(qft.wightman_equal_time_numeric(r, 1.0) - special.k1(r) / (4 * np.pi**2 * r)) < 1e-10
+c = qft.pauli_jordan_numeric(1.0, 2.0, 1.0, eps=0.1)
+assert abs(c - (qft.wightman_function(1 - 0.1j, 2.0, 1.0) - qft.wightman_function(-1 - 0.1j, 2.0, 1.0))) < 1e-11
+assert qft.pauli_jordan(1.0, 2.0, 1.0) == 0
 for kind in ("feynman", "retarded", "advanced"):
-    assert abs(course.mode_propagator_numeric(2.0, 1.0, 0.1, kind) - course.mode_propagator(2.0, 1.0, 0.1, kind)) < 1e-9
+    assert abs(qft.mode_propagator_numeric(2.0, 1.0, 0.1, kind) - qft.mode_propagator(2.0, 1.0, 0.1, kind)) < 1e-9
 ```
 
 ---
@@ -1018,20 +1026,20 @@ partial sums at lam = 0.1: |S_N - Z|
   [PASS] n* = 3/(2 lam) = 15
   [PASS] smallest term / large-order estimate: got 0.9930805182, expected 1 (tol 0.02)
   [PASS] optimal-truncation error is below the smallest term
-at lam = 1: best partial sum N = 1, error 0.0439
-  [PASS] at lam = 1 the best truncation is N = 1, 4.4% off
+at lam = 1: best partial sum N = 1, error 0.0439 = 4.8% of Z
+  [PASS] at lam = 1 the best truncation is N = 1, off by 0.044 (4.8% of Z)
 ```
 
 At `λ = 0.1`, the error falls for 15 orders to `2×10⁻⁸` and then climbs. The
 smallest term is within 0.7 % of the large-order estimate. At `λ = 1`,
 where `Z = 0.919` is perfectly finite, the best the series can do is its
-first-order term, 4.4 % off.
+first-order term, off by 0.044 (4.8 %).
 
 ### Exercises
 
 1. Show that the sunset diagram (two external points, two vertices joined
-   by three lines) arises from `2·4·4·3! = 192` of the `4!²·2! = 1152`
-   contractions, so `S = 6`.
+   by three lines) arises from `2·4·4·3! = 192` of the `9!! = 945`
+   contractions, so `S = 4!²·2!/192 = 6`.
 2. Compute `c₃` and `W₃`, the `λ³` coefficient of `ln Z`. Show that
    `−W₃` is the sum of the four connected three-vertex vacuum diagrams.
 3. Use the large-order estimate to predict `|c₁₀|`, and compare it with the
@@ -1044,7 +1052,7 @@ first-order term, 4.4 % off.
 1. Order the vertices (2 ways). `x₁` picks one of the four legs of its
    vertex, `x₂` one of the four of the other vertex, and the remaining
    three legs on each side pair up in `3!` ways: `2·4·4·6 = 192`, and
-   `1152/192 = 6`.
+   `S = 4!²·2!/192 = 1152/192 = 6`.
 2. `c₃ = −385/3072`, and `W₃ = c₃ − c₁c₂ + c₁³/3 = −11/96`. The four
    diagrams are the triangle with doubled edges (`1/48`), the triangle with
    a self-loop at each corner (`1/48`), a chain of a self-loop, a double
@@ -1197,7 +1205,7 @@ as dimensional analysis requires for a dimensionless coupling.
 1. Prove `s + t + u = Σm_i²`.
 2. Show that `∫dΠ₂ = 1/(8π)` for two massless particles, at any `√s`.
 3. A scalar `Φ` of mass `M = 1 GeV` decays to two massless identical scalars
-   through `L ⊃ −(μ/2)Φχ²` with `μ = 0.1 GeV`. Find `Γ` and the lifetime.
+   through `ℒ ⊃ −(μ/2)Φχ²` with `μ = 0.1 GeV`. Find `Γ` and the lifetime.
 4. At what `√s` is the `λ = 1` φ⁴ cross section 1 nb?
 
 <details><summary>Answers</summary>
@@ -1217,8 +1225,9 @@ as dimensional analysis requires for a dimensionless coupling.
 assert abs(qft.two_body_phase_space(10.0, 1.0, 3.0) - qft.cm_momentum(10.0, 1.0, 3.0) / (40 * np.pi)) < 1e-15
 mc, err = qft.two_body_phase_space_mc(10.0, 1.0, 3.0, rapidity=1.0, seed=5)
 assert abs(mc - qft.two_body_phase_space(10.0, 1.0, 3.0)) < 3 * err
-s, t, u = qft.mandelstam_invariants(p1, p2, p3, p4)
-assert abs(s + t + u - sum(m**2 for m in masses)) < 1e-12
+p = [qft.boost_matrix(1.0, (0, 1, 0)) @ q for q in qft.qed_cm_kinematics(7.0, 1.0, 2.0, 0.8)]
+s, t, u = qft.mandelstam_invariants(*p)
+assert abs(s - 49) < 1e-12 and abs(s + t + u - (2 * 1.0**2 + 2 * 2.0**2)) < 1e-12
 sig = qft.cross_section_2to2(lambda c: 1.0, 10.0, 0.5, 0.5, identical_final=True)
 assert abs(sig - 1 / (32 * np.pi * 100)) < 1e-14
 ```
@@ -1245,7 +1254,7 @@ bilinear uses `ψ̄ = ψ†γ⁰`, because `S†γ⁰S = γ⁰`. A rotation by `
 
 **The Dirac Lagrangian.**
 
-    L = ψ̄ (iγ^μ∂_μ − m) ψ.
+    ℒ = ψ̄ (iγ^μ∂_μ − m) ψ.
 
 Varying `ψ̄` gives the Dirac equation `(iγ^μ∂_μ − m)ψ = 0`. The momentum
 conjugate to `ψ` is `π = iψ†`, and `H = ∫d³x ψ†(−iα·∇ + βm)ψ`.
@@ -1293,7 +1302,7 @@ anticommutators `{b_p, b_q†} = (2π)³δ³(p − q)` turns the sign around,
 `H = ∫E_p(a†a + b†b)` plus a constant, which is bounded below.
 Anticommutation also builds in the Pauli principle, `(b†)² = 0`.
 Equivalently, in Dirac's picture the vacuum is the filled sea of
-negative-energy states. Pauli (1940) proved the general statement: in a
+negative-energy states. Pauli (1940) proved the general statement for free fields: in a
 Lorentz-invariant theory with positive energy and causal observables,
 half-integer spin fields anticommute and integer spin fields commute.
 The fermionic path integral, with Grassmann variables, is in
@@ -1343,7 +1352,7 @@ rotation by 2 pi about z: S = -1.000000 x 1, Lambda = +1.000000 x 1
 ```
 
 Boosting the rest spinor gives `u(Λp)`, so the explicit `u(p)` is the
-boosted rest spinor. The non-unitarity is exactly `sinh η` (here
+boosted rest spinor. The largest entry of `S†S − 1` is exactly `sinh η` (here
 `S†S = S² = cosh η + α_x sinh η`), and the `2π` rotation flips the sign
 of every spinor while leaving vectors unchanged.
 
@@ -1421,12 +1430,12 @@ assert abs(np.linalg.eigvalsh(H)[0] - eps[eps < 0].sum()) < 1e-12
 **Maxwell from a field strength.** In Heaviside–Lorentz natural units
 (`α = e²/4π`), with `F_{μν} = ∂_μA_ν − ∂_νA_μ`,
 
-    L = −¼ F_{μν}F^{μν} − J^μ A_μ   ⇒   ∂_μ F^{μν} = J^ν,
+    ℒ = −¼ F_{μν}F^{μν} − J^μ A_μ   ⇒   ∂_μ F^{μν} = J^ν,
 
 and the homogeneous equations `∂_{[λ}F_{μν]} = 0` hold identically.
-`L` is invariant under `A_μ → A_μ + ∂_μλ` if the current is conserved,
+`ℒ` is invariant under `A_μ → A_μ + ∂_μλ` if the current is conserved,
 `∂_μJ^μ = 0`. Of the four components of `A_μ`, `A₀` has no conjugate momentum
-(`π⁰ = ∂L/∂(∂₀A₀) = 0`) and is fixed by Gauss's law, and one more is pure
+(`π⁰ = ∂ℒ/∂(∂₀A₀) = 0`) and is fixed by Gauss's law, and one more is pure
 gauge. That leaves two physical degrees of freedom.
 
 **Coulomb-gauge quantization.** With `∇·A = 0`, `A₀` is the instantaneous
@@ -1475,7 +1484,7 @@ amplitudes by the Ward identity.
 **Minimal coupling.** Replacing `∂_μ → D_μ = ∂_μ + ieA_μ` in the Dirac
 Lagrangian of [Chapter 7](#chapter-7--the-dirac-field) gives
 
-    L_QED = ψ̄(iD̸ − m)ψ − ¼F² = ψ̄(i∂̸ − m)ψ − e ψ̄γ^μψ A_μ − ¼F²,
+    ℒ_QED = ψ̄(iD̸ − m)ψ − ¼F² = ψ̄(i∂̸ − m)ψ − e ψ̄γ^μψ A_μ − ¼F²,
 
 which is invariant under `ψ → e^{iα(x)}ψ`, `A_μ → A_μ − ∂_μα/e`. The
 current `J^μ = eψ̄γ^μψ` is the Noether current of the global phase symmetry
@@ -1504,7 +1513,10 @@ remainder is the Casimir energy. Restoring `ħc`,
 
     E/A = −π²ħc/(720a³),   P = −∂(E/A)/∂a = −π²ħc/(240a⁴),
 
-an attraction (Casimir 1948), measured by Lamoreaux (1997). Real metals
+an attraction (Casimir 1948). Lamoreaux (1997) measured it between a
+sphere and a plate, where the proximity-force approximation turns the
+plate formula into a sphere–plate force; Bressi et al. (2002) measured it
+between parallel plates. Real metals
 become transparent above their plasma frequency, which supplies a physical
 cutoff. The result holds for `a` much larger than the plasma wavelength.
 
@@ -1553,7 +1565,7 @@ a = 1 um: E/A = -0.4334 nJ/m^2; pressure -d(E/A)/da = -1.3001 mPa (attractive), 
 a = 100 nm: P = 13.00 Pa
   [PASS] |P|: d(E/A)/da by central difference vs pi^2 hbar c/(240 a^4) (mPa): got 1.300125817, expected 1.300125773 (tol 1e-06)
   [PASS] P(1 um) = 1.30 mPa: got 1.300125773, expected 1.3 (tol 0.005)
-  [PASS] P(100 nm) = 10^4 P(1 um): got 13.00125773, expected 13.00125773 (tol 1e-09)
+  [PASS] |P(100 nm)| [Pa]: pi^2 hbar c/(240 a^4) vs d(E/A)/da by central difference: got 13.00125773, expected 13.00125817 (tol 1e-05)
 ```
 
 The error matches the predicted `π⁴δ²/(5040a⁵)` to 0.2 % at `δ = 0.05`.
@@ -1665,7 +1677,9 @@ the beam. The muon pair leaves along `θ` with `J = 1`, `J_{z'} = ±1`; the
 rotation matrix elements `d¹_{1,1}(θ) = (1 + cos θ)/2` and
 `d¹_{1,−1}(θ) = (1 − cos θ)/2` give the four helicity amplitudes, and `(1 + cos θ)² + (1 − cos θ)² = 2(1 + cos²θ)`. The
 distribution is forward–backward symmetric: QED at tree level has no
-asymmetry. The one seen near the Z pole comes from γ–Z interference.
+asymmetry. Below the Z pole the asymmetry comes from γ–Z interference; on
+the pole itself the interference vanishes and the small asymmetry left
+comes from Z exchange alone.
 
 **The R-ratio.** Above a few GeV, `e⁺e⁻ → qq̄` is the same diagram with the
 muon charge replaced by the quark charge `Q_q`, and each quark comes in
@@ -1687,11 +1701,10 @@ reappears in the hadronic running of α
 
 ### Worked example
 
-`course.ee_mumu_msq_spinors` builds the Dirac-representation spinors
-`u(p, s)`, `v(p, s)` of the advanced course
-([Chapter 12 there](../advanced-quantum-mechanics/THEORY.md#chapter-12--relativistic-quantum-mechanics-kleingordon-and-dirac))
-with physical electron and muon masses. It evaluates all 16 helicity
-amplitudes as complex numbers and sums `|M|²`. `course.ee_mumu_msq_traces`
+`qft.ee_mumu_msq_spinors` builds the Dirac-representation spinors
+`u(p, s)`, `v(p, s)` of [Chapter 7](#chapter-7--the-dirac-field) with
+physical electron and muon masses. It evaluates all 16 spin amplitudes
+(spins quantized along `z`) as complex numbers and sums `|M|²`. `qft.ee_mumu_msq_traces`
 instead multiplies the 4×4 matrices `p̸ ± m` and `γ^μ` and takes the two
 traces numerically. The harness compares both with the dot-product formula
 above, which keeps the `m_e` terms
@@ -1713,7 +1726,7 @@ threshold (`√s = 0.22 GeV`) to 20 GeV:
 
 At 20 GeV the exact result exceeds `1 + cos²θ` by the mass term
 `(4m_μ²/s) sin²θ`; the massless formula, fed the massive `t` and `u`, falls
-short by a similar amount. The cross section follows by integrating `dσ/dΩ` over
+short by about twice that. The cross section follows by integrating `dσ/dΩ` over
 angles, with `ħc` taken from SI constants:
 
 ```text
@@ -1722,7 +1735,7 @@ angles, with `ħc` taken from SI constants:
   sigma * s = 86.8545 nb GeV^2 (4 pi alpha^2/3);  quad of 1 + cos^2: 86.8545
   [PASS] sigma * s [nb GeV^2], closed form vs angular integral: got 86.854477, expected 86.854477 (tol 1e-06)
   sigma(sqrt s = 20 GeV) = 0.2171 nb
-  [PASS] sigma(20 GeV) [nb] = (sigma s)/400: got 0.21713619, expected 0.21713619 (tol 1e-06)
+  [PASS] sigma(20 GeV) [nb], closed form vs angular integral at 20 GeV: got 0.21713619, expected 0.21713619 (tol 1e-07)
   near threshold, sqrt(s) = 0.25 GeV: sigma/sigma(m = 0) = 0.725232
   [PASS] massive sigma: beta(3 - beta^2)/2 vs angular integral: got 0.0025883106, expected 0.0025883106 (tol 2.6e-12)
   R = N_c sum Q_q^2:
@@ -1761,13 +1774,17 @@ are exact fractions (`r_ratio` returns a `Fraction`).
 3. `R = (10/3)(1 + 0.2/π) = 3.546`.
 4. `β = √(1 − 1/1.21) = 0.4166`; `β(3 − β²)/2 = 0.5887` of the massless value.
 5. `1 + cos²θ` is even in `cos θ`, so `σ_F = σ_B` and `A_FB = 0` (to
-   `10⁻¹²` numerically). Near the Z the axial coupling of the Z interferes
-   with the photon and gives terms odd in `cos θ`.
+   `10⁻¹²` numerically, from the 16 spinor amplitudes). Near the Z the Z's
+   axial couplings give terms odd in `cos θ`. Below the pole they come
+   from γ–Z interference; on the pole itself the interference vanishes,
+   and the small asymmetry left comes from Z exchange alone.
 </details>
 
 ### Test sketch
 
 ```python
+from fractions import Fraction
+m_e, m_mu = qft.LEPTON_MASSES_GEV["e"], qft.LEPTON_MASSES_GEV["mu"]
 p1, p2, p3, p4 = qft.qed_cm_kinematics(0.5, m_e, m_mu, np.arccos(0.3))
 assert abs(qft.ee_mumu_msq_spinors(p1, p2, p3, p4, m_e, m_mu)
            - qft.ee_mumu_msq_traces(p1, p2, p3, p4, m_e, m_mu)) < 1e-12
@@ -1790,9 +1807,7 @@ rest through angle `θ`. Squaring the electron's final four-momentum
     ω′/ω = 1/(1 + k(1 − cos θ)),   k ≡ ω/m;      λ′ − λ = λ_c(1 − cos θ),   λ_c = h/(m_e c) = 2.426 pm.
 
 The shift is independent of `ω`. Its measurement (Compton 1923) showed
-that X-rays scatter as particles; the companion
-[first chapter of the introductory course](../quantum-mechanics/THEORY.md#chapter-1--why-quantum-planck-photons-and-de-broglie-waves)
-has the history.
+that X-rays scatter as particles.
 
 **Klein–Nishina.** Two diagrams contribute at order `e²`: the electron
 absorbs the photon first (s-channel, propagator `1/(2p·k)`) or emits the
@@ -1867,7 +1882,7 @@ to measure their luminosity.
 The harness checks the kinematics by solving the mass-shell condition
 `p′² = m²` with a root finder, not with the formula. It checks the
 Klein–Nishina numerator by summing the 16 amplitudes
-`course.compton_msq_spinors` builds from Dirac spinors and explicit
+`qft.compton_msq_spinors` builds from Dirac spinors and explicit
 transverse polarization vectors. No `−g_{μν}` shortcut is used, so the
 agreement also confirms the Ward identity. The total cross section comes
 from quadrature of `dσ/dΩ`:
@@ -1904,9 +1919,10 @@ from quadrature of `dσ/dΩ`:
 Even a 5 keV photon (`k = 0.01`) loses 2% against Thomson. The asymptotic
 form is 7% high at `k = 10` and good to 0.13% only at `k = 1000`.
 
-For Mott scattering, `course.mott_spin_factor_spinors` sums `|ū′γ⁰u|²`
-over spins at `p = m_e` (`β² = ½`) and at 1 GeV. For Bhabha scattering,
-`course.bhabha_msq_spinors` takes the relative sign as an argument:
+For Mott scattering, `qft.mott_spin_factor_spinors` sums `|ū′γ⁰u|²`
+over spins at `p = m_e` (`β² = ½`) and at 1 GeV; built into `|M|²/(16π²)`,
+that spin sum reproduces `mott_dcs` for gold (`Z = 79`). For Bhabha scattering,
+`qft.bhabha_msq_spinors` takes the relative sign as an argument:
 
 ```text
   Mott factor 1/2 sum |u'bar g0 u|^2 / 4E^2 from spinors vs 1 - beta^2 sin^2(theta/2):
@@ -1916,7 +1932,7 @@ over spins at `p = m_e` (`β² = ½`) and at 1 GeV. For Bhabha scattering,
   [PASS] Mott factor at p = 1 GeV, 90.0 deg
     p = 1.000000 GeV, theta = 170.0:  0.00759638  vs  0.00759638
   [PASS] Mott factor at p = 1 GeV, 170.0 deg
-  [PASS] Mott/Rutherford at 90 deg, 1 GeV: got 0.50000013, expected 0.5 (tol 1e-06)
+  [PASS] Mott dsigma/dOmega at 90 deg, 1 GeV, Z = 79: formula vs spinor |M|^2/(16 pi^2) [GeV^-2]: got 0.16617094, expected 0.16617094 (tol 1.7e-10)
   Bhabha at sqrt(s) = 10 GeV, cos(theta) = 0.5, <|M|^2>/e^4:
     spinors (relative sign -1): 42.250000    with sign +1: 60.250001
     t-channel 50.0000 + s-channel 1.2500 + interference -9.0000 = 42.2500
@@ -2052,8 +2068,8 @@ The measured value is `a_e = 0.00115965218` (Fan et al. 2023; CODATA
 2022). The series `a_e = Σ C_n(α/π)ⁿ` is known through four loops:
 `C₁ = ½`, `C₂ = 197/144 + π²/12 − (π²/2) ln 2 + (3/4)ζ(3) = −0.328479`
 (Petermann 1957; Sommerfield 1957), `C₃ = 1.181241` (Laporta and Remiddi
-1996) and `C₄ = −1.912246` (Laporta 2017). A muon or tau loop inside the
-vertex adds `(1/45)(m_e/m_ℓ)²(α/π)²`. CODATA's α is itself partly fitted
+1996) and `C₄ = −1.912246` (Laporta 2017). A muon or tau vacuum-polarization
+loop on the vertex's internal photon adds `(1/45)(m_e/m_ℓ)²(α/π)²`. CODATA's α is itself partly fitted
 to `a_e`, so the comparison below is a consistency check; the independent
 test uses α from atom-recoil measurements.
 
@@ -2071,10 +2087,10 @@ spectrum radiated by the beams is `dP ≈ β dω/ω`, with
 
 ### Worked example
 
-First, the regulators and the bubble. `course.euclidean_bubble_cutoff`
+First, the regulators and the bubble. `qft.euclidean_bubble_cutoff`
 is checked by radial quadrature, and its `ln Λ²` slope at `Λ = 1000m`
 against the `ln μ²` slope of the dimensional-regularization result. Then
-`course.vacuum_polarization`'s closed form (a power series for `Q² < 0.1m²`)
+`qft.vacuum_polarization`'s closed form (a power series for `Q² < 0.1m²`)
 is checked against direct quadrature of the Feynman-parameter integral, at
 four scales:
 
@@ -2099,7 +2115,8 @@ four scales:
   [PASS] Pi at Q = 91.1876 GeV: closed form = quadrature
 ```
 
-Near and below `Q ≈ 2m_e` the leading log is useless, even of the wrong sign. Above
+Near and below `Q ≈ 2m_e` the leading log is useless, and below `Q = m_e`
+it even has the wrong sign. Above
 1 GeV the form with `−5/3` matches the exact result to all printed digits.
 Running to the Z, and then `g − 2`:
 
@@ -2160,6 +2177,7 @@ terms, which this chapter does not compute.
 ### Test sketch
 
 ```python
+m_e = qft.LEPTON_MASSES_GEV["e"]
 assert abs(qft.vacuum_polarization(1.0, m_e) - 1.04462e-2) < 1e-7
 assert abs(1 / qft.alpha_running(qft.M_Z_GEV, leading_log=False) - 132.730) < 1e-3
 assert abs(qft.electron_anomaly_qed(1) - qft.ALPHA / (2 * np.pi)) < 1e-15
@@ -2255,11 +2273,11 @@ other tree-level quantity.
 
 ### Worked example
 
-`course.mexican_hat_spectrum` minimizes `V` with BFGS from a seeded random
+`qft.mexican_hat_spectrum` minimizes `V` with BFGS from a seeded random
 start, so the vacuum direction is arbitrary. It then diagonalizes a
-finite-difference Hessian, `course.hessian_fd`, at that point. Nothing in
-it knows which modes "should" be massless. `course.gauge_boson_mass_matrix`
-builds `M²_{ab}` from the Pauli matrices of the core, for the Abelian case
+finite-difference Hessian, `qft.hessian_fd`, at that point. Nothing in
+it knows which modes "should" be massless. `qft.gauge_boson_mass_matrix`
+builds `M²_{ab}` from the Pauli matrices `σ_a` of `qft.py`'s shared core, for the Abelian case
 and for `(W¹, W², W³, B)`:
 
 ```text
@@ -2292,8 +2310,7 @@ and for `(W¹, W², W³, B)`:
   with alpha(0) = 1/137.036 instead: m_W = 80.94 GeV (+0.70%)
   [PASS] m_W with alpha(0) = M_Z cos(theta_W) [GeV]: got 80.938863, expected 80.93886289 (tol 1e-05)
   [PASS] on-shell sin^2 = 1 - (m_W/m_Z)^2 vs CODATA weak mixing angle: got 0.2230459, expected 0.22305 (tol 0.001)
-  degrees of freedom: doublet 4 + four massless vectors 8 = 12; h 1 + W+, W-, Z 9 + photon 2 = 12
-  [PASS] degrees of freedom conserved: 3 Goldstones eaten
+  degrees of freedom: doublet 4 + four massless vectors 8 = 12; h 1 + W+, W-, Z 9 + photon 2 = 12 (counting, not a check)
 ```
 
 The numerical vacuum lands on the sphere `|φ| = μ/√λ = 2√2`. The Hessian
@@ -2323,7 +2340,7 @@ differ by the same corrections.
 <details><summary>Answers</summary>
 
 1. `U(3) → U(2)`: `9 − 4 = 5`. As a real 6-vector it is
-   `O(6) → O(5)`, also 5. The Hessian of `course.mexican_hat_spectrum(6)`
+   `O(6) → O(5)`, also 5. The Hessian of `qft.mexican_hat_spectrum(6)`
    has five zero eigenvalues.
 2. `m_h² = 2μ² = 2λv²`: `λ = m_h²/(2v²) = G_F m_h²/√2 = 0.1293` and
    `μ = m_h/√2 = 88.53 GeV`.
@@ -2351,27 +2368,27 @@ assert abs(qft.electroweak_vev() - 246.22) < 0.01
 
 ## Further reading
 
-- G. 't Hooft and M. Veltman, "Regularization and renormalization of gauge fields", *Nuclear Physics B* 44, 189–213 (1972).
 - F. J. Belinfante, "On the current and the density of the electric charge, the energy, the linear momentum and the angular momentum of arbitrary fields", *Physica* 7, 449–474 (1940).
 - C. M. Bender and T. T. Wu, "Anharmonic oscillator", *Phys. Rev.* 184, 1231 (1969).
 - H. J. Bhabha, "The Scattering of Positrons by Electrons with Exchange on Dirac's Theory of the Positron", *Proceedings of the Royal Society of London A* 154, 195–206 (1936).
 - K. Bleuler, "Eine neue Methode zur Behandlung der longitudinalen und skalaren Photonen", *Helv. Phys. Acta* 23, 567 (1950).
 - F. Bloch and A. Nordsieck, "Note on the Radiation Field of the Electron", *Physical Review* 52, 54–59 (1937).
+- G. Bressi, G. Carugno, R. Onofrio and G. Ruoso, "Measurement of the Casimir force between parallel metallic surfaces", *Phys. Rev. Lett.* 88, 041804 (2002).
 - H. B. G. Casimir, "On the attraction between two perfectly conducting plates", *Proc. K. Ned. Akad. Wet.* 51, 793–795 (1948).
-- H. B. G. Casimir, "On the attraction between two perfectly conducting plates", *Proc. K. Ned. Akad. Wet.* 51, 793 (1948).
 - A. H. Compton, "A Quantum Theory of the Scattering of X-rays by Light Elements", *Physical Review* 21, 483–502 (1923).
 - F. J. Dyson, "Divergence of perturbation theory in quantum electrodynamics", *Phys. Rev.* 85, 631 (1952).
 - F. Englert and R. Brout, "Broken Symmetry and the Mass of Gauge Vector Mesons", *Physical Review Letters* 13, 321–323 (1964).
 - X. Fan, T. G. Myers, B. A. D. Sukra and G. Gabrielse, "Measurement of the Electron Magnetic Moment", *Physical Review Letters* 130, 071801 (2023).
 - R. P. Feynman, "The Theory of Positrons", *Phys. Rev.* 76, 749–759 (1949).
-- M. Gell-Mann and F. E. Low, "Quantum Electrodynamics at Small Distances", *Physical Review* 95, 1300–1312 (1954).
 - M. Gell-Mann and F. Low, "Bound states in quantum field theory", *Phys. Rev.* 84, 350 (1951).
+- M. Gell-Mann and F. E. Low, "Quantum Electrodynamics at Small Distances", *Physical Review* 95, 1300–1312 (1954).
 - J. Goldstone, "Field theories with «Superconductor» solutions", *Il Nuovo Cimento* 19, 154–164 (1961).
 - J. Goldstone, A. Salam and S. Weinberg, "Broken Symmetries", *Physical Review* 127, 965–970 (1962).
 - S. N. Gupta, "Theory of longitudinal photons in quantum electrodynamics", *Proc. Phys. Soc. A* 63, 681 (1950).
 - F. Halzen and A. D. Martin, *Quarks and Leptons: An Introductory Course in Modern Particle Physics*, Wiley, 1984.
 - G. C. Hegerfeldt, "Remark on causality and particle localization", *Phys. Rev. D* 10, 3320–3321 (1974).
 - P. W. Higgs, "Broken Symmetries and the Masses of Gauge Bosons", *Physical Review Letters* 13, 508–509 (1964).
+- G. 't Hooft and M. Veltman, "Regularization and renormalization of gauge fields", *Nuclear Physics B* 44, 189–213 (1972).
 - P. Jordan and W. Pauli, "Zur Quantenelektrodynamik ladungsfreier Felder", *Z. Phys.* 47, 151–173 (1928).
 - O. Klein and Y. Nishina, "Über die Streuung von Strahlung durch freie Elektronen nach der neuen relativistischen Quantendynamik von Dirac", *Zeitschrift für Physik* 52, 853–868 (1929).
 - S. K. Lamoreaux, "Demonstration of the Casimir force in the 0.6 to 6 μm range", *Phys. Rev. Lett.* 78, 5 (1997).

@@ -13,15 +13,12 @@ units) inside the calculations, as each function's docstring says.
 
 import numpy as np
 from scipy import constants as sc
-from scipy import linalg
-from scipy import special
-from scipy import integrate, special
 import functools
 import itertools
 import math
 from fractions import Fraction
-from scipy import integrate
-from scipy import optimize
+
+from scipy import integrate, linalg, optimize, special
 
 # --- Physical constants (CODATA 2022, via scipy.constants) ------------------
 HBAR = sc.hbar                 # J s
@@ -236,11 +233,15 @@ def sqrt_hamiltonian_amplitude_numeric(t, r, m, eps):
 def lattice_kg_stiffness(n, a, m, periodic=True):
     """n×n matrix K of the chain of masses and springs that discretizes the
     Klein–Gordon field: φ̈ = −Kφ with K = (2/a² + m²)·1 − (1/a²)(shift + shift⁻¹).
-    Periodic ring by default, fixed (Dirichlet) ends otherwise. Units 1/length²."""
-    k = (2.0 / a**2 + m**2) * np.eye(n) - (np.eye(n, k=1) + np.eye(n, k=-1)) / a**2
+    Periodic ring by default (correct for every n ≥ 1: a ring of one site has
+    K = m², of two sites a doubled bond), fixed (Dirichlet) ends otherwise.
+    Units 1/length²."""
+    eye = np.eye(n)
     if periodic:
-        k[0, -1] = k[-1, 0] = -1.0 / a**2
-    return k
+        hops = np.roll(eye, 1, axis=0) + np.roll(eye, -1, axis=0)
+    else:
+        hops = np.eye(n, k=1) + np.eye(n, k=-1)
+    return (2.0 / a**2 + m**2) * eye - hops / a**2
 
 
 def lattice_kg_dispersion(k, a, m):
@@ -254,8 +255,9 @@ def lattice_laplacian(phi, a):
 
 
 def lattice_field_force(phi, a, m, lam):
-    """−∂H/∂φ* for the complex scalar with V = m²|φ|² + (λ/4)|φ|⁴:
-    ∇²φ − m²φ − (λ/2)|φ|²φ on the periodic lattice."""
+    """The right-hand side of the equation of motion φ̈_j = −(1/a) ∂H/∂φ_j* for the
+    complex lattice scalar with H of lattice_field_energy (V = m²|φ|² + (λ/4)|φ|⁴):
+    (∇²φ − m²φ − (λ/2)|φ|²φ)_j, with ∇² the periodic second difference."""
     force = lattice_laplacian(phi, a) - m**2 * phi
     return force - 0.5 * lam * np.abs(phi) ** 2 * phi if lam else force
 
@@ -346,8 +348,13 @@ def em_gradient_for_fields(e_field, b_field):
 
 def chain_zero_point_energy(stiffness):
     """Ground-state energy E₀ = ½ Σ_k ω_k of the quantized chain φ̈ = −Kφ,
-    from the normal-mode frequencies ω_k = √(eigenvalues of K). Units of 1/length."""
-    return 0.5 * float(np.sum(np.sqrt(linalg.eigvalsh(stiffness))))
+    from the normal-mode frequencies ω_k = √(eigenvalues of K). Eigenvalues within
+    rounding of zero (|ω²| ≤ n·ε_machine·max ω²) are set to 0, so the zero mode of
+    a massless ring, which rounding leaves at ±10⁻¹⁶, counts as ω = 0 exactly
+    instead of giving NaN or 10⁻⁸. Units of 1/length."""
+    w2 = linalg.eigvalsh(stiffness)
+    w2[np.abs(w2) <= w2.size * np.finfo(float).eps * np.abs(w2).max()] = 0.0
+    return 0.5 * float(np.sum(np.sqrt(w2)))
 
 
 def chain_fock_hamiltonian(stiffness, nmax):
@@ -390,7 +397,8 @@ def casimir_lattice_closed_form(n, a=1.0):
 def casimir_cutoff_energy(length, eps):
     """E(L, ε) = ½ Σ_n ω_n e^{−εω_n}, ω_n = nπ/L: the regulated zero-point energy of a
     massless field between Dirichlet points a distance L apart (natural units),
-    summed term by term until the terms are below 10⁻²⁶ of the first."""
+    summed term by term up to n = 60L/(πε), where the damping e^{−εω_n} has
+    fallen below e^{−60} ≈ 10⁻²⁶."""
     t = eps * np.pi / length
     n = np.arange(1, int(60.0 / t) + 2, dtype=float)
     return float(0.5 * np.pi / length * np.sum(n * np.exp(-n * t)))
@@ -620,7 +628,7 @@ def phi4_wick_diagrams(n_vertices, n_external):
 # Natural units ħ = c = 1, metric (+, −, −, −). Four-vectors are arrays whose
 # last axis is (E, p_x, p_y, p_z).
 
-GEV2_TO_MB = (HBARC_MEV_FM * 1e-3) ** 2 * 10.0   # 1 GeV⁻² in mb (≈ 0.3894)
+GEV2_TO_MB = GEV_INV2_MB                       # 1 GeV⁻² in mb (≈ 0.3894), Chapter 1's constant
 
 
 def kallen(a, b, c):
@@ -680,8 +688,8 @@ def mandelstam_invariants(p1, p2, p3, p4):
 def dsigma_domega_cm(msq, sqrt_s, m_in, m_out):
     """CM differential cross section dσ/dΩ = |M|² |p_f| / (64π² s |p_i|) for
     2 → 2 with equal masses in each pair (GeV⁻² when |M|² is dimensionless)."""
-    s = np.asarray(sqrt_s, dtype=float) ** 2
-    return msq * cm_momentum(sqrt_s, m_out, m_out) / (64 * np.pi**2 * s * cm_momentum(sqrt_s, m_in, m_in))
+    flux = 4 * cm_momentum(sqrt_s, m_in, m_in) * np.asarray(sqrt_s, dtype=float)
+    return msq * two_body_phase_space(sqrt_s, m_out, m_out) / (4 * np.pi) / flux
 
 
 def cross_section_2to2(msq_of_cos, sqrt_s, m_in, m_out, identical_final=False):
@@ -690,10 +698,9 @@ def cross_section_2to2(msq_of_cos, sqrt_s, m_in, m_out, identical_final=False):
     |M|²(cos θ) numerically over the CM solid angle; a factor ½ for identical
     final particles. msq_of_cos is a function of cos θ. Returns σ in GeV⁻²
     for energies in GeV."""
-    p_i = cm_momentum(sqrt_s, m_in, m_in)
-    p_f = cm_momentum(sqrt_s, m_out, m_out)
+    flux = 4 * cm_momentum(sqrt_s, m_in, m_in) * sqrt_s
     angular, _ = integrate.quad(lambda c: 2 * np.pi * msq_of_cos(c), -1.0, 1.0, epsabs=0, epsrel=1e-12)
-    sigma = angular * p_f / (16 * np.pi**2 * sqrt_s) / (4 * p_i * sqrt_s)
+    sigma = angular * two_body_phase_space(sqrt_s, m_out, m_out) / (4 * np.pi) / flux
     return sigma / 2 if identical_final else sigma
 
 
@@ -792,7 +799,7 @@ def spinor_transformation(omega, representation="dirac"):
 def vector_transformation(omega):
     """The vector representation Λ = exp(ω^μ_ν) for the same ω_{μν}: Λ^μ_ν,
     with ω^μ_ν = g^{μρ} ω_{ρν}."""
-    return linalg.expm(np.diag([1.0, -1.0, -1.0, -1.0]) @ np.asarray(omega, float))
+    return linalg.expm(METRIC @ np.asarray(omega, float))
 
 
 def jordan_wigner_annihilators(n_modes):
@@ -856,7 +863,7 @@ def photon_gram_matrix(k3, lorenz_subspace=False):
     ε^μ a_μ†|0⟩ of covariant (Gupta–Bleuler) quantization, [a_μ, a_ν†] = −g_{μν}.
     With lorenz_subspace=True, restricted to an orthonormal (Euclidean) basis
     of the states obeying k·ε = 0, k = (|k|, k) on shell."""
-    gram = -np.diag([1.0, -1.0, -1.0, -1.0])
+    gram = -METRIC
     if not lorenz_subspace:
         return gram
     k3 = np.asarray(k3, dtype=float)
@@ -900,7 +907,7 @@ def casimir_pressure_si(a):
 #  Four-vectors are arrays (E, p_x, p_y, p_z). Gamma matrices in the Dirac
 #  representation, built from the core's Pauli matrices.
 
-GEV2_TO_NB = (HBARC_MEV_FM * 1e-3) ** 2 * 1e7   # 1 GeV⁻² = 0.389379 mb = 3.89379e5 nb
+GEV2_TO_NB = GEV_INV2_MB * 1e6                 # 1 GeV⁻² = 0.389379 mb = 3.89379e5 nb
 QUARK_CHARGES = {"u": Fraction(2, 3), "d": Fraction(-1, 3), "s": Fraction(-1, 3),
                  "c": Fraction(2, 3), "b": Fraction(-1, 3), "t": Fraction(2, 3)}
 
@@ -994,7 +1001,7 @@ def r_ratio(flavours, n_colours=3):
 #  Uses dirac_gamma_matrices, dirac_spinor_u, dirac_spinor_v and dirac_bar from Chapter 7.
 R_E_CLASSICAL = sc.physical_constants["classical electron radius"][0]   # m, = α ħ/(m_e c)
 LAMBDA_COMPTON = sc.physical_constants["Compton wavelength"][0]         # m, = h/(m_e c)
-M_E_GEV = sc.physical_constants["electron mass energy equivalent in MeV"][0] * 1e-3
+M_E_GEV = M_E_MEV * 1e-3                                                # GeV, Chapter 1's M_E_MEV
 
 
 def thomson_cross_section():
@@ -1036,7 +1043,6 @@ def compton_msq_spinors(k, theta, m=1.0, e=1.0):
     energy ω = k m, along +z; scattered into the x–z plane at theta). Both
     diagrams, M = −e² ε'*_ν ε_μ ū'[γ^ν(p̸+k̸+m)γ^μ/(2p·k) + γ^μ(p̸−k̸'+m)γ^ν/(−2p·k')]u.
     Dimensionless."""
-    g = dirac_gamma_matrices()
     one = np.eye(4)
     w = k * m
     wp = w * compton_energy_ratio(k, theta)
@@ -1048,10 +1054,8 @@ def compton_msq_spinors(k, theta, m=1.0, e=1.0):
     pols_in = [np.array([0, 1.0, 0, 0]), np.array([0, 0, 1.0, 0])]
     e1 = np.array([np.cos(theta), 0.0, -np.sin(theta)])
     pols_out = [np.concatenate([[0.0], e1]), np.array([0, 0, 1.0, 0])]
-    slash = lambda a: g[0] * a[0] - g[1] * a[1] - g[2] * a[2] - g[3] * a[3]
-    d = lambda a, b: a[0] * b[0] - a[1:] @ b[1:]
-    prop_s = (slash(p + kk) + m * one) / (2 * d(p, kk))
-    prop_u = (slash(p - kp) + m * one) / (-2 * d(p, kp))
+    prop_s = (feynman_slash(p + kk) + m * one) / (2 * minkowski_dot(p, kk))
+    prop_u = (feynman_slash(p - kp) + m * one) / (-2 * minkowski_dot(p, kp))
     total = 0.0
     for s in (0, 1):
         u = dirac_spinor_u(np.asarray(p)[1:], m, s)
@@ -1059,7 +1063,7 @@ def compton_msq_spinors(k, theta, m=1.0, e=1.0):
             ub = dirac_bar(dirac_spinor_u(np.asarray(pp)[1:], m, sp))
             for eps in pols_in:
                 for epsp in pols_out:
-                    a, b = slash(eps), slash(epsp)     # real polarizations: ε* = ε
+                    a, b = feynman_slash(eps), feynman_slash(epsp)     # real polarizations: ε* = ε
                     amp = -e**2 * ub @ (b @ prop_s @ a + a @ prop_u @ b) @ u
                     total += abs(amp) ** 2
     return total / 4
@@ -1098,8 +1102,8 @@ def bhabha_msq_spinors(p1, p2, p3, p4, m=M_E_GEV, e=1.0, relative_sign=-1):
     M = e²{[ū₃γ^μu₁][v̄₂γ_μv₄]/t + relative_sign·[ū₃γ^μv₄][v̄₂γ_μu₁]/s}.
     Fermi statistics fixes relative_sign = −1. Dimensionless."""
     g = dirac_gamma_matrices()
-    d = lambda a, b: a[0] * b[0] - a[1:] @ b[1:]
-    s, t = d(p1 + p2, p1 + p2), d(p1 - p3, p1 - p3)
+    p1, p2, p3, p4 = map(np.asarray, (p1, p2, p3, p4))
+    s, t = minkowski_dot(p1 + p2, p1 + p2), minkowski_dot(p1 - p3, p1 - p3)
     cur = lambda bra, ket: np.array([bra @ g[mu] @ ket for mu in range(4)])
     total = 0.0
     for a in (0, 1):
@@ -1139,9 +1143,9 @@ def bhabha_dcs(sqrt_s, cos_theta, alpha=ALPHA):
 #  Natural units ħ = c = 1, masses and momenta in GeV. Π̂ denotes the
 #  renormalized one-loop vacuum polarization at spacelike q² = −Q² (Π̂(0) = 0).
 
-M_Z_GEV = 91.1876                       # Z boson mass, GeV (PDG)
+M_Z_GEV = 91.1876                       # Z boson mass, GeV (LEP average; PDG through 2023)
 LEPTON_MASSES_GEV = {
-    "e": sc.physical_constants["electron mass energy equivalent in MeV"][0] * 1e-3,
+    "e": M_E_GEV,
     "mu": sc.physical_constants["muon mass energy equivalent in MeV"][0] * 1e-3,
     "tau": sc.physical_constants["tau mass energy equivalent in MeV"][0] * 1e-3,
 }
@@ -1220,7 +1224,7 @@ def electron_anomaly_qed(order, alpha=ALPHA):
 
 def electron_anomaly_heavy_vp(m_heavy, alpha=ALPHA):
     """Leading contribution to a_e of a heavy-lepton (mass m_heavy, GeV)
-    vacuum-polarization loop inside the one-loop vertex, (1/45)(m_e/M)² (α/π)²
+    vacuum-polarization loop on the internal photon of the one-loop vertex, (1/45)(m_e/M)² (α/π)²
     valid for M ≫ m_e. Dimensionless."""
     return (LEPTON_MASSES_GEV["e"] / m_heavy) ** 2 / 45 * (alpha / np.pi) ** 2
 

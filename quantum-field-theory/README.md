@@ -28,7 +28,8 @@ parameter sweeps and a "try this" section. [DOCUMENTATION.md](DOCUMENTATION.md)
 describes every notebook and every function of the shared module
 [`qft.py`](qft.py), with the numbers to expect. [THEORY.md](THEORY.md) is the
 companion: the derivations, worked examples with real output, exercises with
-answers and test sketches, every number checked by `make theory`.
+answers and test sketches, every number reproduced by `make theory`, which
+checks the results against independent values.
 
 ## Running
 

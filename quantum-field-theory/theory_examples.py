@@ -4,9 +4,10 @@
 # ============================================================================
 #
 #  Every number quoted in THEORY.md is printed by this program, and every
-#  example asserts its own result against an independent value (a closed
-#  form, a second method, or a known constant); the process exits nonzero
-#  on any failure. The course's functions come from qft.py, the
+#  example asserts its results against independent values (a closed form, a
+#  second method, or a known constant); the process exits nonzero on any
+#  failure. A few exercise answers that are plain arithmetic on an already
+#  checked result are printed but not counted as checks. The course's functions come from qft.py, the
 #  module the notebooks use, so the notebooks compute what is checked here.
 #
 #  Run: make theory      (Python 3.10+, NumPy, SciPy; no Jupyter needed)
@@ -274,9 +275,7 @@ def chapter_3():
 
     exercise_answers()
     n = 160
-    w2 = np.linalg.eigvalsh(course.lattice_kg_stiffness(n, 1.0, 0.0))
-    w2[0] = 0.0                                        # the uniform (zero) mode, exactly
-    e_ring = 0.5 * np.sum(np.sqrt(w2))
+    e_ring = course.chain_zero_point_energy(course.lattice_kg_stiffness(n, 1.0, 0.0))
     c_ring = (e_ring - 2 * n / math.pi) * n
     print(f"  1. periodic ring N = L = 160: L (E0 - 2L/pi) = {c_ring:.6f}  (-pi/6 = {-math.pi / 6:.6f})")
     check_close("1. ring eigenvalue sum = cot(pi/(2N))", e_ring, 1 / math.tan(math.pi / (2 * n)), 1e-9)
@@ -457,15 +456,19 @@ def chapter_5():
     check("optimal-truncation error is below the smallest term", errors[best] < smallest)
     z1 = float(course.phi4_zero_dim_partition(1.0))
     errors1 = np.abs(course.phi4_zero_dim_partial_sums(1.0, 10) - z1)
-    print(f"at lam = 1: best partial sum N = {int(np.argmin(errors1))}, error {errors1.min():.4f}")
-    check("at lam = 1 the best truncation is N = 1, 4.4% off",
-          int(np.argmin(errors1)) == 1 and abs(errors1.min() - 0.0439) < 5e-4)
+    print(f"at lam = 1: best partial sum N = {int(np.argmin(errors1))}, error {errors1.min():.4f} "
+          f"= {100 * errors1.min() / z1:.1f}% of Z")
+    check("at lam = 1 the best truncation is N = 1, off by 0.044 (4.8% of Z)",
+          int(np.argmin(errors1)) == 1 and abs(errors1.min() - 0.0439) < 5e-4
+          and abs(errors1.min() / z1 - 0.048) < 5e-4)
 
     exercise_answers()
-    # 1. sunset: 2 vertex orderings x 4 x 4 x 3! = 192 contractions of 4!^2 2! = 1152
-    sunset = [d for d in course.phi4_wick_diagrams(2, 2) if d["connected"] and d["weight"] == Fraction(1, 6)]
-    check("ex 1: sunset has 2*4*4*3! = 192 of 1152 contractions, 1/S = 1/6",
-          len(sunset) == 1 and sunset[0]["count"] == 2 * 4 * 4 * 6)
+    # 1. sunset: 2 vertex orderings x 4 x 4 x 3! = 192 of the 9!! = 945 contractions; S = 4!^2 2!/192
+    diagrams = course.phi4_wick_diagrams(2, 2)
+    sunset = [d for d in diagrams if d["connected"] and d["weight"] == Fraction(1, 6)]
+    check("ex 1: sunset has 2*4*4*3! = 192 of the 9!! = 945 contractions, S = 4!^2 2!/192 = 6",
+          len(sunset) == 1 and sunset[0]["count"] == 2 * 4 * 4 * 6
+          and sum(d["count"] for d in diagrams) == 945 and 24**2 * 2 // sunset[0]["count"] == 6)
     # 2. order lam^3: c_3 = -385/3072, connected vacuum sum 11/96
     c1, c2, c3 = coeffs[1], coeffs[2], coeffs[3]
     w3 = c3 - c1 * c2 + c1**3 / 3
@@ -779,7 +782,10 @@ def chapter_8():
     print(f"a = 100 nm: P = {float(course.casimir_pressure_si(1e-7)):.2f} Pa")
     check_close("|P|: d(E/A)/da by central difference vs pi^2 hbar c/(240 a^4) (mPa)", float(p_numeric) * 1e3, p_si * 1e3, 1e-6)
     check_close("P(1 um) = 1.30 mPa", p_si * 1e3, 1.30, 0.005)
-    check_close("P(100 nm) = 10^4 P(1 um)", float(course.casimir_pressure_si(1e-7)), 1e4 * p_si, 1e-9)
+    h7 = 1e-11
+    p_num7 = (course.casimir_energy_per_area_si(1e-7 + h7) - course.casimir_energy_per_area_si(1e-7 - h7)) / (2 * h7)
+    check_close("|P(100 nm)| [Pa]: pi^2 hbar c/(240 a^4) vs d(E/A)/da by central difference",
+                float(course.casimir_pressure_si(1e-7)), float(p_num7), 1e-5)
 
     exercise_answers()
     # 2. separation at which the Casimir pressure is one atmosphere
@@ -839,8 +845,9 @@ def chapter_9():
     print(f"  sigma * s = {closed:.4f} nb GeV^2 (4 pi alpha^2/3);  quad of 1 + cos^2: {num:.4f}")
     check_close("sigma * s [nb GeV^2], closed form vs angular integral", r8(closed), r8(num), 1e-6)
     s20 = course.ee_mumu_sigma(20.0) * course.GEV2_TO_NB
+    num20 = 2 * np.pi * integrate.quad(lambda x: course.ee_mumu_dcs(20.0, x), -1, 1)[0] * gev2_nb
     print(f"  sigma(sqrt s = 20 GeV) = {s20:.4f} nb")
-    check_close("sigma(20 GeV) [nb] = (sigma s)/400", r8(s20), r8(num / 400), 1e-6)
+    check_close("sigma(20 GeV) [nb], closed form vs angular integral at 20 GeV", r8(s20), r8(num20), 1e-7)
     thr = 0.25
     num_t = 2 * np.pi * integrate.quad(lambda x: course.ee_mumu_dcs(thr, x, m_mu), -1, 1)[0]
     ratio = course.ee_mumu_sigma(thr, m_mu) / course.ee_mumu_sigma(thr)
@@ -861,18 +868,25 @@ def chapter_9():
     check_close("ex 1: sigma(10.58 GeV) [nb]", r8(s_b), 86.8545 / 10.58**2, 1e-4)
     # 3. R between charm and bottom with (1 + alpha_s/pi), alpha_s = 0.2
     r_qcd = float(course.r_ratio("udsc")) * (1 + 0.2 / np.pi)
-    print(f"  3. R(udsc) (1 + alpha_s/pi) at alpha_s = 0.2: {r_qcd:.3f}")
-    check_close("ex 3: R with QCD correction", r8(r_qcd), 10 / 3 + 2 / (3 * np.pi), 1e-6)
+    print(f"  3. R(udsc) (1 + alpha_s/pi) at alpha_s = 0.2: {r_qcd:.3f}   (arithmetic, not a check)")
     # 4. sigma/sigma(m = 0) at sqrt(s) = 1.1 * 2 m_mu
     beta = np.sqrt(1 - 1 / 1.1**2)
     rat = course.ee_mumu_sigma(2.2 * m_mu, m_mu) / course.ee_mumu_sigma(2.2 * m_mu)
+    quad4 = 2 * np.pi * integrate.quad(lambda x: course.ee_mumu_dcs(2.2 * m_mu, x, m_mu), -1, 1)[0]
     print(f"  4. beta = {beta:.4f}, sigma/sigma(m = 0) = {rat:.4f}")
-    check_close("ex 4: threshold suppression", r8(rat), r8(beta * (3 - beta**2) / 2), 1e-7)
-    # 5. forward-backward asymmetry vanishes at tree level in pure QED
-    f = integrate.quad(lambda x: course.ee_mumu_dcs(20.0, x), 0, 1)[0]
-    b = integrate.quad(lambda x: course.ee_mumu_dcs(20.0, x), -1, 0)[0]
-    print(f"  5. |A_FB| < 1e-12: {abs(f - b) < 1e-12 * (f + b)}")
-    check("ex 5: A_FB = 0 in tree-level QED", abs(f - b) < 1e-12 * (f + b))
+    check_close("ex 4: threshold suppression, closed form vs angular integral of dsigma/dOmega",
+                r8(rat), r8(quad4 / course.ee_mumu_sigma(2.2 * m_mu)), 1e-7)
+    # 5. forward-backward asymmetry vanishes at tree level in pure QED: integrate the
+    #    16 explicit spinor amplitudes (masses kept) over each hemisphere
+    nodes, weights = np.polynomial.legendre.leggauss(20)
+    def hemisphere(sign):
+        cs = sign * (nodes + 1) / 2
+        return sum(w / 2 * course.ee_mumu_msq_spinors(*course.qed_cm_kinematics(20.0, m_e, m_mu, np.arccos(c)),
+                                                       m_e, m_mu) for c, w in zip(cs, weights))
+    f, b = hemisphere(+1), hemisphere(-1)
+    a_fb = (f - b) / (f + b)
+    print(f"  5. A_FB from the spinor amplitudes at 20 GeV: |A_FB| < 1e-12: {abs(a_fb) < 1e-12}")
+    check("ex 5: A_FB = 0 in tree-level QED (spinor amplitudes, 20-point Gauss per hemisphere)", abs(a_fb) < 1e-12)
 
 def chapter_10():
     from scipy import constants as sc, integrate, optimize
@@ -932,8 +946,11 @@ def chapter_10():
         want = 1 - beta2 * np.sin(thr / 2) ** 2
         print(f"    p = {p:.6f} GeV, theta = {deg:5.1f}:  {f:.8f}  vs  {want:.8f}")
         check(f"Mott factor at p = {p:.4g} GeV, {deg} deg", abs(f - want) < 1e-10)
-    ratio = course.mott_dcs(1.0, np.pi / 2, Z=79) / course.rutherford_dcs(1.0, np.pi / 2, Z=79)
-    check_close("Mott/Rutherford at 90 deg, 1 GeV", r8(ratio), 0.5, 1e-6)
+    e1 = np.sqrt(1.0 + m_gev**2)
+    q2 = 4 * 1.0**2 * np.sin(np.pi / 4) ** 2                 # |q|^2 at 90 deg, p = 1 GeV
+    msq = (79 * 4 * np.pi * sc.fine_structure) ** 2 * 4 * e1**2 * course.mott_spin_factor_spinors(1.0, np.pi / 2) / q2**2
+    check_close("Mott dsigma/dOmega at 90 deg, 1 GeV, Z = 79: formula vs spinor |M|^2/(16 pi^2) [GeV^-2]",
+                r8(course.mott_dcs(1.0, np.pi / 2, Z=79)), r8(msq / (16 * np.pi**2)), 1e-9 * msq / (16 * np.pi**2))
 
     print("  Bhabha at sqrt(s) = 10 GeV, cos(theta) = 0.5, <|M|^2>/e^4:")
     p1, p2, p3, p4 = course.qed_cm_kinematics(10.0, m_gev, m_gev, np.arccos(0.5))
@@ -1057,15 +1074,25 @@ def chapter_11():
         quarks = list(zip(masses, (2 / 3, -1 / 3, -1 / 3, 2 / 3, -1 / 3), (3,) * 5))
         da = 1 - alpha / course.alpha_running(course.M_Z_GEV, quarks)
         want = alpha / (3 * np.pi) * sum(3 * qf**2 * np.log(course.M_Z_GEV**2 / mf**2) for mf, qf, _ in quarks)
-        print(f"  3. quark masses ({label}) GeV: Delta alpha_had = {da:.4f}")
-        check_close(f"ex 3: leading-log quark loops, masses {label}", r8(da), want, 1e-7)
+        print(f"  3. quark masses ({label}) GeV: Delta alpha_had = {da:.4f}   (leading log {want:.4f}; not a check)")
     # 4. ISR radiator at the B factory
     beta = course.isr_radiator(10.58)
     print(f"  4. radiator beta at sqrt(s) = 10.58 GeV: {beta:.4f}")
-    check_close("ex 4: (2 alpha/pi)(ln(s/m_e^2) - 1)", r8(beta), 2 * alpha / np.pi * (2 * np.log(10.58 / me) - 1), 1e-7)
+    # independent: the angular integral of the soft-photon (eikonal) factor of the two beams,
+    # (alpha/4pi^2) int dOmega [2 p1.p2/((p1.n)(p2.n)) - m^2/(p1.n)^2 - m^2/(p2.n)^2], n = (1, n-hat),
+    # done numerically in u = 1 - |cos theta| on a log scale (the peaks have width m^2/s)
+    e_b = 10.58 / 2
+    v = np.sqrt(1 - (me / e_b) ** 2)
+    one_minus_v = (me / e_b) ** 2 / (1 + v)
+    def eikonal(u):          # integrand at cos theta = 1 - u, plus its mirror at -(1 - u)
+        a, b = one_minus_v + v * u, 2 - one_minus_v - v * u        # 1 - v c and 1 + v c
+        return 2 * (2 * (1 + v * v) / (a * b) - (1 - v * v) / a**2 - (1 - v * v) / b**2)
+    ang = integrate.quad(lambda y: eikonal(np.exp(y)) * np.exp(y), np.log(1e-30), 0.0,
+                         epsabs=0, epsrel=1e-12, limit=400)[0]
+    beta_eik = alpha / (4 * np.pi**2) * 2 * np.pi * ang
+    check_close("ex 4: (2 alpha/pi)(ln(s/m_e^2) - 1) vs angular integral of the eikonal factor", r8(beta), r8(beta_eik), 1e-7)
     frac = beta * np.log(10.0)
-    print(f"  4. fraction with 1% < omega/E < 10%: beta ln 10 = {frac:.3f}")
-    check_close("ex 4: beta ln 10", r8(frac), 2 * alpha / np.pi * (2 * np.log(10.58 / me) - 1) * np.log(10), 1e-6)
+    print(f"  4. fraction with 1% < omega/E < 10%: beta ln 10 = {frac:.3f}   (arithmetic, not a check)")
 
 def chapter_12():
     from scipy import constants as sc
@@ -1131,8 +1158,7 @@ def chapter_12():
     dof_before = 4 + 4 * 2
     dof_after = 1 + 3 * 3 + 2
     print(f"  degrees of freedom: doublet 4 + four massless vectors 8 = {dof_before}; "
-          f"h 1 + W+, W-, Z 9 + photon 2 = {dof_after}")
-    check("degrees of freedom conserved: 3 Goldstones eaten", dof_before == dof_after == 12)
+          f"h 1 + W+, W-, Z 9 + photon 2 = {dof_after} (counting, not a check)")
 
     exercise_answers()
     # 1. complex triplet with |phi|-only potential: O(6) -> O(5)
@@ -1144,8 +1170,12 @@ def chapter_12():
     m_h = 125.2
     lam_h, mu_h = m_h**2 / (2 * vev**2), m_h / np.sqrt(2)
     print(f"  2. m_h = {m_h} GeV: lambda = {lam_h:.4f}, mu = {mu_h:.2f} GeV")
-    check_close("ex 2: v = mu/sqrt(lambda) recovered", r8(mu_h / np.sqrt(lam_h)), vev, 1e-5)
-    check_close("ex 2: lambda = G_F m_h^2/sqrt2", r8(lam_h), 1.1663787e-5 * m_h**2 / np.sqrt(2), 1e-7)
+    pot_h = lambda p: course.mexican_hat_potential(p, mu_h, lam_h)
+    vmin_h = course.mexican_hat_minimum(4, mu_h, lam_h, seed=2)
+    m2_h = np.linalg.eigvalsh(course.hessian_fd(pot_h, vmin_h, h=1e-2))
+    check_close("ex 2: numerical minimum of the doublet potential sits at |phi| = v [GeV]",
+                r8(np.linalg.norm(vmin_h)), r8(vev), 1e-5)
+    check_close("ex 2: its radial mode has mass m_h [GeV]", r8(np.sqrt(m2_h[-1])), m_h, 1e-4)
     # 3. Q = T3 + Y leaves the vacuum invariant
     q_op = course.SIGMA_Z / 2 + 0.5 * course.SIGMA_0
     qphi = np.linalg.norm(q_op @ course.higgs_doublet_vacuum(vev))
@@ -1153,9 +1183,12 @@ def chapter_12():
     check("ex 3: Q Phi_0 = 0", qphi == 0.0)
     # 4. Abelian Higgs mass ratio
     lam4 = 0.1
-    ratio = (e * v) / (np.sqrt(2 * lam4) * v)
+    v4 = course.mexican_hat_minimum(2, 1.0, lam4, seed=4)            # phi = (phi1 + i phi2)/sqrt2, mu = 1
+    m_h4 = np.sqrt(course.mexican_hat_spectrum(2, 1.0, lam4, seed=4)[-1])
+    m_a4 = np.sqrt(course.gauge_boson_mass_matrix([e * np.eye(1)], [np.linalg.norm(v4) / np.sqrt(2)])[0, 0])
+    ratio = m_a4 / m_h4
     print(f"  4. e = {e}, lambda = {lam4}: m_A/m_h = {ratio:.4f}")
-    check_close("ex 4: m_A/m_h = e/sqrt(2 lambda)", r8(ratio), 0.3 / np.sqrt(0.2), 1e-7)
+    check_close("ex 4: m_A/m_h from the mass matrix and the Hessian = e/sqrt(2 lambda)", r8(ratio), 0.3 / np.sqrt(0.2), 1e-7)
 
 
 TITLES = [

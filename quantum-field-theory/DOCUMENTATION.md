@@ -70,7 +70,9 @@ outside its own light cone.
 
 The metric `g = diag(1, −1, −1, −1)` (it is its own inverse); `ħc` in GeV fm
 (0.1973); `1 GeV⁻² = 0.3894 mb` (0.38937937); and the electron rest energy in
-MeV from CODATA 2022.
+MeV from CODATA 2022. The module's other copies of these numbers are derived
+from them: `M_E_GEV` (Chapter 10), `LEPTON_MASSES_GEV["e"]` (Chapter 11),
+`GEV2_TO_MB` (Chapter 6) and `GEV2_TO_NB` (Chapter 9).
 
 ### `compton_wavelength_fm(mass_mev)`
 
@@ -155,8 +157,9 @@ field before and after a gauge transformation.
 
 The `n × n` matrix `K` of `φ̈ = −Kφ` for the chain that discretizes the
 Klein–Gordon field: `(2/a² + m²)` on the diagonal and `−1/a²` to each
-neighbour. A periodic ring by default, fixed (Dirichlet) ends otherwise.
-Units 1/length². Its eigenvalues are `ω²`.
+neighbour. A periodic ring by default (correct for any `n`, including the
+one-site ring `K = m²` and the two-site ring with its doubled bond), fixed
+(Dirichlet) ends otherwise. Units 1/length². Its eigenvalues are `ω²`.
 
 ### `lattice_kg_dispersion(k, a, m)`
 
@@ -172,7 +175,8 @@ The periodic second difference `(φ_{j+1} − 2φ_j + φ_{j−1})/a²`.
 
 ### `lattice_field_force(phi, a, m, lam)`
 
-`−∂H/∂φ*` for the complex scalar with `V = m²|φ|² + (λ/4)|φ|⁴`:
+The right-hand side of the equation of motion `φ̈_j = −(1/a)∂H/∂φ_j*`, with
+`H` the energy of `lattice_field_energy` (`V = m²|φ|² + (λ/4)|φ|⁴`):
 `∇²φ − m²φ − (λ/2)|φ|²φ` on the periodic lattice.
 
 ### `lattice_field_energy(phi, v, a, m, lam)`
@@ -238,7 +242,10 @@ finite part as `L` grows.
 ### `chain_zero_point_energy(stiffness)`
 
 The ground-state energy `E₀ = ½Σ_kω_k` of the quantized chain `φ̈ = −Kφ`, from
-the square roots of the eigenvalues of `K`. Units 1/length (`ħ = 1`).
+the square roots of the eigenvalues of `K`. Eigenvalues within rounding of
+zero are set to 0, so the zero mode of a massless periodic ring counts as
+`ω = 0` (`cot(π/(2N))` for a ring of `N` sites, `a = 1`). Units 1/length
+(`ħ = 1`).
 
 ### `chain_fock_hamiltonian(stiffness, nmax)`
 
@@ -248,8 +255,8 @@ as a dense real symmetric `nmax^n × nmax^n` matrix. For three massless sites
 with fixed ends and `nmax = 12` (dimension 1728), the normal modes are
 0.765367, 1.414214, 1.847759 and the lowest levels are
 `2.013670, 2.779037, 3.427883, 3.544404, 3.861429, 4.193250`, which is
-`E₀ + Σn_kω_k` with `E₀ = 2.013670`; the fourth level is off in the sixth
-decimal because of the truncation.
+`E₀ + Σn_kω_k` with `E₀ = 2.013670`; the fourth level has the largest
+truncation error, 1.3 × 10⁻⁷, enough to flip its sixth decimal.
 
 ### `casimir_lattice_energy(n, a=1.0)`
 
@@ -269,7 +276,8 @@ sum to `10⁻⁹`.
 
 `E(L, ε) = ½Σ_n ω_n e^{−εω_n}`, `ω_n = nπ/L`: the zero-point energy of a
 massless field between Dirichlet points with an exponential cutoff, summed
-term by term. At `L = 1` it is 15.785238 for `ε = 0.1` and 159154.812192 for
+term by term up to `n = 60L/(πε)`, where the damping has fallen below
+`e^{−60} ≈ 10⁻²⁶`. At `L = 1` it is 15.785238 for `ε = 0.1` and 159154.812192 for
 `ε = 0.001`, dominated by the bulk term `L/(2πε²)`.
 
 ### `casimir_cutoff_finite_part(length, eps)`
@@ -388,7 +396,7 @@ term `|c_nλⁿ|` (`n ≥ 1`), that term, and the partial sum `S_{n*−1}` that 
 just before it. Returns `(n_star, smallest_term, partial_sum)`. At `λ = 0.1`:
 `n* = 15 = 3/(2λ)`, smallest term `4.425 × 10⁻⁸`, within 0.7% of the
 large-order estimate `e^{−3/(2λ)}/√(πn*)`. At `λ = 1` the best one can do is
-the first-order term, 4.4% off.
+the first-order term, off by 0.044 (4.8%).
 
 ### `phi4_wick_diagrams(n_vertices, n_external)`
 
@@ -423,7 +431,7 @@ and computes a two-body decay width and its threshold.
 
 ### `GEV2_TO_MB`
 
-`1 GeV⁻² = (ħc)² = 0.3894 mb`, the same value as Chapter 1's `GEV_INV2_MB`.
+`1 GeV⁻² = (ħc)² = 0.3894 mb`, an alias of Chapter 1's `GEV_INV2_MB`.
 
 ### `kallen(a, b, c)`
 
@@ -589,9 +597,10 @@ three-momentum `k`: orthonormal and orthogonal to `k` (Coulomb gauge). Shape
 
 `P^{ij}(k) = δ^{ij} − k^ik^j/|k|²`, the Coulomb-gauge polarization sum
 `Σ_λ ε_λ^i ε_λ^j`. Its eigenvalues are 0, 1, 1 (trace 2): two physical
-polarizations. For `k = (0.3, −1.2, 0.5)` and an amplitude obeying `k·M = 0`,
-the physical sum and `−g_{μν}M^μM^{ν*}` agree (10.191900); with `|k·M| = 4.002`
-they give 10.191900 and 12.087557.
+polarizations. The Ward-identity check of THEORY.md, Chapter 8, sums over the
+two `photon_polarizations` vectors: for `k = (0.3, −1.2, 0.5)` and an
+amplitude obeying `k·M = 0`, that physical sum and `−g_{μν}M^μM^{ν*}` agree
+(10.191900); with `|k·M| = 4.002` they give 10.191900 and 12.087557.
 
 ### `photon_gram_matrix(k3, lorenz_subspace=False)`
 
@@ -639,7 +648,7 @@ and draws the R-ratio with and without colour.
 
 ### `GEV2_TO_NB`, `QUARK_CHARGES`
 
-`1 GeV⁻²` in nanobarns (`(ħc)² = 0.389379 mb`), and the quark charges as exact fractions
+`1 GeV⁻²` in nanobarns (`GEV_INV2_MB × 10⁶`, from `(ħc)² = 0.389379 mb`), and the quark charges as exact fractions
 (`u, c, t`: 2/3; `d, s, b`: −1/3).
 
 ### `qed_cm_kinematics(sqrt_s, m_in, m_out, theta)`
@@ -652,7 +661,7 @@ frame, with masses `m_in` for `a, b` and `m_out` for `c, d`; `p1` along +z and
 
 The spin-averaged `¼Σ|M|²` for `e⁻(p1)e⁺(p2) → μ⁻(p3)μ⁺(p4)` from the 16
 explicit amplitudes `M = (e²/s)[v̄₂γ^μu₁][ū₃γ_μv₄]`, with both masses kept.
-Dimensionless (divide by `e⁴` with `e = 1`). Expect 1.96055655 at `√s = 0.22 GeV`,
+Dimensionless; with the default `e = 1` it is `¼Σ|M|²/e⁴`. Expect 1.96055655 at `√s = 0.22 GeV`,
 `cos θ = −0.7`; 1.25254723 at 0.5 GeV, `cos θ = 0.3`; 1.36007145 at 20 GeV,
 `cos θ = 0.6`.
 
@@ -707,8 +716,8 @@ s-channel and interference, with spinor sums for both relative signs.
 ### `R_E_CLASSICAL`, `LAMBDA_COMPTON`, `M_E_GEV`
 
 The classical electron radius `r_e = α/m_e` in metres (2.818 fm), the Compton
-wavelength `h/(m_e c)` in metres (2.426 pm), and the electron mass in GeV, all
-from CODATA 2022.
+wavelength `h/(m_e c)` in metres (2.426 pm), and the electron mass in GeV
+(`M_E_GEV`, Chapter 1's `M_E_MEV` converted), all from CODATA 2022.
 
 ### `thomson_cross_section()`
 
@@ -801,8 +810,9 @@ initial-state soft-photon radiator against the collision energy.
 
 ### `M_Z_GEV`, `LEPTON_MASSES_GEV`, `A_E_C3`, `A_E_C4`
 
-The Z mass, 91.1876 GeV; the charged-lepton masses in GeV (`"e"`, `"mu"`,
-`"tau"`, from CODATA 2022); and the three- and four-loop coefficients of
+The Z mass, 91.1876 GeV (the LEP average, the PDG value through 2023); the
+charged-lepton masses in GeV (`"e"`, `"mu"`, `"tau"`, from CODATA 2022; `"e"`
+is `M_E_GEV`); and the three- and four-loop coefficients of
 `a_e`, `C₃ = 1.181241` (Laporta and Remiddi 1996) and `C₄ = −1.912246`
 (Laporta 2017).
 
@@ -825,8 +835,9 @@ momentum transfer `Q = q` (GeV); dimensionless and vectorized. Closed form
 
 ### `vacuum_polarization_leading_log(q, m, charge=1.0, n_colours=1, alpha=ALPHA)`
 
-The leading log `(α/3π)N_cQ_f² ln(Q²/m²)`. Useless near and below `2m` (for the
-electron at `Q = 10⁻⁴ GeV` it is −2.525985 × 10⁻³, of the wrong sign);
+The leading log `(α/3π)N_cQ_f² ln(Q²/m²)`. Useless near and below `2m`, and
+below `Q = m` it even has the wrong sign (for the electron at `Q = 10⁻⁴ GeV`
+it is −2.525985 × 10⁻³);
 above 1 GeV, subtracting `(5/3)(α/3π)` matches the exact result.
 
 ### `alpha_running(q, fermions=None, leading_log=True, alpha=ALPHA)`
