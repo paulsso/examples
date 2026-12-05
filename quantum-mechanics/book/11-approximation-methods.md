@@ -46,7 +46,7 @@ H = [[0, lam], [lam, 1]]: exact ground energy vs E0 + lam^2 E2 = -lam^2
   lam = 0.3 : exact -0.08309519  second order -0.09000000  error -6.90e-03  lam^4 = 8.10e-03
 ```
 
-The error is almost exactly `−λ⁴`, the first term left out, so halving `λ` cuts it sixteenfold: the error of a correct truncated series scales as the first neglected power. At `λ = 0.3` the coupling is no longer small against the gap of 1, and the error has grown to 8% of the shift.
+The error (second order minus exact) is almost exactly `−λ⁴`, minus the first term left out, so halving `λ` cuts it sixteenfold: the error of a correct truncated series scales as the first neglected power. At `λ = 0.3` the coupling is no longer small against the gap of 1, and the error has grown to 8% of the shift.
 
 #### Collecting Powers of λ
 
@@ -631,11 +631,11 @@ The polarizability comes out `4.5000` to six digits. The largest single term of 
 
 </details>
 
-**Exercise 11.14.** Real hydrogen's `n = 2` level is not exactly degenerate: relativistic fine structure, which this book does not treat, separates the `2p` levels by about `4.5 × 10⁻⁵ eV`. Estimate the field above which the Stark splitting `6eFa₀` exceeds this, and say what happens to the linear effect below it.
+**Exercise 11.14.** Real hydrogen's `n = 2` level is not exactly degenerate: fine structure, whose size [§10.3.2](10-hydrogen.md#1032-lines-in-vacuum-and-in-air) computed (Example 10.17), lifts `2p₃/₂` by about `4.5 × 10⁻⁵ eV` above the pair `2s₁/₂`, `2p₁/₂`, which the Lamb shift separates by only about `4.4 × 10⁻⁶ eV`. Estimate the field above which the Stark splitting `6eFa₀` exceeds the fine-structure interval, and say what happens below it.
 
 <details><summary>Answer</summary>
 
-`6eFa₀ = 4.53 × 10⁻⁵ eV` gives `F ≈ 1.4 × 10⁵ V/m`. Above it the linear effect applies. Well below it the splitting acts as a gap `D` in the sense of Example 11.13, the coupling `3eFa₀` is small compared with it, and the shifts become quadratic, about `(3eFa₀)²/D`.
+`6eFa₀ = 4.53 × 10⁻⁵ eV` gives `F ≈ 1.4 × 10⁵ V/m`. Above it the linear effect applies. Well below it the splitting acts as a gap `D` in the sense of Example 11.13, the coupling `3eFa₀` is small compared with it, and the shifts become quadratic, about `(3eFa₀)²/D`. The pair `2s₁/₂`, `2p₁/₂` stays degenerate under fine structure, so its mixing stays linear down to about `1.4 × 10⁴ V/m`, a field ten times weaker, and turns quadratic only below that.
 
 </details>
 
@@ -748,11 +748,11 @@ The bounds fall monotonically to the exact value. The one-state "basis" is a Gau
 
 </details>
 
-**Exercise 11.17.** Show that for any trial family `φ_s(x) = s^{−1/2}φ(x/s)` and `H = p²/2 + |x|ᵖ`, the optimal `s` satisfies `2⟨T⟩ = p⟨V⟩`. Check it for Example 11.21.
+**Exercise 11.17.** Show that for any trial family `φ_s(x) = s^{−1/2}φ(x/s)` and `H = p²/2 + |x|^q`, the optimal `s` satisfies `2⟨T⟩ = q⟨V⟩`. Check it for Example 11.21.
 
 <details><summary>Answer</summary>
 
-Rescaling gives `⟨T⟩_s = T₁/s²` and `⟨V⟩_s = V₁sᵖ`. Setting the derivative with respect to `s` to zero gives `−2T₁/s³ + pV₁s^{p−1} = 0`, so `2⟨T⟩ = p⟨V⟩`. For `p = 4`: `⟨T⟩ = 2⟨V⟩`, and Example 11.21 has `0.454280 = 2 × 0.227140`.
+Rescaling gives `⟨T⟩_s = T₁/s²` and `⟨V⟩_s = V₁s^q`. Setting the derivative with respect to `s` to zero gives `−2T₁/s³ + qV₁s^{q−1} = 0`, so `2⟨T⟩ = q⟨V⟩`. For `q = 4`: `⟨T⟩ = 2⟨V⟩`, and Example 11.21 has `0.454280 = 2 × 0.227140`.
 
 </details>
 
@@ -942,8 +942,8 @@ Each rung below the first is an upper bound, and each lies below the one before,
 - J. J. Sakurai and J. Napolitano, *Modern Quantum Mechanics*, 3rd ed., Cambridge University Press, 2020.
 - R. Shankar, *Principles of Quantum Mechanics*, 2nd ed., Springer, 1994.
 - L. D. Landau and E. M. Lifshitz, *Quantum Mechanics: Non-Relativistic Theory*, 3rd ed., Pergamon Press, 1977.
-- C. M. Bender and T. T. Wu, "Anharmonic oscillator", *Phys. Rev.* 184, 1231–1260, 1969.
-- C. M. Bender and T. T. Wu, "Anharmonic oscillator. II. A study of perturbation theory in large order", *Phys. Rev. D* 7, 1620–1636, 1973.
-- F. J. Dyson, "Divergence of perturbation theory in quantum electrodynamics", *Phys. Rev.* 85, 631–632, 1952.
-- E. Clementi and C. Roetti, "Roothaan-Hartree-Fock atomic wavefunctions", *At. Data Nucl. Data Tables* 14, 177–478, 1974.
+- C. M. Bender and T. T. Wu, *Anharmonic oscillator*, Physical Review, 1969.
+- C. M. Bender and T. T. Wu, *Anharmonic oscillator. II. A study of perturbation theory in large order*, Physical Review D, 1973.
+- F. J. Dyson, *Divergence of perturbation theory in quantum electrodynamics*, Physical Review, 1952.
+- E. Clementi and C. Roetti, *Roothaan–Hartree–Fock atomic wavefunctions*, Atomic Data and Nuclear Data Tables, 1974.
 - C. M. Bender and S. A. Orszag, *Advanced Mathematical Methods for Scientists and Engineers*, McGraw-Hill, 1978.

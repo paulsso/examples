@@ -595,6 +595,12 @@ CHECK(abs((w5[4] - w50[4]) / lam - 0.25) < 1e-4 and abs((w5[5] - w50[5]) / lam -
 f_fs = 4.53e-5 / (6 * a0)
 print(f"Ex 11.14: 6 e F a0 = 4.53e-5 eV at F = {f_fs:.2e} V/m")
 CHECK_CLOSE(f_fs, 1.43e5, 0.005e5, "Ex 11.14: 1.43e5 V/m")
+# the Lamb shift (1057.8 MHz) separates the pair 2s1/2, 2p1/2
+lamb_ev = qm.H_PLANCK * 1.0578e9 / qm.EV
+f_lamb = lamb_ev / (6 * a0)
+print(f"Ex 11.14: Lamb shift {lamb_ev:.2e} eV; 6 e F a0 equals it at F = {f_lamb:.2e} V/m, {f_fs / f_lamb:.1f} times weaker")
+CHECK_CLOSE(lamb_ev, 4.4e-6, 0.03, "Ex 11.14: Lamb shift ~4.4e-6 eV")
+CHECK(8 < f_fs / f_lamb < 12, "Ex 11.14: about ten times weaker field")
 # Ex 11.15: Gaussian trial for hydrogen
 rh = optimize.minimize_scalar(lambda al: 1.5 * al - 2 * math.sqrt(2 * al / PI), bounds=(0.01, 2),
                               method="bounded", options={"xatol": 1e-10})

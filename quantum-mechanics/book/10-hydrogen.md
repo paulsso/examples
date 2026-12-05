@@ -101,7 +101,7 @@ For a central potential `ψ = R(r) Y_l^m(θ, φ)`, with the spherical harmonics 
 
     −½ u″ + [l(l + 1)/(2r²) − Z/r] u = E u,        u(0) = 0.
 
-It describes a particle in the *effective potential* `V_eff = l(l + 1)/(2r²) − Z/r` with a hard wall at the origin. The first term is the centrifugal barrier of [§9.3.2](09-angular-momentum.md#932-the-centrifugal-barrier): angular momentum costs kinetic energy, the more so the closer the electron comes to the axis. For `l ≥ 1` the sum has a minimum at `r = l(l + 1)/Z`, of depth `−Z²/(2l(l + 1))`; for `l = 0` the well is bottomless.
+It describes a particle in the *effective potential* `V_eff = l(l + 1)/(2r²) − Z/r` with a hard wall at the origin. The first term is the centrifugal barrier of [§9.3.2](09-angular-momentum.md#932-the-centrifugal-barrier): angular momentum costs kinetic energy, the more so the closer the electron comes to the nucleus. For `l ≥ 1` the sum has a minimum at `r = l(l + 1)/Z`, of depth `−Z²/(2l(l + 1))`; for `l = 0` the well is bottomless.
 
 The substitution `u = rR` makes `u²` the radial probability density: a shell between `r` and `r + dr` has volume `4πr² dr`, and the `Y_l^m` are normalized on the sphere, so the probability is `R²r² dr = u² dr` and `∫ u² dr = 1`. The condition `u(0) = 0` keeps `R` finite at the origin. Unlike the finite well of [§4.2.2](04-square-wells.md#422-the-dimensionless-problem-and-its-graphical-solution), the `1/r` well has no edge and no `z₀` limiting the number of bound states: its long tail binds infinitely many levels, crowding toward `E = 0`.
 
@@ -267,7 +267,7 @@ At large `k` the numerator is `≈ 2κk` and the denominator `≈ k²`. The coef
 
 <details><summary>Answer</summary>
 
-`E₁ = −9 × 13.6057 = −122.451 eV`, so the ionization energy is 122.451 eV, and the `2 → 1` line is at `121.568/9`, without the reduced mass `13.500 nm`, in the extreme ultraviolet.
+`E₁ = −9 × 13.6057 = −122.451 eV`, so the ionization energy is 122.451 eV, and the `2 → 1` line is at `121.502/9 = 13.500 nm`, in the extreme ultraviolet: 121.502 nm is Lyman α for an infinitely heavy nucleus, while hydrogen's 121.568 nm includes the proton's reduced mass and would give 13.508 nm.
 
 </details>
 
@@ -712,12 +712,12 @@ The default `shift = −1` lies below hydrogen's ground state; for the lithium m
 ```text
 --- Example 10.20: The naive reduction against shift-invert
 largest entry of M = 2.81e+20, ||M|| ~ 5.61e+20 hartree, eps ||M|| ~ 1.2e+05 hartree
-  bisection on M:      1s -3.2e+04   2s -3.2e+04   (garbage)
+  bisection on M:      1s and 2s both off by more than 1 hartree (garbage)
   QL iteration on M:   1s -0.50000090   2s -0.12500075
   shift-invert (A, B): 1s -0.50000090   2s -0.12500075
 ```
 
-Bisection, which counts eigenvalues below trial values with a tolerance set by `‖M‖`, returns garbage of exactly the permitted size. The QL iteration happens to succeed: LAPACK orients its sweeps from the large end of a *graded* matrix (entries decreasing steadily along the diagonal), a case it handles well. That is luck of structure, not a guarantee, and bisection, the natural way to pick a few levels of a large matrix, fails. Shift-invert gives the same digits by a route that needs no luck. The lesson is general: eigenvalue errors are measured against the norm of the matrix, and a change of variables that inflates the norm can destroy accuracy the original problem had.
+Bisection, which counts eigenvalues below trial values with a tolerance set by `‖M‖`, returns garbage, wrong by more than a hartree yet within the error `ε‖M‖` it is allowed. The QL iteration happens to succeed: LAPACK orients its sweeps from the large end of a *graded* matrix (entries decreasing steadily along the diagonal), a case it handles well. That is luck of structure, not a guarantee, and bisection, the natural way to pick a few levels of a large matrix, fails. Shift-invert gives the same digits by a route that needs no luck. The lesson is general: eigenvalue errors are measured against the norm of the matrix, and a change of variables that inflates the norm can destroy accuracy the original problem had.
 
 #### Exercises
 
@@ -780,7 +780,7 @@ How hard? Let `u` and `w` solve the equation with walls at `a` and `a + δ`, wit
 
     (E − E′) ∫ uw dr = −½ u(a + δ) w′(a + δ) ≈ −½ u′(a)² δ.
 
-The level rises at the rate `dE/da = ½u′(a)²`, in SI `(ħ²/2m)u′(a)²`: the force of the wave on the wall, like a gas pressing on a piston. Pushing the wall in from 0 to `a` raises the level by `ΔE ≈ ½u′(0)²a`. For s states `u′(0) = R(0) = 2(Z/n)^{3/2}`, so the shift is `2Z³r_min/n³`: `2 × 10⁻⁸` hartree for 1s at `r_min = 10⁻⁸`. It does not depend on `dx`, so Richardson cannot remove it; it is not a discretization error but a different problem, hydrogen with a hard-sphere nucleus.
+The level rises at the rate `dE/da = ½u′(a)²`, in SI `(ħ²/2m)u′(a)²`: the force of the wave on the wall, like a gas pressing on a piston. Growing the hard sphere from radius 0 to `a` raises the level by `ΔE ≈ ½u′(0)²a`. For s states `u′(0) = R(0) = 2(Z/n)^{3/2}`, so the shift is `2Z³r_min/n³`: `2 × 10⁻⁸` hartree for 1s at `r_min = 10⁻⁸`. It does not depend on `dx`, so Richardson cannot remove it; it is not a discretization error but a different problem, hydrogen with a hard-sphere nucleus.
 
 **Example 10.22** (The s levels and the wall at r_min).
 
@@ -832,11 +832,11 @@ Levels of different `l` coincide to `10⁻⁵` or better, the nodes count down f
 
 #### Exercises
 
-**Exercise 10.25.** Show that pushing a hard wall in from `r = 0` to `r = a` raises a level by `ΔE ≈ (ħ²/2m) u′(0)² a`.
+**Exercise 10.25.** Show that growing a hard sphere at the nucleus from radius `0` to `a` raises a level by `ΔE ≈ (ħ²/2m) u′(0)² a`.
 
 <details><summary>Answer</summary>
 
-A wall at `a` moving outward lowers the energy at the rate `(ħ²/2m)u′(a)²`, the force on the wall, by the Wronskian argument above. Pushing it in from 0 to `a` raises it by `∫₀^a (ħ²/2m)u′(s)² ds ≈ (ħ²/2m)u′(0)²a` for small `a`, which is `2Z³a/n³` for s states in atomic units.
+Moving the hard sphere's surface outward, from `a` to `a + δ`, raises the energy at the rate `(ħ²/2m)u′(a)²`, the force of the wave on the wall, by the Wronskian argument above. Growing the sphere from radius 0 to `a` raises it by `∫₀^a (ħ²/2m)u′(s)² ds ≈ (ħ²/2m)u′(0)²a` for small `a`, which is `2Z³a/n³` for s states in atomic units.
 
 </details>
 

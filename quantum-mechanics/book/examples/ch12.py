@@ -710,6 +710,11 @@ def main() -> int:
           f"  same rho_A: {same_a}")
     CHECK(abs(zz[0] - 1) < 1e-15 and abs(zz[1] - 1) < 1e-15 and abs(xx[0] - 1) < 1e-15 and abs(xx[1]) < 1e-15 and same_a,
           "Ex 12.19 the x correlation separates them")
+    yy = qm.expectation(qm.kron(qm.SIGMA_Y, qm.SIGMA_Y), rho_of(bell)).real
+    n_xy = (qm.SIGMA_X + qm.SIGMA_Y) / S2
+    nn = qm.expectation(qm.kron(n_xy, n_xy), rho_of(bell)).real
+    print(f"Ex 12.19: Bell state <YY> = {yy:+.0f}; same axis (x + y)/sqrt2 on both sides: {nn:+.6f}")
+    CHECK(abs(yy + 1) < 1e-15 and abs(nn) < 1e-15, "Ex 12.19 anticorrelated along y, uncorrelated along (x+y)/sqrt2")
     # 12.20: sigma.sigma on the singlet = -3
     print(f"Ex 12.20: <singlet| sigma1.sigma2 |singlet> = {qm.expectation(sig_dot, sing).real:+.6f}")
     CHECK_CLOSE(qm.expectation(sig_dot, sing).real, -3.0, 1e-14, "Ex 12.20 -3")

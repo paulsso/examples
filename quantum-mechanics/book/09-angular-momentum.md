@@ -2,9 +2,9 @@
 
 The world has three dimensions, and almost everything in it turns: electrons around nuclei, molecules about their centres of mass, nuclei about their own axes. The quantity that rotations conserve, angular momentum, labels nearly every state an experiment meets. The letters s, p, d, f of chemistry are angular-momentum quantum numbers, and so are the shells of the periodic table, the rotational lines of molecules and the magic numbers of nuclei.
 
-This chapter builds angular momentum in an unusual order. It starts from three commutation relations, the only input, and derives from them the full spectrum and the matrices of every component for every allowed size. Only then does it turn to orbital angular momentum `L = r × p`, whose eigenfunctions are the spherical harmonics `Y_l^m(θ, φ)`, and to central potentials `V(r)`, where the three-dimensional Schrödinger equation collapses to the one-dimensional problem of [Chapter 4](04-square-wells.md#441-the-grid-hamiltonian-in-a-box) on a half-line with one new term. It ends by correcting a picture every student draws: angular momentum as an arrow precessing on a cone.
+This chapter builds angular momentum in an unusual order. It starts from three commutation relations, the only input, and derives from them the full spectrum and the matrices of every component for every allowed size. Only then does it turn to orbital angular momentum `L = r × p`, whose eigenfunctions are the spherical harmonics `Y_l^m(θ, φ)`, and to central potentials `V(r)`, where the three-dimensional Schrödinger equation collapses to the one-dimensional problem of [§4.4.1](04-square-wells.md#441-the-grid-hamiltonian-in-a-box) on a half-line with one new term. It ends by correcting a picture every student draws: angular momentum as an arrow precessing on a cone.
 
-You will be able to derive the angular-momentum spectrum from the commutators, build the matrices for any `j` with `angular_momentum_matrices`, evaluate and check spherical harmonics with `spherical_harmonic` and `spherical_harmonic_gram`, solve a radial equation with `radial_levels_uniform`, and say exactly what the vector model gets right. Spin one-half ([Chapter 8](08-spin.md)) turns out to be the smallest case of the algebra, and the radial equation built here is the one [Chapter 10](10-hydrogen.md#1012-the-radial-equation-for-the-coulomb-potential) solves for hydrogen.
+You will be able to derive the angular-momentum spectrum from the commutators, build the matrices for any `j` with `angular_momentum_matrices`, evaluate and check spherical harmonics with `spherical_harmonic` and `spherical_harmonic_gram`, solve a radial equation with `radial_levels_uniform`, and say exactly what the vector model gets right. Spin one-half ([Chapter 8](08-spin.md)) turns out to be the smallest case of the algebra, and the radial equation built here is the one [§10.1.2](10-hydrogen.md#1012-the-radial-equation-for-the-coulomb-potential) solves for hydrogen.
 
 Units: angular momenta are in units of `ħ`, so a matrix eigenvalue `1` means `ħ`. [Sub chapter 9.3](#93-central-potentials-and-the-radial-equation) uses `ħ = m = 1`, and the oscillator also `ω = 1`. The program `book/examples/ch09.py` produces and checks every number quoted below; the notebook `notebooks/ch09-angular-momentum.ipynb` draws the plots described here in words.
 
@@ -22,7 +22,7 @@ In components,
 
     L_x = y p_z − z p_y,      L_y = z p_x − x p_z,      L_z = x p_y − y p_x.
 
-Each term pairs a coordinate with the momentum along a *different* axis, and `[y, p_z] = 0`, so the order of the factors does not matter and each component is Hermitian. With `p = −iħ∇` from [Chapter 3](03-uncertainty.md#321-the-momentum-operator),
+Each term pairs a coordinate with the momentum along a *different* axis, and `[y, p_z] = 0`, so the order of the factors does not matter and each component is Hermitian. With `p = −iħ∇` from [§3.2.1](03-uncertainty.md#321-the-momentum-operator),
 
     L_z = −iħ (x ∂/∂y − y ∂/∂x),
 
@@ -75,7 +75,7 @@ The error is zero, not merely small, because every entry is a small integer time
 
 #### Compatible Observables
 
-No two components commute, so no state (other than `L = 0`) has sharp values of two of them. But the squared length `L² = L_x² + L_y² + L_z²` commutes with all three. Using `[AB, C] = A[B, C] + [A, C]B`, the `L_x²` term of `[L², L_z]` gives `−iħ(L_xL_y + L_yL_x)` and the `L_y²` term gives `+iħ(L_yL_x + L_xL_y)`; they cancel. So the largest compatible set is `L²` and one component, by convention `L_z`, and their common eigenstates carry two labels, as the compatible observables of [Chapter 3](03-uncertainty.md#331-commutators) share a basis.
+No two components commute, so no state (other than `L = 0`) has sharp values of two of them. But the squared length `L² = L_x² + L_y² + L_z²` commutes with all three. Using `[AB, C] = A[B, C] + [A, C]B`, the `L_x²` term of `[L², L_z]` gives `−iħ(L_xL_y + L_yL_x)` and the `L_y²` term gives `+iħ(L_yL_x + L_xL_y)`; they cancel. So the largest compatible set is `L²` and one component, by convention `L_z`, and their common eigenstates carry two labels, as the compatible observables of [§3.3.1](03-uncertainty.md#331-commutators) share a basis.
 
 **Example 9.3** (L² and L_z on second-degree polynomials). On `x², y², z², xy, yz, zx`:
 
@@ -115,7 +115,7 @@ Six functions split into one with `L² = 0` and five with `L² = 6ħ²`. The sin
 
 ### 9.1.2 Ladder Operators and the Spectrum
 
-From here on only the commutators are used, so the results hold for any three Hermitian operators with `[J_i, J_j] = iħ ε_ijk J_k`, called an *angular momentum* `J`: orbital `L`, the spin `S` of [Chapter 8](08-spin.md#821-products-commutators-and-anticommutators), or a sum of the two. The common eigenstates of `J²` and `J_z` are written `|j, m⟩`.
+From here on only the commutators are used, so the results hold for any three Hermitian operators with `[J_i, J_j] = iħ ε_ijk J_k`, called an *angular momentum* `J`: orbital `L`, the spin `S` of [§8.2.1](08-spin.md#821-products-commutators-and-anticommutators), or a sum of the two. The common eigenstates of `J²` and `J_z` are written `|j, m⟩`.
 
 #### Raising and Lowering
 
@@ -123,9 +123,9 @@ Define the *ladder operators* `J± = J_x ± iJ_y`, with `J₋ = (J₊)†`. Then
 
     [J_z, J±] = iħJ_y ± ħJ_x = ±ħ J±,
 
-so `J_z J±|j, m⟩ = (m ± 1)ħ J±|j, m⟩`: `J₊` raises the `J_z` eigenvalue by `ħ`, `J₋` lowers it, and `J²` is unchanged. This is how `a†` and `a` moved the oscillator along its ladder in [Chapter 5](05-harmonic-oscillator.md#512-ladder-operators), with `J_z` in the role of the number operator. The two ladders are worth setting side by side:
+so `J_z J±|j, m⟩ = (m ± 1)ħ J±|j, m⟩`: `J₊` raises the `J_z` eigenvalue by `ħ`, `J₋` lowers it, and `J²` is unchanged. This is how `a†` and `a` moved the oscillator along its ladder in [§5.1.2](05-harmonic-oscillator.md#512-ladder-operators), with `J_z` in the role of the number operator. The two ladders are worth setting side by side:
 
-| | oscillator ([Chapter 5](05-harmonic-oscillator.md#512-ladder-operators)) | angular momentum |
+| | oscillator ([§5.1.2](05-harmonic-oscillator.md#512-ladder-operators)) | angular momentum |
 |---|---|---|
 | ladder operators | `a`, `a†` | `J₋`, `J₊` |
 | key commutator | `[N, a†] = a†` | `[J_z, J₊] = ħJ₊` |
@@ -236,9 +236,9 @@ These are the matrices of a spin-1 particle such as the deuteron, and of an orbi
 
 #### Checking the Algebra
 
-The matrices must pass three tests: the commutators, `J² = j(j + 1)` times the identity, and the fact that `J_x`, being `J_z` seen from another direction, has the eigenvalues `j, …, −j`. For `j = ½` the recipe gives `J = σ/2`, the Pauli matrices of [Chapter 8](08-spin.md#812-spinors-and-the-pauli-matrices).
+The matrices must pass three tests: the commutators, `J² = j(j + 1)` times the identity, and the fact that `J_x`, being `J_z` seen from another direction, has the eigenvalues `j, …, −j`. For `j = ½` the recipe gives `J = σ/2`, the Pauli matrices of [§8.1.2](08-spin.md#812-spinors-and-the-pauli-matrices).
 
-**Example 9.7** (The algebra for j = 1/2 to 2). The program runs the tests, adds `Tr J_z`, and prints the commutator of the truncated oscillator ladder of [Chapter 5](05-harmonic-oscillator.md#523-truncation-and-the-commutator) for comparison:
+**Example 9.7** (The algebra for j = 1/2 to 2). The program runs the tests, adds `Tr J_z`, and prints the commutator of the truncated oscillator ladder of [§5.2.3](05-harmonic-oscillator.md#523-truncation-and-the-commutator) for comparison:
 
 ```text
 --- Example 9.7: The algebra for j = 1/2 to 2
@@ -251,11 +251,11 @@ The matrices must pass three tests: the commutators, `J² = j(j + 1)` times the 
   oscillator, 5 levels: diag [a, a+] = +1 +1 +1 +1 -4, trace 0
 ```
 
-Every test passes to round-off. The last two lines deserve a pause. The trace of any commutator of finite matrices vanishes, since `Tr AB = Tr BA`. [Chapter 5](05-harmonic-oscillator.md#523-truncation-and-the-commutator) found that this makes `[a, a†] = 1` impossible in a finite basis: truncation dumps a compensating `−4` into the last entry. Angular momentum escapes, because its right-hand side `iħJ_z` has trace `Σm = 0`. The algebra of rotations closes on finite matrices; that of translations does not. That is why spin can live in `ℂ²` while position needs an infinite-dimensional space.
+Every test passes to round-off. The last two lines deserve a pause. The trace of any commutator of finite matrices vanishes, since `Tr AB = Tr BA`. [§5.2.3](05-harmonic-oscillator.md#523-truncation-and-the-commutator) found that this makes `[a, a†] = 1` impossible in a finite basis: truncation dumps a compensating `−4` into the last entry. Angular momentum escapes, because its right-hand side `iħJ_z` has trace `Σm = 0`. The algebra of rotations closes on finite matrices; that of translations does not. That is why spin can live in `ℂ²` while position needs an infinite-dimensional space.
 
 #### Rotations Relate the Components
 
-The operator `U = e^{−iϑ n̂·J/ħ}` rotates states by `ϑ` about `n̂`; [Chapter 8](08-spin.md#842-rotations-of-spinors) used it for spin as `e^{−iϑ n̂·σ/2}`. A rotation by `+90°` about `y` takes the `z` axis to the `x` axis, and correspondingly `U J_z U† = J_x` with `U = e^{−i(π/2)J_y/ħ}`. Similar matrices have equal eigenvalues, so `J_x` has the spectrum of `J_z`: space has no preferred direction. Think of a globe. Which point we call the north pole is a convention; turning the globe changes the labels of the meridians but not the set of latitudes on it. The labels `m` are the latitudes, and every axis has the same set. A full turn about `z` multiplies `|j, m⟩` by `e^{−2πim}`, which is the same `(−1)^{2j}` for the whole multiplet.
+The operator `U = e^{−iϑ n̂·J/ħ}` rotates states by `ϑ` about `n̂`; [§8.4.2](08-spin.md#842-rotations-of-spinors) used it for spin as `e^{−iϑ n̂·σ/2}`. A rotation by `+90°` about `y` takes the `z` axis to the `x` axis, and correspondingly `U J_z U† = J_x` with `U = e^{−i(π/2)J_y/ħ}`. Similar matrices have equal eigenvalues, so `J_x` has the spectrum of `J_z`: space has no preferred direction. Think of a globe. Which point we call the north pole is a convention; turning the globe changes the labels of the meridians but not the set of latitudes on it. The labels `m` are the latitudes, and every axis has the same set. A full turn about `z` multiplies `|j, m⟩` by `e^{−2πim}`, which is the same `(−1)^{2j}` for the whole multiplet.
 
 **Example 9.8** (Rotating J_z into J_x). With `scipy.linalg.expm`:
 
@@ -268,7 +268,7 @@ The operator `U = e^{−iϑ n̂·J/ħ}` rotates states by `ϑ` about `n̂`; [Cha
     2   below 1e-13          +1 x identity
 ```
 
-The first column is the symmetry behind the `J_x` spectrum. The second generalizes the sign change of a spinor after one turn ([Chapter 8](08-spin.md#843-the-4π-story-and-laboratory-frequencies)): every half-integer `j` changes sign, every integer `j` returns to itself. A wave function of position must return to itself after one turn, the first hint that orbital angular momentum is an integer.
+The first column is the symmetry behind the `J_x` spectrum. The second generalizes the sign change of a spinor after one turn ([§8.4.3](08-spin.md#843-the-4π-story-and-laboratory-frequencies)): every half-integer `j` changes sign, every integer `j` returns to itself. A wave function of position must return to itself after one turn, the first hint that orbital angular momentum is an integer.
 
 #### Exercises
 
@@ -276,7 +276,7 @@ The first column is the symmetry behind the `J_x` spectrum. The second generaliz
 
 <details><summary>Answer</summary>
 
-From Example 9.6, `(b, a + c, b)/√2 = (a, b, c)` gives `a = c = b/√2`, so `(1/2, 1/√2, 1/2)` and probabilities `1/4, 1/2, 1/4`. This is the spin-1 analogue of the `cos²(θ/2)` of [Chapter 8](08-spin.md#832-measuring-along-an-arbitrary-axis): at `θ = 90°` a spin one-half gives `½, ½`, and spin 1 gives the binomial distribution of two such halves.
+From Example 9.6, `(b, a + c, b)/√2 = (a, b, c)` gives `a = c = b/√2`, so `(1/2, 1/√2, 1/2)` and probabilities `1/4, 1/2, 1/4`. This is the spin-1 analogue of the `cos²(θ/2)` of [§8.3.2](08-spin.md#832-measuring-along-an-arbitrary-axis): at `θ = 90°` a spin one-half gives `½, ½`, and spin 1 gives the binomial distribution of two such halves.
 
 </details>
 
@@ -288,11 +288,11 @@ From Example 9.6, `(b, a + c, b)/√2 = (a, b, c)` gives `a = c = b/√2`, so `(
 
 </details>
 
-**Exercise 9.8.** A rotation by `2π` multiplies a `j = 3/2` state by `−1`. Can a measurement on a single isolated system detect this sign? How did the neutron experiments of [Chapter 8](08-spin.md#843-the-4π-story-and-laboratory-frequencies) see it?
+**Exercise 9.8.** A rotation by `2π` multiplies a `j = 3/2` state by `−1`. Can a measurement on a single isolated system detect this sign? How did the neutron experiments of [§8.4.3](08-spin.md#843-the-4π-story-and-laboratory-frequencies) see it?
 
 <details><summary>Answer</summary>
 
-No: an overall factor `−1` cancels in every probability and every expectation value. It is visible only relative to a reference that was not rotated, by interfering a rotated beam with an unrotated one, which is what the neutron interferometers of [Chapter 8](08-spin.md#843-the-4π-story-and-laboratory-frequencies) did when they found the `4π` periodicity.
+No: an overall factor `−1` cancels in every probability and every expectation value. It is visible only relative to a reference that was not rotated, by interfering a rotated beam with an unrotated one, which is what the neutron interferometers of [§8.4.3](08-spin.md#843-the-4π-story-and-laboratory-frequencies) did when they found the `4π` periodicity.
 
 </details>
 
@@ -330,7 +330,7 @@ The ratio is the same constant `l(l + 1)` at every angle; the program also check
 
 #### Single-Valuedness and Integer m
 
-The eigenfunctions of `L_z = −iħ∂_φ` are `e^{imφ}`. The angles `φ` and `φ + 2π` are the same point, so `e^{2πim} = 1` and `m` is an integer; since `m` runs from `−l` to `l` in unit steps, so is `l`. Half-integer values occur only for spin, which is not a function of position, so it is free to change sign after a turn, like the spinor of [Chapter 8](08-spin.md#843-the-4π-story-and-laboratory-frequencies). It is the de Broglie condition of [Chapter 1](01-planck-and-photons.md#131-the-de-broglie-hypothesis) again: a wave going around a ring must join up with itself.
+The eigenfunctions of `L_z = −iħ∂_φ` are `e^{imφ}`. The angles `φ` and `φ + 2π` are the same point, so `e^{2πim} = 1` and `m` is an integer; since `m` runs from `−l` to `l` in unit steps, so is `l`. Half-integer values occur only for spin, which is not a function of position, so it is free to change sign after a turn, like the spinor of [§8.4.3](08-spin.md#843-the-4π-story-and-laboratory-frequencies). It is the de Broglie condition of [§1.3.1](01-planck-and-photons.md#131-the-de-broglie-hypothesis) again: a wave going around a ring must join up with itself.
 
 **Example 9.10** (A would-be m = 1/2 harmonic). Try anyway. The candidate top state `f = √(sin θ) e^{iφ/2}` has `L₊f = 0` and `L_z f = (ħ/2)f`, so `L² = L₋L₊ + L_z² + ħL_z` gives `(3/4)ħ²`. The program checks this and lowers twice:
 
@@ -447,7 +447,7 @@ The *nodes* organize the shapes. `P_l^m` is `(1 − u²)^{m/2}` times a polynomi
   3  3                      0                    0         -1
 ```
 
-Both rules hold up to `l = 3`. Parity becomes a selection rule in [Chapter 11](11-approximation-methods.md#1132-the-linear-stark-effect-in-hydrogen): the dipole operator `z` is odd, so it connects only states of opposite parity.
+Both rules hold up to `l = 3`. Parity becomes a selection rule in [§11.3.2](11-approximation-methods.md#1132-the-linear-stark-effect-in-hydrogen): the dipole operator `z` is odd, so it connects only states of opposite parity.
 
 #### The Argument-Order Trap
 
@@ -497,7 +497,7 @@ The harmonics are orthonormal, `∫ Y_l^m* Y_l′^m′ dΩ = δ_ll′ δ_mm′` 
 
 #### Gauss–Legendre Quadrature in the Polar Angle
 
-With `u = cos θ` the polar integral becomes `∫₋₁¹ du`. For equal `m`, the product of two harmonics is `(1 − u²)^{|m|}` times polynomials of degree `l − |m|` and `l′ − |m|`: a polynomial of degree `l + l′`. *Gauss–Legendre quadrature* with `n` points, placed at the zeros of `P_n(u)`, integrates every polynomial of degree up to `2n − 1` exactly; [Chapter 5](05-harmonic-oscillator.md#523-truncation-and-the-commutator) met its cousin, the Gauss–Hermite nodes, as eigenvalues of the oscillator's `x` matrix. For `l, l′ ≤ 4` the degree is at most 8, so 5 points suffice; the default `lmax + 2 = 6` has one to spare. For unequal `m`, the `φ` integral does the work. The core of the module is
+With `u = cos θ` the polar integral becomes `∫₋₁¹ du`. For equal `m`, the product of two harmonics is `(1 − u²)^{|m|}` times polynomials of degree `l − |m|` and `l′ − |m|`: a polynomial of degree `l + l′`. *Gauss–Legendre quadrature* with `n` points, placed at the zeros of `P_n(u)`, integrates every polynomial of degree up to `2n − 1` exactly; [§5.2.3](05-harmonic-oscillator.md#523-truncation-and-the-commutator) met its cousin, the Gauss–Hermite nodes, as eigenvalues of the oscillator's `x` matrix. For `l, l′ ≤ 4` the degree is at most 8, so 5 points suffice; the default `lmax + 2 = 6` has one to spare. For unequal `m`, the `φ` integral does the work. The core of the module is
 
 ```python
 u, w_u = np.polynomial.legendre.leggauss(n_theta)          # u = cos θ
@@ -559,7 +559,7 @@ Degree `l + l′ ≤ 20` needs `n = 11` points in `cos θ`; `|m′ − m| ≤ 20
 
 ## 9.3 Central Potentials and the Radial Equation
 
-A *central potential* `V(r)`, such as the Coulomb attraction of a nucleus or a harmonic trap, is unchanged by every rotation, so `L` commutes with the Hamiltonian and the spherical harmonics solve the angular problem once and for all. What remains is an ordinary differential equation in `r`, solved on the finite-difference grid of [Chapter 4](04-square-wells.md#441-the-grid-hamiltonian-in-a-box).
+A *central potential* `V(r)`, such as the Coulomb attraction of a nucleus or a harmonic trap, is unchanged by every rotation, so `L` commutes with the Hamiltonian and the spherical harmonics solve the angular problem once and for all. What remains is an ordinary differential equation in `r`, solved on the finite-difference grid of [§4.4.1](04-square-wells.md#441-the-grid-hamiltonian-in-a-box).
 
 ### 9.3.1 Separating the Schrödinger Equation
 
@@ -600,9 +600,9 @@ w, vec = _fd_lowest_levels(v, h, k, mass, hbar, vectors=True)
 return w, vec / np.sqrt(h), r, h
 ```
 
-The grid has `n` interior points with Dirichlet walls at `r = 0` (physical) and `r = r_max` (the box of [Chapter 4](04-square-wells.md#443-the-box-around-the-well), harmless once the state has decayed). The matrix is the tridiagonal Hamiltonian of [Chapter 4](04-square-wells.md#441-the-grid-hamiltonian-in-a-box) with the barrier added to the diagonal, and `_fd_lowest_levels` hands its two diagonals to SciPy's `eigh_tridiagonal`. No three-dimensional grid is ever built: a 1500-point radial grid does the work that a cube of `1500³` points could not. The dictionary between the two problems is short:
+The grid has `n` interior points with Dirichlet walls at `r = 0` (physical) and `r = r_max` (the box of [§4.4.3](04-square-wells.md#443-the-box-around-the-well), harmless once the state has decayed). The matrix is the tridiagonal Hamiltonian of [§4.4.1](04-square-wells.md#441-the-grid-hamiltonian-in-a-box) with the barrier added to the diagonal, and `_fd_lowest_levels` hands its two diagonals to SciPy's `eigh_tridiagonal`. No three-dimensional grid is ever built: a 1500-point radial grid does the work that a cube of `1500³` points could not. The dictionary between the two problems is short:
 
-| one-dimensional well ([Chapter 4](04-square-wells.md#441-the-grid-hamiltonian-in-a-box)) | radial equation |
+| one-dimensional well ([§4.4.1](04-square-wells.md#441-the-grid-hamiltonian-in-a-box)) | radial equation |
 |---|---|
 | `x` on the whole line or a box | `r` on the half-line `r > 0` |
 | `ψ(x)` | `u(r) = rR(r)` |
@@ -621,11 +621,11 @@ The grid has `n` interior points with Dirichlet walls at `r = 0` (physical) and 
   l = 2: FD 16.6087 41.3596   Bessel 16.6087 41.3596   (zeros 5.7635 9.0950)
 ```
 
-For `l = 0`, `u = sin(kr)` and the levels `n²π²/2` are those of the infinite well of width 1 in [Chapter 4](04-square-wells.md#411-standing-waves-between-hard-walls), the 4.9348 of the computational-physics book, §11.1: an s state in a sphere is a particle in a one-dimensional box. For `l = 1`, `j_1(x) = 0` is `tan x = x`, and the barrier pushes the level from 4.93 to 10.10. The last-digit difference at 29.8397 is the `O(h²)` error, below the exact value as in [Chapter 4](04-square-wells.md#442-convergence-and-the-edge-of-a-step).
+For `l = 0`, `u = sin(kr)` and the levels `n²π²/2` are those of the infinite well of width 1 in [§4.1.1](04-square-wells.md#411-standing-waves-between-hard-walls), the 4.9348 of the computational-physics book, §11.1: an s state in a sphere is a particle in a one-dimensional box. For `l = 1`, `j_1(x) = 0` is `tan x = x`, and the barrier pushes the level from 4.93 to 10.10. The last-digit difference at 29.8397 is the `O(h²)` error, below the exact value as in [§4.4.2](04-square-wells.md#442-convergence-and-the-edge-of-a-step).
 
 #### Degeneracy and Shells
 
-`m` does not appear in the radial equation, so each radial level with a given `l` holds `2l + 1` states. This *rotational degeneracy* is pure symmetry: `[H, L±] = 0`, so the ladder carries an eigenstate into others of the same energy. A magnetic field supplies a direction and splits them (the Zeeman effect). Levels are labelled by a number and a letter, s, p, d, f, g, h for `l = 0, …, 5`, and with two spin states each holds `2(2l + 1)` particles of spin one-half. Filling them in order gives a *shell structure*, the Pauli principle's seats in a theatre of [Chapter 12](12-entanglement-and-bell.md#1212-slater-determinants-and-pauli-exclusion). In hydrogen ([Chapter 10](10-hydrogen.md#1023-accidental-degeneracy)) the levels with the same principal number but different `l`, such as 2s and 2p, coincide; in a generic central potential they do not, and the order of the shells depends on the shape of `V(r)`.
+`m` does not appear in the radial equation, so each radial level with a given `l` holds `2l + 1` states. This *rotational degeneracy* is pure symmetry: `[H, L±] = 0`, so the ladder carries an eigenstate into others of the same energy. A magnetic field supplies a direction and splits them (the Zeeman effect). Levels are labelled by a number and a letter, s, p, d, f, g, h for `l = 0, …, 5`, and with two spin states each holds `2(2l + 1)` particles of spin one-half. Filling them in order gives a *shell structure*, the Pauli principle's seats in a theatre of [§12.1.2](12-entanglement-and-bell.md#1212-slater-determinants-and-pauli-exclusion). In hydrogen ([§10.2.3](10-hydrogen.md#1023-accidental-degeneracy)) the levels with the same principal number but different `l`, such as 2s and 2p, coincide; in a generic central potential they do not, and the order of the shells depends on the shape of `V(r)`.
 
 **Example 9.19** (Shells of the spherical box). The lowest Bessel zeros for `l ≤ 6`, sorted:
 
@@ -652,7 +652,7 @@ The order 1s, 1p, 1d, 2s, 1f, … differs from hydrogen's, because a flat-bottom
 
 <details><summary>Answer</summary>
 
-The shell between `r` and `r + dr` has volume `4πr² dr`, and `|ψ|² = |u|²|Y|²/r²`, so the shell holds probability `|u|² dr`. For hydrogen's ground state ([Chapter 10](10-hydrogen.md#1022-the-radial-functions)), `|R|²` is largest at the nucleus while `|u|²` peaks at the Bohr radius.
+The shell between `r` and `r + dr` has volume `4πr² dr`, and `|ψ|² = |u|²|Y|²/r²`, so the shell holds probability `|u|² dr`. For hydrogen's ground state ([§10.2.2](10-hydrogen.md#1022-the-radial-functions)), `|R|²` is largest at the nucleus while `|u|²` peaks at the Bohr radius.
 
 </details>
 
@@ -691,7 +691,7 @@ The new term `l(l + 1)ħ²/(2mr²)` decides how close to the centre a particle w
   10     3.238532        3.238532        10.488088     10.488088    11.5000     1.0119
 ```
 
-The lowest level sits above the bottom of the effective well by an amount tending to 1: the zero-point energy `ħω_r/2 = ħω` of the radial oscillation, the uncertainty-principle energy of [Chapter 5](05-harmonic-oscillator.md#512-ladder-operators) for a parabola of frequency `2ω`. Each further radial node costs `ħω_r = 2ħω`, the `2n_r` of the level formula.
+The lowest level sits above the bottom of the effective well by an amount tending to 1: the zero-point energy `ħω_r/2 = ħω` of the radial oscillation, the uncertainty-principle energy of [§5.1.2](05-harmonic-oscillator.md#512-ladder-operators) for a parabola of frequency `2ω`. Each further radial node costs `ħω_r = 2ħω`, the `2n_r` of the level formula.
 
 #### Behaviour Near the Origin
 
@@ -725,7 +725,7 @@ The grid reproduces the power law to three or four digits; the small miss at `l 
 
 </details>
 
-**Exercise 9.21.** A spherical well has `V = −V₀` for `r < a`. Using `u(0) = 0` and the odd-state condition of [Chapter 4](04-square-wells.md#422-the-dimensionless-problem-and-its-graphical-solution), show that it binds an s state only if `z₀ = a√(2mV₀)/ħ > π/2`. For `a = ħ = m = 1`, check with `radial_levels_uniform` at `V₀ = 1.1` and `1.4`.
+**Exercise 9.21.** A spherical well has `V = −V₀` for `r < a`. Using `u(0) = 0` and the odd-state condition of [§4.2.2](04-square-wells.md#422-the-dimensionless-problem-and-its-graphical-solution), show that it binds an s state only if `z₀ = a√(2mV₀)/ħ > π/2`. For `a = ħ = m = 1`, check with `radial_levels_uniform` at `V₀ = 1.1` and `1.4`.
 
 <details><summary>Answer</summary>
 
@@ -737,7 +737,7 @@ The grid reproduces the power law to three or four digits; the small miss at `l 
 
 <details><summary>Answer</summary>
 
-Yes: `1/r²` beats `1/r`, so `u ∝ r^{l+1}` for every `l`; for `l = 0`, `R → const`. The Coulomb term enters at the next order, `R ≈ R(0)(1 − r/a₀)`, a cusp at the nucleus that limits the uniform grid in [Chapter 10](10-hydrogen.md#1043-where-intuition-fails-the-cusp-on-a-uniform-grid).
+Yes: `1/r²` beats `1/r`, so `u ∝ r^{l+1}` for every `l`; for `l = 0`, `R → const`. The Coulomb term enters at the next order, `R ≈ R(0)(1 − r/a₀)`, a cusp at the nucleus that limits the uniform grid in [§10.4.3](10-hydrogen.md#1043-where-intuition-fails-the-cusp-on-a-uniform-grid).
 
 </details>
 
@@ -761,7 +761,7 @@ In oscillator units the exact levels are `E = 2n_r + l + 3/2`, with `n_r` the nu
   l = 0 against the odd 1D levels n + 1/2 - h^2 (2n^2 + 2n + 1)/32, n = 1, 3, 5: 1.499993  3.499965  5.499915
 ```
 
-Every level agrees to better than `10⁻⁴`, and lies slightly below. The last line explains the `l = 0` errors digit for digit: the `l = 0` problem with `u(0) = 0` is the one-dimensional oscillator restricted to its odd states `n = 1, 3, 5`, and [Chapter 5](05-harmonic-oscillator.md#541-the-finite-difference-levels) derived their finite-difference error `−h²(2n² + 2n + 1)/32`. The three-dimensional calculation inherits the one-dimensional error formula.
+Every level agrees to better than `10⁻⁴`, and lies slightly below. The last line explains the `l = 0` errors digit for digit: the `l = 0` problem with `u(0) = 0` is the one-dimensional oscillator restricted to its odd states `n = 1, 3, 5`, and [§5.4.1](05-harmonic-oscillator.md#541-the-finite-difference-levels) derived their finite-difference error `−h²(2n² + 2n + 1)/32`. The three-dimensional calculation inherits the one-dimensional error formula.
 
 #### Counting States Two Ways
 
@@ -784,7 +784,7 @@ They agree for every `N`. Level 2 holds a d multiplet and an s state: the six qu
 
 #### Accidental Degeneracy
 
-Rotational symmetry requires the `2l + 1` states of one `l` to share an energy, not different `l`. In the spherical box, 2s and 1d differ by 3.13 units. In the oscillator, `(n_r, l) = (1, 0)` and `(0, 2)` both have `E = 7/2`. Such a degeneracy is called *accidental*, but it never is: the isotropic oscillator has a larger hidden symmetry, SU(3), which mixes the three Cartesian oscillators and contains the rotations; its multiplets are the whole levels `N`. Hydrogen ([Chapter 10](10-hydrogen.md#1023-accidental-degeneracy)) has its own hidden symmetry, which makes its levels independent of `l`. On the grid the degeneracy is broken slightly; if that is discretization error, it must shrink like `h²`.
+Rotational symmetry requires the `2l + 1` states of one `l` to share an energy, not different `l`. In the spherical box, 2s and 1d differ by 3.13 units. In the oscillator, `(n_r, l) = (1, 0)` and `(0, 2)` both have `E = 7/2`. Such a degeneracy is called *accidental*, but it never is: the isotropic oscillator has a larger hidden symmetry, SU(3), which mixes the three Cartesian oscillators and contains the rotations; its multiplets are the whole levels `N`. Hydrogen ([§10.2.3](10-hydrogen.md#1023-accidental-degeneracy)) has its own hidden symmetry, which makes its levels independent of `l`. On the grid the degeneracy is broken slightly; if that is discretization error, it must shrink like `h²`.
 
 **Example 9.24** (Accidental degeneracy is exact; its grid splitting is O(h^2)).
 
@@ -822,7 +822,7 @@ The gap falls fourfold each time `h` halves: pure `O(h²)` error, `2.8 × 10⁻�
 
 <details><summary>Answer</summary>
 
-`E(1/75) = 1.49997222` and `E(1/150) = 1.49999306` give `1.50000000`, within `10⁻⁸`: the leading error `−5h²/32` cancels, as in [Chapter 4](04-square-wells.md#442-convergence-and-the-edge-of-a-step).
+`E(1/75) = 1.49997222` and `E(1/150) = 1.49999306` give `1.50000000`, within `10⁻⁸`: the leading error `−5h²/32` cancels, as in [§4.4.2](04-square-wells.md#442-convergence-and-the-edge-of-a-step).
 
 </details>
 
@@ -864,7 +864,7 @@ which is `lħ² > 0` even for `m = l`. The perpendicular components cannot both 
 
 At `l = 1` the best alignment is 45°: a p electron with maximal `L_z` has as much `L²` in the perpendicular plane as along the axis. At `l = 10` the cone has closed only to 17.55°. In `|2, 0⟩` all of `L²` lies in the perpendicular plane.
 
-Compare spin one-half. The same formula with `j = ½`, `m = ½` gives a cone angle of `arccos(1/√3) = 54.74°`. Yet [Chapter 8](08-spin.md#831-every-spinor-points-somewhere) drew the state `|↑⟩` as a Bloch vector pointing exactly along `z`. There is no contradiction: the Bloch vector is `⟨σ⟩`, an *expectation value*, whose length is 1 for every pure state, while the vector-model arrow pretends to be the operator `S` itself, whose squared length is `(3/4)ħ²`. The last topic of this section, [The Precessing Top](#the-precessing-top), shows that the expectation-value vector is the part of the picture that survives.
+Compare spin one-half. The same formula with `j = ½`, `m = ½` gives a cone angle of `arccos(1/√3) = 54.74°`. Yet [§8.3.1](08-spin.md#831-every-spinor-points-somewhere) drew the state `|↑⟩` as a Bloch vector pointing exactly along `z`. There is no contradiction: the Bloch vector is `⟨σ⟩`, an *expectation value*, whose length is 1 for every pure state, while the vector-model arrow pretends to be the operator `S` itself, whose squared length is `(3/4)ħ²`. The last topic of this section, [The Precessing Top](#the-precessing-top), shows that the expectation-value vector is the part of the picture that survives.
 
 #### Measuring a Perpendicular Component
 
@@ -884,11 +884,11 @@ The arrow suggests that `L_x` has some value at each instant, just unknown. Quan
   |2,-2>   0.0625 0.2500 0.3750 0.2500 0.0625   +0.000    1.0000      1.0000
 ```
 
-Every distribution is symmetric, and the spreads match. The top state gives `1/16, 4/16, 6/16, 4/16, 1/16`, the binomial distribution of four coin tosses: `|l, l⟩` behaves like `2l` spins one-half all pointing up, each giving `±½` along `x` with the `cos²(90°/2) = ½` of [Chapter 8](08-spin.md#832-measuring-along-an-arbitrary-axis). How angular momenta add in this way is a subject for a second course. The zeros in the `|2, ±1⟩` and `|2, 0⟩` rows are reflection selection rules (Exercise 9.28). No row has a sharp value set by an arrow's orientation.
+Every distribution is symmetric, and the spreads match. The top state gives `1/16, 4/16, 6/16, 4/16, 1/16`, the binomial distribution of four coin tosses: `|l, l⟩` behaves like `2l` spins one-half all pointing up, each giving `±½` along `x` with the `cos²(90°/2) = ½` of [§8.3.2](08-spin.md#832-measuring-along-an-arbitrary-axis). How angular momenta add in this way is a subject for a second course. The zeros in the `|2, ±1⟩` and `|2, 0⟩` rows are reflection selection rules (Exercise 9.28). No row has a sharp value set by an arrow's orientation.
 
 #### The Precessing Top
 
-The precession of the vector model comes from dynamics. A top in gravity, or a magnetic moment in `B ẑ`, feels a torque that swings its axis around a cone at fixed tilt; [Chapter 8](08-spin.md#841-larmor-precession) found the Bloch vector of a spin doing the same at the Larmor frequency. For any `l`, `H = ωL_z` and `d⟨A⟩/dt = (i/ħ)⟨[H, A]⟩` give
+The precession of the vector model comes from dynamics. A top in gravity, or a magnetic moment in `B ẑ`, feels a torque that swings its axis around a cone at fixed tilt; [§8.4.1](08-spin.md#841-larmor-precession) found the Bloch vector of a spin doing the same at the Larmor frequency. For any `l`, `H = ωL_z` and `d⟨A⟩/dt = (i/ħ)⟨[H, A]⟩` give
 
     d⟨L_x⟩/dt = −ω⟨L_y⟩,      d⟨L_y⟩/dt = ω⟨L_x⟩,      d⟨L_z⟩/dt = 0,
 
@@ -907,7 +907,7 @@ a rotation of the expectation vector `⟨L⟩` about `z`.
   |<L>| = l = 2, against sqrt(l(l+1)) = 2.4495
 ```
 
-`⟨L⟩ = 2(sin 60° cos ωt, sin 60° sin ωt, cos 60°)` turns counterclockwise at fixed tilt, exactly like a top's axis. This is the honest vector model: it describes expectation values, whose motion is classical, as Ehrenfest's theorem ([Chapter 5](05-harmonic-oscillator.md#532-motion-without-spreading)) promises for a Hamiltonian linear in the generators. Two details betray the quantum state. `|⟨L⟩|` is `lħ = 2ħ`, not `√6 ħ`: the missing `lħ²` of `⟨L²⟩` is in the fluctuations. And `ΔL_z = √(l/2) sin β = 0.8660` is constant, because `L_z` commutes with `H`.
+`⟨L⟩ = 2(sin 60° cos ωt, sin 60° sin ωt, cos 60°)` turns counterclockwise at fixed tilt, exactly like a top's axis. This is the honest vector model: it describes expectation values, whose motion is classical, as Ehrenfest's theorem ([§5.3.2](05-harmonic-oscillator.md#532-motion-without-spreading)) promises for a Hamiltonian linear in the generators. Two details betray the quantum state. `|⟨L⟩|` is `lħ = 2ħ`, not `√6 ħ`: the missing `lħ²` of `⟨L²⟩` is in the fluctuations. And `ΔL_z = √(l/2) sin β = 0.8660` is constant, because `L_z` commutes with `H`.
 
 #### Exercises
 
@@ -941,11 +941,11 @@ The perpendicular components obey their own uncertainty relation, which picks ou
 
 #### Robertson's Bound for Two Components
 
-Robertson's inequality from [Chapter 3](03-uncertainty.md#332-robertsons-inequality), `ΔA ΔB ≥ ½|⟨[A, B]⟩|`, with `[L_x, L_y] = iħL_z` gives
+Robertson's inequality from [§3.3.2](03-uncertainty.md#332-robertsons-inequality), `ΔA ΔB ≥ ½|⟨[A, B]⟩|`, with `[L_x, L_y] = iħL_z` gives
 
     ΔL_x ΔL_y ≥ (ħ/2) |⟨L_z⟩|,
 
-with a state-dependent right-hand side, unlike `Δx Δp ≥ ħ/2`. In `|l, m⟩` the left side is `(l(l + 1) − m²)ħ²/2` and the right side `|m|ħ²/2`; equality requires `|m| = l`. So `|l, ±l⟩` are the *minimum-uncertainty states* of rotations, as the Gaussian is for `x` and `p` and the coherent state for the oscillator of [Chapter 5](05-harmonic-oscillator.md#531-eigenstates-of-the-lowering-operator). Rotated copies of `|l, l⟩`, as in Example 9.27, are called spin coherent states.
+with a state-dependent right-hand side, unlike `Δx Δp ≥ ħ/2`. In `|l, m⟩` the left side is `(l(l + 1) − m²)ħ²/2` and the right side `|m|ħ²/2`; equality requires `|m| = l`. So `|l, ±l⟩` are the *minimum-uncertainty states* of rotations, as the Gaussian is for `x` and `p` and the coherent state for the oscillator of [§5.3.1](05-harmonic-oscillator.md#531-eigenstates-of-the-lowering-operator). Rotated copies of `|l, l⟩`, as in Example 9.27, are called spin coherent states.
 
 **Example 9.28** (Robertson's bound for L_x and L_y). With the module's `operator_spread` and `robertson_bound`:
 
@@ -1026,4 +1026,4 @@ No: the bound is only a lower limit, and the product is `l(l + 1)ħ²/2`. Sharp 
 - A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957.
 - M. E. Rose, *Elementary Theory of Angular Momentum*, Wiley, 1957.
 - H. P. Robertson, *The uncertainty principle*, Physical Review, 1929.
-- G. H. Golub and J. H. Welsch, *Calculation of Gauss quadrature rules*, Mathematics of Computation, 1969.
+- G. H. Golub and J. H. Welsch, *Calculation of Gauss Quadrature Rules*, Mathematics of Computation, 1969.
