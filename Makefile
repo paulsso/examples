@@ -16,7 +16,8 @@
 COURSES := advanced-quantum-mechanics algorithms analog-synthesis \
            c-cpp-patterns c-programming computational-physics cpp-game-engine \
            kubernetes-devsecops kubernetes-web python-audio python-fluids \
-           quantum-field-dynamics quantum-field-theory rust-embedded
+           quantum-field-dynamics quantum-field-theory quantum-mechanics \
+           rust-embedded
 
 .PHONY: theory list site site-serve site-test site-deps pdf pdf-deps book-check $(addprefix theory-,$(COURSES))
 
