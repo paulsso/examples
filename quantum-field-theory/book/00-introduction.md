@@ -111,19 +111,19 @@ Quantum field theory is the working language of three large parts of
 physics, and the chapters of this book are the first steps into each.
 
 **Particle physics.** Every number a collider reports is a cross section
-or a decay rate, computed with the formula of Chapter 6 from amplitudes
+or a decay rate, computed with the formula of [Chapter 6](06-scattering.md) from amplitudes
 built with the rules of Chapters 5 and 9. The ratio of hadron to muon pair
-production in electron–positron collisions, the R-ratio of Chapter 9,
+production in electron–positron collisions, the R-ratio of [Chapter 9](09-qed-tree-level.md),
 comes out three times too small unless quarks carry colour; it was among
 the first quantitative evidence for the hidden charge of the strong
-interaction. Small-angle Bhabha scattering, Chapter 10, is so large and so
+interaction. Small-angle Bhabha scattering, [Chapter 10](10-compton-mott-bhabha.md), is so large and so
 well calculable that colliders count it to measure their own luminosity.
-The W mass, Chapter 12, follows at tree level from three measured
+The W mass, [Chapter 12](12-symmetry-breaking.md), follows at tree level from three measured
 inputs, `α(M_Z)`, `G_F` and `M_Z`, and lands within a percent of
 experiment.
 
 **Precision physics.** The electron's anomalous magnetic moment is the
-most precisely tested prediction in physics. Chapter 11 computes
+most precisely tested prediction in physics. [Chapter 11](11-running-alpha.md) computes
 Schwinger's one-loop term `α/2π`, adds the known coefficients through four
 loops, and finds theory and measurement within 1.8 parts per billion. The
 same
@@ -131,11 +131,11 @@ chapter explains why the fine-structure constant is not a constant: `1/α`
 falls from 137.036 at low energy to about 128.9 at the Z mass, because
 virtual pairs screen every charge.
 
-**Condensed matter and materials.** The masses and springs of Chapter 2
+**Condensed matter and materials.** The masses and springs of [Chapter 2](02-classical-fields.md)
 are a crystal lattice, and their quanta are phonons. The Casimir force of
-Chapter 8 is 1.30 mPa between ideal plates a micrometre apart and grows as
+[Chapter 8](08-photons.md) is 1.30 mPa between ideal plates a micrometre apart and grows as
 the inverse fourth power of the gap, which makes it a real force in
-micromachined devices. Goldstone bosons, Chapter 12, are the spin waves
+micromachined devices. Goldstone bosons, [Chapter 12](12-symmetry-breaking.md), are the spin waves
 of magnets and the sound modes of superfluids, and the Higgs mechanism of
 the same chapter is, in mathematics, the Meissner effect that expels
 magnetic fields from a superconductor.
@@ -161,12 +161,12 @@ Three choices shape it.
 **Start from systems a computer can solve exactly.** Most formal steps of
 field theory can be checked on a finite model. Three coupled oscillators, written
 in a basis of 1728 Fock states, are diagonalized and shown to be three
-independent oscillators (Chapter 3). A six-mode Dirac field in one space
+independent oscillators ([Chapter 3](03-canonical-quantization.md)). A six-mode Dirac field in one space
 dimension is quantized in its 64-dimensional Fock space, and its ground
-state is seen to be the filled Dirac sea (Chapter 7). Spacetime shrunk to
+state is seen to be the filled Dirac sea ([Chapter 7](07-dirac-field.md)). Spacetime shrunk to
 a single point turns φ⁴ theory into an ordinary integral whose Feynman
 diagrams are counted by brute force, symmetry factors and all
-(Chapter 5). Each model is small enough to solve exactly and rich enough
+([Chapter 5](05-feynman-diagrams.md)). Each model is small enough to solve exactly and rich enough
 to show the general statement at work.
 
 **Every numerical answer is checked against an independent one**, such
@@ -176,7 +176,7 @@ of this Introduction describes.
 **Every chapter has a place where intuition fails.** A first course in
 field theory breaks habits formed in quantum mechanics, and each chapter
 names one: that a particle can be localized as tightly as we like
-(Chapter 1); that Noether's recipe gives the physical energy–momentum
+([Chapter 1](01-why-fields.md)); that Noether's recipe gives the physical energy–momentum
 tensor (2); that the vacuum has zero energy (3); that the amplitude to
 propagate outside the light cone vanishes (4); that more orders of
 perturbation theory always help (5); that the total cross section is the
@@ -227,9 +227,9 @@ It also compares, as in canonical against Belinfante tensors, commutators
 against anticommutators, Coulomb against covariant gauge, a hard cutoff
 against dimensional regularization, or leading logarithms against the full
 one-loop result, and it calls back. The lattice of masses and springs of
-Chapter 2 is quantized in Chapter 3, and its zero-point energy is the
+[Chapter 2](02-classical-fields.md) is quantized in [Chapter 3](03-canonical-quantization.md), and its zero-point energy is the
 first Casimir energy. The amplitude that leaks out of the light cone in
-Chapter 1 is the correlator of Chapter 4, where the antiparticle cancels
+[Chapter 1](01-why-fields.md) is the correlator of [Chapter 4](04-propagators.md), where the antiparticle cancels
 its leak from the commutator.
 
 ## The thread through the twelve chapters
@@ -259,18 +259,18 @@ theory, massive vector bosons.
 
 Four ideas run under all four parts.
 
-- **Oscillators everywhere.** The chain of Chapter 2, the Fock space of
-  Chapter 3, the single mode whose propagator is `e^{−iω|t|}/(2ω)` in
-  Chapter 4, the fermionic oscillators and the Dirac sea of Chapter 7 and
-  the photon modes between Casimir plates in Chapter 8 are one structure
+- **Oscillators everywhere.** The chain of [Chapter 2](02-classical-fields.md), the Fock space of
+  [Chapter 3](03-canonical-quantization.md), the single mode whose propagator is `e^{−iω|t|}/(2ω)` in
+  [Chapter 4](04-propagators.md), the fermionic oscillators and the Dirac sea of [Chapter 7](07-dirac-field.md) and
+  the photon modes between Casimir plates in [Chapter 8](08-photons.md) are one structure
   seen from different sides.
-- **Causality and the `iε`.** The regulated amplitude of Chapter 1, the
-  commutator and the pole prescriptions of Chapter 4, the projection onto
-  the interacting vacuum in Chapter 5 and the Wick rotation of the loop
-  integrals in Chapter 11 are the same small imaginary part, put where
+- **Causality and the `iε`.** The regulated amplitude of [Chapter 1](01-why-fields.md), the
+  commutator and the pole prescriptions of [Chapter 4](04-propagators.md), the projection onto
+  the interacting vacuum in [Chapter 5](05-feynman-diagrams.md) and the Wick rotation of the loop
+  integrals in [Chapter 11](11-running-alpha.md) are the same small imaginary part, put where
   causality wants it.
 - **Symmetry.** Noether's theorem turns symmetries into conserved currents
-  (Chapter 2); the conserved current of QED gives the Ward identity, which
+  ([Chapter 2](02-classical-fields.md)); the conserved current of QED gives the Ward identity, which
   removes unphysical photons (8, 10) and keeps the photon massless at one
   loop (11); and a symmetry the vacuum does not share gives Goldstone
   bosons or massive gauge bosons (12).
@@ -288,7 +288,7 @@ One paragraph per chapter follows, with the result each builds to. The
 numbers are printed and checked by the course's programs, and the chapter
 named derives each one.
 
-**Chapter 1, Why Fields: Relativity, Causality and Natural Units.** Natural
+**[Chapter 1](01-why-fields.md), Why Fields: Relativity, Causality and Natural Units.** Natural
 units leave one unit, energy, and two constants, `ħc = 197.327 MeV fm` and
 `1 GeV⁻² = 0.3894 mb`, carry every result back to the laboratory. A mass
 is a length, `ƛ = 1/m`: 386.159 fm for the electron, 1.414 fm for the
@@ -302,7 +302,7 @@ regulated momentum integral confirms. Ten Compton wavelengths out it is
 `1.2 × 10⁻⁸`: tiny, but on the wrong side of a boundary that should be
 sharp.
 
-**Chapter 2, Classical Field Theory and Noether's Theorem.** The
+**[Chapter 2](02-classical-fields.md), Classical Field Theory and Noether's Theorem.** The
 Euler–Lagrange equation of `ℒ = ½∂_μφ∂^μφ − ½m²φ²` is the Klein–Gordon
 equation, and a chain of masses and springs becomes this field as its
 spacing `a` shrinks, with `ω² = m² + (2/a)² sin²(ka/2)`; the error of one
@@ -315,7 +315,7 @@ canonical energy–momentum tensor of the Maxwell field is not symmetric,
 not gauge invariant, and puts zero energy density in a field whose energy
 density is 1. Belinfante's improvement repairs all three.
 
-**Chapter 3, Canonical Quantization of the Free Scalar Field.** Each mode of
+**[Chapter 3](03-canonical-quantization.md), Canonical Quantization of the Free Scalar Field.** Each mode of
 the free field is an oscillator of frequency `E_p = √(p² + m²)`, and
 `[φ(x), π(y)] = iδ³(x − y)` is the same as `[a_p, a_q†] = (2π)³δ³(p − q)`.
 The quanta are bosons in a Fock space of any number of particles, and
@@ -328,7 +328,7 @@ finite parts converge to the same `−π/24`, as −0.1308999 and −0.1308996,
 and zeta regularization gets it from `ζ(−1) = −1/12`. At 1 μm the energy
 is −0.02583 eV, almost exactly `k_BT` at room temperature.
 
-**Chapter 4, Causality, Propagators and the Feynman iε.** The vacuum
+**[Chapter 4](04-propagators.md), Causality, Propagators and the Feynman iε.** The vacuum
 correlator `D(x − y) = ⟨0|φ(x)φ(y)|0⟩` is `m K₁(mr)/(4π²r)` at equal
 times. The commutator `D(x − y) − D(y − x)` vanishes at spacelike
 separation, where a Lorentz transformation exchanges the two terms: at
@@ -340,7 +340,7 @@ rule for passing the poles at `p⁰ = ±E_p` is a boundary condition; the
 Feynman `iε` sends positive frequencies forward in time and negative ones
 backward, which Feynman read as antiparticles moving forward.
 
-**Chapter 5, Interacting Fields, Wick's Theorem and Feynman Diagrams.** In
+**[Chapter 5](05-feynman-diagrams.md), Interacting Fields, Wick's Theorem and Feynman Diagrams.** In
 the interaction picture the fields are free and the interaction sits in a
 time-ordered exponential. Wick's theorem reduces every term to products of
 Feynman propagators, and each pattern of pairings is a diagram weighted by
@@ -352,7 +352,7 @@ count diagrams and grow factorially, so the series diverges for every
 `λ`. At `λ = 0.1` its error falls for 15 orders to `2.18 × 10⁻⁸` and then
 climbs; at `λ = 1` the best it can do is first order, 4.8% off.
 
-**Chapter 6, Scattering: The S-Matrix, LSZ and Cross Sections.** The LSZ
+**[Chapter 6](06-scattering.md), Scattering: The S-Matrix, LSZ and Cross Sections.** The LSZ
 formula extracts the S-matrix from the poles of the correlation functions:
 the invariant amplitude `M` is the sum of amputated, connected diagrams.
 Rates follow from `|M|²` and Lorentz-invariant phase space; for two bodies
@@ -362,7 +362,7 @@ error. The Mandelstam variables obey `s + t + u = Σm_i²`. Tree-level φ⁴
 scattering gives `σ = λ²/(32πs)`, 38.73 nb at `√s = 10 GeV` for `λ = 1`;
 without the factor ½ for identical final particles it would be twice that.
 
-**Chapter 7, The Dirac Field.** The matrices `S^{μν} = (i/4)[γ^μ, γ^ν]`
+**[Chapter 7](07-dirac-field.md), The Dirac Field.** The matrices `S^{μν} = (i/4)[γ^μ, γ^ν]`
 represent the Lorentz group on spinors; a boost is not unitary, and a
 rotation by `2π` gives `S = −1`. Spinors with `ūu = 2m` give the spin sums
 `Σ uū = p̸ + m` and `Σ vv̄ = p̸ − m`, and the trace theorems, checked over
@@ -374,7 +374,7 @@ as fermions in a 64-dimensional Fock space, has the filled Dirac sea as
 its ground state, `E₀ = −2.1059691`, and costs `m` to excite, while bosons
 in the same modes would sink without limit.
 
-**Chapter 8, The Electromagnetic Field and Photons.** Of the four components
+**[Chapter 8](08-photons.md), The Electromagnetic Field and Photons.** Of the four components
 of `A_μ`, one has no conjugate momentum and one is pure gauge, leaving two
 polarizations. Covariant quantization keeps all four and finds a state of
 norm −1, which the Gupta–Bleuler condition excludes, leaving norms
@@ -385,7 +385,7 @@ zero-point energy between conducting plates is `−π²/(720a³)` per area,
 recovered from a regulated mode sum to `2 × 10⁻⁸`, and the pressure is
 1.30 mPa at 1 μm and 13.0 Pa at 100 nm.
 
-**Chapter 9, Quantum Electrodynamics at Tree Level.** The Feynman rules of QED
+**[Chapter 9](09-qed-tree-level.md), Quantum Electrodynamics at Tree Level.** The Feynman rules of QED
 follow from Wick's theorem. For `e⁺e⁻ → μ⁺μ⁻`, sixteen explicit spinor
 amplitudes, numerical traces and the dot-product formula agree to 12
 digits from threshold to 20 GeV. Neglecting masses,
@@ -395,7 +395,7 @@ in place of the muon, `R = N_c Σ Q_q²` is 2 with u, d and s, 10/3 with c
 and 11/3 with b; without colour it would be a factor 3 below the measured
 plateaus.
 
-**Chapter 10, More QED Processes: Compton, Mott and Bhabha.** A 662 keV photon
+**[Chapter 10](10-compton-mott-bhabha.md), More QED Processes: Compton, Mott and Bhabha.** A 662 keV photon
 scattered through 90° leaves with 288.39 keV, a wavelength shift of
 `h/(m_ec) = 2.426 pm`. The Klein–Nishina formula, checked against sixteen
 amplitudes from explicit spinors and polarizations, reduces to Thomson's
@@ -407,7 +407,7 @@ two diagrams; at `√s = 10 GeV` and `cos θ = 0.5` the wrong sign would make
 the cross section 43% too large. The t-channel term is the muon-pair
 result with `s ↔ t`: crossing symmetry.
 
-**Chapter 11, Radiative Corrections: Loops, Regularization and Running α.**
+**[Chapter 11](11-running-alpha.md), Radiative Corrections: Loops, Regularization and Running α.**
 Power counting leaves QED with three divergent functions that no symmetry
 tames. A momentum cutoff and dimensional regularization give different
 constants but the same coefficient of the logarithm, `1/16π²`, and only the
@@ -420,7 +420,7 @@ sections through a dispersion relation. The vertex correction gives
 Schwinger's `a_e = α/2π = 0.0011614`, and the known terms through four
 loops bring theory within 1.8 parts per billion of the measurement.
 
-**Chapter 12, Symmetry Breaking: Goldstone Bosons and the Higgs Mechanism.**
+**[Chapter 12](12-symmetry-breaking.md), Symmetry Breaking: Goldstone Bosons and the Higgs Mechanism.**
 When the ground state is less symmetric than the Lagrangian, each broken
 generator leaves a massless boson. The module minimizes an O(N) Mexican
 hat from a random start and diagonalizes its numerical Hessian, knowing
@@ -431,14 +431,14 @@ electroweak theory `G_F` fixes `v = 246.22 GeV`, and with `α(M_Z)` and
 `M_Z` as inputs the gauge-boson mass matrix has one massless state, the
 photon, and gives `m_W = 79.96 GeV`, 0.52% below the measured 80.377 GeV.
 With the low-energy `α` it would be 0.70% high, so the running of
-Chapter 11 is the largest single correction.
+[Chapter 11](11-running-alpha.md) is the largest single correction.
 
 ## Dependencies between chapters
 
 The chapters are written to be read in order, but they do not all depend
 on one another. The table lists what each chapter uses from earlier
 chapters; parentheses mark a light dependence, one section or one
-comparison. Every chapter uses the natural units of Chapter 1.
+comparison. Every chapter uses the natural units of [Chapter 1](01-why-fields.md).
 
 | Chapter | Uses | Used by |
 |---|---|---|
@@ -455,19 +455,19 @@ comparison. Every chapter uses the natural units of Chapter 1.
 | 11 Loops and running `α` | 9, (3), (5), (8) | (12) |
 | 12 Symmetry breaking | 2, 8, (11) | (none) |
 
-Chapters 1–4 are a chain. From Chapter 5 two strands run side by side and
-meet in Chapter 9: the interacting scalar theory of Chapters 5 and 6, with
+Chapters 1–4 are a chain. From [Chapter 5](05-feynman-diagrams.md) two strands run side by side and
+meet in [Chapter 9](09-qed-tree-level.md): the interacting scalar theory of Chapters 5 and 6, with
 diagrams and cross sections, and the free Dirac and photon fields of
 Chapters 7 and 8, with spinors, polarizations and the Ward identity.
-Chapter 12 stands almost apart: it needs Chapters 2 and 8, and uses the
-running `α` of Chapter 11 only to compare the W mass with experiment.
+[Chapter 12](12-symmetry-breaking.md) stands almost apart: it needs Chapters 2 and 8, and uses the
+running `α` of [Chapter 11](11-running-alpha.md) only to compare the W mass with experiment.
 
 Some reading paths follow.
 
 - **The core**: Chapters 1–6, the scalar field from natural units to cross
   sections in nanobarns, on which the later chapters build.
 - **The shortest route to QED**: 1, 3, 4, 5, 6, 7, 8, 9, taking from
-  Chapter 2 only the Lagrangian, the Euler–Lagrange equation and the
+  [Chapter 2](02-classical-fields.md) only the Lagrangian, the Euler–Lagrange equation and the
   Noether current of a complex scalar, then Chapters 10 and 11.
 - **Fields and symmetry**: 2, 3, 7, 8, 12, the canonical structure of the
   free fields with Noether's theorem, the Ward identity and spontaneous
@@ -507,7 +507,7 @@ it.
   equations, potentials and gauge transformations.
 - **Mathematics**: Fourier transforms and the Dirac delta; Gaussian
   integrals; contour integration and residues, which decide the
-  propagators of Chapter 4; and the modified Bessel functions `K_ν`,
+  propagators of [Chapter 4](04-propagators.md); and the modified Bessel functions `K_ν`,
   defined where they first appear.
 - **Python**: functions, loops, and enough NumPy to build arrays and
   multiply matrices with `@`.
@@ -517,7 +517,7 @@ depth the computational-physics book treats normal modes and the
 dispersion relation of a chain (Chapter 4, above all §4.3), symplectic
 integrators and shadow Hamiltonians (§3.3 and §3.4), and the Ising model
 (its Chapter 10), whose discrete symmetry breaking is the `N = 1` case of
-Chapter 12.
+[Chapter 12](12-symmetry-breaking.md).
 
 ## How the book is organised
 
@@ -571,10 +571,10 @@ physical constants (CODATA 2022, through `scipy.constants`), a
 finite-difference toolkit for one-dimensional Hamiltonians, the Pauli
 matrices, and helpers such as `dagger`, `commutator`, `anticommutator` and
 `kron`. One block per chapter follows, from `boost_matrix` and
-`sqrt_hamiltonian_amplitude` in Chapter 1 to `mexican_hat_spectrum` and
-`gauge_boson_mass_matrix` in Chapter 12.
+`sqrt_hamiltonian_amplitude` in [Chapter 1](01-why-fields.md) to `mexican_hat_spectrum` and
+`gauge_boson_mass_matrix` in [Chapter 12](12-symmetry-breaking.md).
 
-Two functions of Chapter 3 show the style, and the idea they carry runs
+Two functions of [Chapter 3](03-canonical-quantization.md) show the style, and the idea they carry runs
 through the book. The first sums the zero-point energies `½ω_n` of the
 modes between two Dirichlet points, damped by `e^{−εω_n}`; the second
 subtracts the divergent bulk term and leaves the finite part:
@@ -599,8 +599,8 @@ The first function is the physics: modes, zero-point energies and a
 regulator. The second is the bookkeeping that renormalization later makes
 systematic: a divergent term, the energy of empty space with or without
 the boundary, is set aside, and what remains depends on `L` and exerts a
-force. Chapter 3 watches the finite part approach `−π/24` for `L = 1`, and
-Chapter 8 repeats the construction for photons between plates. Each
+force. [Chapter 3](03-canonical-quantization.md) watches the finite part approach `−π/24` for `L = 1`, and
+[Chapter 8](08-photons.md) repeats the construction for photons between plates. Each
 function's docstring states its units.
 
 ### The notebooks
@@ -713,19 +713,19 @@ Euler–Maclaurin analysis behind the result is confirmed term by term.
 so each gap between a computed and an exact value is traced to its cause.
 
 - The equal-time correlator at ten Compton wavelengths is 3.6% above its
-  leading asymptotic form (Chapter 4). The asymptotic series of `K₁`,
+  leading asymptotic form ([Chapter 4](04-propagators.md)). The asymptotic series of `K₁`,
   `1 + 3/(8x) − 15/(128x²) + …`, accounts for the ratio 1.036418 to
   `10⁻⁶`; most of the gap is its first correction, `3/(8x)`.
 - The lepton loops run `1/α` only to 132.730 at the Z, against the
-  measured 128.9 (Chapter 11). The difference is hadronic vacuum
+  measured 128.9 ([Chapter 11](11-running-alpha.md)). The difference is hadronic vacuum
   polarization, 0.028, which a dispersion integral over measured cross
   sections supplies.
 - The tree-level W mass is 0.52% below the measured 80.377 GeV
-  (Chapter 12). The largest single correction is the running of `α` from
-  Chapter 11, and the rest is mostly loops of the top quark.
+  ([Chapter 12](12-symmetry-breaking.md)). The largest single correction is the running of `α` from
+  [Chapter 11](11-running-alpha.md), and the rest is mostly loops of the top quark.
 - After four loops and the muon and tau insertions, theory and
   measurement of the electron's anomaly differ by `2.1 × 10⁻¹²`, 1.8 parts
-  per billion (Chapter 11). That is the size of the hadronic and five-loop
+  per billion ([Chapter 11](11-running-alpha.md)). That is the size of the hadronic and five-loop
   terms, which the chapter does not compute.
 
 The checks make sure that each such explanation is tested by a number
@@ -750,7 +750,7 @@ Heaviside–Lorentz units, in which `α = e²/(4π) ≈ 1/137.036`.
 
 Model calculations use units set by one scale and say so: lengths in
 units of `1/m` in Chapters 1, 2 and 4, of the lattice spacing or the box
-length in Chapter 3, and of the plate separation in Chapter 8 before the
+length in [Chapter 3](03-canonical-quantization.md), and of the plate separation in [Chapter 8](08-photons.md) before the
 Casimir pressure is converted to pascals. **SI units** appear where a
 result is meant for the laboratory. Constants are CODATA 2022.
 
@@ -833,9 +833,9 @@ book reuses several, always saying which is meant.
   renormalization scale `μ`, or a muon in a process such as
   `e⁺e⁻ → μ⁺μ⁻`.
 - `β` is a velocity `v/c`, the threshold factor `√(1 − 4m²/s)` or the
-  radiator of soft photons in Chapter 11.
+  radiator of soft photons in [Chapter 11](11-running-alpha.md).
 - `m` is the mass of a field; `M` is the invariant amplitude, a
-  decaying particle's mass, or the mass matrix `M²` of Chapter 12.
+  decaying particle's mass, or the mass matrix `M²` of [Chapter 12](12-symmetry-breaking.md).
 
 ### Code conventions
 
