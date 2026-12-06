@@ -115,8 +115,8 @@ proofreading.
 - Writer brief: `books/BOOK-WRITER-BRIEF.md`; per-course parameters: `books/<course>.md` (quantum-mechanics written; write the others the same way, from the notebook slugs and THEORY.md titles).
 - Worktree: `~/Projects/examples-wt/books` (branch `book-quantum-mechanics`, based on `course-radar-engineering`). Writers' scratch: `~/scratch/qc/books/<course>/chNN/`.
 - quantum-mechanics book: **done, merged (PR #25)** (proofread; 149,296 words, 331 pp; all checks pass). Needs the user's merge go-ahead (after #23, #24).
-- advanced-quantum-mechanics book: all 13 parts committed on `book-advanced-quantum-mechanics` (merged the proofread QM book in); 148,494 words, 325 pp; **proofreaders A/B/C running** (notes `~/scratch/qc/books/advanced-quantum-mechanics/proof/`). Then cross-review (`books/REVIEW-INSTRUCTIONS.md`), decisions (model: `books/quantum-mechanics/proof/decisions.md`), apply, re-verify, PR.
-- quantum-field-theory book: worktree `~/Projects/examples-wt/books-qft` (branch `book-quantum-field-theory`, based on the AQM book branch); parameters `books/quantum-field-theory.md`; 13 writers launched. Commit with `BOOK_WT=~/Projects/examples-wt/books-qft bash books/commit_chapter.sh quantum-field-theory N`.
+- advanced-quantum-mechanics book: all 13 parts committed; proofreaders A/B/C done (26/39/33 findings); **cross-review in progress** (`review-X.md` in `~/scratch/qc/books/advanced-quantum-mechanics/proof/`). Next: decisions.md (model: QM's), apply in ranges (A 00–04, B 05–08, C 09–12), re-verify, PR.
+- quantum-field-theory book: Introduction + Chapters 1–4 and 6–10 committed on `book-quantum-field-theory`; writers for 5, 11, 12 running (drafts in `~/scratch/qc/books/quantum-field-theory/chNN/`). Then: run the Intro's `intro/render.py` to link chapters, full verify, proofreaders. Commit with `BOOK_WT=~/Projects/examples-wt/books-qft bash books/commit_chapter.sh quantum-field-theory N`.
 
 ## The user's decisions (this round)
 
