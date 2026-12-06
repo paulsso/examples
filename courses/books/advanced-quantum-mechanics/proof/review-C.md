@@ -1,9 +1,9 @@
 # Review by C of A.md and B.md (advanced-quantum-mechanics)
 
-Verdicts: CONFIRM 63, AMEND 0, REJECT 0 (A: 26 confirmed; B: 37
-confirmed — the 39 entries minus B-5/B-21, which duplicate C findings and
-are counted there too; see below). Two entries (A-14, A-18) are confirmed
-as optional/low-priority only. Own findings: C-10 WITHDRAWN.
+Verdicts: CONFIRM 65 (all 26 of A, all 39 of B), AMEND 0, REJECT 0.
+Two are confirmed as optional/low-priority only (A-14, A-18). Where two
+proofreaders proposed different fixes for one problem, the preferred fix is
+named in the entry. Own findings: C-10 WITHDRAWN.
 
 Re-checks done for this review (beyond my own first pass): sin²(ΩT/2) for
 Example 5.4 at T = 5, 20, 50, 200 (0.248, 0.324, 0.0144, 0.254); Stark

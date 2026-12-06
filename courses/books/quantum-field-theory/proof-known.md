@@ -6,3 +6,4 @@
 - Ch 10 names Chapters 3 and 7 in plain text (files didn't exist yet); link them.
 - Ch 6 names Chapters 3, 4, 7 in plain text (files didn't exist yet); link them. Ch 6 quotes Peskin & Schroeder section numbers 4.5, 4.7, 10.2 from memory — verify.
 - Ch 3 names Chapters 4, 7 in plain text and links Chapters 8, 11 only at chapter level; link exactly.
+- Ch 12 Example 12.6: rows h = 1e-5 and 1e-6 of the step-size table print rounding noise (platform-dependent digits) — print a bound instead.
