@@ -98,37 +98,37 @@ Each chapter underlies a field of current physics or technology.
 **Quantum technology.** Every qubit, whether superconducting, trapped-ion,
 photonic or spin, is an open two-level system, whose quality is quoted as
 two times: `T₁` for energy relaxation and `T₂` for the loss of phase
-coherence. Chapter 10 derives why `T₂ ≤ 2T₁` for any qubit obeying a
-Lindblad equation. Teleportation, the no-cloning theorem and Grover's
-search are the vocabulary of quantum computing, and Chapter 11 simulates
+coherence. [Chapter 10](10-open-systems.md#1031-relaxation-and-dephasing-of-a-qubit) derives why `T₂ ≤ 2T₁` for a qubit relaxing through decay,
+excitation and dephasing (a phase-covariant Lindblad equation). Teleportation, the no-cloning theorem and Grover's
+search are the vocabulary of quantum computing, and [Chapter 11](11-quantum-information.md) simulates
 each exactly.
 
 **Precision measurement.** Atomic clocks run on hyperfine transitions,
 radio astronomers map the Galaxy's hydrogen by its 21 cm line, and the
 magnetic moment of the electron is the most precisely tested prediction
-in physics. Chapter 9 computes the 21 cm frequency from `α` and the
-proton's `g`-factor to 56 parts per million, and Chapter 12 derives the
+in physics. [Chapter 9](09-atomic-structure.md) computes the 21 cm frequency from `α` and the
+proton's `g`-factor to 56 parts per million, and [Chapter 12](12-dirac.md) derives the
 electron's `g = 2` and adds Schwinger's correction.
 
 **Atoms and materials.** Spin–orbit coupling and Kramers degeneracy
-(Chapter 2) govern the magnetism of ions in crystals. Parity and the
-Wigner–Eckart theorem (Chapters 2 and 3) decide which spectral lines
-exist. Berry phases and Chern numbers (Chapter 5) are the theory of the
+([Chapter 2](02-time-reversal.md)) govern the magnetism of ions in crystals. Parity and the
+Wigner–Eckart theorem (Chapters [2](02-time-reversal.md) and [3](03-clebsch-gordan.md)) decide which spectral lines
+exist. Berry phases and Chern numbers ([Chapter 5](05-geometric-phases.md)) are the theory of the
 quantum Hall effect and of topological insulators, where an integer
 computed from a band structure decides whether a material conducts along
 its edge.
 
 **Nuclear and particle physics.** Gamow's tunneling theory of alpha decay
-(Chapter 7) was an early triumph of quantum mechanics in the nucleus. The
-scattering lengths of Chapter 6 summarize low-energy nuclear forces, and
+([Chapter 7](07-wkb.md)) was an early triumph of quantum mechanics in the nucleus. The
+scattering lengths of [Chapter 6](06-scattering.md) summarize low-energy nuclear forces, and
 cross sections are what every collider measures. The Euclidean path
-integral of Chapter 8 is the starting point of lattice field theory, and
-the Dirac equation of Chapter 12 is the doorway to quantum field theory.
+integral of [Chapter 8](08-path-integrals.md) is the starting point of lattice field theory, and
+the Dirac equation of [Chapter 12](12-dirac.md) is the doorway to quantum field theory.
 
 **Understanding.** Why are macroscopic superpositions never seen,
 though the Schrödinger equation does not forbid them? Why must time
 reversal be antiunitary? Why can a one-particle wave equation not be the
-whole story? Chapters 2, 10 and 12 settle each with a calculation.
+whole story? Chapters [2](02-time-reversal.md), [10](10-open-systems.md) and [12](12-dirac.md) settle each with a calculation.
 
 ## How this book teaches
 
@@ -159,7 +159,7 @@ state with the optical Bloch formula.
 
 **Every chapter has a place where intuition fails.** A second course
 corrects habits formed in the first, and each chapter names one: that a
-mixture is a superposition with unknown phases (Chapter 1); that the
+mixture is a superposition with unknown phases ([Chapter 1](01-density-operators.md)); that the
 matrix of an antiunitary operator has meaningful eigenvalues (2); that
 coefficient tables and reduced matrix elements from different books can
 be combined (3); that first-order perturbation theory works while `P` is
@@ -203,37 +203,37 @@ It draws on analogies such as these:
 
 It also compares, as in first order against Rabi's formula, Born against
 exact phase shifts or Klein–Gordon against Dirac, and it calls back. The
-Rabi formula of the first course is the exact answer against which Chapter
-4 measures first-order theory. The partial trace of Chapter 1 defines the
-open systems of Chapter 10. The Maslov phase of a turning point in Chapter
-7 returns at the caustics of a propagator in Chapter 8. The coupled basis
-of Chapter 3 is the zeroth-order basis of the fine structure in Chapter 9,
-which Chapter 12 derives again from one equation.
+Rabi formula of the first course is the exact answer against which [Chapter 4](04-golden-rule.md)
+measures first-order theory. The partial trace of [Chapter 1](01-density-operators.md) defines the
+open systems of [Chapter 10](10-open-systems.md). The Maslov phase of a turning point in [Chapter 7](07-wkb.md)
+returns at the caustics of a propagator in [Chapter 8](08-path-integrals.md). The coupled basis
+of [Chapter 3](03-clebsch-gordan.md) is the zeroth-order basis of the fine structure in [Chapter 9](09-atomic-structure.md),
+which [Chapter 12](12-dirac.md) derives again from one equation.
 
 ## The thread through the twelve chapters
 
 Read in order, the chapters tell one story in four parts.
 
-**Part I, the structure of the theory** (Chapters 1–3), completes the
+**Part I, the structure of the theory** (Chapters [1](01-density-operators.md)–[3](03-clebsch-gordan.md)), completes the
 rules of the first course: density operators for every preparation and
 every subsystem, POVMs for every measurement, unitary and antiunitary
 symmetries with their conserved generators and Kramers pairs, and the
 addition of angular momenta with the Wigner–Eckart theorem.
 
-**Part II, dynamics** (Chapters 4–5), moves from stationary states to
+**Part II, dynamics** (Chapters [4](04-golden-rule.md)–[5](05-geometric-phases.md)), moves from stationary states to
 evolution: transition probabilities, the golden rule, the sudden limit and
 radiative lifetimes, then the opposite limit of slow change, with the
 adiabatic theorem, the Landau–Zener formula and the geometric phases of
 Berry and of Aharonov and Bohm.
 
-**Part III, scattering and semiclassics** (Chapters 6–8), turns to unbound
+**Part III, scattering and semiclassics** (Chapters [6](06-scattering.md)–[8](08-path-integrals.md)), turns to unbound
 states and the classical limit. Phase shifts summarize everything a
 potential does to a beam. WKB connects quantum mechanics to classical
 orbits and explains tunneling and alpha decay. The path integral recasts
 the theory as a sum over histories and, in imaginary time, connects it to
 statistical mechanics.
 
-**Part IV, applications** (Chapters 9–12), uses everything at once: the
+**Part IV, applications** (Chapters [9](09-atomic-structure.md)–[12](12-dirac.md)), uses everything at once: the
 structure of hydrogen, open systems and decoherence, quantum information,
 and the Dirac equation, which derives the fine structure and `g = 2` and
 shows where a one-particle theory must give way to a field.
@@ -241,20 +241,20 @@ shows where a one-particle theory must give way to a field.
 Four ideas run under all four parts.
 
 - **Symmetry decides before dynamics does.** Parity forbids dipole
-  transitions between states of equal parity (Chapter 2) and the linear
+  transitions between states of equal parity ([Chapter 2](02-time-reversal.md)) and the linear
   Stark shift of a nondegenerate level (9). Time reversal forces Kramers
   pairs (2). Wigner–Eckart reduces dozens of matrix elements to one (3)
   and gives the Landé factor (3, 9).
 - **Phases are physics.** A global phase is unobservable, but relative
   and closed-loop phases are not: the spinor sign under a `2π` rotation
-  (Chapter 2), the Berry and Aharonov–Bohm phases (5), scattering phase
+  ([Chapter 2](02-time-reversal.md)), the Berry and Aharonov–Bohm phases (5), scattering phase
   shifts (6), Maslov phases at turning points and caustics (7, 8), and
   the phases that teleportation and the quantum Fourier transform
   manipulate (11).
-- **Non-perturbative effects.** The Landau–Zener jump (Chapter 5), the
+- **Non-perturbative effects.** The Landau–Zener jump ([Chapter 5](05-geometric-phases.md)), the
   tunneling factor and the double-well splitting (7) are exponentially
   small, and each is checked against a direct numerical solution.
-- **Positivity.** `ρ ≥ 0` defines the set of states (Chapter 1); complete
+- **Positivity.** `ρ ≥ 0` defines the set of states ([Chapter 1](01-density-operators.md)); complete
   positivity defines the allowed evolutions and forces the Lindblad form
   (10); and a Klein–Gordon density that is not positive led Dirac to his
   equation (12).
@@ -330,7 +330,7 @@ a closed loop the state also acquires Berry's geometric phase, `−Ω/2` for
 spin ½. The gauge-invariant Bargmann product computes it with an error
 falling as `1/N²` (ratio 4.002). With a field rotating at `ω = 0.01` the
 dynamical phase is −314 rad and the geometric one −1.59 rad, and the
-Aharonov–Anandan construction extracts the latter to `2 × 10⁻⁵`. The
+Aharonov–Anandan construction extracts the latter to `3 × 10⁻⁶`. The
 Aharonov–Bohm phase for 1 mT through 1 µm² is 1.5193 rad, and plaquette
 products over a Brillouin zone give the Chern numbers `+1, −1, 0` of a
 lattice model, which change only where the gap closes.
@@ -359,8 +359,9 @@ correction, for hydrogen. For the quartic well it is 18% low in the ground
 state, with a relative error falling as `(n + ½)⁻²`. Under a barrier
 `T ≈ e^{−2G}`, and Gamow's theory follows: one formula without fitted
 parameters tracks six measured half-lives, from 164 µs to
-`1.4 × 10¹⁰` years, 21.4 decades, to within 1.2 decades, and explains the
-Geiger–Nuttall law. The double-well splitting needs the instanton; the
+`1.4 × 10¹⁰` years, 21.4 decades: five of them to within half a decade,
+while Po-210, with its closed shell of 126 neutrons, lives 1.6 decades
+longer than predicted. It also explains the Geiger–Nuttall law. The double-well splitting needs the instanton; the
 textbook WKB formula stays off by `√(e/π) ≈ 0.93` however deep the
 barrier.
 
@@ -427,7 +428,7 @@ electron. Dirac's first-order equation needs four anticommuting matrices,
 `{γ^μ, γ^ν} = 2g^{μν}`, and yields a positive density, spin, and `g = 2`
 as a prediction: its Landau levels `√(m² + 2n|qB|)` pair spin-down in one
 level with spin-up in the next. The exact Dirac–Coulomb levels contain all
-of Chapter 9's fine structure, differ from it by nano-electronvolts in
+of [Chapter 9](09-atomic-structure.md)'s fine structure, differ from it by nano-electronvolts in
 hydrogen, and keep `2s₁/₂` and `2p₁/₂` degenerate, so the Lamb shift lies
 outside the theory. For hydrogen-like uranium the 1s binding is
 115.159 keV (Bohr), 128.135 keV (order `α⁴`) and 132.280 keV (Dirac). The
@@ -445,36 +446,37 @@ comparison. Every chapter also uses the first course.
 
 | Chapter | Uses | Used by |
 |---|---|---|
-| 1 Density operators | (none) | 10, 11 |
-| 2 Symmetries, time reversal | (none) | 3, (5), (9), (12) |
-| 3 Clebsch–Gordan, Wigner–Eckart | 2 | 9, (4), (12) |
-| 4 Golden rule | (3) | 5, 10, (6) |
-| 5 Geometric phases | 4, (2) | (none) |
-| 6 Scattering | (4) | (none) |
-| 7 WKB | (none) | 8 |
-| 8 Path integrals | 7 | (none) |
-| 9 Atomic structure | 3, (2) | 12 |
+| 1 Density operators | (none) | 10, 11, (2), (6) |
+| 2 Symmetries, time reversal | (1) | 3, (5), (6), (8), (9), (12) |
+| 3 Clebsch–Gordan, Wigner–Eckart | 2 | 9, (4), (6), (12) |
+| 4 Golden rule | (3) | 5, 10, (6), (9) |
+| 5 Geometric phases | 4, (2) | (7), (9) |
+| 6 Scattering | (1), (2), (3), (4) | (none) |
+| 7 WKB | (5) | 8 |
+| 8 Path integrals | 7, (2) | (none) |
+| 9 Atomic structure | 3, (2), (4), (5) | 12 |
 | 10 Open systems | 1, 4 | (11) |
-| 11 Quantum information | 1, (10) | (none) |
-| 12 Dirac | 9, (2), (3) | (none) |
+| 11 Quantum information | 1, (10) | (12) |
+| 12 Dirac | 9, (2), (3), (11) | (none) |
 
-Chapters 1–3 are a foundation, but only Chapter 1 is needed for the
-open-systems and information chapters, and only Chapters 2 and 3 for the
-atomic ones. Chapters 6–8 form a branch that needs almost nothing from
-Parts I and II: Chapter 7 starts from the WKB estimate of the first
-course, and Chapter 8 builds on Chapter 7. Chapter 5 is a leaf, although
-its phases have relatives in the Maslov phases of Chapters 7 and 8. The
-heaviest chapter in prerequisites is Chapter 12, which draws on Chapter 9
-and through it on Chapter 3. Chapter 9 quotes one result from Chapter 12,
-that the Dirac equation gives `g_s = 2`, and can be read first with that
-taken on trust.
+Chapters [1](01-density-operators.md)–[3](03-clebsch-gordan.md) are a foundation, but only [Chapter 1](01-density-operators.md) is needed for the
+open-systems and information chapters, and only Chapters [2](02-time-reversal.md) and [3](03-clebsch-gordan.md) for the
+atomic ones. Chapters [6](06-scattering.md)–[8](08-path-integrals.md) form a branch that needs almost nothing from
+Parts I and II: [Chapter 7](07-wkb.md) starts from the WKB estimate of the first
+course, and [Chapter 8](08-path-integrals.md) builds on [Chapter 7](07-wkb.md). [Chapter 5](05-geometric-phases.md) is nearly a leaf: only
+Chapters [7](07-wkb.md) and [9](09-atomic-structure.md) use it, lightly, and its phases have relatives in the
+Maslov phases of Chapters [7](07-wkb.md) and [8](08-path-integrals.md). The
+heaviest chapter in prerequisites is [Chapter 12](12-dirac.md), which draws on [Chapter 9](09-atomic-structure.md)
+and through it on [Chapter 3](03-clebsch-gordan.md). [Chapter 9](09-atomic-structure.md) quotes two results from [Chapter 12](12-dirac.md),
+`g_s = 2` and the exact Dirac–Coulomb levels, and can be read first with
+both taken on trust.
 
 Some reading paths follow.
 
-- **The core**: Chapters 1–5, which complete the rules and develop the
+- **The core**: Chapters [1](01-density-operators.md)–[5](05-geometric-phases.md), which complete the rules and develop the
   dynamics that every later chapter draws on.
 - **Atomic physics and spectroscopy**: 2, 3, 4, 9, 12, from the Bohr
-  levels to the Dirac equation, with lifetimes from Chapter 4.
+  levels to the Dirac equation, with lifetimes from [Chapter 4](04-golden-rule.md).
 - **Quantum information and technology**: 1, 4, 5, 10, 11, the theory of a
   qubit from its definition to its use.
 - **Semiclassics**: 4, 6, 7, 8, through scattering, tunneling, instantons
@@ -483,9 +485,9 @@ Some reading paths follow.
   Euclidean path integral and the relativistic equations.
 
 A fourteen-week semester can take one chapter a week and leave two weeks
-for a project. A shorter course can take Chapters 1–5 with 9 or 10, and a
-course with an information emphasis can read Chapter 11 right after
-Chapter 1.
+for a project. A shorter course can take Chapters [1](01-density-operators.md)–[5](05-geometric-phases.md) with [9](09-atomic-structure.md) or [10](10-open-systems.md), and a
+course with an information emphasis can read [Chapter 11](11-quantum-information.md) right after
+[Chapter 1](01-density-operators.md).
 
 ## What you need to know beforehand
 
@@ -507,9 +509,9 @@ series' quantum mechanics book, and the mathematics that goes with it.
   function of scattering and the decay of a level into a continuum; and
   Gaussian and Fresnel integrals, of which the path integral is made.
 - **Classical mechanics**: the Lagrangian, the action and Hamilton's
-  principle, used in Chapters 7 and 8.
+  principle, used in Chapters [7](07-wkb.md) and [8](08-path-integrals.md).
 - **Electromagnetism and relativity**: the vector potential and gauge
-  transformations, dipole radiation, and, for Chapter 12, four-vectors and
+  transformations, dipole radiation, and, for [Chapter 12](12-dirac.md), four-vectors and
   `E² = p²c² + m²c⁴`.
 - **Python**: functions, loops, and enough NumPy to build arrays and
   multiply matrices with `@`.
@@ -573,8 +575,8 @@ All of the course's code is one module, `aqm.py`. Its first block is a
 `scipy.constants`), grids, the finite-difference Hamiltonian, time
 evolution by eigendecomposition, the Pauli matrices, and helpers such as
 `dagger`, `commutator`, `kron`, `expectation` and `partial_trace`. One
-block per chapter follows, from `pure_density_matrix` in Chapter 1 to
-`zitterbewegung_velocity` in Chapter 12.
+block per chapter follows, from `pure_density_matrix` in [Chapter 1](01-density-operators.md) to
+`zitterbewegung_velocity` in [Chapter 12](12-dirac.md).
 
 One helper of the core shows the style, and it is used from the first
 chapter on. It takes the state of a composite system and returns the
@@ -598,9 +600,9 @@ def partial_trace(rho, dims, keep):
 The reshape turns the `D × D` matrix into a tensor with one row index and
 one column index per subsystem, and each `np.trace` sums a row index
 against its partner column index: the definition
-`(ρ_A)_ij = Σ_k ρ_(ik),(jk)` for any number of factors. Chapter 1 uses it
+`(ρ_A)_ij = Σ_k ρ_(ik),(jk)` for any number of factors. [Chapter 1](01-density-operators.md) uses it
 to find that half of a singlet is `I/2`. The same operation defines the
-state of an open system in Chapter 10, and in Chapter 11 it shows why
+state of an open system in [Chapter 10](10-open-systems.md), and in [Chapter 11](11-quantum-information.md) it shows why
 Bob's half of an entangled pair carries no message until Alice's bits
 arrive. Each function's docstring states its units.
 
@@ -714,18 +716,19 @@ integral converges as `ε²`, as the lattice-oscillator analysis predicts.
 so each gap between a computed and an exact value is traced to its cause.
 
 - A level decaying into 801 discrete levels decays 0.73% faster than the
-  golden rule predicts (Chapter 4). The levels missing beyond the band
-  edges shift the self-energy, and the correction `1/(1 − 4V²/(δW))`
-  brings the prediction within `1.2 × 10⁻⁵` of the fit.
+  golden rule predicts ([Chapter 4](04-golden-rule.md)). The levels missing beyond the band
+  edges shift the self-energy, and the correction `1/(1 − 4V²/(δB))`, with
+  `B = Nδ` the band width, brings the prediction within `1.2 × 10⁻⁵` of the fit.
 - Lyman-α computed with an infinitely heavy proton lies at 121.50 nm
-  (Chapter 4). With the reduced mass the energies scale as `μ`, and the
+  ([Chapter 4](04-golden-rule.md)). With the reduced mass the energies scale as `μ`, and the
   wavelength becomes 121.57 nm, the observed value to the digits shown.
 - The 21 cm frequency from `α` and the proton's `g`-factor is 56 ppm above
   the measured value even after the reduced mass and the electron's
-  anomalous moment (Chapter 9). The remainder is recoil, QED and the
-  proton's finite size.
+  anomalous moment ([Chapter 9](09-atomic-structure.md)). The remainder is a sum of partly
+  cancelling pieces: the relativistic (Breit) correction, +79.9 ppm,
+  higher-order QED, recoil, and the proton's finite size and structure.
 - The textbook WKB double-well splitting tends to `√(e/π) = 0.930` of the
-  instanton result for deep barriers (Chapter 7), because it treats the
+  instanton result for deep barriers ([Chapter 7](07-wkb.md)), because it treats the
   harmonic bottom of each well semiclassically, where it is not.
 
 The checks make sure that each such explanation is tested by a number
@@ -738,31 +741,32 @@ rather than accepted because it sounds right.
 The book ranges from qubits to nuclei and uses the units that suit each
 problem, always saying which.
 
-- **Model units `ħ = 1` or `ħ = m = 1`** in the model calculations of Chapters 4–7, 10 and 11 (in Chapter 6,
-lengths are in units of the range of the potential). With lengths
-  in a unit `a`, energies are in `ħ²/(ma²)` and times in `ma²/ħ`.
+- **Model units `ħ = 1` or `ħ = m = 1`** in the model calculations of
+  Chapters [2](02-time-reversal.md)–[7](07-wkb.md) and [10](10-open-systems.md) (in [Chapter 6](06-scattering.md), lengths are in units of the range of
+  the potential). With lengths in a unit `a`, energies are in `ħ²/(ma²)`
+  and times in `ma²/ħ`.
 - **Oscillator units `ħ = m = ω = 1`** for the path integrals of
-  Chapter 8: lengths in `√(ħ/(mω))`, energies in `ħω`, times in `1/ω`.
+  [Chapter 8](08-path-integrals.md): lengths in `√(ħ/(mω))`, energies in `ħω`, times in `1/ω`.
 - **Atomic units** (`ħ = m_e = e = 4πε₀ = 1`) for the sudden limit of
-  Chapter 4, the radial WKB problem of Chapter 7 and the Stark effect of
-  Chapter 9: lengths in Bohr radii `a₀`, energies in hartree,
+  [Chapter 4](04-golden-rule.md), the radial WKB problem of [Chapter 7](07-wkb.md) and the Stark effect of
+  [Chapter 9](09-atomic-structure.md): lengths in Bohr radii `a₀`, energies in hartree,
   `E_h = 27.211 eV`, twice the Rydberg energy `Ry = α²mc²/2 = 13.606 eV`.
 - **SI units** wherever physical constants appear: the radiative lifetime
-  of Chapter 4, the Aharonov–Bohm phase of Chapter 5, and the fine and
-  hyperfine structure of Chapter 9, with energies in eV and fields in
+  of [Chapter 4](04-golden-rule.md), the Aharonov–Bohm phase of [Chapter 5](05-geometric-phases.md), and the fine and
+  hyperfine structure of [Chapter 9](09-atomic-structure.md), with energies in eV and fields in
   tesla. The constants are CODATA 2022; since 2019 `h`, `e` and `k_B`,
   like `c`, have exact values, so the flux quantum
   `h/e = 4.135667696 × 10⁻¹⁵ Wb` is exact too.
-- **Nuclear units**, MeV and fm, in Chapters 6 and 7, with
+- **Nuclear units**, MeV and fm, in Chapters [6](06-scattering.md) and [7](07-wkb.md), with
   `ħc = 197.33 MeV fm` and the Coulomb shorthand
   `e² = αħc = 1.439965 MeV fm`, which stands for `e²/(4πε₀)`.
-- **Natural units `ħ = c = 1`** in Chapter 12; results for real atoms are
+- **Natural units `ħ = c = 1`** in [Chapter 12](12-dirac.md); results for real atoms are
   converted back to eV or given as fractions of `mc²`.
 
 Frequencies are `ν` (cycles per second) or `ω = 2πν`, with `E = hν = ħω`;
 a spectroscopic frequency such as 10.949 GHz or 1420.406 MHz is an energy
 divided by `h`. Rates are in s⁻¹. Entropies are in nats unless the text
-says bits, as it does for the mutual information of Chapter 1.
+says bits, as it does for the mutual information of [Chapter 1](01-density-operators.md).
 
 ### Notation
 
@@ -786,11 +790,11 @@ and displayed equations stand on their own, indented:
   momenta. `⟨j₁ m₁; j₂ m₂|J M⟩` is a Clebsch–Gordan coefficient,
   `T_q` a component of a spherical tensor and `⟨α′J′‖T‖αJ⟩` a reduced
   matrix element. Levels are written `2p₃/₂` or as terms `²P₃/₂`.
-- **Pauli and Dirac matrices.** `σ_x, σ_y, σ_z` (also `X, Y, Z` in Chapter
-  11), Dirac's `α_i` and `β`, `γ⁰ = β`, `γ^i = βα_i`, and `γ₅`.
-- **Overloaded letters.** `γ` is a Berry phase (Chapter 5) or a rate
-  (Chapter 10), `Ω` a solid angle or a Rabi frequency, and `μ` a reduced
-  mass, a Yukawa inverse range (Chapter 6) or a Maslov index (Chapter 7).
+- **Pauli and Dirac matrices.** `σ_x, σ_y, σ_z` (also `X, Y, Z` in
+  [Chapter 11](11-quantum-information.md)), Dirac's `α_i` and `β`, `γ⁰ = β`, `γ^i = βα_i`, and `γ⁵`.
+- **Overloaded letters.** `γ` is a Berry phase ([Chapter 5](05-geometric-phases.md)) or a rate
+  ([Chapter 10](10-open-systems.md)), `Ω` a solid angle or a Rabi frequency, and `μ` a reduced
+  mass, a Yukawa inverse range ([Chapter 6](06-scattering.md)) or a Maslov index ([Chapter 7](07-wkb.md)).
 
 ### Phase and sign conventions
 
@@ -802,18 +806,21 @@ states each one where it enters.
   them by `(−1)^{j₁+j₂−J}`.
 - **The Wigner–Eckart theorem** divides by `√(2J′ + 1)` of the bra, so
   `⟨J‖J‖J⟩ = √(J(J+1)(2J+1))`. Sakurai and Napolitano divide by
-  `√(2J + 1)` of the ket, and Edmonds adds a phase and writes a 3j symbol.
-  Only quantities such as `|⟨…⟩|²` and energies compare across books.
+  `√(2J + 1)` of the ket; Edmonds writes a phase and a 3j symbol, which
+  defines the same reduced element as this book
+  ([§3.4.2](03-clebsch-gordan.md#342-reduced-matrix-elements-and-their-normalizations)).
+  Mixing conventions is safe only for quantities such as `|⟨…⟩|²` summed
+  into line strengths, and energies.
 - **Spherical components** of a vector operator are
   `V_{±1} = ∓(V_x ± iV_y)/√2` and `V₀ = V_z`.
 - **Qubits.** The computational basis has `σ_z|0⟩ = |0⟩`, so `|0⟩` is the
-  north pole of the Bloch ball. In Chapter 10 `|0⟩` is the ground state,
+  north pole of the Bloch ball. In [Chapter 10](10-open-systems.md) `|0⟩` is the ground state,
   and the jump operator `σ₋ = |0⟩⟨1|` takes `|1⟩` to `|0⟩`; it raises the
   eigenvalue of `σ_z`, so it is not the spin-lowering `S₋`. In a register,
   qubit 0 is the leftmost tensor factor, the most significant bit.
 - **The quantum Fourier transform** is `F_jk = e^{+2πijk/N}/√N`, the sign
   of NumPy's inverse FFT, so the checks compare it with `√N · ifft`.
-- **Relativity.** Chapter 12 follows Bjorken and Drell (1964): metric
+- **Relativity.** [Chapter 12](12-dirac.md) follows Bjorken and Drell (1964): metric
   `diag(1, −1, −1, −1)` and the Dirac representation unless the Weyl
   representation is named.
 
@@ -824,7 +831,7 @@ chapter program, never pseudocode. Arrays are indexed from 0, while the
 mathematics often counts from 1. A state vector is a one-dimensional
 array and a density matrix a square one; `expectation` accepts either.
 Eigenvectors are columns, with eigenvalues ascending and
-arbitrary phases, which is why Chapter 5 never sums phase differences of
+arbitrary phases, which is why [Chapter 5](05-geometric-phases.md) never sums phase differences of
 eigenvectors. Angular-momentum bases are ordered `m = j, j − 1, …, −j`, as
 in the quantum mechanics book. Superoperators act on density matrices
 flattened row by row, `ρ.reshape(-1)`, so that

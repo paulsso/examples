@@ -4,7 +4,7 @@ A symmetry is a change of point of view that the physics cannot detect. Rotate t
 
 Time reversal is the strangest of the symmetries, and the most useful. It cannot be represented by a unitary operator, as every other symmetry in this book is. It is *antiunitary*: it conjugates complex numbers as it acts. For a particle with half-integer spin its square is `−1`, so reversing time twice does not give back the state but its negative. From that minus sign follows Kramers' theorem: every energy level of a system with an odd number of electrons is at least doubly degenerate, whatever electric fields, crystal fields or spin–orbit forces act on it. Only a magnetic field can split such a pair. This one fact underlies paramagnetic salts, solid-state spin qubits and topological insulators.
 
-After this chapter you will be able to say why Wigner's theorem allows only unitary and antiunitary symmetries, build translations and rotations from their generators, turn a symmetry into a conservation law, a degeneracy or a selection rule, construct `Θ = exp(−iπJ_y/ħ)K` for any spin, prove Kramers' theorem, and avoid treating `Θ` as if it were the matrix inside it. Chapter 1 gave the states; this chapter gives the transformations that act on them. [Chapter 3](03-clebsch-gordan.md) continues with the rotation group, adding angular momenta and proving the Wigner–Eckart theorem; [Chapter 9](09-atomic-structure.md#92-atoms-in-a-magnetic-field) splits Kramers doublets with a magnetic field in real atoms (the Zeeman effect); Chapter 12 builds the Dirac equation, whose own parity and time-reversal operators follow the pattern set here.
+After this chapter you will be able to say why Wigner's theorem allows only unitary and antiunitary symmetries, build translations and rotations from their generators, turn a symmetry into a conservation law, a degeneracy or a selection rule, construct `Θ = exp(−iπJ_y/ħ)K` for any spin, prove Kramers' theorem, and avoid treating `Θ` as if it were the matrix inside it. [Chapter 1](01-density-operators.md) gave the states; this chapter gives the transformations that act on them. [Chapter 3](03-clebsch-gordan.md) continues with the rotation group, adding angular momenta and proving the Wigner–Eckart theorem; [Chapter 9](09-atomic-structure.md#92-atoms-in-a-magnetic-field) splits Kramers doublets with a magnetic field in real atoms (the Zeeman effect); [Chapter 12](12-dirac.md#1223-spin-helicity-and-total-angular-momentum) builds the Dirac equation, whose spinors share the `2π` sign behind `Θ² = −1`.
 
 The units are `ħ = 1` throughout: angular momenta in units of `ħ`, angles in radians, model Hamiltonians in arbitrary energy units; the grid examples use `ħ = m = ω = 1`, and the hydrogen matrix element is in atomic units. The operators come from the course module `aqm.py`. The program `book/examples/ch02.py` prints and checks every number below, and the notebook `notebooks/ch02-time-reversal.ipynb` plots the rotation characters, the level-spacing histograms and the level curves that this text describes in words.
 
@@ -18,7 +18,7 @@ A symmetry is a change of description that leaves every prediction unchanged. In
 
 #### Rays and Transition Probabilities
 
-A quantum state is a vector `|ψ⟩` in a Hilbert space, but not every feature of the vector is physical. Multiplying it by a phase, `|ψ⟩ → e^{iα}|ψ⟩`, changes no measurable number (the quantum mechanics book, §2.1.2). The physical state is the whole set `{e^{iα}|ψ⟩}` of phase multiples, called a *ray*; the density operator `|ψ⟩⟨ψ|` of Chapter 1 is a convenient name for it.
+A quantum state is a vector `|ψ⟩` in a Hilbert space, but not every feature of the vector is physical. Multiplying it by a phase, `|ψ⟩ → e^{iα}|ψ⟩`, changes no measurable number (the quantum mechanics book, §2.1.2). The physical state is the whole set `{e^{iα}|ψ⟩}` of phase multiples, called a *ray*; the density operator `|ψ⟩⟨ψ|` of [Chapter 1](01-density-operators.md#111-from-state-vectors-to-density-operators) is a convenient name for it.
 
 What experiments measure, in the end, are *transition probabilities*: prepare the system in state `ψ`, test whether it is in state `φ`, and count how often the answer is yes. The Born rule gives
 
@@ -62,9 +62,9 @@ and it replaces inner products by their complex conjugates,
 
     ⟨Aφ|Aψ⟩ = ⟨φ|ψ⟩* = ⟨ψ|φ⟩.
 
-The simplest antiunitary operator is complex conjugation `K` of the components in a chosen basis. Every antiunitary operator is a unitary matrix times `K`, `A = UK`, because `AK` is linear and preserves inner products (`K² = 1`). `K` depends on the basis, which matters in Sub chapter 2.3.
+The simplest antiunitary operator is complex conjugation `K` of the components in a chosen basis. Every antiunitary operator is a unitary matrix times `K`, `A = UK`, because `AK` is linear and preserves inner products (`K² = 1`). `K` depends on the basis, which matters in [Sub chapter 2.3](#23-time-reversal).
 
-**Wigner's theorem** (proved in his 1931 book; English edition Wigner 1959) says that every symmetry, in the sense of the previous topic, is implemented by an operator on vectors that is either unitary or antiunitary, and that the operator is unique up to an overall phase. The proof is a patient piece of geometry (a clean version is Bargmann (1964), and another is in the first volume of Weinberg's *The Quantum Theory of Fields*); what matters here is the conclusion. There is no third kind. The phase freedom is real: `U` and `e^{iα}U` produce the same map of rays, which is why a rotation by `2π` can give `−1` on spinors without contradiction (Section 2.1.2).
+**Wigner's theorem** (proved in his 1931 book; English edition Wigner 1959) says that every symmetry, in the sense of the previous topic, is implemented by an operator on vectors that is either unitary or antiunitary, and that the operator is unique up to an overall phase. The proof is a patient piece of geometry (a clean version is Bargmann (1964), and another is in the first volume of Weinberg's *The Quantum Theory of Fields*); what matters here is the conclusion. There is no third kind. The phase freedom is real: `U` and `e^{iα}U` produce the same map of rays, which is why a rotation by `2π` can give `−1` on spinors without contradiction ([§2.1.2](#212-generators-translations-and-rotations)).
 
 **Why continuous symmetries are unitary.** A symmetry that belongs to a continuous family, such as a rotation by angle `θ`, can be reached from the identity in small steps. Every member is the square of another member: a rotation by `θ` is two rotations by `θ/2`. Now square either kind of operator. A unitary squared is unitary. An antiunitary squared is linear, because the two conjugations cancel: `(UK)(UK)ψ = U(Uψ*)* = UU*ψ`, and `UU*` is a unitary matrix. So every member of a continuous family is unitary. Only *discrete* symmetries, ones that cannot be reached from the identity, have a chance to be antiunitary. Parity, a discrete symmetry, turns out to be unitary. Time reversal turns out to be antiunitary.
 
@@ -88,7 +88,7 @@ The conjugated states have the conjugate inner product. `K(cψ)` equals `c*Kψ`,
 
 <details><summary>Answer</summary>
 
-`|⟨Aφ|Aψ⟩|² = |⟨φ|ψ⟩*|² = |⟨φ|ψ⟩|²`. For the converse use the polarization identity. For any vectors, `‖φ + ψ‖² = ‖φ‖² + ‖ψ‖² + 2 Re⟨φ|ψ⟩` and `‖φ + iψ‖² = ‖φ‖² + ‖ψ‖² + 2 Re⟨φ|iψ⟩ = ‖φ‖² + ‖ψ‖² + 2 Im⟨φ|ψ⟩`. Apply `A`. Antilinearity gives `A(φ + ψ) = Aφ + Aψ` and `A(φ + iψ) = Aφ − iAψ`. Norm preservation then gives `Re⟨Aφ|Aψ⟩ = Re⟨φ|ψ⟩` from the first identity, and from the second, `‖Aφ − iAψ‖² = ‖Aφ‖² + ‖Aψ‖² − 2 Im⟨Aφ|Aψ⟩`, so `Im⟨Aφ|Aψ⟩ = −Im⟨φ|ψ⟩`. Together, `⟨Aφ|Aψ⟩ = ⟨φ|ψ⟩*`.
+`|⟨Aφ|Aψ⟩|² = |⟨φ|ψ⟩*|² = |⟨φ|ψ⟩|²`. For the converse use the polarization identity. For any vectors, `‖φ + ψ‖² = ‖φ‖² + ‖ψ‖² + 2 Re⟨φ|ψ⟩` and `‖φ + iψ‖² = ‖φ‖² + ‖ψ‖² + 2 Re⟨φ|iψ⟩ = ‖φ‖² + ‖ψ‖² − 2 Im⟨φ|ψ⟩`. Apply `A`. Antilinearity gives `A(φ + ψ) = Aφ + Aψ` and `A(φ + iψ) = Aφ − iAψ`. Norm preservation then gives `Re⟨Aφ|Aψ⟩ = Re⟨φ|ψ⟩` from the first identity, and from the second, `‖Aφ − iAψ‖² = ‖Aφ‖² + ‖Aψ‖² + 2 Im⟨Aφ|Aψ⟩`, so `Im⟨Aφ|Aψ⟩ = −Im⟨φ|ψ⟩`. Together, `⟨Aφ|Aψ⟩ = ⟨φ|ψ⟩*`.
 
 </details>
 
@@ -154,7 +154,7 @@ Now insert the operator expansions `R_k(ε) = 1 − iεJ_k − ε²J_k²/2 + …
 
 The commutation relations are the composition law of rotations in infinitesimal form, obeyed by anything that represents rotations: orbital wave functions, spinors, polarizations. That is why the ladder analysis of the quantum mechanics book, §9.1.2, and its spectrum `j = 0, ½, 1, …` belong to rotations themselves.
 
-The module's `angular_momentum_matrices(j)` builds `(J_x, J_y, J_z)` in the basis `m = j, j − 1, …, −j` with the Condon–Shortley convention of the quantum mechanics book, §9.1.3: `J_±` have real non-negative elements, so `J_x = (J_+ + J_−)/2` is real and `J_y = (J_+ − J_−)/2i` is imaginary. That reality pattern will matter in Section 2.3.2. `rotation_operator(j, axis, angle)` exponentiates `−iθ n·J` with SciPy's matrix exponential:
+The module's `angular_momentum_matrices(j)` builds `(J_x, J_y, J_z)` in the basis `m = j, j − 1, …, −j` with the Condon–Shortley convention of the quantum mechanics book, §9.1.3: `J_±` have real non-negative elements, so `J_x = (J_+ + J_−)/2` is real and `J_y = (J_+ − J_−)/2i` is imaginary. That reality pattern will matter in [§2.3.2](#232-time-reversal-with-spin). `rotation_operator(j, axis, angle)` exponentiates `−iθ n·J` with SciPy's matrix exponential:
 
 ```python
 def rotation_operator(j, axis, angle):
@@ -407,7 +407,7 @@ On the grid (1200 points, box of length 24) Example 2.9 finds `|⟨0|x|1⟩| = 0
 
 <details><summary>Answer</summary>
 
-Conjugate `[x, p] = i` by `Π`: `[ΠxΠ, ΠpΠ] = ΠiΠ = i` (unitary, so it passes `i` through). With `ΠxΠ = −x` this is `[x, −ΠpΠ] = i`, so `−ΠpΠ` satisfies the same commutator as `p` and differs from it by a function `f(x)`. The extra requirement that `Π` maps the free Hamiltonian `p²/2` to itself (space is inversion symmetric) gives `f = 0`, so `ΠpΠ = −p`. Then `ΠLΠ = (ΠrΠ) × (ΠpΠ) = (−r) × (−p) = L`. Contrast time reversal in Sub chapter 2.3: there `x` is kept, `p` flips, and the commutator can only be saved by conjugating `i`.
+Conjugate `[x, p] = i` by `Π`: `[ΠxΠ, ΠpΠ] = ΠiΠ = i` (unitary, so it passes `i` through). With `ΠxΠ = −x` this is `[x, −ΠpΠ] = i`, so `−ΠpΠ` satisfies the same commutator as `p` and differs from it by a function `f(x)`. The extra requirement that `Π` maps the free Hamiltonian `p²/2` to itself (space is inversion symmetric) gives `f = 0`, so `ΠpΠ = −p`. Then `ΠLΠ = (ΠrΠ) × (ΠpΠ) = (−r) × (−p) = L`. Contrast time reversal in [Sub chapter 2.3](#23-time-reversal): there `x` is kept, `p` flips, and the commutator can only be saved by conjugating `i`.
 
 </details>
 
@@ -510,7 +510,7 @@ Orbital angular momentum `r × p` has one even and one odd factor, so it flips, 
 
 #### Angular Momentum Must Flip
 
-In the `|j m⟩` basis with the Condon–Shortley convention, `J_x` and `J_z` are real matrices and `J_y` is imaginary (Section 2.1.2). Complex conjugation therefore flips `J_y` only:
+In the `|j m⟩` basis with the Condon–Shortley convention, `J_x` and `J_z` are real matrices and `J_y` is imaginary ([§2.1.2](#212-generators-translations-and-rotations)). Complex conjugation therefore flips `J_y` only:
 
     K (J_x, J_y, J_z) K = (J_x, −J_y, J_z).
 
@@ -631,7 +631,7 @@ If `Θ² = −1`, the left side is `−⟨ψ|Θψ⟩`. A number equal to its own
 
     ⟨ψ|Θψ⟩ = 0    for every ψ.
 
-So `Θψ` is never a multiple of `ψ`. Now suppose `[H, Θ] = 0` and `Hψ = Eψ`. Then `H(Θψ) = ΘHψ = ΘEψ = E Θψ`, because `E` is real. The state `Θψ` has the same energy and is orthogonal to `ψ`. **Every level of a time-reversal-invariant system with `Θ² = −1`, that is with an odd number of electrons, is at least doubly degenerate.** The states `ψ, Θψ` form a *Kramers doublet*. Compare Section 2.2.1, where a group of operators (`S_±`) carried a state to its partners and breaking the group broke the degeneracy. Here one antiunitary operator does it, and electric fields, crystal fields of any symmetry and spin–orbit coupling, all T-even, cannot split the doublet. The protection depends on no size, only on a sign.
+So `Θψ` is never a multiple of `ψ`. Now suppose `[H, Θ] = 0` and `Hψ = Eψ`. Then `H(Θψ) = ΘHψ = ΘEψ = E Θψ`, because `E` is real. The state `Θψ` has the same energy and is orthogonal to `ψ`. **Every level of a time-reversal-invariant system with `Θ² = −1`, that is with an odd number of electrons, is at least doubly degenerate.** The states `ψ, Θψ` form a *Kramers doublet*. Compare [§2.2.1](#221-noethers-theorem-in-quantum-mechanics), where a group of operators (`S_±`) carried a state to its partners and breaking the group broke the degeneracy. Here one antiunitary operator does it, and electric fields, crystal fields of any symmetry and spin–orbit coupling, all T-even, cannot split the doublet. The protection depends on no size, only on a sign.
 
 **Example 2.16** (Θv is orthogonal to v). The program draws 1000 random unit vectors (seed 3) for three systems with `Θ² = −1` and two with `Θ² = +1`, and records `|⟨v|Θv⟩|`:
 
@@ -645,7 +645,7 @@ max and min of |<v|Theta v>| over 1000 random unit vectors (seed 3):
   2 spins 1/2  Theta^2 = +1: max 0.9936, min 0.0226
 ```
 
-For `Θ² = −1` the overlap is zero to rounding: Kramers' theorem before any Hamiltonian appears. For `Θ² = +1` it takes all values from nearly 0 to nearly 1; such systems have vectors with `Θv = v` (Section 2.4.2).
+For `Θ² = −1` the overlap is zero to rounding: Kramers' theorem before any Hamiltonian appears. For `Θ² = +1` it takes all values from nearly 0 to nearly 1; such systems have vectors with `Θv = v` ([§2.4.2](#242-integer-spin-no-protection)).
 
 #### Kramers Pairs in Random Hamiltonians
 
@@ -864,7 +864,7 @@ The counts `36, 21, 15` match the table, and the blocks are quaternion-real to r
 
 <details><summary>Answer</summary>
 
-If `Θψ = λψ` with `ψ ≠ 0`, then `Θ²ψ = Θ(λψ) = λ*Θψ = λ*λψ = |λ|²ψ`. With `Θ² = −1` this says `−ψ = |λ|²ψ`, impossible since `|λ|² ≥ 0`. For the phase: `Θ(e^{iα}ψ) = e^{−iα}λψ = (e^{−2iα}λ)(e^{iα}ψ)`, so the vector `e^{iα}ψ`, which represents the same ray, has eigenvalue `e^{−2iα}λ`. Choosing `α = arg(λ)/2` makes the eigenvalue `|λ|`, which is why the invariant vectors of Section 2.4.2 could be chosen with eigenvalue exactly 1. Example 2.22 finds the phase `−0.8` for `α = 0.4`.
+If `Θψ = λψ` with `ψ ≠ 0`, then `Θ²ψ = Θ(λψ) = λ*Θψ = λ*λψ = |λ|²ψ`. With `Θ² = −1` this says `−ψ = |λ|²ψ`, impossible since `|λ|² ≥ 0`. For the phase: `Θ(e^{iα}ψ) = e^{−iα}λψ = (e^{−2iα}λ)(e^{iα}ψ)`, so the vector `e^{iα}ψ`, which represents the same ray, has eigenvalue `e^{−2iα}λ`. Choosing `α = arg(λ)/2` makes the eigenvalue `|λ|`, which is why the invariant vectors of [§2.4.2](#242-integer-spin-no-protection) could be chosen with eigenvalue exactly 1. Example 2.22 finds the phase `−0.8` for `α = 0.4`.
 
 </details>
 

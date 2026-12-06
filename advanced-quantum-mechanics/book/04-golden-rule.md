@@ -6,7 +6,7 @@ The answer comes in three layers. The *interaction picture* strips off the known
 
 The chapter spends as much effort on where the golden rule fails as on where it works. A level coupled to a ladder of 801 states, solved exactly, shows every regime in one run: a quadratic loss before any rate exists, exponential decay at the golden-rule rate (to 0.7%, and to `10⁻⁵` once the band edges are accounted for), and a revival at the Heisenberg time. Two applications in real units close the chapter: tritium β decay, which changes the nuclear charge faster than the electron can follow (the *sudden* limit), and spontaneous emission, which gives the 1.60 ns lifetime of hydrogen's 2p state.
 
-After this chapter you will be able to use the Dyson series, compute first-order transition probabilities and judge when they can be trusted, derive the golden rule and test its conditions, compute sudden-limit probabilities, and calculate an Einstein `A` coefficient. The chapter prepares three later ones: the adiabatic limit of [Chapter 5](05-geometric-phases.md#51-the-adiabatic-theorem) is the opposite of the sudden one, the Born approximation of Chapter 6 is the golden rule for scattering, and the decay rates of [Chapter 10](10-open-systems.md#102-the-lindblad-master-equation) are golden-rule rates promoted to a master equation. Model calculations use `ħ = 1`, so energies and frequencies are the same numbers; [§4.4.1](#441-the-sudden-limit) uses atomic units and [§4.4.2](#442-spontaneous-emission) SI units. The program `book/examples/ch04.py` produces and checks every number quoted below, and the notebook `notebooks/ch04-golden-rule.ipynb` draws the figures described in words.
+After this chapter you will be able to use the Dyson series, compute first-order transition probabilities and judge when they can be trusted, derive the golden rule and test its conditions, compute sudden-limit probabilities, and calculate an Einstein `A` coefficient. The chapter prepares three later ones: the adiabatic limit of [Chapter 5](05-geometric-phases.md#51-the-adiabatic-theorem) is the opposite of the sudden one, the Born approximation of [Chapter 6](06-scattering.md#621-scattering-as-a-fourier-transform) is the golden rule for scattering, and the decay rates of [Chapter 10](10-open-systems.md#102-the-lindblad-master-equation) are golden-rule rates promoted to a master equation. Model calculations use `ħ = 1`, so energies and frequencies are the same numbers; [§4.4.1](#441-the-sudden-limit) uses atomic units and [§4.4.2](#442-spontaneous-emission) SI units. The program `book/examples/ch04.py` produces and checks every number quoted below, and the notebook `notebooks/ch04-golden-rule.ipynb` draws the figures described in words.
 
 ## 4.1 The Interaction Picture and the Dyson Series
 
@@ -135,7 +135,7 @@ where the estimate keeps the part of the inner integral that cancels the outer p
     c_f⁽¹⁾(t) = −iλ∫₀ᵗ e^{it′}dt′ = −λ(e^{it} − 1),
     c_i⁽²⁾(t) = −λ² ∫₀ᵗ dt₁ e^{−it₁} (e^{it₁} − 1)/i = iλ²t − λ²(1 − e^{−it}).
 
-The secular term `iλ²t` is `−iE⁽²⁾t` with `E⁽²⁾ = −λ²`, the shift that Example 11.1 of the first course found. The program compares the truncated series with the exact `U_I = e^{iH₀t}e^{−iHt}` at `t = 10`, halving `λ` twice:
+The secular term `iλ²t` is `−iE⁽²⁾t` with `E⁽²⁾ = −λ²`, the shift that the quantum mechanics book's Example 11.1 found. The program compares the truncated series with the exact `U_I = e^{iH₀t}e^{−iHt}` at `t = 10`, halving `λ` twice:
 
 ```text
 --- Example 4.3: The Dyson series order by order
@@ -220,7 +220,7 @@ The probability oscillates between 0 and `4|V_fi|²/(ħω_fi)²` with the Bohr p
 
 The formula is the module's `first_order_transition_probability(coupling, detuning, t)` with detuning `ω_fi`: a constant coupling is a harmonic perturbation of frequency zero.
 
-**Example 4.5** (A constant coupling switched on at t = 0). For `H = [[0, 0.05], [0.05, 1]]`, the exact answer is the two-level formula of the first course (§7.4.1 there): a static coupling `λ` with energy difference 1 is a Rabi problem with detuning 1, `P = (4λ²/(1 + 4λ²)) sin²(√(1 + 4λ²) t/2)`. The program compares it with first order at the first three half periods:
+**Example 4.5** (A constant coupling switched on at t = 0). For `H = [[0, 0.05], [0.05, 1]]`, the exact answer is the two-level formula of the quantum mechanics book, §7.4.1: a static coupling `λ` with energy difference 1 is a Rabi problem with detuning 1, `P = (4λ²/(1 + 4λ²)) sin²(√(1 + 4λ²) t/2)`. The program compares it with first order at the first three half periods:
 
 ```text
 --- Example 4.5: A constant coupling switched on at t = 0

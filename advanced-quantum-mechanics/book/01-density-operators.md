@@ -72,7 +72,7 @@ rho = [[0.750000, 0.150000-0.100000i], [0.150000+0.100000i, 0.250000]]
   <sigma_z>: sum_k p_k <psi_k|s|psi_k> = 0.500000, Tr(rho s) = 0.500000
 ```
 
-By hand, `ρ_00 = 0.5 + 0.3·½ + 0.2·½ = 0.75`, and `ρ_01` collects `0.3·½` from `|+⟩` and `0.2·(−i/2)` from `|+i⟩`. Five independent real numbers (three states, three weights summing to 1) have been compressed into the three that a 2 × 2 Hermitian matrix of unit trace holds.
+By hand, `ρ_00 = 0.5 + 0.3·½ + 0.2·½ = 0.75`, and `ρ_01` collects `0.3·½` from `|+⟩` and `0.2·(−i/2)` from `|+i⟩`. Eight independent real numbers (two for each of the three pure states, two for the three weights summing to 1) have been compressed into the three that a 2 × 2 Hermitian matrix of unit trace holds.
 
 #### The Three Defining Properties
 
@@ -198,7 +198,7 @@ with a real **Bloch vector** `r`. Hermiticity and trace are built in; positivity
 
 So `ρ ≥ 0` if and only if `|r| ≤ 1`: the qubit states fill the unit **Bloch ball**. The pure states, with eigenvalues 1 and 0, form the surface, the Bloch sphere of the quantum mechanics book, §8.3.1; `I/2` is the centre. Both measures of mixedness depend only on the depth: `Tr ρ² = (1 + |r|²)/2`, and `S` is the binary entropy of `(1 + |r|)/2`. The module converts with `bloch_vector` and `density_from_bloch`, and the notebook plots both measures along a radius.
 
-**Example 1.6** (A qubit with Bloch vector (0.3, 0, 0.4)). This is THEORY.md's first exercise. `|r| = √(0.09 + 0.16) = 0.5`, so the purity is `(1 + 0.25)/2 = 0.625`, the eigenvalues are `(1 ± 0.5)/2 = 0.75, 0.25`, and `S = 0.215762 + 0.346574 = 0.5623351` nats:
+**Example 1.6** (A qubit with Bloch vector (0.3, 0, 0.4)). This is Exercise 1 of the course's theory companion. `|r| = √(0.09 + 0.16) = 0.5`, so the purity is `(1 + 0.25)/2 = 0.625`, the eigenvalues are `(1 ± 0.5)/2 = 0.75, 0.25`, and `S = 0.215762 + 0.346574 = 0.5623351` nats:
 
 ```text
 --- Example 1.6: A qubit with Bloch vector (0.3, 0, 0.4)
@@ -211,7 +211,7 @@ The state sits halfway between centre and surface, a little less random than a f
 
 #### Convexity: Mixtures Are Chords
 
-The Bloch vector is linear in `ρ`: if `ρ = wρ_1 + (1 − w)ρ_2` then `r = wr_1 + (1 − w)r_2`. A mixture of two states lies on the straight chord between them, nearer the one with the larger weight, like the balance point of a lever. The state space is therefore **convex**. A point of a convex set that is not a mixture of two other points is *extreme*; in the Bloch ball the extreme points are the surface, the pure states. An interior point lies on many chords and is a mixture in many ways, which is the geometric root of Sub chapter 1.2. In every dimension the states form a convex set whose extreme points are the pure states (Exercise 1.6), but for `d ≥ 3` the set is not a ball.
+The Bloch vector is linear in `ρ`: if `ρ = wρ_1 + (1 − w)ρ_2` then `r = wr_1 + (1 − w)r_2`. A mixture of two states lies on the straight chord between them, nearer the one with the larger weight, like the balance point of a lever. The state space is therefore **convex**. A point of a convex set that is not a mixture of two other points is *extreme*; in the Bloch ball the extreme points are the surface, the pure states. An interior point lies on many chords and is a mixture in many ways, which is the geometric root of [Sub chapter 1.2](#12-mixtures-ensembles-and-their-ambiguity). In every dimension the states form a convex set whose extreme points are the pure states (Exercise 1.6), but for `d ≥ 3` the set is not a ball.
 
 **Example 1.7** (Mixtures lie on chords). Mix `|0⟩` (Bloch vector `ẑ`) and `|+⟩` (Bloch vector `x̂`) with weights `1 − w` and `w`:
 
@@ -280,7 +280,7 @@ A qubit whose surroundings respond differently to `|0⟩` and `|1⟩` acquires a
 
     ρ(λ) = [[½, λ/2], [λ/2, ½]],     r = (λ, 0, 0),     Tr ρ² = (1 + λ²)/2,
 
-and the Bloch vector shrinks along `x` toward the centre. The book's image for decoherence fits: a whisper lost in a crowd. The phase relation is a whisper between the two components, each random kick from the environment one more voice in the crowd; the populations, the loud part of the signal, are still heard perfectly.
+and the Bloch vector shrinks along `x` toward the centre. A picture this book returns to in [Chapter 10](10-open-systems.md#1031-relaxation-and-dephasing-of-a-qubit) fits: a whisper lost in a crowd. The phase relation is a whisper between the two components, each random kick from the environment one more voice in the crowd; the populations, the loud part of the signal, are still heard perfectly.
 
 **Example 1.9** (Dephasing shrinks the coherence). The off-diagonal elements of `|+⟩⟨+|` are scaled by `λ = 1, 0.6, 0.2, 0`. The eigenvalues are `(1 ± λ)/2`, so the entropy is the binary entropy of `(1 + λ)/2`:
 
@@ -495,7 +495,7 @@ with orthonormal `|a_k⟩ = Σ_i U_ik |i⟩` and `|b_k⟩ = Σ_j V_jk* |j⟩`. T
 
 The reduced states follow at once: `ρ_A = cc† = U(ss†)U†` and `ρ_B = (c†c)*`, so both have the eigenvalues `s_k²`. The two halves of a pure state are always equally mixed, whatever their dimensions. The state is a product `|a⟩|b⟩` if and only if its Schmidt rank is 1; rank 2 or more defines an entangled pure state. Entanglement is not always visible in the components: `(|00⟩ + |01⟩ + |10⟩ + |11⟩)/2` has four terms but is `|+⟩|+⟩`, with rank 1. The module's `schmidt_decomposition` is a reshape followed by `np.linalg.svd`.
 
-**Example 1.16** (The golden-ratio state (|00⟩ + |01⟩ + |10⟩)/√3). This is THEORY.md's third exercise. The coefficient matrix is `c = [[1, 1], [1, 0]]/√3`, so `ρ_A = cc† = [[2, 1], [1, 1]]/3`, with `λ² − λ + 1/9 = 0` and `λ = (3 ± √5)/6 = 0.872678, 0.127322`. With the golden ratio `φ = (1 + √5)/2`, for which `φ² = φ + 1 = (3 + √5)/2`, these are `φ²/3` and `1/(3φ²)`. So `s_1 = φ/√3 = 0.9341724`, `s_2 = 1/(φ√3) = 0.3568221`, and the entanglement entropy (next topic) is `0.3812641` nats:
+**Example 1.16** (The golden-ratio state (|00⟩ + |01⟩ + |10⟩)/√3). This is Exercise 3 of the course's theory companion. The coefficient matrix is `c = [[1, 1], [1, 0]]/√3`, so `ρ_A = cc† = [[2, 1], [1, 1]]/3`, with `λ² − λ + 1/9 = 0` and `λ = (3 ± √5)/6 = 0.872678, 0.127322`. With the golden ratio `φ = (1 + √5)/2`, for which `φ² = φ + 1 = (3 + √5)/2`, these are `φ²/3` and `1/(3φ²)`. So `s_1 = φ/√3 = 0.9341724`, `s_2 = 1/(φ√3) = 0.3568221`, and the entanglement entropy (next topic) is `0.3812641` nats:
 
 ```text
 --- Example 1.16: The golden-ratio state (|00> + |01> + |10>)/sqrt 3
@@ -533,7 +533,7 @@ which is `1/3 + 1/4 − 1/4 = 1/3` nats for two qubits.
   fraction with S_E < 0.01 nats: 0.0080
 ```
 
-The entropy is already 0.6 bit at `θ = π/8`, a quarter of the way in angle, because the binary entropy is steep near 0. The sample mean agrees with Page's `1/3` within its standard error, and fewer than one random state in a hundred has less than 0.01 nat of entanglement: random states are entangled. The notebook plots the histogram.
+The entropy is already 0.6 bit at `θ = π/8`, halfway in angle, because the binary entropy is steep near 0. The sample mean agrees with Page's `1/3` within its standard error, and fewer than one random state in a hundred has less than 0.01 nat of entanglement: random states are entangled. The notebook plots the histogram.
 
 #### Mixed-State Entanglement: the Peres Test
 
@@ -545,7 +545,7 @@ The test case is the **Werner state**, the singlet in white noise:
 
 Its eigenvalues are `(1 + 3p)/4` on the singlet and `(1 − p)/4` on the three triplet states, so `Tr ρ_W² = ((1 + 3p)² + 3(1 − p)²)/16 = (1 + 3p²)/4`. Its partial transpose has eigenvalues `(1 + p)/4` three times and `(1 − 3p)/4` once (Exercise 1.14), negative for `p > 1/3`.
 
-**Example 1.18** (The Werner state and the Peres test). This is THEORY.md's seventh exercise. At `p = ½` the purity is `(1 + 3/4)/4 = 0.4375` and the smallest partial-transpose eigenvalue `(1 − 3/2)/4 = −0.125`:
+**Example 1.18** (The Werner state and the Peres test). This is Exercise 7 of the course's theory companion. At `p = ½` the purity is `(1 + 3/4)/4 = 0.4375` and the smallest partial-transpose eigenvalue `(1 − 3/2)/4 = −0.125`:
 
 ```text
 --- Example 1.18: The Werner state and the Peres test
@@ -609,7 +609,7 @@ The first purification is `√(3/4)|00⟩ + √(1/4)|11⟩`, up to the signs `ei
 
 A unitary on the ancilla changes `|Ψ⟩` but not `ρ`, as in Example 1.15. Conversely, any two purifications of `ρ` on the same ancilla satisfy `|Ψ_2⟩ = (I ⊗ U_R)|Ψ_1⟩`; this is the HJW theorem in another form. Measuring the ancilla of `Σ_j √q_j |φ_j⟩|j⟩_R` in the basis `|j⟩_R` leaves the system in `|φ_j⟩` with probability `q_j`. Every purification read in some ancilla basis is an ensemble, and rotating the ancilla first is the unitary mixing of [§1.2.2](01-density-operators.md#122-one-density-operator-many-ensembles).
 
-**Example 1.20** (Two purifications differ by a Hadamard on the ancilla). This is THEORY.md's fourth exercise. Take `|Ψ_1⟩ = √(3/4)|00⟩ + √(1/4)|11⟩` and `|Ψ_2⟩ = (|a⟩|0⟩ + |b⟩|1⟩)/√2` with the states of Example 1.10. Expanding,
+**Example 1.20** (Two purifications differ by a Hadamard on the ancilla). This is Exercise 4 of the course's theory companion. Take `|Ψ_1⟩ = √(3/4)|00⟩ + √(1/4)|11⟩` and `|Ψ_2⟩ = (|a⟩|0⟩ + |b⟩|1⟩)/√2` with the states of Example 1.10. Expanding,
 
     |Ψ_2⟩ = (√3/(2√2))|0⟩(|0⟩ + |1⟩) + (1/(2√2))|1⟩(|0⟩ − |1⟩) = √(3/4)|0⟩|+⟩ + √(1/4)|1⟩|−⟩ = (I ⊗ H)|Ψ_1⟩.
 
@@ -754,7 +754,7 @@ Each element has eigenvalues 0 and `2/3`: two thirds of a projector. Even when t
 
 Orthogonal projectors have orthogonal ranges whose dimensions add up to `d`, so a projective measurement on `ℂ^d` has at most `d` non-zero outcomes. The trine has three on `ℂ²`. Nor is it a projective measurement with relabelled outcomes: any processing of a two-outcome measurement along `m` gives probabilities that depend on `r` only through `r·m`, whereas the trine's probabilities determine the whole `x–z` part of `r`.
 
-**Example 1.24** (Three outcomes on the state |+⟩). This is THEORY.md's fifth exercise. For `|+⟩`, `r = x̂` and `r·n_k = sin θ_k`, so `p_k = (1 + sin θ_k)/3 = 1/3, 0.622008, 0.044658`. Two mixed inputs test the general formula:
+**Example 1.24** (Three outcomes on the state |+⟩). This is Exercise 5 of the course's theory companion. For `|+⟩`, `r = x̂` and `r·n_k = sin θ_k`, so `p_k = (1 + sin θ_k)/3 = 1/3, 0.622008, 0.044658`. Two mixed inputs test the general formula:
 
 ```text
 --- Example 1.24: Three outcomes on the state |+>
@@ -837,7 +837,7 @@ in bits, computed by the module's `povm_mutual_information`. The quantum limit i
 
 For pure states `χ = S(ρ̄)`, so one qubit never conveys more than one bit. The largest `I(X;Y)` over all measurements, the *accessible information*, can lie strictly below `χ`.
 
-**Example 1.27** (How much a measurement learns about the trine). This is THEORY.md's sixth exercise. The average state is `ρ̄ = Σ_k (I + n_k·σ)/6 = I/2`, so `χ = 1` bit. For the trine, the rows of Example 1.25's table are `(2/3, 1/6, 1/6)` up to order and the outcomes are uniform, so with `log₂(3/2) = log₂ 3 − 1` and `log₂ 6 = log₂ 3 + 1`,
+**Example 1.27** (How much a measurement learns about the trine). This is Exercise 6 of the course's theory companion. The average state is `ρ̄ = Σ_k (I + n_k·σ)/6 = I/2`, so `χ = 1` bit. For the trine, the rows of Example 1.25's table are `(2/3, 1/6, 1/6)` up to order and the outcomes are uniform, so with `log₂(3/2) = log₂ 3 − 1` and `log₂ 6 = log₂ 3 + 1`,
 
     I = log₂ 3 − (2/3)(log₂ 3 − 1) − (1/3)(log₂ 3 + 1) = 2/3 − 1/3 = 1/3 bit.
 

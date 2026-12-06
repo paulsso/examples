@@ -4,9 +4,9 @@ An electron in a hydrogen `2p` orbital carries two angular momenta at once: the 
 
 The second half turns the coefficients from bookkeeping into a physical law. Operators, like states, carry angular momentum: a position, a dipole moment, a quadrupole tensor transform under rotations in definite ways, and the **Wigner–Eckart theorem** says that all their matrix elements between two multiplets are one number times a Clebsch–Gordan coefficient. Every selection rule of atomic and nuclear spectroscopy follows, and so does the **projection theorem**: inside one multiplet every vector operator acts like `J`. Its first application is the Landé `g`-factor of the anomalous Zeeman effect.
 
-After this chapter you will be able to construct coupled states by hand and by machine, use Clebsch–Gordan tables and 3j symbols, recognize tensor operators, reduce blocks of matrix elements to reduced matrix elements, predict forbidden transitions, compute Landé factors and Zeeman shifts, and spot the three conventions whose silent mixing produces sign errors. The chapter builds on the angular momentum of the quantum mechanics book, Chapter 9, and on the rotations ([§2.1.2](02-time-reversal.md#212-generators-translations-and-rotations)) and parity ([§2.2.2](02-time-reversal.md#222-parity)) of Chapter 2. [Chapter 4](04-golden-rule.md#442-spontaneous-emission) uses it for the angular factors of dipole transitions, [Chapter 9](09-atomic-structure.md) for fine structure, Zeeman and hyperfine effects, and [Chapter 12](12-dirac.md#1223-spin-helicity-and-total-angular-momentum), where only the total `J = L + Σ/2` of the Dirac electron is conserved.
+After this chapter you will be able to construct coupled states by hand and by machine, use Clebsch–Gordan tables and 3j symbols, recognize tensor operators, reduce blocks of matrix elements to reduced matrix elements, predict forbidden transitions, compute Landé factors and Zeeman shifts, and spot the three conventions whose silent mixing produces sign errors. The chapter builds on the angular momentum of the quantum mechanics book, Chapter 9, and on the rotations ([§2.1.2](02-time-reversal.md#212-generators-translations-and-rotations)) and parity ([§2.2.2](02-time-reversal.md#222-parity)) of [Chapter 2](02-time-reversal.md). [Chapter 4](04-golden-rule.md#442-spontaneous-emission) uses it for the angular factors of dipole transitions, [Chapter 9](09-atomic-structure.md) for fine structure, Zeeman and hyperfine effects, and [Chapter 12](12-dirac.md#1223-spin-helicity-and-total-angular-momentum), where only the total `J = L + Σ/2` of the Dirac electron is conserved.
 
-Angular momenta are in units of `ħ`: `J_z` has eigenvalues `m`, `J²` has `j(j + 1)`. The Zeeman shifts of Sub chapter 3.3 are in GHz, with CODATA constants. The module `aqm.py` provides `coupled_basis`, `clebsch_gordan`, `wigner_3j`, `spherical_components`, `lande_g_factor` and `bohr_magneton_frequency`; the program `book/examples/ch03.py` checks every number below against a hand calculation, a closed form or Racah's formula. The notebook `notebooks/ch03-clebsch-gordan.ipynb` draws the tables and the Zeeman pattern.
+Angular momenta are in units of `ħ`: `J_z` has eigenvalues `m`, `J²` has `j(j + 1)`. The Zeeman shifts of [Sub chapter 3.3](#33-tensor-operators-and-the-wignereckart-theorem) are in GHz, with CODATA constants. The module `aqm.py` provides `coupled_basis`, `clebsch_gordan`, `wigner_3j`, `spherical_components`, `lande_g_factor` and `bohr_magneton_frequency`; the program `book/examples/ch03.py` checks every number below against a hand calculation, a closed form or Racah's formula. The notebook `notebooks/ch03-clebsch-gordan.ipynb` draws the tables and the Zeeman pattern.
 
 ## 3.1 Two Bases for One Space
 
@@ -104,7 +104,7 @@ Drawn as a bar chart against `M`, `n(M)` is a symmetric trapezoid. Each multiple
 
 <details><summary>Answer</summary>
 
-`J = 3, 2, 1, 0`, and `7 + 5 + 3 + 1 = 16`. For three spins, `1 ⊗ ½ = 3/2 ⊕ ½` and `0 ⊗ ½ = ½`: `S = 3/2` once and `S = ½` twice, `4 + 2 + 2 = 8`. The program finds the `S²` eigenvalue `15/4` four times and `3/4` four times. The two doublets are told apart by `S₁₂`, an extra label of the kind written `α` in Sub chapter 3.3.
+`J = 3, 2, 1, 0`, and `7 + 5 + 3 + 1 = 16`. For three spins, `1 ⊗ ½ = 3/2 ⊕ ½` and `0 ⊗ ½ = ½`: `S = 3/2` once and `S = ½` twice, `4 + 2 + 2 = 8`. The program finds the `S²` eigenvalue `15/4` four times and `3/4` four times. The two doublets are told apart by `S₁₂`, an extra label of the kind written `α` in [Sub chapter 3.3](#33-tensor-operators-and-the-wignereckart-theorem).
 
 </details>
 
@@ -219,7 +219,7 @@ so `b = −c` and `a = −b`. Normalizing with `a > 0` (Condon–Shortley), `|0 
 
 <details><summary>Answer</summary>
 
-`P` commutes with `J`, so it acts on each multiplet as one sign. `P|J M⟩ = Σ ⟨j m₁; j m₂|J M⟩ |m₂⟩|m₁⟩`, and by the swap rule of Sub chapter 3.4, `⟨j m₂; j m₁|J M⟩ = (−1)^{2j−J}⟨j m₁; j m₂|J M⟩`, so relabelling the sum gives `(−1)^{2j−J}|J M⟩`. For `1 ⊗ 1` the program finds `+1, −1, +1` for `J = 2, 1, 0`, as Exercise 3.5's states show. Two spin-1 bosons in one orbital need a symmetric spin state, so their total spin is 2 or 0.
+`P` commutes with `J`, so it acts on each multiplet as one sign. `P|J M⟩ = Σ ⟨j m₁; j m₂|J M⟩ |m₂⟩|m₁⟩`, and by the swap rule of [§3.4.1](#341-phases-of-the-coefficients), `⟨j m₂; j m₁|J M⟩ = (−1)^{2j−J}⟨j m₁; j m₂|J M⟩`, so relabelling the sum gives `(−1)^{2j−J}|J M⟩`. For `1 ⊗ 1` the program finds `+1, −1, +1` for `J = 2, 1, 0`, as Exercise 3.5's states show. Two spin-1 bosons in one orbital need a symmetric spin state, so their total spin is 2 or 0.
 
 </details>
 
@@ -508,7 +508,7 @@ all 3j symbols with j1, j2, j3 <= 2: 303 symbols
   max change under cyclic permutations < 1e-13; odd permutations and m -> -m give (-1)^(j1+j2+j3) times the symbol: deviation < 1e-13
 ```
 
-A permuted symbol reads a different table (`j₂ ⊗ j₃` instead of `j₁ ⊗ j₂`), so these tests check relations *between* tables, which no single table's orthogonality can. The odd-permutation rule contains the swap rule of Sub chapter 3.4.
+A permuted symbol reads a different table (`j₂ ⊗ j₃` instead of `j₁ ⊗ j₂`), so these tests check relations *between* tables, which no single table's orthogonality can. The odd-permutation rule contains the swap rule of [§3.4.1](#341-phases-of-the-coefficients).
 
 #### Orthogonality of the 3j Symbols
 
@@ -653,7 +653,7 @@ Wigner-Eckart for L on (l=1) x (s=1/2): <J'||L||J> = (1.5,1.5) +2.581989, (1.5,0
   projection theorem <1/2||L||1/2> = (4/3) sqrt(J(J+1)(2J+1)) = 1.632993
 ```
 
-The 108 elements of the three `L_q` collapse to four numbers. In the `J = 3/2` block, 10 of 48 elements are allowed, all predicted by one number. The diagonal values are the projection theorem's `(2/3)√15` and `(4/3)√(3/2)` (Section 3.3.3); the off-diagonal blocks differ only in sign, as hermiticity requires in this normalization (Exercise 3.28).
+The 108 elements of the three `L_q` collapse to four numbers. In the `J = 3/2` block, 10 of 48 elements are allowed, all predicted by one number. The diagonal values are the projection theorem's `(2/3)√15` and `(4/3)√(3/2)` ([§3.3.3](#333-the-projection-theorem-and-the-landé-factor)); the off-diagonal blocks differ only in sign, as hermiticity requires in this normalization (Exercise 3.28).
 
 #### Selection Rules for Free
 
@@ -743,7 +743,7 @@ The factors add to one, since `L + S = J`. In `J = ½` the spin is *antiparallel
 
 #### The Landé g-Factor
 
-An electron's magnetic moment is `μ = −μ_B(L + g_s S)`, with `μ_B = eħ/2m_e` and `g_s ≈ 2` (the quantum mechanics book, §8.4.1; [§12.3.1](12-dirac.md#1231-the-pauli-equation-and-g--2) derives `g_s = 2`). Since `g_s ≠ 1`, `μ` is not parallel to `J`, but inside one LS-coupled level the projection theorem makes `L + 2S` act as `g_J J`, with
+An electron's magnetic moment is `μ = −μ_B(L + g_s S)`, with `μ_B = eħ/2m_e` and `g_s ≈ 2` ([§12.3.1](12-dirac.md#1231-the-pauli-equation-and-g--2) derives `g_s = 2`). The quantum mechanics book, §8.4.1, writes the same moment as `μ = γS` with `g = −2.0023`, putting the electron's negative charge into `g`; this book keeps `g_s` positive and the sign explicit. Since `g_s ≠ 1`, `μ` is not parallel to `J`, but inside one LS-coupled level the projection theorem makes `L + 2S` act as `g_J J`, with
 
     g_J = [⟨L·J⟩ + 2⟨S·J⟩] / [J(J + 1)] = 1 + [J(J + 1) + S(S + 1) − L(L + 1)] / [2J(J + 1)].
 
@@ -878,7 +878,7 @@ The third choice is where the `√(2J + 1)` goes in the Wigner–Eckart theorem,
 This book follows the course: `⟨J′M′|T_q|JM⟩ = ⟨J M; k q|J′ M′⟩⟨J′‖T‖J⟩/√(2J′ + 1)`, which gives `⟨J‖J‖J⟩ = √(J(J + 1)(2J + 1))`. Two other forms are widespread.
 
 - **Sakurai and Napolitano** divide by `√(2J + 1)` of the ket: `⟨J′M′|T_q|JM⟩ = ⟨J M; k q|J′ M′⟩⟨J′‖T‖J⟩_S/√(2J + 1)`. So `⟨J′‖T‖J⟩_S = ⟨J′‖T‖J⟩ √((2J + 1)/(2J′ + 1))`. The diagonal blocks agree; off-diagonal ones differ in magnitude.
-- **Edmonds (1957)** writes a 3j symbol and a phase: `⟨J′M′|T_q|JM⟩ = (−1)^{J′−M′} (J′ k J; −M′ q M) ⟨J′‖T‖J⟩_E`. Converting the 3j symbol back to a Clebsch–Gordan coefficient with the symmetries of Section 3.2.3 shows that `⟨J′‖T‖J⟩_E = ⟨J′‖T‖J⟩` exactly (Exercise 3.27). Edmonds' formula looks different but defines the same number: the Racah–Edmonds reduced elements, common in atomic physics, are the ones of this book.
+- **Edmonds (1957)** writes a 3j symbol and a phase: `⟨J′M′|T_q|JM⟩ = (−1)^{J′−M′} (J′ k J; −M′ q M) ⟨J′‖T‖J⟩_E`. Converting the 3j symbol back to a Clebsch–Gordan coefficient with the symmetries of [§3.2.3](#323-wigner-3j-symbols) shows that `⟨J′‖T‖J⟩_E = ⟨J′‖T‖J⟩` exactly (Exercise 3.27). Edmonds' formula looks different but defines the same number: the Racah–Edmonds reduced elements, common in atomic physics, are the ones of this book.
 
 **Example 3.28** (Reduced matrix elements in three conventions). The program extracts the reduced elements of `L` on `1 ⊗ ½` in each form, Edmonds' from the 3j formula with Racah's coefficients, and checks Sakurai's form on individual matrix elements:
 
@@ -921,7 +921,7 @@ The four strengths add up to `Tr(L·L) = 2 × 6 = 12`, a sum rule independent of
 
 <details><summary>Answer</summary>
 
-Swap the first and third columns of the 3j symbol (an odd permutation): `(J′ k J; −M′ q M) = (−1)^{J+k+J′} (J k J′; M q −M′)`. By the definition of Section 3.2.3, `(J k J′; M q −M′) = (−1)^{J−k+M′} ⟨J M; k q|J′ M′⟩/√(2J′ + 1)`. The total phase is `(−1)^{J′−M′+J+k+J′+J−k+M′} = (−1)^{2J′+2J}`. Since `J′ − J` is an integer (a vector operator changes `J` by an integer), `2J′ + 2J = 4J + 2(J′ − J)` is even, for half-integer `J` as well as integer. So the phase is `+1` and the two forms coincide. The program confirms the equality in Example 3.28's first two columns.
+Swap the first and third columns of the 3j symbol (an odd permutation): `(J′ k J; −M′ q M) = (−1)^{J+k+J′} (J k J′; M q −M′)`. By the definition of [§3.2.3](#323-wigner-3j-symbols), `(J k J′; M q −M′) = (−1)^{J−k+M′} ⟨J M; k q|J′ M′⟩/√(2J′ + 1)`. The total phase is `(−1)^{J′−M′+J+k+J′+J−k+M′} = (−1)^{2J′+2J}`. Since `J′ − J` is an integer (a vector operator changes `J` by an integer), `2J′ + 2J = 4J + 2(J′ − J)` is even, for half-integer `J` as well as integer. So the phase is `+1` and the two forms coincide. The program confirms the equality in Example 3.28's first two columns.
 
 </details>
 
@@ -936,8 +936,8 @@ Take the complex conjugate of the theorem for `⟨J′M′|V_q|JM⟩` and use `�
 ## Further reading
 
 - E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University Press, 1935.
-- G. Racah, "Theory of complex spectra. II", *Phys. Rev.* 62, 438–462 (1942).
-- C. Eckart, "The application of group theory to the quantum dynamics of monatomic systems", *Rev. Mod. Phys.* 2, 305–380 (1930).
+- G. Racah, *Theory of complex spectra. II*, Physical Review, 1942.
+- C. Eckart, *The application of group theory to the quantum dynamics of monatomic systems*, Reviews of Modern Physics, 1930.
 - E. P. Wigner, *Group Theory and Its Application to the Quantum Mechanics of Atomic Spectra*, Academic Press, 1959.
 - A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957.
 - M. E. Rose, *Elementary Theory of Angular Momentum*, Wiley, 1957.
