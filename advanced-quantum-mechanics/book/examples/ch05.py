@@ -143,6 +143,7 @@ CHECK_CLOSE(-2 * PI * math.sin(PI / 6) ** 2, -PI / 2, 1e-15, "2 pi A_phi = -pi/2
 example("5.4", "Leakage from the turning field")
 print("omega0 = 1, turn by pi/2 at rate W = pi/(2T); eta = W/(2 omega0) at every instant")
 print("     T    1-P numerical   Rabi closed form   envelope W^2/(omega0^2+W^2)   (2 eta)^2")
+leak_factor = {}
 for t_turn, n_steps in ((5.0, 4000), (20.0, 8000), (50.0, 10000), (200.0, 40000)):
     field, dt = turned_field(1.0, t_turn, n_steps)
     psi = evolve(field, dt, np.array([1, 0], complex))
@@ -154,6 +155,12 @@ for t_turn, n_steps in ((5.0, 4000), (20.0, 8000), (50.0, 10000), (200.0, 40000)
     CHECK_CLOSE(leak, turned_field_leak_exact(1.0, t_turn), 1e-7, f"T = {t_turn}: Rabi formula")
     CHECK(leak <= env * (1 + 1e-6), "leakage below the envelope")
     CHECK(leak <= rate**2, "leakage below (2 eta)^2")
+    leak_factor[t_turn] = leak / env
+print("  interference factor sin^2(Omega T/2) = (1-P)/envelope: "
+      + ", ".join(f"T = {t:g}: {f:.3f}" for t, f in leak_factor.items()))
+CHECK(leak_factor[50.0] < 0.02, "T = 50: the boundary terms nearly cancel")
+CHECK(all(0.245 <= leak_factor[t] <= 0.325 for t in (5.0, 20.0, 200.0)),
+      "T = 5, 20, 200: interference factor about 0.25 to 0.32")
 
 example("5.5", "Doubling a box suddenly or slowly")
 x = np.linspace(0, 1, 20001)
@@ -237,11 +244,13 @@ CHECK_CLOSE(1 - p_fast, 2 * PI * v_fast**2, 2e-4, "fast sweep: 1 - P ~ x (first 
 example("5.10", "Integrating through the crossing")
 print("alpha = 1, t in [-80, 80], 160000 exact midpoint steps; P = upper adiabatic population")
 print("     V    P numerical    exp(-2 pi V^2/alpha)   difference")
+d80 = []
 for v_ in (0.1, 0.3, 0.5):
     p_num = aqm.landau_zener_numerical(v_, 1.0, t_max=80.0, n_steps=160000)
     p_lz = math.exp(-2 * PI * v_**2)
     print(f"  {v_:4.1f}    {p_num:.8f}     {p_lz:.8f}         {p_num - p_lz:+.1e}")
     CHECK_CLOSE(p_num, p_lz, 1e-5, f"V = {v_}: P = exp(-2 pi V^2/alpha)")
+    d80.append(p_num - p_lz)
 d_half = [aqm.landau_zener_numerical(v_, 1.0, 80.0, 320000) - aqm.landau_zener_numerical(v_, 1.0, 80.0, 160000)
           for v_ in (0.1, 0.3, 0.5)]
 d_long = [aqm.landau_zener_numerical(v_, 1.0, 160.0, 320000) - math.exp(-2 * PI * v_**2) for v_ in (0.1, 0.3, 0.5)]
@@ -249,6 +258,9 @@ print("  halving dt changes P by   " + "  ".join(f"{d:+.1e}" for d in d_half))
 print("  T = 160: P - formula      " + "  ".join(f"{d:+.1e}" for d in d_long))
 CHECK(max(abs(d) for d in d_half) < 1e-9, "step error below 1e-9")
 CHECK(abs(d_long[2]) < 0.2 * 1.5304e-06, "doubling T shrinks the V = 0.5 difference more than fivefold")
+shrink = [abs(a80 / a160) for a80, a160 in zip(d80, d_long)]
+print("  doubling the interval shrinks the differences by factors " + ", ".join(f"{r:.1f}" for r in shrink))
+CHECK(all(3 <= r <= 11.5 for r in shrink), "shrink factors between 3 and 11")
 
 example("5.11", "Reading out in the diabatic basis")
 print("V = 0.3, alpha = 1, dt = 0.001, start in the lower adiabatic state at -T")

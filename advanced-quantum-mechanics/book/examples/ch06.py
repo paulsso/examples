@@ -181,7 +181,7 @@ for r in (10.0, 100.0, 1000.0, 10000.0):
 
 example("6.6", "The Born series as repeated scattering")
 print("l = 0 Lippmann-Schwinger equation for V = g e^{-r}/r (trapezoid, 800 points on (0, 25]):")
-print("     g     k    spectral radius   T exact (linear solve)   Numerov e^{i d}sin d    |error| of Born sums n = 1, 2, 4, 8")
+print("     g     k    spectral radius   T exact (linear solve)   Numerov e^{i d}sin d    relative error of Born sums n = 1, 2, 4, 8")
 ls_rows = {}
 for g, k in ((-0.1, 1.0), (-1.0, 1.0), (-1.0, 3.0), (-1.0, 0.1)):
     t_ex, sums, rho = swave_lippmann_schwinger(g, k)
@@ -623,7 +623,9 @@ print(f"  6.2 classical Coulomb orbit, d = 2, theta = 1: (b/sin)|db/dtheta| = {c
       f"{(dd_ / 4) ** 2 / math.sin(0.5) ** 4:.6f}")
 CHECK_CLOSE(cl, (dd_ / 4) ** 2 / math.sin(0.5) ** 4, 1e-6, "6.2 classical Rutherford")
 # 6.3: neutron of 1 MeV on a proton and on carbon-12
-print(f"  6.3 E_cm for 1 MeV neutrons: on p {1.0 * m_p / (m_n + m_p):.4f} MeV, on 12C {12 / 13 * 1.0:.4f} MeV (mass ratio 12)")
+m_c12 = 12 * 931.49410242                                # MeV, atomic mass of 12C (12 u)
+print(f"  6.3 E_cm for 1 MeV neutrons: on p {1.0 * m_p / (m_n + m_p):.4f} MeV, on 12C {m_c12 / (m_n + m_c12):.4f} MeV (12/13 = {12 / 13:.4f})")
+CHECK_CLOSE(m_c12 / (m_n + m_c12), 0.9225, 1e-4, "6.3 n-12C")
 CHECK_CLOSE(1.0 * m_p / (m_n + m_p), 0.4997, 1e-4, "6.3 n-p")
 # 6.5: Fraunhofer condition for a nucleus seen from 10 cm
 print(f"  6.5 k R^2/(2r) for k = 1 fm^-1, R = 7 fm, r = 10 cm: {1.0 * 49 / (2 * 1e14):.2e}")

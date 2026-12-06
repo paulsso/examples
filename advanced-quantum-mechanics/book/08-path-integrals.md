@@ -2,7 +2,7 @@
 
 The earlier chapters did quantum mechanics with operators and states. Feynman (1948) found an equivalent formulation that looks nothing like it. To get the amplitude for a particle to go from `x_a` to `x_b`, add up one complex number for *every* path between them. Each path contributes a phase `e^{iS/ħ}`, where `S` is the classical action of that path, and every path counts with the same weight. Nothing selects the classical trajectory in advance. It emerges, as `ħ → 0`, because the paths near it add their phases in step while all others cancel. A car's navigation system makes a useful picture: it considers every route through the city before showing one.
 
-The idea pays off in three ways. It turns the semiclassical physics of [Chapter 7](07-wkb.md) into a picture: the WKB `π/4` is the stationary phase of the sum over paths, and the Maslov phase is what happens when a family of paths focuses. It treats quadratic Lagrangians exactly, giving Mehler's oscillator kernel with its Van Vleck prefactor and its phase jumps. And a rotation to imaginary time turns the phases into positive Boltzmann weights. The path integral becomes statistical mechanics, and the partition function, the ground-state energy and density, and the tunnelling splitting of a double well all come out of the power of a *transfer matrix*. This is lattice field theory in one dimension, the starting point of numerical work in a course in quantum field theory.
+The idea pays off in three ways. It turns the semiclassical physics of [Chapter 7](07-wkb.md) into a picture: the WKB `π/4` is the stationary phase of the sum over paths, and the Maslov phase is what happens when a family of paths focuses. It treats quadratic Lagrangians exactly, giving Mehler's oscillator kernel with its Van Vleck prefactor and its phase jumps. And a rotation to imaginary time turns the phases into positive Boltzmann weights. The path integral becomes statistical mechanics, and the partition function, the ground-state energy and density, and the tunneling splitting of a double well all come out of the power of a *transfer matrix*. This is lattice field theory in one dimension, the starting point of numerical work in a course in quantum field theory.
 
 After this chapter you will be able to derive the time-sliced path integral, compose Gaussian slices exactly, compute the oscillator kernel and its Maslov phase, evaluate Euclidean path integrals as transfer matrices, apply stationary phase, and explain why the path integral needs care: its "measure" is not a measure, and its paths are so rough that the point at which a slice is evaluated can change the answer.
 
@@ -545,7 +545,7 @@ Each interior point appears in two kinetic terms, giving `2/ε` on the diagonal 
 
 ## 8.3 Imaginary Time and Statistical Mechanics
 
-Sums of phases cancel, and a computer must resolve every oscillation. Replace `t` by `−iτ` and every phase becomes a positive weight, so that the path integral becomes a Boltzmann sum over the configurations of a chain. This sub chapter makes the rotation ([§8.3.1](#831-rotating-to-imaginary-time)), builds the transfer matrix ([§8.3.2](#832-the-transfer-matrix)), and extracts ground states and tunnelling splittings ([§8.3.3](#833-ground-states-and-tunnelling-from-long-imaginary-times)). Units are `ħ = m = ω = 1`, with `k_B = 1`, so `β = 1/T`.
+Sums of phases cancel, and a computer must resolve every oscillation. Replace `t` by `−iτ` and every phase becomes a positive weight, so that the path integral becomes a Boltzmann sum over the configurations of a chain. This sub chapter makes the rotation ([§8.3.1](#831-rotating-to-imaginary-time)), builds the transfer matrix ([§8.3.2](#832-the-transfer-matrix)), and extracts ground states and tunneling splittings ([§8.3.3](#833-ground-states-and-tunnelling-from-long-imaginary-times)). Units are `ħ = m = ω = 1`, with `k_B = 1`, so `β = 1/T`.
 
 ### 8.3.1 Rotating to Imaginary Time
 
@@ -633,7 +633,7 @@ The sliced path integral over closed paths is then a trace, `Z ≈ Tr Tᴺ` with
 
     Z = Σ_n λ_nᴺ,     E_n(Δτ) = −(ħ/Δτ) ln λ_n.
 
-The name comes from the Ising model, whose partition function the computational-physics book, §10.1.2, wrote as the trace of a power of a row-to-row transfer matrix. Here the rows are time slices and the spins are positions: a quantum particle is a classical chain in one more dimension. The module builds `T` from the formula:
+The name comes from the Ising model, whose partition function the computational-physics book, §10.1.2 (Exercise 10.5), writes as the trace of a power of a row-to-row transfer matrix. Here the rows are time slices and the spins are positions: a quantum particle is a classical chain in one more dimension. The module builds `T` from the formula:
 
 ```python
 kin = mass * (x[:, None] - x[None, :]) ** 2 / (2 * dtau)
@@ -751,24 +751,24 @@ At `β = 10` the density is `0.564164` in closed form and `0.564186` from the tr
 
 #### Tunnelling as an Imaginary-Time Path
 
-In the double well `V = (x² − a²)²/(8a²)` of [§7.4.3](07-wkb.md#743-tunnelling-splitting-in-a-double-well) (minima at `±a`, curvature 1 there, barrier `a²/8`), the two lowest levels are split by tunnelling. In imaginary time the potential enters `S_E` with a plus sign, so the stationary paths of `S_E` are classical motions in the *inverted* potential `−V`. In `−V` the minima become hilltops, and there is a path that leaves one hilltop at `τ = −∞` and arrives at the other at `τ = +∞`, with zero Euclidean energy, `½(dx/dτ)² = V`. For this potential it is the **instanton** or kink `x(τ) = a tanh(τ/2)`, and its action is
+In the double well `V = (x² − a²)²/(8a²)` of [§7.4.3](07-wkb.md#743-tunnelling-splitting-in-a-double-well) (minima at `±a`, curvature 1 there, barrier `a²/8`), the two lowest levels are split by tunneling. In imaginary time the potential enters `S_E` with a plus sign, so the stationary paths of `S_E` are classical motions in the *inverted* potential `−V`. In `−V` the minima become hilltops, and there is a path that leaves one hilltop at `τ = −∞` and arrives at the other at `τ = +∞`, with zero Euclidean energy, `½(dx/dτ)² = V`. For this potential it is the **instanton** or kink `x(τ) = a tanh(τ/2)`, and its action is
 
     S₀ = ∫(½ẋ² + V)dτ = ∫√(2V) dx = 2a²/3.
 
 The splitting is proportional to `e^{−S₀/ħ}`. The dilute-instanton result quoted there is `ΔE = (4a/√π)e^{−2a²/3}[1 − 71/(72S₀) + …]`. The transfer matrix gives the splitting directly as `E₁ − E₀ = −ln(λ₁/λ₀)/Δτ`, with no assumption about the path.
 
-**Example 8.19** (Tunnelling as an imaginary-time path). For `a = 3`, the program integrates the kink's action, diagonalizes the transfer matrix (`Δτ = 0.05`, 401 points on `[−10, 10]`), and compares with `grid_energies` and the instanton formula:
+**Example 8.19** (Tunneling as an imaginary-time path). For `a = 3`, the program integrates the kink's action, diagonalizes the transfer matrix (`Δτ = 0.05`, 401 points on `[−10, 10]`), and compares with `grid_energies` and the instanton formula:
 
 ```text
---- Example 8.19: Tunnelling as an imaginary-time path
+--- Example 8.19: Tunneling as an imaginary-time path
 double well V = (x^2 - a^2)^2/(8 a^2), a = 3: kink x(tau) = a tanh(tau/2)
 Euclidean action of the kink: 6.00000000   S_0 = 2a^2/3 = 6.00000000
 splitting E_1 - E_0: transfer matrix (dtau = 0.05) 0.013544   grid 0.013546
 instanton (4a/sqrt pi) e^(-2a^2/3) = 0.016782;  with (1 - 71/(72 S_0)): 0.014024
-E_0: transfer matrix 0.460339   grid 0.460383
+E_0: transfer matrix 0.460339   grid (Richardson) 0.460383
 ```
 
-The kink's action is `S₀ = 6`. The transfer matrix finds the splitting `0.013544`, against `0.013546` on a grid. The leading instanton formula is 24% high at this modest barrier, and its correction brings it within 4%; the transfer matrix contains every path and needs no such series.
+The kink's action is `S₀ = 6`. The transfer matrix finds the splitting `0.013544`, against `0.013546` on a Richardson-extrapolated grid (the unextrapolated grid of Example 7.23 gives `E₀ = 0.460381`). The leading instanton formula is 24% high at this modest barrier, and its correction brings it within 4%; the transfer matrix contains every path and needs no such series.
 
 #### Exercises
 
@@ -776,7 +776,7 @@ The kink's action is `S₀ = 6`. The transfer matrix finds the splitting `0.0135
 
 <details><summary>Answer</summary>
 
-The program finds `E₀ = 0.667916` and `0.667969`, and `(4 × 0.667969 − 0.667916)/3 = 0.667986`, equal to the grid value `0.667986`. Scaling `x = 2^{−1/6}y` turns `p²/2 + x⁴` into `2^{−2/3}(p_y² + y⁴)`, and the known ground energy `1.0603621` of `p² + y⁴` gives `2^{−2/3} × 1.0603621 = 0.667986`.
+The program finds `E₀ = 0.667916` and `0.667969`, and `(4 × 0.667969 − 0.667916)/3 ≈ 0.667986`, equal to the grid value `0.667986`. Scaling `x = 2^{−1/6}y` turns `p²/2 + x⁴` into `2^{−2/3}(p_y² + y⁴)`, and the known ground energy `1.0603621` of `p² + y⁴` gives `2^{−2/3} × 1.0603621 = 0.667986`.
 
 </details>
 
@@ -821,7 +821,7 @@ Apply stationary phase to the path integral. The classical paths from `x_a` to `
 
     K(x_b, t; x_a, 0) ≈ Σ_cl √(|∂²S_cl/∂x_a∂x_b|/(2πħ)) e^{iS_cl/ħ − iπ/4 − iπν/2}.
 
-Since `−∂S_cl/∂x_a = p_a`, the prefactor is `|∂p_a/∂x_b|`: a large value means that a wide fan of initial momenta lands in a small interval of `x_b`, and the amplitude there is large. At a focal point the whole fan lands at one `x_b`, `∂x_b/∂p_a = 0`, and the prefactor diverges: the caustic. WKB is the same approximation at fixed energy instead of fixed time. For quadratic Lagrangians the expansion of `S` stops at second order (Exercise 8.12), so the Van Vleck propagator is exact.
+Since `−∂S_cl/∂x_a = p_a`, the squared prefactor is `|∂p_a/∂x_b|/(2πħ)`: a large value means that a wide fan of initial momenta lands in a small interval of `x_b`, and the amplitude there is large. At a focal point the whole fan lands at one `x_b`, `∂x_b/∂p_a = 0`, and the prefactor diverges: the caustic. WKB is the same approximation at fixed energy instead of fixed time. For quadratic Lagrangians the expansion of `S` stops at second order (Exercise 8.12), so the Van Vleck propagator is exact.
 
 **Example 8.21** (The Van Vleck determinant rebuilds the kernel). The program differentiates `oscillator_classical_action` numerically, builds the Van Vleck propagator from `S_cl` alone, and compares it with `mehler_kernel` before and after the first focal point:
 

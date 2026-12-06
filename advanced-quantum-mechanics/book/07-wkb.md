@@ -4,9 +4,9 @@ Most potentials have no exact solution. The quartic well `x⁴`, the Coulomb bar
 
 The method is an expansion in `ħ`, or equivalently in the ratio of the wavelength to the length on which the potential changes. Picture a wave travelling down a slowly tapering waveguide. If the guide narrows gently, the wave adjusts its wavelength to the local width and hardly reflects; only where the guide changes abruptly, on the scale of one wavelength, does the simple picture fail. WKB is this picture for matter waves. Its weak spots are the classical turning points, where `p = 0` and the local wavelength is infinite, and most of the chapter is about them. An exact local solution, the Airy function, bridges each turning point and fixes a phase of `π/4` that turns the old quantum condition of Bohr and Sommerfeld into the correct `∮p dx = 2πħ(n + ½)`.
 
-After this chapter you will be able to write down the WKB wave function and judge where it holds; carry it through a turning point; quantize a well with the correct Maslov index for smooth turning points and hard walls; recognize the potentials for which the rule is exact; estimate tunnelling rates and apply them to alpha decay; and compute double-well splittings, knowing which formula to trust. Every result is checked against an exact answer, so the chapter measures how good semiclassics is: the 18% error of the quartic ground state, the `(n + ½)⁻²` decay of that error, and the factor `√(e/π)` by which the textbook double-well formula misses even for very deep barriers.
+After this chapter you will be able to write down the WKB wave function and judge where it holds; carry it through a turning point; quantize a well with the correct Maslov index for smooth turning points and hard walls; recognize the potentials for which the rule is exact; estimate tunneling rates and apply them to alpha decay; and compute double-well splittings, knowing which formula to trust. Every result is checked against an exact answer, so the chapter measures how good semiclassics is: the 18% error of the quartic ground state, the `(n + ½)⁻²` decay of that error, and the factor `√(e/π)` by which the textbook double-well formula misses even for very deep barriers.
 
-The quantum mechanics book, §6.4.2, met WKB as the tunnelling exponent `exp(−2∫κ dx)` and left the amplitude and the connection formulas to "a second course"; this is that course. The double-well splitting at the end returns in [Chapter 8](08-path-integrals.md) as an instanton, a classical path in imaginary time. Units are `ħ = m = 1` in the model problems, atomic units for hydrogen, MeV and fm for nuclei, and SI where a physical constant appears. The module `aqm.py` provides `wkb_action`, `turning_points`, `bohr_sommerfeld_energies`, `grid_energies`, `double_well_splitting_wkb`, `double_well_splitting_instanton` and `gamow_exponent`; the program `book/examples/ch07.py` checks every number below, and the notebook `notebooks/ch07-wkb.ipynb` draws the figures described here in words.
+The quantum mechanics book, §6.4.2, met WKB as the tunneling exponent `exp(−2∫κ dx)` and left the amplitude and the connection formulas to "a second course"; this is that course. The double-well splitting at the end returns in [Chapter 8](08-path-integrals.md) as an instanton, a classical path in imaginary time. Units are `ħ = m = 1` in the model problems, atomic units for hydrogen, MeV and fm for nuclei, and SI where a physical constant appears. The module `aqm.py` provides `wkb_action`, `turning_points`, `bohr_sommerfeld_energies`, `grid_energies`, `double_well_splitting_wkb`, `double_well_splitting_instanton` and `gamow_exponent`; the program `book/examples/ch07.py` checks every number below, and the notebook `notebooks/ch07-wkb.ipynb` draws the figures described here in words.
 
 ## 7.1 The Semiclassical Wave Function
 
@@ -71,7 +71,7 @@ The quantum mechanics book, §5.2.1, found that the local average of `|ψ₄₀|
   P(|x| > b): n = 10 over n = 20 = 1.2493; b_20/b_10 = 1.2498
 ```
 
-The classical fraction, 0.38383, exceeds the oscillator's `1/3` (the quantum mechanics book, Example 5.10): the walls of `x⁴` are steeper, so less time is spent turning around. The ground state (0.583) crowds into the middle, the opposite of classical behaviour. At `n = 10` the quantum fraction is within 0.002 of the classical one and at `n = 20` within 0.01; it oscillates about the classical value as nodes move in and out of the region. The last column, the probability where no classical particle goes, shrinks slowly. The tail reaches about one Airy length `ℓ` beyond `b` ([§7.2.1](07-wkb.md#721-the-airy-bridge)), and for `x⁴` the density at `b` is the same for every level (Example 7.17), so the leakage scales like `ℓ ∝ 1/b`: from `n = 10` to 20 it falls by 1.2493, against `b₂₀/b₁₀ = 1.2498`.
+The classical fraction, 0.38383, exceeds the oscillator's `1/3` (the quantum mechanics book, Example 5.10): the walls of `x⁴` are steeper, so less time is spent turning around. The ground state (0.583) crowds into the middle, the opposite of classical behaviour. At `n = 10` the quantum fraction is within 0.002 of the classical one and at `n = 20` within 0.01; it oscillates about the classical value as nodes move in and out of the region. The last column, the probability where no classical particle goes, shrinks slowly. The tail reaches about one Airy length `ℓ` beyond `b` ([§7.2.1](07-wkb.md#721-the-airy-bridge)), and for `x⁴` the density at `b` is nearly the same for every level (the Airy-patch value 0.2136 of Example 7.17), so the leakage scales like `ℓ ∝ 1/b`: from `n = 10` to 20 it falls by 1.2493, against `b₂₀/b₁₀ = 1.2498`.
 
 #### Forbidden Regions
 
@@ -79,7 +79,7 @@ Where `E < V`, `p = i|p|` and the exponentials become real:
 
     ψ(x) ≈ D₊ |p|^{−1/2} e^{(1/ħ)∫|p| dx} + D₋ |p|^{−1/2} e^{−(1/ħ)∫|p| dx}.
 
-Outside the last turning point of a bound state only the decaying branch is allowed. With `κ = |p|/ħ` it is `κ^{−1/2}exp(−∫κ dx)`, the tunnelling exponential of the quantum mechanics book, §6.4.2, now with its prefactor.
+Outside the last turning point of a bound state only the decaying branch is allowed. With `κ = |p|/ħ` it is `κ^{−1/2}exp(−∫κ dx)`, the tunneling exponential of the quantum mechanics book, §6.4.2, now with its prefactor.
 
 **Example 7.3** (The oscillator's tail). The oscillator ground state `π^{−1/4}e^{−x²/2}` has `E = ½`, a turning point at `x = 1` and `κ = √(x² − 1)`, with `∫₁ˣκ dt = ½[x√(x² − 1) − arccosh x]`. The program compares `ψ(x)/ψ(3)` exactly, in WKB, and with the bare exponential that omits `κ^{−1/2}`:
 
@@ -246,7 +246,7 @@ At the turning point the offset `φ − ζ` is `π/6`, since `Ai(0)/Bi(0) = 1/�
 
 <details><summary>Answer</summary>
 
-`ℓ = (ħ²/(2m_e eE))^{1/3} = 0.3365 nm`, comparable with atomic spacings. The tunnelling exponent of a field-emission barrier (Exercise 7.19) is reliable only if the barrier is several `ℓ` wide. Its width `W/(eF)` falls like `1/F` but `ℓ` only like `F^{−1/3}`: at 5 V/nm, `ℓ = 0.1968 nm` and a 4.5 eV barrier is 0.900 nm, or 4.57 Airy lengths, wide. At tens of V/nm the barrier is no wider than a turning-point region, and the WKB exponent loses its meaning.
+`ℓ = (ħ²/(2m_e eF))^{1/3} = 0.3365 nm`, comparable with atomic spacings. The tunneling exponent of a field-emission barrier (Exercise 7.19) is reliable only if the barrier is several `ℓ` wide. Its width `W/(eF)` falls like `1/F` but `ℓ` only like `F^{−1/3}`: at 5 V/nm, `ℓ = 0.1968 nm` and a 4.5 eV barrier is 0.900 nm, or 4.57 Airy lengths, wide. At tens of V/nm the barrier is no wider than a turning-point region, and the WKB exponent loses its meaning.
 
 </details>
 
@@ -615,7 +615,7 @@ By construction `(2/3)w^{3/2} = ζ = (1/ħ)∫ₓᵇp dx′`. Far from `b`, `w` 
 
 ## 7.4 Tunnelling
 
-Under a barrier the WKB solutions are real exponentials, and the connection formulas tell how much of the decaying one survives to the far side. This sub chapter tests the tunnelling exponent against exact transmissions, applies it to alpha decay across 21 decades of half-life, and to the double-well splitting, where the prefactor matters and the textbook formula misses by a fixed factor.
+Under a barrier the WKB solutions are real exponentials, and the connection formulas tell how much of the decaying one survives to the far side. This sub chapter tests the tunneling exponent against exact transmissions, applies it to alpha decay across 21 decades of half-life, and to the double-well splitting, where the prefactor matters and the textbook formula misses by a fixed factor.
 
 ### 7.4.1 Transmission Through a Barrier
 
@@ -679,7 +679,7 @@ With turning points `±x₀`, `x₀² = 2(V₀ − E)/(mω²)`, `G = (mω/ħ)∫
 
 <details><summary>Answer</summary>
 
-`G = (1/ħ)∫₀^{W/eF}√(2m(W − eFx))dx = 2√(2m)W^{3/2}/(3ħeF)`. The width is 0.900 nm, `G = 6.5207` (quadrature agrees) and `T ≈ e^{−2G} = 2.169×10⁻⁶`. Since `G ∝ 1/F`, doubling the field gives `T ≈ e^{−G} = 1.473×10⁻³`, nearly a thousandfold more: Fowler and Nordheim's (1928) law of field emission, `ln T ∝ −1/F`.
+`G = (1/ħ)∫₀^{W/eF}√(2m(W − eFx))dx = 2√(2m)W^{3/2}/(3ħeF)`. The width is 0.900 nm, `G = 6.5207` (quadrature agrees) and `T ≈ e^{−2G} = 2.169×10⁻⁶`. Since `G ∝ 1/F`, doubling the field gives `T ≈ e^{−G} = 1.473×10⁻³`, about 680 times more: Fowler and Nordheim's (1928) law of field emission, `ln T ∝ −1/F`.
 
 </details>
 
@@ -693,7 +693,7 @@ At the top the two turning points merge and the whole barrier is a turning-point
 
 ### 7.4.2 Gamow's Theory of Alpha Decay
 
-Gamow (1928), and independently Gurney and Condon, explained alpha decay as tunnelling through the Coulomb barrier, one of the first successes of wave mechanics outside the atom.
+Gamow (1928), and independently Gurney and Condon, explained alpha decay as tunneling through the Coulomb barrier, one of the first successes of wave mechanics outside the atom.
 
 #### The Coulomb Barrier Integral
 
@@ -718,7 +718,7 @@ The course function `gamow_exponent(z1, z2, q_mev, radius_fm, mass_mev)` evaluat
   leading term 2G_0 (R -> 0) = 170.9339; e^(-2G) = 6.2057e-39
 ```
 
-The barrier at the surface is 27.9 MeV, more than six times the alpha's energy, and the forbidden region is 51 fm wide. The exponent `2G = 87.975` gives a tunnelling probability of `6×10⁻³⁹` per attempt. The leading term alone, 171, is twice too large: the nucleus removes a large slice of the barrier (Exercise 7.23). The radius matters enormously; the quantum mechanics book, Example 6.23, with the smaller `1.2A^{1/3}` fm, found an exponent of 97.4 and lifetimes `10⁴` times too long.
+The barrier at the surface is 27.9 MeV, more than six times the alpha's energy, and the forbidden region is 51 fm wide. The exponent `2G = 87.975` gives a tunneling probability of `6×10⁻³⁹` per attempt. The leading term alone, 171, is twice too large: the nucleus removes a large slice of the barrier (Exercise 7.23). The radius matters enormously; the quantum mechanics book, Example 6.23, with the smaller `1.2A^{1/3}` fm, found an exponent of 97.4 and lifetimes `10⁴` times too long.
 
 #### Half-Lives Across 21 Decades
 
@@ -763,7 +763,7 @@ Geiger and Nuttall found in 1911 that `log t½` is nearly linear in `Z/√Q`. Th
   straight-line fit to the full model, Q = 4..9 MeV: 1.6288 MeV^(1/2)
 ```
 
-The leading term predicts 1.703 per unit of `Z/√(Q/MeV)`. The full model is flatter, 1.629, because the radius correction (Exercise 7.23) grows more slowly with `Z/√Q`. The Geiger–Nuttall law is the logarithm of a tunnelling probability.
+The leading term predicts 1.703 per unit of `Z/√(Q/MeV)`. The full model is flatter, 1.629, because the radius correction (Exercise 7.23) grows more slowly with `Z/√Q`. The Geiger–Nuttall law is the logarithm of a tunneling probability.
 
 #### Exercises
 
@@ -793,7 +793,7 @@ The model's half-lives differ by 9.72 decades: 9.65 from the exponents (26.58 an
 
 ### 7.4.3 Tunnelling Splitting in a Double Well
 
-Two identical wells separated by a barrier have two copies of each level, and tunnelling splits each pair by an amount exponentially small in the barrier action. The splitting sets the time a particle takes to hop between the wells, as in the inversion of the ammonia molecule.
+Two identical wells separated by a barrier have two copies of each level, and tunneling splits each pair by an amount exponentially small in the barrier action. The splitting sets the time a particle takes to hop between the wells, as in the inversion of the ammonia molecule.
 
 #### Two Wells, Two Parities
 
@@ -816,7 +816,7 @@ The textbook WKB result (Landau and Lifshitz 1977) connects the WKB solutions of
 
     ΔE_WKB = (ħω/π) e^{−θ},   θ = (1/ħ)∫|p| dx   between the inner turning points.
 
-The instanton method treats tunnelling as classical motion in imaginary time, in which the particle rolls between the hilltops of `−V`; [§8.3.3](08-path-integrals.md#833-ground-states-and-tunnelling-from-long-imaginary-times) develops it from the path integral. For this potential (Zinn-Justin 2002)
+The instanton method treats tunneling as classical motion in imaginary time, in which the particle rolls between the hilltops of `−V`; [§8.3.3](08-path-integrals.md#833-ground-states-and-tunnelling-from-long-imaginary-times) develops it from the path integral. For this potential (Zinn-Justin 2002)
 
     ΔE_inst = 2ħω √(mωd²/(πħ)) e^{−S₀/ħ} [1 − 71ħ/(72S₀) + …] = (4a/√π) e^{−2a²/3} […],
 
@@ -834,7 +834,7 @@ with `d = 2a` and `S₀ = ∫√(2mV)dx = 2a²/3` (Exercise 7.24). The course fu
    5.0  16.667   6.117438e-07   6.519491e-07   6.217445e-07   0.9383
 ```
 
-The splitting falls by more than five orders of magnitude from `a = 2` to `a = 5`. At `a = 2`, `ħω/2` equals the barrier top, there is no forbidden region, and `double_well_splitting_wkb` raises `ValueError`. The ratio exact/instanton climbs toward 1; at `a = 5` it is 0.938, against `1 − 71/(72S₀) = 0.941`. The textbook formula looks *better* than the instanton from `a = 3` on, but by a coincidence of errors.
+The splitting falls by more than five orders of magnitude from `a = 2` to `a = 5`. At `a = 2`, `ħω/2` equals the barrier top, there is no forbidden region, and `double_well_splitting_wkb` raises `ValueError`. The ratio exact/instanton climbs toward 1; at `a = 5` it is 0.938, against `1 − 71/(72S₀) = 0.941`. The textbook formula looks *better* than the instanton for `a = 3` to 5, but by a coincidence of errors that does not last (Example 7.25).
 
 #### The Deep-Barrier Limit
 

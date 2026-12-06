@@ -95,7 +95,7 @@ The normal at impact makes the angle `α` with the axis, `sin α = b/a`. Reflect
 
 <details><summary>Answer</summary>
 
-`E = E_lab m₂/(m₁ + m₂)`: `0.4997` MeV on protons, and `(12/13)` MeV `= 0.9231` MeV on carbon (mass ratio about 12).
+`E = E_lab m₂/(m₁ + m₂)`: `0.4997` MeV on protons, and `m_C/(m_n + m_C)` MeV `= 0.9225` MeV on carbon (close to `12/13 = 0.9231`).
 
 </details>
 
@@ -173,14 +173,14 @@ the wave scatters once and propagates outwards, or scatters twice, and so on, li
 ```text
 --- Example 6.6: The Born series as repeated scattering
 l = 0 Lippmann-Schwinger equation for V = g e^{-r}/r (trapezoid, 800 points on (0, 25]):
-     g     k    spectral radius   T exact (linear solve)   Numerov e^{i d}sin d    |error| of Born sums n = 1, 2, 4, 8
+     g     k    spectral radius   T exact (linear solve)   Numerov e^{i d}sin d    relative error of Born sums n = 1, 2, 4, 8
    -0.1    1     0.0715        0.0830+0.0069i         0.0830+0.0069i      8.9e-02  6.8e-03  3.6e-05  9.5e-10
    -1.0    1     0.7153        0.4090+0.7877i         0.4086+0.7881i      9.9e-01  7.9e-01  4.2e-01  1.1e-01
    -1.0    3     0.3117        0.4775+0.3518i         0.4777+0.3525i      6.3e-01  2.8e-01  3.5e-02  3.6e-04
    -1.0  0.1     1.1778        -0.4932+0.4178i         -0.4930+0.4169i      1.2e+00  1.5e+00  2.1e+00  4.0e+00
 ```
 
-The integral and differential equations agree to the grid's accuracy. The error of the Born sums falls by about the spectral radius per term: 0.07 for `g = −0.1`, 0.72 for `g = −1`. At `g = −1` and `k = 0.1` the radius exceeds 1 and the series diverges, although the exact answer is finite: this potential binds ([§6.2.3](06-scattering.md#623-when-born-works)). At `k = 3` it converges again: a fast particle spends less time in the potential.
+The integral and differential equations agree to the grid's accuracy. The relative error of the Born sums falls by about the spectral radius per term: 0.07 for `g = −0.1`, 0.72 for `g = −1`. At `g = −1` and `k = 0.1` the radius exceeds 1 and the series diverges, although the exact answer is finite: this potential binds ([§6.2.3](06-scattering.md#623-when-born-works)). At `k = 3` it converges again: a fast particle spends less time in the potential.
 
 #### Exercises
 
@@ -450,7 +450,7 @@ scattering length a = r - u/u' at zero energy: g = -1: 7.9114, g = -0.1: -0.2226
   1/a = 0.1264 against kappa = 0.1434
 ```
 
-At `g = −1` the potential holds one shallow state, `E_b = −0.0103`, and the scattering length is large and positive, `a = 7.91`. Born predicts `−2.0`, wrong in sign and size. At `g = −0.1` Born's `−0.2` is 10% below the exact `−0.2226`. The levels converge at second order (differences `1.1 × 10⁻⁵`, then `2.9 × 10⁻⁶`), so one Richardson step gives `E_b` to six digits. The link between `1/a = 0.126` and `κ = 0.143` is the subject of [§6.3.3](06-scattering.md#633-low-energy-and-the-scattering-length).
+At `g = −1` the potential holds one shallow state, `E_b = −0.0103`, and the scattering length is large and positive, `a = 7.91`. Born predicts `−2.0`, wrong in sign and size. At `g = −0.1` Born's `−0.2` is 10% smaller in magnitude than the exact `−0.2226`. The levels converge at second order (differences `1.1 × 10⁻⁵`, then `2.9 × 10⁻⁶`), so one Richardson step gives `E_b` to five significant digits. The link between `1/a = 0.126` and `κ = 0.143` is the subject of [§6.3.3](06-scattering.md#633-low-energy-and-the-scattering-length).
 
 #### Exercises
 
@@ -869,7 +869,7 @@ At `ka = 0.1` the distribution is isotropic to 4%, the small tilt coming from s�
 
 <details><summary>Answer</summary>
 
-`tan δ₀ = j₀/y₀ = −tan x`, so `δ₀ = −x = −ka`. For small `x`, `j_l ≈ x^l/(2l+1)!!` and `y_l ≈ −(2l−1)!!/x^{l+1}`, whose ratio is the stated law; for `l = 1` it is `−(ka)³/3`. At `ka = 0.1`: `δ₀ = −0.1`; `δ₁ = −3.3135 × 10⁻⁴` from the exact `j₁ = sin x/x² − cos x/x` and `y₁ = −cos x/x² − sin x/x`, against `−3.3333 × 10⁻⁴` from the leading term; and `σ/(πa²) = [4 sin²(0.1) + 12 sin²δ₁]/0.01 = 3.98682`. The p wave contributes `1.3 × 10⁻⁴` of this.
+`tan δ₀ = j₀/y₀ = −tan x`, so `δ₀ = −x = −ka`. For small `x`, `j_l ≈ x^l/(2l+1)!!` and `y_l ≈ −(2l−1)!!/x^{l+1}`, whose ratio is the stated law; for `l = 1` it is `−(ka)³/3`. At `ka = 0.1`: `δ₀ = −0.1`; `δ₁ = −3.3135 × 10⁻⁴` from the exact `j₁ = sin x/x² − cos x/x` and `y₁ = −cos x/x² − sin x/x`, against `−3.3333 × 10⁻⁴` from the leading term; and `σ/(πa²) = [4 sin²(0.1) + 12 sin²δ₁]/0.01 = 3.98682`. The p wave contributes `1.3 × 10⁻⁴` to this sum.
 
 </details>
 

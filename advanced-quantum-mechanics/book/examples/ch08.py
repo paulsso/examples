@@ -443,7 +443,7 @@ for beta in (0.5, 2.0, 10.0):
 print(f"beta -> infinity: |psi_0(0)|^2 = 1/sqrt(pi) = {1 / math.sqrt(math.pi):.6f}")
 CHECK_CLOSE(1 / math.sqrt(math.pi), 0.564190, 5e-7, "1/sqrt(pi)")
 
-example("8.19", "Tunnelling as an imaginary-time path")
+example("8.19", "Tunneling as an imaginary-time path")
 a = 3.0
 dw_pot = lambda x: aqm.double_well_potential(x, a)
 tau_g = np.linspace(-40, 40, 160001)
@@ -461,7 +461,7 @@ inst = aqm.double_well_splitting_instanton(a)
 corr = inst * (1 - 71 / (72 * 6.0))
 print(f"splitting E_1 - E_0: transfer matrix (dtau = 0.05) {en_dw[1] - en_dw[0]:.6f}   grid {lev_dw[1] - lev_dw[0]:.6f}")
 print(f"instanton (4a/sqrt pi) e^(-2a^2/3) = {inst:.6f};  with (1 - 71/(72 S_0)): {corr:.6f}")
-print(f"E_0: transfer matrix {en_dw[0]:.6f}   grid {lev_dw[0]:.6f}")
+print(f"E_0: transfer matrix {en_dw[0]:.6f}   grid (Richardson) {lev_dw[0]:.6f}")
 CHECK_CLOSE(en_dw[1] - en_dw[0], lev_dw[1] - lev_dw[0], 2e-5, "transfer matrix splitting = grid splitting")
 CHECK_CLOSE(inst, 0.016782, 5e-7, "instanton 0.016782")
 CHECK_CLOSE(corr / (lev_dw[1] - lev_dw[0]), 1.0, 0.04, "corrected instanton within 4%")

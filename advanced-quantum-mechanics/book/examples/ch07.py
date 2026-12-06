@@ -658,6 +658,8 @@ g_fn_num = aqm.wkb_action(lambda x: w_fn - f_fn * np.asarray(x), 0.0, 0.0, w_fn 
 print(f"7.19 W = 4.5 eV, F = 5 V/nm: width W/eF = {w_fn / f_fn * 1e9:.3f} nm, G = {g_fn:.4f} "
       f"(quadrature {g_fn_num:.4f}), e^(-2G) = {math.exp(-2 * g_fn):.3e}; at 10 V/nm {math.exp(-g_fn):.3e}")
 CHECK_CLOSE(g_fn, g_fn_num, 1e-10, "Fowler-Nordheim exponent closed form = quadrature")
+print(f"7.19 doubling the field multiplies T by e^G = {math.exp(-g_fn) / math.exp(-2 * g_fn):.0f}")
+CHECK_CLOSE(math.exp(g_fn), 680, 0.005, "7.19 doubling F gains a factor of about 680")
 # 7.21: Po-210 vs Po-214
 dm = models["Po-210"][0] - models["Po-214"][0]
 dg = models["Po-210"][1] - models["Po-214"][1]

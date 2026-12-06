@@ -182,7 +182,7 @@ omega0 = 1, turn by pi/2 at rate W = pi/(2T); eta = W/(2 omega0) at every instan
     200   1.5650e-05      1.5650e-05         6.1681e-05                6.1685e-05
 ```
 
-The integration reproduces the closed form, and the envelope `W²/(ω₀² + W²)` approaches `(2η)²` as the turn slows: the estimate has the correct size, not just a bound. The factor `sin²(ΩT/2)` is the interference of the two boundary terms, of equal magnitude `η` and relative phase `ΩT`. They add at `T = 20` and nearly cancel at `T = 50`, which therefore leaks less than the slower turn at `T = 200`. The leakage comes from the abrupt start and stop, like the slosh of the waiter's glass; a turn whose rate rises and falls smoothly leaks far less.
+The integration reproduces the closed form, and the envelope `W²/(ω₀² + W²)` approaches `(2η)²` as the turn slows: the estimate has the correct size, not just a bound. The factor `sin²(ΩT/2)` is the interference of the two boundary terms, of equal magnitude `η` and relative phase `ΩT`. They nearly cancel at `T = 50` (`sin² = 0.014`, Exercise 5.4), which therefore leaks less than the slower turn at `T = 200`; at the other three durations `sin²(ΩT/2)` is about 0.25 to 0.32. The leakage comes from the abrupt start and stop, like the slosh of the waiter's glass; a turn whose rate rises and falls smoothly leaks far less.
 
 #### Sudden Versus Adiabatic
 
@@ -406,7 +406,7 @@ alpha = 1, t in [-80, 80], 160000 exact midpoint steps; P = upper adiabatic popu
   T = 160: P - formula      +2.1e-08  +3.4e-08  -2.0e-07
 ```
 
-The integration agrees with Zener's formula to about `10⁻⁶`. Halving the step changes `P` by less than `10⁻⁹`, while doubling the interval shrinks the differences about tenfold: they come from the finite interval, since Zener's formula describes a sweep from `−∞` to `+∞`.
+The integration agrees with Zener's formula to about `10⁻⁶`. Halving the step changes `P` by less than `10⁻⁹`, while doubling the interval shrinks the differences by factors of 3 to 11: they come from the finite interval, since Zener's formula describes a sweep from `−∞` to `+∞`.
 
 #### Reading Out the Result
 
