@@ -116,7 +116,7 @@ proofreading.
 - Worktree: `~/Projects/examples-wt/books` (branch `book-quantum-mechanics`, based on `course-radar-engineering`). Writers' scratch: `~/scratch/qc/books/<course>/chNN/`.
 - quantum-mechanics book: **done, merged (PR #25)** (proofread; 149,296 words, 331 pp; all checks pass). Needs the user's merge go-ahead (after #23, #24).
 - advanced-quantum-mechanics book: proofread + cross-reviewed; `books/advanced-quantum-mechanics/proof/decisions.md` written; **apply phase running** (A 00–04, B 05–08, C 09–12; logs `applied-X.md`). Then commit each range, re-verify, PR.
-- quantum-field-theory book: Introduction + Chapters 1–4, 6–10, 12 committed; writers for 5 and 11 running. Then: run `intro/render.py` to link the Introduction's chapters, full verify, proofreaders. Commit with `BOOK_WT=~/Projects/examples-wt/books-qft bash books/commit_chapter.sh quantum-field-theory N`.
+- quantum-field-theory book: all 13 parts committed on `book-quantum-field-theory` (Intro linked); full verify passed (148,549 words, 326 pp); **proofreaders A/B/C running** (notes `~/scratch/qc/books/quantum-field-theory/proof/`). Then cross-review, decisions, apply, PR.
 
 ## The user's decisions (this round)
 
