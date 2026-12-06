@@ -209,7 +209,7 @@ In the proton's rest frame there is only an electric field `E = −∇φ`. An el
 
     B′ = (1/(e m c²)) (1/r)(dV/dr) L,
 
-parallel to the orbital angular momentum `L = r × p`. The electron's spin magnetic moment is `μ = −g_s (e/2m) S` with `g_s = 2` (the quantum mechanics book, §8.4.1; [§12.3.1](12-dirac.md#1231-the-pauli-equation-and-g--2) derives `g_s = 2` from the Dirac equation). Its energy in `B′` is `−μ·B′ = (1/m²c²)(1/r)(dV/dr) L·S`.
+parallel to the orbital angular momentum `L = r × p`. The electron's spin magnetic moment is `μ = −g_s (e/2m) S` with `g_s = 2` (the quantum mechanics book, §8.4.1, writes it as `γS` with a negative `g`; [§3.3.3](03-clebsch-gordan.md#333-the-projection-theorem-and-the-landé-factor) compares the conventions, and [§12.3.1](12-dirac.md#1231-the-pauli-equation-and-g--2) derives `g_s = 2` from the Dirac equation). Its energy in `B′` is `−μ·B′ = (1/m²c²)(1/r)(dV/dr) L·S`.
 
 That is twice the right answer. The electron's rest frame is accelerating around the orbit, and successive boosts in different directions compose into a rotation, the *Thomas precession*, which cancels half of the naive precession. It is the parallel transport of [§5.3.1](05-geometric-phases.md#531-connection-curvature-and-gauge) again: carry a vector around a closed loop in a curved space without ever turning it, and it comes back rotated, like Foucault's pendulum. Here the curved space is the space of relativistic velocities. The correct Hamiltonian, which the Dirac equation produces automatically, is
 
@@ -592,7 +592,7 @@ using `⟨cos²θ⟩ = 1/3`, `⟨r²⟩_1s = 3` and `⟨r³⟩_1s = 15/2`; in SI
 <r^2> = 3.000000, <r^3> = 7.500000;  alpha_d = (2/3)<r^2 + r^3/2> = 4.500000 a0^3
 ```
 
-The equation is satisfied, and `α_d = 9/2` exactly. The first course's Example 11.18 found the same value numerically on a grid.
+The equation is satisfied, and `α_d = 9/2` exactly. The quantum mechanics book's Example 11.18 found the same value numerically on a grid.
 
 #### Bound States Are Not Enough
 
@@ -639,7 +639,7 @@ Each term `|z_k1|²/(E_k − E_1s)` is at most `|z_k1|²/(3/8)`, so `α_d ≤ (2
 
 <details><summary>Answer</summary>
 
-`α_d = 4πε₀ × 4.5a₀³ = 7.4195 × 10⁻⁴¹ C m²/V`, a volume of `0.6668 Å³`. The shift `−½α_dℰ²/h` is `−5.5987 × 10⁴ Hz` (56 kHz) at `10⁶ V/m` and `−5.5987 × 10⁸ Hz` (560 MHz) at `10⁸ V/m`. The same numbers follow in atomic units from `−½ · 4.5 (ℰ/5.1422 × 10¹¹ V/m)²` hartree. Even a strong laboratory field moves the ground state by less than a part in `10¹⁰` of its binding energy.
+`α_d = 4πε₀ × 4.5a₀³ = 7.4195 × 10⁻⁴¹ C m²/V`, a volume of `0.6668 Å³`. The shift `−½α_dℰ²/h` is `−5.5987 × 10⁴ Hz` (56 kHz) at `10⁶ V/m` and `−5.5987 × 10⁸ Hz` (560 MHz) at `10⁸ V/m`. The same numbers follow in atomic units from `−½ · 4.5 (ℰ/5.1422 × 10¹¹ V/m)²` hartree. At `10⁶ V/m` the ground state moves by about two parts in `10¹¹` of its binding energy; even at `10⁸ V/m`, far beyond static laboratory fields, by less than a part in `10⁶`.
 
 </details>
 
@@ -666,7 +666,7 @@ At `10⁵ V/m` the outer states move by `±3.8386 GHz`. The lower one, `(2s + 2p
 
 #### Fine Structure and the Lamb Shift Get in the Way
 
-The argument used the degeneracy of `2s` and `2p₀`. Real hydrogen is not degenerate. The `2s₁/₂` level lies `1057.8 MHz` above `2p₁/₂` (the Lamb shift of [§9.4.2](#942-the-lamb-shift)), and `2p₃/₂` lies `10.95 GHz` above both. The linear effect requires the Stark coupling to dominate these gaps.
+The argument used the degeneracy of `2s` and `2p₀`. Real hydrogen is not degenerate. The `2s₁/₂` level lies `1057.8 MHz` above `2p₁/₂` (the Lamb shift of [§9.4.2](#942-the-lamb-shift)), and `2p₃/₂` lies `10.95 GHz` above `2p₁/₂` (9.9 GHz above `2s₁/₂`). The linear effect requires the Stark coupling to dominate these gaps.
 
 Work in the fine-structure basis and take the `m_j = ½` block (the field conserves `m_j`): `2s₁/₂`, `2p₁/₂` and `2p₃/₂`. Since `z` connects `2s, ↑` only to `2p₀, ↑`, each matrix element is `−3a₀` times the Clebsch–Gordan coefficient of `|m_l = 0, ↑⟩` in the `p` state ([§3.1.3](03-clebsch-gordan.md#313-the-clebschgordan-matrix)):
 
@@ -788,11 +788,11 @@ The transition `F = 1 → 0` emits at 21.1 cm. Ewen and Purcell (1951) first det
 
 </details>
 
-**Exercise 9.18.** The 21 cm transition is a magnetic-dipole transition with `|⟨F = 0|μ_z|F = 1, m_F = 0⟩| = μ_B`. Its rate is `A = μ₀ω³|μ|²/(3πħc³)`, the electric-dipole formula of [§4.4.2](04-golden-rule.md#442-spontaneous-emission) with `e²|d|²/ε₀` replaced by `μ₀|μ|²`. Evaluate `A` and the lifetime. How can the line be seen at all?
+**Exercise 9.18.** The 21 cm transition is a magnetic-dipole transition with `|⟨F = 0|μ_z|F = 1, m_F = 0⟩| = μ_B`. Its rate is `A = μ₀ω³|μ|²/(3πħc³)`, the electric-dipole formula of [§4.4.2](04-golden-rule.md#442-spontaneous-emission) with `e²|⟨f|r|i⟩|²/ε₀` replaced by `μ₀|μ|²`. Evaluate `A` and the lifetime. How can the line be seen at all?
 
 <details><summary>Answer</summary>
 
-With `ω = 2π × 1420.406 MHz`, `A = 2.8689 × 10⁻¹⁵ s⁻¹`, a lifetime of 11.0 million years. The program checks that the module's `spontaneous_emission_rate(ω, d)` with the effective dipole length `d = μ_B/(ec)` gives the same rate. The line is visible because interstellar columns of hydrogen are enormous and collisions keep the upper level populated, in the 3 : 1 ratio of the statistical weights. Each atom emits almost never; the Galaxy emits all the time.
+With `ω = 2π × 1420.406 MHz`, `A = 2.8689 × 10⁻¹⁵ s⁻¹`, a lifetime of 11.0 million years. The program checks that the module's `spontaneous_emission_rate(ω, d)` with the effective dipole length `|⟨f|r|i⟩| = μ_B/(ec)` gives the same rate. The line is visible because interstellar columns of hydrogen are enormous and collisions keep the upper level populated, in the 3 : 1 ratio of the statistical weights. Each atom emits almost never; the Galaxy emits all the time.
 
 </details>
 

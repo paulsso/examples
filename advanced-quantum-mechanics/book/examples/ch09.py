@@ -523,6 +523,16 @@ for field in (1e6, 1e8):
     shift_si = -0.5 * alpha_si * field**2 / aqm.H_PLANCK
     print(f"ex9.14: field {field:.0e} V/m: 1s shift -alpha_d F^2/2 = {shift_si:.4e} Hz")
     CHECK_CLOSE(shift_au / shift_si, 1.0, 1e-8, "atomic units vs SI")
+    frac = abs(shift_si) * aqm.H_PLANCK / aqm.EV / (aqm.HARTREE_EV / 2)
+    print(f"ex9.14: field {field:.0e} V/m: shift / 13.6 eV binding = {frac:.2e}")
+    if field == 1e6:
+        CHECK(1.5e-11 < frac < 2.5e-11, "ex9.14 about two parts in 1e11 at 1e6 V/m")
+    else:
+        CHECK(frac < 1e-6, "ex9.14 less than a part in 1e6 at 1e8 V/m")
+
+# 9.3.2 text: 2p3/2 above 2s1/2
+print(f"2p3/2 - 2s1/2 = {dfs - LAMB_2S:.1f} MHz (2p3/2 - 2p1/2 = {dfs:.1f} MHz)")
+CHECK_CLOSE((dfs - LAMB_2S) / 1000, 9.9, 0.05, "2p3/2 lies 9.9 GHz above 2s1/2")
 
 # ex9.17: 2s hyperfine
 f2s = F21 / 8

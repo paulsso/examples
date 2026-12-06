@@ -4,9 +4,9 @@ Every system in a laboratory is open. An atom in a trap emits into the vacuum el
 
 This chapter starts from the one thing that is certainly true, that the system and its environment together evolve unitarily, and asks what that implies for the system alone. The answer has two layers. The first is the **quantum channel**: every physical map of states can be written as `Σ_k K_k ρ K_k†`, and such maps are characterised exactly by a property called complete positivity. The second is dynamics: when the environment forgets quickly, the channels of successive time steps compose, and their generator takes one universal shape, the **Lindblad master equation**. With it the chapter computes the relaxation times `T₁` and `T₂` of a qubit, the power-broadened line of a driven atom, the death of a Schrödinger cat in a leaky cavity, and the quantum Zeno effect.
 
-After the chapter you will be able to derive a channel from a model of its environment, test a map for complete positivity with the Choi matrix, solve a Lindblad equation for a few-level system, explain why `T₂ ≤ 2T₁`, and estimate how fast a macroscopic superposition decoheres. The chapter rests on the density operator and partial trace of Chapter 1 and on the golden rule of [Chapter 4](04-golden-rule.md), which supplies the rates, and it prepares the noisy channels of [Chapter 11](11-quantum-information.md). The quantum mechanics book introduced the reduced density matrix in its §12.3.3 and the driven two-level system in its §7.4.1; both reappear here with dissipation added.
+After the chapter you will be able to derive a channel from a model of its environment, test a map for complete positivity with the Choi matrix, solve a Lindblad equation for a few-level system, explain why `T₂ ≤ 2T₁`, and estimate how fast a macroscopic superposition decoheres. The chapter rests on the density operator and partial trace of [Chapter 1](01-density-operators.md#131-the-partial-trace) and on the golden rule of [Chapter 4](04-golden-rule.md), which supplies the rates, and it prepares the noisy channels of [Chapter 11](11-quantum-information.md). The quantum mechanics book introduced the reduced density matrix in its §12.3.3 and the driven two-level system in its §7.4.1; both reappear here with dissipation added.
 
-Units are `ħ = 1`, with rates and times in any consistent unit (usually `Γ = 1` or `T₁ = 1`), except in Example 10.9, which is in SI. The qubit convention is the module's: `|0⟩` is the ground state, `|1⟩` the excited state, `σ₋ = |0⟩⟨1|`, and `σ_z = diag(1, −1)`, so the ground state has Bloch component `r_z = +1`. The chapter uses the Chapter 10 functions of `aqm.py`, from `apply_kraus` and `choi_matrix` to `lindblad_evolve` and `zeno_survival`. The notebook `ch10-open-systems.ipynb` draws the figures described here in words, and the program `book/examples/ch10.py` prints and checks every number quoted below.
+Units are `ħ = 1`, with rates and times in any consistent unit (usually `Γ = 1` or `T₁ = 1`), except in Example 10.9, which is in SI. The qubit convention is the module's: `|0⟩` is the ground state, `|1⟩` the excited state, `σ₋ = |0⟩⟨1|`, and `σ_z = diag(1, −1)`, so the ground state has Bloch component `r_z = +1`. The chapter uses its own block of functions in `aqm.py`, from `apply_kraus` and `choi_matrix` to `lindblad_evolve` and `zeno_survival`. The notebook `ch10-open-systems.ipynb` draws the figures described here in words, and the program `book/examples/ch10.py` prints and checks every number quoted below.
 
 ## 10.1 Quantum Channels
 
@@ -18,7 +18,7 @@ The starting point is a system `S` with Hilbert space of dimension `d` and an en
 
 #### Tracing Out the Environment
 
-Let the initial state be the product `ρ_S ⊗ |e⟩⟨e|`, with the environment in a fixed pure state `|e⟩`. A joint unitary `U` acts, and afterwards only the system is measured. Every statistic of a measurement on `S` alone is computed from the reduced density operator, the partial trace over `E` that Chapter 1 introduced:
+Let the initial state be the product `ρ_S ⊗ |e⟩⟨e|`, with the environment in a fixed pure state `|e⟩`. A joint unitary `U` acts, and afterwards only the system is measured. Every statistic of a measurement on `S` alone is computed from the reduced density operator, the partial trace over `E` that [Chapter 1](01-density-operators.md#131-the-partial-trace) introduced:
 
     ρ_S′ = Tr_E[U(ρ_S ⊗ |e⟩⟨e|)U†].
 
@@ -32,7 +32,7 @@ This is the **Kraus representation**, and the `K_k` are the **Kraus operators**.
 
 The completeness of the environment basis, `Σ_k |k⟩⟨k| = I_E`, did the work. The constraint is what keeps the trace: `Tr ρ_S′ = Tr(Σ_k K_k†K_k ρ_S) = Tr ρ_S`.
 
-A useful reading: suppose somebody measures the environment in the basis `{|k⟩}`. Outcome `k` occurs with probability `p_k = Tr(K_k ρ K_k†)` and leaves the system in `K_k ρ K_k†/p_k`. Nobody tells us the result, so we average over it, and the average is the Kraus sum. In the language of Chapter 1, the final state is a weighted deck of cards, one card per record the environment may hold. Whether anyone reads the environment makes no difference to the system, which is the no-signalling theorem of the quantum mechanics book, §12.4.3, in another guise.
+A useful reading: suppose somebody measures the environment in the basis `{|k⟩}`. Outcome `k` occurs with probability `p_k = Tr(K_k ρ K_k†)` and leaves the system in `K_k ρ K_k†/p_k`. Nobody tells us the result, so we average over it, and the average is the Kraus sum. In the language of [Chapter 1](01-density-operators.md#111-from-state-vectors-to-density-operators), the final state is a weighted deck of cards, one card per record the environment may hold. Whether anyone reads the environment makes no difference to the system, which is the no-signalling theorem of the quantum mechanics book, §12.4.3, in another guise.
 
 **Example 10.1** (Kraus operators of a beam splitter). A two-level atom in its excited state `|1⟩` can hand its excitation to an initially empty mode of the environment, `|0⟩_E`. Model this with the "beam-splitter" unitary
 
@@ -90,7 +90,7 @@ The Kraus operators of a channel are not unique. Measuring the environment in a 
 
     Σ_j K′_j ρ K′_j† = Σ_{k,l} (Σ_j W_jk W*_jl) K_k ρ K_l† = Σ_k K_k ρ K_k†,
 
-because `Σ_j W_jk W*_jl = (W†W)_lk = δ_kl`. The converse is also true: two Kraus sets describe the same channel only if they are related this way, with the shorter list padded by zero operators. This is the same freedom that Chapter 1 found for ensembles: many decks of cards give the same density matrix, and they are related by a unitary mixing of their (unnormalised) states.
+because `Σ_j W_jk W*_jl = (W†W)_lk = δ_kl`. The converse is also true: two Kraus sets describe the same channel only if they are related this way, with the shorter list padded by zero operators. This is the same freedom that [Chapter 1](01-density-operators.md#122-one-density-operator-many-ensembles) found for ensembles: many decks of cards give the same density matrix, and they are related by a unitary mixing of their (unnormalised) states.
 
 **Example 10.3** (Two Kraus sets, one channel). Pure dephasing destroys coherence without moving populations. Two natural models are (A) "with probability `q` a random `σ_z` kick", with Kraus operators `√(1−q) I` and `√q σ_z`, and (B) "the environment learns whether the qubit is excited, with partial reliability", with `diag(1, √(1−λ))` and `diag(0, √λ)`. Both leave populations alone and multiply the coherence by a factor: `1 − 2q` for (A), because the `σ_z` kick flips its sign, and `√(1−λ)` for (B). They agree when `(1 − 2q)² = 1 − λ`. For `q = 0.1` that means `λ = 0.36`. The program checks the two channels on 20 random states and finds the unitary that mixes one set into the other:
 
@@ -149,7 +149,7 @@ transpose of 1000 random qubit states: spectrum unchanged: True
 (id (x) T)|Phi+><Phi+| eigenvalues: -0.5000  0.5000  0.5000  0.5000
 ```
 
-A "density matrix" with eigenvalue `−½` would assign probability `−½` to the singlet. The transpose is positive but not CP, and so it is not a channel. The same computation is the Peres test for entanglement of Chapter 1 (Peres 1996), which works precisely because the transpose is positive but not CP.
+A "density matrix" with eigenvalue `−½` would assign probability `−½` to the singlet. The transpose is positive but not CP, and so it is not a channel. The same computation is the Peres test for entanglement of [Chapter 1](01-density-operators.md#132-the-schmidt-decomposition) (Peres 1996), which works precisely because the transpose is positive but not CP.
 
 #### The Choi Matrix
 
@@ -190,7 +190,7 @@ Example 10.1 went from a unitary to a channel. Stinespring's theorem says the ro
 
     V|ψ⟩ = Σ_k K_k|ψ⟩ ⊗ |k⟩_E
 
-from the system into system ⊗ environment, with an `r`-dimensional environment. It is an **isometry**: `V†V = Σ_k K_k†K_k = I`, so it preserves inner products. An isometry is a unitary restricted to the subspace where the environment starts in `|0⟩_E`; completing it to a full unitary is the column completion of Chapter 1 used there for Naimark's theorem. Tracing out the environment gives `Tr_E(VρV†) = Σ_k K_k ρ K_k†`.
+from the system into system ⊗ environment, with an `r`-dimensional environment. It is an **isometry**: `V†V = Σ_k K_k†K_k = I`, so it preserves inner products. An isometry is a unitary restricted to the subspace where the environment starts in `|0⟩_E`; completing it to a full unitary is the column completion of [Chapter 1](01-density-operators.md#143-naimark-dilation-and-information) used there for Naimark's theorem. Tracing out the environment gives `Tr_E(VρV†) = Σ_k K_k ρ K_k†`.
 
 Together with Choi's theorem, this closes a circle of equivalences:
 
@@ -862,7 +862,7 @@ Omega = 1, L = sqrt(gamma_phi/2) sigma_z (coherence decay gamma_phi):
 gamma_phi = 50, t = 10: rho_11 = 0.090503  (without dephasing sin^2(5) = 0.919536)
 ```
 
-At `γ_φ = 50Ω` the transfer rate is `0.020008Ω` instead of an oscillation at `Ω`, and after `t = 10/Ω` the excited population is 0.0905 instead of the undamped `sin²(5) = 0.92`. Watching the qubit fifty times per Rabi period nearly freezes it. Population moves only through the coherence (`ẇ = Ωv`), and a coherence destroyed as fast as it builds up cannot carry population.
+At `γ_φ = 50Ω` the transfer rate is `0.020008Ω` instead of an oscillation at `Ω`, and after `t = 10/Ω` the excited population is 0.0905 instead of the undamped `sin²(5) = 0.92`. Dephasing at fifty times the Rabi frequency nearly freezes the qubit. Population moves only through the coherence (`ẇ = Ωv`), and a coherence destroyed as fast as it builds up cannot carry population.
 
 #### Exercises
 
@@ -894,11 +894,11 @@ The quadratic regime lasts only about the inverse bandwidth of the continuum, fo
 
 - H.-P. Breuer and F. Petruccione, *The Theory of Open Quantum Systems*, Oxford University Press, 2002.
 - M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge University Press, 2000.
-- G. Lindblad, "On the generators of quantum dynamical semigroups", *Commun. Math. Phys.* 48, 119–130 (1976).
-- V. Gorini, A. Kossakowski and E. C. G. Sudarshan, "Completely positive dynamical semigroups of N-level systems", *J. Math. Phys.* 17, 821–825 (1976).
-- M.-D. Choi, "Completely positive linear maps on complex matrices", *Linear Algebra Appl.* 10, 285–290 (1975).
+- G. Lindblad, *On the generators of quantum dynamical semigroups*, Communications in Mathematical Physics, 1976.
+- V. Gorini, A. Kossakowski and E. C. G. Sudarshan, *Completely positive dynamical semigroups of N-level systems*, Journal of Mathematical Physics, 1976.
+- M.-D. Choi, *Completely positive linear maps on complex matrices*, Linear Algebra and Its Applications, 1975.
 - L. Allen and J. H. Eberly, *Optical Resonance and Two-Level Atoms*, Wiley, 1975.
-- W. H. Zurek, "Decoherence, einselection, and the quantum origins of the classical", *Rev. Mod. Phys.* 75, 715–775 (2003).
-- M. Brune et al., "Observing the Progressive Decoherence of the 'Meter' in a Quantum Measurement", *Phys. Rev. Lett.* 77, 4887–4890 (1996).
-- B. Misra and E. C. G. Sudarshan, "The Zeno's paradox in quantum theory", *J. Math. Phys.* 18, 756–763 (1977).
-- W. M. Itano, D. J. Heinzen, J. J. Bollinger and D. J. Wineland, "Quantum Zeno effect", *Phys. Rev. A* 41, 2295–2300 (1990).
+- W. H. Zurek, *Decoherence, einselection, and the quantum origins of the classical*, Reviews of Modern Physics, 2003.
+- M. Brune et al., *Observing the progressive decoherence of the "meter" in a quantum measurement*, Physical Review Letters, 1996.
+- B. Misra and E. C. G. Sudarshan, *The Zeno's paradox in quantum theory*, Journal of Mathematical Physics, 1977.
+- W. M. Itano, D. J. Heinzen, J. J. Bollinger and D. J. Wineland, *Quantum Zeno effect*, Physical Review A, 1990.

@@ -26,7 +26,7 @@ The pair `(θ, φ)` is a point on the *Bloch sphere*, with Bloch vector `r = (si
 
 A qubit is not "a bit that is 0 and 1 at the same time". A better picture is a compass needle that can point anywhere on the sphere but, asked a yes-or-no question about one axis, answers only "along" or "against", at random, with probabilities `cos²(Θ/2)` and `sin²(Θ/2)` set by the angle `Θ` between needle and axis. The continuous information in `θ` and `φ` is there to be *processed*, but at most one bit comes out per measurement. This tension runs through the whole chapter.
 
-**Example 11.1** (A qubit on the Bloch sphere). Take `θ = π/3` and `φ = π/4`. The Bloch vector should be `(√6/4, √6/4, ½)`. The program builds the state, computes `⟨σ⟩` with `aqm.bloch_vector`, and also applies the Hadamard gate `H` of §11.1.2 to `|0⟩`:
+**Example 11.1** (A qubit on the Bloch sphere). Take `θ = π/3` and `φ = π/4`. The Bloch vector should be `(√6/4, √6/4, ½)`. The program builds the state, computes `⟨σ⟩` with `aqm.bloch_vector`, and also applies the Hadamard gate `H` of [§11.1.2](#1112-the-standard-gates) to `|0⟩`:
 
 ```text
 --- Example 11.1: A qubit on the Bloch sphere
@@ -109,7 +109,7 @@ At 16 bytes per amplitude, `16 × 2³⁰ B = 16 GiB` for 30 qubits and `16 × 2�
 
 <details><summary>Answer</summary>
 
-For one qubit, `H|x⟩ = (|0⟩ + (−1)^x|1⟩)/√2 = 2^{−1/2}Σ_y (−1)^{xy}|y⟩`. The tensor product of `n` factors is a sum over strings `y` with sign `Π_k (−1)^{x_k y_k} = (−1)^{x·y}`, all `+` for `x = 0…0`. For `x = 101` the sign of `|y⟩` is `(−1)^{y₀+y₂}`, which for `y = 000 … 111` gives `+ − + − − + − +`, as the program prints. The identity drives Deutsch–Jozsa and Bernstein–Vazirani (§11.4.1).
+For one qubit, `H|x⟩ = (|0⟩ + (−1)^x|1⟩)/√2 = 2^{−1/2}Σ_y (−1)^{xy}|y⟩`. The tensor product of `n` factors is a sum over strings `y` with sign `Π_k (−1)^{x_k y_k} = (−1)^{x·y}`, all `+` for `x = 0…0`. For `x = 101` the sign of `|y⟩` is `(−1)^{y₀+y₂}`, which for `y = 000 … 111` gives `+ − + − − + − +`, as the program prints. The identity drives Deutsch–Jozsa and Bernstein–Vazirani ([§11.4.1](#1141-deutschjozsa)).
 
 </details>
 
@@ -175,7 +175,7 @@ On basis states it is the reversible XOR. On superpositions it does what no clas
   CNOT |+>|0> = (+0.7071+0.0000i, +0.0000+0.0000i, +0.0000+0.0000i, +0.7071+0.0000i)
 ```
 
-Three CNOTs swap two qubits for the same reason that three XORs swap two registers without a temporary: `a ← a ⊕ b`, `b ← b ⊕ a`, `a ← a ⊕ b`. The last line is the Bell state `|Φ⁺⟩` of §11.2.2.
+Three CNOTs swap two qubits for the same reason that three XORs swap two registers without a temporary: `a ← a ⊕ b`, `b ← b ⊕ a`, `a ← a ⊕ b`. The last line is the Bell state `|Φ⁺⟩` of [§11.2.2](#1122-bell-states-and-the-ebit).
 
 #### Error Propagation Through CNOT
 
@@ -259,7 +259,7 @@ This `θ` is an irrational multiple of `π`, so the powers `R_n(kθ)` never repe
 
 #### Solovay–Kitaev and the Cost of Accuracy
 
-Density settles *whether* every rotation can be approximated, not *how many* gates it takes. If the angles `kθ` are spread evenly, the best of the first `K` powers lies about `2π/K` from a target, so accuracy `ε` costs about `1/ε` gates. The Solovay–Kitaev theorem does exponentially better: any single-qubit unitary is reached to accuracy `ε` by `O(log^c(1/ε))` gates from any finite, inverse-closed set that generates a dense subgroup of `SU(2)`, with `c` close to 4 in the construction of Dawson and Nielsen (2006). The idea is a recursion. A group commutator `VWV†W†` of two rotations by angles of order `δ` is a rotation by an angle of order `δ²`, so each level squares the accuracy while multiplying the length by a constant. A counting argument (Exercise 11.7) shows that no method can beat `O(log(1/ε))`.
+Density settles *whether* every rotation can be approximated, not *how many* gates it takes. If the angles `kθ` are spread evenly, the best of the first `K` powers lies within about `π/K` of a target (the points are `2π/K` apart), so accuracy `ε` costs about `1/ε` gates. The Solovay–Kitaev theorem does exponentially better: any single-qubit unitary is reached to accuracy `ε` by `O(log^c(1/ε))` gates from any finite, inverse-closed set that generates a dense subgroup of `SU(2)`, with `c` close to 4 in the construction of Dawson and Nielsen (2006). The idea is a recursion. A group commutator `VWV†W†` of two rotations by angles of order `δ` is a rotation by an angle of order `δ²`, so each level squares the accuracy while multiplying the length by a constant. A counting argument (Exercise 11.7) shows that no method can beat `O(log(1/ε))`.
 
 **Example 11.10** (Powers of T(HTH) fill the circle). The program searches the powers `k ≤ K` of the rotation of Example 11.9 for the one closest to a rotation by 1 rad about the same axis:
 
@@ -272,7 +272,7 @@ Density settles *whether* every rotation can be approximated, not *how many* gat
    10000            7522   2.41e-04
 ```
 
-Each factor of 10 in `K` buys roughly a factor of 10 in accuracy (less from 10 to 100, where the best approximants are irregular), the `2π/K` law of an evenly sprinkled circle. The program confirms the last line by raising the matrix to the power 7522. This naive strategy costs `O(1/ε)` gates.
+Each factor of 10 in `K` buys roughly a factor of 10 in accuracy (less from 10 to 100, where the best approximants are irregular), the `1/K` law of an evenly sprinkled circle. The program confirms the last line by raising the matrix to the power 7522. This naive strategy costs `O(1/ε)` gates.
 
 #### Exercises
 
@@ -300,7 +300,7 @@ There are at most `2^L` sequences of length `L`, and covering the three-dimensio
 
 <details><summary>Answer</summary>
 
-`C(e^{iα}I) = |0⟩⟨0| ⊗ I + |1⟩⟨1| ⊗ e^{iα}I = diag(1, e^{iα}) ⊗ I`, a phase gate on the *control*, observable when the control is in superposition. For `α = π`, `C(−I) = Z ⊗ I`. A `2π` rotation (`−I` in `SU(2)`) is invisible alone but measurable under control, which is the neutron-interferometry experiment of the quantum mechanics book, §8.4.3, with the path as the control. The same mechanism is phase kickback (§11.4.1).
+`C(e^{iα}I) = |0⟩⟨0| ⊗ I + |1⟩⟨1| ⊗ e^{iα}I = diag(1, e^{iα}) ⊗ I`, a phase gate on the *control*, observable when the control is in superposition. For `α = π`, `C(−I) = Z ⊗ I`. A `2π` rotation (`−I` in `SU(2)`) is invisible alone but measurable under control, which is the neutron-interferometry experiment of the quantum mechanics book, §8.4.3, with the path as the control. The same mechanism is phase kickback ([§11.4.1](#1141-deutschjozsa)).
 
 </details>
 
@@ -372,7 +372,7 @@ No-cloning protects relativity. Whatever axis Alice measures her half of a singl
 
 With one copy Bob can only guess; with two clones he would be right 75% of the time. By hand: on `{|00⟩, |11⟩}` the difference is `¼[[1, −1], [−1, 1]]` (eigenvalues 0, ½), on `{|01⟩, |10⟩}` it is `−¼[[1, 1], [1, 1]]` (0, −½), so `D₂ = ½`. A cloner would turn entanglement into a telephone.
 
-What remains allowed: known states can be prepared at will, orthogonal states (classical bits) copied, and unknown states cloned imperfectly, with fidelity at most `5/6` per copy for the optimal universal cloner of Bužek and Hillery. And quantum information can be *moved* without being copied, as teleportation does in §11.3.1, destroying the original.
+What remains allowed: known states can be prepared at will, orthogonal states (classical bits) copied, and unknown states cloned imperfectly, with fidelity at most `5/6` per copy for the optimal universal cloner of Bužek and Hillery. And quantum information can be *moved* without being copied, as teleportation does in [§11.3.1](#1131-teleportation), destroying the original.
 
 #### Exercises
 
@@ -384,7 +384,7 @@ Averaged over `φ`, the cross term of `F = c⁶ + s⁶ + 2c³s³ cos φ` vanishe
 
     ⟨F⟩ = ⟨((1 + z)/2)³ + ((1 − z)/2)³⟩ = ⟨2 + 6z²⟩/8 = (2 + 2)/8 = ½.
 
-For `|+⟩` alone, `F = |⟨++|Φ⁺⟩|² = 0.500000`. The program obtains the average 0.500000 by Gauss–Legendre quadrature in `z` and a uniform grid in `φ`, exact for these polynomials. CNOT copies basis states perfectly and fails on superpositions.
+The program obtains the average 0.500000 by Gauss–Legendre quadrature in `z` and a uniform grid in `φ`, exact for these polynomials.
 
 </details>
 
@@ -445,7 +445,7 @@ A Pauli on *one* qubit of `|Φ⁺⟩` reaches every other Bell state:
   random A: max |(A x I)Phi+ - (I x A^T)Phi+| = 0.0e+00
 ```
 
-The operation `Z^{b₀}X^{b₁}` produces `B_{b₀b₁}`. This table is superdense coding (§11.3.2) before any message is sent.
+The operation `Z^{b₀}X^{b₁}` produces `B_{b₀b₁}`. This table is superdense coding ([§11.3.2](#1132-superdense-coding)) before any message is sent.
 
 #### Exercises
 
@@ -502,7 +502,7 @@ Nothing has happened yet; the state is merely written in another basis. But Bob'
   <Psi-| on qubits 0,1 leaves Bob (+0.0000-0.4000i, +0.3000+0.0000i) = (1/2) X^1 Z^1 psi
 ```
 
-Each term is half of a Pauli-rotated `|ψ⟩`: swapped amplitudes for `X`, a flipped sign for `Z`. The program also sums the four terms back to `|ψ⟩|Φ⁺⟩`.
+Each term is half of a Pauli-rotated `|ψ⟩`: swapped amplitudes for `X`, a flipped sign for `Z`.
 
 #### The Protocol Step by Step
 
@@ -534,7 +534,7 @@ for m0 in (0, 1):
 
 Every branch ends with Bob holding `|ψ⟩`. Each outcome has probability ¼ whatever `|ψ⟩` is, so the bits reveal nothing about the state. Alice is left with a Bell state unrelated to `|ψ⟩`: the original is gone, as no-cloning demands. And nothing outruns light: before the bits arrive, Bob's qubit is the average of the four branches, `I/2` for every `|ψ⟩` (Exercise 11.14). Teleportation is not a fax, which reads the original and keeps it, but closer to a one-time pad: the ebit is shared in advance, the Bell measurement locks the state with it, and the two bits are the key without which Bob's half is noise.
 
-**Example 11.18** (Teleportation of 1000 random qubit states). THEORY.md's worked example teleports 1000 states with complex Gaussian amplitudes (seed 11), spread uniformly over the Bloch sphere:
+**Example 11.18** (Teleportation of 1000 random qubit states). The worked example of the course's theory companion teleports 1000 states with complex Gaussian amplitudes (seed 11), spread uniformly over the Bloch sphere:
 
 ```text
 --- Example 11.18: Teleportation of 1000 random qubit states
@@ -702,7 +702,7 @@ For constant `f` every term has the same sign and the amplitude is `±1`, so the
 
 A deterministic classical algorithm can be fooled for a long time: after `2^{n−1}` equal answers `f` could still be balanced, so it needs `2^{n−1} + 1` queries in the worst case.
 
-**Example 11.23** (Deutsch-Jozsa for n = 3). The THEORY.md exercise: one constant and three balanced functions on three bits:
+**Example 11.23** (Deutsch-Jozsa for n = 3). An exercise of the course's theory companion: one constant and three balanced functions on three bits:
 
 ```text
 --- Example 11.23: Deutsch-Jozsa for n = 3
@@ -800,7 +800,7 @@ The best `k` brings `(2k + 1)θ` closest to `π/2`: the integer nearest `π/(4θ
 
 (Exercise 11.22). The final error is at most `sin²θ = M/N`, since the state lands within `θ` of the target. One marked item takes about `(π/4)√N` oracle calls, against `(N + 1)/2` on average for a classical search in random order. Bennett, Bernstein, Brassard and Vazirani (1997) proved that no quantum algorithm can do better than `Ω(√N)` with an oracle alone, so Grover's algorithm is optimal.
 
-**Example 11.26** (Grover search, N = 1024, one marked item). The THEORY.md worked example: `aqm.grover_success` simulates the 1024-component state vector for marked item 377 and compares with the formula:
+**Example 11.26** (Grover search, N = 1024, one marked item). The worked example of the course's theory companion: `aqm.grover_success` simulates the 1024-component state vector for marked item 377 and compares with the formula:
 
 ```text
 --- Example 11.26: Grover search, N = 1024, one marked item
@@ -894,7 +894,7 @@ for j in range(n_qubits // 2):
 
 That is `n` Hadamards, `n(n − 1)/2` controlled phases and `⌊n/2⌋` swaps, `O(n²)` gates in all. The classical FFT needs `O(n2ⁿ)` operations for the same transform on a `2ⁿ`-component vector, so the quantum circuit is exponentially shorter.
 
-**Example 11.29** (The QFT circuit against the DFT matrix). THEORY.md's worked example: `aqm.circuit_unitary` multiplies out the gate list column by column, and the program compares the result with `√N·ifft` of the identity for `n = 1 … 6`:
+**Example 11.29** (The QFT circuit against the DFT matrix). The worked example of the course's theory companion: `aqm.circuit_unitary` multiplies out the gate list column by column, and the program compares the result with `√N·ifft` of the identity for `n = 1 … 6`:
 
 ```text
 --- Example 11.29: The QFT circuit against the DFT matrix
@@ -910,9 +910,9 @@ The circuit equals the DFT matrix to `10⁻¹²` for every `n`, with `n(n + 1)/2
 
 #### Periods, Not Amplitudes
 
-The catch: after the QFT the `2ⁿ` Fourier amplitudes sit in the register, but a measurement returns one `y` with probability `|F_y|²`. The amplitudes cannot be read out, and estimating them would cost as many runs as the advantage saved. The QFT is no fast FFT. It is useful when the *distribution* of `y` answers the question, above all for periodic states: amplitudes supported on `x₀, x₀ + r, x₀ + 2r, …` transform into peaks near multiples of `N/r`, and a few samples reveal `r`. In Shor's algorithm the periodic state comes from `x → aˣ mod n`, and its period yields the factors of `n`. Think of a diffraction grating: light through slits of spacing `r` emerges only in orders set by `1/r`, and each measurement is one photon landing in one bright order.
+The catch: after the QFT the `2ⁿ` Fourier amplitudes sit in the register, but a measurement returns one `y` with probability `|F_y|²`. The amplitudes cannot be read out, and estimating them would cost as many runs as the advantage saved. The QFT is no fast FFT. It is useful when the *distribution* of `y` answers the question, above all for periodic states: amplitudes supported on `x₀, x₀ + r, x₀ + 2r, …` transform into peaks near multiples of `N/r`, and a few samples reveal `r`. In Shor's algorithm the periodic state comes from `x → aˣ mod L`, and its period yields the factors of `L`. Think of a diffraction grating: light through slits of spacing `r` emerges only in orders set by `1/r`, and each measurement is one photon landing in one bright order.
 
-**Example 11.30** (The QFT finds a period). THEORY.md's Exercise 8 applies the 4-qubit QFT to `½(|0⟩ + |4⟩ + |8⟩ + |12⟩)`, period `r = 4`; the notebook adds `r = 3`, which does not divide 16:
+**Example 11.30** (The QFT finds a period). Exercise 8 of the course's theory companion applies the 4-qubit QFT to `½(|0⟩ + |4⟩ + |8⟩ + |12⟩)`, period `r = 4`; the notebook adds `r = 3`, which does not divide 16:
 
 ```text
 --- Example 11.30: The QFT finds a period

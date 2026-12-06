@@ -64,7 +64,7 @@ a rest energy, the Newtonian kinetic energy, and corrections in powers of `(v/c)
 plane wave p = 0.75, E = +-1.25: |(d_t^2 - d_x^2 + m^2) phi| = 1.8e-07 (finite differences, h = 1e-3)
 ```
 
-At `p = 0.1m`, a 2.5 keV electron, two terms are good to six digits, and the remainder over `p⁶` is the next coefficient, `1/16`. At `p = 3m` the series is useless: it converges only for `p < m`, because `√(1 + x²)` has branch points at `x = ±i`. The exact form `E − m = p²/(E + m)`, the program's independent check, returns in [§12.2.2](#1222-free-particles). The residual `1.8 × 10⁻⁷` is the `O(h²)` finite-difference error.
+At `p = 0.1m`, a 2.5 keV electron, two terms are good to five significant digits, and the remainder over `p⁶` is the next coefficient, `1/16`. At `p = 3m` the series is useless: it converges only for `p < m`, because `√(1 + x²)` has branch points at `x = ±i`. The exact form `E − m = p²/(E + m)`, the program's independent check, returns in [§12.2.2](#1222-free-particles). The residual `1.8 × 10⁻⁷` is the `O(h²)` finite-difference error.
 
 #### Exercises
 
@@ -311,7 +311,7 @@ Calculations with the Dirac equation reduce to traces of gamma matrices, which f
 
 In the *Weyl* (chiral) representation it is diagonal, and its eigenvalues `±1` split the spinor into two two-component *Weyl spinors* of opposite chirality, which decouple for a massless particle. The Dirac representation suits slow particles, where it separates large and small components. Changing representation is changing coordinates in the same room; the furniture, the algebra, stays put.
 
-**Example 12.9** (Traces, γ⁵ and the change of representation). This is the theory text's first exercise: show `Tr(γ^μγ^ν) = 4g^{μν}`, `(γ⁵)² = 1`, `{γ⁵, γ^μ} = 0` and `Tr γ⁵ = 0`, and find the unitary from the Dirac to the Weyl representation.
+**Example 12.9** (Traces, γ⁵ and the change of representation). This is Exercise 1 of the course's theory companion: show `Tr(γ^μγ^ν) = 4g^{μν}`, `(γ⁵)² = 1`, `{γ⁵, γ^μ} = 0` and `Tr γ⁵ = 0`, and find the unitary from the Dirac to the Weyl representation.
 
 By cyclicity `Tr(γ^μγ^ν) = ½Tr{γ^μ, γ^ν} = g^{μν}Tr I = 4g^{μν}`. For `(γ⁵)²`, sort the eight factors `γ⁰γ¹γ²γ³γ⁰γ¹γ²γ³` into pairs: the second `γ⁰` passes three gammas, the second `γ¹` two and the second `γ²` one, six swaps, so `(γ⁵)² = i²(γ⁰)²(γ¹)²(γ²)²(γ³)² = (−1)(1)(−1)³ = 1`. Each `γ^μ` anticommutes with three of the four factors of `γ⁵` and commutes with one, so `γ^μγ⁵ = −γ⁵γ^μ`. Finally `Tr γ⁵ = Tr(γ⁵γ⁰γ⁰) = −Tr(γ⁰γ⁵γ⁰) = −Tr γ⁵`, so `Tr γ⁵ = 0`. The map is
 
@@ -454,7 +454,7 @@ The spin operator is `S = Σ/2` with `Σ_i = diag(σ_i, σ_i)`. It commutes with
 
 which vanishes only for `p` along `z`. The *helicity* `Σ·p̂`, spin along the motion, does commute with `H`: in block form `α·p = [[0, σ·p], [σ·p, 0]]` and `Σ·p = diag(σ·p, σ·p)` obviously commute. Its eigenvalues `±1` label the two states of each band.
 
-**Example 12.13** (Spin is not conserved, helicity is). This is the theory text's third exercise: diagonalize `H(p)` for `p = (0.3, −0.4, 1.2)`, `m = 1`, and find which spin operators commute with `H`. Here `p² = 1.69`, so `E = ±√2.69 = ±1.640122`, each twice. Since `(p_yα_x − p_xα_y)² = p_⊥²I` with `p_⊥² = 0.25`, the Frobenius norm of the commutator, `√Tr(C†C)`, is `2√(4p_⊥²) = 4|p_⊥| = 2`:
+**Example 12.13** (Spin is not conserved, helicity is). This is Exercise 3 of the course's theory companion: diagonalize `H(p)` for `p = (0.3, −0.4, 1.2)`, `m = 1`, and find which spin operators commute with `H`. Here `p² = 1.69`, so `E = ±√2.69 = ±1.640122`, each twice. Since `(p_yα_x − p_xα_y)² = p_⊥²I` with `p_⊥² = 0.25`, the Frobenius norm of the commutator, `√Tr(C†C)`, is `2√(4p_⊥²) = 4|p_⊥| = 2`:
 
 ```text
 --- Example 12.13: Spin is not conserved, helicity is
@@ -500,7 +500,7 @@ The matrices commute with `L_z = xp_y − yp_x`, so `[H, L_z] = α_x[p_x, L_z] +
 
 <details><summary>Answer</summary>
 
-With `p_x = p_y = 0` the commutator vanishes; the program finds `‖[H, Σ_z]‖ = 0` for `p = (0, 0, 1.3)`. Along the momentum, `Σ_z` *is* the helicity. Example 12.13 concerns spin perpendicular to the momentum. For `p` along `z`, as in [Sub chapter 12.4](#124-where-the-one-particle-picture-breaks), spin-up stays spin-up and the problem splits into two 2×2 blocks.
+With `p_x = p_y = 0` the commutator vanishes; the program finds `‖[H, Σ_z]‖ = 0` for `p = (0, 0, 1.3)`. Along the momentum, `Σ_z` *is* the helicity. Example 12.13 concerns spin along a fixed axis that is not the direction of motion; the commutator is proportional to the momentum component `p_⊥` perpendicular to that axis. For `p` along `z`, as in [Sub chapter 12.4](#124-where-the-one-particle-picture-breaks), spin-up stays spin-up and the problem splits into two 2×2 blocks.
 
 </details>
 
@@ -510,7 +510,7 @@ The Dirac equation reproduces the Pauli equation of slow electrons and, exactly,
 
 ### 12.3.1 The Pauli Equation and g = 2
 
-The Pauli equation of the quantum mechanics book (its Chapter 8) contains a spin term `−g(q/2m)S·B` with `g = 2` taken from experiment. Here `g = 2` comes out.
+The quantum mechanics book (its §8.4.1) took the electron's `g` from experiment, writing the spin term as `−μ·B` with `μ = γS` ([§3.3.3](03-clebsch-gordan.md#333-the-projection-theorem-and-the-landé-factor) compares the sign conventions). With the charge `q` explicit the term is `−g(q/2m)S·B` with `g ≈ 2`. Here `g = 2` comes out.
 
 #### Eliminating the Small Component
 
@@ -558,7 +558,7 @@ Spin-up in `n_L` has `n = n_L`, spin-down has `n = n_L + 1`, so spin-down in `n_
 
 The course's `dirac_landau_levels(m, qb, n_fock)` diagonalizes `α_xπ_x + α_yπ_y + βm` on the truncated Fock space and drops eigenvectors with most of their weight on the top Fock level, where the truncation produces artefacts (Exercise 12.14).
 
-**Example 12.16** (Dirac Landau levels and g = 2). This is worked example (c) of the theory text. For `m = 1`, `qB = 0.1` the program prints the lowest seven positive levels against `√(1 + 0.2n)`:
+**Example 12.16** (Dirac Landau levels and g = 2). This is worked example (c) of the course's theory companion. For `m = 1`, `qB = 0.1` the program prints the lowest seven positive levels against `√(1 + 0.2n)`:
 
 ```text
 --- Example 12.16: Dirac Landau levels and g = 2
@@ -601,7 +601,7 @@ The levels depend on `n` and `j` only. `δ_j` is a *quantum defect*, as for a va
 
 The course's `dirac_hydrogen_energy(n, j, Z, binding=True)` returns `1 − E/mc²` with the same `log1p`/`expm1` care as the Klein–Gordon function; the differences below are `10⁻¹⁴` of `mc²`, at the rounding level of `E` itself.
 
-**Example 12.17** (The exact 1s level of hydrogen). This is the theory text's fourth exercise. For 1s, `n − δ_j = √(1 − α²)`, the bracket is `1/(1 − α²)`, and `E_1s = mc²√(1 − α²)`. The binding `mc²(1 − √(1 − α²)) = α²mc²/2 + α⁴mc²/8 + α⁶mc²/16 + …` is `Ry` plus a correction:
+**Example 12.17** (The exact 1s level of hydrogen). This is Exercise 4 of the course's theory companion. For 1s, `n − δ_j = √(1 − α²)`, the bracket is `1/(1 − α²)`, and `E_1s = mc²√(1 − α²)`. The binding `mc²(1 − √(1 − α²)) = α²mc²/2 + α⁴mc²/8 + α⁶mc²/16 + …` is `Ry` plus a correction:
 
 ```text
 --- Example 12.17: The exact 1s level of hydrogen
@@ -621,7 +621,7 @@ To order `(Zα)⁴` (Exercise 12.17),
 
 rest energy, Bohr levels, and exactly the fine-structure formula of [§9.1.3](09-atomic-structure.md#913-spinorbit-coupling-and-the-j-only-formula). [Chapter 9](09-atomic-structure.md)'s three perturbations are one term of a Taylor series.
 
-**Example 12.18** (Dirac levels against the fine-structure formula). This is worked example (b) of the theory text. The program compares the three `n ≤ 2` levels with the `α⁴` formula, finds the `α⁶` coefficient for 1s, and computes the `2p` interval:
+**Example 12.18** (Dirac levels against the fine-structure formula). This is worked example (b) of the course's theory companion. The program compares the three `n ≤ 2` levels with the `α⁴` formula, finds the `α⁶` coefficient for 1s, and computes the `2p` interval:
 
 ```text
 --- Example 12.18: Dirac levels against the fine-structure formula
@@ -652,7 +652,7 @@ level    relativistic  spin-orbit  Darwin    sum (micro-eV)  Dirac - Bohr (micro
 2p3/2    -26.4148     15.0942    0.0000    -11.3206        -11.3207
 ```
 
-For `2s₁/₂` the shift is kinetic plus Darwin; for `2p₁/₂` kinetic plus spin–orbit. Different pieces, the same sum, `−(5/128)α⁴mc²`, which agrees with the exact shift to 1.6 neV, order `α⁶mc²`. What [Chapter 9](09-atomic-structure.md) saw as a coincidence is a symmetry: the Dirac–Coulomb Hamiltonian commutes with a relativistic relative of the Runge–Lenz vector behind hydrogen's `l`-degeneracy (the quantum mechanics book's §10.2.3), which links the two `j = ½` states of opposite parity. Nature breaks the degeneracy by the Lamb shift ([§9.4.2](09-atomic-structure.md#942-the-lamb-shift)), measured by Lamb and Retherford (1947), today 1057.8 MHz, which comes from the quantized radiation field that no one-particle equation contains.
+For `2s₁/₂` the shift is kinetic plus Darwin; for `2p₁/₂` kinetic plus spin–orbit. Different pieces, the same sum, `−(5/128)α⁴mc²`, which agrees with the exact shift to 1.6 neV, order `α⁶mc²`. What [Chapter 9](09-atomic-structure.md#913-spinorbit-coupling-and-the-j-only-formula) traced to the Dirac equation is, more precisely, a symmetry: the Dirac–Coulomb Hamiltonian commutes with a relativistic relative of the Runge–Lenz vector behind hydrogen's `l`-degeneracy (the quantum mechanics book's §10.2.3), which links the two `j = ½` states of opposite parity. Nature breaks the degeneracy by the Lamb shift ([§9.4.2](09-atomic-structure.md#942-the-lamb-shift)), measured by Lamb and Retherford (1947), today 1057.8 MHz, which comes from the quantized radiation field that no one-particle equation contains.
 
 #### Exercises
 
@@ -682,7 +682,7 @@ For heavy hydrogen-like ions, made by stripping all electrons but one, `Zα` is 
 
 #### Hydrogen-like Uranium
 
-**Example 12.20** (Hydrogen-like uranium in three approximations). This is the theory text's fifth exercise. The program computes the 1s binding of `U⁹¹⁺` from Bohr, `Z²Ry`, from the `α⁴` formula, and from the exact `mc²(1 − √(1 − (Zα)²))`:
+**Example 12.20** (Hydrogen-like uranium in three approximations). This is Exercise 5 of the course's theory companion. The program computes the 1s binding of `U⁹¹⁺` from Bohr, `Z²Ry`, from the `α⁴` formula, and from the exact `mc²(1 − √(1 − (Zα)²))`:
 
 ```text
 --- Example 12.20: Hydrogen-like uranium in three approximations
@@ -731,7 +731,7 @@ The Dirac equation fixed the density but kept the negative energies, which for s
 
 ### 12.4.1 The Klein Paradox
 
-The quantum mechanics book (its §6.2.1) found partial reflection above a potential step and total reflection below it. Klein (1929) redid the calculation with the Dirac equation and found something new for a step higher than `E + m`.
+The quantum mechanics book (its §6.2.1 and §6.2.2) found partial reflection above a potential step and total reflection below it. Klein (1929) redid the calculation with the Dirac equation and found something new for a step higher than `E + m`.
 
 #### Matching Spinors at a Step
 
@@ -749,7 +749,7 @@ This is the Schrödinger step `R = ((k − q)/(k + q))²` with `q/k` replaced by
 
 The course's `dirac_step_coefficients(energy, v0, m, branch)` instead takes the spinors as eigenvectors of the 4×4 Hamiltonian on each side and solves the matching numerically, so the closed form is an independent check.
 
-**Example 12.22** (Matching spinors at a low step). This is the theory text's sixth exercise. With `m = 1`, `E = 2`, `k = √3`. For `V₀ = 0.5`, `q = √1.25` and `r = (q/k)(3/2.5)`; for `V₀ = 2`, `(E − V₀)² < m²`. The program computes both and compares a Schrödinger step of the same kinetic energy and height:
+**Example 12.22** (Matching spinors at a low step). This is Exercise 6 of the course's theory companion. With `m = 1`, `E = 2`, `k = √3`. For `V₀ = 0.5`, `q = √1.25` and `r = (q/k)(3/2.5)`; for `V₀ = 2`, `(E − V₀)² < m²`. The program computes both and compares a Schrödinger step of the same kinetic energy and height:
 
 ```text
 --- Example 12.22: Matching spinors at a low step
@@ -760,7 +760,7 @@ Schrodinger step with the same kinetic energy 1 and V0 = 0.5: R = 0.029437
 q/k = 0.645497 (Newtonian 0.707107), (E + m)/(E - V0 + m) = 1.2
 ```
 
-Below the gap the Dirac particle reflects less, 1.6% against 2.9%. Its momentum ratio alone, `q/k = 0.645`, is further from 1 than the Newtonian `0.707`, but the spinor factor `1.2` brings `r` to `0.775`: the small components soften the step. At `V₀ = 2` the reflection is total. 
+Below the gap the Dirac particle reflects less, 1.6% against 2.9%. Its momentum ratio alone, `q/k = 0.645`, is further from 1 than the Newtonian `0.707`, but the spinor factor `1.2` brings `r` to `0.775`: the small components soften the step. At `V₀ = 2` the reflection is total.
 
 #### The Klein Zone
 
@@ -771,7 +771,7 @@ In the Klein zone the sign of `q` is not obvious. A phase moving right means `q 
 
 Both satisfy `R + T = 1`, which only says that current is conserved.
 
-**Example 12.23** (The Klein zone). This is worked example (d) of the theory text: `m = 1`, `E = 2`, `V₀ = 5`, where `|q| = √8` and `(E + m)/(E − V₀ + m) = −3/2`, so `|r| = √(8/3) × 1.5 = √6`:
+**Example 12.23** (The Klein zone). This is worked example (d) of the course's theory companion: `m = 1`, `E = 2`, `V₀ = 5`, where `|q| = √8` and `(E + m)/(E − V₀ + m) = −3/2`, so `|r| = √(8/3) × 1.5 = √6`:
 
 ```text
 --- Example 12.23: The Klein zone
@@ -859,7 +859,7 @@ psi0 = np.array([1, 0, 0, 0], dtype=complex)
 return np.array([np.real(expectation(az, evolve(h, psi0, t))) for t in np.atleast_1d(times)])
 ```
 
-**Example 12.26** (Zitterbewegung of the spinor (1, 0, 0, 0)). This is the theory text's seventh exercise. The amplitude `mp/2E³` is largest where `E² = 3p²`, at `p = m/√2`, where `E = √(3/2) m` and the amplitude is `1/(3√3) = 0.192450` in units of `1/m`. The program checks the evolution against the closed form, scans the amplitude, and integrates the velocity:
+**Example 12.26** (Zitterbewegung of the spinor (1, 0, 0, 0)). This is Exercise 7 of the course's theory companion. The amplitude `mp/2E³` is largest where `E² = 3p²`, at `p = m/√2`, where `E = √(3/2) m` and the amplitude is `1/(3√3) = 0.192450` in units of `1/m`. The program checks the evolution against the closed form, scans the amplitude, and integrates the velocity:
 
 ```text
 --- Example 12.26: Zitterbewegung of the spinor (1, 0, 0, 0)
@@ -930,7 +930,7 @@ Measurements in the late 1940s found `g` slightly above 2, and Schwinger (1948) 
 
 The series is known to the fifth order in `α/π`, and theory and experiment now agree to better than a part in `10¹²` of `g`.
 
-**Example 12.29** (g = 2 against experiment). This is the theory text's eighth exercise. The program compares Dirac, Schwinger and the two-loop result with the CODATA anomaly:
+**Example 12.29** (g = 2 against experiment). This is Exercise 8 of the course's theory companion. The program compares Dirac, Schwinger and the two-loop result with the CODATA anomaly:
 
 ```text
 --- Example 12.29: g = 2 against experiment
