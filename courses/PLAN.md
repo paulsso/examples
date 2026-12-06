@@ -6,12 +6,12 @@ findings and fix logs. It is on the never-merged `book-work-notes` branch.
 Update the status table at every milestone, then commit and push this
 branch.
 
-## Status (last updated: radar done, PR #24 open; PRs #23 and #24 await the user's merge go-ahead; books starting)
+## Status (last updated: PRs #23 quantum courses, #24 radar, #25 QM book MERGED by the user; AQM book proofreading and QFT book writing in progress)
 
 | Item | Branch / PR | State |
 |---|---|---|
-| quantum-mechanics, advanced-quantum-mechanics, quantum-field-theory, quantum-field-dynamics | `quantum-courses`, PR #23 | Done and verified: theory checks 339 / 386 / 239 / 257, theory_check ok, 48 notebooks run, strict site build and site tests pass, PDFs 70–80 pp. **Not merged: the user must give an explicit go-ahead for PR #23** (the permission check blocks merges without it). |
-| radar-engineering | `course-radar-engineering`, PR #24 (based on `quantum-courses`; merge #23 first) | Done and verified: 295 checks, theory_check ok, 12 notebooks run, strict site build (289 pages) and 39 site tests pass, PDF 74 pp. Both reviews applied (log `radar-engineering/applied.md`). **Not merged: needs the user's explicit go-ahead.** |
+| quantum-mechanics, advanced-quantum-mechanics, quantum-field-theory, quantum-field-dynamics | `quantum-courses`, PR #23 | Done and verified: theory checks 339 / 386 / 239 / 257, theory_check ok, 48 notebooks run, strict site build and site tests pass, PDFs 70–80 pp. **Merged (PR #23).** |
+| radar-engineering | `course-radar-engineering`, PR #24 (based on `quantum-courses`; merge #23 first) | Done and verified: 295 checks, theory_check ok, 12 notebooks run, strict site build (289 pages) and 39 site tests pass, PDF 74 pp. Both reviews applied (log `radar-engineering/applied.md`). **Merged (PR #24).** |
 | Books for the 5 courses | `books-quantum-radar` (based on `course-radar-engineering`) | **Started.** See "Books" below and `books/` in this folder. |
 
 The per-course branches `course-quantum-*` exist only locally (merged into
@@ -114,7 +114,7 @@ proofreading.
 - Infrastructure: done (commit 6b7b0be on `book-quantum-mechanics`): `book/examples/book_check.py` + `book-check` target in all five courses; root `book-check` picks courses with chapters.
 - Writer brief: `books/BOOK-WRITER-BRIEF.md`; per-course parameters: `books/<course>.md` (quantum-mechanics written; write the others the same way, from the notebook slugs and THEORY.md titles).
 - Worktree: `~/Projects/examples-wt/books` (branch `book-quantum-mechanics`, based on `course-radar-engineering`). Writers' scratch: `~/scratch/qc/books/<course>/chNN/`.
-- quantum-mechanics book: **done, PR #25** (proofread; 149,296 words, 331 pp; all checks pass). Needs the user's merge go-ahead (after #23, #24).
+- quantum-mechanics book: **done, merged (PR #25)** (proofread; 149,296 words, 331 pp; all checks pass). Needs the user's merge go-ahead (after #23, #24).
 - advanced-quantum-mechanics book: all 13 parts committed on `book-advanced-quantum-mechanics` (merged the proofread QM book in); 148,494 words, 325 pp; **proofreaders A/B/C running** (notes `~/scratch/qc/books/advanced-quantum-mechanics/proof/`). Then cross-review (`books/REVIEW-INSTRUCTIONS.md`), decisions (model: `books/quantum-mechanics/proof/decisions.md`), apply, re-verify, PR.
 - quantum-field-theory book: worktree `~/Projects/examples-wt/books-qft` (branch `book-quantum-field-theory`, based on the AQM book branch); parameters `books/quantum-field-theory.md`; 13 writers launched. Commit with `BOOK_WT=~/Projects/examples-wt/books-qft bash books/commit_chapter.sh quantum-field-theory N`.
 
