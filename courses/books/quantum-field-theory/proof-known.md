@@ -4,3 +4,5 @@
 - The sequel is called "a second course in quantum field theory" (not linked).
 - Sign of e: Ch 10 follows Ch 9 §9.1.1 (e carries the electron's sign). Check every chapter (5–12) uses the same convention.
 - Ch 10 names Chapters 3 and 7 in plain text (files didn't exist yet); link them.
+- Ch 6 names Chapters 3, 4, 7 in plain text (files didn't exist yet); link them. Ch 6 quotes Peskin & Schroeder section numbers 4.5, 4.7, 10.2 from memory — verify.
+- Ch 3 names Chapters 4, 7 in plain text and links Chapters 8, 11 only at chapter level; link exactly.

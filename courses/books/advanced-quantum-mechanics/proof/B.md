@@ -1,11 +1,31 @@
 # Proofreader B notes: advanced-quantum-mechanics
 
-(Summary to be added at the top when finished.)
+## Summary (proofreader B, read back to front: 12 → 01, then 00)
+
+All 13 files read in full; THEORY.md, DOCUMENTATION.md (skimmed), aqm.py (relevant functions) and site/BOOKS.md consulted; all 12 chapter programs run (exit 0). 39 findings.
+
+| Category | error | imprecise | typo | total |
+|---|---|---|---|---|
+| 1 physics / mathematics | 2 (B-27, B-29) | 7 (B-2, B-8, B-17, B-18, B-19, B-34, B-35) | – | 9 |
+| 2 numbers | 3 (B-12, B-30, B-33) | 4 (B-1, B-11, B-20, B-22) | – | 7 |
+| 3 cross-references | 7 book-rule link violations (B-6, B-10, B-23, B-25, B-28, B-31, B-38) | 3 (B-3, B-4, B-16) | 1 (B-14, sister-book form) | 11 |
+| 4 consistency | – | 7 (B-7, B-13, B-15, B-24, B-26, B-36, B-37) | – | 7 |
+| 5 citations | – | – | – | 0 |
+| 6 language | – | – | 5 (B-5, B-9, B-21, B-32, B-39) | 5 |
+| **total** | **12** | **21** | **6** | **39** |
+
+Five most serious:
+1. **B-33** (Intro, Ch 7 roadmap): "tracks six measured half-lives … to within 1.2 decades" is THEORY.md's number from the confirmed `alpha_decay_log10_half_life` bug; Chapter 7 itself (correct formula) finds Po-210 off by −1.61 decades and the other five within 0.47.
+2. **B-27** (Ch 2, Exercise 2.1): both displayed polarization identities have the wrong sign of the Im term (‖φ + iψ‖² = … − 2 Im⟨φ|ψ⟩ with the book's inner-product convention); the two errors cancel, so the conclusion survives but the working is false.
+3. **B-12** (Ch 9, Exercise 9.14): "Even a strong laboratory field moves the ground state by less than a part in 10¹⁰ of its binding energy" is false for the exercise's own 10⁸ V/m case (1.7 × 10⁻⁷).
+4. **B-29** (Ch 1, after Example 1.2): an ensemble of three pure qubit states with weights has eight real parameters, not "five".
+5. **B-34 / B-35** (Intro): two THEORY.md claims that course-errors.md corrected are restated uncorrected in the Introduction although the chapters have the corrected versions: "T₂ ≤ 2T₁ for any qubit obeying a Lindblad equation", and the 21 cm 56 ppm remainder listed as "recoil, QED and the proton's finite size" without the +80 ppm Breit term. (Close runners-up: B-30, "π/8 is a quarter of the way" — it is half; B-19, Ch 7 repeats THEORY's "from a = 3 on" for the textbook double-well formula.)
+
+Exercise coverage: all 88 THEORY.md exercises (7 per chapter for Ch 1–8, 8 for Ch 9–12) appear with full, correct answers; the mapping is recorded at the end of each chapter's section below. Every proof-known.md item checked: roadmap links done; σ₋ convention stated correctly (Intro, Ch 10); Sakurai–Napolitano normalization stated correctly for the edition cited (medium confidence, B-26 note); 88/88 exercises present; Ch 2 → Chapter 1/12 links still missing (B-28); Ch 10's six Chapter 1 links still missing (B-10); Ch 4 → Chapter 6 link still missing (B-23). Every course-errors.md correction is used correctly in the chapters (Ch 1 cross terms, Ch 2 y/z/x order and Stone, Ch 3 Edmonds and 4–10 allowed elements, Ch 4 B = Nδ and residue, Ch 5 mod 2π, Ch 6 fixed target / screening / threshold law, Ch 7 correct Gamow formula, Ch 9 √3 regime and Breit, Ch 10 T₂ argument, Ch 11 0.0625408, Ch 12 n_fock = 20 artefact); the exceptions are the Introduction (B-33–B-37) and Ch 7's "from a = 3 on" (B-19).
 
 
-## 12-dirac.md (reading back to front; in progress)
+## 12-dirac.md
 
-(Lines 1–250 read before the usage-limit pause; only one minor item so far.)
 
 ### B-1  [numbers] [severity: imprecise] [confidence: high]
 File: 12-dirac.md, §12.1.1, after Example 12.2 (line ~67)
@@ -57,10 +77,10 @@ Fix: link each as shown (check the generated anchor of "11.4.1 Deutsch–Jozsa";
 Verified: grep plus my link script (B-work/links.py); headings exist with those numbers.
 
 ### B-7  [consistency] [severity: imprecise] [confidence: medium]
-File: 11-quantum-information.md, Examples 11.18, 11.23, 11.26, 11.29, 11.30 (lines ~537, 705, 803, 897, 915); also 01-density-operators.md (6×: Examples 1.6, 1.15?, 1.18, 1.20?, 1.24, 1.27 — "This is THEORY.md's n-th exercise") and 12-dirac.md (10× "the theory text's n-th exercise / worked example (x) of the theory text")
+File: 11-quantum-information.md, Examples 11.18, 11.23, 11.26, 11.29, 11.30 (lines ~537, 705, 803, 897, 915); 01-density-operators.md, Examples 1.6, 1.16, 1.18, 1.20, 1.24, 1.27 ("This is THEORY.md's n-th exercise"); 12-dirac.md (10× "the theory text's n-th exercise / worked example (x) of the theory text"); see also B-24 for Ch 4
 Text: "THEORY.md's worked example …", "The THEORY.md exercise: …", "THEORY.md's Exercise 8 applies …"
-Problem: The book replaces THEORY.md in the PDF (site/BOOKS.md), so a reader of the book has no "THEORY.md". Three chapters (1, 11, 12) name it, in two different ways ("THEORY.md" vs "the theory text"); the other nine never do. Inconsistent, and a file name in running text of a textbook.
-Fix: Either drop these phrases, or use one form everywhere, e.g. "the course's theory companion (THEORY.md)" defined once in the Introduction and used as "the theory companion's Exercise 8".
+Problem: The book replaces THEORY.md in the PDF (site/BOOKS.md), so a reader of the book has no "THEORY.md". Four chapters name it in three different ways (Ch 1 and 11 "THEORY.md", Ch 12 "the theory text", Ch 4 "the course's theory companion"); the other eight never do. The Introduction (line ~137) introduces the term "theory companion", so that is the natural single form. A bare file name in a textbook's running text reads oddly in the PDF.
+Fix: Either drop these phrases, or use one form everywhere, e.g. "the theory companion's Exercise 8" (the term the Introduction already defines).
 Verified: grep "THEORY.md\|theory text" over book/*.md (counts: ch01 6, ch11 5, ch12 10, others 0).
 
 ### B-8  [mathematics] [severity: imprecise] [confidence: high]
@@ -261,4 +281,87 @@ Verified: link script; headings exist.
 No other problems found in Chapter 2. Course-errors items handled correctly: Stone's theorem is stated with strong continuity (line ~121); the spin-1 invariant vectors are identified in the correct order y, z, x (lines ~727, ~786).
 
 Chapter 2 checks that passed: Example 2.2 difference |c − c*| max|ψ_i|; Exercises 2.2–2.3; translation operator; group commutator R_z(+ε²) and [J_x, J_y] = iJ_z; 2π rotation and Exercise 2.5 characters (1.800894, 2.243220); Robertson bound; Noether derivation; Example 2.6 closed forms (cos(Jt)/2, cos(bt)); dimer spectrum and b-split triplet (−0.05, 0.25, 0.55); Exercise 2.9; parity algebra, selection rule, oscillator x matrix (√((n+1)/2)); Laporte angular factors (1/√3, 2/√15, 3/√35) and 128√2/243; Exercise 2.11–2.12; Θ i Θ⁻¹ = −i, Θe^{−iHt}Θ⁻¹ = e^{iHt}; Example 2.12 grid formulas; Exercises 2.13–2.15 (φ*(−p)); −iσ_y K action and Bloch vector numbers; Θ² = UU* = (−1)^{2j}, (−1)^N; Kramers proof; Exercise 2.19 (both parts); real basis and Exercise 2.22; zero-field splitting (0, D ± E) and Exercise 2.23 (0.793845, 1.206155); level-repulsion ratio ~10; antiunitary eigenvalue phase; UH*U† = H; Dyson counts 36/21/15 and Exercise 2.25 n(2n − 1). QM refs §2.1.2, §3.3.1, §3.3.2, §3.4.2, §4.2.1, §5.1.2, §7.4.2, §8.4.3, §9.1.2–9.1.3, §11.3.1–11.3.2, §12.2.2 all exist and fit. THEORY Ch 2 exercises 1–7 all present with full answers (Ex 2.4, 2.16, 2.17, 2.10, 2.8, Example 2.20, Ex 2.21); worked example = Examples 2.17 and 2.22.
+
+## 01-density-operators.md
+
+### B-29  [mathematics/numbers] [severity: error] [confidence: high]
+File: 01-density-operators.md, after Example 1.2 (line ~75)
+Text: "Five independent real numbers (three states, three weights summing to 1) have been compressed into the three that a 2 × 2 Hermitian matrix of unit trace holds."
+Problem: An ensemble of three pure qubit states with weights has 3 × 2 = 6 real parameters for the states (a point on the Bloch sphere each) plus 2 for the weights: eight, not five.
+Fix: "Eight independent real numbers (three pure states of two parameters each, and three weights summing to 1) have been compressed into the three …"
+Verified: parameter count; the Bloch-sphere parametrization of §1.1.3.
+
+### B-30  [numbers] [severity: error] [confidence: high]
+File: 01-density-operators.md, after Example 1.17 (line ~536)
+Text: "The entropy is already 0.6 bit at `θ = π/8`, a quarter of the way in angle, because the binary entropy is steep near 0."
+Problem: The scan runs from `θ = 0` (product) to `θ = π/4` (Bell state); `π/8` is half way in angle, not a quarter.
+Fix: "…at `θ = π/8`, half way in angle, …"
+Verified: table rows 0π/16 … 4π/16.
+
+### B-31  [cross-reference] [severity: error (book rule)] [confidence: high]
+File: 01-density-operators.md, §1.1.3 (line ~214)
+Text: "which is the geometric root of Sub chapter 1.2"
+Fix: "[Sub chapter 1.2](#12-mixtures-ensembles-and-their-ambiguity)".
+Verified: link script.
+
+### B-32  [language] [severity: typo] [confidence: medium]
+File: 01-density-operators.md
+- line ~283: "The book's image for decoherence fits: a whisper lost in a crowd." — "the book's image" reads as a reference to an image the reader has not met yet (it is used later, in Chapter 10). → "A picture this book returns to in [Chapter 10](10-open-systems.md#1031-relaxation-and-dephasing-of-a-qubit) fits: a whisper lost in a crowd."
+
+Addendum to B-7 (THEORY.md naming): in Chapter 1 the six places are Examples 1.6, 1.16, 1.18, 1.20, 1.24 and 1.27 ("This is THEORY.md's n-th exercise").
+Addendum to B-10 (Ch 10 links to Chapter 1): suggested anchors — partial trace `01-density-operators.md#131-the-partial-trace`; ensemble freedom `#122-one-density-operator-many-ensembles`; Peres test `#132-the-schmidt-decomposition` (Example 1.18 lives there); Naimark column completion `#143-naimark-dilation-and-information`; "weighted deck" `#111-from-state-vectors-to-density-operators`.
+
+Chapter 1 checks that passed: Example 1.1 values; Example 1.2 ρ entries; Example 1.3 eigenvalues and det ρ = 0.155, Cayley–Hamilton; Exercise 1.2 (0.860555, 0.76, r = (0, −0.6, 0.4)); purity bounds; (½,½,0) vs (2/3,1/6,1/6) purity ½ and entropies 0.693/0.868; Example 1.5–1.6 entropies; Exercise 1.3–1.4 (Gibbs; −ln 0.625 = 0.470004); Example 1.7 chord values; Exercise 1.5 (−0.019615); Exercise 1.6; ⟨σ_y⟩ = −2 Im ρ₀₁; Example 1.9 entropies; Exercise 1.7; the cross terms ±√3/4 are attributed to each projector and cancel in the mixture (the corrected form required by course-errors.md); HJW "if" direction; Fourier ensembles (Example 1.11, Exercise 1.10); Exercise 1.9 (t = √0.75); partial-trace index formula and singlet ρ_A; Bob's unitary invariance; Example 1.15 Bloch vectors; Exercise 1.12 (0.416496 nats, 0.600876 bits); Schmidt via SVD, ρ_B = (c†c)*; golden-ratio state (λ = (3 ± √5)/6, s = φ/√3, 1/(φ√3), S_E = 0.381264); Page's formula 1/3; Werner spectrum, purity (1 + 3p²)/4, F^{T_B} = 2|Φ⁺⟩⟨Φ⁺|, PT eigenvalues; Exercise 1.13 (0.636514), Exercise 1.14 (1.242453); purification and Example 1.20 expansion, MUᵀ; Gleason/Kochen–Specker remarks; hidden-variable model area argument; trine/anti-trine probabilities and Example 1.24 (0.622008, 0.044658, 0.353269); tetrahedron POVM; Naimark rows; I = 1/3 bit, log₂(3/2), best projective 0.459148, "75% more"; Exercise 1.22 (0.600876). Sister-book refs checked: QM §7.1.1, §7.2.2, §8.2.1, §8.3, §8.3.1–8.3.2, §12.3.1–12.3.3 (partial_trace code listed), §12.4.2–12.4.3; computational-physics §9.1.1, §9.1.2, §9.2.1 (Gibbs' inequality). THEORY Ch 1 exercises 1–7 all present with full answers (Examples 1.6, 1.10 (+ §1.2.2 text), 1.16, 1.20, 1.24, 1.27, 1.18); worked example = Examples 1.14, 1.10, 1.8, 1.26.
+
+## 00-introduction.md
+
+### B-33  [numbers / course-error propagation] [severity: error] [confidence: high]
+File: 00-introduction.md, roadmap, Chapter 7 paragraph (line ~360)
+Text: "one formula without fitted parameters tracks six measured half-lives, from 164 µs to `1.4 × 10¹⁰` years, 21.4 decades, to within 1.2 decades"
+Problem: "within 1.2 decades" is THEORY.md's number, produced by the module bug in `alpha_decay_log10_half_life` (course-errors.md: every value 0.460 decades too large). Chapter 7 (Example 7.21) uses the correct formula and finds model − measured from −1.61 (Po-210) to +0.01: Po-210 is outside 1.2 decades, and the other five are within 0.47.
+Fix: "…21.4 decades: five of them to within half a decade, while Po-210, a closed-shell nucleus, lives 1.6 decades longer than predicted, and explains the Geiger–Nuttall law."
+Verified: Example 7.21 output in 07-wkb.md (lines ~737–745) and course-errors.md.
+
+### B-34  [physics / course-error propagation] [severity: imprecise] [confidence: high]
+File: 00-introduction.md, "Why it matters", Quantum technology (line ~101)
+Text: "Chapter 10 derives why `T₂ ≤ 2T₁` for any qubit obeying a Lindblad equation."
+Problem: Not true for every Lindblad qubit (course-errors.md: a σ_x jump leaves r_x undamped, so the x-coherence never decays while populations relax). Chapter 10 correctly restricts the statement to relaxation toward the ground state / phase-covariant generators (§10.3.1, line ~541: "holds for every Lindblad qubit of this form").
+Fix: "Chapter 10 derives why `T₂ ≤ 2T₁` for a qubit that relaxes to its ground state."
+Verified: 10-open-systems.md lines 533–541; course-errors.md (Ch 10).
+
+### B-35  [physics / course-error propagation] [severity: imprecise] [confidence: high]
+File: 00-introduction.md, "Explain every discrepancy" (line ~725)
+Text: "The 21 cm frequency … is 56 ppm above the measured value … The remainder is recoil, QED and the proton's finite size."
+Problem: This is THEORY.md's list, which course-errors.md flags for omitting the relativistic Breit correction (+79.9 ppm for 1s, the largest single piece). Chapter 9 (after Example 9.24) gives the corrected account: Breit +79.9 ppm, higher-order QED, recoil and proton structure, partly cancelling.
+Fix: "The remainder is a sum of partly cancelling corrections: the relativistic (Breit) term of +80 ppm, higher-order QED, recoil and the proton's finite size."
+Verified: 09-atomic-structure.md lines ~774–777; course-errors.md (Ch 9).
+
+### B-36  [consistency] [severity: imprecise] [confidence: high]
+File: 00-introduction.md, "Explain every discrepancy" (line ~718)
+Text: "the correction `1/(1 − 4V²/(δW))`"
+Problem: Chapter 4 calls the band width `B = Nδ` (Example 4.11, §4.3.2: `c = 4V²/(δB)`) and uses `W` for the generalized Rabi frequency `√(Δ² + 4|V|²)` (§4.2.3); the Introduction reintroduces THEORY.md's double use of `W` that the chapter deliberately avoided (course-errors.md, Ch 4).
+Fix: "`1/(1 − 4V²/(δB))`, with `B = Nδ` the band width".
+Verified: 04-golden-rule.md lines ~366, ~449, ~571.
+
+### B-37  [consistency] [severity: imprecise] [confidence: medium]
+File: 00-introduction.md, "Phase and sign conventions" (lines ~803–806)
+Text: "Sakurai and Napolitano divide by `√(2J + 1)` of the ket, and Edmonds adds a phase and writes a 3j symbol. Only quantities such as `|⟨…⟩|²` and energies compare across books."
+Problem: In this list of convention differences, Edmonds reads as a third, different normalization — the THEORY.md error flagged in course-errors.md. Chapter 3 (§3.4.2, Exercise 3.27) shows Edmonds' reduced elements are identical to this book's.
+Fix: "…and Edmonds writes the same theorem with a 3j symbol and a phase, which gives the same reduced elements as this book (§3.4.2)."
+Verified: 03-clebsch-gordan.md lines ~881, ~920–925.
+
+### B-38  [cross-reference] [severity: error (book rule)] [confidence: high]
+File: 00-introduction.md, throughout (outside the now-linked roadmap headings)
+Problem: about 60 plain "Chapter N" references remain unlinked, e.g. lines ~101, 103, 109–110, 114–116, 122–126, 162 ("(Chapter 1)"), 207–211, 244, 250, 254, 257, 430, 461–468, 477, 487–488, 512, 576–577, 601–603, 717, 721, 725, 728, 741–752 (units list), 765, 791–793, 810, 816, 827. The book's rule ("Every reference to this book is a Markdown link") applies to the Introduction too. (Bare chapter numbers in the comparison table and the dependency table, and "(2)", "(3)"… in the list of traps, are reasonable to leave.)
+Fix: link the first mention of each chapter in each paragraph, e.g. "[Chapter 10](10-open-systems.md) derives why…". A coordinator decision may be to accept plain text in the Introduction; flagging it so the decision is explicit.
+Verified: link script output (B-work/links.py).
+
+### B-39  [language / consistency] [severity: typo] [confidence: high]
+File: 00-introduction.md
+- line ~742: the continuation line "lengths are in units of the range of the potential). With lengths" of the first Units bullet is not indented (the next line is); harmless in most renderers but inconsistent with every other bullet. Re-wrap the bullet.
+- line ~741: "in the model calculations of Chapters 4–7, 10 and 11" — Chapters 2 and 3 also use `ħ = 1` (02-time-reversal.md line ~9), and Chapter 11 uses no `ħ` at all ("no ħ appears", 11-quantum-information.md line ~9). → "Chapters 2–7 and 10".
+- line ~790: "`γ₅`" — Chapter 12 writes `γ⁵` (superscript) throughout (6 times, never `γ₅`). Use one form.
+- line ~468: "Chapter 9 quotes one result from Chapter 12, that the Dirac equation gives `g_s = 2`" — Chapter 9 also quotes the exact Dirac–Coulomb energies (§9.1.3 "Against the Exact Dirac Energy", Example 9.8) and the Zitterbewegung picture of the Darwin term. → "Chapter 9 quotes two results from Chapter 12, `g_s = 2` and the exact Dirac–Coulomb levels, and can be read first with both taken on trust."
+
+Introduction checks that passed: 88 = 4×7 + … (7 per chapter for Ch 1–8, 8 for Ch 9–12) and all present (my per-chapter tallies above); roadmap numbers against the chapters (2916 coefficients, 27.9925 GHz, π²/4, 0.73%, 1.2e-5, 0.7023, 6.27e8 s⁻¹ / 1.60 ns, 0.20787805 vs 0.20787958, ratio 4.002, −314/−1.59 rad, 1.5193 rad, Chern +1/−1/0, 15% / factor 2, −8.40R vs −0.75R, 5.176 b/sr, 18%, √(e/π), ratio 4.000, Δτ²/48, e^{1/2}, −56.6032 µeV, 10.949 GHz, 0.7823 T, 9/2, 81.4%, 1420.485 MHz, 56 ppm, 1039.3 MHz, T₂ = 1.25, ⅓, 7/8, −0.110701, 25 iterations / 0.999461 / 2.3e-4, 115.159/128.135/132.280 keV); the `partial_trace` listing matches aqm.py verbatim; the CHECK_CLOSE description matches book_check.py; scorecard 386/386 matches THEORY.md; σ₋ convention statement (proof-known item) is correct; QM refs §7.1–7.4, §8.1–8.3, §9.1, §10.1–10.2, §11.1, §11.3, §12.3–12.4 and the "second course" remark (QM 08-spin.md line ~623) verified; roadmap headings are now linked (proof-known item done).
 
