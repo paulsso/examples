@@ -115,7 +115,8 @@ proofreading.
 - Writer brief: `books/BOOK-WRITER-BRIEF.md`; per-course parameters: `books/<course>.md` (quantum-mechanics written; write the others the same way, from the notebook slugs and THEORY.md titles).
 - Worktree: `~/Projects/examples-wt/books` (branch `book-quantum-mechanics`, based on `course-radar-engineering`). Writers' scratch: `~/scratch/qc/books/<course>/chNN/`.
 - quantum-mechanics book: **done, merged (PR #25)** (proofread; 149,296 words, 331 pp; all checks pass). Needs the user's merge go-ahead (after #23, #24).
-- advanced-quantum-mechanics book: proofread + cross-reviewed; `books/advanced-quantum-mechanics/proof/decisions.md` written; **apply phase running** (A 00–04, B 05–08, C 09–12; logs `applied-X.md`). Then commit each range, re-verify, PR.
+- advanced-quantum-mechanics book: **done, PR #26** (proofread; 148,929 words, 324 pp; all checks pass). Needs the user's merge go-ahead.
+- quantum-field-dynamics book: worktree `~/Projects/examples-wt/books-qfd` (branch `book-quantum-field-dynamics`, based on the QFT book branch); parameters `books/quantum-field-dynamics.md`; 13 writers launched. Commit with `BOOK_WT=~/Projects/examples-wt/books-qfd bash books/commit_chapter.sh quantum-field-dynamics N`.
 - quantum-field-theory book: all 13 parts committed on `book-quantum-field-theory` (Intro linked); full verify passed (148,549 words, 326 pp); **proofreaders A/B/C running** (notes `~/scratch/qc/books/quantum-field-theory/proof/`). Then cross-review, decisions, apply, PR.
 
 ## The user's decisions (this round)
