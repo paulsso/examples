@@ -403,7 +403,7 @@ CHECK_CLOSE(patch, 2 * math.pi * 8 ** (-1 / 3) * ai0**2 * math.sqrt(2) / (2 * k_
 CHECK_CLOSE(ai0, 1 / (3 ** (2 / 3) * special.gamma(2 / 3)), 1e-14, "Ai(0) = 1/(3^(2/3) Gamma(2/3))")
 
 # ===========================================================================
-# 7.4  Tunnelling
+# 7.4  Tunneling
 # ===========================================================================
 example("7.18", "The inverted parabola: WKB against Kemble's exact result")
 print("  V = V0 - x^2/2 (hbar = m = omega = 1): exact T = 1/(1 + e^(2G)), WKB e^(-2G), G = pi (V0 - E)")

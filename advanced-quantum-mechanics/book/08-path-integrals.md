@@ -545,7 +545,7 @@ Each interior point appears in two kinetic terms, giving `2/ε` on the diagonal 
 
 ## 8.3 Imaginary Time and Statistical Mechanics
 
-Sums of phases cancel, and a computer must resolve every oscillation. Replace `t` by `−iτ` and every phase becomes a positive weight, so that the path integral becomes a Boltzmann sum over the configurations of a chain. This sub chapter makes the rotation ([§8.3.1](#831-rotating-to-imaginary-time)), builds the transfer matrix ([§8.3.2](#832-the-transfer-matrix)), and extracts ground states and tunneling splittings ([§8.3.3](#833-ground-states-and-tunnelling-from-long-imaginary-times)). Units are `ħ = m = ω = 1`, with `k_B = 1`, so `β = 1/T`.
+Sums of phases cancel, and a computer must resolve every oscillation. Replace `t` by `−iτ` and every phase becomes a positive weight, so that the path integral becomes a Boltzmann sum over the configurations of a chain. This sub chapter makes the rotation ([§8.3.1](#831-rotating-to-imaginary-time)), builds the transfer matrix ([§8.3.2](#832-the-transfer-matrix)), and extracts ground states and tunneling splittings ([§8.3.3](#833-ground-states-and-tunneling-from-long-imaginary-times)). Units are `ħ = m = ω = 1`, with `k_B = 1`, so `β = 1/T`.
 
 ### 8.3.1 Rotating to Imaginary Time
 
@@ -703,7 +703,7 @@ The program finds `E₀ = −1.27` instead of `0.5000`. The Gaussian `e^{−(x_i
 
 </details>
 
-### 8.3.3 Ground States and Tunnelling from Long Imaginary Times
+### 8.3.3 Ground States and Tunneling from Long Imaginary Times
 
 #### E₀ from the Partition Function
 
@@ -749,9 +749,9 @@ beta -> infinity: |psi_0(0)|^2 = 1/sqrt(pi) = 0.564190
 
 At `β = 10` the density is `0.564164` in closed form and `0.564186` from the transfer matrix, close to `1/√π = 0.564190`. At high temperature quantum and classical agree to 1%. At low temperature the classical density sharpens without limit, while the quantum one stops at `1/√π`: the loop cannot shrink below the zero-point size.
 
-#### Tunnelling as an Imaginary-Time Path
+#### Tunneling as an Imaginary-Time Path
 
-In the double well `V = (x² − a²)²/(8a²)` of [§7.4.3](07-wkb.md#743-tunnelling-splitting-in-a-double-well) (minima at `±a`, curvature 1 there, barrier `a²/8`), the two lowest levels are split by tunneling. In imaginary time the potential enters `S_E` with a plus sign, so the stationary paths of `S_E` are classical motions in the *inverted* potential `−V`. In `−V` the minima become hilltops, and there is a path that leaves one hilltop at `τ = −∞` and arrives at the other at `τ = +∞`, with zero Euclidean energy, `½(dx/dτ)² = V`. For this potential it is the **instanton** or kink `x(τ) = a tanh(τ/2)`, and its action is
+In the double well `V = (x² − a²)²/(8a²)` of [§7.4.3](07-wkb.md#743-tunneling-splitting-in-a-double-well) (minima at `±a`, curvature 1 there, barrier `a²/8`), the two lowest levels are split by tunneling. In imaginary time the potential enters `S_E` with a plus sign, so the stationary paths of `S_E` are classical motions in the *inverted* potential `−V`. In `−V` the minima become hilltops, and there is a path that leaves one hilltop at `τ = −∞` and arrives at the other at `τ = +∞`, with zero Euclidean energy, `½(dx/dτ)² = V`. For this potential it is the **instanton** or kink `x(τ) = a tanh(τ/2)`, and its action is
 
     S₀ = ∫(½ẋ² + V)dτ = ∫√(2V) dx = 2a²/3.
 

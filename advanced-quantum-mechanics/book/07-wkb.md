@@ -613,7 +613,7 @@ By construction `(2/3)w^{3/2} = ζ = (1/ħ)∫ₓᵇp dx′`. Far from `b`, `w` 
 
 </details>
 
-## 7.4 Tunnelling
+## 7.4 Tunneling
 
 Under a barrier the WKB solutions are real exponentials, and the connection formulas tell how much of the decaying one survives to the far side. This sub chapter tests the tunneling exponent against exact transmissions, applies it to alpha decay across 21 decades of half-life, and to the double-well splitting, where the prefactor matters and the textbook formula misses by a fixed factor.
 
@@ -791,7 +791,7 @@ The model's half-lives differ by 9.72 decades: 9.65 from the exponents (26.58 an
 
 </details>
 
-### 7.4.3 Tunnelling Splitting in a Double Well
+### 7.4.3 Tunneling Splitting in a Double Well
 
 Two identical wells separated by a barrier have two copies of each level, and tunneling splits each pair by an amount exponentially small in the barrier action. The splitting sets the time a particle takes to hop between the wells, as in the inversion of the ammonia molecule.
 
@@ -816,7 +816,7 @@ The textbook WKB result (Landau and Lifshitz 1977) connects the WKB solutions of
 
     ΔE_WKB = (ħω/π) e^{−θ},   θ = (1/ħ)∫|p| dx   between the inner turning points.
 
-The instanton method treats tunneling as classical motion in imaginary time, in which the particle rolls between the hilltops of `−V`; [§8.3.3](08-path-integrals.md#833-ground-states-and-tunnelling-from-long-imaginary-times) develops it from the path integral. For this potential (Zinn-Justin 2002)
+The instanton method treats tunneling as classical motion in imaginary time, in which the particle rolls between the hilltops of `−V`; [§8.3.3](08-path-integrals.md#833-ground-states-and-tunneling-from-long-imaginary-times) develops it from the path integral. For this potential (Zinn-Justin 2002)
 
     ΔE_inst = 2ħω √(mωd²/(πħ)) e^{−S₀/ħ} [1 − 71ħ/(72S₀) + …] = (4a/√π) e^{−2a²/3} […],
 
