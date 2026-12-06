@@ -13,7 +13,11 @@ if [ "$n" != "0" ]; then
 else
   files="$f"; title="Introduction"
 fi
-python3 site/build.py --out ~/scratch/qc/books/$c/site-commit >/dev/null && echo "site build ok"
+# Other chapters may still be in progress: fail only on broken links in THIS file.
+base=$(basename "$f" .md)
+probs=$(python3 site/build.py --no-strict --out ~/scratch/qc/books/$c/site-commit 2>&1 | grep -E "$c/book/$base" || true)
+if [ -n "$probs" ]; then echo "broken links in $base:"; echo "$probs"; exit 1; fi
+echo "site build: no broken links in $base"
 git add $files
 git commit -q -m "$c book: $title
 
