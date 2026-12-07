@@ -1,0 +1,166 @@
+
+--- Example 6.1: The energy-resolution dilemma
+S-band radar: 3 GHz, G = 33 dBi, sigma = 1 m^2, R = 100 km, F = 3 dB, L = 4 dB, SNR needed 13.2 dB
+  tau =     1 us: SNR per watt -50.01 dB, peak power needed    2092.7 kW, energy 2.0927 J, resolution c tau/2 =    149.9 m
+  tau =   100 us: SNR per watt -30.01 dB, peak power needed      20.9 kW, energy 2.0927 J, resolution c tau/2 =  14989.6 m
+  chirp of B = 1 MHz on the 100 us pulse: resolution c/(2B) = 149.9 m
+
+--- Example 6.2: Same length, different bandwidth
+100 us unmodulated pulse: 3-dB width of its matched output 58.58 us = 0.5858 T (triangle: 2(1 - 1/sqrt 2) T = 0.5858 T)
+100 us chirp, B = 10 MHz: 3-dB width 88.57 ns = 0.8857/B
+  ratio of widths 661.4; in range 8780.7 m against 13.28 m
+
+--- Example 6.3: The chirp's instantaneous frequency
+B = 10 MHz, T = 100 us, k = B/T = 1e+11 Hz/s, fs = 40 MHz, 4000 samples
+  first and last midpoints t = -49.97500 us, +49.97500 us
+  instantaneous frequency -4.9975 ... +4.9975 MHz, slope 1e+11 Hz/s, max |f - k t| = 2e-06 Hz
+  largest phase step per sample 0.2499 pi rad
+
+--- Example 6.4: Sampling a chirp too slowly
+fs =   40 MHz (4000 samples): measured -4.9975 ... +4.9975 MHz, true -4.9975 ... +4.9975 MHz, aliased fraction 0.000
+fs =   12 MHz (1200 samples): measured -4.9917 ... +4.9917 MHz, true -4.9917 ... +4.9917 MHz, aliased fraction 0.000
+fs =    8 MHz ( 800 samples): measured +3.0125 ... -3.0125 MHz, true -4.9875 ... +4.9875 MHz, aliased fraction 0.198
+
+--- Example 6.5: A flat spectrum by stationary phase
+BT = 1000 chirp, FFT of 1048576 points; T/B = 1e-11 s^2
+  mean |S(f)|^2 / (T/B) over |f| < 0.4 B: 1.0008
+  energy: integral |S|^2 df = 100.000000 us (E = T = 100 us); inside |f| < B/2: 99.28 %
+
+--- Example 6.6: Fresnel ripples
+  BT    ripple over |f| < 0.4B (FFT)   (Fresnel integrals)    energy in |f| < B/2
+    20  -1.62 ... +1.70 dB             -1.58 ... +1.67 dB          94.7 %
+   100  -1.26 ... +1.14 dB             -1.24 ... +1.13 dB          97.7 %
+  1000  -0.45 ... +0.45 dB             -0.45 ... +0.45 dB          99.3 %
+
+--- Example 6.7: Compressing the BT = 1000 chirp
+peak |y| = 4000.0 = N, i.e. 1.000000 x T; peak at lag +0.000 ns
+3-dB width 88.57 ns = 0.8857/B (sinc 0.8859/B); Rayleigh resolution c/(2B) = 14.99 m
+compression ratio T/(1/B) = BT = 1000; peak sidelobe -13.27 dB (exact cut -13.27 dB, sinc limit -13.26 dB)
+
+--- Example 6.8: The exact zero-Doppler cut
+  lag tau     |y|/N (sampled)   exact (1-|tau|/T)|sinc(k tau (T-|tau|))|   sinc(B tau)
+      0.0 ns   1.000000          1.000000                                  1.000000
+     50.0 ns   0.636620          0.636620                                  0.636620
+    100.0 ns   0.001000          0.001000                                  0.000000
+    150.0 ns   0.212201          0.212201                                  0.212207
+   1000.0 ns   0.009836          0.009836                                  0.000000
+   1050.0 ns   0.028515          0.028515                                  0.030315
+  10050.0 ns   0.003015          0.003011                                  0.003167
+first null at tau = 100.100 ns (1/B = 100 ns); first sidelobe near 1.4303/B = 143.0 ns
+
+--- Example 6.9: A target below the noise
+BT = 1000 chirp sampled at fs = B: N = 1000 samples, amplitude 0.1, noise power 1
+  SNR per sample -20.00 dB; after compression +9.90 dB (+/- 0.07); expected N |a|^2 = 10 = +10.00 dB
+  compression gain 29.90 dB; 10 log10 BT = 30.00 dB
+
+--- Example 6.10: The radar equation for a compressed pulse
+  P_t = 20.9 kW, T = 100 us, noise bandwidth B = 1 MHz (wrong) : SNR -6.81 dB
+  P_t = 20.9 kW, T = 100 us, noise bandwidth 1/T = 10 kHz      : SNR +13.19 dB
+  difference 20.00 dB = 10 log10(BT) with BT = 100
+
+--- Example 6.11: A weak target in the sidelobes
+  no taper : strong target's sidelobes 1.0-2.0 us away peak at -30.46 dB; weak target at 1.5 us: -35.00 dB; margin -4.54 dB
+  hamming  : strong target's sidelobes 1.0-2.0 us away peak at -47.44 dB; weak target at 1.5 us: -35.00 dB; margin +12.44 dB
+
+--- Example 6.12: The Hamming taper on the BT = 1000 chirp
+taper ends 0.0800, centre 1.0000; peak |y| = 2160.0 = sum w
+3-dB width 130.3 ns = 1.3031/B (x1.47); peak sidelobe -42.66 dB (continuous Hamming -42.68 dB)
+
+--- Example 6.13: The continuous Hamming transform
+W(nu)/W(0) = [0.54 sinc nu + 0.23 (sinc(nu-1) + sinc(nu+1))]/0.54
+  W(1)/W(0) = 0.425926; first null at nu = 2.0000 (uniform: 1)
+  3-dB width 1.3030 (uniform 0.8859), ratio 1.4708; highest sidelobe -42.68 dB at nu = 4.498
+
+--- Example 6.14: The SNR loss three ways
+  N sum w^2 / (sum w)^2:                1.3444 dB
+  continuous 1 + 2 (0.23/0.54)^2 = 1.3628: 1.3444 dB
+  filter's peak^2 / (noise gain x E):   1.3444 dB
+  Monte Carlo, 2000 noise draws:         1.32 dB
+
+--- Example 6.15: A menu of tapers
+  taper              3-dB width   peak sidelobe   SNR loss
+  uniform              0.886/B       -13.27 dB      0.00 dB
+  Hamming              1.303/B       -42.66 dB      1.34 dB
+  Hann                 1.441/B       -31.47 dB      1.76 dB
+  Taylor 35 dB, nbar 5 1.188/B       -34.98 dB      0.93 dB
+  Taylor 40 dB, nbar 5 1.246/B       -39.80 dB      1.14 dB
+
+--- Example 6.16: Tapers at small BT
+  BT     uniform: width   sidelobe     Hamming: width   sidelobe
+     20  0.8770/B    -13.96 dB          1.3086/B    -28.43 dB
+     50  0.8825/B    -13.52 dB          1.3053/B    -36.39 dB
+    100  0.8842/B    -13.39 dB          1.3041/B    -40.60 dB
+    200  0.8850/B    -13.32 dB          1.3035/B    -42.21 dB
+   1000  0.8857/B    -13.27 dB          1.3031/B    -42.66 dB
+
+--- Example 6.17: A nonlinear-FM pulse
+Hamming-shaped spectrum by the sweep rate: rate at the centre 5.4e+10 Hz/s, at the edges 6.74e+11 Hz/s (ratio 12.5)
+matched filter, no taper: 3-dB width 1.3038/B, peak sidelobe -41.84 dB, SNR loss 0 dB
+  Doppler    LFM: peak     sidelobe       NLFM: peak    sidelobe
+     0 kHz    +0.000 dB    -13.27 dB       +0.000 dB    -41.84 dB
+     5 kHz    -0.004 dB    -13.27 dB       -0.100 dB    -21.96 dB
+    10 kHz    -0.009 dB    -13.26 dB       -0.366 dB    -15.73 dB
+    50 kHz    -0.044 dB    -13.25 dB       -3.091 dB     -4.83 dB
+
+--- Example 6.18: A 50 kHz Doppler shift
+f_D = 50 kHz is a closing speed of f_D lambda/2 = 749.5 m/s at 10 GHz
+  peak moves -0.5000 us (-74.94 m); -f_D/k = -0.5000 us
+  peak height -0.044 dB; 20 log10(1 - f_D/B) = -0.044 dB
+  3-dB width 0.8903/B (0.8859/(1 - f_D/B) = 0.8903/B), sidelobe -13.25 dB
+
+--- Example 6.19: Doppler tolerance
+  f_D        f_D T   chirp: peak   at        unmodulated: best peak   1/(pi f_D T)
+       5 kHz    0.5   -0.004 dB    -0.050 us     -3.92 dB                 -3.92 dB
+      10 kHz    1.0   -0.009 dB    -0.100 us     -9.94 dB                 -9.94 dB
+      50 kHz    5.0   -0.044 dB    -0.500 us    -23.92 dB                -23.92 dB
+     500 kHz   50.0   -0.446 dB    -5.000 us    -43.92 dB                -43.92 dB
+    2000 kHz  200.0   -1.938 dB   -20.000 us    -55.93 dB                -55.96 dB
+
+--- Example 6.20: Correcting the range from the measured Doppler
+S-band 3 GHz, B = 1 MHz in 100 us (k = 1e+10 Hz/s, BT = 100), aircraft closing at 250 m/s
+  f_D = 2v/lambda = 5003.5 Hz; predicted shift -f_D/k = -0.5003 us = -75.00 m (resolution c/(2B) = 149.9 m)
+  simulated shift -0.4971 us; -f_D/k + 3/(pi^2 B^2 T) = -0.4973 us
+  true range 60000.00 m; measured 59925.48 m; corrected by +c f_D/(2k): 60000.48 m (residual +0.48 m)
+
+--- Example 6.21: Up and down chirps
+echo at delay 3.000 us (449.69 m) with f_D = 50 kHz
+  up-chirp peak   2.5000 us (tau - f_D/k = 2.5000)
+  down-chirp peak 3.5000 us (tau + f_D/k = 3.5000)
+  mean 3.0000 us -> range 449.69 m; k x half-difference = 50.00 kHz
+
+--- Example 6.22: Stretch processing of two echoes
+echoes at 200 and 600 ns: beats -k tau = -20 and -60 kHz; ADC 250 kHz, 25 samples
+  range peaks 29.979 m and 89.938 m; c tau/2 = 29.979 and 89.938 m
+  bin spacing 14.990 m = c/(2kT) = c/(2B) = 14.990 m; peak heights 25.0 and 12.5
+
+--- Example 6.23: A 1 GHz sweep through a 12.5 MHz ADC
+B = 1 GHz in 100 us (k = 1e+13 Hz/s), 150 m window, reference timed to its centre R_c
+  beats span +-k 2 (75 m)/c = +-5.0035 MHz, a band of 10.0069 MHz; ADC 12.5 MHz complex, 1250 samples
+  echo at R_c + 75 m: measured beat -5.0035 MHz
+  bins c/(2B) = 14.99 cm; echoes at R_c + 29.979 and R_c + 30.279 m -> peaks at 29.979 and 30.279 m; bin midway -48 dB
+
+--- Example 6.24: Residual video phase and the shortened tone
+  delay     RVP = pi k tau^2   (mod 2 pi)   measured phase   tone length T - tau   3-dB width
+   0.6 us     0.1131 rad       +0.1131      +0.1131 rad       99.4 us              13.36 m
+  15.0 us    70.6858 rad       +1.5708      +1.5708 rad       85.0 us              15.62 m
+  width ratio 1.169; (T - 0.6 us)/(T - 15 us) = 1.169
+
+--- Exercise answers
+  ex 6.1: BT = 5000, c/(2B) = 2.998 m, c T/2 = 14.99 km, width 0.8857/B
+  ex 6.2: B for 7.5 cm: 1.9986 GHz; 4 GHz gives 3.75 cm
+  ex 6.4: edge phase step pi B/fs: fs = 4B 0.7854 rad, fs = B 3.1416 rad
+  ex 6.6: energy outside |f| < B/2 at BT = 20: 5.3 %
+  ex 6.8: worst straddle loss 20 log10 sinc(1/8) = -0.224 dB at fs = 4B; sinc(1/2): -3.92 dB
+  ex 6.9: both 10 mJ; resolutions c tau/2 = 1499.0 m and 149.9 m; chirp B = 1 MHz on the long pulse: 149.9 m
+  ex 6.10: -25 dB + 10 log10 2000 = +8.01 dB
+  ex 6.11: first sidelobe at 1.4303/B = 143.0 ns = 21.4 m
+  ex 6.13: SNR loss Hann 1.76 dB, Hamming 1.34 dB
+  ex 6.14: 1 + b^2/(2a^2): Hamming 1.3628, Hann 1.5000
+  ex 6.15: range factor 10^(-L/40): Hamming 0.9255 (7.4 % shorter), Taylor 35 dB 0.9481 (5.2 % shorter)
+  ex 6.17: edge/centre sweep-rate ratio W(0)/W(B/2) = 1/0.08 = 12.5
+  ex 6.18: f_D = 40.03 kHz, f_D/k = 80.06 ns = 12.00 m; simulated 79.92 ns = 11.98 m
+  ex 6.19: at 77 GHz, 50 kHz is 97.335 m/s = 350.4 km/h
+  ex 6.22: beat from 300 m: 1.0007 MHz (k 2R/c = 1.0007 MHz)
+  ex 6.23: RVP at R_c + 75 m with k = 1e13: 7.8649 rad = 450.6 deg; at 7.5 m: 4.51 deg
+
+Chapter 6 examples: 159 checks passed, 0 failed

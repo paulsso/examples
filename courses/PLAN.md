@@ -6,7 +6,7 @@ findings and fix logs. It is on the never-merged `book-work-notes` branch.
 Update the status table at every milestone, then commit and push this
 branch.
 
-## Status (last updated: #23–#26 merged; #27 (QFT book) merged by the user; QFD book proofreading; radar book writers running)
+## Status (last updated: #23–#26 merged; #27 (QFT book) merged by the user; QFD book PR #28 open; radar book proofreading)
 
 | Item | Branch / PR | State |
 |---|---|---|
@@ -116,7 +116,7 @@ proofreading.
 - Worktree: `~/Projects/examples-wt/books` (branch `book-quantum-mechanics`, based on `course-radar-engineering`). Writers' scratch: `~/scratch/qc/books/<course>/chNN/`.
 - quantum-mechanics book: **done, merged (PR #25)** (proofread; 149,296 words, 331 pp; all checks pass). Needs the user's merge go-ahead (after #23, #24).
 - advanced-quantum-mechanics book: **done, merged (PR #26)**.
-- quantum-field-dynamics book: all 13 parts committed on `book-quantum-field-dynamics` (worktree `~/Projects/examples-wt/books-qfd`, based on the QFT branch; Intro linked); full verify passed (148,470 words, 324 pp, strict build, 40 tests). Proofread (A 21, B 29, C 30 findings in `books/quantum-field-dynamics/proof/`); cross-reviewed; `decisions.md` written; **apply phase running** (A 00–04 / B 05–08 / C 09–12). Next: commit ranges, re-verify, check autocite numbers in the PDF (A-22), PR (base main after #27 merges).
+- quantum-field-dynamics book: **done, PR #28 open** (the user opened it; description filled in). Proofread and fixed in 3 ranges; 149,139 words, 325 pp; theory 257/257, strict build, tests, PDF pass. Needs the user's merge go-ahead.
 - quantum-field-theory book: **done, merged (PR #27)**.
 
 ## The user's decisions (this round)

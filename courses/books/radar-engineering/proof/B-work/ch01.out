@@ -1,0 +1,219 @@
+
+--- Example 1.1: Echo delays of four radars
+  S-band surveillance, target at 100 km      R =   100.000 km   delay 2R/c =  667.1282 us
+  airport approach radar, 60 nmi             R =   111.120 km   delay 2R/c =  741.3128 us
+  77 GHz automotive sensor, car at 150 m     R =     0.150 km   delay 2R/c =    1.0007 us
+  X-band SAR satellite, slant range 700 km   R =   700.000 km   delay 2R/c =    4.6699 ms
+
+--- Example 1.2: From delay to range: the radar mile and the air
+  1 us of delay       -> 149.896 m of range
+  1 km of range       -> 6.6713 us of delay
+  1 nautical mile     -> 12.3552 us of delay (the 'radar mile')
+  round trip R -> tau -> R for 123456.789 m: 123456.789 m
+  air with n = 1.0003: a target at 100 km reads 100.030 km (error 30.0 m)
+
+--- Example 1.3: Duty cycle, average power and the blind zone
+  S-band surveillance      P_t =    1000 kW  tau =     1 us  PRF = 1000 Hz: duty 0.001, P_avg = 1.0 kW, E = 1.00 J, blind zone 0.150 km
+  long-pulse solid state   P_t =      10 kW  tau =   100 us  PRF = 1000 Hz: duty 0.100, P_avg = 1.0 kW, E = 1.00 J, blind zone 14.990 km
+
+--- Example 1.4: Range bins: where one echo lands in the data
+  fs = 10 MHz: 10000 fast-time samples per PRI, range bin c/(2 fs) = 14.990 m
+  target at 60 km: delay x fs = 4002.769 samples -> echo occupies samples 4003..4012 (10 samples = tau fs)
+  first echo sample sits at 60.0035 km; quantization error +3.46 m (at most half a bin, 7.49 m)
+  row 1 (the next PRI) holds the same echo at the same samples: True
+
+--- Example 1.5: Complex baseband: the echo's phase is -4 pi R / lambda
+  carrier 3 GHz, lambda = 9.9931 cm; z = mean of 2 cos(2 pi f_c (t - 2R/c)) exp(-i 2 pi f_c t):
+    R = 60 km + 0.0000 cm: |z| = 1.000000, arg z = +1.6166, -4 pi R/lambda = +1.6166 (mod 2 pi)
+    R = 60 km + 1.2491 cm: |z| = 1.000000, arg z = +0.0458, -4 pi R/lambda = +0.0458 (mod 2 pi)
+    R = 60 km + 2.4983 cm: |z| = 1.000000, arg z = -1.5250, -4 pi R/lambda = -1.5250 (mod 2 pi)
+  lambda/8 farther: phase -1.5708 rad; lambda/4 farther: 3.1416 rad (pi)
+
+--- Example 1.6: Unambiguous range and apparent ranges
+  PRF   1000 Hz: R_u =  149.896 km;  60 km ->  60.000 km, 160 km ->  10.104 km, 250 km -> 100.104 km
+  PRF   1100 Hz: R_u =  136.269 km;  60 km ->  60.000 km, 160 km ->  23.731 km, 250 km -> 113.731 km
+
+--- Example 1.7: A second-time-around echo in simulated data
+  amplitudes 1 (60 km) and (60/160)^2 = 0.1406 (160 km); range bin 14.99 m:
+    PRI 0: peaks at 60.003 km (|y| = 10.000)
+    PRI 1: peaks at 10.103 km (|y| = 1.406), 60.003 km (|y| = 10.000)
+    PRI 2: peaks at 10.103 km (|y| = 1.406), 60.003 km (|y| = 10.000)
+  folded echo / near echo: -17.04 dB = 40 log10(60/160)
+
+--- Example 1.8: Unfolding a range with two PRFs
+  PRF   1000 Hz candidates (km):   10.104,  160.000,  309.896,  459.792
+  PRF   1100 Hz candidates (km):   23.731,  160.000,  296.269,  432.539
+  the only candidates that agree: 160.000 km and 160.000 km
+  the pair repeats only after c/(2 x 100 Hz) = 1498.96 km (= 10 R_u(1 kHz) = 11 R_u(1.1 kHz))
+
+--- Example 1.9: Two equal echoes through the matched filter
+     d   spacing    peaks   output between them (re a single echo's peak)
+     5     74.9 m     1      max 1.50, min 1.50  (flat top)
+    10    149.9 m     1      max 1.00, min 1.00  (flat top)
+    15    224.8 m     2      max 1.00, min 0.50  (dip to -6.02 dB)
+    20    299.8 m     2      max 1.00, min 0.00  (zero midway)
+
+--- Example 1.10: Sampling is not resolution: the straddle
+  worst-case straddle loss 20 log10(1 - dt/(2 tau)), tau = 1 us:
+    fs =   10 MHz: bin   14.99 m, worst-case loss -0.45 dB
+    fs =    2 MHz: bin   74.95 m, worst-case loss -2.50 dB
+    fs =    1 MHz: bin  149.90 m, worst-case loss -6.02 dB
+
+--- Example 1.11: The spectrum of a rectangular pulse
+  tau = 1 us sampled every 1 ns, FFT of 4194304 points:
+    first spectral null at 0.9999 MHz (1/tau = 1 MHz)
+    3-dB (half-power) bandwidth, two-sided: 0.8860 MHz (0.886/tau)
+    from sinc(f tau) = 1/sqrt 2 by bisection: two-sided 0.8859/tau
+
+--- Example 1.12: Resolution set by bandwidth, for four radars
+  S-band surveillance, 1 us pulse    B =      1 MHz   c/(2B) =  149.8962 m
+  airport approach radar, 1 MHz      B =      1 MHz   c/(2B) =  149.8962 m
+  X-band SAR, 300 MHz chirp          B =    300 MHz   c/(2B) =    0.4997 m
+  77 GHz automotive, 1 GHz sweep     B =   1000 MHz   c/(2B) =    0.1499 m
+  77 GHz automotive, 4 GHz sweep     B =   4000 MHz   c/(2B) =    0.0375 m
+
+--- Example 1.13: Same energy, different pulses
+  P_t =   1000 kW, tau =     1 us (B = 1/tau): E = 1.00 J, SNR at 100 km 21.99 dB, resolution    149.9 m
+  P_t =     10 kW, tau =   100 us (B = 1/tau): E = 1.00 J, SNR at 100 km 21.99 dB, resolution  14989.6 m
+
+--- Example 1.14: A chirp squeezed into a click
+  linear FM pulse: B = 1 MHz, T = 100 us, time-bandwidth product BT = 100
+  instantaneous frequency sweeps -499.0 kHz -> +499.0 kHz
+  compressed: peak |y| = 1000.0 (= number of samples), 3-dB width 0.885 us, i.e. 132.6 m
+
+--- Example 1.15: Power density at the target
+  P_t = 1 MW, R = 100 km: isotropic density P_t/(4 pi R^2) = 7.9577 uW/m^2
+  with G = 40 dBi on the axis: 79.5775 mW/m^2 (-10.99 dBW/m^2); sunlight is about 1361 W/m^2
+
+--- Example 1.16: The echo's power density back at the radar
+  sigma = 1 m^2 intercepts and reradiates 79.5775 mW
+  back at 100 km: 6.3326e-13 W/m^2 = P_t G sigma/((4 pi)^2 R^4)
+
+--- Example 1.17: Collecting the echo: effective aperture and received power
+  A_e = G lambda^2/(4 pi) = 7.9467 m^2 (lambda = 9.9931 cm)
+  received power S = 5.0323e-12 W = -82.98 dBm
+  transmitted 90.00 dBm: the echo is 172.98 dB weaker
+
+--- Example 1.18: Thermal noise kT0 B
+  k T0 = 4.0039e-21 W/Hz = -203.98 dBW/Hz = -173.98 dBm/Hz
+  B = 1 MHz:            k T0 B   = 4.0039e-15 W = -113.98 dBm
+  with F = 3 dB:        k T0 B F = 7.9888e-15 W = -110.98 dBm
+  rms noise voltage across 50 ohm in 1 MHz: 0.447 uV
+
+--- Example 1.19: The single-pulse SNR from its pieces
+  S = -82.98 dBm, N = -110.98 dBm, L = 6 dB
+  SNR = S/(N L) = 158.230 = 21.99 dB;  radar_equation_snr: 21.99 dB
+
+--- Example 1.20: Decibel conversions
+  1 MW in dBW                         +60.00
+  1 MW in dBm                         +90.00
+  lambda^2 at 3 GHz in dB m^2         -20.01
+  (4 pi)^3 in dB                      +32.98
+  power ratio 2                        +3.01
+  voltage ratio 2 (power ratio 4)      +6.02
+  and back: -82.98 dBm = 5.035e-12 W, 21.99 dB = a power ratio of 158.1
+
+--- Example 1.21: The link budget column
+    P_t   (dBW)         +60.00
+    G^2   (dB)          +80.00
+    lam^2 (dB m^2)      -20.01
+    sigma (dBsm)         +0.00
+    -(4 pi)^3           -32.98
+    -R^4  (dB m^4)     -200.00
+    -kT   (dBW/Hz)     +203.98
+    -B    (dB Hz)       -60.00
+    -F    (dB)           -3.00
+    -L    (dB)           -6.00
+    SNR (dB)            +21.99
+
+--- Example 1.22: The energy form for an automotive FMCW sensor
+  77 GHz (lambda = 3.893 mm), R = 150 m; one 50 us chirp carries E = 500 nJ
+    one chirp   (B = 1/T = 20 kHz): SNR = 7.75 dB
+    128 chirps  (E x 128, +21.07 dB): SNR = 28.82 dB
+
+--- Example 1.23: SNR against range: 40 dB per decade
+  R =     10 km   SNR =  +61.99 dB
+  R =     50 km   SNR =  +34.03 dB
+  R =    100 km   SNR =  +21.99 dB
+  R =    150 km   SNR =  +14.95 dB
+  R =    200 km   SNR =   +9.95 dB
+  R =    300 km   SNR =   +2.91 dB
+  R =   1000 km   SNR =  -18.01 dB
+  doubling the range (100 -> 200 km) costs 12.04 dB; one decade costs 40.00 dB
+  a one-way (R^-2) link would pay 6.02 dB per doubling
+
+--- Example 1.24: The maximum detection range
+  steady target, P_d = 0.9 at P_fa = 1e-6 needs 13.18 dB (Chapter 4); the course uses 13.2 dB
+  closed form   R_max = 165.89 km
+  R0 10^((SNR(R0) - 13.2)/40) with R0 = 100 km: 165.89 km
+  bisection on SNR(R) = 13.2 dB: 165.89 km
+  unambiguous range at PRF 1 kHz: 149.90 km
+  at exactly 13.2 dB the module's detection_probability gives P_d = 0.9021
+
+--- Example 1.25: What each change buys
+  baseline                             R_max =  165.89 km  (x 1.0000)
+  peak power x 2 (+3.01 dB)            R_max =  197.28 km  (x 1.1892)
+  peak power x 16 (+12.04 dB)          R_max =  331.78 km  (x 2.0000)
+  gain +3.01 dB (dish area x 2)        R_max =  234.60 km  (x 1.4142)
+  gain +6.02 dB (dish diameter x 2)    R_max =  331.78 km  (x 2.0000)
+  noise figure 3 dB -> 1 dB            R_max =  186.13 km  (x 1.1220)
+  target 0.1 m^2 (-10 dBsm)            R_max =   93.29 km  (x 0.5623)
+  bandwidth / 10 (tau = 10 us)         R_max =  295.00 km  (x 1.7783)
+
+--- Example 1.26: Frequency at fixed dish and at fixed gain
+  40 dBi at 3 GHz with aperture efficiency 0.6 needs a dish of D = 4.107 m (gain_from_aperture: 40.00 dBi)
+     1 GHz: same dish (G = 30.46 dBi) R_max =   95.78 km;  same gain R_max =  287.33 km
+    10 GHz: same dish (G = 50.46 dBi) R_max =  302.87 km;  same gain R_max =   90.86 km
+
+--- Example 1.27: Detected but misplaced: the apparent RCS
+  a 1 m^2 target at 160 km appears at 10.103 km; read there, its echo implies
+  sigma_app = sigma (R_app/R)^4 = 1.590e-05 m^2 = -47.99 dBsm
+  the PRF whose R_u equals R_max: 903.6 Hz
+
+--- Example 1.28: What the single-pulse equation leaves out
+    1 pulses added coherently (+ 0.00 dB): R_max =  165.89 km
+   10 pulses added coherently (+10.00 dB): R_max =  295.00 km
+  100 pulses added coherently (+20.00 dB): R_max =  524.59 km
+  atmosphere 0.01 dB/km one way (Chapter 2): R_max = 141.03 km (two-way loss 2.82 dB)
+
+--- Exercise answers
+  1.1  Moon at 384400 km: round trip 2.5644 s
+  1.2  1 m of range = 6.671 ns of delay; 10 cm = 0.6671 ns
+  1.4  25 kW, 20 us, 2 kHz: duty 0.04, P_avg 1.0 kW, E 0.50 J (-3.01 dB re 1 J)
+  1.5  tau = 10 us plus 2 us recovery: minimum range 1798.8 m
+  1.6  5 m bins need fs = 29.98 MHz, 29979 samples per 1 ms PRI
+  1.7  1 cm closer at 3 GHz: phase change +1.2575 rad = +72.05 deg
+  1.8  R_u = 300 km needs PRF <= 499.65 Hz
+  1.9  60 nmi unambiguous needs PRF <= 1349.0 Hz
+  1.10 300 m/s closing at 3 GHz: f_D = 6004.2 Hz; unambiguous Doppler needs PRF >= 12.01 kHz, R_u = 12.48 km
+  1.11 700 km at PRF 5 kHz: 23.35 PRIs -> 23 pulses in flight, apparent range 10.477 km
+  1.12 triangle: half-power half-width 0.293 N, full width 0.586 N (sampled, N = 1000: 0.585 N)
+  1.13 anti-phase echoes 75 m apart: max |y| = 5.0, |y| midway = 0.0 (single echo 10)
+  1.14 15 cm resolution needs B = 999.3 MHz, tau = 1/B = 1.00 ns
+  1.15 sinc(x) = 1/sqrt 2 at x = 0.443; 20 log10(1/sqrt 2) = -3.01 dB
+  1.16 tau = 100 us chirp, B = 1 MHz: compression ratio 100, blind zone 14.99 km
+  1.18 sphere of 1 m^2 optical RCS: radius 0.5642 m, ka = 35.5; exact Mie RCS at 3 GHz 0.9884 m^2 (1.2 % below pi a^2)
+  1.20 received power at 160 km: -91.15 dBm (40 log10 1.6 = 8.16 dB)
+  1.21 F = 3 dB: T_e = 288.63 K; noise in 100 kHz with F = 3 dB: -120.98 dBm
+  1.23 budget at 150 km: -R^4 row -207.04, SNR 14.95 dB
+  1.24 100 kW x 10 us (E = 1 J, B = 100 kHz): SNR at 100 km 21.99 dB
+  1.25 ideal receiver in 1 kHz: -143.98 dBm
+  1.26 SNR = 0 dB at 354.7 km; P_d = 0.5 needs 11.24 dB, R = 185.68 km (x 1.119)
+  1.28 dish x 2: R_max = 331.78 km = 2.0000 x
+  1.29 tau = 10 us, B = 100 kHz: R_max = 295.00 km, resolution 1499.0 m
+  1.30 power x 2: x 1.189; noise figure -2 dB: x 1.122
+  1.31 to reach 300 km by coherent integration: n >= 10.70 -> 11 pulses
+  1.32 echo-to-jamming ratio ~ R^-2: 6.02 dB per halving of range
+
+--- Other numbers in the text
+  echo/transmit 172.98 dB = factor 1.99e+17; S - kT0B = 30.99 dB, S - kT0BF = 27.99 dB
+  sunlight / beam density: 17103
+  0.01 m^2 at 100 km: 1.99 dB
+  automotive: power ratio 1e+08, range ratio 666.7, R^4 ratio 1.98e+11
+  1.58 = 10^0.2 = 1.585; 10^0.25 = 1.778; 100^0.25 R_max = 524.59 km
+  10 GHz dish for 40 dBi: 1.23 m; sqrt(10/3) = 1.83, sqrt(3/10) = 0.55
+  attenuation: R_max ratio 0.850
+  folded echo: pulse 0 from 160 km arrives after 1067 us, 67.4 us into PRI 1
+  straddle: 6.02 dB costs 29 % of R_max
+
+Chapter 1 examples: 237 checks passed, 0 failed

@@ -1,0 +1,231 @@
+
+--- Example 3.1: Equivalent isotropic area
+isotropic 1 m^2 scatterer at R = 10 km: |E_s|^2/|E_i|^2 = 7.9577e-10 = -90.99 dB
+1 m x 1 m plate at 10 GHz: intercepts A = 1 m^2, reradiates with G = 4 pi A/lam^2 = 13982.0 (41.46 dBi)
+  sigma = A G = 13982.0 m^2 = 41.46 dBsm;  far field beyond 2D^2/lam = 66.7 m
+  effective aperture of a 41.46 dBi antenna at 10 GHz (Chapter 2): 1.000000 m^2 = the plate's area
+
+--- Example 3.2: Cross section in the radar equation
+S-band radar of Chapter 1, R = 100 km:  sigma = 1 m^2 gives SNR 21.99 dB; R_max(13.2 dB) = 165.89 km
+  sigma (m^2)   dBsm    SNR at 100 km   R_max (km)
+      100.00   +20.0      +41.99 dB       524.59
+       10.00   +10.0      +31.99 dB       295.00
+        1.00    +0.0      +21.99 dB       165.89
+        0.10   -10.0      +11.99 dB        93.29
+        0.01   -20.0       +1.99 dB        52.46
+
+--- Example 3.3: One plate in three bands
+  f =    3 GHz  lam =  99.931 mm  A/lam^2 =       100  sigma =  31.00 dBsm
+  f =   10 GHz  lam =  29.979 mm  A/lam^2 =      1113  sigma =  41.46 dBsm
+  f =   77 GHz  lam =   3.893 mm  A/lam^2 =     65969  sigma =  59.19 dBsm
+  77 GHz over 3 GHz: +28.19 dB (20 log10 of the frequency ratio)
+
+--- Example 3.4: Scale models
+sphere a = 1 m at 300 MHz: 3.16666 m^2;  1:10 model a = 10 cm at 3 GHz: 0.0316666 m^2;  ratio 100.000000
+2 m x 1 m plate tilted 1.5 deg at 5 GHz: 23.76 dBsm;  1:10 model at 50 GHz: 3.76 dBsm;  difference 20.00 dB
+both spheres have ka = 6.2875: sigma/pi a^2 = 1.00798
+
+--- Example 3.5: One square metre, many cross sections
+10 GHz, objects that each present about 1 m^2:
+  plate 1 m x 1 m, head-on                +41.46 dBsm  (1.398e+04 m^2)
+  plate 1 m x 1 m, tilted 2 deg           +22.84 dBsm  (192.1 m^2)
+  plate 1 m x 1 m, tilted 30 deg           -1.12 dBsm  (0.7734 m^2)
+  sphere, pi a^2 = 1 m^2 (a = 56.4 cm)     -0.00 dBsm  (0.9995 m^2)
+  plate at its first null, asin(lam/2a) = 0.859 deg: zero (physical optics)
+
+--- Example 3.6: Mie coefficients at ka = 1
+ka = 1: n_max = int(x + 4 x^(1/3) + 2) = 7
+   n     |a_n|          |b_n|          arg a_n (deg)   arg b_n (deg)
+   1   2.1296e-01    5.4030e-01     +77.7042        -57.2958
+   2   1.7205e-02    3.0372e-02     +89.0142        -88.2595
+   3   5.4115e-04    7.5586e-04     +89.9690        -89.9567
+   4   8.9551e-06    1.1409e-05     +89.9995        -89.9993
+   5   9.2613e-08    1.1224e-07     +90.0000        -90.0000
+   6   6.5775e-10    7.7185e-10     +90.0000        -90.0000
+   7   3.4105e-12    3.9123e-12     +90.0000        -90.0000
+  |a_n|^2 = Re a_n and |b_n|^2 = Re b_n for every n: yes (to 1e-14)
+
+--- Example 3.7: The Mie series from Rayleigh to optical
+    ka     sigma/pi a^2    9 (ka)^4     region
+   0.050     5.6224e-05    5.625e-05    Rayleigh
+   0.100    0.000898337       0.0009    Rayleigh
+   0.200      0.0142935       0.0144    Rayleigh
+   0.500       0.529576       0.5625    resonance
+   1.000        3.63757            9    resonance
+   1.028        3.65495        10.05    resonance
+   2.000        1.00814          144    resonance
+   5.000        1.16884         5625    resonance
+  10.000        0.92923        9e+04    optical
+  20.000       0.966357     1.44e+06    optical
+  50.000       0.995918    5.625e+07    optical
+recurrence implementation agrees to 1e-9 (relative) at every ka: yes
+20 extra terms change sigma by at most 1.8e-08 (relative, at ka = 50)
+
+--- Example 3.8: Total scattering and the optical theorem
+    ka     Q_sca = sigma_s/pi a^2    Q_ext (forward amplitude)
+    0.05            2.08458e-05             2.08458e-05
+    1.00                2.03586                 2.03586
+   10.00                2.06241                 2.06241
+  100.00                 2.0081                  2.0081
+Q(0.05)/((10/3)(ka)^4) = 1.00060;  Q(100) = 2.0081 (-> 2)
+
+--- Example 3.9: The Rayleigh law and its correction
+induced dipoles: electric alone 4 (ka)^4, magnetic alone (ka)^4, in phase (1 + 1/2)^2 4 (ka)^4 = 9 (ka)^4
+ka = 0.05: b_1/a_1 = -2.0045 (dipoles: -2), so a_1 - b_1 = 3.0045 a_1
+  ka = 0.05: sigma/(9 (ka)^4 pi a^2) - 1 = -4.627e-04   divided by (ka)^2: -0.1851
+  ka = 0.10: sigma/(9 (ka)^4 pi a^2) - 1 = -1.848e-03   divided by (ka)^2: -0.1848
+  ka = 0.20: sigma/(9 (ka)^4 pi a^2) - 1 = -7.398e-03   divided by (ka)^2: -0.1849
+halving ka divides the deviation by 3.995 (a (ka)^2 correction: 4)
+
+--- Example 3.10: The resonance peak and the creeping wave
+peak sigma/pi a^2 = 3.6550 = +5.63 dB at ka = 1.028: lambda = 6.111 a, circumference 1.028 lambda
+  maxima at ka = 1.028, 2.336, 3.555, 4.761, 5.966, 7.171
+  values       3.655, 1.970, 1.589, 1.410, 1.307, 1.240
+  minima at ka = 1.744, 2.957, 4.163, 5.367, 6.571, 7.775
+  values       0.285, 0.506, 0.635, 0.716, 0.772, 0.813
+mean spacing of maxima 2-10: 1.207 in ka;  2 pi/(2 + pi) = 1.222
+
+--- Example 3.11: Into the optical region
+  ka =  10.0: sigma/pi a^2 = 0.929230 (-0.319 dB)
+  ka =  20.0: sigma/pi a^2 = 0.966357 (-0.149 dB)
+  ka =  50.0: sigma/pi a^2 = 0.995918 (-0.018 dB)
+  ka = 100.0: sigma/pi a^2 = 0.999025 (-0.004 dB)
+  largest |sigma/pi a^2 - 1| over one ripple period near ka = 10, 20, 50: 0.1345, 0.0471, 0.0069
+  geometrical optics, sphere: pi rho1 rho2 = pi a^2 (relative 1)
+
+--- Example 3.12: A 10 cm sphere from VHF to X-band
+  f =     100 MHz  ka =   0.210  sigma = 5.4111e-04 m^2 =  -32.67 dBsm
+  f =     477 MHz  ka =   1.000  sigma = 1.1427e-01 m^2 =   -9.42 dBsm
+  f =   10000 MHz  ka =  20.958  sigma = 3.0271e-02 m^2 =  -15.19 dBsm
+  optical value pi a^2 = 3.1416e-02 m^2 = -15.03 dBsm
+  Rayleigh: sigma(100 MHz)/sigma(50 MHz) = 15.902 (lambda^-4: 16)
+
+--- Example 3.13: A calibration sphere across the radar bands
+  band     f (GHz)     ka     sigma (dBsm)  minus pi a^2   worst over f +- 10 %
+  VHF        0.15     0.31      -25.67       -10.64 dB        -12.46 dB
+  UHF        0.45     0.94       -9.59        +5.43 dB         +5.63 dB
+  L          1.30     2.72      -15.31        -0.28 dB         -2.96 dB
+  S          3.00     6.29      -14.99        +0.03 dB         +1.16 dB
+  C          5.60    11.74      -14.91        +0.12 dB         +0.55 dB
+  X         10.00    20.96      -15.19        -0.16 dB         +0.22 dB
+  Ka        35.00    73.35      -15.04        -0.01 dB         +0.02 dB
+  W         77.00   161.38      -15.03        +0.00 dB         +0.00 dB
+
+--- Example 3.14: The specular flash of a tilted plate
+  theta = 0.000 deg:  closed form +41.46 dBsm   surface integral +41.46 dBsm
+  theta = 0.500 deg:  closed form +35.92 dBsm   surface integral +35.92 dBsm
+  theta = 1.000 deg:  closed form +24.06 dBsm   surface integral +24.06 dBsm
+  theta = 2.000 deg:  closed form +22.84 dBsm   surface integral +22.84 dBsm
+  first null at sin(theta) = lam/(2a): 0.859 deg
+  half-power half-width 0.380 deg; antenna of the same 1 m aperture: 0.761 deg
+
+--- Example 3.15: Sidelobes of the flash, and a road sign at 77 GHz
+  first sidelobe at 1.228 deg: +28.19 dBsm, -13.26 dB re head-on
+  tan(pi u) = pi u: u = 1.4303, sinc^2 = -13.26 dB
+  60 cm x 60 cm sign at 77 GHz: head-on +50.31 dBsm, first null 0.186 deg, 0.1 deg: +45.69 dBsm
+  the sign's far field begins at 2D^2/lam = 185 m
+
+--- Example 3.16: Three reflections reverse a ray
+  incoming direction [-0.5127  0.3423  0.7874]  after x, y, z reflections [ 0.5127 -0.3423 -0.7874]
+  on the axis, edge 1 m: aperture triangle 0.8660 m^2, effective (hexagon) 0.5774 m^2 = 0.6667 of it
+  ray trace, 300000 rays: 0.5790 +- 0.0015 m^2;  a^2/sqrt(3) = 0.5774 m^2
+
+--- Example 3.17: The trihedral's wide cone
+  azimuth off axis   A_eff overlap   ray trace (+- s.e.)   sigma re peak
+       0 deg          0.5774        0.5792 +- 0.0015         -0.00 dB
+      10 deg          0.5480        0.5471 +- 0.0015         -0.45 dB
+      20 deg          0.4593        0.4580 +- 0.0014         -1.99 dB
+      30 deg          0.3094        0.3102 +- 0.0012         -5.42 dB
+      40 deg          0.1124        0.1128 +- 0.0007        -14.21 dB
+  -3 dB at 23.9 deg off axis in azimuth (flat 1 m plate: 0.380 deg)
+
+--- Example 3.18: Reflectors for X-band SAR and a 77 GHz sensor
+  1 m edges at 10 GHz: 36.68 dBsm (1 m^2 plate: 41.46 dBsm, difference -4.77 dB)
+    20 dBsm at  10 GHz: edge  38.27 cm
+    40 dBsm at  10 GHz: edge 121.03 cm
+    10 dBsm at  77 GHz: edge   7.76 cm
+    20 dBsm at  77 GHz: edge  13.79 cm
+  the same 1 m reflector at 77 GHz: 54.41 dBsm (+17.73 dB)
+
+--- Example 3.19: A target of many scatterers
+  20 scatterers of 1 m^2 in a 15 m x 3 m box, S-band, 72000 aspects over 360 deg
+  mean sigma 19.17 m^2 (sum of the parts: 20); variance/mean^2 0.934 (1 - 1/N = 0.950)
+  P(sigma > mean) = 0.371 (exponential: e^-1 = 0.368);  min -35.1 dBsm, max +21.2 dBsm
+  between 40 and 41 deg of aspect: -9.8 to +14.9 dBsm
+
+--- Example 3.20: How fast the echo decorrelates
+  L = 15 m at 3 GHz: aspect change lam/(2L) = 3.331 mrad = 0.191 deg; frequency step c/(2L) = 9.99 MHz
+  aspect change    field correlation   sinc(2 L sin(dtheta)/lam)
+   0.25 lam/(2L)        0.900               0.900
+   0.50 lam/(2L)        0.637               0.637
+   1.00 lam/(2L)        0.004               0.000
+  car, L = 4.5 m at 77 GHz: lam/(2L) = 0.433 mrad = 0.0248 deg
+
+--- Example 3.21: One dominant scatterer: chi-square with 4 degrees of freedom
+  dominant/rest power ratio 1 + sqrt(2) = 2.4142: variance/mean^2 = 0.5000 (chi-square 4: 0.5); Monte Carlo 0.5016
+   x/mean   dominant+rest (exact)   chi-square 4   exponential
+     0.1       0.9626              0.9825        0.9048
+     0.5       0.7290              0.7358        0.6065
+     1.0       0.4204              0.4060        0.3679
+     2.0       0.0932              0.0916        0.1353
+     3.0       0.0150              0.0174        0.0498
+
+--- Example 3.22: The steady target, single pulse
+  P_fa = 1e-6: power threshold eta = -ln P_fa = 13.8155 (noise power 1); envelope threshold 5.257 sigma
+  P_d = 0.9 needs SNR 13.18 dB; integral of the Rice density above the threshold at that SNR: 0.900000
+
+--- Example 3.23: Swerling 1 in closed form
+  P_d = 0.9, P_fa = 1e-6: S = ln P_fa/ln P_d - 1 = 130.126 = 21.14 dB
+  Marcum Q averaged over the exponential SNR density at 21.14 dB: P_d = 0.90000000
+  Monte Carlo, 40000 trials: P_d = 0.8981 (3 s.e. = 0.0045)
+
+--- Example 3.24: Swerling 3
+  P_d = 0.9 needs 17.30 dB: 1 + S/2 = 27.827, e^(-eta/(1+S/2)) = 0.6087, bracket 1 + eta (S/2)/(1+S/2)^2 = 1.4786
+  Marcum Q averaged over the chi-square-4 density: P_d = 0.90000000;  Monte Carlo 0.8995 (3 s.e. = 0.0045)
+
+--- Example 3.25: Fluctuation loss
+   P_d     Swerling 0   Swerling 1   Swerling 3    loss 1    loss 3
+   0.50     11.24 dB     12.77 dB     11.95 dB     +1.53     +0.71
+   0.80     12.57 dB     17.85 dB     15.31 dB     +5.28     +2.74
+   0.90     13.18 dB     21.14 dB     17.30 dB     +7.96     +4.11
+   0.95     13.66 dB     24.29 dB     19.10 dB    +10.62     +5.44
+   0.99     14.49 dB     31.38 dB     22.95 dB    +16.88     +8.45
+  S-band radar of Chapter 1, sigma-bar = 1 m^2, P_d = 0.9:
+    Swerling 0: R_max =  166.0 km
+    Swerling 1: R_max =  105.0 km
+    Swerling 3: R_max =  131.0 km
+    ratio Swerling 1/steady = 0.632 = 10^(-7.96/40)
+
+--- Example 3.26: When fluctuation helps
+  P_d = 0.3: Swerling 0 10.30 dB, Swerling 1 10.20 dB, Swerling 3 10.08 dB
+  Swerling 1 and steady cross at P_d = 0.3130, SNR 10.37 dB (steady P_d there 0.3130)
+  Swerling 3 and steady cross at P_d = 0.3490, SNR 10.56 dB (steady P_d there 0.3490)
+  Swerling 1: P(S > S-bar) = e^-1 = 0.368; P(S > 3 S-bar) = e^-3 = 0.0498
+
+--- Example 3.27: Ten pulses: scan-to-scan against pulse-to-pulse
+  10 pulses, mean SNR 5 dB per pulse, P_fa = 1e-6 (square-law sum, threshold 32.710):
+    Swerling 0 (steady)             P_d = 0.8533   Monte Carlo 0.8509 (3 s.e. 0.0075)
+    Swerling 1 (one draw per scan)  P_d = 0.4855   Monte Carlo 0.4811 (3 s.e. 0.0106)
+    Swerling 2 (a draw per pulse)   P_d = 0.7340   Monte Carlo 0.7292 (3 s.e. 0.0094)
+
+--- Exercise answers
+3.1  sigma = 4 pi (5 km)^2 (1e-4)^2 = 3.1416 m^2 = 4.97 dBsm
+3.2  R_max for -10 dBsm = 93.29 km
+3.3  1:20 model: full scale = model + 26.02 dB = +6.02 dBsm
+3.5  terms at ka = 50: 66; at ka = 100: 120
+3.7  ka = 0.0628: Rayleigh 4.4067e-10 m^2 = -93.56 dBsm; Mie 4.4035e-10 m^2; Rayleigh/Mie - 1 = 0.07%
+3.8  peak radius ka = 1.028: 0.637 mm at 77 GHz, 1.63 cm at 3 GHz
+3.9  ellipsoid 2 x 1 x 4 m along its 4 m axis: pi a^2 b^2/c^2 = 0.7854 m^2; along its 1 m axis: 201.06 m^2
+3.10 (10/3)^4 = 123.5 = 20.92 dB
+     Mie, 0.5 mm conducting sphere: 20.91 dB
+3.11 10 cm sphere at 3 GHz: +0.03 dB from pi a^2
+3.11 30 cm sphere, 2.7-3.3 GHz: ka = 18.86, worst -0.26 dB from pi a^2 (10 cm: +1.16 dB)
+3.13 sign: half-power half-width 0.0823 deg
+3.14 30 dBsm trihedral at 10 GHz: edge 0.6806 m
+3.18 car: 0.433 mrad; at 20 m that is 0.87 cm of lateral motion
+3.19 Swerling 1, P_d = 0.5: 12.77 dB
+3.21 Swerling 3, P_d = 0.5: 11.95 dB (steady 11.24 dB)
+3.22 Swerling 1 loss at P_d = 0.99: 16.88 dB; range factor 0.378
+3.23 10 pulses, P_d = 0.9: Swerling 2 needs 6.29 dB per pulse, steady 5.27 dB
+
+Chapter 3 examples: 150 checks passed, 0 failed

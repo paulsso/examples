@@ -1,0 +1,258 @@
+BIB entries: 59
+   04 ['Albersheim'] 1981 | W. J. Albersheim, *A closed-form approximation to Robertson's detectio
+   00 ['Balanis'] 2016 | C. A. Balanis, *Antenna Theory: Analysis and Design*, 4th ed., Wiley, 
+   00 ['Bar-Shalom', 'Li', 'Kirubarajan'] 2001 | Y. Bar-Shalom, X. R. Li and T. Kirubarajan, *Estimation with Applicati
+   11 ['Bar-Shalom', 'Tse'] 1975 | Y. Bar-Shalom and E. Tse, "Tracking in a cluttered environment with pr
+   07 ['Barker'] 1953 | R. H. Barker, *Group synchronizing of binary digital systems*, in *Com
+   11 ['Benedict', 'Bordner'] 1962 | T. R. Benedict and G. W. Bordner, "Synthesis of an optimal set of rada
+   11 ['Blackman', 'Popoli'] 1999 | S. S. Blackman and R. Popoli, *Design and Analysis of Modern Tracking 
+   11 ['Blom', 'Bar-Shalom'] 1988 | H. A. P. Blom and Y. Bar-Shalom, "The interacting multiple model algor
+   03 ['Bohren', 'Huffman'] 1983 | C. F. Bohren and D. R. Huffman, *Absorption and Scattering of Light by
+   02 ['Born', 'Wolf'] 1999 | M. Born and E. Wolf, *Principles of Optics*, 7th ed., Cambridge Univer
+   10 ['Capon'] 1969 | J. Capon, *High-resolution frequency-wavenumber spectrum analysis*, Pr
+   06 ['Caputi'] 1971 | W. J. Caputi, *Stretch: a time-transformation technique*, IEEE Transac
+   10 ['Carlson'] 1988 | B. D. Carlson, *Covariance matrix estimation errors and diagonal loadi
+   12 ['Carrara', 'Goodman', 'Majewski'] 1995 | W. G. Carrara, R. S. Goodman and R. M. Majewski, *Spotlight Synthetic 
+   06 ['Cook', 'Bernfeld'] 1967 | C. E. Cook and M. Bernfeld, *Radar Signals: An Introduction to Theory 
+   00 ['Cumming', 'Wong'] 2005 | I. G. Cumming and F. H. Wong, *Digital Processing of Synthetic Apertur
+   12 ['Curlander', 'McDonough'] 1991 | J. C. Curlander and R. N. McDonough, *Synthetic Aperture Radar: System
+   09 ['Finn', 'Johnson'] 1968 | H. M. Finn and R. S. Johnson, *Adaptive detection mode with threshold 
+   01 ['Friis'] 1944 | H. T. Friis, *Noise figures of radio receivers*, Proceedings of the IR
+   07 ['Gabor'] 1946 | D. Gabor, *Theory of communication*, Journal of the Institution of Ele
+   06 ['Harris'] 1978 | F. J. Harris, *On the use of windows for harmonic analysis with the di
+   09 ['Jakeman', 'Pusey'] 1976 | E. Jakeman and P. N. Pusey, *A model for non-Rayleigh sea echo*, IEEE 
+   01 ['Johnson'] 1928 | J. B. Johnson, *Thermal agitation of electricity in conductors*, Physi
+   11 ['Kalata'] 1984 | P. R. Kalata, "The tracking index: a generalized parameter for α-β and
+   11 ['Kalman'] 1960 | R. E. Kalman, "A new approach to linear filtering and prediction probl
+   06 ['Klauder', 'Price', 'Darlington', 'Albersheim'] 1960 | J. R. Klauder, A. C. Price, S. Darlington and W. J. Albersheim, *The t
+   03 ['Knott', 'Shaeffer', 'Tuley'] 1993 | E. F. Knott, J. F. Shaeffer and M. T. Tuley, *Radar Cross Section*, 2n
+   11 ['Kuhn'] 1955 | H. W. Kuhn, "The Hungarian method for the assignment problem", *Naval 
+   00 ['Levanon', 'Mozeson'] 2004 | N. Levanon and E. Mozeson, *Radar Signals*, Wiley, 2004.
+   01 ['Mahafza'] 2013 | B. R. Mahafza, *Radar Systems Analysis and Design Using MATLAB*, 3rd e
+   10 ['Mailloux'] 2005 | R. J. Mailloux, *Phased Array Antenna Handbook*, 2nd ed., Artech House
+   03 ['Marcum'] 1960 | J. I. Marcum, *A Statistical Theory of Target Detection by Pulsed Rada
+   09 ['Marshall', 'Palmer'] 1948 | J. S. Marshall and W. McK. Palmer, *The distribution of raindrops with
+   03 ['Mie'] 1908 | G. Mie, *Beiträge zur Optik trüber Medien, speziell kolloidaler Metall
+   12 ['Moreira', 'Prats-Iraola', 'Younis', 'Krieger', 'Hajnsek', 'Papathanassiou'] 2013 | A. Moreira, P. Prats-Iraola, M. Younis, G. Krieger, I. Hajnsek and K. 
+   09 ['Nathanson'] 1991 | F. E. Nathanson, *Radar Design Principles: Signal Processing and the E
+   04 ['Neyman', 'Pearson'] 1933 | J. Neyman and E. S. Pearson, *On the problem of the most efficient tes
+   05 ['North'] 1963 | D. O. North, "An analysis of the factors which determine signal/noise 
+   01 ['Nyquist'] 1928 | H. Nyquist, *Thermal agitation of electric charge in conductors*, Phys
+   10 ['Reed', 'Mallett', 'Brennan'] 1974 | I. S. Reed, J. D. Mallett and L. E. Brennan, *Rapid convergence rate i
+   11 ['Reid'] 1979 | D. B. Reid, "An algorithm for tracking multiple targets", *IEEE Transa
+   04 ['Rice'] 1945 | S. O. Rice, *Mathematical analysis of random noise*, Bell System Techn
+   00 ['Richards'] 2014 | M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., Mc
+   00 ['Richards', 'Scheer', 'Holm'] 2010 | M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of Mod
+   09 ['Rohling'] 1983 | H. Rohling, *Radar CFAR thresholding in clutter and multiple target si
+   03 ['Ruck', 'Barrick', 'Stuart', 'Krichbaum'] 1970 | G. T. Ruck, D. E. Barrick, W. D. Stuart and C. K. Krichbaum, *Radar Cr
+   02 ['Ruze'] 1966 | J. Ruze, *Antenna tolerance theory — a review*, Proceedings of the IEE
+   08 ['Schleher'] 1991 | D. C. Schleher, *MTI and Pulsed Doppler Radar*, Artech House, 1991.
+   10 ['Sherman'] 1984 | S. M. Sherman, *Monopulse Principles and Techniques*, Artech House, 19
+   00 ['Skolnik'] 2001 | M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 
+   08 ['Stimson'] 1998 | G. W. Stimson, *Introduction to Airborne Radar*, 2nd ed., SciTech, 199
+   12 ['Stove'] 1992 | A. G. Stove, "Linear FMCW radar techniques", *IEE Proceedings F (Radar
+   03 ['Swerling'] 1960 | P. Swerling, *Probability of Detection for Fluctuating Targets*, IRE T
+   02 ['Taylor'] 1955 | T. T. Taylor, *Design of line-source antennas for narrow beamwidth and
+   10 ['Trees'] 2002 | H. L. Van Trees, *Optimum Array Processing*, Wiley, 2002.
+   05 ['Turin'] 1960 | G. L. Turin, "An introduction to matched filters", *IRE Transactions o
+   09 ['Ward', 'Tough', 'Watts'] 2006 | K. D. Ward, R. J. A. Tough and S. Watts, *Sea Clutter: Scattering, the
+   03 ['Wiscombe'] 1980 | W. J. Wiscombe, *Improved Mie Scattering Algorithms*, Applied Optics, 
+   00 ['Woodward'] 1953 | P. M. Woodward, *Probability and Information Theory, with Applications
+
+UNIQUE surnames autocited on bare mention: ['Albersheim', 'Balanis', 'Barker', 'Benedict', 'Blackman', 'Blom', 'Bohren', 'Born', 'Capon', 'Caputi', 'Carlson', 'Carrara', 'Cook', 'Cumming', 'Curlander', 'Finn', 'Friis', 'Gabor', 'Harris', 'Jakeman', 'Johnson', 'Kalata', 'Kalman', 'Klauder', 'Knott', 'Kuhn', 'Levanon', 'Mahafza', 'Mailloux', 'Marcum', 'Marshall', 'Moreira', 'Nathanson', 'Neyman', 'North', 'Nyquist', 'Reed', 'Reid', 'Rice', 'Rohling', 'Ruck', 'Ruze', 'Schleher', 'Sherman', 'Skolnik', 'Stimson', 'Stove', 'Swerling', 'Taylor', 'Trees', 'Turin', 'Ward', 'Wiscombe', 'Woodward']
+
+YEAR MENTIONS without matching (surname,year) entry:
+00 864 '  McGraw-Hill, 2014.'
+00 866 '  Radar: Basic Principles*, SciTech Publishing, 2010.'
+00 871 '  Applications to Tracking and Navigation*, Wiley, 2001.'
+00 873 '  Radar Data: Algorithms and Implementation*, Artech House, 2005.'
+00 875 '  Radar*, Pergamon Press, 1953.'
+01 1565 '  Modern Radar: Basic Principles*, SciTech Publishing, 2010.'
+01 1567 '  McGraw-Hill, 2014.'
+01 1569 '  ed., CRC Press, 2013.'
+01 1571 '  Physical Review, 1928.'
+01 1573 '  Physical Review, 1928.'
+02 518 'The default 2000 '
+02 1520 '  Modern Radar: Basic Principles*, SciTech, 2010.'
+02 1522 '  University Press, 1999.'
+02 1526 '  low side lobes*, IRE Transactions on Antennas and Propagation, 1955.'
+03 1501 '  McGraw-Hill, 2014.'
+03 1503 '  Modern Radar: Basic Principles*, SciTech, 2010.'
+03 1505 '  2nd ed., Artech House, 1993.'
+03 1507 '  Cross Section Handbook*, Plenum Press, 1970.'
+03 1509 '  Small Particles*, Wiley, 1983.'
+03 1511 '  Metallösungen*, Annalen der Physik, 1908.'
+03 1515 '  Transactions on Information Theory, 1960.'
+03 1517 '  Radar*, IRE Transactions on Information Theory, 1960.'
+04 52 'In 1928 '
+04 1660 'tatistical hypotheses*, Philosophical Transactions of the Royal Society A, 1933.'
+04 1661 'target detection by pulsed radar*, IRE Transactions on Information Theory, 1960.'
+04 1662 "mation to Robertson's detection characteristics*, Proceedings of the IEEE, 1981."
+04 1663 'etection for fluctuating targets*, IRE Transactions on Information Theory, 1960.'
+05 144 'This is the matched filter, derived by D. O. North in a 1943 '
+05 842 ' matched filters", *IRE Transactions on Information Theory* IT-6, 311–329, 1960.'
+05 843 'ility and Information Theory, with Applications to Radar*, Pergamon Press, 1953.'
+05 846 '. A. Holm (eds.), *Principles of Modern Radar: Basic Principles*, SciTech, 2010.'
+06 505 "ered filter's actual peak response and noise gain, and by Monte Carlo with 2000 "
+06 873 '. A. Holm (eds.), *Principles of Modern Radar: Basic Principles*, SciTech, 2010.'
+06 875 'Radar Signals: An Introduction to Theory and Application*, Academic Press, 1967.'
+06 876 'm, *The theory and design of chirp radars*, Bell System Technical Journal, 1960.'
+06 877 'rmation technique*, IEEE Transactions on Aerospace and Electronic Systems, 1971.'
+06 878 'amwidth and low side lobes*, IRE Transactions on Antennas and Propagation, 1955.'
+06 879 'ic analysis with the discrete Fourier transform*, Proceedings of the IEEE, 1978.'
+06 880 'Wong, *Digital Processing of Synthetic Aperture Radar Data*, Artech House, 2005.'
+07 933 'and Mozeson 2004)'
+07 1458 '  to Radar*, Pergamon Press, 1953.'
+07 1461 '  McGraw-Hill, 2014.'
+07 1463 '  Modern Radar: Basic Principles*, SciTech, 2010.'
+07 1467 '  Electrical Engineers, 1946.'
+07 1469 '  *Communication Theory*, Butterworths, 1953.'
+08 434 '30 m/s car sits 0.021 m/s above the second of them. Its 2001.'
+08 1242 'example, its 8005.5 Hz Doppler folds to +5.5 Hz instead of −1994.'
+08 1514 '  McGraw-Hill, 2014.'
+08 1516 '  Modern Radar: Basic Principles*, SciTech, 2010.'
+08 1521 '  discrete Fourier transform*, Proceedings of the IEEE, 1978.'
+08 1523 '  to Radar*, Pergamon Press, 1953.'
+09 582 '. With , :  (Monte Carlo 0.1678)'
+09 913 'l as a function of spatially sampled clutter-level estimates*, RCA Review, 1968.'
+09 914 'target situations*, IEEE Transactions on Aerospace and Electronic Systems, 1983.'
+09 915 'for non-Rayleigh sea echo*, IEEE Transactions on Antennas and Propagation, 1976.'
+09 916 'Palmer, *The distribution of raindrops with size*, Journal of Meteorology, 1948.'
+09 919 '. A. Holm (eds.), *Principles of Modern Radar: Basic Principles*, SciTech, 2010.'
+09 920 ' Principles: Signal Processing and the Environment*, 2nd ed., McGraw-Hill, 1991.'
+09 921 ' *Sea Clutter: Scattering, the K Distribution and Radar Performance*, IET, 2006.'
+10 138 ' factor by summation and in closed form). The program evaluates the sum at 2001 '
+10 970 '. A. Holm (eds.), *Principles of Modern Radar: Basic Principles*, SciTech, 2010.'
+10 971 'amwidth and low side lobes*, IRE Transactions on Antennas and Propagation, 1955.'
+10 973 'n adaptive arrays*, IEEE Transactions on Aerospace and Electronic Systems, 1974.'
+10 974 'n adaptive arrays*, IEEE Transactions on Aerospace and Electronic Systems, 1988.'
+11 1014 'tering and prediction problems", *Journal of Basic Engineering* 82, 35–45 (1960)'
+11 1015 'smoothing equations", *IRE Transactions on Automatic Control* AC-7, 27–32 (1962)'
+11 1016 ', *IEEE Transactions on Aerospace and Electronic Systems* AES-20, 174–182 (1984)'
+11 1017 'barajan, *Estimation with Applications to Tracking and Navigation*, Wiley, 2001.'
+11 1018 'nvironment with probabilistic data association", *Automatica* 11, 451–460 (1975)'
+11 1019 'ching coefficients", *IEEE Transactions on Automatic Control* 33, 780–783 (1988)'
+11 1020 'ultiple targets", *IEEE Transactions on Automatic Control* AC-24, 843–854 (1979)'
+11 1021 'or the assignment problem", *Naval Research Logistics Quarterly* 2, 83–97 (1955)'
+12 992 'nthetic Aperture Radar Data: Algorithms and Implementation*, Artech House, 2005.'
+12 993 'Donough, *Synthetic Aperture Radar: Systems and Signal Processing*, Wiley, 1991.'
+12 994 'ght Synthetic Aperture Radar: Signal Processing Algorithms*, Artech House, 1995.'
+12 995 'ic aperture radar", *IEEE Geoscience and Remote Sensing Magazine* 1, 6–43 (2013)'
+12 996 'chniques", *IEE Proceedings F (Radar and Signal Processing)* 139, 343–350 (1992)'
+
+FIRST bare mention per chapter of each unique surname (check it is that work):
+00 614 Albersheim 1981 | "**Explain every discrepancy.** Albersheim's formula gives 13.115 dB where\n"
+00 868 Balanis 2016 | '- C. A. Balanis, *Antenna Theory: Analysis and Design*,'
+00 276 Barker 1953 | 'chirp, the 13-chip Barker code and a train of eight pulses look n'
+00 104 Capon 1969 | '(Capon 1969) works in sonar and wireless base '
+00 325 Cumming 2005 | 'range cells, and the range–Doppler algorithm (Cumming and Wong 2005)\n'
+00 292 Finn 1968 | 'probability no longer depends on the noise level (Finn and Johnson 1968);\n'
+00 245 Friis 1944 | ". Friis's formula (Friis 1944) shows why the\n"
+00 292 Johnson 1928 | 'ty no longer depends on the noise level (Finn and Johnson 1968);\n'
+00 311 Kalata 1984 | "depend only on Kalata's tracking index  (Kalata 1984):  gives"
+00 102 Kalman 1960 | 's the optimum receiver of every digital link; the Kalman\n'
+00 771 Levanon 2004 | 'Some texts use  (Levanon and Mozeson 2004), which flips the\n'
+00 123 Marcum 1960 | 'with ; a detection probability comes from the Marcum \n'
+00 249 Neyman 1933 | 'Neyman–Pearson lemma makes the optimum detecto'
+00 101 North 1963 | "Radar's ideas also travel. The matched filter (North 1963, a reprint of a\n"
+00 306 Reed 1974 | 'keeping 12.006 dB of SINR, and Reed, Mallett and Brennan (1974) predict\n'
+00 203 Rice 1945 | 's error rates follow from a density: Rayleigh and Rice ([Chapter 4](04-noise-detection.md)),\n'
+00 295 Rohling 1983 | '0.40, while order-statistic CFAR (Rohling 1983) keeps 0.91. Clutter obeys\n'
+00 458 Sherman 1984 | 'Sherman–Morrison formula and the Riccati equati'
+00 861 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+00 240 Swerling 1960 | "over a wide cone. Swerling's models (Swerling 1960) price fluctuat"
+00 274 Woodward 1953 | '(Woodward 1953). Its peak is at the origin, a chi'
+01 1016 Friis 1944 | 'the noise figure of a cascade (Friis 1944). Everything else that weakens\n'
+01 976 Johnson 1928 | 'fluctuating voltage. Johnson (1928) measured it and Nyquist (1928) d'
+01 1568 Mahafza 2013 | '- B. R. Mahafza, *Radar Systems Analysis and Design Usi'
+01 1314 Marcum 1960 | 'Marcum 1960).\n'
+01 976 Nyquist 1928 | 'uctuating voltage. Johnson (1928) measured it and Nyquist (1928) derived\n'
+01 1313 Rice 1945 | ' dB, from the statistics of a sine wave in noise (Rice 1945;\n'
+01 828 Skolnik 2001 | 'target and back (Skolnik 2001, ch. 2), compares what arrives wit'
+02 1025 Balanis 2016 | 'once (Balanis 2016). Optimal tapers, such as the Tayl'
+02 633 Born 1999 | 'This is the *Airy pattern* of optics (Born and Wolf 1999): a star seen\n'
+02 1094 Ruze 1966 | 'This is the *Ruze equation* (Ruze 1966). The lost power i'
+02 1515 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+02 1025 Taylor 1955 | 'once (Balanis 2016). Optimal tapers, such as the Taylor taper of [§10.3.1](10-phased-arrays.md#'
+03 1508 Bohren 1983 | '- C. F. Bohren and D. R. Huffman, *Absorption and Scat'
+03 821 Knott 1993 | 'numerical solutions take over there (Knott et al. 1993).\n'
+03 1232 Marcum 1960 | 'with  the modified Bessel function, and  is the Marcum\n'
+03 1134 Rice 1945 | 'circular Gaussian, the Rice model of [§4.2.2](04-noise-detection.md'
+03 479 Ruck 1970 | 'separate physical explanations (Ruck et al. 1970).\n'
+03 1499 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+03 21 Swerling 1960 | "of phasors; Swerling's models describe it, and the chapter e"
+03 375 Wiscombe 1980 | 'Wiscombe (1980) settled on\n'
+04 23 Albersheim 1981 | "(Albersheim's formula). It ends with the integratio"
+04 42 Friis 1944 | "receiver's stages with Friis's formula.\n"
+04 52 Johnson 1928 | 'In 1928 J. B. Johnson measured a fluctuating voltage across e'
+04 22 Marcum 1960 | 'and the required SNR, exactly (the Marcum Q function) and approximately\n'
+04 893 Neyman 1933 | 'can tolerate and asks for the largest : the *Neyman–Pearson\n'
+04 55 Nyquist 1928 | 'H. Nyquist explained it with a thought experiment '
+04 20 Rice 1945 | 'the Rayleigh density of the noise envelope, the Rice density of an echo\n'
+04 1654 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+04 1565 Swerling 1960 | "ors) showed that an aircraft's RCS fluctuates. In Swerling 1 it is\n"
+05 279 Barker 1953 | "hips that is . The program's Monte Carlo with the Barker code  gives 11.16 dB, within its standa"
+05 847 Levanon 2004 | '- N. Levanon and E. Mozeson, *Radar Signals*, Wiley,'
+05 144 North 1963 | 'This is the matched filter, derived by D. O. North in a 1943 report for RCA and reprinted '
+05 768 Nyquist 1928 | 'ulse compression produces. Sampled at the complex Nyquist rate , every , its worst offset is , wi'
+05 258 Rice 1945 | ', checking it against a numerical integral of the Rice density:\n'
+05 580 Skolnik 2001 | 'dB, the classic rule for a single-tuned IF stage (Skolnik 2001): for a 1 μs pulse, 400 kHz and . '
+05 842 Turin 1960 | '- G. L. Turin, "An introduction to matched filters", '
+05 843 Woodward 1953 | '- P. M. Woodward, *Probability and Information Theory, w'
+06 876 Albersheim 1981 | ' R. Klauder, A. C. Price, S. Darlington and W. J. Albersheim, *The theory and design of chirp radars'
+06 776 Caputi 1971 | ' being imaged or a SAR scene, stretch processing (Caputi 1971) is cheaper: it mixes the echo wit'
+06 875 Cook 1967 | '- C. E. Cook and M. Bernfeld, *Radar Signals: An Int'
+06 827 Cumming 2005 | 'g each bin by . SAR processors do this routinely (Cumming and Wong 2005).\n'
+06 879 Harris 1978 | '- F. J. Harris, *On the use of windows for harmonic an'
+06 876 Klauder 1960 | '- J. R. Klauder, A. C. Price, S. Darlington and W. J. A'
+06 606 Levanon 2004 | 'nt delays. NLFM trades Doppler tolerance for SNR (Levanon and Mozeson 2004); it suits targets of '
+06 871 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+06 519 Taylor 1955 | 'e ends, so its far sidelobes decay only as . The *Taylor* taper (Taylor 1955), designed for ante'
+07 16 Barker 1953 | 'Barker codes, pulse train), checked against th'
+07 1365 Gabor 1946 | 'is is the time–frequency uncertainty principle of Gabor (1946),\n'
+07 121 Levanon 2004 | '- **Conventions differ.** Levanon and Mozeson (2004), among others, write'
+07 1464 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+07 7 Woodward 1953 | 'delay and in Doppler at once? Woodward (1953) answered with one function\n'
+08 996 Harris 1978 | "null from the closed forms, against Harris's (1978) 0.89 and 1.44 bins:\n"
+08 1519 Levanon 2004 | '- N. Levanon and E. Mozeson, *Radar Signals*, Wiley,'
+08 350 Nyquist 1928 | 'eorem applies to velocity: frequencies beyond the Nyquist range\n'
+08 1518 Schleher 1991 | '- D. C. Schleher, *MTI and Pulsed Doppler Radar*, Artech'
+08 836 Skolnik 2001 | 'advantage came from the smallness of  (Skolnik 2001).\n'
+08 1517 Stimson 1998 | '- G. W. Stimson, *Introduction to Airborne Radar*, 2nd '
+08 1522 Woodward 1953 | '- P. M. Woodward, *Probability and Information Theory, w'
+09 173 Finn 1968 | 'The cell-averaging CFAR (CA-CFAR) of Finn and Johnson (1968) multiplies the mean '
+09 829 Jakeman 1976 | 'The *K distribution* (Jakeman and Pusey 1976) explains the heavy tail'
+09 173 Johnson 1928 | 'The cell-averaging CFAR (CA-CFAR) of Finn and Johnson (1968) multiplies the mean of the refer'
+09 742 Marshall 1948 | ' reflectivity factor*, measured in mm⁶/m³ or dBZ. Marshall and Palmer (1948) tied it to the rain r'
+09 920 Nathanson 1991 | '- F. E. Nathanson, *Radar Design Principles: Signal Proce'
+09 427 Rice 1945 | '3-the-required-snr), found by root-finding on the Rice tail:\n'
+09 604 Rohling 1983 | 'Rohling (1983) proposed ranking the reference c'
+09 917 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+09 415 Swerling 1960 | ' estimate. This sub chapter computes both for the Swerling 1 target, then introduces the order-sta'
+09 921 Ward 2006 | '- K. D. Ward, R. J. A. Tough and S. Watts, *Sea Clut'
+10 968 Balanis 2016 | '- C. A. Balanis, *Antenna Theory: Analysis and Design*,'
+10 789 Capon 1969 | 'nce distortionless response* (MVDR) beamformer of Capon (1969):\n'
+10 945 Carlson 1988 | 'nal loading*,  with  a few times the noise power (Carlson 1988), which pulls the scattered noise '
+10 967 Mailloux 2005 | '- R. J. Mailloux, *Phased Array Antenna Handbook*, 2nd e'
+10 474 Nyquist 1928 | 'equires . Half-wavelength spacing is the *spatial Nyquist rate*, two samples per wavelength of th'
+10 7 Reed 1974 | 'istortionless response (MVDR) beamformer, and the Reed–Mallett–Brennan rule counts the data ne'
+10 819 Sherman 1984 | 'The *Sherman–Morrison formula*, , inverts a rank-one'
+10 969 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+10 623 Swerling 1960 | 'et whose echo fluctuates from pulse to pulse (the Swerling targets of [§3.4](03-radar-cross-sectio'
+10 565 Taylor 1955 | 'w has lower sidelobes; the question is which one. Taylor (1955) answered it for line sources. He'
+10 975 Trees 2002 | '- H. L. Van Trees, *Optimum Array Processing*, Wiley, 200'
+11 624 Benedict 1962 | 'Benedict and Bordner (1962) chose the α–β pair t'
+11 1022 Blackman 1999 | '- S. S. Blackman and R. Popoli, *Design and Analysis of '
+11 791 Blom 1988 | 'ng multiple-model (IMM) filters escape the trade (Blom and Bar-Shalom 1988; Bar-Shalom et al. '
+11 7 Kalata 1984 | "how that it is an α–β filter fixed by one number, Kalata's tracking index ; test a filter's hone"
+11 5 Kalman 1960 | 'e gone. The central tool for the first job is the Kalman filter (Kalman 1960). It blends a forec'
+11 906 Kuhn 1955 | "actly in polynomial time by the Hungarian method (Kuhn 1955); SciPy's  solves it.\n"
+11 921 Reid 1979 | 's  for the doubt. *Multiple-hypothesis tracking* (Reid 1979) carries several association histo'
+11 1023 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+12 994 Carrara 1995 | '- W. G. Carrara, R. S. Goodman and R. M. Majewski, *Spo'
+12 732 Cumming 2005 | 'of Sub chapter 12.3. The range–Doppler algorithm (Cumming and Wong 2005) has four steps: range co'
+12 993 Curlander 1991 | '- J. C. Curlander and R. N. McDonough, *Synthetic Apertur'
+12 995 Moreira 2013 | '- A. Moreira, P. Prats-Iraola, M. Younis, G. Krieger'
+12 623 Nyquist 1928 | 'azimuth signal is complex with bandwidth , so the Nyquist criterion for complex sampling requires'
+12 998 Skolnik 2001 | '- M. I. Skolnik, *Introduction to Radar Systems*, 3rd e'
+12 996 Stove 1992 | '- A. G. Stove, "Linear FMCW radar techniques", *IEE P'

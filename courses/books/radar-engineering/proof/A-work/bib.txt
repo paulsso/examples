@@ -1,0 +1,135 @@
+== 00-introduction.md
+## Further reading
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill,   2001.
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed.,   McGraw-Hill, 2014.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of Modern   Radar: Basic Principles*, SciTech Publishing, 2010.
+- N. Levanon and E. Mozeson, *Radar Signals*, Wiley, 2004.
+- C. A. Balanis, *Antenna Theory: Analysis and Design*, 4th ed., Wiley,   2016.
+- Y. Bar-Shalom, X. R. Li and T. Kirubarajan, *Estimation with   Applications to Tracking and Navigation*, Wiley, 2001.
+- I. G. Cumming and F. H. Wong, *Digital Processing of Synthetic Aperture   Radar Data: Algorithms and Implementation*, Artech House, 2005.
+- P. M. Woodward, *Probability and Information Theory, with Applications to   Radar*, Pergamon Press, 1953. 
+== 01-radar-equation.md
+## Further reading
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill,   2001.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of   Modern Radar: Basic Principles*, SciTech Publishing, 2010.
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed.,   McGraw-Hill, 2014.
+- B. R. Mahafza, *Radar Systems Analysis and Design Using MATLAB*, 3rd   ed., CRC Press, 2013.
+- J. B. Johnson, *Thermal agitation of electricity in conductors*,   Physical Review, 1928.
+- H. Nyquist, *Thermal agitation of electric charge in conductors*,   Physical Review, 1928.
+- H. T. Friis, *Noise figures of radio receivers*, Proceedings of the IRE,   1944. 
+== 02-antennas-propagation.md
+## Further reading
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill,   2001.
+- C. A. Balanis, *Antenna Theory: Analysis and Design*, 4th ed., Wiley,   2016.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of   Modern Radar: Basic Principles*, SciTech, 2010.
+- M. Born and E. Wolf, *Principles of Optics*, 7th ed., Cambridge   University Press, 1999.
+- J. Ruze, *Antenna tolerance theory — a review*, Proceedings of the IEEE,   1966.
+- T. T. Taylor, *Design of line-source antennas for narrow beamwidth and   low side lobes*, IRE Transactions on Antennas and Propagation, 1955. 
+== 03-radar-cross-section.md
+## Further reading
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed.,   McGraw-Hill, 2014.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of   Modern Radar: Basic Principles*, SciTech, 2010.
+- E. F. Knott, J. F. Shaeffer and M. T. Tuley, *Radar Cross Section*,   2nd ed., Artech House, 1993.
+- G. T. Ruck, D. E. Barrick, W. D. Stuart and C. K. Krichbaum, *Radar   Cross Section Handbook*, Plenum Press, 1970.
+- C. F. Bohren and D. R. Huffman, *Absorption and Scattering of Light by   Small Particles*, Wiley, 1983.
+- G. Mie, *Beiträge zur Optik trüber Medien, speziell kolloidaler   Metallösungen*, Annalen der Physik, 1908.
+- W. J. Wiscombe, *Improved Mie Scattering Algorithms*, Applied Optics,   1980.
+- P. Swerling, *Probability of Detection for Fluctuating Targets*, IRE   Transactions on Information Theory, 1960.
+- J. I. Marcum, *A Statistical Theory of Target Detection by Pulsed   Radar*, IRE Transactions on Information Theory, 1960. 
+== 04-noise-detection.md
+## Further reading
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., McGraw-Hill, 2014.
+- J. B. Johnson, *Thermal agitation of electricity in conductors*, Physical Review, 1928.
+- H. Nyquist, *Thermal agitation of electric charge in conductors*, Physical Review, 1928.
+- H. T. Friis, *Noise figures of radio receivers*, Proceedings of the IRE, 1944.
+- S. O. Rice, *Mathematical analysis of random noise*, Bell System Technical Journal, 1945.
+- J. Neyman and E. S. Pearson, *On the problem of the most efficient tests of statistical hypotheses*, Philosophical Transactions of the Royal Society A, 1933.
+- J. I. Marcum, *A statistical theory of target detection by pulsed radar*, IRE Transactions on Information Theory, 1960.
+- W. J. Albersheim, *A closed-form approximation to Robertson's detection characteristics*, Proceedings of the IEEE, 1981.
+- P. Swerling, *Probability of detection for fluctuating targets*, IRE Transactions on Information Theory, 1960. 
+== 05-matched-filter.md
+## Further reading
+- D. O. North, "An analysis of the factors which determine signal/noise discrimination in pulsed-carrier systems", *Proceedings of the IEEE* 51, 1016–1027, 1963.
+- G. L. Turin, "An introduction to matched filters", *IRE Transactions on Information Theory* IT-6, 311–329, 1960.
+- P. M. Woodward, *Probability and Information Theory, with Applications to Radar*, Pergamon Press, 1953.
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., McGraw-Hill, 2014.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of Modern Radar: Basic Principles*, SciTech, 2010.
+- N. Levanon and E. Mozeson, *Radar Signals*, Wiley, 2004. 
+== 06-pulse-compression.md
+## Further reading
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., McGraw-Hill, 2014.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of Modern Radar: Basic Principles*, SciTech, 2010.
+- N. Levanon and E. Mozeson, *Radar Signals*, Wiley, 2004.
+- C. E. Cook and M. Bernfeld, *Radar Signals: An Introduction to Theory and Application*, Academic Press, 1967.
+- J. R. Klauder, A. C. Price, S. Darlington and W. J. Albersheim, *The theory and design of chirp radars*, Bell System Technical Journal, 1960.
+- W. J. Caputi, *Stretch: a time-transformation technique*, IEEE Transactions on Aerospace and Electronic Systems, 1971.
+- T. T. Taylor, *Design of line-source antennas for narrow beamwidth and low side lobes*, IRE Transactions on Antennas and Propagation, 1955.
+- F. J. Harris, *On the use of windows for harmonic analysis with the discrete Fourier transform*, Proceedings of the IEEE, 1978.
+- I. G. Cumming and F. H. Wong, *Digital Processing of Synthetic Aperture Radar Data*, Artech House, 2005. 
+== 07-ambiguity-function.md
+## Further reading
+- P. M. Woodward, *Probability and Information Theory, with Applications   to Radar*, Pergamon Press, 1953.
+- N. Levanon and E. Mozeson, *Radar Signals*, Wiley, 2004.
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed.,   McGraw-Hill, 2014.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of   Modern Radar: Basic Principles*, SciTech, 2010.
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill,   2001.
+- D. Gabor, *Theory of communication*, Journal of the Institution of   Electrical Engineers, 1946.
+- R. H. Barker, *Group synchronizing of binary digital systems*, in   *Communication Theory*, Butterworths, 1953. 
+== 08-doppler-processing.md
+## Further reading
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill,   2001.
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed.,   McGraw-Hill, 2014.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of   Modern Radar: Basic Principles*, SciTech, 2010.
+- G. W. Stimson, *Introduction to Airborne Radar*, 2nd ed., SciTech, 1998.
+- D. C. Schleher, *MTI and Pulsed Doppler Radar*, Artech House, 1991.
+- N. Levanon and E. Mozeson, *Radar Signals*, Wiley, 2004.
+- F. J. Harris, *On the use of windows for harmonic analysis with the   discrete Fourier transform*, Proceedings of the IEEE, 1978.
+- P. M. Woodward, *Probability and Information Theory, with Applications   to Radar*, Pergamon Press, 1953. 
+== 09-cfar-clutter.md
+## Further reading
+- H. M. Finn and R. S. Johnson, *Adaptive detection mode with threshold control as a function of spatially sampled clutter-level estimates*, RCA Review, 1968.
+- H. Rohling, *Radar CFAR thresholding in clutter and multiple target situations*, IEEE Transactions on Aerospace and Electronic Systems, 1983.
+- E. Jakeman and P. N. Pusey, *A model for non-Rayleigh sea echo*, IEEE Transactions on Antennas and Propagation, 1976.
+- J. S. Marshall and W. McK. Palmer, *The distribution of raindrops with size*, Journal of Meteorology, 1948.
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., McGraw-Hill, 2014.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of Modern Radar: Basic Principles*, SciTech, 2010.
+- F. E. Nathanson, *Radar Design Principles: Signal Processing and the Environment*, 2nd ed., McGraw-Hill, 1991.
+- K. D. Ward, R. J. A. Tough and S. Watts, *Sea Clutter: Scattering, the K Distribution and Radar Performance*, IET, 2006. 
+== 10-phased-arrays.md
+## Further reading
+- R. J. Mailloux, *Phased Array Antenna Handbook*, 2nd ed., Artech House, 2005.
+- C. A. Balanis, *Antenna Theory: Analysis and Design*, 4th ed., Wiley, 2016.
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
+- M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of Modern Radar: Basic Principles*, SciTech, 2010.
+- T. T. Taylor, *Design of line-source antennas for narrow beamwidth and low side lobes*, IRE Transactions on Antennas and Propagation, 1955.
+- J. Capon, *High-resolution frequency-wavenumber spectrum analysis*, Proceedings of the IEEE, 1969.
+- I. S. Reed, J. D. Mallett and L. E. Brennan, *Rapid convergence rate in adaptive arrays*, IEEE Transactions on Aerospace and Electronic Systems, 1974.
+- B. D. Carlson, *Covariance matrix estimation errors and diagonal loading in adaptive arrays*, IEEE Transactions on Aerospace and Electronic Systems, 1988.
+- H. L. Van Trees, *Optimum Array Processing*, Wiley, 2002.
+- S. M. Sherman, *Monopulse Principles and Techniques*, Artech House, 1984. 
+== 11-tracking.md
+## Further reading
+- R. E. Kalman, "A new approach to linear filtering and prediction problems", *Journal of Basic Engineering* 82, 35–45 (1960).
+- T. R. Benedict and G. W. Bordner, "Synthesis of an optimal set of radar track-while-scan smoothing equations", *IRE Transactions on Automatic Control* AC-7, 27–32 (1962).
+- P. R. Kalata, "The tracking index: a generalized parameter for α-β and α-β-γ target trackers", *IEEE Transactions on Aerospace and Electronic Systems* AES-20, 174–182 (1984).
+- Y. Bar-Shalom, X. R. Li and T. Kirubarajan, *Estimation with Applications to Tracking and Navigation*, Wiley, 2001.
+- Y. Bar-Shalom and E. Tse, "Tracking in a cluttered environment with probabilistic data association", *Automatica* 11, 451–460 (1975).
+- H. A. P. Blom and Y. Bar-Shalom, "The interacting multiple model algorithm for systems with Markovian switching coefficients", *IEEE Transactions on Automatic Control* 33, 780–783 (1988).
+- D. B. Reid, "An algorithm for tracking multiple targets", *IEEE Transactions on Automatic Control* AC-24, 843–854 (1979).
+- H. W. Kuhn, "The Hungarian method for the assignment problem", *Naval Research Logistics Quarterly* 2, 83–97 (1955).
+- S. S. Blackman and R. Popoli, *Design and Analysis of Modern Tracking Systems*, Artech House, 1999.
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001. 
+== 12-fmcw-sar.md
+## Further reading
+- I. G. Cumming and F. H. Wong, *Digital Processing of Synthetic Aperture Radar Data: Algorithms and Implementation*, Artech House, 2005.
+- J. C. Curlander and R. N. McDonough, *Synthetic Aperture Radar: Systems and Signal Processing*, Wiley, 1991.
+- W. G. Carrara, R. S. Goodman and R. M. Majewski, *Spotlight Synthetic Aperture Radar: Signal Processing Algorithms*, Artech House, 1995.
+- A. Moreira, P. Prats-Iraola, M. Younis, G. Krieger, I. Hajnsek and K. P. Papathanassiou, "A tutorial on synthetic aperture radar", *IEEE Geoscience and Remote Sensing Magazine* 1, 6–43 (2013).
+- A. G. Stove, "Linear FMCW radar techniques", *IEE Proceedings F (Radar and Signal Processing)* 139, 343–350 (1992).
+- M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., McGraw-Hill, 2014.
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001. 

@@ -1,0 +1,13 @@
+Intro numbers to confirm in chapters:
+- Ch2: 141.03 km; 3.181 m 1.852 deg; Hamming 1.344 dB; 4.12 sqrt h
+- Ch3: 3.6550 at ka=1.028; 41.46, 36.68 dBsm; 17.30 Sw3; 10.20 vs 10.30 at Pd 0.3
+- Ch4: 2.185 / 9.591 dB; 7.92 dB noncoh; 2.55 dB 1e-6->1e-12; 5.27 dB/pulse noncoh 10 pulses; Albersheim 13.115 stated to 0.2 dB
+- Ch5: RC 0.89 dB; 18.06 dB; straddle 6.02
+- Ch6: -13.27 -> -42.7 dB, 1.34 dB, 1.47x; 75 m; 250 kHz stretch
+- Ch7: Barker within 3 dB at half cycle Doppler
+- Ch8: 41 dB suppression; 51.10 dB 3-pulse; -29.90; 839.4; forward note Ch12 sign
+- Ch9: 2.01/9.45 dB; 0.93->0.40, OS 0.91; 25.94 dBsm; 2117; 17.1
+- Ch10: 6.359, 12.993, -46.18, -124.9, 12.006; -13.15 dB 16 el, 1024 el reach -13.26
+- Ch11: alpha .36 beta .08 6 m; 466 vs 40 m
+- Ch12: 2.6060 MHz; +-16.223 (module span!) ; 0.886 m; 359.8 m; 4.3 cells; 8.24 dB; 360 m blur at 3 km
+- QM 3.3.3 spreading gaussian (ch1 line 794)

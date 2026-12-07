@@ -1,0 +1,208 @@
+
+--- Example 11.1: Scan geometry of a surveillance radar
+antenna at 12 rpm: revisit time T = 5.0 s
+range cell c tau/2 = 149.9 m (tau = 1 us)
+azimuth cell at 60 km: R theta_B = 1466 m (theta_B = 1.4 deg)
+a 250 m/s airliner moves 1250 m between looks = 8.3 range cells or 0.85 azimuth cells
+
+--- Example 11.2: From range and azimuth errors to an x-y covariance
+sigma_r = 15 m, sigma_theta = 1 mrad, R = 60 km, azimuth 30 deg
+R_xy = [[1068.75, -1461.42], [-1461.42, 2756.25]] m^2
+principal std: 15.00 m (range), 60.00 m (cross-range); correlation -0.8515
+Monte Carlo (200000 exact polar-to-Cartesian conversions): var x 1072.4, var y 2755.6, cov -1465.3 m^2
+
+--- Example 11.3: The course's constant-velocity model
+cv_model(T = 1 s, sigma_w = 1 m/s^2, sigma_v = 10 m):
+  F = [[1.0, 1.0], [0.0, 1.0]],  H = [[1.0, 0.0]]
+  Q = [[0.25, 0.5], [0.5, 1.0]] ,  R = [[100.0]]
+cv_model(T = 5 s, ...): Q = [[156.25, 62.5], [62.5, 25.0]]
+
+--- Example 11.4: How far a randomly accelerating target wanders
+20000 seeded runs of 50 steps, T = 1 s, sigma_w = 1 m/s^2, starting from rest at 0:
+  velocity std   7.07 m/s  (theory sqrt(k) sigma_w T = 7.07)
+  position std  203.7 m    (theory sigma_w T^2 sqrt(k^3/3 - k/12) = 204.1)
+
+--- Example 11.5: Blending a forecast with a measurement
+forecast 1000 +- 20 m, measurement 1030 +- 10 m
+gain K = 0.800, innovation 30 m, estimate 1024.0 m, std 8.944 m
+
+--- Example 11.6: One predict-update cycle by hand
+x = [1000 m, 50 m/s], P = diag(100, 25), z = 1062 m
+predict: x- = [1050.0, 50.0], P- = [[125.25, 25.50], [25.50, 26.00]]
+update:  nu = 12.0 m, S = 225.25 m^2, K = [0.55605, 0.11321 1/s]
+         x = [1056.6726 m, 51.3585 m/s], P = [[55.6049, 11.3208], [11.3208, 23.1132]]
+
+--- Example 11.7: The innovations of a correct and a wrong model
+truth sigma_w = 1 m/s^2; 19800 steady-state innovations, normalized by sqrt(S):
+  filter sigma_w = 1.0: variance 0.990, lag-1 correlation -0.007
+  filter sigma_w = 0.1: variance 4.377, lag-1 correlation +0.769
+
+--- Example 11.8: The gain settles
+from P0 = diag(1e6, 1e4):  step   alpha_k    beta_k
+                             1  0.999900  0.000000
+                             2  0.990196  0.980418
+                             3  0.830990  0.498360
+                             5  0.602584  0.205312
+                            10  0.389601  0.085437
+                            20  0.360205  0.080083
+                            51  0.360000  0.080000
+P- reaches the Riccati solution to 1e-9 in 51 steps
+
+--- Example 11.9: The steady state in closed form
+DARE (scipy):   P- = [[56.2500, 12.5000], [12.5000, 5.0000]]
+                P  = [[36.0000, 8.0000], [8.0000, 4.0000]]
+closed form:    P  = [[36.0000, 8.0000], [8.0000, 4.0000]]
+S = 156.2500 m^2 = sigma_v^2/(1 - alpha) = 156.2500; (alpha + beta/2)^2 = 0.1600 = 2 beta
+std: position 6.000 m, velocity 2.000 m/s, innovation 12.50 m
+
+--- Example 11.10: How fast the filter forgets
+closed-loop error matrix (I - KH)F: poles 0.7800 +- 0.1778j, |z| = 0.8000, angle 12.84 deg
+z^2 - (2 - alpha - beta) z + (1 - alpha) = z^2 - 1.56 z + 0.64: roots 0.7800 +- 0.1778j
+time constant -1/ln|z| = 4.48 steps
+||P-_k - P-|| at steps 10, 24, 38, 52: 2.2e+00, 4.2e-03, 8.1e-06, 1.6e-08  (0.64^14 = 1.9e-03)
+least-squares rate of ln ||P-_k - P-|| over steps 10-55: 0.6434 per step; |z|^2 = 1 - alpha = 0.64
+the error oscillates with period 360/(2 x 12.84) = 14.0 steps
+
+--- Example 11.11: Does the filter's P describe its errors?
+4000 seeded runs x 100 steps, error covariance at the last step:
+  position var   36.653 m^2     (filter P: 36.000)
+  velocity var   4.1958 m^2/s^2 (filter P: 4.0000)
+  covariance     8.3975 m^2/s   (filter P: 8.0000)
+  3 standard errors of a variance: 3 sqrt(2/4000) = 0.0671 (relative)
+
+--- Example 11.12: NEES of honest and dishonest filters
+honest filter (sigma_w = 1, as the truth): mean NEES 2.0412, expected 2; 3 s.e. = 0.095
+filter sigma_w =  0.1: mean NEES  98.427 (exact  99.249); claims position std  3.63 m, actual 17.80 m
+filter sigma_w = 10.0: mean NEES   1.232 (exact   1.175); claims position std  8.66 m, actual  8.17 m
+
+--- Example 11.13: The steady-state Kalman filter is an alpha-beta filter
+200 seeded measurements, alpha = 0.36, beta = 0.08:
+  Kalman started at the steady P vs alpha_beta_filter: max |dx| = 5.8e-15 m
+  Kalman started from P0 = diag(1e6, 1e4): |dx| at step 1: 3.7 m, step 20: 2.15e-02 m, step 60: 5.3e-07 m
+
+--- Example 11.14: Kalata's closed form
+Lambda = 0.1: Riccati alpha = 0.360000, beta = 0.080000;  Kalata 0.360000, 0.080000;  u = sqrt(1 - alpha) = 0.8000
+Lambda = 1.0: Riccati alpha = 0.750000, beta = 0.500000;  Kalata 0.750000, 0.500000;  u = sqrt(1 - alpha) = 0.5000
+
+--- Example 11.15: Same index, different radars
+S-band airport radar     T =  4.00 s, sigma_w = 0.5 m/s^2, sigma_v =  80.0 m: Lambda = 0.10
+                         alpha = 0.3600, beta = 0.0800, position std 48 m, velocity std 4 m/s
+77 GHz automotive radar  T =  0.05 s, sigma_w = 4.0 m/s^2, sigma_v =   0.1 m: Lambda = 0.10
+                         alpha = 0.3600, beta = 0.0800, position std 0.06 m, velocity std 0.4 m/s
+
+--- Example 11.16: Benedict-Bordner against Kalman
+ alpha    beta Kalman     beta B-B     difference   alpha^4/32
+ 0.02   2.020254e-04  2.020202e-04  5.1533e-09  5.0000e-09
+ 0.10   5.266808e-03  5.263158e-03  3.6499e-06  3.1250e-06
+ 0.36   8.000000e-02  7.902439e-02  9.7561e-04  5.2488e-04
+ 0.75   5.000000e-01  4.500000e-01  5.0000e-02  9.8877e-03
+
+--- Example 11.17: Poles and the stability triangle
+ alpha  beta   poles of z^2 - (2 - alpha - beta) z + (1 - alpha)   max |z|  inside triangle?
+ 0.36  0.08   +0.7800-0.1778j, +0.7800+0.1778j                    0.8000   yes
+ 0.75  0.50   +0.3750-0.3307j, +0.3750+0.3307j                    0.5000   yes
+ 1.00  1.00   +0.0000+0.0000j, +0.0000+0.0000j                    0.0000   yes
+ 1.50  0.90   -0.9348+0.0000j, +0.5348+0.0000j                    0.9348   yes
+ 1.00  2.50   -1.5000+0.0000j, +0.0000+0.0000j                    1.5000   no
+
+--- Example 11.18: How much measurement noise gets through
+alpha = 0.36, beta = 0.08: filtered-position variance 36 m^2 splits into
+  measurement noise: 28.8889 m^2 (std 5.375 m), VRR = 0.28889; closed form 0.28889
+  random manoeuvres: 7.1111 m^2
+filtered-velocity variance 4 m^2/s^2: noise 1.1111, manoeuvres 2.8889; closed form noise 1.1111
+
+--- Example 11.19: Lag behind a constant acceleration
+target accelerating at 5.0 m/s^2, noiseless measurements, steady alpha-beta filter:
+  Lambda = 0.10: alpha = 0.3600, beta = 0.08000, residual   62.50 m, lag   40.00 m, velocity lag  20.00 m/s
+  Lambda = 0.01: alpha = 0.1319, beta = 0.00932, residual  536.63 m, lag  465.87 m, velocity lag  68.25 m/s
+
+--- Example 11.20: The normalized residual is a/sigma_w
+a = 5 m/s^2; steady residual r over the innovation std sqrt(S):
+  T = 1 s,    sigma_v = 10 m , sigma_w = 1.0: Lambda = 0.1000, r =    62.500 m, sqrt(S) =  12.500 m, r/sqrt(S) =  5.000
+  T = 1 s,    sigma_v = 10 m , sigma_w = 0.1: Lambda = 0.0100, r =   536.627 m, sqrt(S) =  10.733 m, r/sqrt(S) = 50.000
+  T = 0.05 s, sigma_v = 0.1 m, sigma_w = 1.0: Lambda = 0.0250, r =     0.559 m, sqrt(S) =   0.112 m, r/sqrt(S) =  5.000
+  T = 4 s,    sigma_v = 80 m , sigma_w = 2.5: Lambda = 0.5000, r =   262.462 m, sqrt(S) = 131.231 m, r/sqrt(S) =  2.000
+1-D 99 % gate: |nu| <= 2.5758 sqrt(S), so the true echo stays inside only if sigma_w >= a/2.5758 = 1.941 m/s^2
+
+--- Example 11.21: A two-dimensional turn
+200 m/s target, 5 m/s^2 turn from t = 50 s to 90 s, sigma_v = 10 m per axis, one seeded run
+ sigma_w  Lambda   mean error: before    in turn   last 30 s   gate exits (of 158)  max d^2
+   1.0    0.10               6.2       40.2         6.3                   38       54.9
+   0.1    0.01               4.2      370.5        14.6                   70     2817.2
+straight-line flight, noise only: expected mean error sqrt(pi/2) sqrt(VRR) sigma_v = 6.74 m (sigma_w = 1), 3.99 m (sigma_w = 0.1)
+
+--- Example 11.22: Choosing the process noise for a known manoeuvre
+ Lambda   alpha    beta    noise std   lag (5 m/s^2)   rms
+  0.01   0.1319  0.00932     3.18 m      465.87 m     465.88 m
+  0.03   0.2171  0.02654     4.11 m      147.47 m     147.52 m
+  0.10   0.3600  0.08000     5.37 m       40.00 m      40.36 m
+  0.30   0.5369  0.20415     6.70 m       11.34 m      13.17 m
+  1.00   0.7500  0.50000     8.16 m        2.50 m       8.54 m
+  3.00   0.9015  0.94158     9.22 m        0.52 m       9.23 m
+best Lambda = 0.959 (alpha = 0.743, beta = 0.486): noise std 8.12 m, lag 2.64 m, rms 8.54 m; sigma_w = 9.59 m/s^2
+
+--- Example 11.23: The 99 % chi-square gate
+  1 dof: gamma = chi2_gate(0.99, 1) = 6.6349
+  2 dof: gamma = chi2_gate(0.99, 2) = 9.2103
+  3 dof: gamma = chi2_gate(0.99, 3) = 11.3449
+Monte Carlo: sums of two squared normalized innovations inside 9.2103: 0.99002 (100000 samples, 3 s.e. = 0.00094)
+
+--- Example 11.24: Gate area and false detections
+S = diag(100, 4) m^2, gamma = 9.2103: gate area pi gamma sqrt(det S) = 578.7 m^2 (Monte Carlo 578.7)
+false-detection density 1e-4 per m^2: mean 0.0579 in the gate, P(at least one) = 0.0562
+99.9 % gate: gamma = 13.8155, area x 1.500
+
+--- Example 11.25: Nearest neighbour in Mahalanobis distance
+S = diag(100, 4) m^2; candidates (12, 0) m and (0, 5) m
+  Euclidean distance: 12 m and 5 m
+  d^2 = nu^T S^-1 nu: 1.44 and 6.25 -> nearest_neighbour picks #0
+  candidates (40, 0) and (0, 7): d^2 = 16.00 and 12.25, both outside the gate -> -1
+
+--- Example 11.26: Greedy against global nearest neighbour
+tracks A at (0, 0), B at (10, 0); detections 1 at (6, 0), 2 at (-9, 0); S = 100 I m^2
+  d^2 table: A: 0.36, 0.81;  B: 0.16, 3.61
+  greedy, A first: A-1, B-2, total d^2 = 3.97
+  greedy, B first: B-1, A-2, total d^2 = 0.97
+  global nearest neighbour (linear_sum_assignment): A-2, B-1, total d^2 = 0.97
+
+--- Example 11.27: M-of-N confirmation
+ rule    target P_d = 0.9   target P_d = 0.8   noise p = 1e-3
+ 2-of-3   0.972000           0.896000           2.9980e-06
+ 3-of-4   0.947700           0.819200           3.9970e-09
+ 3-of-5   0.991440           0.942080           9.9850e-09
+ 4-of-5   0.918540           0.737280           4.9960e-12
+
+--- Example 11.28: How long until a real track is dropped?
+ P_d   delete after K misses   mean scans (Markov chain)   closed form (1 - q^K)/(p q^K)
+ 0.9            3                   1110.00                  1110.00
+ 0.8            3                    155.00                   155.00
+ 0.9            2                    110.00                   110.00
+ 0.5            3                     14.00                    14.00
+at T = 5 s, 1110 scans = 1.54 h
+
+--- Exercise answers
+11.1  15 rpm: T = 4 s, 300 m/s moves 1200 m
+11.2  R sigma_theta = 15 m at R = 15 km
+11.4  Q(T = 5 s, sigma_w = 1) = [[156.25, 62.5], [62.5, 25.0]]
+11.6  position std after 10 s: 18.23 m
+11.8  equal variances: K = 0.50, std 7.071 m
+11.10 sqrt(0.36) x 10 m = 6.0 m
+11.11 Lambda = 1: S = 400.00 m^2 (sqrt 20.0 m), position std 8.660 m, velocity std 10.000 m/s
+11.12 0.64^n = 1e-3: n = 15.5 steps
+11.13 3 sqrt(2/n) = 0.01: n = 180000 runs
+11.15 Lambda = 1: alpha = 0.7500, beta = 0.5000
+11.16 Lambda = 1e-4: alpha = 0.01404 (sqrt(2 Lambda) = 0.01414), beta = 9.9295e-05
+11.16 Lambda = 1e4: alpha = 1.000000, beta = 1.999200
+11.17 T = 25 ms: Lambda = 0.025, alpha = 0.2003, beta = 0.02236, position std 4.48 cm
+11.19 real poles for u <= 3 - 2 sqrt 2 = 0.1716, i.e. Lambda >= 8.0000
+11.20 VRR(0.75, 0.5) = 0.6667
+11.21 lag 20 m: Lambda = 0.1847 (alpha = 0.4542, beta = 0.1365), sigma_w >= 1.847 m/s^2
+11.22 velocity lag a T (alpha/beta - 1/2) = 20.00 m/s
+11.23 3 g = 29.42 m/s^2: sigma_w >= 11.42 m/s^2
+11.24 99.9 % gate 13.82, area ratio 1.50; box gate 0.99^2 = 0.9801
+11.26 d^2 = 9.21 at 30.35 m (axis 1), 6.07 m (axis 2)
+11.28 3-of-5 at 0.8: 0.94208
+11.29 P_d = 0.8, K = 3: 155 scans
+11.30 1000 gates x 2.9980e-06 = 2.9980e-03 false tracks per scan; one per 334 scans
+
+Chapter 11 examples: 205 checks passed, 0 failed
