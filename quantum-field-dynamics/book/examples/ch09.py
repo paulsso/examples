@@ -120,14 +120,14 @@ def ring_copy_data(n, phi):
 
 
 def ring_brute_force(n, phi, rng, starts=3000):
-    """Count the stationary points of F(alpha) = sum cos(theta_x + alpha_{x+1} - alpha_x)
+    """Count the stationary points of F(alpha) = sum cos(theta_x + alpha_x - alpha_{x+1})
     by root-finding its gradient from random starts (alpha_0 = 0)."""
     th = np.full(n, phi / n)
 
     def grad(a):
         al = np.concatenate([[0.0], a])
-        s = np.sin(th + np.roll(al, -1) - al)
-        return (s - np.roll(s, 1))[1:]
+        s = np.sin(th + al - np.roll(al, -1))
+        return (np.roll(s, 1) - s)[1:]
 
     found = []
     for _ in range(starts):

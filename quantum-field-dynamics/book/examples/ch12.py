@@ -507,6 +507,8 @@ print(f"  Q visited at beta = 4: {charge[2].min()}..{charge[2].max()}")
 CHECK(tq[0] < tq[1] < tq[2] and tq[2] > 10 * tq[0], "tau of Q^2 rises tenfold from beta = 1 to 4")
 CHECK(tq[2] > 10 * tp[2], "at beta = 4 the charge is ten times slower than the plaquette")
 CHECK(abs(np.mean(charge[2] ** 2) - q2ex[4.0]) > 0.2, "short run: <Q^2> at beta = 4 badly off")
+rel_err_short = math.sqrt(2 * (2 * math.ceil(6 * tq[2]) + 1) / charge[2].size)  # Madras-Sokal error / tau
+CHECK(0.4 < rel_err_short < 0.6, "short run: the error of tau_int(Q^2) is about half its size")
 p_long, q_long, _ = qfd.u1_metropolis(8, (4.0,), 15000, seed=7)
 q2l = q_long[0] ** 2
 tl = qfd.integrated_autocorrelation_time(q2l)

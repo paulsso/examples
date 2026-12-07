@@ -4,7 +4,7 @@ Everything in this book so far has been built from perturbation theory and its r
 
 After this chapter you will be able to derive the axial anomaly from the triangle diagram, from the flow of energy levels and from the Jacobian of the fermion measure; compute `Γ(π⁰ → γγ)` and the anomaly sums of a Standard-Model generation; build the double-well instanton, its fluctuation operator and determinant, and test the dilute-instanton-gas splitting against exact diagonalization; and compute winding numbers and lattice topological charges. The chapter uses the Euclidean path integral of [Chapter 2](02-euclidean-lattice.md), the power counting and surface terms of [Chapter 4](04-loops-regularization.md), the BRST invariance of [Chapter 9](09-gauge-theories.md) and the running coupling of [Chapter 10](10-asymptotic-freedom.md). [Chapter 12](12-lattice-field-theory.md) returns to the lattice charge and to fermion doubling.
 
-**Conventions.** Natural units `ħ = c = 1`. For the anomaly in Minkowski space the metric is `(+, −, −, −)`, `γ⁵ = iγ⁰γ¹γ²γ³`, `ε^{0123} = +1`, `F̃^{μν} = ½ε^{μνρσ}F_ρσ`, `E^i = F^{i0}` and `B^i = −½ε^{ijk}F^{jk}`, as in the quantum field theory book (§7.1.1 and §7.3.1). The index theorem is stated in Euclidean signature with `ε_{1234} = +1`. The double well uses `ħ = m = 1`, the pion MeV and eV, and lattice link angles are radians in lattice units. The functions are those of Chapter 11 of `qfd.py`. The program `book/examples/ch11.py` prints and checks every number below, and the notebook `notebooks/ch11-anomalies-instantons.ipynb` draws the figures described in words.
+**Conventions.** Natural units `ħ = c = 1`. For the anomaly in Minkowski space the metric is `(+, −, −, −)`, `γ⁵ = iγ⁰γ¹γ²γ³`, `ε^{0123} = +1`, `F̃^{μν} = ½ε^{μνρσ}F_ρσ`, `E^i = F^{i0}` and `B^i = −½ε^{ijk}F^{jk}`, as in the quantum field theory book (§7.1.1 and §7.3.1 for `γ⁵` and `ε`, §8.1.1 for `E` and `B`). The index theorem is stated in Euclidean signature with `ε_{1234} = +1`. The double well uses `ħ = m = 1`, the pion MeV and eV, and lattice link angles are radians in lattice units. The functions are those of Chapter 11 of `qfd.py`. The program `book/examples/ch11.py` prints and checks every number below, and the notebook `notebooks/ch11-anomalies-instantons.ipynb` draws the figures described in words.
 
 ## 11.1 The Axial Anomaly
 
@@ -84,7 +84,7 @@ With this book's conventions the program checks that
 
 so the anomaly reads `∂_μj⁵^μ = 2imψ̄γ⁵ψ − (e²/8π²)F_μνF̃^{μν}`. The sign of this `FF̃` form depends on the signs chosen for `ε^{0123}`, for `γ⁵` and for `E` in terms of `F`. Books differ in all three, so the anomaly appears in print with either sign. The `E·B` form does not depend on them, and [§11.1.2](#1112-spectral-flow) derives it, sign included, by counting levels. `E·B` is a pseudoscalar, as the divergence of an axial current must be.
 
-**Example 11.3** (The γ⁵ trace and F F̃). The anomaly needs a trace of four gamma matrices and a `γ⁵`, `Tr γ^μγ^νγ^ργ^σγ⁵ = −4iε^{μνρσ}` (the quantum field theory book, §7.3.1). The program checks all 256 index sets and evaluates the field invariants for one `E` and `B`:
+**Example 11.3** (The γ⁵ trace and FF̃). The anomaly needs a trace of four gamma matrices and a `γ⁵`, `Tr γ^μγ^νγ^ργ^σγ⁵ = −4iε^{μνρσ}` (the quantum field theory book, §7.3.1). The program checks all 256 index sets and evaluates the field invariants for one `E` and `B`:
 
 ```text
 --- Example 11.3: The gamma5 trace and F Ftilde
@@ -118,7 +118,7 @@ Only the `γ⁵` trace can produce an `ε` tensor, and only an `ε` tensor can p
 
 <details><summary>Answer</summary>
 
-Parallel: `−4·6 = −24`. Crossed: `E·B = 0`, and the anomaly does nothing. With `ε^{0123} = −1`, `F F̃ = +4E·B` and the anomaly is written `+(e²/8π²)FF̃`; the physical statement `∂j⁵ = (e²/2π²)E·B` is unchanged.
+Parallel: `−4·6 = −24`. Crossed: `E·B = 0`, and the anomaly does nothing. With `ε^{0123} = −1`, `FF̃ = +4E·B` and the anomaly is written `+(e²/8π²)FF̃`; the physical statement `∂j⁵ = (e²/2π²)E·B` is unchanged.
 
 </details>
 
@@ -206,7 +206,7 @@ p_x^2 + (qB x)^2, qB = 1, finite differences: 0.99999, 2.99996, 4.99988   [(2n+1
   eE = 0.2, eB = 1.0: dQ5/dt per volume = 2 (eE/2pi)(eB/2pi) = 0.0101321   (e^2/8pi^2)|F Ftilde| = 0.0101321
 ```
 
-Only `σ_z = +1` reaches zero. The rate from counting channels equals `(e²/8π²)|FF̃|` with `|F F̃| = 4EB`: a one-loop Feynman integral and a count of Landau levels give the same number.
+Only `σ_z = +1` reaches zero. The rate from counting channels equals `(e²/8π²)|FF̃|` with `|FF̃| = 4EB`: a one-loop Feynman integral and a count of Landau levels give the same number.
 
 #### Exercises
 
@@ -900,13 +900,13 @@ The levels are `(n − θ/2π)²/2I`. At `θ = π` the states `n = 0` and `n = 1
 
 <details><summary>Answer</summary>
 
-`F F̃ = ∂_μK^μ` is a total derivative (`K^μ` is the Chern–Simons current), so its integral depends only on the fields at infinity. Every perturbative configuration is a small fluctuation about `A = 0`, with `Q = 0`, and sees only `e^{iθ·0} = 1`. The energy depends on `θ` through configurations with `Q ≠ 0`, weighted by `e^{−8π²|Q|/g²}`, a function with a vanishing Taylor series in `g²`, as in [§11.3.3](#1133-beyond-every-order).
+`FF̃ = ∂_μK^μ` is a total derivative (`K^μ` is the Chern–Simons current), so its integral depends only on the fields at infinity. Every perturbative configuration is a small fluctuation about `A = 0`, with `Q = 0`, and sees only `e^{iθ·0} = 1`. The energy depends on `θ` through configurations with `Q ≠ 0`, weighted by `e^{−8π²|Q|/g²}`, a function with a vanishing Taylor series in `g²`, as in [§11.3.3](#1133-beyond-every-order).
 
 </details>
 
 ### 11.4.3 Topological Charge on a Lattice
 
-The continuum argument that `Q` is an integer assumes smooth fields. A lattice field is not smooth, and the question is whether a topological charge can be defined at all. In two dimensions, for U(1), it can, and it is exactly an integer (Lüscher 1982).
+The continuum argument that `Q` is an integer assumes smooth fields. A lattice field is not smooth, and the question is whether a topological charge can be defined at all. In two dimensions, for U(1), it can, and it is exactly an integer; Lüscher (1982) showed how to define such a charge for SU(2) in four dimensions.
 
 #### Plaquettes and Gauge Invariance
 
@@ -993,8 +993,10 @@ The link `θ₁(x, y)` appears with `+` in `θ_p(x, y)` and with `−` in `θ_p(
 - K. Fujikawa, *Path-integral measure for gauge-invariant fermion theories*, Physical Review Letters, 1979.
 - H. B. Nielsen and M. Ninomiya, *The Adler–Bell–Jackiw anomaly and Weyl fermions in a crystal*, Physics Letters B, 1983.
 - E. Witten, *An SU(2) anomaly*, Physics Letters B, 1982.
+- D. J. Gross and R. Jackiw, *Effect of anomalies on quasi-renormalizable theories*, Physical Review D, 1972.
 - O. Bär and U.-J. Wiese, *Can one see the number of colors?*, Nuclear Physics B, 2001.
 - A. A. Belavin, A. M. Polyakov, A. S. Schwartz and Yu. S. Tyupkin, *Pseudoparticle solutions of the Yang–Mills equations*, Physics Letters B, 1975.
 - G. 't Hooft, *Symmetry breaking through Bell–Jackiw anomalies*, Physical Review Letters, 1976.
+- S. Weinberg, *The U(1) problem*, Physical Review D, 1975.
 - S. Coleman, *Aspects of Symmetry*, Cambridge University Press, 1985.
 - M. Lüscher, *Topology of lattice gauge fields*, Communications in Mathematical Physics, 1982.

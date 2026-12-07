@@ -440,7 +440,7 @@ Every slice gives `√(2π/a) = 1.77245385`, the integral across the orbits. A s
 
 #### Averaging over Gauges: the ξ Term
 
-A δ function is awkward in a path integral. Faddeev and Popov used `G^a = ∂^μAᵃ_μ − ωᵃ(x)` with an arbitrary `ω`. `Δ_FP` does not depend on `ω`, so neither does `Z`, and it may be averaged over `ω` with the normalized weight `exp(−i∫ω²/(2ξ))`. The δ function sets `ω = ∂·A`:
+A δ function is awkward in a path integral. Take `G^a = ∂^μAᵃ_μ − ωᵃ(x)` with an arbitrary `ω`. `Δ_FP` does not depend on `ω`, so neither does `Z`, and it may be averaged over `ω` with the normalized weight `exp(−i∫ω²/(2ξ))`. The δ function sets `ω = ∂·A`:
 
     Z = ∫DA Δ_FP[A] exp(i∫d⁴x [ℒ_YM − (1/2ξ)(∂^μAᵃ_μ)²]).
 
@@ -864,7 +864,7 @@ In a field theory the copies are many, their number depends on the field, and th
 
 #### Copies on a Lattice Ring
 
-Each link `x → x + 1` of an `N`-site ring carries an angle `θ_x`, the lattice `aA(x)`, as in [§12.1.2](12-lattice-field-theory.md#1212-gauge-fields-on-links). A gauge transformation acts as `θ_x → θ_x + α_{x+1} − α_x`, and the only invariant is the *holonomy* `Φ = Σθ_x mod 2π`, the lattice `∮A dx`. *Lattice Landau gauge* maximizes
+Each link `x → x + 1` of an `N`-site ring carries an angle `θ_x`, the lattice `−agA(x)` of [§12.1.2](12-lattice-field-theory.md#1212-gauge-fields-on-links). A gauge transformation acts as `θ_x → θ_x + α_x − α_{x+1}`, and the only invariant is the *holonomy* `Φ = Σθ_x mod 2π`, the lattice `−g∮A dx`. *Lattice Landau gauge* maximizes
 
     F(α) = Σ_x cos θ_x^α.
 

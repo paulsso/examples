@@ -134,7 +134,7 @@ A difference `ψ(x + μ̂) − ψ(x)` of a charged field compares values that tr
 
 As in [§9.1](09-gauge-theories.md#91-non-abelian-gauge-invariance), comparing a charged field at two points under `ψ(x) → Ω(x)ψ(x)` needs a connection. On a lattice it is the **link variable** or **parallel transporter**
 
-    U_μ(x) = e^{i a g A_μ(x)},
+    U_μ(x) = e^{−i a g A_μ(x)},
 
 a group element on the link from `x` to `x + μ̂` (for SU(N), `A_μ = A_μ^aT^a`, `Tr T^aT^b = ½δ^{ab}`), transforming as
 
@@ -167,14 +167,14 @@ Links change by up to π; plaquettes and the Wilson action change by rounding on
 
 For a smooth field, combining the four exponents with the Baker–Campbell–Hausdorff formula gives
 
-    U_p = exp(i a² g F_μν(x) + O(a³)),    F_μν = ∂_μA_ν − ∂_νA_μ − ig[A_μ, A_ν]:
+    U_p = exp(−i a² g F_μν(x) + O(a³)),    F_μν = ∂_μA_ν − ∂_νA_μ − ig[A_μ, A_ν]:
 
 the parallel transport around a small loop is the flux of `F` through it. Wilson's (1974) action sums a gauge-invariant function of each plaquette that vanishes at `U_p = 1`:
 
     S_W = β Σ_p (1 − (1/N) Re Tr U_p),    β = 2N/g²    (SU(N), d = 4);
     S_W = β Σ_p (1 − cos θ_p),            β = 1/(g² a^{4−d})    (U(1)).
 
-With `X = a²gF_μν`, `1 − (1/N) Re Tr e^{iX} = (1/2N) Tr X² + O(X⁴)`; times `β = 2N/g²` this is `a⁴ Tr F_μν² = ½a⁴Σ_a(F^a_μν)²` per plaquette, and summing over sites and pairs `μ < ν` gives
+With `X = −a²gF_μν`, `1 − (1/N) Re Tr e^{iX} = (1/2N) Tr X² + O(X⁴)`; times `β = 2N/g²` this is `a⁴ Tr F_μν² = ½a⁴Σ_a(F^a_μν)²` per plaquette, and summing over sites and pairs `μ < ν` gives
 
     S_W → ∫ d⁴x ½ Σ_{μ<ν} Σ_a (F^a_μν)² = ∫ d⁴x ¼ Σ_{μ,ν} F^a_μν F^a_μν,
 
@@ -201,7 +201,7 @@ The link variable is a group element: `θ` and `θ + 2π` are the same link, and
 
     Q = (1/2π) Σ_p arg e^{iθ_p},
 
-with `arg ∈ (−π, π]`, is an integer on a torus for *any* configuration (Lüscher 1982): each link enters two plaquettes with opposite signs, so the unwrapped `θ_p` sum to zero, and taking principal values changes the sum by multiples of `2π`. `qfd.u1_topological_charge` computes `Q`; `qfd.u1_charge_q_field(L, q)` builds a field of uniform flux `2πq/L²`, a two-dimensional "instanton" spread over the torus.
+with `arg ∈ (−π, π]`, is an integer on a torus for *any* configuration: each link enters two plaquettes with opposite signs, so the unwrapped `θ_p` sum to zero, and taking principal values changes the sum by multiples of `2π`. `qfd.u1_topological_charge` computes `Q`; `qfd.u1_charge_q_field(L, q)` builds a field of uniform flux `2πq/L²`, a two-dimensional "instanton" spread over the torus.
 
 **Example 12.6** (a field of topological charge q). Its action `βV(1 − cos(2πq/V))` approaches `2π²βq²/V`:
 
@@ -215,15 +215,15 @@ with `arg ∈ (−π, π]`, is an integer on a torus for *any* configuration (L�
 200 random fields: Q from -6 to +9, largest distance from an integer 1.8e-15
 ```
 
-In the continuum, a flux `g∫F₁₂ = 2πq` spread over area `A` gives action `½∫F₁₂² = 2π²q²/(g²A) = 2π²q²β/V`. It falls with the volume: in two dimensions topology is cheap in a large box, like a fixed amount of paint on a larger wall. The random fields show that `Q` is an integer without any smoothness.
+In the continuum, a flux `g∫F₁₂ = −2πq` spread over area `A` gives action `½∫F₁₂² = 2π²q²/(g²A) = 2π²q²β/V`. It falls with the volume: in two dimensions topology is cheap in a large box, like a fixed amount of paint on a larger wall. The random fields show that `Q` is an integer without any smoothness.
 
 #### Exercises
 
-**Exercise 12.3.** For two-dimensional U(1) with `U_μ(x) = e^{iagA_μ(x)}`, expand `θ_p` to second order in `a` around the centre of the plaquette and show that `1 − cos θ_p = ½a⁴g²F₁₂² + O(a⁶)`.
+**Exercise 12.3.** For two-dimensional U(1) with `U_μ(x) = e^{−iagA_μ(x)}`, expand `θ_p` to second order in `a` around the centre of the plaquette and show that `1 − cos θ_p = ½a⁴g²F₁₂² + O(a⁶)`.
 
 <details><summary>Answer</summary>
 
-`θ_p = ag[A₁(x) + A₂(x + a1̂) − A₁(x + a2̂) − A₂(x)]`. Expand each `A_μ` about the centre `c = x + a(1̂ + 2̂)/2` of the plaquette. The values at `c` cancel between opposite sides, the first derivatives give `a²g(∂₁A₂ − ∂₂A₁)(c) = a²gF₁₂(c)`, and the second-derivative terms cancel by the symmetry of the square about its centre, so `θ_p = a²gF₁₂(c) + O(a⁴)`. Then `1 − cos θ_p = θ_p²/2 − θ_p⁴/24 + … = ½a⁴g²F₁₂² + O(a⁶)`.
+`θ_p = −ag[A₁(x) + A₂(x + a1̂) − A₁(x + a2̂) − A₂(x)]`. Expand each `A_μ` about the centre `c = x + a(1̂ + 2̂)/2` of the plaquette. The values at `c` cancel between opposite sides, the first derivatives give `−a²g(∂₁A₂ − ∂₂A₁)(c) = −a²gF₁₂(c)`, and the second-derivative terms cancel by the symmetry of the square about its centre, so `θ_p = −a²gF₁₂(c) + O(a⁴)`. Then `1 − cos θ_p = θ_p²/2 − θ_p⁴/24 + … = ½a⁴g²F₁₂² + O(a⁶)`.
 
 </details>
 
@@ -458,7 +458,7 @@ The comparison is the Metropolis rule's biased coin: always downhill, uphill wit
   mu=0 (0,0)  +1.5     -4.8999689142              -4.8999689142
 ```
 
-Two cosines replace 128, and a sweep costs time proportional to the number of links.
+Four cosines replace 128, and a sweep costs time proportional to the number of links.
 
 #### Updating Many Links at Once
 
@@ -558,7 +558,7 @@ Small windows are biased low by the tail `φ^{W+1}/(1 − φ)`; at `W = 1000` a 
 
     error_b² = (σ²/N) [1 + 2 Σ_{t=1}^{b−1} (1 − t/b) ρ(t)],
 
-This rises to a **plateau** `(σ²/N)·2τ_int`, `√(2τ_int)` times the naive error, while the estimate grows noisier with fewer blocks. `qfd.binning_errors(series)` stops while at least 64 blocks remain and never lets a block straddle two chains; each pass averages neighbouring pairs:
+which rises to a **plateau** `(σ²/N)·2τ_int`, `√(2τ_int)` times the naive error, while the estimate grows noisier with fewer blocks. `qfd.binning_errors(series)` stops while at least 64 blocks remain and never lets a block straddle two chains; each pass averages neighbouring pairs:
 
 ```python
 for _ in range(levels):
@@ -694,7 +694,7 @@ The two methods agree. At `β = 4`, `Q = 0` more than half the time and `|Q| ≥
 15000-sweep run at beta = 4 (seed 7): 286 changes of Q, tau_int(Q^2) = 34.9, <Q^2> = 0.476 +- 0.042 (exact 0.482)
 ```
 
-At `β = 4` the charge changed 53 times, its autocorrelation time is twenty times the plaquette's, and `⟨Q²⟩ = 0.221` is less than half the exact 0.482: the run spent too long at `Q = 0`. The plaquette of the same run passed its test. A simulation can be right about one observable and badly wrong about another, with no warning. The long run, with 286 changes, gives `0.476 ± 0.042`, within 0.2 errors; its `τ_int` of 35 also shows that the short run's 33 was itself uncertain.
+At `β = 4` the charge changed 53 times, its autocorrelation time is twenty times the plaquette's, and `⟨Q²⟩ = 0.221` is less than half the exact 0.482: the run spent too long at `Q = 0`. The plaquette of the same run passed its test. A simulation can be right about one observable and badly wrong about another, with no warning. The long run, with 286 changes, gives `0.476 ± 0.042`, within 0.2 errors; its `τ_int` of 35 is close to the short run's 33, but the short run, with only 53 changes of `Q`, could not have established that value: its own statistical error is about half its size.
 
 `Q` changes only when a plaquette angle passes through `±π`, whose weight is `e^{−2β}` relative to `θ = 0`. From `β = 2` to 4 that falls by `e^{−4} ≈ 1/55`, and the changes fall from 1416 to 53: a ball shaken over a ridge that rises with `β`. In four-dimensional QCD an instanton must shrink through the lattice spacing, at a cost of about `8π²/g²`, which grows without bound as `g → 0`. Near the continuum, simulations can stay in one sector for their whole length: **topological freezing**. The first defence is the one used here: measure the autocorrelation of the slowest observable, not the most convenient.
 
@@ -949,5 +949,6 @@ Left side: `γ₅ + ε + γ₅ + γ₅εγ₅ = 2γ₅ + ε + γ₅εγ₅`, usi
 - H. B. Nielsen and M. Ninomiya, *Absence of neutrinos on a lattice (I). Proof by homotopy theory*, Nuclear Physics B, 1981.
 - P. H. Ginsparg and K. G. Wilson, *A remnant of chiral symmetry on the lattice*, Physical Review D, 1982.
 - H. Neuberger, *Exactly massless quarks on the lattice*, Physics Letters B, 1998.
+- M. Lüscher, *Exact chiral symmetry on the lattice and the Ginsparg–Wilson relation*, Physics Letters B, 1998.
 - H. Flyvbjerg and H. G. Petersen, *Error estimates on averages of correlated data*, Journal of Chemical Physics, 1989.
 - U. Wolff, *Monte Carlo errors with less errors*, Computer Physics Communications, 2004.

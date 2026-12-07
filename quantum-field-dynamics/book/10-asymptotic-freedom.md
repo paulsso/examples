@@ -2,11 +2,11 @@
 
 The strong force is strong only at long distances. Probe a proton gently, at the scale of its own size, and its quarks and gluons are bound so tightly that no one has ever pulled a single quark free. Probe it hard, at momentum transfers of tens or hundreds of GeV, and the same quarks behave almost like free particles: they scatter off a virtual photon as if they were barely tied to anything. The bridge between those two faces is the running coupling `α_s(Q)`. It falls slowly, logarithmically, as the momentum `Q` grows, and rises as `Q` falls. That fall is *asymptotic freedom*. Gross and Wilczek (1973) and Politzer (1973) found it, and it is why quantum chromodynamics (QCD) could be accepted as the theory of the strong interaction: it is the one kind of four-dimensional field theory in which the coupling gets weaker at short distances.
 
-This chapter brings together three earlier threads. The renormalization group of [Chapter 6](06-renormalization-group.md) supplies the equation for a running coupling, `μ dg/dμ = β(g)`, and the habit of reading it as a flow. The Lie algebra of Chapter 9 supplies the colour factors `C_A`, `C_F` and `T_F`, which are all the group theory the β function needs. The QED vacuum polarization of the quantum field theory book (§11.3) supplies the template: a loop of charged fermions screens charge, and so makes a coupling grow at short distances. QCD has the same fermion loops, and they screen too. What QCD has in addition is a gluon that itself carries colour. Its loop has the opposite sign and wins, as long as there are fewer than 16.5 quark flavours.
+This chapter brings together three earlier threads. The renormalization group of [Chapter 6](06-renormalization-group.md) supplies the equation for a running coupling, `μ dg/dμ = β(g)`, and the habit of reading it as a flow. The Lie algebra of [Chapter 9](09-gauge-theories.md#91-non-abelian-gauge-invariance) supplies the colour factors `C_A`, `C_F` and `T_F`, which are all the group theory the β function needs. The QED vacuum polarization of the quantum field theory book (§11.3) supplies the template: a loop of charged fermions screens charge, and so makes a coupling grow at short distances. QCD has the same fermion loops, and they screen too. What QCD has in addition is a gluon that itself carries colour. Its loop has the opposite sign and wins, as long as there are fewer than 16.5 quark flavours.
 
-After this chapter you will be able to build `β₀` from the colour factors and explain its sign by counterterms and by the magnetic response of the vacuum; integrate the β function at one to four loops through the quark thresholds; turn the coupling into the scale `Λ_QCD` and explain why no order of perturbation theory sees it; set QCD's running beside QED's; and say where perturbation theory fails, handing over to the lattice of Chapter 12.
+After this chapter you will be able to build `β₀` from the colour factors and explain its sign by counterterms and by the magnetic response of the vacuum; integrate the β function at one to four loops through the quark thresholds; turn the coupling into the scale `Λ_QCD` and explain why no order of perturbation theory sees it; set QCD's running beside QED's; and say where perturbation theory fails, handing over to the lattice of [Chapter 12](12-lattice-field-theory.md).
 
-The conventions are those of Chapter 9: natural units `ħ = c = 1`, the Minkowski metric `(+, −, −, −)` and the weight `e^{iS}`. A running coupling is evaluated at a *spacelike* momentum transfer, `Q² = −q² > 0`, so `Q` is the size of a Euclidean momentum. Loop integrals are regulated in `d = 4 − ε` dimensions, the convention of [Chapter 5](05-phi4-renormalization.md) onward, in which the one-loop pole reads `2/ε`. The scheme is MS-bar, energies are in GeV, and `a = α_s/4π` is the expansion parameter. The course functions are in the Chapter 10 block of `qfd.py`, the notebook `notebooks/ch10-asymptotic-freedom.ipynb` draws the plots that this chapter describes in words, and the program `book/examples/ch10.py` prints and checks every number quoted below.
+The conventions are those of [Chapter 9](09-gauge-theories.md): natural units `ħ = c = 1`, the Minkowski metric `(+, −, −, −)` and the weight `e^{iS}`. A running coupling is evaluated at a *spacelike* momentum transfer, `Q² = −q² > 0`, so `Q` is the size of a Euclidean momentum. Loop integrals are regulated in `d = 4 − ε` dimensions, the convention of Chapters [5](05-phi4-renormalization.md)–[7](07-critical-phenomena.md) ([Chapter 8](08-effective-potential.md) uses [Chapter 4](04-loops-regularization.md)'s `d = 4 − 2ε`), in which the one-loop pole reads `2/ε`. The scheme is MS-bar, energies are in GeV, and `a = α_s/4π` is the expansion parameter. The course functions are in the Chapter 10 block of `qfd.py`, the notebook `notebooks/ch10-asymptotic-freedom.ipynb` draws the plots that this chapter describes in words, and the program `book/examples/ch10.py` prints and checks every number quoted below.
 
 ## 10.1 The QCD β Function
 
@@ -14,7 +14,7 @@ The β function of a gauge theory is a single series whose coefficients are numb
 
 ### 10.1.1 QCD and Its Running Coupling
 
-QCD is the SU(3) Yang–Mills theory of Chapter 9, coupled to quarks. This section names the ingredients, fixes the form of the flow equation, and shows that its coefficients are polynomials in three colour factors.
+QCD is the SU(3) Yang–Mills theory of [Chapter 9](09-gauge-theories.md#912-the-covariant-derivative-and-the-field-strength), coupled to quarks. This section names the ingredients, fixes the form of the flow equation, and shows that its coefficients are polynomials in three colour factors.
 
 #### The Lagrangian and Its Colour Factors
 
@@ -23,9 +23,9 @@ Each quark flavour `q` (up, down, strange, charm, bottom, top) is a Dirac field 
     L_QCD = −¼ F^a_μν F^{aμν} + Σ_q ψ̄_q (iγ^μ D_μ − m_q) ψ_q,
     D_μ = ∂_μ − ig A^a_μ T^a,     F^a_μν = ∂_μA^a_ν − ∂_νA^a_μ + g f^{abc} A^b_μ A^c_ν,
 
-plus the gauge-fixing and ghost terms of Chapter 9 when the theory is quantized. One coupling `g` sets the strength of the quark–gluon vertex and of the three- and four-gluon vertices hidden in `F²`. Gauge invariance demands it: with three different couplings, local SU(3) invariance would be lost and the unphysical gluon polarizations would no longer cancel. The strong *fine-structure constant* is `α_s = g²/4π`, the analogue of QED's `α = e²/4π`.
+plus the gauge-fixing and ghost terms of [Chapter 9](09-gauge-theories.md#92-quantizing-gauge-fields-faddeevpopov) when the theory is quantized. One coupling `g` sets the strength of the quark–gluon vertex and of the three- and four-gluon vertices hidden in `F²`. Gauge invariance demands it: with three different couplings, local SU(3) invariance would be lost and the unphysical gluon polarizations would no longer cancel. The strong *fine-structure constant* is `α_s = g²/4π`, the analogue of QED's `α = e²/4π`.
 
-Every colour sum in a Feynman diagram reduces to three numbers, which Chapter 9 computed from the matrices. A quark that emits and reabsorbs a gluon picks up `Σ_a T^aT^a = C_F·1`. A gluon loop attached to a gluon line gives `Σ_{cd} f^{acd}f^{bcd} = C_A δ^{ab}`, the Casimir of the adjoint representation. A quark loop inserted in a gluon line gives `Tr(T^aT^b) = T_F δ^{ab}`. They play the role of the squared charge `Q_f²` of QED: they are the "colour charges" of the different loops.
+Every colour sum in a Feynman diagram reduces to three numbers, which [Chapter 9](09-gauge-theories.md#913-casimirs-and-colour-factors) computed from the matrices. A quark that emits and reabsorbs a gluon picks up `Σ_a T^aT^a = C_F·1`. A gluon loop attached to a gluon line gives `Σ_{cd} f^{acd}f^{bcd} = C_A δ^{ab}`, the Casimir of the adjoint representation. A quark loop inserted in a gluon line gives `Tr(T^aT^b) = T_F δ^{ab}`. They play the role of the squared charge `Q_f²` of QED: they are the "colour charges" of the different loops.
 
 **Example 10.1** (Colour factors from the SU(3) matrices). The program builds the generators from `qfd.gell_mann_matrices`, the structure constants with `qfd.structure_constants`, the adjoint generators `(T_A^a)_{bc} = −i f^{abc}` with `qfd.adjoint_generators`, and reads off the Casimirs with `qfd.quadratic_casimir` and `qfd.dynkin_index`:
 
@@ -84,7 +84,7 @@ and the three-loop coefficient is
     β₂ = (2857/54) C_A³ + 2 C_F² T_F n_f − (205/9) C_F C_A T_F n_f − (1415/27) C_A² T_F n_f
          + (44/9) C_F T_F² n_f² + (158/27) C_A T_F² n_f².
 
-Each term has a diagrammatic origin you can read off. A term in `C_A²` comes from two-loop diagrams with only gluons and ghosts. A term in `C_F T_F n_f` has a quark loop (`T_F n_f`) with a gluon exchanged across it (`C_F`). A term in `T_F² n_f²` needs two separate quark loops. At `n_f = 0` only the pure-glue terms survive, and all four known coefficients of pure Yang–Mills theory are positive.
+Each term has a diagrammatic origin you can read off. A term in `C_A²` comes from two-loop diagrams with only gluons and ghosts. A term in `C_F T_F n_f` has a quark loop (`T_F n_f`) with a gluon exchanged across it (`C_F`). A term in `T_F² n_f²` needs two separate quark loops. At `n_f = 0` only the pure-glue terms survive, and all four coefficients used here are positive for pure Yang–Mills theory.
 
 **Example 10.3** (β₁ and β₂ from the Casimirs; β₃ against the literature). The program evaluates both formulas with the exact rationals from Example 10.1 and compares them with the module's QCD-specific expressions `β₁ = 102 − 38n_f/3` and `β₂ = 2857/2 − 5033n_f/18 + 325n_f²/54`. It also checks the module's `β₃` against the decimal form `29242.964 − 6946.2896 n_f + 405.08904 n_f² + 1.4993141 n_f³` given by van Ritbergen, Vermaseren and Larin:
 
@@ -173,7 +173,7 @@ At `ε → 0` this leaves `da/d ln μ² = 2z_g a²`, so
 
     β₀ = −2 z_g.
 
-This is the logic of the φ⁴ case of §5.4.1. The bare coupling is fixed, the counterterm compensates the divergence, and the price is a renormalized coupling that depends on the scale at which the compensation is made. Counterterms recalibrate an instrument whose zero drifts with the range it is set to, and the β function is the rate of that drift.
+This is the logic of the φ⁴ case of [§5.4.1](05-phi4-renormalization.md#541-the-β-function-from-the-bare-coupling). The bare coupling is fixed, the counterterm compensates the divergence, and the price is a renormalized coupling that depends on the scale at which the compensation is made. Counterterms recalibrate an instrument whose zero drifts with the range it is set to, and the β function is the rate of that drift.
 
 **Example 10.5** (Counterterms assemble β₀ in any covariant gauge). With the colour factors as exact fractions, the program combines the three pole coefficients for `n_f = 5` in Landau gauge (`ξ = 0`), Feynman gauge (`ξ = 1`) and Yennie gauge (`ξ = 3`):
 
@@ -186,7 +186,7 @@ pole coefficients z in Z = 1 + z a (2/eps), d = 4 - eps, n_f = 5:
   3          -4      -4/3      -17/2          -23/6                  23/3
 ```
 
-Every individual `Z` depends on the gauge, and the quark's `Z₂` even vanishes in Landau gauge. The combination `Z_g` does not, and it gives `β₀ = 23/3 = qcd_beta0(5)` every time. It has to, because `g` determines physical cross sections. The cancellation of `ξ` is the Slavnov–Taylor identity, the non-Abelian Ward identity that follows from the BRST symmetry of Chapter 9. In QED the stronger statement `Z₁ = Z₂` holds, so the charge is renormalized by the photon self-energy alone. In QCD `Z₁F ≠ Z₂`, because the vertex diagram in which the gluon attaches to a virtual gluon has no QED counterpart, and its `C_A` contributes to `β₀`. Set `C_A = 0` in the table and you get QED's `β₀ = −(4/3)T_F n_f` back.
+Every individual `Z` depends on the gauge, and the quark's `Z₂` even vanishes in Landau gauge. The combination `Z_g` does not, and it gives `β₀ = 23/3 = qcd_beta0(5)` every time. It has to, because `g` determines physical cross sections. The cancellation of `ξ` is the Slavnov–Taylor identity, the non-Abelian Ward identity that follows from the BRST symmetry of [Chapter 9](09-gauge-theories.md#931-the-brst-transformation). In QED the stronger statement `Z₁ = Z₂` holds, so the charge is renormalized by the photon self-energy alone. In QCD `Z₁F ≠ Z₂`, because the vertex diagram in which the gluon attaches to a virtual gluon has no QED counterpart, and its `C_A` contributes to `β₀`. Set `C_A = 0` in the table and you get QED's `β₀ = −(4/3)T_F n_f` back.
 
 #### Gluons Antiscreen: A Spin Effect
 
@@ -267,7 +267,7 @@ A β function says how fast the coupling changes at one scale. Comparing the Z m
 
 ### 10.2.1 One-Loop Running
 
-At one loop, with a fixed number of flavours, the flow equation can be solved with pencil and paper. The solution resums an infinite series of large logarithms, and it turns Chapter 6's ultraviolet Landau pole of φ⁴ theory inside out.
+At one loop, with a fixed number of flavours, the flow equation can be solved with pencil and paper. The solution resums an infinite series of large logarithms, and it turns [Chapter 6](06-renormalization-group.md#621-solving-the-flow)'s ultraviolet Landau pole of φ⁴ theory inside out.
 
 #### Integrating the Flow
 
@@ -275,13 +275,13 @@ Keep only `β₀`. The equation `μ dα_s/dμ = −(β₀/2π)α_s²` separates,
 
     μ d(1/α_s)/dμ = β₀/2π    ⇒    1/α_s(Q) = 1/α_s(μ) + (β₀/2π) ln(Q/μ).
 
-The *inverse* coupling is a straight line in `ln Q`, with slope `β₀/2π`. Positive `β₀` means that `1/α_s` grows with `Q`, so `α_s` shrinks. On a plot of `1/α` against `ln Q` every one-loop running coupling is a straight line, and the slopes of QED and QCD, compared in Sub chapter 10.4, tell the story of screening against antiscreening.
+The *inverse* coupling is a straight line in `ln Q`, with slope `β₀/2π`. Positive `β₀` means that `1/α_s` grows with `Q`, so `α_s` shrinks. On a plot of `1/α` against `ln Q` every one-loop running coupling is a straight line, and the slopes of QED and QCD, compared in [§10.4](#104-dimensional-transmutation-and-the-limits-of-perturbation-theory), tell the story of screening against antiscreening.
 
 The solution can be put in a form with no reference scale. Collect everything that does not depend on `Q` into one constant, written as `(β₀/2π) ln(1/Λ)`:
 
     1/α_s(Q) = (β₀/2π) ln(Q/Λ)    ⇔    α_s(Q) = 4π / (β₀ ln(Q²/Λ²)).
 
-The pair `(α_s(μ), μ)` and the single number `Λ` carry the same information. Any point on the line fixes the line, because the slope is known. Section 10.4.1 takes up the meaning of `Λ`. For now it is a constant of integration.
+The pair `(α_s(μ), μ)` and the single number `Λ` carry the same information. Any point on the line fixes the line, because the slope is known. [§10.4.1](#1041-λ_qcd) takes up the meaning of `Λ`. For now it is a constant of integration.
 
 The module has the closed form as `qfd.alpha_s_one_loop`:
 
@@ -332,7 +332,7 @@ x = (beta0/2pi) alpha_s(M_Z) ln(m_b/M_Z) = -0.443841
   all (resummed) 0.212169
 ```
 
-Because `x` is negative (running down), all terms are positive and the series creeps upward. Fixed order at one loop, the second row, gives 0.170, which is 20 % below the answer. Eight terms are needed to come within 0.2 %. The sum converges only for `|x| < 1`. Running down with five flavours, that means `Q` above `M_Z e^{−2π/(β₀α₀)} = 87.8 MeV`. Below that point the closed form `α₀/(1 + x)` is still a formula, but the series it sums no longer converges. That point is `Λ`, and Section 10.4.1 shows that it is where the one-loop coupling blows up.
+Because `x` is negative (running down), all terms are positive and the series creeps upward. Fixed order at one loop, the second row, gives 0.170, which is 20 % below the answer. Eight terms are needed to come within 0.2 %. The sum converges only for `|x| < 1`. Running down with five flavours, that means `Q` above `M_Z e^{−2π/(β₀α₀)} = 87.8 MeV`. Below that point the closed form `α₀/(1 + x)` is still a formula, but the series it sums no longer converges. That point is `Λ`, and [§10.4.1](#1041-λ_qcd) shows that it is where the one-loop coupling blows up.
 
 #### Asymptotic Freedom in Numbers
 
@@ -352,7 +352,7 @@ phi^4 with lambda0 = 1 reaches its Landau pole after ln(mu/mu0) = 52.64
 QCD over the same span from M_Z: alpha_s = 0.014899 (n_f = 6)
 ```
 
-Seventeen orders of magnitude in energy reduce `α_s` by a factor of six, from 0.118 to 0.019. Freedom is approached, never reached. This logarithmic slowness is typical of a *marginal* coupling in the classification of [§6.3.2](06-renormalization-group.md#632-relevant-irrelevant-and-marginal), whose flow is driven by loops rather than by power counting. The comparison with φ⁴ theory shows the reversal. For `λφ⁴/4!` the one-loop coefficient `3/16π²` is positive, so the coupling *grows* toward the ultraviolet. Starting from `λ₀ = 1`, it diverges after `ln(μ/μ₀) = 16π²/3 = 52.64`. Over the same span QCD's coupling, run with six flavours from `M_Z` for simplicity, has dropped to 0.0149. The equation is the same, `dg/dt = −bg²`. Only the sign of `b` differs, and the sign moves the pole from the ultraviolet, where it threatens the consistency of the theory, to the infrared, where Section 10.4.3 shows it to be an artifact of perturbation theory.
+Seventeen orders of magnitude in energy reduce `α_s` by a factor of six, from 0.118 to 0.019. Freedom is approached, never reached. This logarithmic slowness is typical of a *marginal* coupling in the classification of [§6.3.2](06-renormalization-group.md#632-relevant-irrelevant-and-marginal), whose flow is driven by loops rather than by power counting. The comparison with φ⁴ theory shows the reversal. For `λφ⁴/4!` the one-loop coefficient `3/16π²` is positive, so the coupling *grows* toward the ultraviolet. Starting from `λ₀ = 1`, it diverges after `ln(μ/μ₀) = 16π²/3 = 52.64`. Over the same span QCD's coupling, run with six flavours from `M_Z` for simplicity, has dropped to 0.0149. The equation is the same, `dg/dt = −bg²`. Only the sign of `b` differs, and the sign moves the pole from the ultraviolet, where it threatens the consistency of the theory, to the infrared, where [§10.4.3](#1043-where-perturbation-theory-ends) shows it to be an artifact of perturbation theory.
 
 #### Exercises
 
@@ -431,7 +431,7 @@ a' = a + 2 a^2 + (-3) a^3,  n_f = 5
 
 #### How Large Is Each Term?
 
-The four known coefficients grow quickly with the loop order: `β₃/β₀` is 630 for five flavours. What decides whether the series is useful is the product `β_k a^k`, compared with `β₀`. That product depends on where the coupling is evaluated.
+The four coefficients the module uses grow quickly with the loop order: `β₃/β₀` is 630 for five flavours. What decides whether the series is useful is the product `β_k a^k`, compared with `β₀`. That product depends on where the coupling is evaluated.
 
 **Example 10.13** (How large is each term of the β function?). The program evaluates the ratios `β_k a^k/β₀` with the four-loop coupling at the Z mass, the τ mass and 1 GeV, using the number of flavours active at each:
 
@@ -443,7 +443,7 @@ The four known coefficients grow quickly with the loop order: `β₃/β₀` is 6
   1 GeV    3    0.4730           0.2677         0.1014           0.0716
 ```
 
-At the Z mass the series is excellent. The two-loop term is a 5 % correction to the one-loop term and the four-loop term a 0.05 % one. At the τ mass the two-loop term is 16 % and the four-loop term still 1.6 %. At 1 GeV the two-loop term is 27 % of the one-loop term, and the three- and four-loop terms are 10 % and 7 %: the last step shrinks the term by a factor of only 1.4. A series whose terms decrease that slowly gives no reliable estimate of what the unknown fifth term will do. This is the quantitative content of "perturbation theory degrades at low `Q`". Sub chapter 10.3 shows what it does to the running coupling itself.
+At the Z mass the series is excellent. The two-loop term is a 5 % correction to the one-loop term and the four-loop term a 0.05 % one. At the τ mass the two-loop term is 16 % and the four-loop term still 1.6 %. At 1 GeV the two-loop term is 27 % of the one-loop term, and the three- and four-loop terms are 10 % and 7 %: the last step shrinks the term by a factor of only 1.4. A series whose terms decrease that slowly gives no reliable estimate of what the unknown fifth term will do. This is the quantitative content of "perturbation theory degrades at low `Q`". [§10.3](#103-running-through-the-quark-thresholds) shows what it does to the running coupling itself.
 
 #### Exercises
 
@@ -635,13 +635,13 @@ Classical QCD with massless quarks has no scale at all. Its only parameter, `g`,
 
 #### A Scale from Nothing
 
-Section 10.2.1 introduced `Λ` as a constant of integration of the one-loop flow:
+[§10.2.1](#1021-one-loop-running) introduced `Λ` as a constant of integration of the one-loop flow:
 
     Λ = μ exp(−2π/(β₀α_s(μ))) = μ exp(−8π²/(β₀g²(μ))).
 
 By Exercise 10.7 it has the same value whichever `μ` is used to compute it. It is an *RG invariant*. The renormalization group therefore trades the dimensionless pair `(g(μ), μ)`, in which `μ` is arbitrary, for one dimensionful number. Coleman and Weinberg (1973) named this exchange *dimensional transmutation*. The classical theory is a map without a scale bar: its coupling is a pure number, and nothing in it says how large anything is. The quantum theory draws the bar. Because `g` runs, the statement "the coupling is 0.118" is incomplete until it says at which `μ`. The pairs (0.118, 91.19 GeV) and (0.173, 10 GeV) describe the same theory, and the one number they share is `Λ`.
 
-The proton's mass is almost entirely of this origin. The up and down quarks weigh a few MeV, about 1 % of the proton's 938 MeV. The rest is the energy of confined quarks and gluons, and in the limit of massless quarks it would be a pure number times `Λ`. Computing that number is a non-perturbative problem, one for the lattice of Chapter 12.
+The proton's mass is almost entirely of this origin. The up and down quarks weigh a few MeV, about 1 % of the proton's 938 MeV. The rest is the energy of confined quarks and gluons, and in the limit of massless quarks it would be a pure number times `Λ`. Computing that number is a non-perturbative problem, one for the lattice of [Chapter 12](12-lattice-field-theory.md).
 
 **Example 10.19** (Λ⁽⁵⁾ at one loop from four starting scales). The program runs the one-loop coupling to four scales between 10 and 150 GeV and evaluates `qfd.lambda_qcd_one_loop` at each:
 
@@ -673,7 +673,7 @@ The formula `Λ = μ e^{−8π²/(β₀g²)}` has a remarkable property. As a fu
   0.020      1.5988e-18                           4.9962e-10
 ```
 
-At large couplings the ratio first rises: over a narrow range an exponential can pass for a power. Below `α_s = 0.2` the exponential takes over, and by `α_s = 0.02` the ratio is `5 × 10⁻¹⁰`. It tends to zero for every power, not only the fifth. The instanton effects of Chapter 11, which carry a factor `e^{−8π²/g²}`, are invisible to perturbation theory in the same way.
+At large couplings the ratio first rises: over a narrow range an exponential can pass for a power. Below `α_s = 0.2` the exponential takes over, and by `α_s = 0.02` the ratio is `5 × 10⁻¹⁰`. It tends to zero for every power, not only the fifth. The instanton effects of [Chapter 11](11-anomalies-instantons.md#113-instantons), which carry a factor `e^{−8π²/g²}`, are invisible to perturbation theory in the same way.
 
 #### One Scale, Many Definitions
 
@@ -751,7 +751,7 @@ A charge seen from far away has `1/α = 137.036`, the value of atomic physics. C
 measured 1/alpha(M_Z) = 128.9 lies 3.3 lower
 ```
 
-The electron alone lowers `1/α` by 1.13 between its own mass and the muon's. With all three leptons, `1/α` reaches 132.200 at the Z, the leading-log value of the quantum field theory book, §11.3.3. The measured 128.9 lies 3.3 lower. The full one-loop lepton loops, with the non-logarithmic terms the leading log leaves out, give 132.73, so the quark loops, the hadronic vacuum polarization, must supply about 3.8. It cannot be computed in perturbation theory, because the quark loops run through the strongly coupled region below 1–2 GeV, where Section 10.4.3 shows perturbation theory failing. It is taken from data through a dispersion relation: QCD's strong coupling at low energy prevents a perturbative prediction of QED's running.
+The electron alone lowers `1/α` by 1.13 between its own mass and the muon's. With all three leptons, `1/α` reaches 132.200 at the Z, the leading-log value of the quantum field theory book, §11.3.3. The measured 128.9 lies 3.3 lower. The full one-loop lepton loops, with the non-logarithmic terms the leading log leaves out, give 132.73, so the quark loops, the hadronic vacuum polarization, must supply about 3.8. It cannot be computed in perturbation theory, because the quark loops run through the strongly coupled region below 1–2 GeV, where [§10.4.3](#1043-where-perturbation-theory-ends) shows perturbation theory failing. It is taken from data through a dispersion relation: QCD's strong coupling at low energy prevents a perturbative prediction of QED's running.
 
 #### Exercises
 
@@ -824,7 +824,7 @@ The gap grows steadily toward low `Q`: from 5.5 % at `m_b` to 24 % at 1 GeV, whe
 
 The pole moves from 142.5 MeV at one loop to 587 MeV at four, more than a factor of four. A physical singularity could not depend on how many terms of a series were kept. The pole is an artifact of truncation: it marks where the approximation fails. Analyticity forbids a physical singularity there as well: correlation functions at spacelike momenta are smooth, and their only singularities lie at timelike momenta where real states can be produced.
 
-What really happens below about 1 GeV is confinement. Quarks and gluons are bound into hadrons, and `α_s(Q)` stops being a useful variable. The physics has to be computed without expanding in it, on a lattice (Chapter 12). Couplings defined non-perturbatively, for example from the force between two static quarks computed on the lattice, grow smoothly with distance and have no pole at any finite distance.
+What really happens below about 1 GeV is confinement. Quarks and gluons are bound into hadrons, and `α_s(Q)` stops being a useful variable. The physics has to be computed without expanding in it, on a lattice ([Chapter 12](12-lattice-field-theory.md)). Couplings defined non-perturbatively, for example from the force between two static quarks computed on the lattice, grow smoothly with distance and have no pole at any finite distance.
 
 #### Exercises
 
