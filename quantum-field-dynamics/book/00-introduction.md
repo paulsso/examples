@@ -113,7 +113,7 @@ weakens at short distances: the gluons carry colour themselves, antiscreen
 it, and win as long as there are fewer than 16.5 quark flavours. The
 neutral pion's two-photon width, 7.78 eV with three colours against a
 measured 7.80 ± 0.12 eV, is entirely an anomaly, and with one colour it
-would be nine times smaller (Chapter 11). The anomalies of gauge currents
+would be nine times smaller ([Chapter 11](11-anomalies-instantons.md)). The anomalies of gauge currents
 must cancel within each generation, and they do only if quarks come in
 three colours.
 
@@ -123,7 +123,7 @@ whose exponents are shared by systems with nothing microscopic in common:
 a uniaxial magnet and a liquid at its critical point have the exponents of
 the three-dimensional Ising model. Different metals boil alike because the
 details in which they differ are *irrelevant* couplings that the flow
-washes out. Chapter 7 computes the correlation-length exponent `ν` from
+washes out. [Chapter 7](07-critical-phenomena.md) computes the correlation-length exponent `ν` from
 Wilson and Fisher's expansion in `ε = 4 − d`, 0.583 at first order and
 0.627 at second, against the three-dimensional value 0.630, and shows mean
 field placing the two-dimensional critical temperature 76% too high.
@@ -131,7 +131,7 @@ field placing the two-dimensional critical temperature 76% too high.
 **Computation.** QCD at the scale of hadrons is strongly coupled, and its
 numbers come from Monte Carlo simulations on a spacetime lattice, a
 regulator that keeps gauge invariance exact and needs no expansion in the
-coupling. Chapter 12 builds the method on two exactly solvable models,
+coupling. [Chapter 12](12-lattice-field-theory.md) builds the method on two exactly solvable models,
 compact U(1) gauge theory in two dimensions and the 4 × 4 Ising model, so
 that every Monte Carlo number meets an exact one, and shows why the error
 bar of a correlated chain is larger than the naive one.
@@ -163,13 +163,13 @@ statement at work, and only then states the continuum result. A
 three-dimensional Gaussian integral is summed on a grid of 61³ points; an
 8 × 8 lattice of field values is the same integral with 64 variables;
 Grassmann numbers are an explicit algebra, so the fermion determinant is
-computed, not asserted (Chapter 1). Field theory on a single point keeps
-every Feynman diagram of φ⁴ theory with its symmetry factor (Chapter 3). A
+computed, not asserted ([Chapter 1](01-path-integrals.md)). Field theory on a single point keeps
+every Feynman diagram of φ⁴ theory with its symmetry factor ([Chapter 3](03-generating-functional.md)). A
 "gauge theory" of two variables shows the Gribov problem in a few lines
-(Chapter 9). The 4 × 4 Ising model has 65,536 states, few enough to
+([Chapter 9](09-gauge-theories.md)). The 4 × 4 Ising model has 65,536 states, few enough to
 enumerate, and compact U(1) gauge theory in two dimensions is solvable
 with Bessel functions, so both can referee a Monte Carlo simulation
-(Chapter 12).
+([Chapter 12](12-lattice-field-theory.md)).
 
 **Every numerical answer is checked against an independent one**, as a
 later section of this Introduction describes.
@@ -229,10 +229,10 @@ It draws on analogies such as these:
 The book also compares, as in a cutoff against dimensional regularization,
 mean field against Onsager, or φ⁴ theory's Landau pole in the ultraviolet
 against QCD's in the infrared, and it calls back. The Gaussian integral of
-Chapter 1 returns as the one-loop effective action in Chapters 3 and 8 and
-as the ghost determinant in Chapter 9; the transfer matrix of Chapter 2
-returns in the Ising chain of Chapter 7 and the 4 × 4 Ising model of
-Chapter 12; and the power counting of [Chapter 4](04-loops-regularization.md), read from the other end,
+[Chapter 1](01-path-integrals.md) returns as the one-loop effective action in Chapters 3 and 8 and
+as the ghost determinant in [Chapter 9](09-gauge-theories.md); the transfer matrix of [Chapter 2](02-euclidean-lattice.md)
+returns in the Ising chain of [Chapter 7](07-critical-phenomena.md) and the 4 × 4 Ising model of
+[Chapter 12](12-lattice-field-theory.md); and the power counting of [Chapter 4](04-loops-regularization.md), read from the other end,
 is the classification of couplings as relevant or irrelevant in [Chapter 6](06-renormalization-group.md).
 
 ## The thread through the twelve chapters
@@ -265,26 +265,26 @@ charge, and a lattice simulation that computes without expanding.
 Four ideas run under all five parts.
 
 - **The Gaussian integral is everywhere**: the free propagator as `A⁻¹`
-  and Wick's theorem (Chapter 1), the lattice correlator and partition
-  function (Chapter 2), the one-loop effective action `½ Tr ln S''`
+  and Wick's theorem ([Chapter 1](01-path-integrals.md)), the lattice correlator and partition
+  function ([Chapter 2](02-euclidean-lattice.md)), the one-loop effective action `½ Tr ln S''`
   (Chapters 3 and 8), the master integral of dimensional regularization
   ([Chapter 4](04-loops-regularization.md)), and, with Grassmann variables, the ghost determinant
-  (Chapter 9).
+  ([Chapter 9](09-gauge-theories.md)).
 - **Quantum is statistical in imaginary time.** The dictionary of
-  Chapter 2, mass gap for inverse correlation length and `ħ` for `k_BT`,
-  carries the Ising model into φ⁴ theory (Chapter 7), tunnelling into an
-  instanton (Chapter 11), and QCD onto a lattice (Chapter 12).
+  [Chapter 2](02-euclidean-lattice.md), mass gap for inverse correlation length and `ħ` for `k_BT`,
+  carries the Ising model into φ⁴ theory ([Chapter 7](07-critical-phenomena.md)), tunnelling into an
+  instanton ([Chapter 11](11-anomalies-instantons.md)), and QCD onto a lattice ([Chapter 12](12-lattice-field-theory.md)).
 - **Dimensions decide, and scales flow.** The mass dimension of a
   coupling, `[g] = d − n(d − 2)/2` for `φⁿ`, decides whether a theory is
   renormalizable ([Chapter 4](04-loops-regularization.md)), whether a coupling grows or fades under the
   flow ([Chapter 6](06-renormalization-group.md)), and the dimension at which mean field becomes exact
-  (Chapter 7). The running of φ⁴'s coupling, Ising decimation and the
+  ([Chapter 7](07-critical-phenomena.md)). The running of φ⁴'s coupling, Ising decimation and the
   running of `α_s` (Chapters 5, 7 and 10) are one idea: a theory seen at a
   coarser scale is the same kind of theory with different couplings.
 - **What perturbation theory cannot see.** The factorial growth of diagram
-  counts (Chapter 3), the scale `Λ = μ e^{−8π²/(β₀g²)}` that no order in
+  counts ([Chapter 3](03-generating-functional.md)), the scale `Λ = μ e^{−8π²/(β₀g²)}` that no order in
   `g` reaches ([Chapter 10](10-asymptotic-freedom.md)), and the tunnelling splitting `∝ e^{−S₀}`
-  (Chapter 11) are terms of the form `e^{−c/coupling}`, found only by
+  ([Chapter 11](11-anomalies-instantons.md)) are terms of the form `e^{−c/coupling}`, found only by
   methods that do not expand in the coupling.
 
 ## A roadmap
@@ -292,7 +292,7 @@ Four ideas run under all five parts.
 One paragraph per chapter follows, with the result each builds to; the
 chapter named derives and checks each number.
 
-**Chapter 1, Path Integrals for Fields.** Everything exact in the book
+**[Chapter 1](01-path-integrals.md), Path Integrals for Fields.** Everything exact in the book
 rests on `∫dᴺx exp(−½xᵀAx + Jᵀx) = (2π)^{N/2}(det A)^{−1/2}exp(½JᵀA⁻¹J)`,
 whose derivatives give `⟨x_ix_j⟩ = (A⁻¹)_ij` and Wick's theorem,
 `(2n − 1)!!` pairings, 105 for eight fields. For the free field `A⁻¹` is
@@ -301,7 +301,7 @@ integration gives `det A` in place of `(det A)^{−1/2}`. The warning: one
 mode of the Minkowski integral, `∫e^{ix²/2}dx`, truncated at `±L`,
 approaches its value only as `2/L`.
 
-**Chapter 2, Euclidean Field Theory and Statistical Mechanics.** With
+**[Chapter 2](02-euclidean-lattice.md), Euclidean Field Theory and Statistical Mechanics.** With
 `t = −iτ` the weight `e^{iS}` becomes `e^{−S_E}`, and a quantum field
 theory at temperature `T` becomes statistical mechanics with one direction
 of length `1/T`. The one-dimensional lattice field's transfer matrix has
@@ -313,9 +313,9 @@ with `m`, so the bare mass must be tuned with the spacing to keep the
 physics fixed: a finite `O(a²)` correction here, a divergent one in an
 interacting theory, and that is renormalization.
 
-**Chapter 3, Perturbation Theory from the Generating Functional.**
+**[Chapter 3](03-generating-functional.md), Perturbation Theory from the Generating Functional.**
 Derivatives with respect to the source generate every Feynman diagram from
-Chapter 1's Gaussian alone. `W = ln Z` keeps the connected diagrams and
+[Chapter 1](01-path-integrals.md)'s Gaussian alone. `W = ln Z` keeps the connected diagrams and
 the Legendre transform `Γ` the one-particle-irreducible ones, so that `Γ`
 is a quantum action whose tree diagrams are the full theory. In zero
 dimensions, diagram counting, exact series arithmetic and fitted
@@ -354,7 +354,7 @@ Wilson–Fisher fixed point has one relevant direction, with eigenvalues
 is already 24% of the one-loop one, and four-dimensional φ⁴ theory is in
 fact trivial.
 
-**Chapter 7, Critical Phenomena and Universality.** Mean field predicts
+**[Chapter 7](07-critical-phenomena.md), Critical Phenomena and Universality.** Mean field predicts
 `β = ½`, `γ = 1` and a square-lattice critical temperature of 4, against
 Onsager's 2.2691853 and `β = 1/8`. Exact decimation of an Ising chain
 sends every finite coupling to zero: no transition in one dimension. The
@@ -374,7 +374,7 @@ classical curvature −1 at the origin, the exact `Γ''/N` there is +0.96,
 +0.11 and +0.010 for `N = 1`, 10 and 100. The failure: where `m²(φ) < 0`
 the one-loop potential is complex.
 
-**Chapter 9, Gauge Theories, Ghosts and BRST.** Local SU(N) invariance
+**[Chapter 9](09-gauge-theories.md), Gauge Theories, Ghosts and BRST.** Local SU(N) invariance
 forces gauge fields that carry the charge they couple to. The Casimirs
 `C_F = 4/3`, `C_A = 3`, `T_F = ½` of SU(3) come out of the matrices by
 traces alone. Fixing the gauge in the path integral, following Faddeev and
@@ -387,7 +387,7 @@ ghosts compute cancels the copies to exactly zero.
 
 **[Chapter 10](10-asymptotic-freedom.md), Asymptotic Freedom and Running in QCD.** The one-loop
 coefficient `β₀ = (11C_A − 4T_Fn_f)/3 = 11 − 2n_f/3` is built from
-Chapter 9's Casimirs, and it is positive for fewer than 16.5 flavours.
+[Chapter 9](09-gauge-theories.md)'s Casimirs, and it is positive for fewer than 16.5 flavours.
 Running `α_s` from 0.118 at the Z mass through the bottom and charm
 thresholds gives 0.2794 at the τ mass at one loop and 0.3191 at four. The
 classical massless theory has no scale, yet the quantum one has `Λ`, 87.8
@@ -396,7 +396,7 @@ GeV the loop orders disagree badly, 0.358 at one loop against 0.473 at
 four, and the one-loop pole at `Λ⁽³⁾ = 142.5` MeV is an artifact of
 truncation.
 
-**Chapter 11, Anomalies, Instantons and Topology.** No regulator keeps the
+**[Chapter 11](11-anomalies-instantons.md), Anomalies, Instantons and Topology.** No regulator keeps the
 axial current of a massless fermion conserved together with gauge
 invariance; the fermion measure is not invariant, and the anomaly is exact
 at one loop. It fixes the π⁰ → γγ width, 7.78 eV with three colours and
@@ -408,7 +408,7 @@ error that falls like `1/S₀`, below 1% from `S₀ = 10` with the next
 correction. The failure: an anomaly is not small, and `e^{−S₀}` is
 invisible at every order.
 
-**Chapter 12, Lattice Field Theory.** Wilson's lattice action puts gauge
+**[Chapter 12](12-lattice-field-theory.md), Lattice Field Theory.** Wilson's lattice action puts gauge
 fields on links and keeps gauge invariance exact. Metropolis runs of
 compact U(1) on an 8 × 8 torus reproduce the exact plaquette at three
 couplings within 1.3 binned standard errors, errors larger than the naive
@@ -443,30 +443,30 @@ comparison.
 
 Chapters 1–3 are a chain, and Chapters 4–6 another, which the first feeds.
 After [Chapter 6](06-renormalization-group.md) two strands run side by side: the statistical one, through
-critical phenomena in Chapter 7 to the Monte Carlo of Chapter 12, and the
-gauge one, through ghosts in Chapter 9 to the running of `α_s` in
-[Chapter 10](10-asymptotic-freedom.md) and the anomalies of Chapter 11. [Chapter 8](08-effective-potential.md) stands almost apart:
+critical phenomena in [Chapter 7](07-critical-phenomena.md) to the Monte Carlo of [Chapter 12](12-lattice-field-theory.md), and the
+gauge one, through ghosts in [Chapter 9](09-gauge-theories.md) to the running of `α_s` in
+[Chapter 10](10-asymptotic-freedom.md) and the anomalies of [Chapter 11](11-anomalies-instantons.md). [Chapter 8](08-effective-potential.md) stands almost apart:
 it needs only the Gaussian integral and the effective action, and can
-follow Chapter 3 directly. Chapter 9 needs from this book only Grassmann
+follow [Chapter 3](03-generating-functional.md) directly. [Chapter 9](09-gauge-theories.md) needs from this book only Grassmann
 integration, so a reader who wants gauge theories early can take it after
-Chapter 1.
+[Chapter 1](01-path-integrals.md).
 
 Some reading paths follow.
 
 - **The core**: Chapters 1–6, on which every later chapter builds.
 - **For particle physicists**: 1, 3, 4, 5, 6, 9, 10, 11, taking from
-  Chapter 2 only the Wick rotation and the Euclidean conventions.
+  [Chapter 2](02-euclidean-lattice.md) only the Wick rotation and the Euclidean conventions.
 - **For statistical physicists**: 1, 2, 3, 6, 7, 12, taking from
   Chapters 4 and 5 only power counting and the β function; this route
   pairs well with the computational-physics book's Ising chapter.
 - **Vacua and symmetry breaking**: 1, 3, 8, 11: the effective potential,
   convexity, Goldstone's theorem and tunnelling between vacua.
-- **Towards lattice simulation**: 1, 2, 4, 9, 12, with Chapter 7 for the
+- **Towards lattice simulation**: 1, 2, 4, 9, 12, with [Chapter 7](07-critical-phenomena.md) for the
   statistical background and [Chapter 10](10-asymptotic-freedom.md) for the continuum limit of a gauge
   theory.
 
 A fourteen-week semester can take one chapter a week and leave two weeks
-for a project; Chapter 12's simulations make good ones. A shorter course
+for a project; [Chapter 12](12-lattice-field-theory.md)'s simulations make good ones. A shorter course
 can take Chapters 1–7, which end with critical exponents computed from a
 fixed point, and leave the rest for reading or a second term.
 
@@ -478,7 +478,7 @@ equivalent first course. Each item below is recalled where it is used.
 - **Quantum field theory**: the Feynman propagator and its `iε` (the
   quantum field theory book, §4.3); Wick's theorem, Feynman diagrams and
   symmetry factors (§5.2–5.3); φ⁴ theory on a single point (§5.4), which
-  Chapter 3 extends; covariant photon quantization (§8.3), which Chapter 9
+  [Chapter 3](03-generating-functional.md) extends; covariant photon quantization (§8.3), which [Chapter 9](09-gauge-theories.md)
   replaces by ghosts and BRST; colour and the R-ratio (§9.4); power
   counting and dimensional regularization (§11.1–11.2); the running of `α`
   (§11.3.3); and Goldstone's theorem and the Higgs mechanism (§12.2–12.3).
@@ -488,7 +488,7 @@ equivalent first course. Each item below is recalled where it is used.
   quantum mechanics book, §8.1), the imaginary-time path integral and its
   transfer matrix (§8.3.1 and §8.3.2), and ground states from long
   imaginary times (§8.3.3); and WKB tunnelling in a double well (§7.4.3),
-  whose exponent the instanton of Chapter 11 reproduces.
+  whose exponent the instanton of [Chapter 11](11-anomalies-instantons.md) reproduces.
 - **Statistical mechanics**: the Boltzmann weight, the partition function
   and the free energy; the Ising model, its exact enumeration on small
   lattices (the computational-physics book, §10.1), Kramers–Wannier
@@ -496,7 +496,7 @@ equivalent first course. Each item below is recalled where it is used.
   sampling with its autocorrelations (§10.2 and §10.4), which Chapters 7
   and 12 build on rather than repeat.
 - **Group theory**: Lie algebras and their generators at the level of
-  angular momentum, with SU(2) and the Pauli matrices; Chapter 9 builds
+  angular momentum, with SU(2) and the Pauli matrices; [Chapter 9](09-gauge-theories.md) builds
   SU(N) and its representations from there.
 - **Mathematics**: Gaussian integrals in many dimensions; Fourier analysis
   on a lattice; contour integration; the Gamma and Beta functions; and the
@@ -549,10 +549,10 @@ physical constants (CODATA 2022, through `scipy.constants`), a
 finite-difference toolkit for one-dimensional Hamiltonians, the Pauli
 matrices, and helpers such as `dagger`, `commutator` and `kron`. One block
 per chapter follows, from `gaussian_integral_closed` and the `Grassmann`
-class in Chapter 1 to `u1_metropolis`, `binning_errors` and
-`wilson_doubler_masses` in Chapter 12.
+class in [Chapter 1](01-path-integrals.md) to `u1_metropolis`, `binning_errors` and
+`wilson_doubler_masses` in [Chapter 12](12-lattice-field-theory.md).
 
-Two functions of Chapter 2 show the style, and carry an idea that runs
+Two functions of [Chapter 2](02-euclidean-lattice.md) show the style, and carry an idea that runs
 through the book:
 
 ```python
@@ -573,11 +573,11 @@ def effective_mass(correlator, spacing=1.0):
 
 The first function is the physics: the `m` written in the action is not
 the mass that comes out. The second is the measurement, which knows
-nothing of the action, only the numbers a simulation produces. Chapter 2
+nothing of the action, only the numbers a simulation produces. [Chapter 2](02-euclidean-lattice.md)
 finds that the two agree, 0.98986585 at `m = 1` and `a = 0.5`, and that
 the gap between `m̂/a` and `m` closes as `a²`. That gap, a bare parameter
 tuned to keep a measured one fixed, is the seed of renormalization in
-[Chapter 5](05-phi4-renormalization.md) and of the continuum limit in Chapter 12. Each docstring states
+[Chapter 5](05-phi4-renormalization.md) and of the continuum limit in [Chapter 12](12-lattice-field-theory.md). Each docstring states
 its units.
 
 ### The notebooks
@@ -691,16 +691,16 @@ rate of convergence cannot.
 - As the instanton action `S₀` grows from 4 to 12, the relative deviation
   of the exact splitting from the dilute-gas formula, times `S₀`, creeps
   from −1.27 towards `−71/72`, the coefficient of the next correction
-  (Chapter 11).
+  ([Chapter 11](11-anomalies-instantons.md)).
 - As `β` grows from 1 to 256, `β(σ/g² − ½)` approaches ¼, the predicted
-  `O(a²)` correction to the lattice string tension (Chapter 12).
+  `O(a²)` correction to the lattice string tension ([Chapter 12](12-lattice-field-theory.md)).
 
 **Explain every discrepancy.** Each gap between a computed and an exact or
 measured value is traced to its cause.
 
 - The second-order `ε`-expansion gives `ν = 0.6265` for the
   three-dimensional Ising model, 0.6% below 0.6301, and `η = 0.0185`, half
-  the true 0.0364 (Chapter 7). The series is asymptotic, and quantitative
+  the true 0.0364 ([Chapter 7](07-critical-phenomena.md)). The series is asymptotic, and quantitative
   values need resummation.
 - One-loop running gives `α_s(m_τ) = 0.279`, below the 0.31 to 0.33 that τ
   decays measure. The two-loop term of the β function is suppressed only
@@ -710,7 +710,7 @@ measured value is traced to its cause.
   up to 1.3 standard errors, when the error is binned. The naive error,
   which ignores the correlation between successive sweeps, is smaller by
   about `√(2τ_int)`, and measured with it the `β = 4` point would sit more
-  than two standard errors off (Chapter 12).
+  than two standard errors off ([Chapter 12](12-lattice-field-theory.md)).
 
 The checks make sure that each explanation is tested by a number rather
 than accepted because it sounds right.
@@ -727,7 +727,7 @@ states: **lattice units**, `a = 1`, unless a spacing is shown; **units of
 the mass**, `m = 1`, for the loops of Chapters 4 and 5, with `μ` and
 momenta in the same unit; **Ising units**, `J = k_B = 1`, with the reduced
 coupling `K = J/(k_BT)`; and `ħ = m = 1` for the double well of
-Chapter 11.
+[Chapter 11](11-anomalies-instantons.md).
 
 Constants are CODATA 2022, through `scipy.constants`; `α = 1/137.035999`
 is the one this book uses most. The QCD inputs of [Chapter 10](10-asymptotic-freedom.md) are
@@ -742,7 +742,7 @@ The signature changes twice, and every chapter says which it uses.
 |---|---|---|---|
 | 1 | Minkowski, `g = diag(+1, −1, −1, −1)`; its lattice example is Euclidean | `e^{iS}` | `i/(p² − m² + iε)` |
 | 2–8, 12 | Euclidean, metric `δ_μν`, `x = (τ, 𝐱)` | `e^{−S_E}` | `1/(p² + m²)` |
-| 9–11 | Minkowski again, except formulas marked Euclidean | `e^{iS}` | as in Chapter 1 |
+| 9–11 | Minkowski again, except formulas marked Euclidean | `e^{iS}` | as in [Chapter 1](01-path-integrals.md) |
 
 - **The Wick rotation** is `t = −iτ`. Under it `iS_M → −S_E`, with
   `S_E = ∫dᵈx [½∂_μφ∂_μφ + ½m²φ² + V(φ)]`, and Euclidean momenta have
