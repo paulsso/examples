@@ -1,0 +1,246 @@
+
+--- Example 7.1: Critical temperatures of the square lattice
+mean field: T_c = zJ = 4
+Onsager:    T_c = 2/ln(1 + sqrt2) = 2.2691853, K_c = 0.4406868
+ratio mean field / exact = 1.7627
+self-duality: sinh(2K_c) = 1.000000000000000, tanh K_c = 0.4142136, exp(-2K_c) = 0.4142136
+
+--- Example 7.2: Soft spins become Ising spins
+ lambda   Z (quadrature)  Z (Bessel)    <(phi^2-1)^2>  closed form   x lambda/12  <phi^4>/<phi^2>^2
+     1   4.472515229     4.472515229   5.038435401    5.038435401   0.419870     2.069156
+    10   2.664923871     2.664923871   0.676316834    0.676316834   0.563597     1.785865
+   100   0.925721532     0.925721532   0.138566601    0.138566601   1.154722     1.155934
+  1000   0.275857185     0.275857185   0.012113612    0.012113612   1.009468     1.012225
+
+--- Example 7.3: The effective exponent of Yang's magnetization
+   -t        d ln M/d ln(-t)   (finite difference)
+  1e-01     0.1018114         0.1018114
+  1e-02     0.1227374         0.1227374
+  1e-04     0.1249774         0.1249774
+  1e-06     0.1249998         0.1249997
+log_log_slope over -t = 1e-8..1e-6: beta = 0.12500
+
+--- Example 7.4: Three exponent sets and the relations between them
+               alpha    beta     gamma    delta    nu       eta    | a+2b+g  b(delta-1)  dnu   nu(2-eta)
+mean field     0.0000   0.5000   1.0000   3.0000   0.5000  0.0000 | 2.0000   1.0000   2.0000  1.0000
+2D Ising       0.0000   0.1250   1.7500  15.0000   1.0000  0.2500 | 2.0000   1.7500   2.0000  1.7500
+3D Ising       0.1097   0.3265   1.2373   4.7893   0.6301  0.0364 | 2.0000   1.2373   1.8903  1.2373
+
+--- Example 7.5: Fisher's relation from the correlation function
+  xi       chi = int d^2r G (quadrature)   closed form S_d Gamma(2-eta) xi^(2-eta)
+      10   3.24731880e+02                  3.24731880e+02
+     100   1.82610156e+04                  1.82610156e+04
+    1000   1.02689237e+06                  1.02689237e+06
+log_log_slope of chi against xi: 1.750000 = 2 - eta = gamma/nu = 7/4
+
+--- Example 7.6: Solving the Curie-Weiss equation
+   T     curie_weiss_magnetization   fixed-point iteration   m = tanh(4m/T)?
+  1.0   0.9993256730                0.9993256730            0.0e+00
+  2.0   0.9575040241                0.9575040241            0.0e+00
+  3.0   0.7755163139                0.7755163139            0.0e+00
+  3.9   0.2711108609                0.2711108609            0.0e+00
+  just above: m(4.001) = 0, just below: m(3.999) = 0.027383
+
+--- Example 7.7: The mean-field exponent beta
+beta from m(t), -t = 1e-6..1e-4: 0.49999
+m/sqrt(3(-t)) at -t = 1e-6: 1.00000;  exact m^2 = 3(T_c - T)T^2/T_c^3 gives 1.00000
+at T = 3.6 (-t = 0.1): m = 0.525430, leading form sqrt(3 * 0.1) = 0.547723
+
+--- Example 7.8: The mean-field susceptibility on both sides of T_c
+   T       chi = dm/dh (h = 1e-9)   (1-m^2)/(T - 4(1-m^2))   chi |T - T_c|
+  3.900          4.775659                 4.775659          0.47757
+  3.999        499.761316               499.775006          0.49976
+  4.001        999.999998              1000.000000          1.00000
+  4.100         10.000000                10.000000          1.00000
+gamma from chi(T - T_c), 1e-3..1e-1: 1.00000; chi(T = 4.1) = 10.00000
+
+--- Example 7.9: The critical isotherm
+   h        m(T_c, h)        (3h/T_c)^(1/3)
+  1e-09   9.08560146e-04   9.08560296e-04
+  1e-08   1.95743232e-03   1.95743382e-03
+  1e-07   4.21714833e-03   4.21716333e-03
+  1e-06   9.08545297e-03   9.08560296e-03
+slope 1/delta = 0.33333, so delta = 3.0000
+
+--- Example 7.10: Landau coefficients of the mean-field free energy
+T = 3.8: minimum of f(m) at m = 0.37948519; Curie-Weiss root 0.37948521
+Landau form: f = -T ln2 + a m^2 + b m^4 with a = (z/2)(1 - z/T) = -0.10526316, b = z^4/(12T^3) = 0.38878359
+   m       f(m) - f(0)       a m^2 + b m^4     difference / m^6   -T(zm/T)^6/45 / m^6
+  0.02   -4.2043065134e-05   -4.2043057783e-05   -0.11486          -0.11488
+  0.10   -1.0138677106e-03   -1.0137532196e-03   -0.11449          -0.11488
+Landau minimum sqrt(-a/2b) = 0.367933 = sqrt(3(T_c - T)T^2/T_c^3) = 0.367933
+
+--- Example 7.11: Ornstein-Zernike decay of the 3D lattice propagator
+m = 0.2, 128^3 periodic lattice; lattice decay rate 2 arcsinh(m/2) = 0.199668
+   r     G(r,0,0)        4 pi r G e^(mhat r)   local rate ln[r G(r)/((r+1) G(r+1))]
+    4   9.281188e-03    1.03689              0.21208
+    8   2.035651e-03    1.01093              0.20141
+   16   2.046722e-04    1.00421              0.19998
+   24   2.757623e-05    1.00256              0.19979
+
+--- Example 7.12: Scaling dimensions at the Gaussian fixed point
+  d   [r] (phi^2)   [u] (phi^4)   phi^4 is     [phi] = (d-2)/2
+  2    2.0            2.0         relevant     0.0
+  3    2.0            1.0         relevant     0.5
+  4    2.0            0.0         marginal     1.0
+  5    2.0           -1.0         irrelevant   1.5
+  6    2.0           -2.0         irrelevant   2.0
+Gaussian exponents: y_t = 2 -> nu = 1/2; eta = 0 for every d
+
+--- Example 7.13: The Ginzburg criterion: fluctuations against order
+  d   R(t) at -t = 1e-2, 1e-3, 1e-4           slope    (d-4)/2   int G d^dr (xi = 1)
+  2   4.2239e+00  4.2239e+01  4.2239e+02    -1.000    -1.0     1.000000
+  3   2.1028e-01  6.6495e-01  2.1028e+00    -0.500    -0.5     1.000000
+  4   1.2671e-02  1.2671e-02  1.2671e-02     0.000     0.0     1.000000
+  5   8.9679e-04  2.8359e-04  8.9679e-05     0.500     0.5     1.000000
+d = 3: the ratio reaches 1 at -t_G = 4.42e-04
+
+--- Example 7.14: Mean field in one and two dimensions
+chain (z = 2): mean field predicts T_c = 2 and m(T = 1.5) = 0.775516
+  exact: m = 0 at every T > 0; xi(T = 1.5) = 1.852056 lattice spacings
+square lattice: T_c(mean field)/T_c(exact) = 1.7627; beta(mean field)/beta(exact) = 4
+  at T = 2: mean field m = 0.9575, Yang M = 0.9113
+
+--- Example 7.15: Hyperscaling with mean-field exponents
+  d   2 - alpha   d nu    holds?
+  2   2.0         1.0     no
+  3   2.0         1.5     no
+  4   2.0         2.0     yes
+  5   2.0         2.5     no
+  6   2.0         3.0     no
+
+--- Example 7.16: Decimating an 8-spin ring
+K = 1: K' = 0.66250137, A = 2 sqrt(cosh 2K) = 3.87927606
+  s1 s2   sum_s exp(K s (s1+s2))   A exp(K' s1 s2)
+  +1 +1   7.5243913822             7.5243913822
+  +1 -1   2.0000000000             2.0000000000
+  -1 +1   2.0000000000             2.0000000000
+  -1 -1   7.5243913822             7.5243913822
+Z_8(K) by 256-state sum = 9160.438723, transfer matrix = 9160.438723, A^4 Z_4(K') = 9160.438723
+
+--- Example 7.17: The flow of the chain and its correlation length
+  step   K          xi = -1/ln tanh K   xi (transfer matrix)   xi_n / xi_{n-1}
+  0      1.000000   3.67186093          3.67186093
+  1      0.662501   1.83593047          1.83593047             0.500000
+  2      0.350061   0.91796523          0.91796523             0.500000
+  3      0.113672   0.45898262          0.45898262             0.500000
+  4      0.012812   0.22949131          0.22949131             0.500000
+  5      0.000164   0.11474565          0.11474565             0.500000
+strong coupling: K = 10 -> K' = 9.653426 = K - ln2/2 = 9.653426
+
+--- Example 7.18: The free energy from the flow
+  terms   sum_n 2^-(n+1) ln A(K_n) + 2^-N ln 2
+    1     1.024397867399
+    2     1.111913152136
+    4     1.126922881945
+    8     1.126928011043
+   40     1.126928011043
+exact ln(2 cosh K) at K = 1: 1.126928011043
+
+--- Example 7.19: Decimating one site of the square lattice
+K = K_c = 0.4406868: fit of ln 2cosh(K(s1+s2+s3+s4)) over 16 states, max residual 1.3e-15
+  constant   1.00376051   closed form ln2 + (1/2)ln cosh 2K + (1/8)ln cosh 4K = 1.00376051
+  each pair  0.13732654   closed form (1/8) ln cosh 4K = 0.13732654
+  four-spin  -0.03596026   closed form (1/8) ln cosh 4K - (1/2) ln cosh 2K = -0.03596026
+  new nearest-neighbour coupling (two removed sites): 0.274653; next-nearest: 0.137327; four-spin: -0.035960
+
+--- Example 7.20: Migdal-Kadanoff fixed points
+bond moving first:  K* = 0.304689 (T_c = 3.2820), nu = 1.3383; inverse-map iteration 0.304689
+decimating first:   K* = 0.609378 (T_c = 1.6410), nu = 1.3383
+exact (Onsager):    K_c = 0.440687 (T_c = 2.2692), nu = 1
+
+--- Example 7.21: The two orderings are dual
+real root of x^3 + x^2 + x - 1 = 0: x = 0.5436890127; K* = -ln(x)/2 = 0.3046889317
+R'(K*) = 2 tanh 4K* = 4x/(1 + x^2) = 1.6785735; nu = ln2/ln R' = 1.3382658
+decimate-first K* = 0.6093778634 = 2 K* = 0.6093778634; its dual 0.6093778634
+  K      dual(R1(K))     R2(dual(K))
+  0.20   0.9677183451    0.9677183451
+  0.30   0.6216648852    0.6216648852
+  0.44   0.3475462796    0.3475462796
+  0.60   0.1819361027    0.1819361027
+
+--- Example 7.22: Deviations grow by R'(K*) per step
+  n   K_n (from K* + 1e-6)   delta_n          delta_n / delta_{n-1}
+  1   0.3046906103           1.678575e-06     1.678575
+  2   0.3046917493           2.817614e-06     1.678575
+  3   0.3046936613           4.729582e-06     1.678577
+  4   0.3046968707           7.938978e-06     1.678579
+  5   0.3047022580           1.332623e-05     1.678583
+  6   0.3047113010           2.236927e-05     1.678589
+
+--- Example 7.23: A two-coupling flow and its critical line
+fixed point (K*, L*) = (1/3, 1/9) -> (0.3333333333333333, 0.1111111111111111)
+stability eigenvalues 1.720759, -0.387426  ((2 +- sqrt10)/3); nu = ln sqrt2 / ln lambda_1 = 0.6385
+  L0     K_c(L0)     (K, L) after 4 steps        after 16 steps
+  0.00   0.392092    (0.334774, 0.108626)       (0.333333, 0.111111)
+  0.05   0.366964    (0.334129, 0.109740)       (0.333333, 0.111111)
+  0.10   0.339723    (0.333479, 0.110861)       (0.333333, 0.111111)
+T_c(L0 = 0) = 2.5504 against Onsager 2.2692
+
+--- Example 7.24: nu from the thermal eigenvalue
+  eps    eigenvalues of M at (r*, u*)     1/y_t      1/2 + eps/12
+  0.1    -1.966667, 0.100000              0.508475   0.508333
+  1.0    -1.666667, 1.000000              0.600000   0.583333
+d nu/d eps at eps = 1e-3 from the matrix: 0.08335 (1/12 = 0.08333)
+
+--- Example 7.25: eta from the two-loop anomalous dimension
+  eps    u*/(16 pi^2)   gamma_phi(u*)    2 gamma_phi     eps^2/54
+  0.1    0.033333       0.00009259       0.00018519      0.00018519
+  1.0    0.333333       0.00925926       0.01851852      0.01851852
+
+--- Example 7.26: O(N) exponents and two exact checks
+  N        nu (O(eps))  nu (O(eps^2))   eta
+  -2       0.500000     0.500000        0.000000
+  0        0.562500     0.591797        0.015625
+  1        0.583333     0.626543        0.018519
+  2        0.600000     0.655000        0.020000
+  3        0.613636     0.678437        0.020661
+  1000000  0.749999     0.874999        0.000000
+N -> infinity: 1/(2 - eps) at eps = 1 is 1; its series to eps^2: 0.875
+
+--- Example 7.27: epsilon = 1 against the three-dimensional Ising model
+eps = 1, N = 1: nu = 0.583333 (O(eps)), 0.626543 (O(eps^2)); eta = 0.018519
+3D Ising (Pelissetto-Vicari 2002): nu = 0.6301, eta = 0.0364
+errors: nu -7.4% and -0.6%; eta / eta_3D = 0.509
+
+--- Example 7.28: All six exponents at first order in epsilon
+  exponent   O(eps), N = 1, eps = 1   3D Ising (from nu, eta)
+  alpha      0.1667                   0.1097
+  beta       0.3333                   0.3265
+  gamma      1.1667                   1.2373
+  delta      4.0000                   4.7893
+  nu         0.5833                   0.6301
+  eta        0.0000                   0.0364
+
+--- Example 7.29: Two truncations of one series
+nu  = 1/2 + eps/12 + 7 eps^2/162 at eps = 1:          0.626543
+1/nu = 2 - eps/3 - 19 eps^2/162 at eps = 1, inverted: 0.645418
+spread 0.0189; 3D Ising 0.6301; conformal bootstrap 0.62997
+remainder of the 1/nu series scales as eps^3.001
+
+--- Example 7.30: Stability of the Gaussian and Wilson-Fisher points
+  eps    point            u*/(16 pi^2)   eigenvalues      relevant directions
+  +1    Gaussian         +0.000000      -2.000000, -1.000000   2
+  +1    Wilson-Fisher    +0.333333      -1.666667, +1.000000   1
+  -1    Gaussian         +0.000000      -2.000000, +1.000000   1
+  -1    Wilson-Fisher    -0.333333      -2.333333, -1.000000   2
+
+--- Exercise answers
+ex 7.2: kurtosis at lambda = 1000: 1.0122
+ex 7.5: delta = 1 + gamma/beta = 15; (d + 2 - eta)/(d - 2 + eta) = 15
+ex 7.6: G(100)/G(1) = 100^(-1/4) = 0.3162
+ex 7.9: mean field m(2) = 0.9575, Yang 0.9113, mean field 0.99 T_c^MF: 0.1725, Yang 0.99 T_c: 0.6859
+ex 7.12: mean-field C just below T_c = 1.4999 (3/2), 0 above
+ex 7.14: simple cubic T_c ratio 1.330; square 1.763
+ex 7.15: -t_G = 4.42e-04
+ex 7.16: xi(K = 2) = 27.296; decimations until xi < 1: 5
+ex 7.18: b = 3 from K = 1: K' = 0.474396; xi ratio (1/3): 0.333333
+ex 7.22: 3D MK: T_c = 15.32 and 3.83; nu = 1.065; Monte Carlo T_c = 4.5115
+ex 7.24: K_c(1/9) = 0.333333; dK_c/dL0 = -0.5811; -1/lambda_1 = -0.5811
+ex 7.25: y_2 = ln|lambda_2| / ln sqrt2 = -2.7360; |lambda_2|^4 = 0.0225
+ex 7.27: large N, eps = 1: series 0.875, exact 1/(d-2) = 1
+ex 7.29: N = 2: nu = 0.6550, eta = 0.0200; nu vs 0.672: -2.5%
+ex 7.30: N = 0: nu = 0.5918 (1/2 + 1/16 + 15/512); Flory 3/5; Monte Carlo 0.5876
+ex 7.31: N = 3: nu = 0.6784 vs 0.711: -4.6%
+
+Chapter 7 examples: 240 checks passed, 0 failed

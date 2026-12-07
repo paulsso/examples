@@ -1,0 +1,213 @@
+
+--- Example 9.1: SU(2) from sigma/2: f = epsilon
+sun_generators(2) = sigma/2: < 1e-15
+[T^1, T^2] = i T^3: < 1e-15
+f123 = +1.000000, f231 = +1.000000, f312 = +1.000000, f213 = -1.000000, f113 = +0.000000
+max |f^abc - eps^abc| = < 1e-15
+
+--- Example 9.2: The structure constants of SU(3)
+nonzero f^abc with a < b < c, from -2i Tr([T^a, T^b] T^c), T = lambda/2:
+  f123 = +1.000000, f147 = +0.500000, f156 = -0.500000, f246 = +0.500000, f257 = +0.500000
+  f345 = +0.500000, f367 = -0.500000, f458 = +0.866025, f678 = +0.866025
+independent nonzero values: 9; total antisymmetry violation < 1e-14
+sum over all a, b, c of (f^abc)^2 = 24.000000
+
+--- Example 9.3: The Jacobi identity: genuine and counterfeit f
+SU(2):  3 generators, max Jacobi violation < 1e-14
+SU(3):  8 generators, max Jacobi violation < 1e-14
+SU(4): 15 generators, max Jacobi violation < 1e-14
+SU(5): 24 generators, max Jacobi violation < 1e-14
+SU(6): 35 generators, max Jacobi violation < 1e-14
+counterfeit SU(3) with f458 = f678 x 1.1: still antisymmetric, Jacobi violation 0.0750
+  its 'adjoint matrices' miss [T_A^a, T_A^b] = i f^abc T_A^c by 0.0750
+
+--- Example 9.4: The covariant derivative transforms like psi
+SU(3), g = 0.9, random A(x), alpha(x), psi(x), at x = 0.3:
+  |D'(U psi) - U (D psi)| = < 1e-13
+  |d(U psi) - U (d psi)|  = 6.375081   (the ordinary derivative is not covariant)
+  A' Hermitian: < 1e-14;  Tr A' = < 1e-14
+
+--- Example 9.5: Constant potentials with a field strength
+g = 1.2, A_1 = 0.5 T^1, A_2 = 0.7 T^2 (constant):  F_12^a = 2 Tr(F_12 T^a):
+  +0.0000 +0.0000 +0.4200 +0.0000 +0.0000 +0.0000 +0.0000 +0.0000
+  g f^123 A^1_1 A^2_2 = 0.4200
+same potentials along one generator (Abelian case): max |F| = 0.0000
+
+--- Example 9.6: F rotates in the adjoint, Tr F^2 does not change
+random F^a and U = exp(i beta^a T^a): components move by up to 1.6563
+  sum_a (F^a)^2 before 3.75883507, after 3.75883507
+  F'^a = R^ab F^b with R = exp(i beta^c T_A^c): < 1e-13
+  R real orthogonal: < 1e-13
+
+--- Example 9.7: The adjoint matrices form a representation
+SU(3): (T_A^a)_bc = -i f^abc are 8x8, Hermitian: < 1e-15
+  [T_A^a, T_A^b] = i f^abc T_A^c: < 1e-14
+SU(2): eigenvalues of T_A^3 = -1.000000 +0.000000 +1.000000 (spin 1)
+
+--- Example 9.8: Casimirs and indices of SU(N)
+  N  dim F  dim A   C_F       C_A       T_F       T_A
+  2     2     3    0.750000  2.000000  0.500000  2.000000
+  3     3     8    1.333333  3.000000  0.500000  3.000000
+  4     4    15    1.875000  4.000000  0.500000  4.000000
+  5     5    24    2.400000  5.000000  0.500000  5.000000
+
+--- Example 9.9: Completeness and the colour factors of SU(3)
+SU(2): max |sum_a T^a_ij T^a_kl - (d_il d_kj - d_ij d_kl / N)/2| = < 1e-14
+SU(3): max |sum_a T^a_ij T^a_kl - (d_il d_kj - d_ij d_kl / N)/2| = < 1e-14
+SU(4): max |sum_a T^a_ij T^a_kl - (d_il d_kj - d_ij d_kl / N)/2| = < 1e-14
+SU(3): quark loop T_F = 0.500000, gluon loop C_A = 3.000000, quark self-energy C_F = 1.333333
+  C_F dim F = 4.000000 = T_F dim A = 4.000000;  C_A / C_F = 2.250000
+
+--- Example 9.10: A zero mode in a gauge-invariant Gaussian
+S = (a/2)(x1 - x2)^2, a = 2.0: Hessian eigenvalues +0.000000, +4.000000
+  zero mode (0.707107, 0.707107): the gauge direction x -> x + alpha(1, 1)
+  with x2^2/(2 xi), xi = 1.0: eigenvalues 0.438447, 4.561553; det = 2.000000 = a/xi
+  with x2^2/(2 xi), xi = 0.25: eigenvalues 1.171573, 6.828427; det = 8.000000 = a/xi
+
+--- Example 9.11: A compact gauge orbit: the SO(2) model
+S = (|x|^2 - 1)^2 on R^2:
+  Z by 2D quadrature                 = 5.13038121
+  Z = 2 pi int r e^-S dr (orbits)    = 5.13038121
+  (pi^(3/2)/2)(1 + erf 1)            = 5.13038121
+  orbit volume 2 pi = 6.28318531;  Z / (2 pi) = 0.81652553
+
+--- Example 9.12: Counting where an orbit crosses the slice
+int dtheta delta(r sin theta), delta a Gaussian of width 0.001:
+  r = 0.5: integral = 4.000008 (2/r = 4.000000);  with |dG/dtheta| inserted: 2.000000
+  r = 1.0: integral = 2.000001 (2/r = 2.000000);  with |dG/dtheta| inserted: 2.000000
+  r = 2.0: integral = 1.000000 (2/r = 1.000000);  with |dG/dtheta| inserted: 2.000000
+
+--- Example 9.13: The answer does not depend on the slice
+G = x1 cos(beta) + x2 sin(beta), gauge x -> x + alpha(1, 1), a = 2:
+  beta/pi   Delta = cos + sin   Z_FP = Delta int ds e^-S on the slice
+  0.0000    +1.000000           1.77245385
+  0.1667    +1.366025           1.77245385
+  0.3333    +1.366025           1.77245385
+  0.5000    +1.000000           1.77245385
+  0.6667    +0.366025           1.77245385
+  0.7500    +0.000000           slice along the orbits: no gauge fixing
+sqrt(2 pi / a) = 1.77245385
+
+--- Example 9.14: Averaging over gauges: what depends on xi
+   xi    <(x1-x2)^2>   <x2^2>     <x1^2>      (from the inverse of the gauge-fixed Hessian)
+   0.5   0.500000      0.500000   1.000000
+   1.0   0.500000      1.000000   1.500000
+   3.0   0.500000      3.000000   3.500000
+  sampling xi = 1 (400000 seeded draws): <(x1-x2)^2> = 0.499, <x2^2> = 0.999
+
+--- Example 9.15: A determinant from Grassmann variables
+M = [[2, 0.5, -0.3], [0.1, 1.5, 0.4], [-0.2, 0.3, 1]]:
+  ghost pair  int dcbar dc e^(-cbar M c) = 2.57100000;  det M = 2.57100000
+  real boson  int d^3x e^(-x.Ms.x/2)     = 9.92378327;  (2 pi)^(3/2) det(Ms)^(-1/2) = 9.92378327
+
+--- Example 9.16: The Faddeev-Popov matrix in a constant SU(2) background
+Euclidean, k^2 = 1, n^b = k.A^b = A nhat, nhat = (0.6, 0, 0.8), g = 1:
+    A     eigenvalues of M = k^2 - g n.T_A        det M      k^2 (k^4 - g^2 n^2)
+   0.0   +1.000000 +1.000000 +1.000000       +1.000000   +1.000000
+   0.5   +0.500000 +1.000000 +1.500000       +0.750000   +0.750000
+   1.0   +0.000000 +1.000000 +2.000000       +0.000000   +0.000000
+   1.5   -0.500000 +1.000000 +2.500000       -1.250000   -1.250000
+QED (f = 0): M = k^2 for every A
+
+--- Example 9.17: Two polarizations from four components and two ghosts
+periodic 4^4 lattice, IR mass 0.5: ln det K = 520.478791 (matrix), 520.478791 (Fourier sum)
+  4 components, Feynman gauge: -(4/2) ln det K = -1040.957582
+  ghost pair c, cbar:          +ln det K       = +520.478791
+  total ln Z = -520.478791 = 2 x (one real scalar, -260.239395)
+
+--- Example 9.18: Integrating out the auxiliary field B
+Euclidean: int dB exp(-xi B^2/2 + i B G) against sqrt(2 pi/xi) exp(-G^2/(2 xi)):
+  xi = 2.0, G = 0.8: quadrature 1.51038554 (imaginary part < 1e-12), closed form 1.51038554
+  xi = 0.5, G = 1.5: quadrature 0.37363052 (imaginary part < 1e-12), closed form 0.37363052
+
+--- Example 9.19: s^2 = 0 on the ghosts needs the Jacobi identity
+SU(2), g = 1.0: max coefficient of s^2 c^a < 1e-15; of s^2 A^a (constant A) < 1e-15
+SU(3), g = 0.7: max coefficient of s^2 c^a < 1e-15; of s^2 A^a (constant A) < 1e-15
+counterfeit f of Example 9.3: max coefficient of s^2 c^a = 0.0750
+
+--- Example 9.20: Z does not depend on xi or on the gauge condition
+G = x2 + gamma x1, Delta = 1 + gamma, B integrated, a = 2:
+   xi    gamma   Z(xi, gamma) by 2D quadrature
+   0.5     0.0    11.13665599
+   1.0     0.0    11.13665599
+   3.0     0.0    11.13665599
+   1.0     0.5    11.13665599
+   1.0     2.0    11.13665599
+(2 pi)^(3/2)/sqrt(a) = 11.13665599
+
+--- Example 9.21: Physical states as the cohomology of Q
+states T1, T2, a, b, c, cbar; Q a = c, Q cbar = b; metric: <Ti|Ti> = 1, <a|b> = 1, <c|cbar> = 1
+  Q^2 = 0: < 1e-15;  Q self-adjoint in the metric: < 1e-15
+  metric eigenvalues: -1 -1 +1 +1 +1 +1  (two negative norms)
+  dim ker Q = 4, dim im Q = 2, cohomology dimension = 2
+  metric on ker Q: eigenvalues +0.000000 +0.000000 +1.000000 +1.000000
+  im Q is null and orthogonal to ker Q: < 1e-15
+
+--- Example 9.22: The polarization sum and what the ghosts must cancel
+k = 1.3 (1, 0.36, 0.48, 0.8): k.k = < 1e-14, nbar.nbar = < 1e-14, k.nbar = 1.000000
+  -g^mu nu = sum over 2 transverse eps eps - (k nbar + nbar k)/(k.nbar): < 1e-14
+  conserved     J: -J.J* = +4.467233, transverse sum = +4.467233, difference +0.000000
+  not conserved J: -J.J* = +2.148768, transverse sum = +4.467233, difference -2.318465
+
+--- Example 9.23: Two Gribov copies per orbit
+gauge condition G = x2 = 0; each circle crosses it at x1 = +r and x1 = -r, |dG/dtheta| = r:
+  Z without gauge fixing        = 5.13038121
+  2 pi int dx1 |x1| e^-S        = 10.26076242   ratio 2.000000
+
+--- Example 9.24: Counting the copies restores Z
+  1/Delta = 1/r + 1/r, Delta = |x1|/2:  2 pi int dx1 (|x1|/2) e^-S = 5.13038121
+  closed form (pi^(3/2)/2)(1 + erf 1)                   = 5.13038121
+
+--- Example 9.25: The signed determinant cancels the copies
+  Delta = x1 (signed): 2 pi int dx1 x1 e^-S = 0.0
+gauge conditions on one orbit theta in [0, 2 pi), r = 1: copies and the signed count
+  G = sin t               : 2 copies; sum of signs +0;  int |G'| delta(G) = 2.0000, int G' delta(G) = +0.0000
+  G = sin t - 0.3         : 2 copies; sum of signs +0;  int |G'| delta(G) = 2.0000, int G' delta(G) = +0.0000
+  G = sin t + 1.5 sin 3t  : 6 copies; sum of signs +0;  int |G'| delta(G) = 6.0000, int G' delta(G) = +0.0000
+  G = cos 2t + 0.5 sin t  : 4 copies; sum of signs +0;  int |G'| delta(G) = 4.0000, int G' delta(G) = +0.0000
+
+--- Example 9.26: Gribov copies of lattice Landau gauge on a ring
+U(1) ring, N links, holonomy Phi = 0.5; copies = stationary points of sum_x cos theta_x
+    N   copies   local maxima   (closed form: #k with |Phi + 2 pi k| < N pi/2)
+    3        6     1            1
+    4       12     2            2
+    8      280     4            4
+   16   102960     8            8
+brute-force root finding from 3000 random gauges: N = 3 finds 6, N = 4 finds 12
+N = 3 with Phi = 3.0: 2 local maxima (Phi = 0.5: 1)
+
+--- Example 9.27: Neuberger's zero: the signed sum over copies
+    N   copies   sum of |det' M|        sum of sign(det' M)
+    3        6   2.043136e+01           +0
+    4       12   3.228799e+01           +0
+    8      280   2.421465e+03           +0
+   16   102960   1.839506e+06           +0
+
+--- Example 9.28: The Gribov horizon comes closer in a larger box
+constant SU(2) background A^b_mu = A nhat^b delta_mu1, g = 1, periodic box of side L, Euclidean:
+     L    k_min = 2 pi/L   A at which the lowest FP eigenvalue crosses zero
+      4   1.570796         1.570796
+      8   0.785398         0.785398
+     16   0.392699         0.392699
+     32   0.196350         0.196350
+at the horizon g A L = 2 pi: adjoint holonomy exp(i g A L nhat.T_A) = 1: < 1e-14; fundamental holonomy = -1.000000 x 1
+
+--- Exercise answers
+Ex 9.1: [T4, T5] components: T3 0.500000 i, T8 0.866025 i
+Ex: SU(2) sum f^2 = 6.000000
+Ex: SU(4) sum f^2 = 60.000000
+Ex: diagonal Gell-Mann generators [3, 8]
+Ex: q-qbar colour factor eigenvalues -1.333333 (x1), +0.166667 (x8)
+Ex: q-q colour factor eigenvalues -0.666667 (x3), +0.333333 (x6)
+Ex: SU(2) singlet -0.750000, triplet +0.250000
+Ex: half slice x1 > 0 with Delta = |x1|: Z = 5.13038121
+Ex: translation toy with G = x1: Z_FP = 1.772454
+Ex: slice x2 = 0.5: Z_slice = 4.76413791, closed form 4.76413791, missing 0.36624330
+Ex: N = 32 ring: 16 equal-angle copies with cos beta > 0
+Ex: N = 32, k = 0: beta = 0.0156, cos^31 beta = 0.996, det'M/N^2 = 0.996
+Ex: N = 32, k = -1: beta = -0.1807, cos^31 beta = 0.601, det'M/N^2 = 0.601
+Ex: horizon at L = 100: A = 0.062832
+Ex: eigenvalues of SU(3) T_A^3: -1.00 -0.50 -0.50 +0.00 +0.00 +0.50 +0.50 +1.00
+Ex: contraction (1/2)(N - 1/N) = 1.333333
+
+Chapter 9 examples: 177 checks passed, 0 failed

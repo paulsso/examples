@@ -1,0 +1,165 @@
+## 1.1 The Double-Precision Number System
+### 1.1.1 Representing Real Numbers
+### 1.1.2 The Rounding Model
+## 1.2 Cancellation and Conditioning
+### 1.2.1 Catastrophic Cancellation
+### 1.2.2 Condition Numbers and Stable Rewriting
+## 1.3 Finite-Difference Derivatives
+### 1.3.1 Truncation Error and Order
+### 1.3.2 Richardson Extrapolation and the Spectral View
+## 1.4 Roundoff Meets Truncation: the Optimal Step
+### 1.4.1 The Error Model
+### 1.4.2 The Experiment
+### 1.4.3 Derivatives Without Subtraction
+## 1.5 Summation and Statistics
+### 1.5.1 Adding Many Numbers
+### 1.5.2 Mean and Variance
+## 3.1 One-Step Methods and Their Errors
+### 3.1.1 The One-Step Map and Its Local Error
+### 3.1.2 From Local to Global Error
+## 3.2 Linear Stability and the Oscillator Test
+### 3.2.1 The Amplification Factor
+### 3.2.2 Predicting the Course's Energy Errors
+## 3.3 Symplectic Integrators
+### 3.3.1 Hamiltonian Flows Preserve Area
+### 3.3.2 Building Higher Order by Composition
+## 3.4 Backward Error Analysis and Shadow Hamiltonians
+### 3.4.1 The Modified Hamiltonian
+### 3.4.2 Consequences for Long Simulations
+## 2.1 Solving Ax = b: Gaussian Elimination and Its Stability
+### 2.1.1 Elimination as a Factorization
+### 2.1.2 Growth Factor and Backward Stability
+## 2.2 Conditioning: When the Problem Is the Problem
+### 2.2.1 Norms and the Condition Number
+### 2.2.2 The Hilbert Matrix
+## 2.3 Eigenvalues by Iteration
+### 2.3.1 The Model Problem: tridiag(−1, 2, −1)
+### 2.3.2 Power and Inverse Iteration
+### 2.3.3 Rayleigh-Quotient Iteration
+## 2.4 Jacobi Rotations and Sturm Sequences
+### 2.4.1 The Jacobi Method
+### 2.4.2 Sturm Sequences and Bisection
+## 4.1 Normal Modes as an Eigenproblem
+### 4.1.1 From Newton's Equations to M q̈ = −K q
+### 4.1.2 Decoupling: Modal Coordinates and Energy
+## 4.2 The Fixed-End Chain and the Sine Transform
+### 4.2.1 Eigenvalues of tridiag(−1, 2, −1)
+### 4.2.2 Mode Shapes: the DST-I Basis
+## 4.3 The Periodic Ring: Translation Invariance and Dispersion
+### 4.3.1 Circulant Matrices and the Discrete Fourier Transform
+### 4.3.2 Reading the Dispersion Curve
+### 4.3.3 Beyond the Band: Filters and the Density of States
+## 4.4 Two Atoms per Cell, Defects, and Cost
+### 4.4.1 The Diatomic Chain
+### 4.4.2 Impurities and Localized Modes
+### 4.4.3 What It Costs: Jacobi versus Fourier
+## 5.1 The Pendulum Equation and Its Phase Portrait
+### 5.1.1 From Newton's Law to a Hamiltonian System
+### 5.1.2 Equilibria, Linearization and the Separatrix
+## 5.2 The Period as an Elliptic Integral
+### 5.2.1 From Energy to K(k)
+### 5.2.2 Checking the Elliptic Formula by Simulation
+## 5.3 Computing K(k): the AGM and Spectral Quadrature
+### 5.3.1 The Arithmetic–Geometric Mean
+### 5.3.2 Spectral Accuracy of the Rectangle Rule
+## 5.4 Beyond Small Oscillations: Series, Separatrix and the Exact Solution
+### 5.4.1 The Small-Amplitude Series
+### 5.4.2 Near the Separatrix
+### 5.4.3 The Exact Solution and Its Spectrum
+## 6.1 Phase-Plane Analysis of Two-Dimensional Flows
+### 6.1.1 Fixed Points and Linearization
+### 6.1.2 Conserved Quantities and Phase-Space Volume
+## 6.2 Lotka–Volterra as a Hamiltonian System
+### 6.2.1 Canonical Logarithmic Variables
+### 6.2.2 Period of the Cycles
+### 6.2.3 Long-Time Invariant Error: Leapfrog versus RK4
+## 6.3 The Van der Pol Oscillator and Limit Cycles
+### 6.3.1 Limit Cycles and Nonlinear Damping
+### 6.3.2 Weakly Nonlinear Regime: Averaging
+### 6.3.3 Relaxation Oscillations
+## 6.4 Stability of Periodic Orbits and the Numerical Toolkit
+### 6.4.1 Floquet Multipliers of a Limit Cycle
+### 6.4.2 Measuring Periods and Monitoring Invariants
+## 12.1 The Time-Dependent Schrödinger Equation on a Lattice
+### 12.1.1 From the Partial Differential Equation to a Linear System
+### 12.1.2 Why Explicit Methods Fail
+## 12.2 Crank–Nicolson: a Cayley Transform
+### 12.2.1 Unitarity and Unconditional Stability
+### 12.2.2 Solving the Implicit Step: the Thomas Algorithm
+### 12.2.3 Crank–Nicolson Commutes with H
+## 12.3 The Split-Operator Method
+### 12.3.1 Strang Splitting and the Fast Fourier Transform
+### 12.3.2 The Splitting Error and the Verlet Connection
+## 12.4 Transmission Through a Barrier
+### 12.4.1 The Analytic Rectangular Barrier
+### 12.4.2 Wave Packets as Broadband Probes
+### 12.4.3 What the Course's 0.457 Is
+## 7.1 The Logistic Map as a Dynamical System
+### 7.1.1 Maps, Fixed Points and Stability
+### 7.1.2 Period Doubling and the Bifurcation Diagram
+## 7.2 Computing the Superstable Parameters
+### 7.2.1 Root Finding on gₙ(r)
+### 7.2.2 The Feigenbaum Table
+## 7.3 Universality and Renormalization
+### 7.3.1 Universality Across Maps
+### 7.3.2 The Renormalization Operator
+## 7.4 Lyapunov Exponents
+### 7.4.1 Definition and Periodic Orbits
+### 7.4.2 The Map at r = 4
+### 7.4.3 Floating Point and Shadowing
+## 9.1 Entropy as a Measure of Uncertainty
+### 9.1.1 Shannon Entropy
+### 9.1.2 Joint Entropy, Conditional Entropy and Mutual Information
+## 9.2 Relative Entropy
+### 9.2.1 Definition and Gibbs' Inequality
+### 9.2.2 Coding and Large Deviations
+### 9.2.3 Relative Entropy Between Gaussians
+## 9.3 Relative Entropy Is Free Energy
+### 9.3.1 The Variational Principle
+### 9.3.2 The H-Theorem for Markov Chains
+## 9.4 Entropy Rates and Chaos
+### 9.4.1 Block Entropies and the Entropy Rate
+### 9.4.2 Kolmogorov–Sinai Entropy and Pesin's Identity
+### 9.4.3 Sampling Noise and Estimation Bias
+## 11.1 The Schrödinger Equation as a Matrix Eigenproblem
+### 11.1.1 From Differential Operator to Matrix
+### 11.1.2 Solving It with Jacobi
+## 11.2 Exactness on the Lattice: Dispersion of the Discrete Kinetic Energy
+### 11.2.1 The Lattice Spectrum in Closed Form
+### 11.2.2 Error Structure and the Sign of the Error
+## 11.3 Numerov's Method
+### 11.3.1 Deriving a Fourth-Order Three-Term Recursion
+### 11.3.2 Implementation and Stability
+## 11.4 Shooting, Nodes, and Choosing a Method
+### 11.4.1 Shooting with Bisection
+### 11.4.2 The Node Theorem and Sturm Counting
+### 11.4.3 Which Tool When
+## 8.1 The Lorenz Model
+### 8.1.1 The Equations and Their Symmetries
+### 8.1.2 Fixed Points and Their Stability
+### 8.1.3 Integrating the Flow
+## 8.2 Sensitive Dependence and the Largest Exponent
+### 8.2.1 The Butterfly Effect
+### 8.2.2 Benettin's Renormalization
+### 8.2.3 Predictability and Finite-Time Exponents
+## 8.3 The Lyapunov Spectrum
+### 8.3.1 Tangent Dynamics
+### 8.3.2 Gram–Schmidt and the QR Method
+### 8.3.3 Exact Constraints
+## 8.4 The Spectrum Away from ρ = 28
+### 8.4.1 Below the Hopf Point: ρ = 20
+### 8.4.2 A Periodic Window: ρ = 160
+## 10.1 The Ising Model and Exact Thermodynamics
+### 10.1.1 Spins, Bonds and the Boltzmann Weight
+### 10.1.2 Exact Enumeration of Small Lattices
+## 10.2 Markov Chain Monte Carlo
+### 10.2.1 Markov Chains and Detailed Balance
+### 10.2.2 Implementing the Sweep
+## 10.3 The Phase Transition
+### 10.3.1 Duality and the Critical Point
+### 10.3.2 Onsager's Exact Solution
+### 10.3.3 Finite-Size Scaling
+## 10.4 Statistical Errors and Critical Slowing Down
+### 10.4.1 Autocorrelation and Error Bars
+### 10.4.2 Critical Slowing Down
+### 10.4.3 Cluster Algorithms

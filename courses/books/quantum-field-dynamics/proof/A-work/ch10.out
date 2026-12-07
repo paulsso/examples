@@ -1,0 +1,200 @@
+
+--- Example 10.1: Colour factors from the SU(3) matrices
+generators T^a = lambda^a/2: 8 gluons acting on 3 colours
+C_F = 1.333333   C_A = 3.000000   T_F = 0.500000   T_A = 3.000000
+sum_abc (f^abc)^2 = 24.000000 = C_A x (number of gluons)
+
+--- Example 10.2: The four coefficients and the rate of running at M_Z
+n_f = 5:  beta0 = 7.6666667  beta1 = 38.666667  beta2 = 180.907407  beta3 = 4826.1563
+mu d(alpha_s)/d mu at alpha_s = 0.118, term by term:
+  -1.6990e-02  -8.0462e-04  -3.5350e-05  -8.8553e-06   total -0.017839
+  slope of the four-loop solution alpha_s_run at M_Z: -0.017839
+
+--- Example 10.3: beta1 and beta2 from the Casimirs; beta3 against the literature
+ n_f   beta1(Casimirs)  beta1(module)   beta2(Casimirs)  beta2(module)   beta3(module)
+  3      64.000000       64.000000     643.833333      643.833333     12090.3781
+  4      51.333333       51.333333     406.351852      406.351852      8035.1864
+  5      38.666667       38.666667     180.907407      180.907407      4826.1563
+  6      26.000000       26.000000     -32.500000      -32.500000      2472.2837
+
+--- Example 10.4: A quark loop screens like an electron loop
+one more flavour lowers beta0 by 0.666667 = (4/3) T_F
+QED, one unit-charge Dirac fermion: beta0 = -4/3 = -1.333333
+d(1/alpha)/d ln Q from the electron alone: -0.21220659
+d(1/alpha_s)/d ln Q from one extra quark:  -0.10610330
+
+--- Example 10.5: Counterterms assemble beta0 in any covariant gauge
+pole coefficients z in Z = 1 + z a (2/eps), d = 4 - eps, n_f = 5:
+  xi       Z_2       Z_3        Z_1F       Z_g = Z_1F/(Z_2 Z_3^(1/2))   beta0 = -2 x Z_g
+  0           0      19/6       -9/4          -23/6                  23/3
+  1        -4/3       5/3      -13/3          -23/6                  23/3
+  3          -4      -4/3      -17/2          -23/6                  23/3
+
+--- Example 10.6: Antiscreening as a spin effect
+per helicity pair: (-1)^(2s) [ (2 s)^2 - 1/3 ]   paramagnetic + diamagnetic
+  gluon (s = 1):  +4.0000 -0.3333 = +3.666667   times C_A = +11.000000
+  quark (s = 1/2): -(1.0000 -0.3333) = -0.666667   times 2 T_F per flavour = -0.666667
+  scalar (s = 0):  -0.333333   times T_R per complex scalar
+  gluon without its spin term: C_A x (-1/3) = -1.000000  (it would screen)
+
+--- Example 10.7: Where asymptotic freedom is lost
+QCD: beta0(n_f) = 0 at n_f = 16.500000; nature has 6, beta0(6) = 7.0000
+  N   C_A (adjoint matrices)   T_F    n_f* = 11 C_A/(4 T_F)   11N/2
+  2   2.000000                 0.500     11.0000               11.00
+  3   3.000000                 0.500     16.5000               16.50
+  4   4.000000                 0.500     22.0000               22.00
+  5   5.000000                 0.500     27.5000               27.50
+
+--- Example 10.8: One-loop alpha_s at the bottom mass
+1/alpha_s(M_Z) = 8.474576;  ln(M_Z/m_b) = 3.082608;  (beta0/2pi) ln = 3.761361
+1/alpha_s(m_b) = 4.713216  ->  alpha_s(m_b) = 0.212169
+alpha_s_one_loop: 0.212169   alpha_s_run(loops=1): 0.212169
+
+--- Example 10.9: Leading logarithms summed
+x = (beta0/2pi) alpha_s(M_Z) ln(m_b/M_Z) = -0.443841
+  terms kept   alpha_s(m_b) = alpha0 (1 - x + x^2 - ...)
+  1            0.118000
+  2            0.170373
+  3            0.193619
+  4            0.203936
+  5            0.208515
+  6            0.210547
+  7            0.211449
+  8            0.211850
+  all (resummed) 0.212169
+
+--- Example 10.10: Asymptotic freedom in numbers
+  Q (GeV)      alpha_s, one loop   1/alpha_s
+  9.1188e+01   0.118000            8.4746
+  1.0000e+03   0.089204            11.2103
+  1.0000e+04   0.072592            13.7755
+  1.0000e+16   0.022442            44.5588
+  1.2209e+19   0.019056            52.4770
+phi^4 with lambda0 = 1 reaches its Landau pole after ln(mu/mu0) = 52.64
+QCD over the same span from M_Z: alpha_s = 0.014899 (n_f = 6)
+
+--- Example 10.11: Two loops at the bottom mass
+alpha_s(m_b): two-loop ODE 0.22358181   exact implicit solution 0.22358181
+two loops minus one loop: +0.011412  (5.38 %)
+
+--- Example 10.12: A change of scheme leaves beta0 and beta1 alone
+a' = a + 2 a^2 + (-3) a^3,  n_f = 5
+  beta0' = 23/3   beta1' = 116/3   beta2' = 2695/54 = 49.907407
+  beta2 - c1 beta1 + (c2 - c1^2) beta0 = 2695/54 = 49.907407
+
+--- Example 10.13: How large is each term of the beta function?
+  scale    n_f  alpha_s(4 loop)  beta1 a/beta0  beta2 a^2/beta0  beta3 a^3/beta0
+  M_Z      5    0.1180           0.0474         0.0021           0.0005
+  m_tau    4    0.3191           0.1564         0.0314           0.0158
+  1 GeV    3    0.4730           0.2677         0.1014           0.0716
+
+--- Example 10.14: The slope of 1/alpha_s changes at each threshold
+  Q (GeV)  n_f   d(1/alpha_s)/d ln Q (one loop)   beta0/2pi
+    1.0000  3     1.432394                         1.432394
+    1.2000  3     1.432394                         1.432394
+    1.4000  4     1.326291                         1.326291
+    4.0000  4     1.326291                         1.326291
+    4.4000  5     1.220188                         1.220188
+   91.1876  5     1.220188                         1.220188
+  180.0000  6     1.114085                         1.114085
+alpha_s just below and above m_b: 0.21216937  0.21216937
+
+--- Example 10.15: The size of the neglected matching step
+  threshold  alpha_s (4 loops)   step (11/72)(alpha_s/pi)^2
+  m_b        0.2246              0.078 %
+  m_c        0.3868              0.232 %
+
+--- Example 10.16: alpha_s from M_Z to 1 GeV at one to four loops
+  Q        Q/GeV     1-loop   2-loop   3-loop   4-loop
+  M_Z       91.1876  0.1180   0.1180   0.1180   0.1180
+  m_b        4.1800  0.2122   0.2236   0.2243   0.2246
+  m_tau      1.7768  0.2794   0.3133   0.3174   0.3191
+  m_c        1.2700  0.3192   0.3743   0.3828   0.3868
+  1 GeV      1.0000  0.3583   0.4444   0.4627   0.4730
+
+--- Example 10.17: Against the tau-decay determinations
+alpha_s(m_tau): one loop 0.2794, two loops add +0.0339, loops 3 + 4 add +0.0058, four loops 0.3191
+one loop is 12.4 % below four loops; tau decays: 0.31 - 0.33
+
+--- Example 10.18: The lever arm between M_Z and m_tau
+  alpha_s(M_Z)   alpha_s(m_tau), 4 loops   1 loop
+  0.117          0.3111                    0.2739
+  0.118          0.3191                    0.2794
+  0.119          0.3274                    0.2851
+d alpha_s(m_tau) / d alpha_s(M_Z): four loops 8.165, one loop 5.609, (alpha(m_tau)/alpha(M_Z))^2 at one loop 5.608
+
+--- Example 10.19: Lambda^(5) at one loop from four starting scales
+  Q (GeV)    alpha_s(Q), 1 loop   Lambda^(5) = Q exp(-2pi/(beta0 alpha_s)) (MeV)
+   10.0000   0.173084             87.8271
+   30.0000   0.140488             87.8271
+   91.1876   0.118000             87.8271
+  150.0000   0.110109             87.8271
+M_Z exp(-6 pi/(23 x 0.118)) = 87.8271 MeV;  Lambda/M_Z = 9.6315e-04
+
+--- Example 10.20: Lambda is invisible at every order
+  alpha_s    Lambda/mu = exp(-2pi/(beta0 alpha_s))   divided by alpha_s^5
+  0.300      6.5101e-02                           2.6790e+01
+  0.200      1.6610e-02                           5.1907e+01
+  0.118      9.6315e-04                           4.2100e+01
+  0.050      7.6123e-08                           2.4359e-01
+  0.020      1.5988e-18                           4.9962e-10
+
+--- Example 10.21: Two-loop Lambda and the Lambdas of fewer flavours
+two loops: ln(M_Z^2/Lambda^2) = 12.129239 (one loop: 13.890609)
+Lambda^(5): one loop 87.8 MeV, two loops 211.9 MeV, ratio 2.413
+two-loop Lambda^(5) from Q = 10, 30, 150 GeV: 211.8874, 211.8874, 211.8874 MeV
+one loop: Lambda^(4) = 119.6 MeV, Lambda^(3) = 142.5 MeV
+
+--- Example 10.22: QED and QCD run in opposite directions
+d(1/alpha)/d ln Q at M_Z: QED (3 leptons) -0.636620, QCD (5 flavours) +1.220188
+
+--- Example 10.23: 1/alpha from 137 to 132 with the leptons
+  Q (GeV)     1/alpha, leptons only, one loop
+  5.1100e-04  137.036
+  1.0566e-01  135.905
+  1.7768e+00  134.707
+  1.0000e+01  133.607
+  9.1188e+01  132.200
+measured 1/alpha(M_Z) = 128.9 lies 3.3 lower
+
+--- Example 10.24: The one-loop Landau pole of three-flavour QCD
+alpha_s(m_c), one loop = 0.31916124;  Lambda^(3) = m_c exp(-2pi/(9 alpha_s)) = 142.5 MeV
+4pi/(beta0 ln(m_c^2/Lambda^2)) = 0.31916124
+  Q = 1.00 GeV: one-loop alpha_s = 0.3583
+  Q = 0.50 GeV: one-loop alpha_s = 0.5562
+  Q = 0.30 GeV: one-loop alpha_s = 0.9378
+  Q = 0.20 GeV: one-loop alpha_s = 2.0597
+  Q = 0.15 GeV: one-loop alpha_s = 13.6199
+
+--- Example 10.25: The loop orders part ways
+  Q        4-loop minus 1-loop   relative to 4-loop
+  m_b      0.0124               5.5 %
+  m_tau    0.0397               12.4 %
+  m_c      0.0676               17.5 %
+  1 GeV    0.1147               24.2 %
+
+--- Example 10.26: Where each truncation puts its pole
+  loops   alpha_s(m_c)   pole of the truncated flow (MeV)
+  1       0.3192         142.5
+  2       0.3743         391.8
+  3       0.3828         502.2
+  4       0.3868         587.3
+
+--- Exercise answers
+  Ex10.3 linear estimate alpha_s(100) = 0.11635; alpha_s_run (4 loops) = 0.11638
+  Ex10.4 SU(2): n_f* = 11.0000
+  Ex10.4 SU(4): n_f* = 22.0000
+  Ex10.5 N=4 SYM: beta0 / C_A = 0
+  Ex10.8 one-loop alpha_s = 0.059 at Q = 1.7264e+05 GeV
+  Ex10.10 beta1 = 0 at n_f = 8.0526; alpha*(16) = 0.04161; alpha*(15) = 0.14280
+  Ex10.12 Lambda_MSbar/Lambda_MS = 2.6562
+  Ex10.13 Lambda4 = 119.6 MeV, Lambda3 = 142.5 MeV
+  Ex10.15 +-0.001 at M_Z -> +-0.0082 at m_tau (4 loops)
+  Ex10.16 alpha_s(m_tau) = 0.32 -> alpha_s(M_Z) = 0.1181 (4 loops), 0.1247 (1 loop)
+  Ex10.18 Lambda5(0.119)/Lambda5(0.118) = 1.0601
+  Ex10.18 Lambda3(0.119)/Lambda3(0.118) = 1.0510 = ratio^(23/27) = 1.0510
+  Ex10.19 QED Landau pole (3 leptons): 10^92.14 GeV
+  Ex10.20 slope with 3 leptons + 5 quarks = -1.4147 = -40/(9 pi)
+  Ex10.21 one-loop alpha_s = 1 at Q = 0.2864 GeV
+
+Chapter 10 examples: 185 checks passed, 0 failed

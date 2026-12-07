@@ -1,0 +1,181 @@
+
+--- Example 5.1: The divergent vertex functions of phi^4 in four dimensions
+D from power counting, D = d - (d-2)E/2 - [g]V, against D = dL - 2I from the topology (d = 4):
+  E = 2: D(V = 1, 2, 3, 4) = 2, 2, 2, 2
+  E = 4: D(V = 1, 2, 3, 4) = 0, 0, 0, 0
+  E = 6: D(V = 1, 2, 3, 4) = -2, -2, -2, -2
+  divergent Taylor terms: E = 2 -> 2 (1 and p^2), E = 4 -> 1 (a constant)
+  counterterms needed: 3 (delta_Z, delta_m, delta_lambda)
+
+--- Example 5.2: Dimensions in d = 4 - eps
+  eps = 0.0: d = 4.0, [phi] = 1.00, [m^2] = 2, [lambda_B] = 0.00
+  eps = 0.1: d = 3.9, [phi] = 0.95, [m^2] = 2, [lambda_B] = 0.10
+  eps = 1.0: d = 3.0, [phi] = 0.50, [m^2] = 2, [lambda_B] = 1.00
+
+--- Example 5.3: One action, two bookkeepings
+4^4 lattice, Gaussian random field (seed 5); Z = 1.03, delta_m = -0.2, delta_lambda = 0.07
+  S_bare[phi_B]          = 502.96872332
+  S_ren[phi] + S_ct[phi] = 502.96872332
+  of which counterterms  = 1.76381891
+
+--- Example 5.4: The tadpole near four dimensions
+mu^eps I(d, 1, m^2) against (m^2/16pi^2)[-2/eps - 1 + gamma - ln 4pi + ln(m^2/mu^2)], m = 1, mu = 2:
+  eps =  0.100: exact   -0.15786579   expansion   -0.15413550   difference -3.730e-03
+  eps =  0.010: exact   -1.29434198   expansion   -1.29399882   difference -3.432e-04
+  eps =  0.001: exact  -12.69266602   expansion  -12.69263198   difference -3.404e-05
+
+--- Example 5.5: The physical mass at one loop
+lambda = 0.5, m(mu = 1) = 1: m_P^2 = 0.99841686
+  lambda =  0.5: m^2(10) = 1.00729065, m_P^2 from mu = 1: 0.99841686, from mu = 10: 0.99836374, difference -5.31e-05
+  lambda = 0.25: m^2(10) = 1.00364532, m_P^2 from mu = 1: 0.99920843, from mu = 10: 0.99919515, difference -1.33e-05
+  difference ratio when lambda halves: 3.9984
+
+--- Example 5.6: A quadratic divergence and fine tuning
+cutoff tadpole T = int^Lambda d^4k/(2pi)^4 1/(k^2 + m^2), m = 1; bare mass for m_P = 1 at lambda = 0.5:
+  Lambda =     10: T =     0.604032 (radial     0.604032),  m_B^2 =     0.848992
+  Lambda =    100: T =    63.267414 (radial    63.267414),  m_B^2 =   -14.816853
+  Lambda =   1000: T =  6332.486490 (radial  6332.486490),  m_B^2 = -1582.121622
+  Lambda = 1000: lambda Lambda^2/(32 pi^2) = 1583.1435
+
+--- Example 5.7: Counting the contractions of the bubble
+<phi1 phi2 phi3 phi4 (phi_x^4)(phi_y^4)>: 10395 Wick pairings of 12 fields
+  s-channel bubble: 576, t: 576, u: 576
+  times 1/(2! 4!^2) = 0.5000 per channel
+  tadpole on an external leg: 2304 pairings, weight 2.0000
+
+--- Example 5.8: The symmetric point as a tetrahedron
+p_i = (mu/2) x vertices of a cube's inscribed tetrahedron (fourth component 0):
+  p_i^2 = 0.7500, 0.7500, 0.7500, 0.7500   sum p_i = 0.0
+  s = 1.0000, t = 1.0000, u = 1.0000   (mu = 1)
+  cos(angle between p_1 and p_2) = -0.333333
+  random momenta (seed 55): s + t + u = 31.60582109, sum p_i^2 = 31.60582109
+
+--- Example 5.9: The bubble near four dimensions
+16 pi^2 [mu^eps B(p^2) - (2/eps - gamma + ln 4pi)/16pi^2], p^2 = 10, m = mu = 1, d = 4 - eps:
+  eps =  0.100: 16pi^2 B =    21.09372323   minus pole and constants -0.86008535
+  eps =  0.010: 16pi^2 B =   201.02894774   minus pole and constants -0.92486084
+  eps =  0.001: 16pi^2 B =  2001.02263122   minus pole and constants -0.93117736
+  MS-bar finite part, phi4_bubble_msbar: -0.93187748;  -J(10) = -0.93187748
+
+--- Example 5.10: Sliding the bubble with mu
+16 pi^2 Bbar(p^2; mu), m = 1:
+  p^2 =       1: mu = 1:  -0.15204470   mu = 10:   4.45312548   mu = 100:   9.05829567
+  p^2 =     100: mu = 1:  -2.71646729   mu = 10:   1.88870290   mu = 100:   6.49387308
+  p^2 =   1e+06: mu = 1: -11.81554019   mu = 10:  -7.21037000   mu = 100:  -2.60519982
+  shifts: ln(10^2) = 4.60517019, ln(100^2) = 9.21034037
+  int_0^1 dx/(1 + a x(1-x)), a = 100: quadrature 0.0907012940   (2/(a r)) ln((r+1)/(r-1)) = 0.0907012940
+
+--- Example 5.11: Crossing the threshold
+J(s) = int_0^1 dx ln(1 - x(1-x)s/m^2 - i0) at Minkowski s = -p_E^2, m = 1:
+  s =   2.0: quadrature -0.42920367 +0.00000000i   closed form -0.42920367 +0.00000000i
+  s =   4.0: quadrature -2.00000000 +0.00000000i   closed form -2.00000000 +0.00000000i
+  s =   5.0: quadrature -1.56959106 -1.40496295i   closed form -1.56959106 -1.40496295i
+  s =  10.0: quadrature -0.40166852 -2.43346721i   closed form -0.40166852 -2.43346721i
+  s = 100.0: quadrature +2.49223029 -3.07811959i   closed form +2.49223029 -3.07811959i
+  s = 10, lambda = 1: Im M = (lambda^2/32pi^2) pi beta = 0.00770506;  2 sqrt(s) |p| sigma = 0.00770506
+
+--- Example 5.12: MS and MS-bar couplings
+lambda_MSbar(1) = 0.5: ln 4pi - gamma_E = 1.95380858, mubar/mu = 2.656221
+  lambda_MS(1) = lambda + (3/2) lambda^2 (ln 4pi - gamma)/16pi^2 = 0.50463974
+  lambda_MSbar(mubar) from one-loop running            = 0.50463974
+  Gamma4(3, 2, 1): MS-bar 0.50065416   MS 0.50057985   difference -7.431e-05
+
+--- Example 5.13: The pole cancels in the vertex
+Gamma4(s, t, u) = (3, 2, 1), lambda = 0.5, m = mu = 1, d = 4 - eps:
+  eps =  0.100: without counterterm     0.448243   with delta_lambda 0.50037678
+  eps =  0.010: without counterterm     0.021045   with delta_lambda 0.50062742
+  eps =  0.001: without counterterm    -4.253419   with delta_lambda 0.50065150
+  eps -> 0 limit, phi4_vertex_one_loop: 0.50065416
+
+--- Example 5.14: The MOM coupling read off the vertex
+Gamma4 at s = t = u = q^2, lambda(mu = 1) = 0.5, m = 1:
+  q =     0.1: Gamma4 = 0.50000395   lambda + (3 lambda^2/32 pi^2) J(q^2) = 0.50000395
+  q =     1.0: Gamma4 = 0.50036106   lambda + (3 lambda^2/32 pi^2) J(q^2) = 0.50036106
+  q =    10.0: Gamma4 = 0.50645084   lambda + (3 lambda^2/32 pi^2) J(q^2) = 0.50645084
+  q =  1000.0: Gamma4 = 0.52805854   lambda + (3 lambda^2/32 pi^2) J(q^2) = 0.52805854
+  q =  2000.0: Gamma4 = 0.53135055   lambda + (3 lambda^2/32 pi^2) J(q^2) = 0.53135055
+
+--- Example 5.15: Converting a measured MOM coupling to MS-bar
+lambda_MOM(10) = 0.5: (3/2) Bbar(100; mu = 10) = 0.01794053
+  lambda_MSbar(10) = 0.50448513   (shift 0.90%)
+  Gamma4(q_ref) from lambda_MSbar(10) = 0.49991917, residual -8.082652e-05
+  -2 a^2 lambda^3 - a^3 lambda^4 = -8.082652e-05
+
+--- Example 5.16: Two schemes, one prediction
+lambda_MOM given at q_ref = 10, predict Gamma4 at Q = 1000 (m = 1):
+  lambda_MOM =   0.5: lambda_MSbar = 0.50448513  MOM 0.52160771  MS-bar 0.52191627  difference 3.086e-04
+  lambda_MOM =  0.25: lambda_MSbar = 0.25112128  MOM 0.25540193  MS-bar 0.25544041  difference 3.848e-05
+  lambda_MOM = 0.125: lambda_MSbar = 0.12528032  MOM 0.12635048  MS-bar 0.12635529  difference 4.805e-06
+  coupling gap ratio when lambda halves: 4.0000, 4.0000
+  prediction gap ratio when lambda halves: 8.0179, 8.0090
+
+--- Example 5.17: The first two coefficients are universal
+beta = a lambda^2 + b lambda^3, a = 0.01899772, b = -2.272418e-04;  lambda' = lambda + c lambda^2 + d lambda^3,
+  c = 0.017941, d = 1e-03
+  beta'(lambda'): a' = 0.01899772, b' = -2.272418e-04, third coefficient 1.695991e-05
+  hand formula for the third: g + a(d - c^2) - bc = 1.695991e-05
+
+--- Example 5.18: The beta function from the bare coupling
+d = 4 - eps, eps = 0.05: lambda_B fixed, beta = mu d lambda/d mu by central difference
+  lambda = 0.1: one-loop pole only -0.00482344   leading poles summed -0.00481002   -eps lambda + 3 lambda^2/16pi^2 = -0.00481002
+  lambda = 0.5: one-loop pole only -0.02155827   leading poles summed -0.02025057   -eps lambda + 3 lambda^2/16pi^2 = -0.02025057
+  d = 4: beta/lambda^2 = 3/(16 pi^2) = 0.01899772;  d = 4 - eps zero at 16 pi^2 eps/3 = 2.631895
+
+--- Example 5.19: The vertex does not know mu
+(s, t, u) = (3, 2, 1), m = 1: mu dGamma4/dmu at fixed lambda = -0.00474943;  -3 lambda^2/16pi^2 = -0.00474943
+  lambda(1) =  0.5: lambda(10) = 0.51118051; Gamma4 with mu = 1: 0.50065416, with mu = 10: 0.50043374, difference -2.20e-04
+  lambda(1) = 0.25: lambda(10) = 0.25276422; Gamma4 with mu = 1: 0.25016354, with mu = 10: 0.25013661, difference -2.69e-05
+  difference ratio when lambda halves: 8.1860
+
+--- Example 5.20: The slope of the vertex
+q dGamma4/dq / lambda^2, lambda = 0.5, m = 1  (3/16 pi^2 = 0.01899772):
+  q =     0.1: integral 0.00003160   closed form 0.00003160   fraction of 3/16pi^2: 0.0017
+  q =     1.0: integral 0.00264414   closed form 0.00264414   fraction of 3/16pi^2: 0.1392
+  q =    10.0: integral 0.01727460   closed form 0.01727460   fraction of 3/16pi^2: 0.9093
+  q =  1000.0: integral 0.01899720   closed form 0.01899720   fraction of 3/16pi^2: 1.0000
+  q = 10: finite difference of Gamma4 / lambda^2 = 0.01727460
+
+--- Example 5.21: The beta function from two amplitudes
+Gamma4(q = 1000) = 0.52805854, Gamma4(q = 2000) = 0.53135055
+  [Gamma4(2000) - Gamma4(1000)] / (lambda^2 ln 2) = 0.01899743;  3/(16 pi^2) = 0.01899772
+  mean of the closed-form slope over ln q: 0.01899743
+
+--- Example 5.22: Decoupling below the mass
+fraction of the asymptotic slope at q << m, against q^2/(6 m^2):
+  q/m =   0.1: fraction 1.663340e-03   q^2/(6m^2) = 1.666667e-03   ratio 0.998004
+  q/m =  0.01: fraction 1.666633e-05   q^2/(6m^2) = 1.666667e-05   ratio 0.999980
+  q = 1, m =  0.1: fraction 0.909299
+  q = 1, m =  1.0: fraction 0.139182
+  q = 1, m = 10.0: fraction 0.001663
+  the slope reaches half its asymptotic value at q = 2.633622 m
+
+--- Example 5.23: The bare coupling with a cutoff
+condition Gamma4(0, 0, 0) = lambda = 0.5, m = 1, hard cutoff Lambda:
+  Lambda =   1e+01: one loop lambda_B = 0.508608   leading logs summed 0.511181
+  Lambda =   1e+03: one loop lambda_B = 0.530433   leading logs summed 0.535112
+  Lambda =   1e+06: one loop lambda_B = 0.563241   leading logs summed 0.575527
+  Lambda =   1e+12: one loop lambda_B = 0.628857   leading logs summed 0.677932
+  leading-log lambda_B diverges at ln(Lambda/m) = 16 pi^2/(3 lambda) = 105.2758, Lambda = 5.26e+45 m
+
+--- Example 5.24: Triviality: the largest renormalized coupling
+lambda(mu) = 1/(1/lambda_B + (3/16pi^2) ln(Lambda/mu)) at leading log:
+  Lambda/mu =   1e+03: lambda_B = 1 -> lambda = 0.883992;  lambda_B -> inf -> lambda_max = 7.620115
+  Lambda/mu =   1e+06: lambda_B = 1 -> lambda = 0.792102;  lambda_B -> inf -> lambda_max = 3.810058
+  Lambda/mu =   1e+16: lambda_B = 1 -> lambda = 0.588269;  lambda_B -> inf -> lambda_max = 1.428772
+  Lambda/mu =  1e+100: lambda_B = 1 -> lambda = 0.186068;  lambda_B -> inf -> lambda_max = 0.228603
+
+--- Exercise answers
+  ex 5.1: phi^6, d = 3: D = 3 - E/2 = 2, 1, 0, -1 for E = 2, 4, 6, 8
+  ex 5.5: T(Lambda = 10) = 0.604032
+  ex 5.8: N = 4 coefficient (N+8)/(3 16pi^2) = 0.025330 = 1/(4 pi^2); in lambda_H = lambda/6: 24/(16 pi^2) = 0.151982
+  ex 5.10: 16 pi^2 Bbar(4 m^2) = -0.49290096; -2 sqrt2 ln(1 + sqrt2) + 2 = -0.49290096
+  ex 5.11: B_3(p = 2m) = 0.0312500000 = 1/32
+  ex 5.14: massless Gamma4(q = mu) = 0.4952506; lambda - 3 lambda^2/16pi^2 = 0.4952506
+  ex 5.15: lambda_MSbar(100) = 0.504745; massless limit 0.5 + 3(0.25)/16pi^2 = 0.504749
+  ex 5.16: J(s = 4m^2/3) = -0.259160 (quadrature -0.259160)
+  ex 5.18: difference at lambda = 0.25: 3.8485e-05; a = 0.017941, b = -0.068490
+  ex 5.20: eps = 1: lambda* = 52.6379;  O(4): lambda* = 48 pi^2 eps/12 = 39.4784 eps
+  ex 5.22: fraction at q = 2m: 0.376775 (1 - ln(1 + sqrt2)/sqrt2 = 0.376775)
+  ex 5.25: lambda = 1: ln(Lambda/mu) = 52.6379, Lambda/mu = 7.25e+22
+
+Chapter 5 examples: 144 checks passed, 0 failed

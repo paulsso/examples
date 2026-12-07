@@ -1,0 +1,229 @@
+
+--- Example 12.1: the phi^4 action of a constant field
+4^4 lattice, m^2 = 0.3, lambda = 2, phi = 0.7 everywhere:
+  S = 23.938133;  V (m^2 phi^2/2 + lambda phi^4/24) = 256 x 0.09350833 = 23.938133
+  random field (seed 12): S = 1032.128031, by an explicit neighbour loop 1032.128031
+
+--- Example 12.2: lattice momentum of a plane wave
+L = 16, k = 2 pi 3/16 = 1.1780972: S_kin = 4.9385325, (L/4) phat^2 = 4.9385325, (L/4) k^2 = 5.5516525
+   p/pi    p        phat = 2 sin(p/2)   phat/p
+   0.05  0.15708   0.15692             0.99897
+   0.25  0.78540   0.76537             0.97450
+   0.50  1.57080   1.41421             0.90032
+   0.75  2.35619   1.84776             0.78421
+   1.00  3.14159   2.00000             0.63662
+8x8, m = 0.5: G(0) from 1/(phat^2 + m^2) = 0.38550119, from inverting the action's matrix = 0.38550119
+
+--- Example 12.3: the lattice tadpole: a cutoff without perturbation theory
+G(0) = int_BZ d^4p/(2pi)^4 1/phat^2 = 0.15493339 / a^2   (sphere |p| < pi/a: 1/16 = 0.0625)
+m = 0.5: Bessel integral 0.1453879986, momentum sum on 32^4 0.1453879987
+[G(m) - G(0)]/m^2: m = 1e-3: -0.117833, m = 1e-4: -0.146996
+  slope in ln m^2 = 0.0063326;  continuum 1/(16 pi^2) = 0.0063326
+
+--- Example 12.4: gauge invariance of the plaquette
+random 8x8 field and random gauge transformation (seed 4):
+  largest change of a link angle  3.1186
+  largest change of a plaquette   1.8e-15
+  Wilson action at beta = 2: 118.31470981 -> 118.31470981
+  sum of cos(link angle): 13.4036 -> 6.4248  (not invariant)
+
+--- Example 12.5: Wilson's action for small plaquettes, U(1), SU(2) and SU(3)
+  group   eps     1 - Re Tr U_p / N   eps^2 Tr X^2 / (2N)   ratio
+  U(1)    0.1     4.9958347220e-03    5.0000000000e-03      0.99916694
+  U(1)    0.01    4.9999583335e-05    5.0000000000e-05      0.99999167
+  SU(2)   0.1     1.2497396050e-03    1.2500000000e-03      0.99979168
+  SU(2)   0.01    1.2499973958e-05    1.2500000000e-05      0.99999792
+  SU(3)   0.1     8.3315973669e-04    8.3333333333e-04      0.99979168
+  SU(3)   0.01    8.3333159723e-06    8.3333333333e-06      0.99999792
+
+--- Example 12.6: a field of topological charge q
+  L    q   Q measured   S/beta = V(1 - cos(2 pi q/V))   2 pi^2 q^2/V
+   8   1   +1.000000    0.30817749                     0.30842514
+   8   2   +2.000000    1.22974205                     1.23370055
+  16   1   +1.000000    0.07710241                     0.07710628
+  32   1   +1.000000    0.01927651                     0.01927657
+200 random fields: Q from -6 to +9, largest distance from an integer 1.8e-15
+
+--- Example 12.7: counting variables in axial gauge
+  lattice            sites  links  tree links  remaining  plaquettes
+  4x4 open             25     40       24          16         16
+  8x8 open             81    144       80          64         64
+  4x4 torus            16     32       15          17         16  (V - 1 + 2 holonomies)
+  8x8 torus            64    128       63          65         64  (V - 1 + 2 holonomies)
+open 4x4: Jacobian of (16 remaining x-links) -> (16 plaquette angles) = +1.0
+
+--- Example 12.8: the plaquette from Bessel functions
+  beta   I1/I0 (module)   ratio of theta integrals   difference
+    1    0.4463899659     0.4463899659               2e-16
+    2    0.6977746580     0.6977746580               3e-16
+    4    0.8635226110     0.8635226110               1e-16
+
+--- Example 12.9: strong and weak coupling
+   beta    exact I1/I0    strong b/2 - b^3/16   weak 1 - 1/2b - 1/8b^2
+    0.1   0.04993760     +0.04993750           -16.50000000
+    0.5   0.24249961     +0.24218750           -0.50000000
+    1.0   0.44638997     +0.43750000           +0.37500000
+    2.0   0.69777466     +0.50000000           +0.71875000
+    4.0   0.86352261     -2.00000000           +0.86718750
+    8.0   0.93523549     -28.00000000           +0.93554688
+   16.0   0.96822776     -248.00000000           +0.96826172
+   32.0   0.98424892     -2032.00000000           +0.98425293
+
+--- Example 12.10: the area law
+  beta   sigma a^2 = -ln(I1/I0)   <W(1x1)>    <W(2x2)>    <W(3x3)>    <W(2x4)>
+    1    0.806562                 0.446390    0.039706    7.038e-04   1.577e-03
+    2    0.359859                 0.697775    0.237061    3.921e-02   5.620e-02
+    4    0.146735                 0.863523    0.556026    2.670e-01   3.092e-01
+beta = 2, static potential V(R) = -ln<W(R x 6)>/6 for R = 1..4: 0.359859, 0.719718, 1.079577, 1.439436
+
+--- Example 12.11: finite volume and the character expansion
+  V (plaquettes)   <cos theta_p> at beta = 2   minus the infinite-volume value
+    2              0.8635226110               +1.657e-01
+    3              0.8102969558               +1.125e-01
+    4              0.7795609227               +8.179e-02
+   16              0.6992519268               +1.477e-03
+   64              0.6977746580               +4.683e-11
+  inf              0.6977746580
+checks: V = 2 is I1(2 beta)/I0(2 beta) = 0.8635226110; V = 3 by a double integral = 0.8102969558
+
+--- Example 12.12: the action change of one link
+  link        d        Delta S (two plaquettes)   Delta S (whole lattice)
+  mu=0 (3,5)  +0.7     +1.1566083044              +1.1566083044
+  mu=1 (6,0)  -1.2     +3.5918866830              +3.5918866830
+  mu=0 (0,0)  +1.5     -4.8999689142              -4.8999689142
+
+--- Example 12.13: four sublattices that share no plaquette
+  x-links, y even: 32 links touch 64 plaquettes, each at most 1 time(s)
+  x-links, y odd : 32 links touch 64 plaquettes, each at most 1 time(s)
+  y-links, x even: 32 links touch 64 plaquettes, each at most 1 time(s)
+  y-links, x odd : 32 links touch 64 plaquettes, each at most 1 time(s)
+  L = 7, x-links on even y: a plaquette is touched up to 2 times
+
+--- Example 12.14: predicting the acceptance rate
+  beta   predicted (independent plaquettes)   measured (8x8, step 1.5)
+   1     0.7334                               0.7330
+   2     0.5577                               0.5577
+   4     0.3941                               0.3934
+
+--- Example 12.15: tau_int of an AR(1) series and the window
+AR(1), phi = 0.8, 1e5 samples (seed 15): exact tau_int = (1 + phi)/(2(1 - phi)) = 4.5000
+   W     tau_int(W) measured   truncated exact 1/2 + sum_{t<=W} phi^t
+     2   1.9351                1.9400
+     5   3.1632                3.1893
+    10   4.0123                4.0705
+    27   4.4128                4.4903
+   100   4.6466                4.5000
+  1000   2.9274                4.5000
+automatic window (c = 6): tau_int = 4.4128
+
+--- Example 12.16: binning an AR(1) series
+  block 2^k:        1        2        4        8       16       32       64      128      256      512     1024
+  error:      0.00524  0.00703  0.00920  0.01147  0.01334  0.01447  0.01476  0.01520  0.01510  0.01549  0.01463
+naive 0.00524 (sigma/sqrt(N) = 0.00527); exact sigma sqrt(2 tau/N) = 0.01581; plateau/naive = 2.791, sqrt(2 tau) = 3.000
+
+--- Example 12.17: the 4x4 Ising model at T_c, exactly
+T_c = 2.269185: enumeration of 65536 states: <E>/N = -1.565624, <|M|>/N = 0.843860, C/N = 0.783267
+16x16 transfer matrix: <E>/N = -1.565624, C/N = 0.783266
+
+--- Example 12.18: Metropolis and binning for the 4x4 Ising model
+16 checkerboard chains x 2000 sweeps (seed 3): <E>/N = -1.56546 +- 0.00424
+  error vs block length 1, 2, 4, 8, 16: 0.00280, 0.00342, 0.00387, 0.00414, 0.00424
+  tau_int = 1.201 sweeps; binned/naive = 1.512, sqrt(2 tau_int) = 1.550; deviation from exact = +0.04 binned errors
+
+--- Example 12.19: compact U(1) on an 8x8 torus
+3000 sweeps after 200 of thermalization, seed 7, step 1.5
+  beta   <cos theta_p> MC      exact (V = 64)   I1/I0 (V = inf)
+   1     0.44615 +- 0.00200   0.446390         0.446390
+   2     0.69759 +- 0.00156   0.697775         0.697775
+   4     0.86453 +- 0.00079   0.863530         0.863523
+
+--- Example 12.20: reading the error bars
+  beta   naive err   binned err   binned/naive   tau_int   sqrt(2 tau_int)   (MC - exact)/binned err
+   1     0.00136     0.00200      1.469          1.14      1.511             -0.12
+   2     0.00094     0.00156      1.661          1.66      1.822             -0.12
+   4     0.00045     0.00079      1.771          1.66      1.822             +1.27
+  blocks of beta = 4: 0.00045, 0.00054, 0.00066, 0.00072, 0.00075, 0.00079
+
+--- Example 12.21: the exact distribution of the topological charge
+  beta   P(0)      P(+-1)    P(+-2)    P(+-3)     <Q^2> (k integral)  <Q^2> (series)  V/(4 pi^2 beta)
+   1     0.24731   0.20409   0.11470   4.39e-02   2.600719            2.600719        1.621139
+   2     0.35899   0.23922   0.07112   9.56e-03   1.239299            1.239299        0.810569
+   4     0.57442   0.20348   0.00925   5.78e-05   0.482016            0.482016        0.405285
+
+--- Example 12.22: topology in the short and the long run
+3000-sweep run (seed 7):
+  beta   changes of Q   tau_int(Q^2)   tau_int(plaquette)   <Q^2> MC   <Q^2> exact
+   1      2340            0.8          1.14                2.648      2.601
+   2      1416            2.6          1.66                1.256      1.239
+   4        53           33.3          1.66                0.221      0.482
+  Q visited at beta = 4: -2..1
+15000-sweep run at beta = 4 (seed 7): 286 changes of Q, tau_int(Q^2) = 34.9, <Q^2> = 0.476 +- 0.042 (exact 0.482)
+
+--- Example 12.23: the string tension towards the continuum
+   beta   sigma a^2        sigma/g^2 = beta sigma a^2   beta (sigma/g^2 - 1/2)
+      1   8.065623e-01     0.806562                     0.30656
+      4   1.467352e-01     0.586941                     0.34776
+     16   3.228793e-02     0.516607                     0.26571
+     64   7.874429e-03     0.503963                     0.25366
+    256   1.956953e-03     0.500980                     0.25090
+
+--- Example 12.24: the O(a^2) correction and extrapolation
+   beta   sigma/g^2 exact   1/2 + 1/(4 beta) + 11/(48 beta^2)   difference
+     16   0.516606958       0.516520182                       +8.68e-05
+     64   0.503963427       0.503962199                       +1.23e-06
+    256   0.500980078       0.500980059                       +1.88e-08
+Richardson from beta = 64 and 256 (error ~ 1/beta): 0.499986; from beta = 256 alone: 0.500980
+
+--- Example 12.25: the lattice spacing of SU(3) from asymptotic freedom
+pure SU(3): beta_0 = 11, beta = 6/g^2, a Lambda = exp(-4 pi^2 beta/(3 beta_0)) (one loop)
+   beta   g^2      a Lambda
+   5.7   1.0526   1.0928e-03
+   6.0   1.0000   7.6327e-04
+   6.3   0.9524   5.3311e-04
+halving a needs Delta beta = 3 beta_0 ln 2/(4 pi^2) = 0.5794
+cost of halving a at fixed physical volume in d = 4 with z = 2: 2^4 x 2^2 = 64
+
+--- Example 12.26: counting naive fermion doublers
+zeros of sum_mu sin^2 p_mu in the Brillouin zone, d = 1..4: [2, 4, 8, 16]
+   p/pi    sin p      p        (1D naive dispersion against the continuum)
+   0.00   +0.00000   0.00000
+   0.25   +0.70711   0.78540
+   0.50   +1.00000   1.57080
+   0.75   +0.70711   2.35619
+   1.00   +0.00000   3.14159
+
+--- Example 12.27: Wilson fermion masses
+d = 4, r = 1: mass (1/a) -> multiplicity: 0: 1, 2: 4, 4: 6, 6: 4, 8: 1
+d = 4, r = 0.5: mass (1/a) -> multiplicity: 0: 1, 1: 4, 2: 6, 3: 4, 4: 1
+1D, r = 1: |D(p)| at p = pi: naive 1.2e-16, Wilson 2.000000; zeros of the Wilson |D| on the grid: 1
+
+--- Example 12.28: chiralities of the doublers and the overlap operator
+d = 1: chiralities (-1)^n_pi summed over the 2 corners = 0
+d = 2: chiralities (-1)^n_pi summed over the 4 corners = 0
+d = 3: chiralities (-1)^n_pi summed over the 8 corners = 0
+d = 4: chiralities (-1)^n_pi summed over the 16 corners = 0
+2D free overlap operator D = 1 + X (X^+ X)^(-1/2), X = D_Wilson - 1, at 500 random momenta (seed 28):
+  max |g5 D + D g5 - D g5 D| = 4.5e-16;  eigenvalues on the circle |lambda - 1| = 1 to 1.4e-15
+  Wilson operator: max |g5 D_W + D_W g5| = 7.979 (chiral symmetry broken)
+  p = (0, 0) pi: overlap eigenvalues 0.000000, 0.000000
+  p = (1, 0) pi: overlap eigenvalues 2.000000, 2.000000
+  p = (0, 1) pi: overlap eigenvalues 2.000000, 2.000000
+  p = (1, 1) pi: overlap eigenvalues 2.000000, 2.000000
+  p = (0.01, 0): eigenvalues 0.000050+0.010000j, 0.000050-0.010000j  (continuum +-i p)
+
+--- Exercise answers
+Ex 12.2: E(p = 0) = 2 arcsinh(m/2) = 0.494933 at m = 0.5
+Ex 12.4: S(Q = 1, 8x8, beta = 4) = 1.232710, continuum 2 pi^2 beta/V = 1.233701
+Ex 12.5: I1/I0 at beta = 0.01: 0.0049999375
+Ex 12.6: 1 - <cos theta_p> at beta = 100: 5.01262699e-03, 1/(2 beta) + 1/(8 beta^2) = 5.01250000e-03
+Ex 12.7: beta = 2: sigma_1 a^2 = 0.359859, sigma_2 a^2 = 1.196582, ratio 3.3251
+Ex 12.7: beta = 64: sigma_1 a^2 = 0.007874, sigma_2 a^2 = 0.031496, ratio 3.9997
+Ex 12.8: <W(2x2)> at beta = 2 = 0.237061, sigma a^2 = -ln<W>/4 = 0.359859
+Ex 12.11: predicted acceptance at beta = 2: step 0.5: 0.8326, step pi: 0.3249
+Ex 12.13: sigma(E/N) = 0.5012; for an error of 1e-4: N = 2 tau sigma^2/1e-8 = 6.032e+07 sweeps
+Ex 12.14: V/(4 pi^2 beta) = 0.4053; with the exact <theta^2> = 0.2982: V <theta^2>/(4 pi^2) = 0.4835; exact <Q^2> = 0.4820
+Ex 12.15: Var(Q^2) = 0.381, tau = 34.9: N = 2 tau Var/(0.05 <Q^2>)^2 = 4.59e+04 sweeps
+Ex 12.17: SU(2): beta_0 = 7.3333, Delta beta to halve a = 0.2575
+Ex 12.19: d = 2, r = 1, m = -2: {-2.0: 1, 0.0: 2, 2.0: 1}
+
+Chapter 12 examples: 159 checks passed, 0 failed

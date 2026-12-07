@@ -1,0 +1,174 @@
+## 1.1 Natural Units
+### 1.1.1 Setting ħ = c = 1
+### 1.1.2 Compton Wavelengths and Cross Sections
+## 1.2 The Lorentz Group
+### 1.2.1 Four-Vectors and the Metric
+### 1.2.2 Boosts and Rapidity
+### 1.2.3 Rotations and the Thomas–Wigner Rotation
+## 1.3 Causality and the Light Cone
+### 1.3.1 Timelike, Lightlike, Spacelike
+### 1.3.2 Causality in Quantum Theory
+## 1.4 Why One Relativistic Particle Is Not Enough
+### 1.4.1 The Square Root and Its Price
+### 1.4.2 A Particle Outside Its Light Cone
+### 1.4.3 Localization and the Way Out
+## 2.1 Lagrangian Densities and the Field Equations
+### 2.1.1 From Particles to Fields
+### 2.1.2 The Klein–Gordon Field and Its Hamiltonian
+## 2.2 Klein–Gordon from Masses and Springs
+### 2.2.1 The Chain as a Discretized Field
+### 2.2.2 Normal Modes and the Lattice Dispersion Relation
+## 2.3 Noether's Theorem
+### 2.3.1 Symmetries and Conserved Currents
+### 2.3.2 Energy and Momentum: The Canonical Tensor
+### 2.3.3 The U(1) Charge of the Complex Field
+## 2.4 Noether on the Computer, and the Maxwell Field
+### 2.4.1 Exact Charge, Shadowed Energy
+### 2.4.2 The Maxwell Field and the Belinfante Tensor
+## 4.1 The Two-Point Function
+### 4.1.1 From the Mode Expansion to D(x − y)
+### 4.1.2 The Equal-Time Correlator
+### 4.1.3 Where It Fails: The Amplitude Outside the Light Cone
+## 4.2 The Commutator and Microcausality
+### 4.2.1 A c-Number Commutator
+### 4.2.2 Particles, Antiparticles and a Cancellation
+### 4.2.3 Inside the Light Cone: The Pauli–Jordan Function
+## 4.3 Green's Functions and the iε
+### 4.3.1 A Green's Function Needs a Boundary Condition
+### 4.3.2 Retarded, Feynman and Advanced
+### 4.3.3 Feynman's Reading and the Vacuum
+## 4.4 One Mode, Three Prescriptions, Numerically
+### 4.4.1 Exact Results at Finite ε
+### 4.4.2 Integrating Along the Real Axis
+## 3.1 From Oscillators to a Quantum Field
+### 3.1.1 One Oscillator, Then Many
+### 3.1.2 The Quantized Chain in a Fock Basis
+## 3.2 The Free Scalar Field as Operators
+### 3.2.1 The Mode Expansion of the Field
+### 3.2.2 Hamiltonian, Momentum and Time Evolution
+## 3.3 Fock Space and Particles
+### 3.3.1 The Vacuum and One-Particle States
+### 3.3.2 Many Particles and Bose Statistics
+## 3.4 The Vacuum Energy and the Casimir Effect
+### 3.4.1 The Infinite Zero-Point Energy and Normal Ordering
+### 3.4.2 The Casimir Energy in One Dimension
+### 3.4.3 A Lattice Regulator and Regulator Independence
+## 5.1 The Interaction Picture and the Dyson Series
+### 5.1.1 The Free Part and the Interaction
+### 5.1.2 The Dyson Series
+### 5.1.3 The Interacting Vacuum and the Gell-Mann–Low Formula
+## 5.2 Wick's Theorem
+### 5.2.1 Normal Ordering and Contractions
+### 5.2.2 The Theorem and Its Proof
+### 5.2.3 Counting Contractions
+## 5.3 Feynman Diagrams
+### 5.3.1 From Contractions to Pictures
+### 5.3.2 Symmetry Factors
+### 5.3.3 Connected Diagrams and Vacuum Bubbles
+## 5.4 Zero-Dimensional Field Theory and the Asymptotic Series
+### 5.4.1 A Field Theory on a Point
+### 5.4.2 Factorial Growth and Dyson's Argument
+### 5.4.3 Optimal Truncation and What Perturbation Theory Cannot See
+## 6.1 Asymptotic States and the S-Matrix
+### 6.1.1 In and Out States
+### 6.1.2 The S-Matrix and the Invariant Amplitude
+### 6.1.3 Unitarity and the Optical Theorem
+## 6.2 The LSZ Reduction Formula
+### 6.2.1 The Interacting Field and Its Pole
+### 6.2.2 The Reduction Formula
+### 6.2.3 What Contributes to M
+## 6.3 Rates: Phase Space and Cross Sections
+### 6.3.1 From the Amplitude to a Rate
+### 6.3.2 Two-Body Phase Space
+### 6.3.3 The CM Cross Section and Laboratory Units
+## 6.4 Mandelstam Variables and φ⁴ Scattering
+### 6.4.1 Mandelstam Invariants
+### 6.4.2 φ⁴ Scattering at Tree Level
+### 6.4.3 Identical Particles
+## 12.1 Hidden Symmetry
+### 12.1.1 Symmetric Laws, Asymmetric Ground States
+### 12.1.2 Expanding About the Vacuum
+### 12.1.3 Infinite Volume and the Choice of Vacuum
+## 12.2 Goldstone's Theorem
+### 12.2.1 The Theorem at Tree Level
+### 12.2.2 Goldstone Bosons in Nature
+## 12.3 The Higgs Mechanism
+### 12.3.1 Gauging the U(1)
+### 12.3.2 The Superconductor
+### 12.3.3 Where It Fails: The Goldstones Are Eaten
+## 12.4 Electroweak Symmetry Breaking at Tree Level
+### 12.4.1 The Higgs Doublet and Its Mass Matrix
+### 12.4.2 The Weinberg Angle, the Photon and ρ
+### 12.4.3 Numbers from Three Inputs
+## 7.1 Spinors and the Lorentz Group
+### 7.1.1 The Clifford Algebra and Its Representations
+### 7.1.2 The Spinor Representation of the Lorentz Group
+### 7.1.3 Rotations by 2π and Double-Valuedness
+## 7.2 The Dirac Lagrangian and Its Plane Waves
+### 7.2.1 The Lagrangian and the Hamiltonian
+### 7.2.2 Plane-Wave Spinors u and v
+### 7.2.3 Spin Sums and Completeness
+## 7.3 Traces and Discrete Symmetries
+### 7.3.1 The Trace Theorems
+### 7.3.2 Charge Conjugation, Parity and Chirality
+## 7.4 Quantizing the Dirac Field
+### 7.4.1 Mode Expansion and the Sign Problem
+### 7.4.2 A Dirac Sea You Can Diagonalize
+### 7.4.3 Spin, Statistics and Causality
+## 11.1 Where Loops Diverge
+### 11.1.1 Loops and Power Counting
+### 11.1.2 The Three Primitive Divergences
+## 11.2 Regularization
+### 11.2.1 Wick Rotation and a Hard Cutoff
+### 11.2.2 Dimensional Regularization
+## 11.3 Vacuum Polarization and the Running of α
+### 11.3.1 The Photon Self-Energy
+### 11.3.2 The Vacuum Polarization Function
+### 11.3.3 The Running Coupling
+## 11.4 The Vertex: g − 2 and Soft Photons
+### 11.4.1 The Anomalous Magnetic Moment
+### 11.4.2 Infrared Divergences
+## 10.1 Compton Kinematics and the Classical Limit
+### 10.1.1 The Compton Formula
+### 10.1.2 Thomson Scattering and the Classical Electron Radius
+## 10.2 The Klein–Nishina Formula
+### 10.2.1 The Two Diagrams
+### 10.2.2 Spin Sums and the Cross Section
+### 10.2.3 The Total Cross Section
+## 10.3 Mott Scattering
+### 10.3.1 Scattering off a Static Charge
+### 10.3.2 The Spin Factor
+## 10.4 Bhabha Scattering and Crossing
+### 10.4.1 Two Diagrams and a Fermi Sign
+### 10.4.2 The Squared Amplitude and Crossing
+### 10.4.3 Small Angles and Luminosity
+## 9.1 The Theory and Its Feynman Rules
+### 9.1.1 Minimal Coupling
+### 9.1.2 From Wick's Theorem to Feynman Rules
+### 9.1.3 Reading a Diagram
+## 9.2 Electron–Positron Annihilation into Muons: The Squared Amplitude
+### 9.2.1 One Diagram, Sixteen Amplitudes
+### 9.2.2 Spin Sums and Traces
+### 9.2.3 Three Methods, One Number
+## 9.3 The Cross Section, Helicity and Threshold
+### 9.3.1 The Cross Section
+### 9.3.2 Why 1 + cos²θ: Helicity
+### 9.3.3 Threshold
+## 9.4 Quarks, Colour and the R-Ratio
+### 9.4.1 The Parton-Model R
+### 9.4.2 Where Tree-Level QED Stops
+## 8.1 The Classical Maxwell Field
+### 8.1.1 Maxwell's Equations from a Lagrangian
+### 8.1.2 Gauge Invariance and Degrees of Freedom
+### 8.1.3 Minimal Coupling
+## 8.2 Quantizing the Photon in Coulomb Gauge
+### 8.2.1 Coulomb Gauge and Transverse Photons
+### 8.2.2 Mode Expansion and Fock Space
+## 8.3 Covariant Quantization
+### 8.3.1 Feynman Gauge and States of Negative Norm
+### 8.3.2 The Ward Identity
+### 8.3.3 The Photon Propagator
+## 8.4 The Casimir Effect
+### 8.4.1 Zero-Point Energy Between Plates
+### 8.4.2 Extracting the Finite Part
+### 8.4.3 The Casimir Force in the Laboratory

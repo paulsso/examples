@@ -1,0 +1,212 @@
+
+--- Example 8.1: The exact effective action against the classical one
+zero-dimensional phi^4, S = x^2/2 + lam x^4/24, lam = 1
+  hbar   phi    exact Gamma    S(phi)     S + (hbar/2) ln S''   residual
+   1.0   0.0     0.0845574   0.0000000     0.0000000        +8.456e-02
+   1.0   1.0     0.7771646   0.5416667     0.7443992        +3.277e-02
+   1.0   2.0     3.2183979   2.6666667     3.2159728        +2.425e-03
+   0.1   0.0     0.0011763   0.0000000     0.0000000        +1.176e-03
+   0.1   1.0     0.5622551   0.5416667     0.5619399        +3.152e-04
+   0.1   2.0     2.7216135   2.6666667     2.7215973        +1.624e-05
+
+--- Example 8.2: Taylor coefficients of Gamma are the 1PI vertices
+perturbative 1PI vertices at zero momentum (zero dimensions):
+  Gamma2(0) = 1 + 1/2 lam + (-5/12) lam^2 + ...
+  Gamma4(0) = lam + (-3/2) lam^2 + ...
+lam = 0.1:
+  Gamma''(0): second difference 1.0464886   1/<x^2> 1.0464885   two-loop series 1.0458333
+  Gamma''''(0): -<x^4>_c/<x^2>^4 0.0887237   series through lam^2, lam^3, lam^4: 0.0850000, 0.0902500, 0.0880000
+
+--- Example 8.3: Gamma'(phi) is the source
+phi    J from the Legendre transform   dGamma/dphi (central difference)   classical S'(phi)
+0.5    0.6790779                       0.6790779                          0.5208333
+1.0    1.4401131                       1.4401131                          1.1666667
+2.0    3.6581516                       3.6581516                          3.3333333
+
+--- Example 8.4: Tr ln on a lattice is a volume times a momentum sum
+periodic 6^4 lattice, A = -Lattice Laplacian + m^2 (lattice units)
+  m^2    (1/2V) ln det A     (1/2V) sum_p ln(m^2 + p_hat^2)
+  1.00   1.06939328          1.06939328
+  0.50   1.03622468          1.03622468
+  V1(m^2 = 1) - V1(m^2 = 0.5) per site: 0.0331686
+
+--- Example 8.5: The six-point vertex from the ring diagram
+lam = 1, m0 = 1: ring with three mass insertions, I3 = int d^4k/(2pi)^4 (k^2+m0^2)^-3 = 0.00316629
+  Gamma6(0) from the ring           = 0.04749430
+  Gamma6(0) from d^3 V1/d(m^2)^3    = 0.04749430
+  closed form 15 lam^3/(32 pi^2 m0^2) = 0.04749430
+
+--- Example 8.6: c = 3/2 from the d-dimensional integral
+dV1/dm^2 = (1/2) int d^dk/(2pi)^d 1/(k^2 + m^2), d = 4 - 2 eps, m^2 = 2, mu = 1
+    eps      (1/2) I1 minus its MS-bar pole
+    1e-02    -0.00219184
+    1e-03    -0.00196776
+    1e-04    -0.00194562
+  linear extrapolation to eps = 0: -0.00194317
+  limit (m^2/32 pi^2)(ln m^2 - 1) = -0.00194317;  slope of cw_one_loop = -0.00194317
+  integral of the slope from 0 to m^2: -0.00510946 = m^4 (ln m^2 - 3/2)/(64 pi^2) = -0.00510946
+
+--- Example 8.7: c = 5/6 for a gauge boson
+(d - 1) polarizations: per polarization, (d-1)/3 x (1/2) I1 minus the pole, m^2 = 2
+  eps = 1e-03: 0.00226352
+  eps = 1e-04: 0.00227705
+  linear extrapolation to eps = 0: 0.00227855
+  limit (m^2/32 pi^2)(ln m^2 - 1/3) = 0.00227855;  slope of cw_one_loop(c = 5/6) = 0.00227855
+
+--- Example 8.8: The cutoff potential in closed form
+V1 with |k| < Lambda: closed form against radial quadrature
+  Lambda =    10, m^2 = 1:  closed 65.2992707   quadrature 65.2992707
+  Lambda =    10, m^2 = 4:  closed 66.1623838   quadrature 66.1623838
+  Lambda =   100, m^2 = 1:  closed 1379003.52   quadrature 1379003.52
+
+--- Example 8.9: The third m^2-derivative does not know the regulator
+at m^2 = 1: MS-bar formula 0.00316629, cutoff integral (Lambda -> infinity) 0.00316629, 1/(32 pi^2) = 0.00316629
+  finite cutoff, (1/16 pi^2) int_0^Lambda 2k^3/(k^2 + 1)^3 dk against (1/32 pi^2) Lambda^4/(Lambda^2 + 1)^2:
+    Lambda =     3: 0.00256469   0.00256469
+    Lambda =    10: 0.00310390   0.00310390
+    Lambda =   100: 0.00316565   0.00316565
+
+--- Example 8.10: Cutoff minus MS-bar is a quadratic polynomial in m^2
+R = [V1_cut - V1_MSbar - a - b m^2]/m^4 at mu = 1, against c = (ln(mu^2/Lambda^2) + 1)/(64 pi^2):
+  Lambda    m^2    64 pi^2 R - ln(mu^2/Lambda^2)
+      10    0.5    0.99667290
+      10    2.0    0.98676561
+     100    0.5    0.99996667
+     100    2.0    0.99986668
+    1000    0.5    0.99999967
+    1000    2.0    0.99999867
+
+--- Example 8.11: Counting species with (-1)^F
+sum of (-1)^F n m^4 (GeV^4), with m_W = 80.37 GeV, m_Z = 91.1876 GeV, m_t = 172.5 GeV:
+  W+, W- (6 dof): 2.5034e+08   Z (3 dof): 2.0743e+08   top (12 dof): -1.0625e+10
+  total -1.0167e+10   top / gauge bosons = 23.21
+
+--- Example 8.12: Weighing the loops of scalar QED
+e = 0.302822, lam = 3e^4/(8 pi^2) = 3.1951e-04
+  coefficient of phi^4 ln phi^2: photon loop 3e^4/(64 pi^2) = 3.9939e-05
+  scalar loops (radial lam/2, Goldstone lam/6): (lam^2/4 + lam^2/36)/(64 pi^2) = 4.4893e-11
+  ratio scalar/photon = 1.124e-06
+
+--- Example 8.13: The minimum of massless scalar QED
+e = 0.302822, lam = 3.1951e-04, mu = 1
+  v = 3.302269, m_V^2 = e^2 v^2 = 1.000000, m_S^2 = V''(v) = 3.484232e-03
+  closed form (mu/e) exp(1/6 - 4 pi^2 lam/(9 e^4)) = 3.302269
+
+--- Example 8.14: One curve for every lambda
+V(phi)/v^4 at phi/v = 0.5, 1, 1.5, and B x^4 (ln x^2 - 1/2)
+  lam = 0.3 x 3e^4/(8 pi^2): v =   3.7109   -4.708487e-06  -1.996926e-05  +6.286659e-05
+  lam = 1.0 x 3e^4/(8 pi^2): v =   3.3023   -4.708487e-06  -1.996926e-05  +6.286659e-05
+  lam = 2.0 x 3e^4/(8 pi^2): v =   2.7953   -4.708487e-06  -1.996926e-05  +6.286659e-05
+  B x^4 (ln x^2 - 1/2):                  -4.708487e-06  -1.996926e-05  +6.286659e-05
+
+--- Example 8.15: The light scalar
+  m_S^2/m_V^2 = 3.484232e-03, 3 alpha/(2 pi) = 3.484229e-03, m_S/m_V = 0.05903
+   e        lam/(3e^4/8pi^2)    v           m_S^2/m_V^2     3e^2/(8 pi^2)
+  0.1000    0.3                    11.2374   3.799548e-04    3.799544e-04
+  0.1000    1.0                    10.0000   3.799548e-04    3.799544e-04
+  0.3028    0.3                     3.7109   3.484232e-03    3.484229e-03
+  0.3028    1.0                     3.3023   3.484232e-03    3.484229e-03
+  0.6000    0.3                     1.8729   1.367837e-02    1.367836e-02
+  0.6000    1.0                     1.6667   1.367837e-02    1.367836e-02
+
+--- Example 8.16: Tree term against loop term at the minimum
+  tree lam v^4/24 = 1.583143e-03, loop = -3.957859e-03, ratio tree/loop = -0.400000
+  V(v) = -2.374715e-03 = -B v^4/2 = -2.374715e-03
+  lam = 0.3 x 3e^4/(8 pi^2): tree/loop = -0.166667, -(lam/24)/(B/2 + lam/24) = -0.166667
+  lam = 2.0 x 3e^4/(8 pi^2): tree/loop = -0.571429, -(lam/24)/(B/2 + lam/24) = -0.571429
+
+--- Example 8.17: The effective potential knows the beta function
+massless O(N) phi^4, V = lam (phi^2)^2/24 + one loop; beta from mu dV/dmu = 0 at phi = 1
+  N = 1: beta from V1 = 0.00474943   phi4_beta_one_loop = 0.00474943   (N+8) lam^2/(48 pi^2) = 0.00474943
+  N = 2: beta from V1 = 0.00527714   phi4_beta_one_loop = 0.00527714   (N+8) lam^2/(48 pi^2) = 0.00527714
+  N = 4: beta from V1 = 0.00633257   phi4_beta_one_loop = 0.00633257   (N+8) lam^2/(48 pi^2) = 0.00633257
+
+--- Example 8.18: Changing mu moves lambda, not the vacuum
+scalar QED: mu dlam/dmu = 9 e^4/(4 pi^2) = 1.9170e-03 (e^4 term)
+  mu = 0.5: lam(mu) = -1.009289e-03   v = 3.302269   m_S^2 = 3.484232e-03
+  mu = 1.0: lam(mu) = 3.195081e-04   v = 3.302269   m_S^2 = 3.484232e-03
+  mu = 2.0: lam(mu) = 1.648305e-03   v = 3.302269   m_S^2 = 3.484232e-03
+
+--- Example 8.19: The minimum sits where the running quartic has turned negative
+  lam_eff(phi) = 24 V/phi^4: at phi = v: -4.792622e-04 = -12 B = -4.792622e-04
+  V(phi0) = 0 at phi0 = 4.240197;  v/phi0 = 0.778801,  exp(-1/4) = 0.778801
+
+--- Example 8.20: Pure phi^4: a minimum outside perturbation theory
+massless phi^4 at one loop: ln(lam v^2/(2 mu^2)) = 1 - 32 pi^2/(3 lam) at the would-be minimum
+   lam    log at minimum     (3 lam/16 pi^2) x log   ln(v/mu)       lam(mu = v), one-loop running
+   0.1     -1051.7578        -1.998100          -524.3810     0.050095
+   0.5      -209.5516        -1.990501          -104.0826     0.251425
+   1.0      -104.2758        -1.981002           -51.7913     0.504053
+
+--- Example 8.21: Variances make W convex and Gamma convex
+N = 10, phi_c = 0.3: J = 0.355037
+  W''(J): second difference 0.7942703   variance <phi^2> - <phi>^2 0.7942704
+  Gamma''/N: second difference of Gamma/N 0.1259017   1/(N W'') 0.1259017   module 0.1259017
+
+--- Example 8.22: The exact Gamma of a double well
+s(phi) = -phi^2/2 + phi^4/4 (classical s: 0 at phi = 0, -0.109375 at 0.5; s''(0) = -1)
+  N =   1: Gamma(0)/N = -1.362293, Gamma(0.5)/N = -1.239499, Gamma''(0)/N = 0.959880
+  N =  10: Gamma(0)/N = -0.271933, Gamma(0.5)/N = -0.256934, Gamma''(0)/N = 0.114763
+  N = 100: Gamma(0)/N = -0.239708, Gamma(0.5)/N = -0.238386, Gamma''(0)/N = 0.010104
+  N = 10: min Gamma''/N over phi_c in [-0.9, 0.9] = 0.114763
+  N x Gamma''(0)/N = 0.9599, 1.1476, 1.0104  (-> 1)
+  gap Gamma(0.5) - Gamma(0): 0.1228, 0.1500, 0.1322
+
+--- Example 8.23: Two saddles and the Laplace estimate
+   N      exact Gamma(0)/N    Laplace -1/4 - (ln 2 + ln(pi/N)/2)/N    difference     -3/(4 N^2)
+    100   -0.2397076           -0.2396293                         -7.828e-05     -7.500e-05
+   1000   -0.2478124           -0.2478116                         -7.530e-07     -7.500e-07
+
+--- Example 8.24: A mixture of two vacua
+phi_c = 0.5: J -> artanh(phi_c) = 0.549306, weight in the right well -> (1 + phi_c)/2 = 0.75
+N Gamma gap -> mixing entropy (1+p)/2 ln(1+p) + (1-p)/2 ln(1-p) = 0.130812
+     N        J          weight phi > 0    Gamma(0.5) - Gamma(0)
+     10    0.629009    0.753378          0.149990
+    100    0.555002    0.750512          0.132174
+   1000    0.549854    0.750050          0.130943
+
+--- Example 8.25: The one-loop Gamma is complex where s'' < 0
+phi = 0, N = 10: one-loop Gamma/N = 0.023235 + 0.157080i   exact -0.271933
+phi = 1.2, N =  10: one-loop -0.118366 (imaginary part 0)   exact -0.118921   difference -5.55e-04
+phi = 1.2, N = 100: one-loop -0.181764 (imaginary part 0)   exact -0.181769   difference -5.04e-06
+
+--- Example 8.26: Im V1 counts the unstable modes
+m^2(phi) = -1: Im V1 = 0.00497359   (pi/2) x (modes with k^2 < |m^2|) = 0.00497359   m^4/(64 pi) = 0.00497359
+  gauge-boson c = 5/6: Im V1 = 0.00497359;  decay rate per volume 2|Im V1| = 0.00994718
+
+--- Example 8.27: The Hessian of V_eff at the scalar-QED minimum
+Hessian at (v, 0), in units of m_S^2:
+  [[+0.999999, +0.000000], [+0.000000, +0.000000]]
+  eigenvalues 0 m_S^2 (to 1e-5) and 1.00000 m_S^2
+
+--- Example 8.28: The zero mode points along T v
+vacuum at angle theta = 0.7: (phi1, phi2) = (2.525714, 2.127380)
+  eigenvalues/m_S^2: +1.3e-08, 1.00000;  |<zero mode, T v/|T v|>| = 1.00000000
+
+--- Example 8.29: Counting broken generators of O(N)
+   N   generators   rank of {T v}   zero eigenvalues of the Hessian at (v, 0, ..., 0)
+   2       1            1            1
+   3       3            2            2
+   4       6            3            3
+   5      10            4            4
+
+--- Example 8.30: Degrees of freedom and the depth of the vacuum
+  symmetric phase: complex scalar (2) + massless photon (2) = 4
+  broken phase:    real scalar (1) + massive vector (3)     = 4
+  m_V = e v = 1.000000 mu;  V(v) = -2.374715e-03 = -3/(128 pi^2) mu^4 = -2.374715e-03
+
+--- Exercise answers
+e = 1: m_S^2/m_V^2 = 0.037995
+N = 1000: exact -0.247812, Laplace -0.247812, difference -7.53e-07
+O(4): 3 zero eigenvalues
+Gamma8(0): ring -0.332460, V1 -0.332460, -105/(32 pi^2) = -0.332460
+1% cutoff: Lambda/m = 14.09, Lambda^2/m^2 = 198.5
+lam = 0: v = 3.901169
+(N+8)/(48 pi^2) at N = 4: 0.025330
+N = 100: N Gamma''(0)/N = 1.0104, 1 + 1/N = 1.0100
+mixing entropy at 0.9: 0.494632; at 1: ln 2 = 0.693
+decay rate at m^2 = -4: 0.159155
+angular eigenvalue at 0.9 v: -0.085342 m_S^2, closed form -0.085342
+e = 1: m_S/m_V = 0.195
+
+Chapter 8 examples: 172 checks passed, 0 failed
