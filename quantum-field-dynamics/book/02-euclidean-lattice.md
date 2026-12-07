@@ -2,11 +2,11 @@
 
 [Chapter 1](01-path-integrals.md) built the path integral of a field and found its weak point at once: every mode of a Minkowski path integral contributes a factor `∫dx e^{iax²/2}` whose integrand has modulus 1 everywhere, so it converges only through cancellation, and an infinite product of such factors defines nothing. This chapter turns the time axis through 90° in the complex plane before doing any integral. After the turn, the oscillating weight `e^{iS}` becomes a real, damped weight `e^{−S_E}`. A path integral with a real positive weight is a probability distribution, and a field theory with such a weight is a problem in classical statistical mechanics. That identification is the subject of the chapter, and the rest of the book stands on it: the renormalization group of [Chapter 6](06-renormalization-group.md) is a statement about coarse-graining a statistical system, the critical phenomena of [Chapter 7](07-critical-phenomena.md) are field theories in disguise, and the lattice simulations of [Chapter 12](12-lattice-field-theory.md) compute quantum field theory by sampling a Boltzmann distribution.
 
-Sub chapter 2.1 makes the Wick rotation precise and fixes the Euclidean conventions. Sub chapter 2.2 builds the dictionary between quantum and statistical physics: traces are periodic path integrals, temperature is a length of imaginary time, a mass is an inverse correlation length. Sub chapter 2.3 solves the free field on a one-dimensional lattice exactly and finds that the mass in the lattice action is not the mass a correlator measures. Sub chapter 2.4 recovers the Hamiltonian from the transfer matrix, which is how a Euclidean theory remembers that it came from a quantum one.
+[Sub chapter 2.1](#21-the-wick-rotation) makes the Wick rotation precise and fixes the Euclidean conventions. [Sub chapter 2.2](#22-quantum-theory-as-statistical-mechanics) builds the dictionary between quantum and statistical physics: traces are periodic path integrals, temperature is a length of imaginary time, a mass is an inverse correlation length. [Sub chapter 2.3](#23-the-free-field-on-a-lattice) solves the free field on a one-dimensional lattice exactly and finds that the mass in the lattice action is not the mass a correlator measures. [Sub chapter 2.4](#24-transfer-matrices-and-reflection-positivity) recovers the Hamiltonian from the transfer matrix, which is how a Euclidean theory remembers that it came from a quantum one.
 
 After the chapter you will be able to say when the rotation is allowed, evaluate a partition function as a determinant, compute the lattice propagator by residues and read a mass off a correlator, explain why the bare mass must be tuned with the spacing, and build a transfer matrix for the oscillator and the Ising chain alike. The single most useful sentence of the chapter is this one: *a quantum field theory in `d` spacetime dimensions at temperature `T` is a classical statistical system in `d` dimensions, one of which has length `1/T`.*
 
-Units are natural, `ħ = c = 1`, and `k_B = 1` where a temperature appears. From §2.1.2 on, the signature is Euclidean (metric `δ_μν`) unless a line says otherwise. Lattice quantities are in lattice units unless stated. The notebook `notebooks/ch02-euclidean-lattice.ipynb` plots the propagators, effective masses, mass shift and free energy described below; the program `book/examples/ch02.py` prints and checks every number quoted in the examples.
+Units are natural, `ħ = c = 1`, and `k_B = 1` where a temperature appears. From [§2.1.2](#212-euclidean-conventions-and-schwinger-functions) on, the signature is Euclidean (metric `δ_μν`) unless a line says otherwise. Lattice quantities are in lattice units unless stated. The notebook `notebooks/ch02-euclidean-lattice.ipynb` plots the propagators, effective masses, mass shift and free energy described below; the program `book/examples/ch02.py` prints and checks every number quoted in the examples.
 
 ## 2.1 The Wick Rotation
 
@@ -46,7 +46,7 @@ I = int exp(i x^2/2) dx along the ray x = e^(i theta) s:
   at theta = pi/4 the integrand is e^(i pi/4) e^(-s^2/2): integral/e^(i pi/4) = 2.50662827
 ```
 
-Every ray gives the same number to eight decimals. On the real axis the integral converges only conditionally (§1.3.3 found a truncation error falling as slowly as `2/L`); any positive angle makes it absolutely convergent. The rotation does not change the answer, only how hard it is to get. Picture the integrand as an arrow: on the real axis it has unit length and spins, and the sum survives only by near-perfect cancellation; on the ray at `π/4` the arrows shrink and all point the same way.
+Every ray gives the same number to eight decimals. On the real axis the integral converges only conditionally ([§1.3.3](01-path-integrals.md#133-where-it-fails-the-minkowski-integral-oscillates) found a truncation error falling as slowly as `2/L`); any positive angle makes it absolutely convergent. The rotation does not change the answer, only how hard it is to get. Picture the integrand as an arrow: on the real axis it has unit length and spins, and the sum survives only by near-perfect cancellation; on the ray at `π/4` the arrows shrink and all point the same way.
 
 #### The iε Chooses the Direction
 
@@ -181,7 +181,7 @@ At `m = 0`, substitute `u = r²/(4s)`: `∫_0^∞ ds (4πs)^{−2} e^{−r²/4s}
 
 <details><summary>Answer</summary>
 
-With a Hilbert space, `G(τ) = Σ w_n e^{−(E_n−E₀)τ}` with `w_n ≥ 0` cannot increase. Either the box is periodic and `G` is turning back up past the middle (§2.3.2), or some weights are negative: the action violates reflection positivity.
+With a Hilbert space, `G(τ) = Σ w_n e^{−(E_n−E₀)τ}` with `w_n ≥ 0` cannot increase. Either the box is periodic and `G` is turning back up past the middle ([§2.3.2](#232-correlation-length-and-the-continuum-limit)), or some weights are negative: the action violates reflection positivity.
 
 </details>
 
@@ -221,7 +221,7 @@ omega = 1, beta = 2: Z = 1/(2 sinh(beta/2)) = 0.42545906
   leading error (beta a^2/48) cosh(beta/2)/(2 sinh^2(beta/2)) at N = 64: +2.2731e-05
 ```
 
-The determinant matches the lattice closed form, and both approach `Z` with an error that falls by 4 per halving of `a`. The lattice replaces `βω/2` by `Nm̂/2 = (β/2)(m̂/a)`, and §2.3.3 shows that `m̂/a = ω(1 − ω²a²/24 + …)`. Differentiating `Z(x) = 1/(2 sinh x)` gives `Z_N − Z = βa² cosh(β/2)/(96 sinh²(β/2))` at leading order, which is `2.2731 × 10⁻⁵` at `N = 64` against the measured `2.2730 × 10⁻⁵`.
+The determinant matches the lattice closed form, and both approach `Z` with an error that falls by 4 per halving of `a`. The lattice replaces `βω/2` by `Nm̂/2 = (β/2)(m̂/a)`, and [§2.3.3](#233-where-it-fails-the-lattice-mass-is-not-the-bare-mass) shows that `m̂/a = ω(1 − ω²a²/24 + …)`. Differentiating `Z(x) = 1/(2 sinh x)` gives `Z_N − Z = βa² cosh(β/2)/(96 sinh²(β/2))` at leading order, which is `2.2731 × 10⁻⁵` at `N = 64` against the measured `2.2730 × 10⁻⁵`.
 
 #### Bosons Periodic, Fermions Antiperiodic
 
@@ -336,7 +336,7 @@ A mass term pulls the walk back towards zero. Because the action couples only ne
 
     φ_{n+1} = ρ φ_n + η_n,     ρ = e^{−m̂},     η_n Gaussian with variance σ²(1 − ρ²),
 
-whose covariance is `⟨φ_jφ_{j+n}⟩ = σ²ρ^{|n|}`. Matching to the lattice propagator of §2.3.1, `a e^{−m̂|n|}/(2 sinh m̂)`, fixes `σ² = a/(2 sinh m̂)`. In the continuum limit this is the Ornstein–Uhlenbeck process: the Euclidean free field in one dimension has the statistics of the velocity of a pollen grain in water.
+whose covariance is `⟨φ_jφ_{j+n}⟩ = σ²ρ^{|n|}`. Matching to the lattice propagator of [§2.3.1](#231-the-lattice-action-and-its-propagator), `a e^{−m̂|n|}/(2 sinh m̂)`, fixes `σ² = a/(2 sinh m̂)`. In the continuum limit this is the Ornstein–Uhlenbeck process: the Euclidean free field in one dimension has the statistics of the velocity of a pollen grain in water.
 
 **Example 2.9** (Sampling the lattice field as a Markov chain). The program generates 100 seeded chains of 20 000 steps (`m = 1`, `a = 0.5`), each started from the stationary distribution, and averages `φ_jφ_{j+n}` along each chain; the error bar is the spread of the chain averages over `√100`:
 
@@ -699,11 +699,11 @@ From the cross term, `μω = sinh(ωa)`, so `μω/(2π sinh ωa) = 1/(2π)` and 
 
 </details>
 
-**Exercise 2.19.** Show that on a ring of `N` sites, the finite-`N` formula `G(n) = Tr(T^{N−n}φT^nφ)/Tr T^N` contains terms `(λ_k/λ₀)^{N−n}` as well as `(λ_k/λ₀)^n`. Which feature of §2.3.2 do they produce?
+**Exercise 2.19.** Show that on a ring of `N` sites, the finite-`N` formula `G(n) = Tr(T^{N−n}φT^nφ)/Tr T^N` contains terms `(λ_k/λ₀)^{N−n}` as well as `(λ_k/λ₀)^n`. Which feature of [§2.3.2](#232-correlation-length-and-the-continuum-limit) do they produce?
 
 <details><summary>Answer</summary>
 
-`Tr(T^{N−n}φT^nφ) = Σ_{j,k} λ_j^{N−n} λ_k^n |⟨j|φ|k⟩|²`. The `(j, k) = (0, 1)` term decays with `n`; the `(1, 0)` term, `λ₁^{N−n}λ₀^n`, decays with `N − n`. These are the images of §2.3.2, which produce the cosh form and the drop of the effective mass near `N/2`.
+`Tr(T^{N−n}φT^nφ) = Σ_{j,k} λ_j^{N−n} λ_k^n |⟨j|φ|k⟩|²`. The `(j, k) = (0, 1)` term decays with `n`; the `(1, 0)` term, `λ₁^{N−n}λ₀^n`, decays with `N − n`. These are the images of [§2.3.2](#232-correlation-length-and-the-continuum-limit), which produce the cosh form and the drop of the effective mass near `N/2`.
 
 </details>
 
@@ -711,7 +711,7 @@ From the cross term, `μω = sinh(ωa)`, so `μω/(2π sinh ωa) = 1/(2π)` and 
 
 #### One Partition Function, Three Ways
 
-With the measure `Π_n dφ_n/√(2π)` the lattice path integral can be evaluated three ways: as `det(−Δ + M²)^{−1/2} = 1/(2 sinh(Nm̂/2))` (§2.2.1), as `Σ_k e^{−Nm̂(k + ½)}` from the trace, and as the thermal `1/(2 sinh(βω/2))` of an oscillator with `ω = m̂/a` at `β = Na`.
+With the measure `Π_n dφ_n/√(2π)` the lattice path integral can be evaluated three ways: as `det(−Δ + M²)^{−1/2} = 1/(2 sinh(Nm̂/2))` ([§2.2.1](#221-partition-functions-as-periodic-paths)), as `Σ_k e^{−Nm̂(k + ½)}` from the trace, and as the thermal `1/(2 sinh(βω/2))` of an oscillator with `ω = m̂/a` at `β = Na`.
 
 **Example 2.19** (One partition function, three ways). For `N = 16`, `m = 1`, `a = 0.5`, the program computes `ln Z` from `lattice_log_partition_1d` (a determinant), from the trace of `T^N` with the grid eigenvalues, and from the thermal formula:
 
@@ -770,7 +770,7 @@ K = 1: T = [[e^K, e^-K], [e^-K, e^K]], eigenvalues 3.0861613, 2.3504024
   xi = 1/ln(lambda0/lambda1) = 3.6718609 sites = 1/ln coth K = 3.6718609
 ```
 
-The trace reproduces the brute-force sum, and the ring correlator shows the same images as the free field's cosh form. The correlation length, `3.67` sites at `K = 1`, is finite at every `K` because `2 sinh K < 2 cosh K`: the gap never closes, and the one-dimensional Ising model has **no phase transition**. In two dimensions the row-to-row transfer matrix that Onsager (1944) diagonalized has a gap that closes at a finite `K_c`; [§7.3.1](07-critical-phenomena.md#731-exact-decimation-of-the-ising-chain) decimates this chain, and Chapters 7 and 12 follow the two-dimensional story from the computational-physics book, §10.3.2.
+The trace reproduces the brute-force sum, and the ring correlator shows the same images as the free field's cosh form. The correlation length, `3.67` sites at `K = 1`, is finite at every `K` because `2 sinh K < 2 cosh K`: the gap never closes, and the one-dimensional Ising model has **no phase transition**. In two dimensions the row-to-row transfer matrix that Onsager (1944) diagonalized has a gap that closes at a finite `K_c`; [§7.3.1](07-critical-phenomena.md#731-exact-decimation-of-the-ising-chain) decimates this chain, and Chapters [7](07-critical-phenomena.md) and [12](12-lattice-field-theory.md) follow the two-dimensional story from the computational-physics book, §10.3.2.
 
 #### Exercises
 
@@ -831,11 +831,11 @@ Under link reflection `s₁` maps to `s₀`, and `⟨s₀s₁⟩ = −0.462 < 0`
 
 #### Improved Actions and Their Ghosts
 
-A tempting remedy for the `O(a²)` errors of §2.3.3 is the five-point derivative
+A tempting remedy for the `O(a²)` errors of [§2.3.3](#233-where-it-fails-the-lattice-mass-is-not-the-bare-mass) is the five-point derivative
 
     −Δ_imp φ_n = (φ_{n+2} − 16φ_{n+1} + 30φ_n − 16φ_{n−1} + φ_{n−2})/12
 
-approximates `−∂²` with an `O(a⁴)` error instead of `O(a²)`. Its symbol is `(1 − cos k)(7 − cos k)/3`, which agrees with `k²` to order `k⁴`. But the action now couples next-nearest neighbours. In terms of `c = cos k` the propagator is `3/((c − c₁)(c − c₂))` with `c₁,₂ = 4 ∓ √(9 − 3M²)`. Partial fractions and the integral `∫dk/2π e^{ikn}/(cosh E − cos k) = e^{−E|n|}/sinh E` give
+which approximates `−∂²` with an `O(a⁴)` error instead of `O(a²)`. Its symbol is `(1 − cos k)(7 − cos k)/3`, which agrees with `k²` to order `k⁴`. But the action now couples next-nearest neighbours. In terms of `c = cos k` the propagator is `3/((c − c₁)(c − c₂))` with `c₁,₂ = 4 ∓ √(9 − 3M²)`. Partial fractions and the integral `∫dk/2π e^{ikn}/(cosh E − cos k) = e^{−E|n|}/sinh E` give
 
     G(n) = w₁ e^{−E₁|n|} + w₂ e^{−E₂|n|},   cosh E_i = c_i,   w₁ = 3/((c₂ − c₁) sinh E₁) > 0,   w₂ = −3/((c₂ − c₁) sinh E₂) < 0.
 

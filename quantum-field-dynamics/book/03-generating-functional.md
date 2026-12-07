@@ -926,7 +926,7 @@ At `φ = 0`, where the effective coupling is 1, two loops give `0.125` against `
 
 <details><summary>Answer</summary>
 
-Each loop order resums all orders of `λ`, and the fluctuations about `φ` feel `λ/(1 + λφ²/2)²`, which falls like `φ⁻⁴`. The series of `Z` has the fixed parameter `λ = 1`; its smallest term, about `e^{−3/2}/√π ≈ 0.13`, sets a floor of order 10%.
+Each loop order resums all orders of `λ`, and the fluctuations about `φ` feel `λ/(1 + λφ²/2)²`, which falls like `φ⁻⁴`. The series of `Z` has the fixed parameter `λ = 1`; its smallest term, `|c₂| = 0.091` (the estimate `e^{−N*}/√(πN*)` with `N* = 3/2` gives 0.10), sets a floor of order 10%.
 
 </details>
 

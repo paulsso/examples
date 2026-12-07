@@ -6,7 +6,7 @@ Four ideas carry the chapter. *Power counting* reads the degree of divergence of
 
 After this chapter you will be able to power-count any diagram, evaluate and subtract the one-loop bubble in several schemes, compute it at nonzero momentum in closed form, and explain why gauge theories are regulated dimensionally. [Chapter 5](05-phi4-renormalization.md) turns the divergent pieces into counterterms and the finite pieces into the running of the coupling.
 
-The conventions are those of [§2.1.2](02-euclidean-lattice.md#212-euclidean-conventions-and-schwinger-functions): natural units `ħ = c = 1`, the Euclidean signature throughout, so that `k² ≥ 0` and the propagator is `1/(k² + m²)`, and the coupling `λφ⁴/4!`. Minkowski loop integrals reach this form by the Wick rotation of the quantum field theory book, §11.2.1. In this chapter dimensional regularization uses `d = 4 − 2ε`; from [Chapter 5](05-phi4-renormalization.md) on the book writes `d = 4 − ε`, as Peskin and Schroeder (1995) do, which turns the pole `1/ε` into `2/ε`. The course functions are in the chapter-4 block of `qfd.py`, the notebook `notebooks/ch04-loops-regularization.ipynb` draws the plots described here in words, and the program `book/examples/ch04.py` prints and checks every number quoted below.
+The conventions are those of [§2.1.2](02-euclidean-lattice.md#212-euclidean-conventions-and-schwinger-functions): natural units `ħ = c = 1`, the Euclidean signature throughout, so that `k² ≥ 0` and the propagator is `1/(k² + m²)`, and the coupling `λφ⁴/4!`. Minkowski loop integrals reach this form by the Wick rotation of the quantum field theory book, §11.2.1. In this chapter dimensional regularization uses `d = 4 − 2ε`; from [Chapter 5](05-phi4-renormalization.md) on the book writes `d = 4 − ε`, as Peskin and Schroeder (1995) do (except [Chapter 8](08-effective-potential.md), which keeps this chapter's `d = 4 − 2ε`), which turns the pole `1/ε` into `2/ε`. The course functions are in the chapter-4 block of `qfd.py`, the notebook `notebooks/ch04-loops-regularization.ipynb` draws the plots described here in words, and the program `book/examples/ch04.py` prints and checks every number quoted below.
 
 ## 4.1 Power Counting
 
@@ -522,7 +522,7 @@ The full integral grows like `1/(16π²ε)`, while the remainder converges to 0.
 
 </details>
 
-**Exercise 4.14.** From [Chapter 5](05-phi4-renormalization.md) on the book writes `d = 4 − ε′`. Rewrite the bubble's expansion in that convention.
+**Exercise 4.14.** From [Chapter 5](05-phi4-renormalization.md) on (except in [Chapter 8](08-effective-potential.md)) the book writes `d = 4 − ε′`. Rewrite the bubble's expansion in that convention.
 
 <details><summary>Answer</summary>
 
@@ -711,7 +711,7 @@ All three agree to ten digits. At `p = 2m` the result is exactly `1/32` (`arctan
 
 #### Surface Terms
 
-The shift is innocent for a convergent integral and in dimensional regularization, which is translation invariant by construction. With a cutoff, a ball centred on the origin is not a ball centred on `(1 − x)p`, and if the integrand falls slowly enough the sliver between the two balls contributes a finite amount however large `Λ` is. Gauss's theorem makes this precise. For a vector integrand `f_ν(k)`, shifting by `a` changes the integral by `a_μ ∮ dS_μ f_ν` over the sphere at infinity, to first order in `a`. For a logarithmically divergent integrand, `f ~ k⁻⁴`, the sphere's area `k³` loses to the integrand and the surface term vanishes like `1/Λ²`. For a linearly divergent one, `f_ν = k_ν/(k² + m²)² ~ k⁻³`, it does not: with `⟨n_μn_ν⟩ = δ_μν/4` over the sphere (Example 4.25), it equals `a_ν(2π²/4)/(2π)⁴ = a_ν/(32π²)`. The same surface term, in the fermion triangle, is the origin of the chiral anomaly of Chapter 11.
+The shift is innocent for a convergent integral and in dimensional regularization, which is translation invariant by construction. With a cutoff, a ball centred on the origin is not a ball centred on `(1 − x)p`, and if the integrand falls slowly enough the sliver between the two balls contributes a finite amount however large `Λ` is. Gauss's theorem makes this precise. For a vector integrand `f_ν(k)`, shifting by `a` changes the integral by `a_μ ∮ dS_μ f_ν` over the sphere at infinity, to first order in `a`. For a logarithmically divergent integrand, `f ~ k⁻⁴`, the sphere's area `k³` loses to the integrand and the surface term vanishes like `1/Λ²`. For a linearly divergent one, `f_ν = k_ν/(k² + m²)² ~ k⁻³`, it does not: with `⟨n_μn_ν⟩ = δ_μν/4` over the sphere (Example 4.25), it equals `a_ν(2π²/4)/(2π)⁴ = a_ν/(32π²)`. The same surface term, in the fermion triangle, is the origin of the chiral anomaly of [§11.1.1](11-anomalies-instantons.md#1111-two-currents-and-one-triangle).
 
 **Example 4.21** (A shift that leaves a surface term). The program integrates over the ball `|k| < Λ`, in hyperspherical coordinates, the shifted `g_ν(k + a)` with `g_ν = k_ν/(k² + 1)²` (`D = 1`; unshifted it integrates to zero) and the shifted bubble integrand `h = 1/(k² + 1)²` (`D = 0`):
 

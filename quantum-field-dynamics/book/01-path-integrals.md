@@ -270,7 +270,7 @@ which you can check by expanding the right side and using `Aᵀ = A`. Shift to `
 
     ∫dᴺy e^{−½yᵀAy} = Π_i ∫dz_i e^{−½λ_i z_i²} = Π_i √(2π/λ_i) = (2π)^{N/2} (det A)^{−1/2}.
 
-Positive definiteness, `λ_i > 0` for all `i`, is exactly what makes each factor converge. A negative eigenvalue, such as a mass term with the wrong sign produces, makes the integral diverge, and [Chapter 8](08-effective-potential.md) expands around the true minima instead. A zero eigenvalue, such as the constant mode of a massless field on a periodic lattice, makes it infinite and leaves `A` without an inverse; gauge fields ([Chapter 9](09-gauge-theories.md)) and instantons (Chapter 11) have such zero modes, and they must be separated out before the Gaussian formula applies. The picture is a ball shaken in an `N`-dimensional valley: along each principal axis the valley has its own stiffness `λ_i`, the fluctuation along that axis has variance `1/λ_i`, and `(det A)^{−1/2}` is the product of the widths, the volume the fluctuations explore.
+Positive definiteness, `λ_i > 0` for all `i`, is exactly what makes each factor converge. A negative eigenvalue, such as a mass term with the wrong sign produces, makes the integral diverge, and [Chapter 8](08-effective-potential.md) expands around the true minima instead. A zero eigenvalue, such as the constant mode of a massless field on a periodic lattice, makes it infinite and leaves `A` without an inverse; gauge fields ([Chapter 9](09-gauge-theories.md)) and instantons ([Chapter 11](11-anomalies-instantons.md#1132-the-dilute-instanton-gas)) have such zero modes, and they must be separated out before the Gaussian formula applies. The picture is a ball shaken in an `N`-dimensional valley: along each principal axis the valley has its own stiffness `λ_i`, the fluctuation along that axis has variance `1/λ_i`, and `(det A)^{−1/2}` is the product of the widths, the volume the fluctuations explore.
 
 **Example 1.7** (Three variables: the course's worked example). For
 
@@ -741,7 +741,7 @@ What should `∫dθ f(θ)` mean? Only two integrals need defining, `∫dθ 1` an
 
 Integration picks out the coefficient of `θ`, which is what differentiation does: `∂/∂θ (a + bθ) = b`. For several variables, `∫dθ_i` acts from the left after `θ_i` has been moved to the front of each monomial, with the corresponding sign. The rule that makes fermions different from bosons follows. Under a rescaling `θ = cθ′`,
 
-    ∫dθ f(θ) = ∫dθ (a + bcθ′) → bc,  so  dθ = (1/c) dθ′,
+    ∫dθ f(θ) = b,  ∫dθ′ (a + bcθ′) = bc,  so  dθ = (1/c) dθ′,
 
 the measure transforms with the *inverse* of the Jacobian, the opposite of an ordinary integral, where `dx = c dx′`. That inversion is why a Grassmann Gaussian will produce `det A` instead of `1/det A`.
 
@@ -852,7 +852,7 @@ a sum over the pairings of four indices with the sign of each pairing as a permu
   Pf^2 = 64.000000   det A = 64.000000
 ```
 
-The Pfaffian is `1·6 − 2·5 + 3·4 = 8`, and its square is `det A = 64`. The Pfaffian carries a sign that the determinant loses. Witten's global SU(2) anomaly, which Chapter 11 meets as the requirement that the number of fermion doublets be even, is an ambiguity in exactly such a sign.
+The Pfaffian is `1·6 − 2·5 + 3·4 = 8`, and its square is `det A = 64`. The Pfaffian carries a sign that the determinant loses. Witten's global SU(2) anomaly, which [Chapter 11](11-anomalies-instantons.md#1122-gauge-anomalies-must-cancel) meets as the requirement that the number of fermion doublets be even, is an ambiguity in exactly such a sign.
 
 #### Exercises
 

@@ -842,7 +842,13 @@ print("Ex: Gamma(0) at lam = 1: exact %.6f, two loops %.6f, three loops lam/8 - 
 print("Ex: Im Z(-0.05 + i0) = %.4e" % (-z_bessel(0.05) * math.exp(-30) / math.sqrt(2)))
 CHECK_CLOSE(-z_bessel(0.05) * math.exp(-30) / math.sqrt(2) / (-math.exp(-30) / math.sqrt(2)), z_bessel(0.05), 1e-15, "identity")
 # Ex: smallest term at lam = 1 and at lam = 0.05
-CHECK(0.1 < math.exp(-1.5) / math.sqrt(math.pi) < 0.13, "e^(-3/2)/sqrt(pi) ~ 10%")
+terms1 = [abs(float(qfd.zero_dim_series(4)["Z"][k])) for k in range(4)]
+est1 = math.exp(-1.5) / math.sqrt(1.5 * math.pi)
+print("Ex: lam = 1, |c_n| for n = 0..3: %s; smallest |c_2| = %.3f; e^(-N*)/sqrt(pi N*), N* = 3/2: %.3f"
+      % (" ".join("%.4f" % t for t in terms1), terms1[2], est1))
+CHECK(min(range(4), key=lambda k: terms1[k]) == 2, "smallest term at lam = 1 is c_2")
+CHECK_CLOSE(terms1[2], 35 / 384, 1e-15, "|c_2| = 35/384 = 0.091")
+CHECK_CLOSE(est1, 0.10, 0.005, "e^(-3/2)/sqrt(3 pi/2) = 0.10")
 CHECK(0.9e-14 < math.exp(-30) / math.sqrt(30 * math.pi) < 1.0e-14, "e^-30/sqrt(30 pi) ~ 1e-14")
 CHECK_CLOSE(z_bessel(0.05), 0.99396, 1e-5, "Z(0.05)")
 # Ex: loop expansion at phi = 1, 2, 4
