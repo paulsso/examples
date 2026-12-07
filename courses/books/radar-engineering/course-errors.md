@@ -41,3 +41,7 @@
 ## Chapter 10
 - THEORY "Wherever ψ = 2πm the array factor equals 1": with the module's centred phase reference and even N it is −1 at odd m; only |AF| = 1.
 - THEORY "0.886λ/(Nd cos θ₀) is 2.4 % narrow at 60°": the rule is 2.3 % narrow (ratio 0.9767); the exact beam is 2.4 % wider (ambiguous).
+
+## Chapter 3 (book writer for ch03)
+- Naming only, not a numerical error: THEORY.md Ch. 3 and `radar._sphere_mie_terms` call `a_n = j_n/h_n` and `b_n = [x j_n]'/[x h_n]'`. In the usual convention (Bohren & Huffman) the PEC-sphere coefficients are labelled the other way round (a_n is the electric/TM one, `ψ_n'/ξ_n'`). The backscatter sum `|Σ(−1)ⁿ(2n+1)(a_n − b_n)|²` and Q_sca are symmetric under the swap, so every number is right.
+- No numerical errors found in THEORY.md, DOCUMENTATION.md or radar.py for Chapter 3; all quoted values reproduced.

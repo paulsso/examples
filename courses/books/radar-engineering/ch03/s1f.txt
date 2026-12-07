@@ -1,0 +1,7 @@
+REP The isotropic target's density ratio is −90.99 dB
+The isotropic target's density ratio is −90.99 dB: 10 log₁₀ of the power
+ratio, and equally 20 log₁₀ of the field ratio `|E_s|/|E_i|`. The plate
+collects only 1 m², but its "antenna" has 41.46 dBi of gain, so it looks
+like an isotropic scatterer of about 14,000 m². Running that gain through
+`radar.effective_aperture` returns exactly 1 m²: the plate is a uniform
+aperture. Its far field begins at `2D²/λ ≈ 67 m`.

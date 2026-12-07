@@ -1,0 +1,7 @@
+REP The radar equation of [Chapter 1]
+The radar equation of [Chapter 1](01-radar-equation.md#13-the-radar-equation)
+has one term that belongs to the target, not the radar: the radar cross
+section `σ`. The same object can be large at one frequency and small at
+another, bright nose-on and nearly invisible a few degrees off, steady for
+a millisecond and different on the next scan. This chapter is about that
+one number.

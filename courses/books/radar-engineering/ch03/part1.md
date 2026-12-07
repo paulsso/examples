@@ -1,13 +1,11 @@
 # Chapter 3 — Targets and Radar Cross Section
 
-The radar equation of [Chapter 1](01-radar-equation.md#13-the-radar-equation) has one term that belongs to the target
-rather than to the radar: the radar cross section `σ`. Power, gain,
-wavelength, noise figure and losses are chosen by the engineer. The cross
-section belongs to the aircraft, ship, car, raindrop or calibration sphere
-at the far end of the path. The same object can be large at one frequency
-and small at another, bright nose-on and nearly invisible a few degrees
-off, steady for a millisecond and different on the next scan. This
-chapter is about that one number.
+The radar equation of [Chapter 1](01-radar-equation.md#13-the-radar-equation)
+has one term that belongs to the target, not the radar: the radar cross
+section `σ`. The same object can be large at one frequency and small at
+another, bright nose-on and nearly invisible a few degrees off, steady for
+a millisecond and different on the next scan. This chapter is about that
+one number.
 
 Think of shouting in a canyon. How loud the echo is depends on your voice
 and the distance, but also on what the sound hits. A cliff face square to
@@ -85,9 +83,9 @@ times that gain:
 The isotropic target's density ratio is −90.99 dB: 10 log₁₀ of the power
 ratio, and equally 20 log₁₀ of the field ratio `|E_s|/|E_i|`. The plate
 collects only 1 m², but its "antenna" has 41.46 dBi of gain, so it looks
-like an isotropic scatterer of about 14,000 m². Its far field begins at
-`2D²/λ ≈ 67 m`, so an indoor range that measures it must create a plane
-wave artificially.
+like an isotropic scatterer of about 14,000 m². Running that gain through
+`radar.effective_aperture` returns exactly 1 m²: the plate is a uniform
+aperture. Its far field begins at `2D²/λ ≈ 67 m`.
 
 #### Decibels Square Metres and the Radar Equation
 

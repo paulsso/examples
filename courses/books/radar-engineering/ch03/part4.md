@@ -52,12 +52,10 @@ from every aspect in steps of 0.005°:
 @@OUT 3.19@@
 
 The mean, 19.17 m², is close to the 20 m² sum of the parts; the aspect
-samples are strongly correlated (Example 3.20), so 4 % is about the
-expected error (the computational-physics book, §10.4.1, treats error bars
-from correlated samples). The normalized variance, 0.934, is near
-`1 − 1/N`, and the mean is exceeded 37.1 % of the time. The echo spans
-56 dB over the circle, short of the all-in-phase `N² = 400 m²`, and nearly
-25 dB between 40° and 41° alone.
+samples are correlated (Example 3.20), so 4 % is about the expected error
+(the computational-physics book, §10.4.1). The normalized variance, 0.934,
+is near `1 − 1/N`, and the mean is exceeded 37.1 % of the time. The echo
+spans 56 dB over the circle, and nearly 25 dB between 40° and 41° alone.
 
 #### How Fast the Echo Decorrelates
 
@@ -360,12 +358,10 @@ of `p(σ)`, not about the target being weaker.
 #### Pulse-to-Pulse Diversity
 
 With one pulse, Swerling 1 and 2 coincide, as do 3 and 4. They differ when
-the square-law outputs of `N` pulses are added (*noncoherent integration*,
-[§4.4.2](04-noise-detection.md#442-noncoherent-integration)) and compared with a threshold from the incomplete gamma
-function. For Swerling 1 one fade spoils all `N` pulses together; for
-Swerling 2 each pulse is a new draw, and a sum of `N` independent
-exponentials is far less likely to be small. Each output is exponential
-with mean `1 + S̄`, the sum is gamma-distributed, and
+`N` square-law outputs are added (*noncoherent integration*,
+[§4.4.2](04-noise-detection.md#442-noncoherent-integration)). For
+Swerling 1 one fade spoils all `N` pulses; for Swerling 2 each pulse is a
+new exponential draw of mean `1 + S̄`, the sum is gamma-distributed, and
 
     P_d = Γ(N, η_N/(1 + S̄))/Γ(N),
 
