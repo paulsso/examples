@@ -95,7 +95,7 @@ fluctuation m^2 at -v: 8.000000 (2 mu^2 = 8.0); no zero modes
 kink phi = v tanh(mu x/sqrt2): energy per area 15.08494; integral of sqrt(2 dV) 15.08494; (2 sqrt2/3) mu^3/lambda = 15.08494
 ```
 
-The sign follows the random start. The only fluctuation costs `m² = 2μ² = 8`: no flat direction, no massless particle. Section 12.1.3 meets the tension 15.08 again as a tunnelling exponent.
+The sign follows the random start. The only fluctuation costs `m² = 2μ² = 8`: no flat direction, no massless particle. [§12.1.3](#1213-infinite-volume-and-the-choice-of-vacuum) meets the tension again, as the tunnelling exponent per unit volume.
 
 #### Exercises
 
@@ -189,11 +189,11 @@ Every time the minimizer lands on `|φ| = 2√2`, in a different direction, and 
   1e-02     1.00e-04             +1.00e-04
   1e-03     1.00e-06             +1.00e-06
   1e-04     3.57e-09             +5.80e-10
-  1e-05     2.69e-06             +1.41e-06
-  1e-06     2.33e-04             +7.32e-06
+  1e-05     < 2.5e-05            |.| < 2.5e-05
+  1e-06     < 2.5e-03            |.| < 2.5e-03
 ```
 
-For large steps the error is truncation: for this quartic potential the diagonal second difference of the `φ⁴` term overshoots by exactly `2λh² = h²`, the mixed differences are exact, and every eigenvalue shifts by `h²`. For small steps it is rounding: values of `V` of size 8 carry errors near `10⁻¹⁵`, divided by `4h²`. The trends cross near the default `h = 10⁻⁴`, where the zero modes come out at a few times `10⁻⁹`. This is the trade-off of the numerical derivative in the computational-physics book, §1.4.1, one derivative higher.
+For large steps the error is truncation: for this quartic potential the diagonal second difference of the `φ⁴` term overshoots by exactly `2λh² = h²`, the mixed differences are exact, and every eigenvalue shifts by `h²`. For small steps it is rounding: values of `V` of size 8 carry errors near `10⁻¹⁵`, divided by `4h²`; the digits are then machine dependent, so the table prints ten times that estimate as a bound. The trends cross near the default `h = 10⁻⁴`, where the zero modes come out at a few times `10⁻⁹`. This is the trade-off of the numerical derivative in the computational-physics book, §1.4.1, one derivative higher.
 
 #### Exercises
 
@@ -445,7 +445,7 @@ Gauge a symmetry, then hide it, and the massless Goldstone boson and the massles
 
 ### 12.3.1 Gauging the U(1)
 
-The complex scalar of [§2.3.3](02-classical-fields.md#233-the-u1-charge-of-the-complex-field) has the global symmetry `φ → e^{iα}φ`, with the particle number as its Noether charge. [§8.1.3](08-photons.md#813-minimal-coupling) showed how to make such a symmetry local: replace derivatives by covariant ones, with a gauge field that absorbs the derivative of the phase.
+The complex scalar of [§2.3.3](02-classical-fields.md#233-the-u1-charge-of-the-complex-field) has the global symmetry `φ → e^{iα}φ`, with the particle number as its Noether charge (the current [Chapter 2](02-classical-fields.md#231-symmetries-and-conserved-currents) derives for the rotation `e^{−iα}`; the other sense flips its sign). [§8.1.3](08-photons.md#813-minimal-coupling) showed how to make such a symmetry local: replace derivatives by covariant ones, with a gauge field that absorbs the derivative of the phase.
 
 #### The Abelian Higgs Model
 
@@ -453,7 +453,7 @@ The *Abelian Higgs model* is
 
     ℒ = (D_μφ)*(D^μφ) − V(φ) − ¼F_{μν}F^{μν},     D_μ = ∂_μ + ieA_μ,     V = −μ²|φ|² + λ|φ|⁴,
 
-invariant under `φ → e^{iα(x)}φ`, `A_μ → A_μ − ∂_μα/e`, because then `D_μφ → e^{iα}D_μφ`. Gauge invariance is the freedom to choose a reference phase independently at each point, with the gauge field as the device that compares phases at neighbouring points, as the vector potential does for a charged particle (the advanced quantum mechanics book, §5.4.2). With `φ = (φ₁ + iφ₂)/√2` the potential is the O(2) hat of Section 12.1, so `|φ| = v/√2` at the minimum with `v = μ/√λ`. Parametrize the field by modulus and phase,
+invariant under `φ → e^{iα(x)}φ`, `A_μ → A_μ − ∂_μα/e`, because then `D_μφ → e^{iα}D_μφ`. Gauge invariance is the freedom to choose a reference phase independently at each point, with the gauge field as the device that compares phases at neighbouring points, as the vector potential does for a charged particle (the advanced quantum mechanics book, §5.4.2). With `φ = (φ₁ + iφ₂)/√2` the potential is the O(2) hat of [§12.1](#121-hidden-symmetry), so `|φ| = v/√2` at the minimum with `v = μ/√λ`. Parametrize the field by modulus and phase,
 
     φ(x) = (1/√2)(v + h(x)) e^{iπ(x)/v}.
 
@@ -594,7 +594,7 @@ With `ħc = 197.327 eV nm`: `m_A = 1.9733 eV` for 100 nm, and `λ_L = 197.3 nm` 
 
 ### 12.3.3 Where It Fails: The Goldstones Are Eaten
 
-Goldstone's theorem seemed to promise a massless scalar for every broken generator, and the Abelian Higgs model has none. The proof of Section 12.2.1 assumed a global symmetry. A local symmetry makes the would-be Goldstone a gauge artefact, and its degree of freedom reappears as the longitudinal polarization of the massive vector.
+Goldstone's theorem seemed to promise a massless scalar for every broken generator, and the Abelian Higgs model has none. The proof of [§12.2.1](#1221-the-theorem-at-tree-level) assumed a global symmetry. A local symmetry makes the would-be Goldstone a gauge artefact, and its degree of freedom reappears as the longitudinal polarization of the massive vector.
 
 #### Where the Goldstone Went
 
@@ -699,7 +699,7 @@ In the basis `(W¹, W², W³, B)`,
 
 The `(W³, B)` block is `(v²/4)uuᵀ` with `u = (g, −g′)`, a rank-one matrix: its eigenvalues are 0 and `(g² + g′²)v²/4`.
 
-**Example 12.20** (The mass matrix against its closed form). `qft.gauge_boson_mass_matrix(ew["generators"], qft.higgs_doublet_vacuum(v))`, with the inputs of Section 12.4.3:
+**Example 12.20** (The mass matrix against its closed form). `qft.gauge_boson_mass_matrix(ew["generators"], qft.higgs_doublet_vacuum(v))`, with the inputs of [§12.4.3](#1243-numbers-from-three-inputs):
 
 ```text
 --- Example 12.20: The mass matrix against its closed form
@@ -885,7 +885,7 @@ Most of the remaining 0.5% comes from a particle that never appears in the final
 
     Δρ = 3G_F m_t²/(8√2 π²).
 
-It grows with the top mass instead of decoupling, a rare exception to the rule that heavy particles have small low-energy effects, and it is how LEP data pointed to the top mass before the Tevatron discovered the quark in 1995. In `m_W² = πα/(√2G_F sin²θ_W (1 − Δr))` it enters as `Δr ⊃ −(cos²θ_W/sin²θ_W)Δρ`, raising `m_W`.
+It grows with the top mass instead of decoupling, a rare exception to the rule that heavy particles have small low-energy effects, and it is how LEP data pointed to the top mass before the Tevatron discovered the quark in 1995. In the on-shell form `m_W²(1 − m_W²/M_Z²) = πα/(√2G_F(1 − Δr))`, where `sin²θ_W = 1 − m_W²/M_Z²` moves with `m_W` and is solved together with it, it enters as `Δr ⊃ −(cos²θ_W/sin²θ_W)Δρ`; a negative `Δr` raises `m_W`. (With `sin²θ_W` held at 0.2311, the same `Δr` would lower it, to 78.75 GeV.)
 
 **Example 12.26** (The top quark's contribution to rho). With `m_t = 172.6 GeV`, keeping only this term in `Δr`:
 
@@ -893,9 +893,10 @@ It grows with the top mass instead of decoupling, a rare exception to the rule t
 --- Example 12.26: The top quark's contribution to rho
 m_t = 172.6 GeV: Delta rho = 3 G_F m_t^2/(8 sqrt2 pi^2) = 0.00934
 Delta r = -(cos^2/sin^2) Delta rho = -0.03106  ->  m_W = 80.47 GeV (tree 79.96, measured 80.38)
+with sin^2 held at 0.2311 instead: m_W = tree/sqrt(1 - Delta r) = 78.75 GeV (lower)
 ```
 
-The top quark alone moves the prediction from 0.52% low to about 0.1 GeV high: the right sign and size, with a modest overshoot that the other one-loop terms, including those of the Higgs boson (logarithmic in its mass), take back. A full one-loop calculation agrees with the measured `W` mass within the uncertainties, a test of the electroweak theory as a quantum field theory that belongs to a second course.
+The top quark alone moves the prediction from 0.52% low to about 0.1 GeV high: the right sign and size, with a modest overshoot that the other one-loop terms, including those of the Higgs boson (logarithmic in its mass), take back. A full one-loop calculation agrees with the measured `W` mass within the uncertainties; that test of the electroweak theory at loop level belongs to a second course in quantum field theory.
 
 The Higgs boson was found at the Large Hadron Collider in 2012 with `m_h = 125.2 GeV`, fixing the last parameter, `λ = m_h²/(2v²)`. The degrees of freedom balance: a complex doublet (4) and four massless gauge fields (`4 × 2 = 8`), 12 in all, become one Higgs boson (1), the massive `W⁺`, `W⁻`, `Z` (`3 × 3 = 9`) and the photon (2), again 12. Three doublet fields are now longitudinal polarizations; the fourth is the Higgs boson.
 

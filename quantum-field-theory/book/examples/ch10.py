@@ -442,24 +442,24 @@ CHECK_CLOSE(t, -2 * (25.0 - M_E**2) * 0.5, 1e-12, "t = -2 p^2 (1 - cos theta)")
 CHECK_CLOSE(r8(t), -25.0, 1e-6, "t ~ -25")
 
 example("10.20", "The Fermi sign from operator algebra")
-c = qft.jordan_wigner_annihilators(4)          # modes: b1, d2, b3, d4
-b1, d2, b3, d4 = c
+c = qft.jordan_wigner_annihilators(4)          # modes: a1, b2, a3, b4
+a1, b2, a3, b4 = c
 dag = qft.dagger
 vac = np.zeros(16, complex)
 vac[0] = 1.0
-CHECK(np.allclose(b1 @ vac, 0) and np.allclose(d4 @ vac, 0), "vacuum annihilated")
-init = dag(b1) @ dag(d2) @ vac
-final = dag(b3) @ dag(d4) @ vac
-t_op = (dag(b3) @ b1) @ (-(dag(d4) @ d2))      # electron scatters, positron scatters (normal-ordered -d^dag d)
-s_op = (dag(b3) @ dag(d4)) @ (d2 @ b1)         # pair annihilates, pair is created
+CHECK(np.allclose(a1 @ vac, 0) and np.allclose(b4 @ vac, 0), "vacuum annihilated")
+init = dag(a1) @ dag(b2) @ vac
+final = dag(a3) @ dag(b4) @ vac
+t_op = (dag(a3) @ a1) @ (-(dag(b4) @ b2))      # electron scatters, positron scatters (normal-ordered -b^dag b)
+s_op = (dag(a3) @ dag(b4)) @ (b2 @ a1)         # pair annihilates, pair is created
 amp_t = np.vdot(final, t_op @ init)
 amp_s = np.vdot(final, s_op @ init)
-print(f"<f| (b3^dag b1)(-d4^dag d2) |i> = {amp_t.real:+.0f}   (t-channel operator string)")
-print(f"<f| (b3^dag d4^dag)(d2 b1)  |i> = {amp_s.real:+.0f}   (s-channel operator string)")
+print(f"<f| (a3^dag a1)(-b4^dag b2) |i> = {amp_t.real:+.0f}   (t-channel operator string)")
+print(f"<f| (a3^dag b4^dag)(b2 a1)  |i> = {amp_s.real:+.0f}   (s-channel operator string)")
 print(f"relative sign = {np.real(amp_s / amp_t):+.0f}")
 CHECK_CLOSE(amp_t.real, -1.0, 1e-12, "t-channel string = -1")
 CHECK_CLOSE(amp_s.real, 1.0, 1e-12, "s-channel string = +1")
-anti = max(np.max(np.abs(b1 @ dag(d2) + dag(d2) @ b1)), np.max(np.abs(b3 @ dag(b3) + dag(b3) @ b3 - np.eye(16))))
+anti = max(np.max(np.abs(a1 @ dag(b2) + dag(b2) @ a1)), np.max(np.abs(a3 @ dag(a3) + dag(a3) @ a3 - np.eye(16))))
 CHECK(anti < 1e-14, "Jordan-Wigner operators anticommute")
 
 example("10.21", "What the sign does to the cross section")

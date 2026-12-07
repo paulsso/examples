@@ -47,7 +47,7 @@ two-loop vacuum polarization     0   2   4    4   1   2
 two-loop rainbow self-energy     2   0   4    3   2   2
 ```
 
-In the two-loop vacuum polarization a photon is exchanged across the electron loop, so `V = 4`, `I_e = 4`, `I_γ = 1`, and `L = 2`. 
+In the two-loop vacuum polarization a photon is exchanged across the electron loop, so `V = 4`, `I_e = 4`, `I_γ = 1`, and `L = 2`.
 
 #### The Superficial Degree of Divergence
 
@@ -693,7 +693,7 @@ The leptons give `Δα_lep = 0.03142`; the measurement needs `Δα_had = 0.0279`
 
 ## 11.4 The Vertex: g − 2 and Soft Photons
 
-The third primitive divergence is the vertex. By the Ward identity its divergent part cancels against the electron's wave-function renormalization, so every particle's charge is renormalized the same way, by the photon's `Π(0)` alone; that is why an electron and a proton, with very different strong interactions, have exactly opposite charges. What remains of the vertex is finite and measurable: the anomalous magnetic moment, and, at low photon momenta, an infrared divergence that teaches what an experiment can observe.
+The third primitive divergence is the vertex. By the Ward identity its divergent part cancels against the electron's wave-function renormalization, so every particle's charge is renormalized the same way, by the photon's `Π(0)` alone; that is why an electron and a proton, with very different strong interactions, keep exactly opposite charges once their bare charges are opposite. What remains of the vertex is finite and measurable: the anomalous magnetic moment, and, at low photon momenta, an infrared divergence that teaches what an experiment can observe.
 
 ### 11.4.1 The Anomalous Magnetic Moment
 

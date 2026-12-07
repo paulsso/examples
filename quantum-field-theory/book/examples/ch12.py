@@ -156,7 +156,12 @@ noise = {}
 for h in [1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6]:
     ev = np.linalg.eigvalsh(qft.hessian_fd(pot, vm3, h))
     noise[h] = max(abs(ev[0]), abs(ev[1]))
-    print(f"  {h:.0e}     {noise[h]:.2e}             {ev[2] - 8:+.2e}")
+    if h >= 1e-4:
+        print(f"  {h:.0e}     {noise[h]:.2e}             {ev[2] - 8:+.2e}")
+    else:   # rounding noise: its digits depend on the platform, so print a bound
+        bound = 1e-14 / (4 * h * h)    # ten times the rounding estimate 1e-15/(4 h^2)
+        print(f"  {h:.0e}     < {bound:.1e}            |.| < {bound:.1e}")
+        CHECK(noise[h] < bound and abs(ev[2] - 8) < bound, f"h = {h:.0e}: within the rounding bound")
 CHECK_CLOSE(noise[1e-1], 1e-2, 1e-6, "h = 0.1: zero mode = h^2 (truncation)")
 CHECK_CLOSE(noise[1e-2] / 1e-4, 1.0, 1e-4, "h = 0.01: zero mode = h^2")
 CHECK(noise[1e-4] < 1e-7, "h = 1e-4 is near the optimum")
@@ -519,6 +524,9 @@ print(f"Delta r = -(cos^2/sin^2) Delta rho = {dr:.5f}  ->  m_W = {m_w_top:.2f} G
 CHECK_CLOSE(drho, 0.00934, 2e-3, "Delta rho_top")
 CHECK(ew["m_w"] < m_w_meas < m_w_top, "top's shift overshoots the measurement")
 CHECK_CLOSE(m_w_top, 80.47, 1e-3, "m_W with the top's Delta rho")
+m_w_fixed = ew["m_w"] / math.sqrt(1 - dr)
+print(f"with sin^2 held at {sw2:.4f} instead: m_W = tree/sqrt(1 - Delta r) = {m_w_fixed:.2f} GeV (lower)")
+CHECK_CLOSE(m_w_fixed, 78.75, 1e-4, "fixed-angle reading lowers m_W to 78.75 GeV")
 
 # ---------------------------------------------------------------------------
 #  Exercise answers (not quoted in the chapter)

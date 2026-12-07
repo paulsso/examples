@@ -23,7 +23,7 @@ The coupling between matter and light could in principle be any Lorentz-invarian
 
 #### The Gauge Principle
 
-The free Dirac Lagrangian of [Chapter 7](07-dirac-field.md), `ℒ = ψ̄(iγ^μ∂_μ − m)ψ`, is unchanged by a constant phase, `ψ → e^{iλ}ψ`, because `ψ̄ → e^{−iλ}ψ̄` and the phases cancel. By Noether's theorem ([§2.3.3](02-classical-fields.md#233-the-u1-charge-of-the-complex-field)) this global symmetry gives the conserved current `j^μ = ψ̄γ^μψ` and the conserved charge `Q = ∫d³x ψ†ψ`, the number of electrons minus the number of positrons.
+The free Dirac Lagrangian of [Chapter 7](07-dirac-field.md), `ℒ = ψ̄(iγ^μ∂_μ − m)ψ`, is unchanged by a constant phase, `ψ → e^{iλ}ψ`, because `ψ̄ → e^{−iλ}ψ̄` and the phases cancel. By Noether's theorem ([§7.2.1](07-dirac-field.md#721-the-lagrangian-and-the-hamiltonian), with the recipe of [§2.3.1](02-classical-fields.md#231-symmetries-and-conserved-currents) and its rotation `e^{−iλ}`) this global symmetry gives the conserved current `j^μ = ψ̄γ^μψ`, up to a conventional sign, and the conserved charge `Q = ∫d³x ψ†ψ`, the number of electrons minus the number of positrons.
 
 Now let the phase depend on position, `ψ → e^{iλ(x)}ψ` (we keep `α` for the fine-structure constant). The mass term is still invariant, but the derivative is not:
 
@@ -39,18 +39,18 @@ Then `D_μψ → (∂_μ + ieA_μ − i∂_μλ)(e^{iλ}ψ) = e^{iλ}D_μψ`: th
 
 The substitution `∂_μ → D_μ` is **minimal coupling**. Picture a country where every town sets its own clocks. Comparing times in two towns needs a table of offsets between neighbours, and with it the comparison works whatever each town chooses. The gauge field is that table for the phase of `ψ`; a gauge transformation resets the clocks and updates the table. If the offsets around a closed loop of towns do not add up to zero, something physical is present: for `A_μ` it is the field strength `F_{μν}`, a flux through the loop. Gauge invariance is a redundancy of description, the one that leaves two physical photon polarizations out of four components in [§8.1.2](08-photons.md#812-gauge-invariance-and-degrees-of-freedom).
 
-Here `e` is the electron's charge, `e = −|e|` as in Peskin and Schroeder (1995); at tree level only `e²` appears. In Heaviside–Lorentz units the Coulomb potential is `e₁e₂/(4πr)` and `α = e²/4π`, so `e = √(4πα) = 0.3028`. Each vertex costs a power of `e`, and each closed loop adds two vertices and a `1/(16π²)`, so diagrams without loops (**tree diagrams**) are accurate to about `α/π ≈ 0.2%` times logarithms.
+Here `e` is the electron's charge, `e = −|e|` as in Peskin and Schroeder (1995); at tree level only `e²` appears. In Heaviside–Lorentz units the Coulomb potential is `e₁e₂/(4πr)` and `α = e²/4π`, so `|e| = √(4πα) = 0.3028`. Each vertex costs a power of `e`, and each closed loop adds two vertices and a `1/(16π²)`, a factor `e²/(16π²) = α/4π` times numbers of order one and logarithms, so diagrams without loops (**tree diagrams**) are accurate to a few tenths of a percent.
 
 **Example 9.1** (Gauge covariance at a point). To see the cancellation work numerically, the program takes a plane-wave spinor `ψ = u(p)e^{−ip·x}` of mass 0.5, an arbitrary smooth `A_μ(x)` and an arbitrary gauge function `λ(x)`, and evaluates both sides of `D′_μψ′ = e^{iλ}D_μψ` at a point, with central-difference derivatives. For contrast it also compares `∂_μψ′` with `e^{iλ}∂_μψ`, which differ by `i(∂_μλ)ψ`:
 
 ```text
 --- Example 9.1: Gauge covariance at a point
-e = sqrt(4 pi alpha) = 0.30282212
+|e| = sqrt(4 pi alpha) = 0.30282212
 max |D'psi' - e^(i lambda) D psi| over mu and components: < 1e-8
 max |d psi' - e^(i lambda) d psi|  (no gauge field):     0.757
 ```
 
-The first line is the coupling `e` quoted above. With the shifted gauge field the two sides agree to the accuracy of the finite differences; without it they differ by `|∂_μλ||ψ|`, which the program checks.
+The first line is the coupling `|e|` quoted above. With the shifted gauge field the two sides agree to the accuracy of the finite differences; without it they differ by `|∂_μλ||ψ|`, which the program checks.
 
 #### The Current That Photons See
 
@@ -523,7 +523,7 @@ How good is the massless limit at 20 GeV? With the muon mass kept and the electr
 
     ¼Σ|M|²/e⁴ = 1 + r + (1 − r)cos²θ = (1 + cos²θ) + r sin²θ,   r = 4m_μ²/s.
 
-The correction `r sin²θ` is positive. A common shortcut, feeding the *massive* `t, u = m_μ² − (s/2)(1 ∓ β cos θ)` into the massless formula, gives `(1 − r/2)² + (1 − r)cos²θ`, *below* `1 + cos²θ` by about `r(1 + cos²θ)`: it misses the exact answer by about `2r`, twice the correction it meant to neglect, with the opposite sign.
+The correction `r sin²θ` is positive. A common shortcut, feeding the *massive* `t, u = m_μ² − (s/2)(1 ∓ β cos θ)` into the massless formula, gives `(1 − r/2)² + (1 − r)cos²θ`, *below* `1 + cos²θ` by about `r(1 + cos²θ)`: it misses the exact answer by `2r − r²/4 ≈ 2r`, several times the correction `r sin²θ` it meant to neglect (`2/sin²θ`, 3.1 times at `cos θ = 0.6`), and with the opposite sign.
 
 **Example 9.14** (The massless limit and its mass corrections). At `√s = 20 GeV`, `cos θ = 0.6`:
 
@@ -534,9 +534,10 @@ r = 4 m_mu^2/s = 1.1164e-04
 exact - (1 + cos^2)          = 7.1449e-05;  r sin^2   = 7.1448e-05
 (1 + cos^2) - massless       = 1.5183e-04;  r(1 + cos^2) = 1.5183e-04
 exact - massless             = 2.2328e-04;  2r         = 2.2327e-04
+gap / (r sin^2) = 3.125 = 2/sin^2 = 3.125
 ```
 
-Each difference matches its formula, up to electron-mass terms of order `m_e²/s ~ 10⁻⁹` and terms of order `r²`. The effects are far below any measurement; the lesson is bookkeeping: the massless formula belongs to massless kinematics, and evaluating it on massive kinematics mixes orders. The program also checks that massless `t` and `u` give `1 + cos²θ` exactly.
+Each difference matches its formula, up to electron-mass terms of order `m_e²/s ~ 10⁻⁹` and terms of order `r²`. The effects are unmeasurably small; the lesson is bookkeeping: the massless formula belongs to massless kinematics, and evaluating it on massive kinematics mixes orders.
 
 #### Exercises
 
@@ -608,7 +609,7 @@ So
 
     σ = 86.85 nb / s[GeV²],
 
-with the often-quoted "86.8 nb" a truncation of 86.85; at `√s = 20 GeV`, 0.2171 nb. A collider's integrated luminosity is quoted in inverse cross section: `1 pb⁻¹` yields one event of a 1 pb process, so at 20 GeV each `pb⁻¹` holds 217 muon pairs. The `1/s` fall is why higher-energy lepton colliders need ever more luminosity.
+or 0.2171 nb at `√s = 20 GeV`. A collider's integrated luminosity is quoted in inverse cross section: `1 pb⁻¹` yields one event of a 1 pb process, so at 20 GeV each `pb⁻¹` holds 217 muon pairs.
 
 #### Exercises
 
@@ -763,7 +764,7 @@ and integrating with `∫dΩ[1 + r + (1 − r)cos²θ] = 4π(1 + r) + (4π/3)(1 
 
     σ = (4πα²/3s) · β(3 − β²)/2.
 
-The factor `β` is phase space, proportional to `|p_f|`; `(3 − β²)/2` runs from 1 at high energy to `3/2` at threshold. Near threshold `σ ≈ (3/2)βσ₀`, `σ₀ = 4πα²/(3s)`: a linear rise in velocity, the signature of an S-wave (the threshold laws of the advanced quantum mechanics book, §6.3.3). `qft.ee_mumu_sigma(sqrt_s, m_mu)` implements this.
+The factor `β` is phase space, proportional to `|p_f|`; `(3 − β²)/2` runs from 1 at high energy to `3/2` at threshold. Near threshold `σ ≈ (3/2)βσ₀`, `σ₀ = 4πα²/(3s)`: a linear rise in velocity, the signature of an S-wave (the production analogue of the threshold law `δ_l ∝ k^{2l+1}` of the advanced quantum mechanics book, §6.3.3). `qft.ee_mumu_sigma(sqrt_s, m_mu)` implements this.
 
 **Example 9.21** (The threshold factor). At `√s = 0.25 GeV`, just above the threshold `2m_μ = 0.2113 GeV`, the program compares the closed form with an independent number: the angular integral of the sixteen-amplitude `|M|²` (massive muons, massless electrons), fed through [Chapter 6](06-scattering.md)'s general `qft.cross_section_2to2`:
 

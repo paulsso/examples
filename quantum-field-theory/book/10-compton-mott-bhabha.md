@@ -4,9 +4,9 @@
 
 [Sub chapter 10.1](#101-compton-kinematics-and-the-classical-limit) treats Compton kinematics and the classical Thomson theory. [Sub chapter 10.2](#102-the-kleinnishina-formula) derives the Klein–Nishina formula, justifies the `−g_{μν}` polarization sum, and integrates the result. [Sub chapter 10.3](#103-mott-scattering) scatters an electron off a static charge, recovers Rutherford's formula and explains Mott's spin factor through helicity. [Sub chapter 10.4](#104-bhabha-scattering-and-crossing) adds annihilation to exchange in Bhabha scattering, derives the Fermi sign from the operator algebra, introduces crossing symmetry, and ends with the small-angle pole that makes Bhabha scattering a standard candle.
 
-After the chapter you will be able to set up a tree-level amplitude with several diagrams, sum it over spins and polarizations in three independent ways, convert it into a laboratory cross section in barns, and say where the classical, the spinless and the "forget the sign" calculations go wrong, and by how much. The ingredients come from earlier chapters: the Dirac spinors and completeness relations of Chapter 7, the Ward identity of [Chapter 8](08-photons.md#832-the-ward-identity), the Feynman rules and traces of [Chapter 9](09-qed-tree-level.md) and the cross-section formulas of [Chapter 6](06-scattering.md#63-rates-phase-space-and-cross-sections). [Chapter 11](11-running-alpha.md) goes on to loops.
+After the chapter you will be able to set up a tree-level amplitude with several diagrams, sum it over spins and polarizations in three independent ways, convert it into a laboratory cross section in barns, and say where the classical, the spinless and the "forget the sign" calculations go wrong, and by how much. The ingredients come from earlier chapters: the Dirac spinors and completeness relations of [Chapter 7](07-dirac-field.md#723-spin-sums-and-completeness), the Ward identity of [Chapter 8](08-photons.md#832-the-ward-identity), the Feynman rules and traces of [Chapter 9](09-qed-tree-level.md) and the cross-section formulas of [Chapter 6](06-scattering.md#63-rates-phase-space-and-cross-sections). [Chapter 11](11-running-alpha.md) goes on to loops.
 
-Conventions are those of the book: `ħ = c = 1`, with `ħc = 197.327 MeV·fm` and `1 GeV⁻² = 0.3894 mb`; metric `(+, −, −, −)`; gamma matrices in the Dirac representation, `γ⁰ = diag(1, 1, −1, −1)` and `γ^i = [[0, σ^i], [−σ^i, 0]]` in 2×2 blocks; spinors normalized to `ūu = 2m`, `v̄v = −2m`. No trace here contains `γ⁵`, so the sign of `ε^{0123}` never enters. As in [§9.1.1](09-qed-tree-level.md#911-minimal-coupling), `e` is the electron's charge, of either sign by convention, since only `e²` appears at tree level; `α = e²/4π`. Every number below is printed and checked by `book/examples/ch10.py`, which calls the course module `qft`; the notebook `notebooks/ch10-compton-mott-bhabha.ipynb` draws the figures described here in words.
+Conventions are those of the book: `ħ = c = 1`, with `ħc = 197.327 MeV·fm` and `1 GeV⁻² = 0.3894 mb`; metric `(+, −, −, −)`; gamma matrices in the Dirac representation, `γ⁰ = diag(1, 1, −1, −1)` and `γ^i = [[0, σ^i], [−σ^i, 0]]` in 2×2 blocks; spinors normalized to `ūu = 2m`, `v̄v = −2m`. No trace here contains `γ⁵`, so the sign of `ε^{0123}` never enters. As in [§9.1.1](09-qed-tree-level.md#911-minimal-coupling), `e` is the electron's charge, `e = −|e|`; only `e²` appears at tree level, and `α = e²/4π`. Every number below is printed and checked by `book/examples/ch10.py`, which calls the course module `qft`; the notebook `notebooks/ch10-compton-mott-bhabha.ipynb` draws the figures described here in words.
 
 ## 10.1 Compton Kinematics and the Classical Limit
 
@@ -196,7 +196,7 @@ Read the fermion line backwards from its outgoing end, as in [§9.1.3](09-qed-tr
 
     M = −e² ε′*_ν ε_μ ū(p′) [ γ^ν(p̸ + k̸ + m)γ^μ/(2p·k) + γ^μ(p̸ − k̸′ + m)γ^ν/(−2p·k′) ] u(p).
 
-The denominators follow from the mass shell, `(p + k)² − m² = 2p·k` and `(p − k′)² − m² = −2p·k′`, which are `2mω` and `−2mω′` in the rest frame. Neither vanishes: the intermediate electron is *virtual*, as Exercise 10.3 required. In the s-channel diagram the electron swallows a photon and spits out another; in the u-channel diagram it spits one out first, borrowing the energy, and repays the loan when the incoming photon arrives. The uncertainty principle permits either loan for a time of order `1/|q² − m²|`, so the farther off shell, the smaller the contribution.
+The denominators follow from the mass shell, `(p + k)² − m² = 2p·k` and `(p − k′)² − m² = −2p·k′`, which are `2mω` and `−2mω′` in the rest frame. Neither vanishes: the intermediate electron is *virtual*, as Exercise 10.3 required. In the s-channel diagram the electron swallows a photon and spits out another; in the u-channel diagram it spits one out first, borrowing the energy, and repays the loan when the incoming photon arrives. The uncertainty principle permits either loan for a time of order `1/ΔE`, with `ΔE ≈ |q² − m²|/(2E)` the energy borrowed, so the farther off shell, the smaller the contribution.
 
 **Example 10.6** (The two propagator denominators). The program builds the rest-frame momenta for `k = 1.957` (a 1 MeV photon) at 60°, with `m = 1`, evaluates both denominators with `qft.minkowski_dot`, and checks that `p′ = p + k − k′` is on its mass shell:
 
@@ -282,7 +282,7 @@ With both diagrams the two sums agree and equal four times the Klein–Nishina n
 
 #### The Trace
 
-With `−g` for both photons and `Σ_s u ū = p̸ + m` (Chapter 7) for both electrons, the spin sum closes into one trace, as in [§9.2.2](09-qed-tree-level.md#922-spin-sums-and-traces):
+With `−g` for both photons and `Σ_s u ū = p̸ + m` ([§7.2.3](07-dirac-field.md#723-spin-sums-and-completeness)) for both electrons, the spin sum closes into one trace, as in [§9.2.2](09-qed-tree-level.md#922-spin-sums-and-traces):
 
     ¼Σ|M|² = (e⁴/4) g_{μα}g_{νβ} Tr[(p̸′ + m) Γ^{μν} (p̸ + m) Γ̄^{αβ}],
 
@@ -478,7 +478,7 @@ An electron scattered by a nucleus is Rutherford's problem with a relativistic, 
 
 ### 10.3.1 Scattering off a Static Charge
 
-Treat the nucleus of charge `Ze` as infinitely heavy and at rest at the origin. It produces the Coulomb potential `A⁰(x) = Ze/(4π|x|)` and no vector potential.
+Treat the nucleus of charge `Z|e| = −Ze` as infinitely heavy and at rest at the origin. It produces the Coulomb potential `A⁰(x) = −Ze/(4π|x|)` and no vector potential.
 
 #### An External Potential
 
@@ -490,7 +490,7 @@ This is one vertex with the photon line replaced by the Fourier transform of the
 
 The Fourier transform of the Coulomb potential is `1/|q|²`. The integral does not converge absolutely; the standard cure is to screen the potential, `e^{−μr}/(4πr)`, transform to `1/(|q|² + μ²)`, and let `μ → 0`. The screening is physical: the atomic electrons cancel the nuclear charge beyond the atomic radius. So
 
-    Ã⁰(q) = Ze/|q|²,   M = Ze² ū(p′)γ⁰u(p)/|q|²,   |q|² = 4p² sin²(θ/2),
+    Ã⁰(q) = −Ze/|q|²,   M = Ze² ū(p′)γ⁰u(p)/|q|²,   |q|² = 4p² sin²(θ/2),
 
 with `p = |p| = |p′|` since the energy is unchanged. The `1/|q|²` is the photon propagator at zero energy transfer: the nucleus exchanges with the electron a photon of purely spatial momentum.
 
@@ -520,7 +520,7 @@ With `d³p′ = p′E′ dE′ dΩ`, the δ-function sets `E′ = E`, and with `
 
     dσ/dΩ = |M|²/(16π²)
 
-for any static source. This is the Born approximation of non-relativistic quantum mechanics (the advanced quantum mechanics book, §6.2.1) in relativistic dress. There `dσ/dΩ = |f|²` with `f = −(m/2π)Ṽ(q)`; here `ū′γ⁰u ≈ 2m` for slow electrons of unchanged spin, so `M ≈ 2mṼ` and `|M|²/(16π²) = |f|²`. The `2m` is the relativistic normalization of states chosen in Chapter 3.
+for any static source. This is the Born approximation of non-relativistic quantum mechanics (the advanced quantum mechanics book, §6.2.1) in relativistic dress. There `dσ/dΩ = |f|²` with `f = −(m/2π)Ṽ(q)`; here `ū′γ⁰u ≈ 2m` for slow electrons of unchanged spin, so `M ≈ 2mṼ` and `|M|²/(16π²) = |f|²`. The `2m` is the relativistic normalization of states chosen in [§3.3.1](03-canonical-quantization.md#331-the-vacuum-and-one-particle-states).
 
 For a *spinless* particle of the same charge, scalar QED replaces `ū′γ^μu` by `(p + p′)^μ`, whose time component is `2E`. Then `|M|² = Z²e⁴(2E)²/|q|⁴` and
 
@@ -668,16 +668,16 @@ s + t + u = 1.044480e-06 GeV^2 = 4 m_e^2 = 1.044480e-06
 
 #### Where the Minus Sign Comes From
 
-The sign `η` is not a convention. Both diagrams come from the same second-order term of the Dyson series and differ in which field operator destroys or creates which particle. The field `ψ` contains `b` (destroy an electron) and `d†` (create a positron), and `ψ̄` contains `b†` and `d`. The t-channel uses `b₃†b₁` at one vertex and `d₂d₄†` at the other, which normal-orders to `−d₄†d₂`. The s-channel uses `b₃†d₄†` (create the final pair) and `d₂b₁` (destroy the initial one). To carry the initial state `b₁†d₂†|0⟩` to the final state `b₃†d₄†|0⟩`, the operators must be moved past one another, and each exchange of two fermion operators costs a sign. The two strings need numbers of exchanges that differ by an odd number.
+The sign `η` is not a convention. Both diagrams come from the same second-order term of the Dyson series and differ in which field operator destroys or creates which particle. The field `ψ` contains `a` (destroy an electron) and `b†` (create a positron), and `ψ̄` contains `a†` and `b`, as in [§7.4.1](07-dirac-field.md#741-mode-expansion-and-the-sign-problem). The t-channel uses `a₃†a₁` at one vertex and `b₂b₄†` at the other, which normal-orders to `−b₄†b₂`. The s-channel uses `a₃†b₄†` (create the final pair) and `b₂a₁` (destroy the initial one). To carry the initial state `a₁†b₂†|0⟩` to the final state `a₃†b₄†|0⟩`, the operators must be moved past one another, and each exchange of two fermion operators costs a sign. The two strings need numbers of exchanges that differ by an odd number.
 
-This is the rule [§9.1.3](09-qed-tree-level.md#913-reading-a-diagram) stated as "diagrams that differ by exchanging two identical fermions carry a relative −1", the field-theory face of the Pauli principle. The scalar operators of Chapter 3 commuted, and every Wick contraction came with `+`. Fermion operators anticommute, and the order in which they meet is recorded in the sign.
+This is the rule [§9.1.3](09-qed-tree-level.md#913-reading-a-diagram) stated as "diagrams that differ by exchanging two identical fermions carry a relative −1", the field-theory face of the Pauli principle. The scalar operators of [Chapter 3](03-canonical-quantization.md) commuted, and every Wick contraction came with `+`. Fermion operators anticommute, and the order in which they meet is recorded in the sign.
 
-**Example 10.20** (The Fermi sign from operator algebra). Rather than count exchanges by hand, the program represents the four modes (`b₁`, `d₂`, `b₃`, `d₄`) as 16×16 matrices with `qft.jordan_wigner_annihilators(4)` from Chapter 7, which obey the anticommutation relations exactly, and evaluates the two operator strings between the initial and final states:
+**Example 10.20** (The Fermi sign from operator algebra). Rather than count exchanges by hand, the program represents the four modes (`a₁`, `b₂`, `a₃`, `b₄`) as 16×16 matrices with `qft.jordan_wigner_annihilators(4)` from [§7.4.1](07-dirac-field.md#741-mode-expansion-and-the-sign-problem), which obey the anticommutation relations exactly, and evaluates the two operator strings between the initial and final states:
 
 ```text
 --- Example 10.20: The Fermi sign from operator algebra
-<f| (b3^dag b1)(-d4^dag d2) |i> = -1   (t-channel operator string)
-<f| (b3^dag d4^dag)(d2 b1)  |i> = +1   (s-channel operator string)
+<f| (a3^dag a1)(-b4^dag b2) |i> = -1   (t-channel operator string)
+<f| (a3^dag b4^dag)(b2 a1)  |i> = +1   (s-channel operator string)
 relative sign = -1
 ```
 
@@ -717,7 +717,7 @@ Both exchange a photon: directly, with momentum `p₁ − p₃` (propagator `1/t
 
 <details><summary>Answer</summary>
 
-With `A = [ū₃γ^μu₁][v̄₂γ_μv₄]` and `B* = [v̄₄γ^νu₃][ū₁γ_νv₂]`, the spinors chain into one loop: `Σ AB* = Tr[p̸₃γ^μp̸₁γ_νp̸₂γ_μp̸₄γ^ν]`. The identity `γ^μa̸γ_νb̸γ_μ = −2b̸γ_νa̸` and then `γ_νp̸₁p̸₄γ^ν = 4p₁·p₄` give `−8(p₁·p₄)Tr[p̸₃p̸₂] = −32(p₁·p₄)(p₂·p₃) = −8u²`. In `¼Σ|M|²` the cross term is `¼e⁴ · 2 · (−η)(−8u²)/(st) = 4e⁴u²/(st)` for `η = −1`, negative because `t < 0 < s`.
+With `A = [ū₃γ^μu₁][v̄₂γ_μv₄]` and `B* = [v̄₄γ^νu₃][ū₁γ_νv₂]`, the spinors chain into one loop: `Σ AB* = Tr[p̸₃γ^μp̸₁γ_νp̸₂γ_μp̸₄γ^ν]`. The identity `γ^μa̸γ_νb̸γ_μ = −2b̸γ_νa̸` and then `γ_νp̸₁p̸₄γ^ν = 4p₁·p₄` give `−8(p₁·p₄)Tr[p̸₃p̸₂] = −32(p₁·p₄)(p₂·p₃) = −8u²`. In `¼Σ|M|²` the cross term is `¼e⁴ · 2 · η(−8u²)/(st) = 4e⁴u²/(st)` for `η = −1`, negative because `t < 0 < s`.
 
 </details>
 
@@ -752,11 +752,13 @@ Spinors and formula agree to about one part in 10⁸; the differences visible at
 
 That the t-channel term is the muon-pair result with `s ↔ t` is an example of *crossing symmetry*. The same field operator `ψ` destroys an incoming electron and creates an outgoing positron, and the amplitude is one analytic function of the momenta. So the amplitude with an incoming particle of momentum `p` continues into the amplitude with an outgoing antiparticle of momentum `−p`, and negated momenta permute the Mandelstam variables.
 
-Take `e⁻(p₁)e⁺(p₂) → μ⁻(p₃)μ⁺(p₄)` and move the positron to the final state as an electron of momentum `p₃′ = −p₂`, and the `μ⁻` to the initial state with momentum `p₂′ = −p₃`. The new reaction is `e⁻μ⁻ → e⁻μ⁻`; the old `s = (p₁ + p₂)²` becomes `(p₁ − p₃′)² = t′`, the old `t` becomes `s′`, and `u` is unchanged. So
+Take `e⁻(p₁)e⁺(p₂) → μ⁻(p₃)μ⁺(p₄)` and move the positron to the final state as an electron of momentum `p₃′ = −p₂`, and the `μ⁻` to the initial state as a `μ⁺` of momentum `p₂′ = −p₃`. The new reaction is `e⁻μ⁺ → e⁻μ⁺`; the old `s = (p₁ + p₂)²` becomes `(p₁ − p₃′)² = t′`, the old `t` becomes `s′`, and `u` is unchanged. So
 
-    ¼Σ|M(e⁻μ⁻ → e⁻μ⁻)|² = 2e⁴(s² + u²)/t².
+    ¼Σ|M(e⁻μ⁺ → e⁻μ⁺)|² = 2e⁴(s² + u²)/t².
 
-In the spin sums each fermion moved across contributes `−1`, because `Σuū = p̸ + m` becomes `−(p̸′ − m) = −Σvv̄` at `p = −p′`; two are moved here, and the signs cancel. A crossed process is a musical phrase played with the instruments swapped: same notes, new roles. In the variables of the annihilation, `e⁺e⁻ → μ⁺μ⁻` lives where `s > 0` and `t < 0`, and `e⁻μ⁻ → e⁻μ⁻` where `t > 0` and `s < 0`: two physical regions of one function, separated by a region no experiment can reach.
+At tree level a single photon exchange gives the same `¼Σ|M|²` for either muon charge, so this is also the result for `e⁻μ⁻ → e⁻μ⁻`.
+
+In the spin sums each fermion moved across contributes `−1`, because `Σuū = p̸ + m` becomes `−(p̸′ − m) = −Σvv̄` at `p = −p′`; two are moved here, and the signs cancel. A crossed process is a musical phrase played with the instruments swapped: same notes, new roles. In the variables of the annihilation, `e⁺e⁻ → μ⁺μ⁻` lives where `s > 0` and `t < 0`, and `e⁻μ⁺ → e⁻μ⁺` where `t > 0` and `s < 0`: two physical regions of one function, separated by a region no experiment can reach.
 
 **Example 10.23** (Crossing: electron–muon scattering). A helper in the program computes `¼Σ|M|²` for `e⁻μ⁻ → e⁻μ⁻` directly from its single diagram, `M = (e²/t)[ū₃γ^μu₁][ū₄γ_μu₂]`, with explicit spinors for both masses, and compares it with `2(s² + u²)/t²` and with the crossed function `qft.ee_mumu_msq_massless(t, s, u)`:
 
