@@ -46,5 +46,5 @@ for f in files:
         stripped=re.sub(r'`[^`]*`','',stripped)
         for mm in re.finditer(r'(§\s?\d+(\.\d+)*|Section \d+\.\d+|[Cc]hapters? \d+)',stripped):
             ctx=stripped[max(0,mm.start()-40):mm.end()+5]
-            if re.search(r'(python-audio|computational-physics|quantum|THEORY|its |book,|course,)',ctx): continue
+            if re.search(r'(python-audio|computational-physics|quantum|THEORY|\bits |book,|course,)',ctx): continue
             print(fn,i,'BARE',repr(ctx))

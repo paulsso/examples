@@ -1,0 +1,36 @@
+== ch01
+ch01.py:396: want 5.035e-12 tol 0.001 got 5.03501e-12 :: -82.98 dBm = 5.04 pW
+== ch02
+ch02.py:166: want 5.905e-07 tol 0.01 got 5.90503e-07 :: midpoint error = h^2 pi u sin(pi u)/6
+== ch03
+ch03.py:547: want 1.849e-06 tol 0.02 got 0.00436613 :: field correlation = sinc
+== ch04
+ch04.py:456: want 1.571e-33 tol 1e-12 got 1.10934e-33 :: Dirichlet kernel at fT = 0.1
+== ch05
+== ch06
+ch06.py:468: want -0.004344 tol 0.003 got -0.00434403 :: chirp ridge height 1 - f_D/B
+== ch07
+ch07.py:235: want 3.899e-17 tol 1e-12 got 1.65229e-17 :: plain 13 us pulse: zero-delay cut = sampled pulse's kernel
+ch07.py:236: want 1.803e-16 tol 0.0001 got 1.65229e-17 :: plain 13 us pulse: zero-delay cut ~ sinc(fT)
+ch07.py:235: want 3.899e-17 tol 1e-12 got 4.41476e-17 :: Barker 13: zero-delay cut = sampled pulse's kernel
+ch07.py:236: want 1.803e-16 tol 0.0001 got 4.41476e-17 :: Barker 13: zero-delay cut ~ sinc(fT)
+ch07.py:235: want 3.899e-17 tol 1e-12 got 4.63482e-17 :: chirp, B = 1 MHz: zero-delay cut = sampled pulse's kernel
+ch07.py:236: want 1.803e-16 tol 0.0001 got 4.63482e-17 :: chirp, B = 1 MHz: zero-delay cut ~ sinc(fT)
+ch07.py:235: want 3.899e-17 tol 1e-12 got 1.19734e-16 :: random-phase code: zero-delay cut = sampled pulse's kernel
+ch07.py:236: want 1.803e-16 tol 0.0001 got 1.19734e-16 :: random-phase code: zero-delay cut ~ sinc(fT)
+ch07.py:685: want 4.71e-06 tol 0.002 got 4.70968e-06 :: -6 dB width of the zero-Doppler cut
+ch07.py:685: want 3.736e-07 tol 0.002 got 3.73629e-07 :: -6 dB width of the zero-Doppler cut
+== ch08
+ch08.py:76: want 1.001e-07 tol 1e-06 got 1.0001e-07 :: relative difference = beta/(1 - beta) at 30.0 m/s
+ch08.py:76: want 1.001e-06 tol 1e-06 got 1.0007e-06 :: relative difference = beta/(1 - beta) at 300.0 m/s
+ch08.py:208: want 2.449e-16 tol 1e-12 got 2.44929e-16 :: two-pulse |H| at f/PRF = 1.0
+== ch09
+ch09.py:217: want 0.001 tol 0.00237 got 0.00105 :: fixed: exp(-T/sigma^2) (3 s.e.)
+ch09.py:308: want 4.144e-07 tol 5.32e-06 got 0 :: Monte Carlo vs gamma cdf (3 s.e.)
+== ch10
+ch10.py:88: want 2.003e-16 tol 1e-12 got 5.55112e-17 :: |AF| = |sin(N psi/2)/(N sin(psi/2))|
+ch10.py:137: want 3.923e-17 tol 1e-12 got 3.92333e-17 :: closed form at du = 0.125
+== ch11
+ch11.py:730: want 0.01414 tol 0.01 got 0.0140426 :: ex 11.16 small Lambda alpha ~ sqrt(2 Lambda)
+ch11.py:731: want 0.0001 tol 0.01 got 9.92954e-05 :: ex 11.16 small Lambda beta ~ Lambda
+== ch12

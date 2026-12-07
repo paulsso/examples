@@ -116,7 +116,7 @@ proofreading.
 - Worktree: `~/Projects/examples-wt/books` (branch `book-quantum-mechanics`, based on `course-radar-engineering`). Writers' scratch: `~/scratch/qc/books/<course>/chNN/`.
 - quantum-mechanics book: **done, merged (PR #25)** (proofread; 149,296 words, 331 pp; all checks pass). Needs the user's merge go-ahead (after #23, #24).
 - advanced-quantum-mechanics book: **done, merged (PR #26)**.
-- quantum-field-dynamics book: **done, PR #28 open** (the user opened it; description filled in). Proofread and fixed in 3 ranges; 149,139 words, 325 pp; theory 257/257, strict build, tests, PDF pass. Needs the user's merge go-ahead.
+- quantum-field-dynamics book: **done, merged (PR #28)**.
 - quantum-field-theory book: **done, merged (PR #27)**.
 
 ## The user's decisions (this round)
@@ -131,5 +131,10 @@ proofreading.
 - Merges: the user approved merging course PRs when checks pass, but the
   permission check still requires an explicit go-ahead per PR. Ask.
 - Books for all five courses after radar is done.
-- radar-engineering book: worktree `~/Projects/examples-wt/books-radar` (branch `book-radar-engineering`, from origin/main after #27); parameters `books/radar-engineering.md`; all 13 parts committed, Intro linked; full verify passed (149,003 words, 322 pp, strict build, 40 tests, theory 295/295). **Proofreading running** (A/B/C; `books/radar-engineering/proof/`, known list `proof-known.md`). Commit with `BOOK_WT=~/Projects/examples-wt/books-radar bash books/commit_chapter.sh radar-engineering N`. Intro: written with plain "Chapter N"; afterwards run `python3 ~/scratch/qc/books/radar-engineering/intro/link.py ~/scratch/qc/books/radar-engineering/intro/intro-plain.md ~/Projects/examples-wt/books-radar/radar-engineering/book/00-introduction.md ~/Projects/examples-wt/books-radar/radar-engineering/book`.
-- Site-wide note for the user: `site/ssg/book.py` `autocite` cites a unique surname's entry at its first mention whatever year the text gives (found by QFD proofreader A, A-22); the merged QM/AQM/QFT books may have mis-numbered citations too. Not fixed (infrastructure; ask).
+- radar-engineering book: **done, PR #30 open** (proofread, fixed in 3 ranges; 149,500 words, 323 pp; all checks pass). Course-error fixes for radar are being added to this branch.
+- autocite fix: **PR #29** (`fix-autocite`, worktree `~/Projects/examples-wt/fix-autocite`; dump script `~/scratch/qc/autocite/dump.py`).
+
+### Course-error fixes (user approved 2026-12-07: "fix the bugs and citation numberings")
+- Brief: `books/COURSE-FIX-BRIEF.md`. Lists: `books/<course>/course-errors.md` + each book PR's "Errors found" section.
+- QM, AQM, QFT, QFD: worktree `~/Projects/examples-wt/course-fixes` (branch `course-fixes` from main), one agent per course dir; logs `~/scratch/qc/fixes/<course>/applied.md`. Then verify (theory, theory_check, run, book-check, strict build, tests) and open one PR.
+- Radar: on `book-radar-engineering` (PR #30), log `~/scratch/qc/fixes/radar-engineering/applied.md`.

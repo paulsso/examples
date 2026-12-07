@@ -1,8 +1,28 @@
 # Proofreader A — radar-engineering book (front to back)
 
-Summary: (to be written when all files are read)
+Summary (proofreader A, front to back; all 13 files read in full, every chapter program run, THEORY scorecard 295/295 reproduced):
 
-Progress: Intro, Ch 1–7 done (entries A-1 … A-24). Next: Ch 8.
+34 findings: 7 error, 20 imprecise, 7 typo.
+- [physics/engineering/maths] 5 (all imprecise): A-6, A-7, A-11, A-13, A-21
+- [numbers] 5 (imprecise): A-4, A-8, A-26, A-29, A-32
+- [cross-reference] 10: 6 error (A-1, A-10, A-15, A-25, A-28, A-31), 2 imprecise (A-14, A-19), 2 typo (A-24, A-30)
+- [consistency] 8: 1 error (A-5), 6 imprecise (A-3, A-12, A-18, A-22, A-27, A-33), 1 typo (A-23)
+- [citations] 1 imprecise (A-2)
+- [language] 5: 1 imprecise (A-16), 4 typo (A-9, A-17, A-20, A-34)
+
+Five most serious:
+1. A-5 — Ch 1 Example 1.28 says constant-α attenuated range "has no closed form", contradicting Ch 2's Lambert-W closed form (known item).
+2. A-1 — Intro links "its [Chapter 7]" (python-audio's filters chapter) to this book's ambiguity-function chapter (known item: the link script slipped once).
+3. A-31 / A-25 / A-10 / A-15 / A-28 — systematic unlinked references to this book: Ch 12 about 35 (Chapter N, Section/Sub chapter 12.x), Ch 8 ten bare §8.x, Ch 2 thirteen, Ch 4 two, Ch 10 two.
+4. A-26 — Ch 9 quotes Ch 8's X-band canceller improvements (27/51 dB for 0.15 m/s) for the 3 GHz S-band radar, where the same spread gives about 37.5/72 dB.
+5. A-32 — Intro (and Ch 12's first statement) gives the FMCW velocity span as the module's ±16.223 m/s; Ch 12 itself shows the true span is ±15.81 m/s (known item).
+Also notable: A-21 (stretch exercise with near-edge reference implies a too-slow complex ADC; course-errors item), A-7 (Ex 1.13's reasoning reversed), A-6 ("a factor of ten in any parameter" ignores the squared gain), A-18 (√2 envelope normalisation in Ch 5 vs plain Re{·} in Intro/Ch 1/Ch 4).
+
+Known-items checklist: sister chapter link (A-1); roadmap figures all match their chapters except A-4 (4.3 range *cells* vs samples), A-8 (10.103 vs 10.104 km), A-32 (±16.223); Doppler sign consistent in every chapter, Ch 8's forward note matches Ch 12; σ² convention stated in Ch 3, 4, 5, 9 and converted correctly; FMCW span (A-32; Ch 8 does not quote it); Ch 6 and Ch 7 ridge bias agree (3/(π²B²T); 30 ps/3 Hz and 1.52 ns/60.8 Hz); brick-wall Bτ < 2.86 stated in Ch 5 and nowhere contradicted; Lambert W contradicted only by Ch 1 (A-5); bibliography: with THEORY.md not merged (coordinator's correction) every author–year mention in the text has a chapter entry; only duplicate is Cumming & Wong (A-2); writers' from-memory citations all look right to me (Mahafza 3rd ed. CRC 2013, Stimson 2nd ed. 1998, Schleher 1991, Mailloux 2nd ed. 2005, Sherman 1984, Carlson 1988, Barker 1953 Butterworths, Gabor 1946 J. IEE, Cook & Bernfeld 1967, Klauder et al. 1960, Caputi 1971, Harris 1978, Turin 1960, Curlander & McDonough 1991, Carrara et al. 1995, Moreira et al. 2013, Stove 1992, Blom & Bar-Shalom 1988, Bar-Shalom & Tse 1975, Reid 1979, Kuhn 1955, Blackman & Popoli 1999, Jakeman & Pusey 1976, Marshall & Palmer 1948, Nathanson 2nd ed. 1991, Ward/Tough/Watts 2006, Ruze 1966, Born & Wolf 7th ed. 1999, Bohren & Huffman 1983); Ch 3 Mie labels: internally consistent but the promised B&H note is absent (A-12). Word counts: fixes A-5, A-6, A-7 add a few words to Ch 1 (11,596 by wc; near the 12,500 checker figure per proof-known) — trim to match.
+
+Scripts: A-work/bibdup.py (merged-bibliography simulation), A-work/authyear.py (author–year coverage); program outputs in A-work/outNN.txt.
+
+Progress: complete.
 
 ## 00-introduction.md
 
@@ -67,7 +87,6 @@ Verified: 160 − 299792.458/2 = 10.1038 km; Example 1.6 output.
 ### A-9  [language] [severity: typo] [confidence: high]
 File: 01-radar-equation.md
 - line ~580: "a peak a fraction `u/τ` of the half-width from the nearest sample is down by" → "a peak a time `u` from the nearest sample (a fraction `u/τ` of the triangle's half-width `τ`) is down by" (as written, u/τ is called a fraction of the half-width, which makes the offset u²/τ).
-- line ~428: very long line "…the `R⁻⁴` law. The far target is *missing* …" fine in output, no action; (no other language slips found).
 
 ## 02-antennas-propagation.md
 
@@ -205,4 +224,95 @@ Text: "[Sections 7.2](#72-…) and [7.3](#73-…)"
 Problem: the book refers to its sub chapters with the sign §, by its own convention (Intro, "References"); "Sections 7.2 and 7.3" is the only such wording.
 Fix: "[§7.2](#72-…) and [§7.3](#73-…)".
 Verified: grep "Sections [0-9]" over book/*.md: also Ch 12 line 9 ("Sections 12.1.1, 12.2.1 and 12.3.2", unlinked — see Ch 12).
+
+## 08-doppler-processing.md
+
+(Checked: phase-rate derivation and sign (matches Intro/Ch 1/Ch 7; forward note on Ch 12's tx·rx* and receding range rate matches Ch 12 line ~9), exact two-way Doppler (2v/λ)/(1 − β), Ex 8.1/8.2, Example 8.3 phase advances, pulse-pair estimator, range walk numbers, fold_doppler interval, v_u, folding table, blind speeds, R_u·v_u = cλ/8, Ex 8.5/8.6, comb H(f) = 2i e^{−iπf/PRF} sin(πf/PRF), Example 8.9/8.10 (−41.2/−82.4 dB, 94 dB), Σw² = C(2n−2, n−1), notch fraction 2 arcsin(√s)/π, Ex 8.7 −47.2 dB, Gaussian-clutter correlation and 22.51 ms, I₂/I₃ quadratic forms and their series to 12a² and the k-th term (2·4^k − 8)(−a)^k/k!, Example 8.13–8.15 values, Ex 8.9/8.11, Hann gain 2N/3, Example 8.16 SNRs, mainlobe widths vs Harris, Hann scalloping (0.74 dB at 0.35 bin; 1.42 dB at 0.5), Example 8.20 folds, sinc(n·PRF·τ_p), the [0, p) residue convention (course-errors item stated in the text), CRT steps, Ex 8.18–8.21, 2 sin(π/15) = −7.62 dB at 7 + 7/15 kHz, 2Q(500/(√2σ)) = 0.0771 at 200 Hz. Intro's 2001.38 Hz, 14.99 m/s, 41 dB, 51.10 dB, −29.90 m/s, 839.4 m/s, 0.021 m/s, cλ/8 confirmed. Sister refs python-audio Ch 1/8/10, computational-physics §1.2.1, §2.2.1 verified.)
+
+### A-25  [cross-reference] [severity: error] [confidence: high]
+File: 08-doppler-processing.md, lines ~238, 342, 417, 439, 533, 947, 983, 1188, 1244, 1250
+Text: e.g. "the subject of §8.1.3", "the Doppler resolution of §8.3.1", "(§8.2)", "(§8.4)", "the blind speeds of §8.1.3", "the lower sidelobes of §8.3.2", "useless for Doppler in §8.1.2", "the folding of §8.1.3", "is the subject of §8.4", "and §8.3.3 showed"
+Problem: bare, unlinked references to sections of this book (the book's rule makes every such reference a link).
+Fix: link each, e.g. "[§8.1.3](#813-slow-time-aliasing-and-blind-speeds)", "[§8.3.1](#831-the-doppler-filter-bank)", "[§8.2](#82-mti-cancellers)", "[§8.4](#84-resolving-ambiguities-with-staggered-prfs)", "[§8.3.2](#832-tapers-leakage-and-the-clutter-ridge)", "[§8.1.2](#812-fast-time-and-slow-time)", "[§8.3.3](#833-reading-a-rangedoppler-map)".
+Verified: grep "§[0-9]" not preceded by "[" in the chapter.
+
+## 09-cfar-clutter.md
+
+(Checked: σ² convention (total power, stated, with the Ch 4 conversion), exponential tail and 13.8155, P_fa^{σ²/σ'²} table, false-alarm rates, Ex 9.2/9.3/9.4/9.6, scene counts (1196/799, 399.8 ± 14.1), window arithmetic and Example 9.6/9.7, α = N(P_fa^{−1/N} − 1) for N = 4/8/16/32/64, gamma MGF and Ex 9.9/9.11, series of α, Example 9.11/9.12 window geometry (603–610, 596–603, five clutter cells for 1194), Ex 9.13, Swerling 1 CA formula and 23.15 dB, loss ≈ α/η and 30/N, Example 9.16 closed form, interferer and edge formulas (P_fa = 5.876e-4 by hand), Rényi representation and H₁₆ − H₄ = 1.2974, strong-interferer limit, OS/CA threshold differences, median gate 2^{−16} and the ×80, Ex 9.19/9.20, clutter cell 39243 vs 39537 m² (0.75 %), rain V_c and η (5.708e-10 by hand at 1 mm/h), SCR ∝ 1/R and Example 9.25 rows, Weibull and K tails, K_{1/2} = Weibull c = 1, Ex 9.24 5.213e-3, ν = 1 inner integral. Intro numbers 2.01/9.45 dB, 0.93 → 0.40, OS 0.91, 25.94 dBsm, 2117, 17.1 confirmed.)
+
+### A-26  [numbers] [severity: imprecise] [confidence: high]
+File: 09-cfar-clutter.md, Example 9.25 discussion (line ~779)
+Text: "The CNR of 88 dB at 10 km is what clutter suppression must remove, far beyond the cancellers of [§8.2.2] (27 dB two-pulse and 51 dB three-pulse against a 0.15 m/s clutter spread)."
+Problem: the radar here is the 3 GHz S-band radar, but 27/51 dB are Ch 8's figures for 10 GHz (σ_f = 10 Hz = 0.15 m/s at 1 kHz). Ch 8's own Exercise 8.11 shows that the same 0.15 m/s spread at 3 GHz is only σ_f = 3.0 Hz and gives I₂ = 37.50 dB; the three-pulse canceller then gives about 72 dB (PRF⁴/(8π⁴σ_f⁴) with σ_f = 3.002 Hz). The conclusion (still short of 88 dB) survives, but the quoted numbers belong to another radar.
+Fix: "(at this radar's 3 GHz, a 0.15 m/s spread is σ_f = 3.0 Hz, for which the two- and three-pulse cancellers give about 37.5 and 72 dB, Exercise 8.11)".
+Verified: σ_f = 2·0.15/0.099931 = 3.002 Hz; I₂ ≈ 10⁶/(2π²·9.012) = 5621 → 37.50 dB (matches Ex 8.11); I₃ ≈ 10¹²/(8π⁴·81.2) = 1.58×10⁷ → 72.0 dB.
+
+### A-27  [consistency] [severity: imprecise] [confidence: medium]
+File: 09-cfar-clutter.md, after Example 9.24 (line ~755) vs 03-radar-cross-section.md §3.2.2 (line ~505)
+Text: Ch 9: "Long-range surveillance radars therefore use S or L band, as do weather radars, which need the beam to cross storms with little attenuation." Ch 3: "which is why weather radars use S- and C-band while long-range L-band surveillance radars see through rain."
+Problem: the two chapters assign weather radars different bands; Ch 9's sentence puts weather radars at "S or L band". Operational weather radars are S band (e.g. WSR-88D), C band and X band; L band is not a weather-radar band.
+Fix (Ch 9): "Long-range surveillance radars therefore use S or L band; weather radars, which must see rain yet cross storms with little attenuation, use S band or C band."
+Verified: read both passages.
+
+## 10-phased-arrays.md
+
+(Checked: steering-vector sign from e^{+i2πft} (consistent with Ch 8), Example 10.1 phases (−675° → +45°), Example 10.2 ψ values, array gain and 3 s.e., geometric series to the Dirichlet kernel, Ex 10.2/10.4, Example 10.5 (AF = −1 at u = 2 with |AF| = 1 — the book avoids THEORY's "equals 1" error), squint formula and Example 10.7/Ex 10.5/10.6, ψ(θ₀; f) and B_3dB = 0.886/T_fill (400 ps, 2.215 GHz; 4.717 ns, 187.8 MHz), half-power root 1.39156, Example 10.10 (2.3 % narrow / 2.4 % wider, as course-errors notes), lopsided edges and 70.83°, Ex 10.7, scan loss and √cos θ₀ ranges, Ex 10.9/10.10, grating lobe −46.18° and scan limits, N_el = G(1 + sin θ_max)²/(4π) and Example 10.16 counts, Ex 10.11/10.12, two-way sidelobe and the 2.35 m² ship, Taylor table, η for Hamming 0.7338 and np.hamming 0.7008, monopulse Σ/Δ = i tan(Nψ/4), slope 4π, 7.181°, linear rule 0.6580 vs 0.7724, σ_θ formula and 0.3224°, Ex 10.16/10.17, covariance eigenvalues, Example 10.24 AF(20°) = −20.91 dB and SINR −19.09 dB by hand, MVDR derivation and Ex 10.22, Sherman–Morrison inverse, null ≈ AF/(1 + JN) and the 0.07 dB explanation, Example 10.27 scaling, RMB mean and K = 2N − 3, Example 10.29, Ex 10.24/10.25. Intro's 6.359°/12.993°, −46.18°, −124.9 dB, 12.006 dB, −13.15 dB confirmed. Sister refs quantum mechanics §1.3.2 (d sin θ = nλ, Davisson–Germer), computational-physics §1.1, §2.2.1 verified.)
+
+### A-28  [cross-reference] [severity: error] [confidence: high]
+File: 10-phased-arrays.md
+- line ~499 (Example 10.16): "Chapter 1's 40 dBi gain at 3 GHz" → "[Chapter 1](01-radar-equation.md)'s 40 dBi gain"
+- line ~613 (Exercise 10.15): "Evaluate it and compare with Chapter 6." → "[Chapter 6](06-pulse-compression.md)"
+Problem: unlinked references to this book.
+Verified: grep.
+
+### A-29  [numbers] [severity: imprecise] [confidence: medium]
+File: 10-phased-arrays.md, after Example 10.29 (line ~943)
+Text: "at `K = 29` exactly 3.01 dB; halving that takes `4N`, and `10N` still leaves 0.42 dB."
+Problem: the table just printed shows 1.59 dB at K = 48 = 3N (about half of 3.01 dB) and 1.14 dB at K = 64 = 4N (well below half). Halving the 3 dB loss takes about 3N, not 4N.
+Fix: "halving that takes about `3N` (1.59 dB at `K = 48`), `4N` leaves 1.14 dB, and `10N` still leaves 0.42 dB."
+Verified: (K + 2 − N)/(K + 1) for N = 16: K = 48 → 34/49 = 0.6939 (1.59 dB); K = 64 → 50/65 = 0.7692 (1.14 dB); 1.5 dB is reached at K ≈ 45.
+
+### A-30  [cross-reference] [severity: typo] [confidence: medium]
+File: 10-phased-arrays.md, line ~7
+Text: "Sub chapter [10.1](#101-the-array-factor) derives … Sub chapter [10.2](…) … Sub chapter [10.3](…) … Sub chapter [10.4](…)"
+Problem: the book's convention writes section references with §; elsewhere (and in this chapter's later text) the form is "[§10.2.3](…)". Same family as A-24 (Ch 7 "Sections 7.2").
+Fix: "[§10.1](#101-the-array-factor) derives …", etc.
+Verified: Intro "References" paragraph; grep.
+
+## 11-tracking.md
+
+No findings. (Checked: scan geometry, polar-to-Cartesian Jacobian and R_xy entries/correlation −0.8515, DWNA Q and det Q = 0, the position-wander sum Σ(m + ½)² = k³/3 − k/12, Ex 11.6, scalar blend and Example 11.5/11.6 by hand, Joseph-form reduction (Ex 11.9), Riccati/DARE closed-form derivation step by step ((α + β/2)² = 2β, β²/(1 − α) = Λ², full P), closed-loop matrix, poles 0.78 ± 0.1778j, period 14 steps and the 48-step estimate, Ex 11.10–11.12 (P₁₁ = K₁σ_v² at every step, the course-errors item, is stated correctly), NEES band 0.095, Ex 11.13, Kalata derivation via u = √(1 − α) and Λ = 0.1/1/0.025/0.01 gains, Example 11.15, small/large-Λ limits (Ex 11.16), Benedict–Bordner series and α⁴/32, Jury triangle (python-audio Ch 7 states the same conditions), Example 11.17 poles, VRR closed forms (0.28889, 0.6667), lag aT²/β and (1 − α)r, velocity lag, r/√S = a/σ_w, Rayleigh-mean check 6.74/3.99 m, gate γ values, gate area 578.7 m² and Poisson counts, Example 11.25/11.26 tables, M-of-N table, mean time to deletion (1 − q^K)/(p q^K), Ex 11.28–11.30. Intro numbers α = 0.36, β = 0.08, 6 m, 0.972, 3 × 10⁻⁶, 466 m vs 40 m confirmed.)
+
+## 12-fmcw-sar.md
+
+(Checked: beat phase expansion and f_b = kτ, Example 12.1–12.3 numbers (2.605969 MHz, 133.426 cycles, 2568.444 cycles, 0.2731 rad), Ex 12.2/12.3, ΔR = c/(2B), Example 12.6 (63 % wider, 1.76 dB), Ex 12.6 envelopes (−36.18, −88.63 dB), Example 12.7/12.8 and Ex 12.7–12.9, chirp-to-chirp phase 4πṙT_r/λ and the tx·rx* sign (agrees with Ch 8's forward note and with the Intro), v_max = λ/(4T_r) = 16.2225, Δv = 0.2535, Example 12.11 truth values and f_D signs, Ex 12.10 folds −7.445 / −6.796 m/s (course-errors item handled), Ex 12.11/12.12, coupling δR = ṙTf_c/B and T/(2T_r), walk term 2ṙB/c, migration loss model, centre-wavelength correction 79/77 and ±15.812 m/s (known item handled in §12.2.2), Ex 12.13–12.15; SAR: Example 12.16/12.17, flat-beam aperture 2R₀ tan φ = 360.39 m vs λR₀/D (course-errors item stated), hyperbola and K_a = 27.797 Hz/s, phase 282.3 rad, B_d = 2v/D both ways, D/2, Ex 12.16/12.17/12.20/12.21, PRF window and minimum area (2.044 m², 52.3/20.4 km, 7340 Hz; Ex 12.22 1.330 m²), Ex 12.23, migration 5.388 m = 4.31 samples (the book says "samples", correctly), R(f_η) = R₀/D(f_η), bulk RCMC shift and residuals, quadratic/quartic filter phase and πλ³R₀/(32D⁴) (0.254 / 0.0015 rad), Example 12.30–12.32 ratios (−6.04 dB, 35 %), Ex 12.27/12.29/12.31–12.33. Intro's 2.6060 MHz, 3.75 cm, 10 MHz, 359.8 m, 0.886 m, 1.773 m, 8.24 dB, 360 m confirmed.)
+
+### A-31  [cross-reference] [severity: error] [confidence: high]
+File: 12-fmcw-sar.md, throughout
+Problem: Ch 12 refers to other chapters and to its own sections almost entirely in unlinked plain text, against the book's rule that every reference to this book is a Markdown link (and section references use §). Occurrences (this book only; the python-audio mentions on lines ~27, 126, 172 are correct as plain text):
+- "Chapter N": line ~3 "(Chapter 6)", "(Chapter 5)", "(Chapter 8)"; ~9 "Chapter 8" (three times); ~31 "Chapter 6 used this waveform"; ~46 "(the round trip of Chapter 1)"; ~100 "Chapter 6's `stretch_range_profile`"; ~172 "the aperture tapers of Chapter 2 and the range tapers of Chapter 6"; ~267 "of Chapter 8"; ~468 "(Chapter 2)"; ~552 "Chapter 2 gives"; ~570 "Chapter 8's slow-time samples"; ~578 "the passing siren of Chapter 8"; ~600 "(Chapter 6)"; ~615 "(Chapter 6)"; ~702 "the radar equation of Chapter 1"; ~718 "(Chapter 2)"; ~751 "as in Chapter 8"; ~779 "the matched filter's gain of Chapter 5".
+- Own sections: ~9 "Sections 12.1.1, 12.2.1 and 12.3.2"; ~79 "Sub chapter 12.2"; ~108 "(Section 12.1.3)"; ~180 "(Section 12.1.3)"; ~347 "Section 12.2.2 refines this"; ~411 "in Sub chapter 12.4"; ~490 "Section 12.3.3 asks"; ~540 "(Section 12.4.2)"; ~548 "(Section 12.3.2)"; ~590 "Section 12.4.2 shows"; ~732 "of Sub chapter 12.3"; ~764 "the mechanism of Section 12.3.3"; ~783 "the hyperbola of Section 12.3.2"; ~881 "of Section 12.3.2".
+Fix: make each a link, e.g. "[Chapter 6](06-pulse-compression.md)", "[§12.1.3](#1213-stretch-processing-and-the-cheap-adc)", "[§12.2.2](#1222-coupling-and-migration)", "[§12.3.2](#1232-azimuth-compression)", "[§12.3.3](#1233-the-smaller-antenna-paradox)", "[§12.4.2](#1242-the-rangedoppler-domain)", "[§12.4](#124-forming-the-image-the-rangedoppler-algorithm)".
+Verified: grep for "Chapter|Section|Sub chapter N" not preceded by "[".
+
+### A-32  [numbers] [severity: imprecise] [confidence: high]
+File: 00-introduction.md, roadmap Ch 12 (line ~320); also 12-fmcw-sar.md after Example 12.10 (line ~317)
+Text: Intro: "and 128 chirps add a Doppler axis of ±16.223 m/s"; Ch 12: "The span is ±16.2 m/s (±58 km/h)."
+Problem: (known item) ±16.223 m/s is the module's carrier-wavelength (77 GHz) value. Ch 12 §12.2.2 (Example 12.15, Ex 12.15) shows that after the range FFT the chirp-to-chirp phase follows the 79 GHz sweep centre, so "the true unambiguous interval is ±15.81 m/s, not ±16.22 m/s". The Intro states the module's figure as the radar's axis; Ch 12's own first statement does too, without a pointer to the correction two topics later.
+Fix: Intro: "and 128 chirps add a velocity axis of about ±16 m/s (±15.81 m/s with the sweep-centre wavelength)". Ch 12 line ~317: "The span is ±16.2 m/s (±58 km/h) with the carrier wavelength the module uses; [§12.2.2](#1222-coupling-and-migration) shows that the true span is ±15.8 m/s."
+Verified: λ(79 GHz)/(4·60 μs) = 3.7948 mm/240 μs = 15.812 m/s; Example 12.15 output.
+
+### A-33  [consistency] [severity: imprecise] [confidence: medium]
+File: 00-introduction.md, "The radars in this book" (lines ~79–82)
+Text: "synthesizing an aperture 359.8 m long, it resolves 0.886 m. A C-band satellite with a 10 m antenna at 850 km resolves 5 m along track"
+Problem: in one sentence pair the airborne radar's resolution is quoted as the −3 dB width 0.886·D/2 and the satellite's as D/2 (whose −3 dB width would be 4.43 m). A reader comparing the two applies two definitions without being told.
+Fix: "…it resolves `D/2` = 1 m (a −3 dB width of 0.886 m). A C-band satellite with a 10 m antenna at 850 km resolves `D/2` = 5 m along track…"
+Verified: Ch 12 Examples 12.18, 12.21, Ex 12.16.
+
+### A-34  [language] [severity: typo] [confidence: medium]
+File: 12-fmcw-sar.md, Exercise 12.18 answer (line ~556)
+Text: "The course's flat beam ends sharply at `|sin φ| = λ/(2D)`, half the null-to-null width"
+Problem: ±λ/(2D) spans λ/D, which is half of the uniform aperture's null-to-null width 2λ/D; each edge, λ/(2D), is a quarter of it. As written, "ends at λ/(2D), half the null-to-null width" reads as the edge position being half the width.
+Fix: "ends sharply at `|sin φ| = λ/(2D)`, so the beam spans `λ/D`, half the null-to-null width `2λ/D`,"
+Verified: §2.2.1 nulls at u = ±1 (sin θ = ±λ/D).
 
