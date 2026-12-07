@@ -117,7 +117,7 @@ proofreading.
 - quantum-mechanics book: **done, merged (PR #25)** (proofread; 149,296 words, 331 pp; all checks pass). Needs the user's merge go-ahead (after #23, #24).
 - advanced-quantum-mechanics book: **done, merged (PR #26)**.
 - quantum-field-dynamics book: worktree `~/Projects/examples-wt/books-qfd` (branch `book-quantum-field-dynamics`, based on the QFT book branch); parameters `books/quantum-field-dynamics.md`; 13 writers launched. Commit with `BOOK_WT=~/Projects/examples-wt/books-qfd bash books/commit_chapter.sh quantum-field-dynamics N`.
-- quantum-field-theory book: all 13 parts committed on `book-quantum-field-theory` (Intro linked); full verify passed (148,549 words, 326 pp); proofreading done (A 25, B 27, C 29); **cross-review in progress** (`review-X.md`). Then decisions, apply, PR.
+- quantum-field-theory book: all 13 parts committed on `book-quantum-field-theory` (Intro linked); full verify passed (148,549 words, 326 pp); proofread + cross-reviewed; `books/quantum-field-theory/proof/decisions.md` written; **apply phase running** (A 00–04, B 05–08, C 09–12). Then commit ranges, re-verify, PR.
 
 ## The user's decisions (this round)
 

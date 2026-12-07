@@ -1,0 +1,2 @@
+# quantum-field-dynamics: errors book writers found in the course files (not fixed; for the user)
+- (Ch 10) THEORY.md worked example: "1/α runs from 137.036 to 132.200 at M_Z; hadronic vacuum polarization lowers it further" — 132.200 is leading log; full one-loop leptons give 132.73 (QFT book §11.3.3), so the hadronic part is ~3.8 in 1/α, not the 3.3 gap to 128.9. "From three loops the matching has an O(α_s³) step" is vague: the step is (11/72)(α_s/π)² (0.08 % at m_b, 0.2 % at m_c).
