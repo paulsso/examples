@@ -1,0 +1,180 @@
+<<<
+Every radar ends in a decision. The receiver hands the signal processor a
+stream of complex numbers, one per range cell and pulse, and for each of
+them the processor must say *target* or *no target*. If the receiver were
+silent when nothing is there, the decision would be trivial: any nonzero
+sample would be an echo. It is never silent. The electrons in every
+resistor, amplifier and mixer jiggle with thermal energy, and their motion
+is a random voltage, *noise*, that fills every sample. An echo from an
+aircraft at 150 km is a whisper under that hiss. The radar can never be
+certain that a large sample is an echo and not an unlucky burst of noise,
+and it can never be certain that a small one is not a target that happened
+to fade. Detection is therefore a matter of probabilities, and this
+chapter computes them.
+===
+Every radar ends in a decision. The receiver hands the signal processor a
+stream of complex numbers, one per range cell and pulse, and for each the
+processor must say *target* or *no target*. A silent receiver would make
+this trivial, but no receiver is silent. The electrons in every resistor,
+amplifier and mixer jiggle with thermal energy, and their motion is a
+random voltage, *noise*, in every sample. An echo from an aircraft at
+150 km is a whisper under that hiss. A large sample may be an unlucky
+burst of noise, and a small one may be a target that happened to fade.
+Detection is therefore a matter of probabilities, and this chapter
+computes them.
+>>>
+<<<
+The first half follows the noise from its physical origin (a warm
+resistor) through a receiver chain to a *noise figure*, and shows why the
+order of a receiver's stages matters. The second half turns noise into
+statistics. It derives the Rayleigh density of the noise envelope and the
+Rice density of an echo plus noise, proves that a threshold on the
+envelope is the best possible test, and computes the required SNR exactly
+(with the Marcum Q function) and approximately (with Albersheim's
+formula). It ends with the integration of several pulses, coherently and
+noncoherently, and with what the probabilities mean for a radar's range.
+===
+The first half follows the noise from a warm resistor through a receiver
+chain to a *noise figure*. The second half turns noise into statistics:
+the Rayleigh density of the noise envelope, the Rice density of an echo
+plus noise, the proof that a threshold on the envelope is the best test,
+and the required SNR, exactly (the Marcum Q function) and approximately
+(Albersheim's formula). It ends with the integration of several pulses
+and what the probabilities mean for a radar's range.
+>>>
+<<<
+pulses buys. Every number is printed and checked by the chapter's program,
+`book/examples/ch04.py`, through the course module `radar.py`. The
+notebook `notebooks/ch04-noise-detection.ipynb` draws the densities, the
+detection curves and the integration gains that the text describes in
+words. The matched filter of Chapter 5 is what produces the complex
+samples tested here; the constant-false-alarm-rate (CFAR) detectors of
+Chapter 9 replace the known noise level assumed here with an estimate; and
+the fluctuating targets of Chapter 3 return in [§4.4.3](#443-detection-in-the-radar-budget).
+===
+pulses buys. Every number is printed and checked by the chapter's program,
+`book/examples/ch04.py`, through the course module `radar.py`; the
+notebook `notebooks/ch04-noise-detection.ipynb` plots the densities and
+detection curves described here in words. The matched filter of Chapter 5
+produces the samples tested here, the CFAR detectors of Chapter 9 replace
+the known noise level assumed here with an estimate, and the fluctuating
+targets of Chapter 3 return in [§4.4.3](#443-detection-in-the-radar-budget).
+>>>
+<<<
+Before a radar can detect anything it must know how loud its own noise
+is. This sub chapter derives the thermal noise power `kTB`, defines the
+noise figure and the noise temperature that describe how much a real
+receiver adds, and combines the stages of a receiver with Friis's
+formula.
+===
+Before a radar can detect anything it must know how loud its own noise
+is. This sub chapter derives the thermal noise power `kTB`, defines the
+noise figure and noise temperature of a real receiver, and combines a
+receiver's stages with Friis's formula.
+>>>
+<<<
+In 1928 J. B. Johnson measured a fluctuating voltage across every
+resistor he tried, proportional to the temperature and to the resistance
+and independent of the material. In the same issue of *Physical Review*,
+H. Nyquist explained it with a thought experiment that is worth following,
+because it shows why the answer cannot depend on the details.
+
+Connect two equal resistors `R` at temperature `T` by a lossless
+transmission line of length `ℓ` whose characteristic impedance is also
+`R`. Each resistor is a perfect, reflectionless termination for the line,
+so all the power one resistor sends down the line is absorbed by the
+other. In thermal equilibrium each must send exactly as much as it
+receives. Now short both ends at once. The energy on the line is trapped,
+and it rings in the line's standing-wave modes, at frequencies
+`f_n = n v/(2ℓ)` with `v` the wave speed. In a band `B` there are
+`2ℓB/v` modes. Each mode is a harmonic oscillator, and by the
+equipartition theorem a classical oscillator in equilibrium holds a mean
+energy `kT`, where `k = 1.380649 × 10⁻²³ J/K` is Boltzmann's constant. The
+energy trapped in the band is therefore `2ℓBkT/v`. Before the short, this
+energy was travelling half in each direction, and each half was put on
+the line by one resistor in the time `ℓ/v` a wave takes to cross. The
+power each resistor delivers into a matched load is
+
+    P = (ℓBkT/v)/(ℓ/v) = kTB.
+
+This is the *available noise power* of a resistor: the power it delivers
+into a matched load in bandwidth `B`. It does not depend on `R`, on the
+material, or on the frequency. Noise whose power per unit bandwidth is
+the same at all frequencies is called *white*, by analogy with white
+light. A matched load receives half of the open-circuit voltage, so the
+open-circuit mean-square voltage is `⟨v²⟩ = 4kTRB` (Exercise 4.3).
+
+The argument is the cavity-mode argument of blackbody radiation, done in
+one dimension, as in the quantum mechanics book, §1.1.1. That book also
+shows where the argument stops working: a mode of frequency `f` holds not
+`kT` but `hf/(e^{hf/kT} − 1)` (its §1.1.2), which falls below `kT` once
+`hf` approaches `kT`. Thermal noise is the low-frequency tail of Planck's
+law. At radar frequencies `hf ≪ kT`, and the white approximation is
+excellent.
+
+The radar engineer's reference temperature is `T₀ = 290 K`, close to room
+temperature and the IEEE standard. At `T₀` the noise power per hertz is
+===
+In 1928 J. B. Johnson measured a fluctuating voltage across every
+resistor he tried, proportional to the temperature and the resistance and
+independent of the material. In the same issue of *Physical Review*,
+H. Nyquist explained it with a thought experiment that shows why the
+answer cannot depend on the details.
+
+Connect two equal resistors `R` at temperature `T` by a lossless
+transmission line of length `ℓ` and characteristic impedance `R`. Each
+resistor absorbs all the power the other sends, and in equilibrium each
+sends as much as it receives. Now short both ends at once. The energy on
+the line is trapped in its standing-wave modes, at frequencies
+`f_n = n v/(2ℓ)` with `v` the wave speed, so a band `B` holds `2ℓB/v`
+modes. Each mode is a harmonic oscillator, which by equipartition holds a
+mean energy `kT` (`k = 1.380649 × 10⁻²³ J/K` is Boltzmann's constant). The
+trapped energy, `2ℓBkT/v`, was travelling half each way, each half put on
+the line by one resistor in the crossing time `ℓ/v`. Each resistor
+therefore delivers into a matched load the power
+
+    P = (ℓBkT/v)/(ℓ/v) = kTB.
+
+This is the *available noise power* of a resistor. It does not depend on
+`R`, the material or the frequency; noise with the same power per hertz
+at all frequencies is called *white*, like white light. The open-circuit
+mean-square voltage is `⟨v²⟩ = 4kTRB` (Exercise 4.3).
+
+The argument is the cavity-mode argument of blackbody radiation in one
+dimension (the quantum mechanics book, §1.1.1). That book also shows
+where it stops working: a mode of frequency `f` holds not `kT` but
+`hf/(e^{hf/kT} − 1)` (its §1.1.2). Thermal noise is the low-frequency
+tail of Planck's law, and at radar frequencies `hf ≪ kT`.
+
+The reference temperature is `T₀ = 290 K`, close to room temperature and
+the IEEE standard. At `T₀` the noise power per hertz is
+>>>
+<<<
+The units `dBW` and `dBm` are decibels relative to 1 W and 1 mW, so
+`dBm = dBW + 30`. As everywhere in this book, a decibel value is
+`10 log₁₀` of a power ratio.
+
+**Example 4.1** (kT₀ and the quantum correction). The program computes
+`kT₀` from the module's constants (`K_B`, the CODATA value, and `T0`) and
+checks it against the exact SI value of `k`. It then evaluates the Planck
+factor `x/(eˣ − 1)`, with `x = hf/(kT₀)`, which multiplies `kT₀` at
+frequency `f`, and checks it against its series `1 − x/2 + x²/12`:
+===
+Here `dBW` and `dBm` are decibels relative to 1 W and 1 mW, and every
+decibel is `10 log₁₀` of a power ratio.
+
+**Example 4.1** (kT₀ and the quantum correction). The program computes
+`kT₀` from the module's constants `K_B` and `T0`, checks it against the
+exact SI value of `k`, and evaluates the Planck factor `x/(eˣ − 1)`,
+`x = hf/(kT₀)`, against its series `1 − x/2 + x²/12`:
+>>>
+<<<
+Even at 77 GHz, the frequency of an automotive radar, the quantum
+correction is 0.03 dB, far below any other uncertainty in a radar budget.
+The number −173.98 dBm/Hz is worth memorizing: it is the floor under every
+receiver on Earth, and everything else in this sub chapter is added to it.
+===
+Even at 77 GHz the quantum correction is 0.03 dB, far below any other
+uncertainty in a radar budget. The number −173.98 dBm/Hz is worth
+memorizing: it is the floor under every receiver on Earth.
+>>>

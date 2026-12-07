@@ -1,0 +1,22 @@
+REP The numerical sidelobe sits
+The numerical sidelobe sits at `2a sin θ/λ = 1.4303`, 13.26 dB below
+head-on. The road sign is more extreme: about +50 dBsm face-on, far
+brighter than any car, 4.6 dB down a tenth of a degree off, and in its
+first null at 0.186°. Its far field, though, begins 185 m away, so at the
+20–50 m ranges an automotive radar cares about the far-field formula
+overstates and over-narrows the flash. Real sensors still see large,
+angle-sensitive returns from signs and gantries, and must reject them.
+=====
+REP The radar is far away in the direction
+A point displaced by `x` along the plate is displaced by `x sin θ` along
+the line of sight, so the paths out and back are each shorter by
+`x sin θ`. Then
+`∫_{−a/2}^{a/2} e^{i2kx sin θ} dx = 2 sin(ka sin θ)/(2k sin θ)
+= a sin(ka sin θ)/(ka sin θ)`.
+=====
+REP A 1 m trihedral gives 36.68 dBsm
+A 1 m trihedral gives 36.68 dBsm at X-band, enough to stand out against
+almost any ground clutter; +40 dBsm needs 1.21 m edges. At 77 GHz the
+same reflector is 17.73 dB brighter (`σ ∝ f²`), and a 10 dBsm automotive
+target needs edges of only 7.76 cm. The fourth root is forgiving: 20 dB
+more needs only 3.16 times the edge.

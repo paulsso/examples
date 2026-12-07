@@ -1,0 +1,17 @@
+REP The chapter works through three kinds of target.
+The chapter works through three kinds of target. The conducting sphere,
+solved exactly by the Mie series, shows the Rayleigh, resonance and
+optical regimes. The flat plate and the corner reflector follow from the
+antenna theory of Chapter 2 and explain flashes and calibration targets.
+The complex target, an aircraft or a car, has an echo that is a random sum
+of phasors; Swerling's models describe it, and the chapter ends with what
+that randomness costs in signal-to-noise ratio, and when it helps.
+=====
+REP The answers span 42 dB
+The answers span 42 dB, though every object intercepts about a square
+metre. Head-on the plate focuses its echo straight back; at 2° only its
+sidelobes reach the radar; at its first null, 0.859°, physical optics
+gives no echo at all. The sphere returns its shadow area, 0.9995 m², from
+every direction. Stealth shaping exploits this: facets angled away from
+likely radar directions give a small RCS almost everywhere, at the price
+of brief flashes.

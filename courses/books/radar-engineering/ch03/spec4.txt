@@ -1,0 +1,251 @@
+REP The sphere, the plate and the trihedral have cross sections
+The sphere, plate and trihedral have cross sections a formula predicts to
+a fraction of a dB. An aircraft is dozens of scattering centres (inlets,
+wing edges, cockpit, antennas, tail), and a fraction of a degree of aspect
+change reshuffles their phases and moves the total by tens of dB. The
+next scan's echo is unpredictable, but its statistics are not. This sub
+chapter derives them, names Swerling's standard cases, and computes what
+fluctuation does to detection.
+=====
+REP Model the target as `N` point scatterers.
+Model the target as `N` point scatterers, scatterer `i` with cross
+section `σ_i` at range `r_i`. Its echo at complex baseband is
+`√σ_i e^{−i2kr_i}`: the two-way delay `2r_i/c` is the phase
+`−4πr_i/λ`. This is the sign convention of `radar.py`, which writes an echo
+from range `R` as `a·exp(−i4πR/λ)` with the carrier `e^{+iωt}`. For cross
+sections the sign is irrelevant; it matters with Doppler in Chapter 8.
+=====
+REP At 3 GHz, `2k` is 126 radians per metre
+At 3 GHz, `2k` is 126 radians per metre: moving a scatterer 5 cm turns
+its phase through a full cycle. Turning the target by `Δθ` moves a
+scatterer at cross-range `x` by about `xΔθ` in range, so a few tenths of a
+degree scramble every phase of a 15 m aircraft, and the phases are best
+treated as independent and uniform.
+=====
+REP The sum of many independent random phasors
+The sum of many independent random phasors, none dominating, is a
+two-dimensional random walk. By the central limit theorem its real and
+imaginary parts are independent Gaussians of equal variance, a *circular
+complex Gaussian*, whose squared magnitude is exponential (Chapter 4 meets
+the same fact for noise, with its Rayleigh envelope):
+=====
+REP The mean is the sum of the parts
+The mean is the sum of the parts, since the cross terms average to zero.
+The standard deviation equals the mean, the mean is exceeded with
+probability `e^{−1} = 0.368`, and fades are common: the RCS is below a
+tenth of its mean 9.5 % of the time. Think of a choir singing one note,
+every voice slightly out of tune: the loudness at one seat swells and
+collapses as the phases drift, though every singer is steady. For `N`
+equal scatterers the exact normalized variance is `1 − 1/N`
+(Exercise 3.22).
+=====
+DEL For `N` equal scatterers the exponential
+=====
+REP The mean over all aspects, 19.17 m²
+The mean, 19.17 m², is close to the 20 m² sum of the parts. The aspect
+samples are strongly correlated (Example 3.21 shows how far apart
+independent ones are), so there are only a few thousand effective samples
+and 4 % is about the expected error (the computational-physics book,
+§10.4.1, treats error bars from correlated samples). The normalized
+variance, 0.934, is near `1 − 1/N = 0.95`, and the mean is exceeded 37.1 %
+of the time. Over the full circle the echo spans 56 dB, from −35.1 dBsm
+where the phasors nearly cancel to +21.2 dBsm, still short of the
+all-in-phase `N² = 400 m²` (+26 dBsm); between 40° and 41° of aspect alone
+it swings by nearly 25 dB. "The RCS of an aircraft" is a statistical
+statement.
+=====
+REP How much must the aspect change before
+How much must the aspect change for a new, independent draw? With
+scatterers spread uniformly over a cross-range extent `L`, a turn by `Δθ`
+changes the phase at `x` by `2kx sin Δθ`, and the correlation is the
+average of `e^{−i2kx sin Δθ}` over `x`, the Fourier transform of a uniform
+distribution:
+=====
+REP This is the flat plate's flash of Section 3.3.1 again
+This is the plate's flash of Section 3.3.1 again, from the same Fourier
+pair of extent and angle. Frequency does the same in range: a scatterer's
+phase is `4πfr/c`, so a step `Δf` shifts relative phases across a radial
+depth `L_r` by up to `4πΔf L_r/c`, and the echo decorrelates when
+=====
+REP The measured correlation follows the sinc
+The measured correlation follows the sinc to three decimals and vanishes
+at `λ/(2L) = 0.191°`. A surveillance radar scanning every few seconds sees
+an aircraft whose heading has wandered far more than that, so each scan
+is a fresh draw; the pulses within a scan, a millisecond apart, all see
+the same draw. A radar that hops its carrier by 10 MHz from pulse to pulse
+(*frequency agility*) makes every pulse independent. A car at 77 GHz
+decorrelates after only 0.025°.
+=====
+REP The exponential density describes a target
+A target with one large scatterer (a flat panel, an engine inlet) plus
+many small ones fluctuates less: its echo is a steady phasor plus a
+circular Gaussian, the Rice model of Chapter 4. Swerling (1960) replaced
+it by the chi-square density with 4 degrees of freedom, with the same mean
+and a similar shape:
+=====
+REP The name refers to the chi-square family
+A sum of squares of `m` independent unit Gaussians is chi-square with `m`
+degrees of freedom: the exponential has 2 (one complex Gaussian), and the
+4-degree density behaves like the average power of two independent
+phasors. Its normalized variance is 1/2 instead of 1. Swerling combined
+the two densities with two time scales:
+=====
+DEL Swerling combined the two densities
+=====
+REP The steady target is often called
+The cases are idealizations; real targets fall between and beyond them.
+They remain the common language of detection requirements because they
+span the realistic range with closed-form results.
+=====
+REP With matched mean and variance, the chi-square-4 law
+With matched mean and variance the chi-square-4 law tracks the exact
+dominant-scatterer distribution to within 0.02. The exponential is far
+off in both tails: too many deep fades (9.5 % below a tenth of the mean,
+against 3.7 %) and too many glints (5 % above three times the mean,
+against 1.5 %). Those tails are exactly what detection cares about.
+=====
+REP `σ = σ₁|Σ e^{iφ_i}|² = σ₁ Σ_{i,j}
+`σ = σ₁ Σ_{i,j} e^{i(φ_i − φ_j)}`; only `i = j` survives the average, so
+`E[σ] = Nσ₁`. In `E|Σ e^{iφ_i}|⁴` only `i = j, k = l` or `i = l, k = j`
+survive: `2N²` terms, minus the `N` with all four equal counted twice. So
+`var(σ) = (2N² − N − N²)σ₁²`, and the ratio is `1 − 1/N`, tending to the
+exponential's 1.
+=====
+REP `Δθ = λ/(2L) = 3.893 mm/9 m = 0.433 mrad`.
+`Δθ = λ/(2L) = 3.893 mm/9 m = 0.433 mrad`; at 20 m that is `d = 0.87 cm`
+of travel along the road. A car at walking pace decorrelates over a
+hundred times a second.
+=====
+DELRANGE **Exercise 3.24.**|||### 3.4.2 Detecting a Fluctuating Target
+=====
+REP Chapter 4 derives the detector and its threshold in full.
+Chapter 4 derives the detector and threshold in full; this section uses
+the single-pulse result and averages it over the Swerling densities.
+=====
+REP Normalize the receiver so that the noise
+Normalize the receiver so that its output noise, a circular complex
+Gaussian sample, has unit mean power. A *square-law detector* forms
+`y = |z|²` in the cell under test and declares a target if `y` exceeds
+`η`. Noise alone makes `y` exponential with unit mean, so the
+*probability of false alarm* is
+=====
+REP A steady target adds a phasor of power `S`
+A steady target adds a phasor of power `S`, the single-pulse peak SNR
+after the matched filter of Chapter 5. Then `y` has the noncentral
+density of the Rice model,
+=====
+REP with `I₀` the modified Bessel function
+with `I₀` the modified Bessel function, and `P_d = P(y > η)` is the Marcum
+Q function `Q₁(√(2S), √(2η))` (Marcum 1960), `radar.detection_probability`
+in the module.
+=====
+REP The threshold is 13.8 times the mean noise power
+The threshold is 13.8 times the mean noise power, 11.4 dB, or 5.257 times
+the per-quadrature standard deviation in envelope terms. A steady target
+of 13.18 dB crosses it 90 % of the time: the "required SNR" of Chapter 1's
+radar equation. The Rice integral reproduces the Marcum result to six
+decimals.
+=====
+REP A Swerling 1 target has a constant cross section
+A Swerling 1 target is constant during a scan but drawn afresh from the
+exponential each scan, with mean SNR `S̄`. One route is to average the
+steady result,
+=====
+REP which the program does numerically. There is a much shorter argument.
+which the program does numerically. A shorter route: an exponentially
+distributed power with uniform phase is exactly a circular Gaussian phasor
+of power `S̄`. Signal plus noise is then circular Gaussian of power
+`1 + S̄`, its squared magnitude exponential with that mean, and
+=====
+REP A fluctuating target, in this case, simply looks
+The fluctuating target simply looks like stronger noise, and the formula
+inverts in one line:
+=====
+REP The closed form, the root and the averaged Marcum function
+The closed form, the root and the averaged Marcum function agree to eight
+digits, and the Monte Carlo is 0.0019 from 0.9, inside three standard
+errors. The required mean SNR, 130 or 21.14 dB, is almost 8 dB more than
+the steady target needs.
+=====
+REP For the chi-square-4 density the averaging can also
+The chi-square-4 average also has a closed form, through a Laplace
+transform. Write `θ = S̄/2`, so `p(S) = (S/θ²) e^{−S/θ}`. The average of
+the conditional density needs
+=====
+REP The same calculation with `p(S) = (1/S̄) e^{−S/S̄}`
+The same steps with the exponential density reproduce Swerling 1, and the
+module evaluates the formula directly in `swerling_detection_probability`.
+=====
+DEL ```python
+if case in
+=====
+REP Swerling 3 needs 17.30 dB
+Swerling 3 needs 17.30 dB, between the steady target and Swerling 1. The
+exponential factor alone gives 0.6087; the bracket lifts it by 1.4786 to
+0.9. The program also checks the intermediate density `p(y)` at `y = 20`
+against a direct numerical average. That average needs SciPy's scaled
+`i0e`, with the exponential folded back into the exponent, because
+`I₀(2√(yS))` overflows: the stable rewriting of the computational-physics
+book, §1.2.2.
+=====
+REP The extra SNR a fluctuating target needs
+The extra SNR a fluctuating target needs is the *fluctuation loss*. It is
+large at high `P_d`, small at moderate `P_d`, and at low `P_d` it changes
+sign.
+=====
+REP With one pulse, a Swerling 1 target is detected only
+With one pulse a Swerling 1 target is detected only if this scan's draw
+is strong enough. For `P_d = 0.9` it may fade below about the steady
+requirement only some 10 % of the time; the exponential is below a tenth
+of its mean 9.5 % of the time, so the mean must sit roughly 10 dB higher.
+The exact answer, 7.96 dB, is less because noise sometimes lifts a faded
+target over the threshold. Higher `P_d` guards against deeper fades, and
+the cost grows without bound.
+=====
+REP At `P_d = 0.99` Swerling 1 needs 16.88 dB more
+At `P_d = 0.99` Swerling 1 needs 16.88 dB more than a steady target, at
+0.9 7.96 dB, at 0.5 only 1.53 dB; Swerling 3 pays about half as much in
+dB. Through the fourth root the 7.96 dB shrinks the S-band radar's range
+from 166 km to 105 km, a factor 0.632. (The 166.0 km differs from Chapter
+1's 165.89 km only because Chapter 1 rounded 13.18 dB to 13.2.)
+Fluctuation is often the largest single entry in a detection budget.
+=====
+REP At low `P_d` the argument reverses.
+At low `P_d` the argument reverses. A steady target too weak for the
+threshold crosses it only when noise adds constructively. A Swerling 1
+target of the same mean exceeds three times its mean 5 % of the time, and
+on those glints it is detected almost surely. A lottery ticket is worth
+more than a steady wage to a gambler who needs a large win, and a radar
+that needs only an occasional detection is that gambler.
+=====
+REP At `P_d = 0.3` the steady target needs 10.30 dB
+At `P_d = 0.3` the steady target needs 10.30 dB, Swerling 1 10.20 dB and
+Swerling 3 10.08 dB: the fluctuating targets need *less*. The curves cross
+at `P_d = 0.3130` (Swerling 1) and 0.3490 (Swerling 3); the program checks
+each crossover by evaluating the steady target's Marcum `P_d` at the
+crossover SNR. Real systems aim high, so fluctuation is in practice a
+loss, but the sign change shows what the loss is: a statement about the
+tails of `p(σ)`, not about the target being weaker.
+=====
+REP With one pulse, Swerling 1 and 2 coincide
+With one pulse, Swerling 1 and 2 coincide, as do 3 and 4. They differ when
+the square-law outputs of `N` pulses are added (*noncoherent integration*,
+Chapter 4) and compared with a threshold from the incomplete gamma
+function. For Swerling 1 one fade spoils all `N` pulses together; for
+Swerling 2 each pulse is a new draw, and a sum of `N` independent
+exponentials is far less likely to be small. Each output is exponential
+with mean `1 + S̄`, the sum is gamma-distributed, and
+=====
+REP with `η_N` the threshold that the noise-only sum
+with `η_N` the threshold the noise-only sum exceeds with probability
+`P_fa`. Frequency agility (Example 3.21) turns Swerling 1 into Swerling 2
+and recovers much of the loss.
+=====
+REP The steady target is detected 85 % of the time
+The steady target is detected 85 % of the time and Swerling 1 only 49 %:
+when its one draw is weak, all ten pulses are weak. Swerling 2 recovers to
+73 %. Diversity does not raise the mean signal; it lowers the chance that
+the signal is small on every look at once, the same idea as diversity
+reception against fading in communications.
+=====
+DELRANGE **Exercise 3.29.**|||**Exercise 3.30.**

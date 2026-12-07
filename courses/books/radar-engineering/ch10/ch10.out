@@ -1,0 +1,221 @@
+
+--- Example 10.1: Phases across an S-band array
+f = 3 GHz: lambda = 9.9931 cm, d = lambda/2 = 4.9965 cm, aperture N d = 0.7994 m
+wave from 30 deg: extra path per element d sin(theta) = 2.4983 cm, delay 83.33 ps, phase step 90.00 deg
+element m        0        1        2        3   ...       15
+phase (deg)    45.00   135.00  -135.00   -45.00   ...   -45.00
+
+--- Example 10.2: Steering by phase: the coherent sum
+beam steered to 30 deg, plane wave from 30 deg: psi = +0.0000 pi, |sum| = 16.0000, |AF| = 1.0000 =    0.00 dB
+beam steered to 30 deg, plane wave from 28 deg: psi = -0.0305 pi, |sum| = 14.4813, |AF| = 0.9051 =   -0.87 dB
+beam steered to 30 deg, plane wave from 20 deg: psi = -0.1580 pi, |sum| =  3.0013, |AF| = 0.1876 =  -14.54 dB
+beam steered to 30 deg, plane wave from  0 deg: psi = -0.5000 pi, |sum| =  0.0000, |AF| = 0.0000 =    a null
+
+--- Example 10.3: Array gain: coherent signal, incoherent noise
+per element: signal power 1, noise power 0.9979, SNR 0 dB
+after the beamformer (20000 snapshots): signal power 1.0000, noise power 0.06252
+output SNR 15.994 = 12.04 dB; array gain N = 16 = 12.04 dB; output_sinr: 16.000
+
+--- Example 10.4: The array factor by summation and in closed form
+N = 16, d = lambda/2, steered to 30 deg, 2001 angles:
+  max |array_factor - sin(N psi/2)/(N sin(psi/2))| = 1.1e-15
+  max imaginary part of the sum: 1.1e-16 (the phase-centred AF is real)
+
+--- Example 10.5: The array against the continuous aperture
+  sin(th) - sin(th0)   array AF     sinc(N d u)   (aperture of length N d)
+     0.05546        +0.70711     +0.70621
+     0.12500        +0.00000     +0.00000
+     0.17902        -0.22012     -0.21723
+     0.43750        -0.09852     -0.09095
+     0.93750        -0.06280     -0.04244
+     2.00000        -1.00000     -0.00000
+
+--- Example 10.6: The array factor as a DFT of the weights
+Hamming weights on 16 elements, FFT zero-padded to 1024 points:
+  max | |FFT_k|/sum(w) - |AF(psi_k)| | over 14 bins = 2.8e-16
+  peak sidelobe from the FFT: -39.37 dB (uniform: -13.15 dB)
+
+--- Example 10.7: Beam squint of a phase-steered X-band array
+16 elements, d = lambda/2 at 10 GHz (1.4990 cm), phase-steered to 30 deg at 10 GHz
+   f (GHz)   beam peak    squint    linear rule -(df/f0) tan(th0)   |AF(30 deg)|
+     9.50     31.757 deg  +1.757 deg  +1.654 deg                    0.9357
+    10.00     30.000 deg  -0.000 deg  -0.000 deg                    1.0000
+    10.50     28.437 deg  -1.563 deg  -1.654 deg                    0.9357
+
+--- Example 10.8: The bandwidth limit of phase steering
+16 elements at 30 deg: fill time N d sin(th0)/c = 400.00 ps
+  band over which |AF(30 deg)|^2 >= 1/2: 2.2185 GHz (0.886/T_fill = 2.2150 GHz)
+a 2 m X-band array (133 elements) at 45 deg: fill time 4.7173 ns, 3 dB band 187.8 MHz
+  a 500 MHz waveform (range resolution c/2B = 0.300 m) needs true time delay
+
+--- Example 10.9: Where 0.886 comes from
+root of sin(x)/x = 1/sqrt(2): x = 1.39156; 2x/pi = 0.8859
+N = 16 Dirichlet kernel: half power at psi = 0.174239, N psi/2 = 1.39391
+  half-power width in sin(theta): du = 0.110924, against 0.886/(N d) = 0.110750
+
+--- Example 10.10: Scan broadening of the 16-element beam
+  scan   exact HPBW    arcsin mapping   0.886 lambda/(N d cos th0)   rule/exact
+    0    6.359 deg     6.359 deg         6.346 deg                  0.9979
+   30    7.349 deg     7.349 deg         7.327 deg                  0.9971
+   45    9.025 deg     9.025 deg         8.974 deg                  0.9943
+   60   12.993 deg    12.993 deg        12.691 deg                  0.9767
+
+--- Example 10.11: The lopsided beam at large scan
+steered to 60 deg: half-power edges at 54.151 and 67.144 deg
+  inner half-width 5.849 deg, outer half-width 7.144 deg
+the outer edge reaches endfire at a scan of 70.83 deg
+array_beamwidth at 75 deg raises ValueError: True
+
+--- Example 10.12: Scan loss of the projected aperture
+  scan    cos(th0)   one-way loss, cos element   cos^1.5 element
+    0    1.0000         0.00 dB                   0.00 dB
+   30    0.8660        -0.62 dB                  -0.94 dB
+   45    0.7071        -1.51 dB                  -2.26 dB
+   60    0.5000        -3.01 dB                  -4.52 dB
+   70    0.3420        -4.66 dB                  -6.99 dB
+  HPBW x cos(th0): 6.359 deg at 0, 6.364 deg at 30
+
+--- Example 10.13: Scan loss in the radar equation
+Chapter 1 radar (1 MW, 40 dBi, 3 GHz, 1 m^2, B = 1 MHz, F = 3 dB, L = 6 dB), SNR 13.2 dB:
+  broadside: R_max = 165.89 km
+  scanned to 30 deg: G = 39.38 dBi, two-way loss 1.25 dB, R_max = 154.38 km (0.9306 x)
+  scanned to 45 deg: G = 38.49 dBi, two-way loss 3.01 dB, R_max = 139.50 km (0.8409 x)
+  scanned to 60 deg: G = 36.99 dBi, two-way loss 6.02 dB, R_max = 117.30 km (0.7071 x)
+
+--- Example 10.14: A grating lobe at 0.7 wavelength spacing
+d = 0.7 lambda steered to 45 deg: grating lobes at -46.18 deg
+  psi there = -2.000000 pi, |AF| = 1.000000
+  grating-free scan limit for 0.7 lambda: 25.38 deg
+
+--- Example 10.15: Spacing against grating-free scan
+  d/lambda   largest grating-free scan
+   0.50      90.00 deg
+   0.55      54.90 deg
+   0.70      25.38 deg
+   0.80      14.48 deg
+   1.00      0.00 deg
+   1.20      none (lobes even at broadside)
+
+--- Example 10.16: Elements of a 40 dBi array
+40 dBi at 3 GHz: aperture G lambda^2/(4 pi) = 7.947 m^2
+  scan req.   max spacing d/lambda   elements A/d^2
+  endfire     0.5000                    3183
+  +-60 deg    0.5359                    2771
+  +-45 deg    0.5858                    2319
+  +-30 deg    0.6667                    1790
+
+--- Example 10.17: Sidelobes of the uniform array
+peak sidelobe: N = 16 -13.15 dB, N = 1024 -13.26 dB, sinc limit -13.26 dB
+  N = 16: first sidelobe at N psi/2 = 4.4993 (continuous: tan x = x at 4.4934)
+  two-way (transmit and receive) sidelobe: -26.30 dB
+  a 1000 m^2 ship in that sidelobe echoes like 2.35 m^2 in the main beam
+
+--- Example 10.18: A Taylor taper on 16 elements
+weights (elements 0-7; 8-15 mirror them):
+  0.401 0.504 0.690 0.918 1.141 1.330 1.469 1.545
+  mean 1.000, peak 1.545, edge/peak 0.260
+peak sidelobe -30.01 dB, HPBW 8.049 deg (1.266 x uniform), efficiency 0.8553, taper loss 0.68 dB
+
+--- Example 10.19: Taper efficiency is an SNR
+  taper            peak sidelobe   HPBW        efficiency   loss     SNR of beam / N
+  uniform           -13.15 dB     6.359 deg  1.0000       0.00 dB   1.0000
+  Taylor -30, 5     -30.01 dB     8.049 deg  0.8553       0.68 dB   0.8553
+  Taylor -40, 5     -38.86 dB     8.937 deg  0.7689       1.14 dB   0.7689
+  Hamming           -39.37 dB     9.739 deg  0.7008       1.54 dB   0.7008
+  Taylor -40 dB, nbar = 5: peak sidelobe -38.86 dB on 16 elements, -40.05 dB on 32
+
+--- Example 10.20: Sum and difference beams
+target 0.5 deg off broadside: Delta/Sigma = +0.0e+00 +0.110103 i
+  i tan(N psi/4) = 0.110103 i
+  echo scaled by 0.3 e^(1.1 i): Delta/Sigma = +2.6e-17 +0.110103 i
+  target at -0.5 deg: Im Delta/Sigma = -0.110103
+
+--- Example 10.21: Inverting the monopulse ratio
+slope at boresight: d(Im Delta/Sigma)/d(theta) = 12.5664 per rad = 0.2193 per deg
+max |recovered - true| over -3..3 deg: 1.4e-17 rad
+the ratio is monotonic out to the sum-beam null, 7.181 deg (1.129 HPBW)
+linear rule at 3 deg: Im = 0.6580, exact 0.7724
+
+--- Example 10.22: Monopulse angle noise
+target on boresight, sum-channel SNR 20 dB, 20000 trials:
+  rms angle error 0.3195 deg, predicted 4/(N k d sqrt(2 SNR)) = 0.3224 deg
+  = 0.0502 of the 6.359 deg beamwidth; mean -0.0002 deg
+  correlation of the sum and difference noises: 0.0033
+
+--- Example 10.23: The covariance of a jammer
+jammer at 20 deg, JNR 40 dB per element (J = 10000), unit noise per element:
+  eigenvalues of R: largest 160001.0 = 1 + J N, the other 15 equal 1.000000 .. 1.000000
+  condition number 160001 (52.04 dB); trace 160016
+
+--- Example 10.24: Uniform weights against the jammer
+response of the broadside beam at 20 deg: -20.91 dB
+output: signal 1, noise 1/N = 0.0625, jammer J AF^2 = 81.049
+SINR -19.09 dB (without the jammer 12.04 dB)
+
+--- Example 10.25: MVDR weights null the jammer
+w^H a = 1.000000000000 +1.3e-18 i (distortionless)
+response at 20 deg: -124.92 dB
+SINR 12.0059 dB (no jammer: 10 log10 N = 12.0412 dB); cost 0.0353 dB
+improvement over uniform weights: 31.10 dB
+
+--- Example 10.26: Sherman-Morrison and the null depth
+max |(I - J v v^H/(1 + J N)) - inv(R)| = 5.9e-12
+null depth: numerical -124.92 dB, closed form -124.92 dB
+  sidelobe / (1 + J N): -20.91 - 104.08 = -124.99 dB
+
+--- Example 10.27: Null depth, jammer power and a mainlobe jammer
+  JNR     null at 20 deg    residual jammer power   SINR
+  20 dB     -84.93 dB         -64.93 dB          12.0059 dB
+  40 dB    -124.92 dB         -84.92 dB          12.0059 dB
+  60 dB    -164.92 dB        -104.92 dB          12.0059 dB
+  jammer angle   uniform response   MVDR SINR
+   20.0 deg       -20.91 dB           12.01 dB
+   10.0 deg       -13.23 dB           11.83 dB
+    5.0 deg        -8.57 dB           11.39 dB
+    3.0 deg        -2.66 dB            8.65 dB
+    1.0 deg        -0.28 dB           -0.02 dB
+    0.5 deg        -0.07 dB           -5.95 dB
+  jammer exactly in the look direction: SINR N/(1 + J N) = -40.00 dB
+
+--- Example 10.28: Sample-matrix inversion with 32 snapshots
+K = 2N = 32 snapshots, 2000 trials:
+  mean SINR ratio 0.5463 = -2.63 dB (RMB (K + 2 - N)/(K + 1) = 0.5455)
+  10th and 90th percentiles of rho: 0.433, 0.655 (Beta: 0.434, 0.655)
+  median response at 20 deg -66.1 dB (exact R: -124.9 dB)
+
+--- Example 10.29: How many snapshots?
+  K       mean rho   mean loss   std of rho
+    16    0.1176      9.29 dB    0.0759
+    29    0.5000      3.01 dB    0.0898
+    32    0.5455      2.63 dB    0.0854
+    48    0.6939      1.59 dB    0.0652
+    64    0.7692      1.14 dB    0.0519
+   160    0.9068      0.42 dB    0.0228
+
+--- Exercise answers
+10.1  phase step at 10 deg, lambda/2: 31.26 deg; 77 GHz lambda 3.8934 mm
+10.2  |AF| for a wave from -30 deg, beam at 30 deg: 6.1e-17
+10.3  array gain of 64 elements: 18.06 dB; per-element SNR for a 13.2 dB output: -4.86 dB
+10.5  nulls at sin(theta) = k/8, k = +-1 .. +-8 with k != 0: 16 nulls in visible space
+10.7  squint at 45 deg, f = 1.05 f0: beam at 42.333 deg (-2.667); linear rule -2.865
+10.8  true time delay across 16 elements at 30 deg: 375.00 ps = 3.75 carrier cycles
+10.9  N = 64, lambda/2: HPBW 1.5864 deg; 0.886 lambda/(N d) = 1.5864 deg
+10.10 rule doubles the beam at cos th0 = 1/2: 60 deg; exact ratio there 2.043
+10.12 cos^1.5 element at 60 deg: two-way scan loss 9.03 dB; range factor 0.5946
+10.13 scan at which R_max falls to 90 %: cos th0 = 0.81 -> 35.90 deg
+10.14 d = 0.6 lambda: scan limit 41.81 deg
+10.15 +-60 deg scan: d <= 0.5359 lambda = 2.086 mm at 77 GHz
+10.16 d = lambda, broadside: grating lobes at -90, 90 deg
+10.17 Taylor two-way sidelobe -60.01 dB: the ship echoes like 0.00100 m^2
+10.18 Hamming large-N efficiency 0.54^2/(0.54^2 + 0.23^2 x 2) = 0.7338 = 1.34 dB; N = 16 (np.hamming): 0.7008
+10.20 Delta/Sigma at 1 deg: 0.2229 i; recovered 1.000000 deg
+10.21 sum-channel SNR for 0.1 deg rms at boresight: 1039.4 = 30.17 dB
+10.24 jammer on the uniform beam's null at 14.478 deg: uniform SINR 12.0412 dB
+10.25 MVDR with R = I: max |w - a/N| = 0.0e+00
+10.27 two 40 dB jammers (20, -35 deg): eigenvalues above 1: 2; MVDR SINR 11.9766 dB; responses -124.5, -125.7 dB
+10.28 K for a mean SMI loss of at most 1 dB with N = 16: 72 = 4.5 N
+10.29 N = 16: K = 2N mean ratio 0.5455 = -2.63 dB
+10.29 N = 100: K = 2N mean ratio 0.5075 = -2.95 dB
+10.29 N = 1000: K = 2N mean ratio 0.5007 = -3.00 dB
+
+Chapter 10 examples: 184 checks passed, 0 failed

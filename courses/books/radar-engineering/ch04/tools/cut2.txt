@@ -1,0 +1,82 @@
+<<<
+A receiver does not see all frequencies. Its filters pass a band of width
+`B`, its *noise bandwidth*, and the noise power it collects from a source
+at `T₀` is `kT₀B`. In decibels the product becomes a sum,
+
+    N (dBm) = −173.98 + 10 log₁₀(B/1 Hz) + F (dB),
+
+where the last term, the noise figure, is the receiver's own contribution,
+defined in [§4.1.2](#412-noise-figure-and-noise-temperature). Its
+denominator `kT₀BF` is the noise term of the radar equation of Chapter 1;
+the module's `thermal_noise_power(bandwidth, noise_figure_db)` computes it
+in watts:
+
+```python
+def thermal_noise_power(bandwidth, noise_figure_db=0.0, temperature=T0):
+    """Receiver noise power k T B F in watts (bandwidth in Hz, F in dB)."""
+    return K_B * temperature * bandwidth * from_db10(noise_figure_db)
+```
+
+Bandwidth is the receiver's window on the world. A wide window lets in
+more noise, as a wider funnel catches more rain. The radar chooses its
+bandwidth to match its pulse: a pulse of duration `τ` needs about
+`B ≈ 1/τ`, and Chapter 5 shows that the filter that maximizes the SNR, the
+matched filter, has exactly the right bandwidth for the pulse it is
+matched to.
+
+**Example 4.2** (Noise floors of four radars). The four radars that recur
+in this book have very different bandwidths. The S-band surveillance
+radar of Chapter 1 has a 1 μs pulse and a 1 MHz receiver. An airport
+approach radar uses a 0.5 μs pulse. An X-band SAR satellite transmits a
+150 MHz chirp for 1 m resolution. A 77 GHz automotive FMCW sensor, whose
+noise bandwidth is the width of one bin of the Fourier transform of a
+50 μs chirp (Chapter 12), sees only 20 kHz but has a noisier receiver.
+With the noise figures assumed in the table, the program sums the
+decibels and checks them against `thermal_noise_power`:
+===
+A receiver's filters pass a band of width `B`, its *noise bandwidth*,
+and it collects `kT₀B` from a source at `T₀`. In decibels the product
+becomes a sum,
+
+    N (dBm) = −173.98 + 10 log₁₀(B/1 Hz) + F (dB),
+
+where the noise figure `F` is the receiver's own contribution
+([§4.1.2](#412-noise-figure-and-noise-temperature)). This `kT₀BF` is the
+noise term of Chapter 1's radar equation, and the module's
+`thermal_noise_power(bandwidth, noise_figure_db)` returns it in watts.
+Bandwidth is the receiver's window: a wider window lets in more noise, as
+a wider funnel catches more rain. A pulse of duration `τ` needs about
+`B ≈ 1/τ`, and Chapter 5 shows that the matched filter has exactly the
+right bandwidth for its pulse.
+
+**Example 4.2** (Noise floors of four radars). The S-band surveillance
+radar of Chapter 1 has a 1 μs pulse and a 1 MHz receiver; an airport
+approach radar a 0.5 μs pulse; an X-band SAR satellite a 150 MHz chirp
+for 1 m resolution. A 77 GHz automotive FMCW sensor sees only the 20 kHz
+width of one Fourier bin of a 50 μs chirp (Chapter 12), with a noisier
+receiver. With the noise figures assumed in the table, the program sums
+the decibels and checks them against `thermal_noise_power`:
+>>>
+<<<
+The SAR's floor is 30 dB above the automotive sensor's, almost all of it
+from bandwidth. These are absurdly small powers. The S-band radar's floor
+is 8 femtowatts, and in a 50 Ω system the noise of a 1 MHz band at `T₀` is
+less than half a microvolt rms. An echo must be compared with this, which
+is why radar receivers begin with sensitive amplifiers and why every
+tenth of a decibel of receiver noise is fought over.
+===
+The SAR's floor is 30 dB above the automotive sensor's: 38.75 dB more
+bandwidth, less 8.5 dB of noise figure. These are tiny powers. The S-band
+radar's floor is 8 femtowatts, less than half a microvolt rms across
+50 Ω, which is why every tenth of a decibel of receiver noise is fought
+over.
+>>>
+<<<
+`−173.98 + 60 + 3 = −110.98 dBm`, the first row of Example 4.2. In
+Chapter 1's dB budget it appears split into three lines, `−kT` (+203.98
+dB, as dBW/Hz), `−B` (−60 dB) and `−F` (−3 dB).
+===
+`−173.98 + 60 + 3 = −110.98 dBm`, the first row of Example 4.2. Chapter 1's
+dB budget splits it into the lines `−kT` (+203.98 dB, from dBW/Hz), `−B`
+and `−F`.
+>>>

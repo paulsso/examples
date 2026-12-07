@@ -1,0 +1,87 @@
+<<<
+He states an accuracy of 0.2 dB for `10⁻⁷ ≤ P_fa ≤ 10⁻³`,
+`0.1 ≤ P_d ≤ 0.9` and `1 ≤ N ≤ 8096`. The `A` and `B` here are not
+amplitudes: `A` grows with the threshold and `B` is the log-odds of
+detection. And `A + 0.12AB + 1.7B` is the argument of the logarithm, not
+the SNR; misreading this is a common slip. The module's
+`albersheim_snr_db` evaluates the formula.
+
+**Example 4.21** (Albersheim's formula). The program evaluates the
+formula by hand for one pulse and compares it with the module and the
+exact value:
+===
+He states an accuracy of 0.2 dB for `10⁻⁷ ≤ P_fa ≤ 10⁻³`,
+`0.1 ≤ P_d ≤ 0.9` and `1 ≤ N ≤ 8096`. Here `A` is no amplitude but grows
+with the threshold, `B` is the log-odds of detection, and
+`A + 0.12AB + 1.7B` is the argument of the logarithm, not the SNR. The
+module's `albersheim_snr_db` evaluates the formula.
+
+**Example 4.21** (Albersheim's formula). The program evaluates it by hand
+for one pulse:
+>>>
+<<<
+The formula is 0.069 dB low, well within its 0.2 dB. For a link budget
+this is as good as exact, and it takes a pocket calculator.
+
+#### Rare False Alarms Are Cheap
+
+Intuition says that rarer false alarms need much more SNR. The numbers
+say otherwise.
+
+**Example 4.22**
+===
+The formula is 0.069 dB low, well within its 0.2 dB: as good as exact
+for a link budget, and it needs only a pocket calculator.
+
+#### Rare False Alarms Are Cheap
+
+Intuition says that rarer false alarms need much more SNR.
+
+**Example 4.22**
+>>>
+<<<
+at first, 0.34 at the end). The reason is the Gaussian shape of the
+Rayleigh tail: since `P_fa = e^{−T²/(2σ²)}`, the threshold grows only as
+`√(ln 1/P_fa)`. Squaring `P_fa` multiplies `T` by `√2`, not by anything
+like `P_fa`'s change. And the Rice density near the threshold is narrow,
+about `σ` wide, so the echo needs to move up only as far as the threshold
+does. Albersheim's formula stays within 0.075 dB of the exact values
+(the worst row is `10⁻⁴`), even at `10⁻¹²`, far outside its stated range.
+===
+at first, 0.34 at the end). The Rayleigh tail is Gaussian in `T`, so the
+threshold grows only as `√(ln 1/P_fa)`: squaring `P_fa` multiplies `T` by
+`√2`. And the Rice density near the threshold is only about `σ` wide, so
+the echo need move up only as far as the threshold does. Albersheim's
+formula stays within 0.075 dB everywhere, even at `10⁻¹²`, far outside
+its stated range.
+>>>
+<<<
+Combining them raises the effective SNR. This sub chapter compares the
+two ways of doing it and puts the results into the radar budget.
+
+### 4.4.1 Coherent Integration
+
+The best way to combine pulses is to add their complex samples, phases
+and all.
+===
+This sub chapter compares the two ways to combine them and puts the
+results into the radar budget.
+
+### 4.4.1 Coherent Integration
+
+The best combination adds the complex samples, phases and all.
+>>>
+<<<
+The signal amplitude grows by `N`, its power by `N²`. The noise samples are
+independent, so their powers add and the noise power grows by `N`. The
+SNR grows by `N²/N = N` exactly. In decibels, `N` coherently integrated
+pulses each need `10 log₁₀ N` dB less than one pulse. The picture is a
+crowd pushing a car: if everyone pushes in the same direction (the
+aligned phasors) the forces add, while the random shoves of the noise
+add only like a random walk, growing as `√N` in amplitude.
+===
+The signal power grows by `N²`; independent noise powers add, growing by
+`N`; the SNR grows by `N` exactly, so each pulse needs `10 log₁₀ N` dB
+less. A crowd pushing a car in one direction adds its forces, while
+random shoves add like a random walk, as `√N`.
+>>>

@@ -1,0 +1,5 @@
+REP The reflected triangle points the other way
+The two triangles form a six-pointed star. The reflected triangle's sides
+pass through the points that divide the original's sides into thirds, so
+each cuts off a corner triangle of side one third and area `1/9`. Removing
+three leaves `2/3`, a hexagon with all sides one third of the triangle's.

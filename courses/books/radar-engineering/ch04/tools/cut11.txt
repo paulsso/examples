@@ -1,0 +1,14 @@
+<<<
+This chapter, like the module's detection functions, uses `σ²` for the
+variance *per quadrature*. Many texts, and the matched-filter bound of
+Chapter 5, write `σ²` for the total power of a complex sample; the two
+differ by a factor of 2. The module's `complex_noise(shape, power, rng)`
+takes the total power, so `σ² = 1` is `power=2`.
+===
+**In this chapter `σ²` is the variance of each quadrature**, as in the
+module's detection functions: the noise power is `2σ²` and thresholds
+such as 5.257σ are in units of the per-quadrature `σ`. Chapters 5 and 9,
+like many texts, write `σ²` for the *total* power of a complex sample,
+twice ours. The module's `complex_noise(shape, power, rng)` also takes
+the total power, so our `σ² = 1` is `power=2`.
+>>>

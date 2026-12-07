@@ -1,0 +1,202 @@
+quantum-field-dynamics/book/02-euclidean-lattice.md:11:## 2.1 The Wick Rotation
+quantum-field-dynamics/book/02-euclidean-lattice.md:15:### 2.1.1 Rotating the Time Contour
+quantum-field-dynamics/book/02-euclidean-lattice.md:101:### 2.1.2 Euclidean Conventions and Schwinger Functions
+quantum-field-dynamics/book/02-euclidean-lattice.md:188:## 2.2 Quantum Theory as Statistical Mechanics
+quantum-field-dynamics/book/02-euclidean-lattice.md:192:### 2.2.1 Partition Functions as Periodic Paths
+quantum-field-dynamics/book/02-euclidean-lattice.md:299:### 2.2.2 Reading the Dictionary
+quantum-field-dynamics/book/02-euclidean-lattice.md:383:## 2.3 The Free Field on a Lattice
+quantum-field-dynamics/book/02-euclidean-lattice.md:387:### 2.3.1 The Lattice Action and Its Propagator
+quantum-field-dynamics/book/02-euclidean-lattice.md:473:### 2.3.2 Correlation Length and the Continuum Limit
+quantum-field-dynamics/book/02-euclidean-lattice.md:540:### 2.3.3 Where It Fails: The Lattice Mass Is Not the Bare Mass
+quantum-field-dynamics/book/02-euclidean-lattice.md:633:## 2.4 Transfer Matrices and Reflection Positivity
+quantum-field-dynamics/book/02-euclidean-lattice.md:637:### 2.4.1 The Transfer Matrix of the Free Field
+quantum-field-dynamics/book/02-euclidean-lattice.md:710:### 2.4.2 Partition Functions and the Ising Chain
+quantum-field-dynamics/book/02-euclidean-lattice.md:801:### 2.4.3 Reflection Positivity
+quantum-field-dynamics/book/02-euclidean-lattice.md:882:## Further reading
+quantum-field-dynamics/book/01-path-integrals.md:11:## 1.1 From Particles to Fields
+quantum-field-dynamics/book/01-path-integrals.md:15:### 1.1.1 The Sum over Histories, Revisited
+quantum-field-dynamics/book/01-path-integrals.md:100:### 1.1.2 Fields as Many Degrees of Freedom
+quantum-field-dynamics/book/01-path-integrals.md:226:## 1.2 Gaussian Integrals in N Dimensions
+quantum-field-dynamics/book/01-path-integrals.md:234:### 1.2.1 One Variable, Then Many
+quantum-field-dynamics/book/01-path-integrals.md:335:### 1.2.2 Moments and Wick's Theorem
+quantum-field-dynamics/book/01-path-integrals.md:438:## 1.3 The Free Field
+quantum-field-dynamics/book/01-path-integrals.md:442:### 1.3.1 The Propagator Is the Inverse of the Kinetic Operator
+quantum-field-dynamics/book/01-path-integrals.md:546:### 1.3.2 Sources and the Exchange of a Quantum
+quantum-field-dynamics/book/01-path-integrals.md:624:### 1.3.3 Where It Fails: The Minkowski Integral Oscillates
+quantum-field-dynamics/book/01-path-integrals.md:697:## 1.4 Grassmann Integration for Fermions
+quantum-field-dynamics/book/01-path-integrals.md:701:### 1.4.1 Anticommuting Numbers
+quantum-field-dynamics/book/01-path-integrals.md:786:### 1.4.2 Determinants, Propagators and Pfaffians
+quantum-field-dynamics/book/01-path-integrals.md:884:## Further reading
+quantum-field-dynamics/book/00-introduction.md:41:## What this subject is
+quantum-field-dynamics/book/00-introduction.md:105:## Why it matters
+quantum-field-dynamics/book/00-introduction.md:150:## How this book teaches
+quantum-field-dynamics/book/00-introduction.md:196:### Analogies, comparisons and callbacks
+quantum-field-dynamics/book/00-introduction.md:238:## The thread through the twelve chapters
+quantum-field-dynamics/book/00-introduction.md:290:## A roadmap
+quantum-field-dynamics/book/00-introduction.md:422:## Dependencies between chapters
+quantum-field-dynamics/book/00-introduction.md:473:## What you need to know beforehand
+quantum-field-dynamics/book/00-introduction.md:507:## How the book is organised
+quantum-field-dynamics/book/00-introduction.md:538:## How to use the code
+quantum-field-dynamics/book/00-introduction.md:544:### The module `qfd.py`
+quantum-field-dynamics/book/00-introduction.md:583:### The notebooks
+quantum-field-dynamics/book/00-introduction.md:603:### The theory checks
+quantum-field-dynamics/book/00-introduction.md:621:### The chapter programs
+quantum-field-dynamics/book/00-introduction.md:663:## Why every number is checked
+quantum-field-dynamics/book/00-introduction.md:718:## Notation and conventions
+quantum-field-dynamics/book/00-introduction.md:720:### Units
+quantum-field-dynamics/book/00-introduction.md:737:### Minkowski and Euclidean
+quantum-field-dynamics/book/00-introduction.md:757:### Regularization and renormalization
+quantum-field-dynamics/book/00-introduction.md:783:### Gauge theories
+quantum-field-dynamics/book/00-introduction.md:804:### Overloaded letters
+quantum-field-dynamics/book/00-introduction.md:827:### Code conventions
+quantum-field-dynamics/book/00-introduction.md:840:### References
+quantum-field-dynamics/book/00-introduction.md:858:## Further reading
+quantum-field-dynamics/book/04-loops-regularization.md:11:## 4.1 Power Counting
+quantum-field-dynamics/book/04-loops-regularization.md:15:### 4.1.1 Loops, Lines and Mass Dimensions
+quantum-field-dynamics/book/04-loops-regularization.md:150:### 4.1.2 Superficial Is Not the Whole Story
+quantum-field-dynamics/book/04-loops-regularization.md:218:### 4.1.3 Three Classes of Theories
+quantum-field-dynamics/book/04-loops-regularization.md:311:## 4.2 Regulating the One-Loop Bubble
+quantum-field-dynamics/book/04-loops-regularization.md:315:### 4.2.1 The Bubble with a Hard Cutoff
+quantum-field-dynamics/book/04-loops-regularization.md:420:### 4.2.2 Dimensional Regularization
+quantum-field-dynamics/book/04-loops-regularization.md:533:### 4.2.3 Schemes: MS, MS-bar and the Cutoff Compared
+quantum-field-dynamics/book/04-loops-regularization.md:623:## 4.3 Feynman Parameters and the Bubble at Nonzero Momentum
+quantum-field-dynamics/book/04-loops-regularization.md:627:### 4.3.1 Combining Denominators
+quantum-field-dynamics/book/04-loops-regularization.md:684:### 4.3.2 Shifting the Loop Momentum
+quantum-field-dynamics/book/04-loops-regularization.md:747:### 4.3.3 The Bubble at Nonzero Momentum
+quantum-field-dynamics/book/04-loops-regularization.md:852:## 4.4 Where a Cutoff Fails: Gauge Invariance
+quantum-field-dynamics/book/04-loops-regularization.md:856:### 4.4.1 The Ward Identity and the Photon-Mass Integral
+quantum-field-dynamics/book/04-loops-regularization.md:919:### 4.4.2 Cutoff Against Dimensional Regularization
+quantum-field-dynamics/book/04-loops-regularization.md:1018:## Further reading
+quantum-field-dynamics/book/06-renormalization-group.md:51:## 6.1 The Callan–Symanzik Equation
+quantum-field-dynamics/book/06-renormalization-group.md:57:### 6.1.1 The Scale Nobody Chose
+quantum-field-dynamics/book/06-renormalization-group.md:239:### 6.1.2 Anomalous Dimensions
+quantum-field-dynamics/book/06-renormalization-group.md:412:## 6.2 Running Couplings and RG Improvement
+quantum-field-dynamics/book/06-renormalization-group.md:419:### 6.2.1 Solving the Flow
+quantum-field-dynamics/book/06-renormalization-group.md:577:### 6.2.2 RG Improvement
+quantum-field-dynamics/book/06-renormalization-group.md:742:### 6.2.3 Where One Loop Fails
+quantum-field-dynamics/book/06-renormalization-group.md:893:## 6.3 Wilson's Renormalization Group
+quantum-field-dynamics/book/06-renormalization-group.md:902:### 6.3.1 Integrating Out a Momentum Shell
+quantum-field-dynamics/book/06-renormalization-group.md:1100:### 6.3.2 Relevant, Irrelevant and Marginal
+quantum-field-dynamics/book/06-renormalization-group.md:1256:## 6.4 Fixed Points
+quantum-field-dynamics/book/06-renormalization-group.md:1262:### 6.4.1 Fixed Points and Their Linearization
+quantum-field-dynamics/book/06-renormalization-group.md:1397:### 6.4.2 The Wilson–Fisher Point and Universality
+quantum-field-dynamics/book/06-renormalization-group.md:1554:## Further reading
+quantum-field-dynamics/book/05-phi4-renormalization.md:11:## 5.1 Bare and Renormalized Perturbation Theory
+quantum-field-dynamics/book/05-phi4-renormalization.md:15:### 5.1.1 The Bare Action and Its Rescaling
+quantum-field-dynamics/book/05-phi4-renormalization.md:119:### 5.1.2 One Loop: The Tadpole and the Mass
+quantum-field-dynamics/book/05-phi4-renormalization.md:230:## 5.2 The One-Loop Four-Point Function
+quantum-field-dynamics/book/05-phi4-renormalization.md:234:### 5.2.1 Three Channels and Their Weights
+quantum-field-dynamics/book/05-phi4-renormalization.md:312:### 5.2.2 Feynman Parameters and the Closed Form
+quantum-field-dynamics/book/05-phi4-renormalization.md:424:## 5.3 Renormalization Conditions and Schemes
+quantum-field-dynamics/book/05-phi4-renormalization.md:428:### 5.3.1 Minimal Subtraction and MS-bar
+quantum-field-dynamics/book/05-phi4-renormalization.md:505:### 5.3.2 Momentum Subtraction and Scheme Independence
+quantum-field-dynamics/book/05-phi4-renormalization.md:628:## 5.4 Running, Decoupling and the Meaning of the Coupling
+quantum-field-dynamics/book/05-phi4-renormalization.md:632:### 5.4.1 The β Function from the Bare Coupling
+quantum-field-dynamics/book/05-phi4-renormalization.md:712:### 5.4.2 The MOM β Function and Decoupling
+quantum-field-dynamics/book/05-phi4-renormalization.md:798:### 5.4.3 Where It Fails: The Bare Coupling Is Not the Measured Coupling
+quantum-field-dynamics/book/05-phi4-renormalization.md:867:## Further reading
+quantum-field-dynamics/book/10-asymptotic-freedom.md:11:## 10.1 The QCD β Function
+quantum-field-dynamics/book/10-asymptotic-freedom.md:15:### 10.1.1 QCD and Its Running Coupling
+quantum-field-dynamics/book/10-asymptotic-freedom.md:128:### 10.1.2 Where the Sign Comes From
+quantum-field-dynamics/book/10-asymptotic-freedom.md:264:## 10.2 Solving the Renormalization Group Equation
+quantum-field-dynamics/book/10-asymptotic-freedom.md:268:### 10.2.1 One-Loop Running
+quantum-field-dynamics/book/10-asymptotic-freedom.md:383:### 10.2.2 Two Loops and Beyond
+quantum-field-dynamics/book/10-asymptotic-freedom.md:474:## 10.3 Running Through the Quark Thresholds
+quantum-field-dynamics/book/10-asymptotic-freedom.md:478:### 10.3.1 Decoupling
+quantum-field-dynamics/book/10-asymptotic-freedom.md:553:### 10.3.2 From M_Z to the τ Mass
+quantum-field-dynamics/book/10-asymptotic-freedom.md:628:## 10.4 Dimensional Transmutation and the Limits of Perturbation Theory
+quantum-field-dynamics/book/10-asymptotic-freedom.md:632:### 10.4.1 Λ_QCD
+quantum-field-dynamics/book/10-asymptotic-freedom.md:716:### 10.4.2 QED Runs the Other Way
+quantum-field-dynamics/book/10-asymptotic-freedom.md:774:### 10.4.3 Where Perturbation Theory Ends
+quantum-field-dynamics/book/10-asymptotic-freedom.md:847:## Further reading
+quantum-field-dynamics/book/12-lattice-field-theory.md:19:## 12.1 The Lattice as a Regulator
+quantum-field-dynamics/book/12-lattice-field-theory.md:23:### 12.1.1 Scalar Fields on a Hypercubic Lattice
+quantum-field-dynamics/book/12-lattice-field-theory.md:129:### 12.1.2 Gauge Fields on Links
+quantum-field-dynamics/book/12-lattice-field-theory.md:238:## 12.2 Two-Dimensional Compact U(1): an Exact Solution
+quantum-field-dynamics/book/12-lattice-field-theory.md:242:### 12.2.1 Axial Gauge and Independent Plaquettes
+quantum-field-dynamics/book/12-lattice-field-theory.md:345:### 12.2.2 Wilson Loops and the Character Expansion
+quantum-field-dynamics/book/12-lattice-field-theory.md:418:## 12.3 Monte Carlo and Honest Error Bars
+quantum-field-dynamics/book/12-lattice-field-theory.md:422:### 12.3.1 Metropolis for Link Variables
+quantum-field-dynamics/book/12-lattice-field-theory.md:514:### 12.3.2 Autocorrelation and Binning
+quantum-field-dynamics/book/12-lattice-field-theory.md:626:### 12.3.3 Compact U(1) by Monte Carlo
+quantum-field-dynamics/book/12-lattice-field-theory.md:719:## 12.4 The Continuum Limit and Lattice Fermions
+quantum-field-dynamics/book/12-lattice-field-theory.md:723:### 12.4.1 Approaching the Continuum
+quantum-field-dynamics/book/12-lattice-field-theory.md:822:### 12.4.2 Fermions and the Doubling Problem
+quantum-field-dynamics/book/12-lattice-field-theory.md:942:## Further reading
+quantum-field-dynamics/book/11-anomalies-instantons.md:9:## 11.1 The Axial Anomaly
+quantum-field-dynamics/book/11-anomalies-instantons.md:13:### 11.1.1 Two Currents and One Triangle
+quantum-field-dynamics/book/11-anomalies-instantons.md:125:### 11.1.2 Spectral Flow
+quantum-field-dynamics/book/11-anomalies-instantons.md:237:### 11.1.3 The Anomaly in the Measure
+quantum-field-dynamics/book/11-anomalies-instantons.md:320:## 11.2 Anomalies in Nature
+quantum-field-dynamics/book/11-anomalies-instantons.md:324:### 11.2.1 The Neutral Pion Counts Colours
+quantum-field-dynamics/book/11-anomalies-instantons.md:416:### 11.2.2 Gauge Anomalies Must Cancel
+quantum-field-dynamics/book/11-anomalies-instantons.md:526:## 11.3 Instantons
+quantum-field-dynamics/book/11-anomalies-instantons.md:530:### 11.3.1 Tunnelling in Imaginary Time
+quantum-field-dynamics/book/11-anomalies-instantons.md:607:### 11.3.2 The Dilute Instanton Gas
+quantum-field-dynamics/book/11-anomalies-instantons.md:711:### 11.3.3 Beyond Every Order
+quantum-field-dynamics/book/11-anomalies-instantons.md:766:## 11.4 Topology
+quantum-field-dynamics/book/11-anomalies-instantons.md:770:### 11.4.1 Winding Numbers
+quantum-field-dynamics/book/11-anomalies-instantons.md:843:### 11.4.2 θ Vacua
+quantum-field-dynamics/book/11-anomalies-instantons.md:907:### 11.4.3 Topological Charge on a Lattice
+quantum-field-dynamics/book/11-anomalies-instantons.md:989:## Further reading
+quantum-field-dynamics/book/08-effective-potential.md:11:## 8.1 The Effective Potential
+quantum-field-dynamics/book/08-effective-potential.md:15:### 8.1.1 From the Effective Action to a Potential
+quantum-field-dynamics/book/08-effective-potential.md:127:### 8.1.2 The One-Loop Potential
+quantum-field-dynamics/book/08-effective-potential.md:257:### 8.1.3 Cutoffs, Counterterms and Species
+quantum-field-dynamics/book/08-effective-potential.md:364:## 8.2 Radiative Symmetry Breaking
+quantum-field-dynamics/book/08-effective-potential.md:368:### 8.2.1 Massless Scalar QED at One Loop
+quantum-field-dynamics/book/08-effective-potential.md:472:### 8.2.2 The Light Scalar
+quantum-field-dynamics/book/08-effective-potential.md:545:### 8.2.3 The Renormalization Group View
+quantum-field-dynamics/book/08-effective-potential.md:646:## 8.3 Convexity and the Maxwell Construction
+quantum-field-dynamics/book/08-effective-potential.md:650:### 8.3.1 Why the Exact Γ Is Convex
+quantum-field-dynamics/book/08-effective-potential.md:720:### 8.3.2 The Flat Bottom
+quantum-field-dynamics/book/08-effective-potential.md:791:### 8.3.3 Where It Fails: Complex One-Loop Potentials
+quantum-field-dynamics/book/08-effective-potential.md:852:## 8.4 Goldstone's Theorem from the Effective Action
+quantum-field-dynamics/book/08-effective-potential.md:856:### 8.4.1 The Symmetry of Γ
+quantum-field-dynamics/book/08-effective-potential.md:927:### 8.4.2 Counting Goldstone Modes
+quantum-field-dynamics/book/08-effective-potential.md:985:## Further reading
+quantum-field-dynamics/book/09-gauge-theories.md:9:## 9.1 Non-Abelian Gauge Invariance
+quantum-field-dynamics/book/09-gauge-theories.md:13:### 9.1.1 Lie Algebras and Structure Constants
+quantum-field-dynamics/book/09-gauge-theories.md:118:### 9.1.2 The Covariant Derivative and the Field Strength
+quantum-field-dynamics/book/09-gauge-theories.md:220:### 9.1.3 Casimirs and Colour Factors
+quantum-field-dynamics/book/09-gauge-theories.md:317:## 9.2 Quantizing Gauge Fields: Faddeev–Popov
+quantum-field-dynamics/book/09-gauge-theories.md:321:### 9.2.1 The Problem of Gauge Orbits
+quantum-field-dynamics/book/09-gauge-theories.md:386:### 9.2.2 The Faddeev–Popov Trick
+quantum-field-dynamics/book/09-gauge-theories.md:488:### 9.2.3 Ghosts
+quantum-field-dynamics/book/09-gauge-theories.md:592:## 9.3 BRST Symmetry
+quantum-field-dynamics/book/09-gauge-theories.md:596:### 9.3.1 The BRST Transformation
+quantum-field-dynamics/book/09-gauge-theories.md:670:### 9.3.2 Gauge Independence and Unitarity
+quantum-field-dynamics/book/09-gauge-theories.md:772:## 9.4 Where It Fails: Gribov Copies
+quantum-field-dynamics/book/09-gauge-theories.md:776:### 9.4.1 Gribov Copies in Two Variables
+quantum-field-dynamics/book/09-gauge-theories.md:861:### 9.4.2 Gribov Copies in Gauge Theories
+quantum-field-dynamics/book/09-gauge-theories.md:963:## Further reading
+quantum-field-dynamics/book/03-generating-functional.md:11:## 3.1 Feynman Rules by Differentiation
+quantum-field-dynamics/book/03-generating-functional.md:15:### 3.1.1 Sources and the Gaussian Generating Function
+quantum-field-dynamics/book/03-generating-functional.md:84:### 3.1.2 Lines, Vertices and Symmetry Factors
+quantum-field-dynamics/book/03-generating-functional.md:152:### 3.1.3 Field Theory on a Point
+quantum-field-dynamics/book/03-generating-functional.md:238:## 3.2 Connected Diagrams and W = ln Z
+quantum-field-dynamics/book/03-generating-functional.md:242:### 3.2.1 Exponentiation and Vacuum Bubbles
+quantum-field-dynamics/book/03-generating-functional.md:308:### 3.2.2 Cumulants and the Free Energy
+quantum-field-dynamics/book/03-generating-functional.md:388:## 3.3 The 1PI Effective Action
+quantum-field-dynamics/book/03-generating-functional.md:392:### 3.3.1 The Legendre Transform
+quantum-field-dynamics/book/03-generating-functional.md:491:### 3.3.2 One-Particle Irreducibility
+quantum-field-dynamics/book/03-generating-functional.md:609:## 3.4 The Loop Expansion and the Limits of Perturbation Theory
+quantum-field-dynamics/book/03-generating-functional.md:613:### 3.4.1 Loops Count Powers of ħ
+quantum-field-dynamics/book/03-generating-functional.md:717:### 3.4.2 The Series Is Asymptotic
+quantum-field-dynamics/book/03-generating-functional.md:822:### 3.4.3 Instantons and Large Orders
+quantum-field-dynamics/book/03-generating-functional.md:933:## Further reading
+quantum-field-dynamics/book/07-critical-phenomena.md:11:## 7.1 Critical Behaviour and Its Exponents
+quantum-field-dynamics/book/07-critical-phenomena.md:15:### 7.1.1 The Ising Model as a Lattice Field Theory
+quantum-field-dynamics/book/07-critical-phenomena.md:106:### 7.1.2 Critical Exponents and Scaling Relations
+quantum-field-dynamics/book/07-critical-phenomena.md:227:## 7.2 Mean-Field Theory and Its Failure
+quantum-field-dynamics/book/07-critical-phenomena.md:231:### 7.2.1 The Curie–Weiss Equation
+quantum-field-dynamics/book/07-critical-phenomena.md:360:### 7.2.2 Landau Theory and the Gaussian Fixed Point
+quantum-field-dynamics/book/07-critical-phenomena.md:461:### 7.2.3 Where Mean Field Fails
+quantum-field-dynamics/book/07-critical-phenomena.md:551:## 7.3 Real-Space Renormalization
+quantum-field-dynamics/book/07-critical-phenomena.md:555:### 7.3.1 Exact Decimation of the Ising Chain
+quantum-field-dynamics/book/07-critical-phenomena.md:665:### 7.3.2 The Migdal–Kadanoff Approximation
+quantum-field-dynamics/book/07-critical-phenomena.md:770:### 7.3.3 Fixed Points and Universality
+quantum-field-dynamics/book/07-critical-phenomena.md:846:## 7.4 Universality and the ε-Expansion
+quantum-field-dynamics/book/07-critical-phenomena.md:850:### 7.4.1 Exponents from the Wilson–Fisher Point
+quantum-field-dynamics/book/07-critical-phenomena.md:960:### 7.4.2 Universality Classes and the Limits of the Expansion
+quantum-field-dynamics/book/07-critical-phenomena.md:1055:## Further reading

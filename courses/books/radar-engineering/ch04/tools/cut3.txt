@@ -1,0 +1,114 @@
+<<<
+An amplifier of power gain `G` multiplies everything at its input by `G`,
+signal and noise alike, so a perfect amplifier would leave the SNR
+unchanged. A real one also adds noise generated inside it, in its
+transistors and resistors, and the SNR at its output is lower than at its
+input. The *noise factor* `F` measures the damage (IEEE definition):
+
+    F = (S_in/N_in)/(S_out/N_out),   with the input noise N_in = kT₀B.
+
+In decibels, `10 log₁₀ F` is the *noise figure*. Many authors use the
+two names interchangeably, and this book follows the course in calling
+both `F` and writing it in dB where it is quoted. The definition fixes the
+input noise at the reference `kT₀B` because the degradation depends on
+it: an amplifier that adds a fixed amount of noise hurts a quiet input
+much more than a noisy one.
+
+The same device can be described by a temperature. Imagine moving all the
+amplifier's internal noise to its input, as an extra noise source in front
+of a noiseless amplifier. Its power can always be written `kT_eB`, which
+defines the *effective input noise temperature* `T_e`. The output noise is
+then `N_out = G k(T₀ + T_e)B`, the output signal is `G S_in`, and the
+definition gives
+===
+An amplifier of power gain `G` multiplies signal and noise alike, so a
+perfect one would leave the SNR unchanged. A real one adds noise from its
+own transistors and resistors. The *noise factor* `F` measures the damage
+(IEEE definition):
+
+    F = (S_in/N_in)/(S_out/N_out),   with the input noise N_in = kT₀B.
+
+In decibels, `10 log₁₀ F` is the *noise figure*; like the course, this
+book calls both `F` and quotes it in dB. The input noise is fixed at
+`kT₀B` because the degradation depends on it: a fixed added noise hurts a
+quiet input more than a noisy one.
+
+Equivalently, move all the internal noise to the input, as a source of
+power `kT_eB` in front of a noiseless amplifier. This defines the
+*effective input noise temperature* `T_e`. Then `N_out = G k(T₀ + T_e)B`,
+`S_out = G S_in`, and
+>>>
+<<<
+A noiseless device has `F = 1` (0 dB) and `T_e = 0`. A 3 dB noise figure
+means `F ≈ 2`, so the amplifier adds as much noise as a source at `T₀`
+already brings, and `T_e ≈ T₀`. The module's `noise_temperature`
+converts a noise figure in dB to `T_e` in kelvin.
+
+Two pictures of the same thing help. The noise figure says how many
+decibels of SNR the device costs when it listens to a room-temperature
+world. The noise temperature says how hot a resistor at the input would
+have to be to make the same noise. Engineers working with very quiet
+receivers, cooled amplifiers or satellite links, prefer temperatures,
+because a few kelvin are easier to compare than a few hundredths of a
+decibel.
+===
+A noiseless device has `F = 1` (0 dB) and `T_e = 0`; at 3 dB, `F ≈ 2` and
+the amplifier doubles the noise of a `T₀` source. The module's
+`noise_temperature` converts a noise figure in dB to `T_e` in kelvin. The
+two numbers are two pictures of one fact: the noise figure is the SNR a
+device costs when it listens to a room-temperature world, and the noise
+temperature is how hot a resistor at its input would have to be to make
+the same noise.
+>>>
+<<<
+The scale is strongly nonlinear. A good low-noise amplifier at 1.5 dB
+adds 119.6 K, less than half of `T₀`; a mixer at 8 dB adds 1539.8 K,
+more than five times `T₀`. Between 0.5 and 1.5 dB the noise temperature
+more than triples, which is why noise temperature is the more sensitive
+measure for quiet devices.
+===
+A good low-noise amplifier at 1.5 dB adds 119.6 K, less than half of
+`T₀`; a mixer at 8 dB adds 1539.8 K, more than five times `T₀`. Between
+0.5 and 1.5 dB the temperature more than triples, so temperature is the
+more sensitive measure for quiet devices.
+>>>
+<<<
+The definition of `F` assumes the input noise comes from a source at
+`T₀`. A radar's input is its antenna, and the antenna's noise is whatever
+it sees. An antenna pointed at the ground sees soil and buildings near
+290 K. An antenna pointed at a clear sky above the horizon sees mostly
+cold space and a thin, partly transparent atmosphere, a few tens of
+kelvin at microwave frequencies. The *antenna temperature* `T_a` is the
+temperature of a resistor that would deliver the same noise power as the
+antenna. The noise that reaches the detector, referred to the antenna
+terminals, is then `k(T_a + T_e)B = kT_sB`, with the *system noise
+temperature* `T_s = T_a + T_e`.
+
+The radar equation of Chapter 1 writes the noise as `kT₀BF`. Since
+`T₀F = T₀ + T_e`, this is the system temperature for `T_a = T₀`: the
+radar equation assumes a warm antenna. That is right for a surveillance
+radar looking at the horizon and conservative for one looking up.
+===
+A radar's input noise comes from its antenna, which sees whatever it
+points at: ground near 290 K, or clear sky, mostly cold space, a few tens
+of kelvin at microwave frequencies. The *antenna temperature* `T_a` is the
+temperature of a resistor delivering the same noise. Referred to the
+antenna terminals, the noise is `k(T_a + T_e)B = kT_sB`, with the *system
+noise temperature* `T_s = T_a + T_e`. Since `T₀F = T₀ + T_e`, the radar
+equation's `kT₀BF` assumes a warm antenna, `T_a = T₀`: right for a radar
+looking at the horizon, conservative for one looking up.
+>>>
+<<<
+The cold sky is worth 3.83 dB, as much as more than doubling the
+transmitter power. The program checks `T₀ + T_e = T₀F` and the ratio of
+the two system temperatures. For a radar that tracks aircraft at high
+elevation, or a space-surveillance radar, the `kT₀BF` budget is
+pessimistic by this margin. For a ground-based radar near the horizon,
+and for the airport approach radar whose beam grazes the ground, `T₀` is
+the honest choice.
+===
+The cold sky is worth 3.83 dB, more than doubling the transmitter power.
+For a space-surveillance radar the `kT₀BF` budget is pessimistic by this
+margin; for the airport approach radar, whose beam grazes the ground,
+`T₀` is the honest choice.
+>>>

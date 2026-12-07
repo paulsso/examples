@@ -1,0 +1,119 @@
+00-introduction.md:55: 'Chapters 1'  ...  Chapters 1 and 3 rea
+00-introduction.md:62: 'Chapters 2'  ...  ground state. Chapters 2, 7 and 12
+00-introduction.md:67: 'Chapters 4'  ...  looks the same at every scale. Chapters 4 to 6 and 
+00-introduction.md:232: 'Chapters 3'  ...LINK returns as the one-loop effective action in Chapters 3 and 8 and
+00-introduction.md:242: 'Chapters 1–3'  ...**Part I, the functional integral** (Chapters 1–3), builds 
+00-introduction.md:248: 'Chapters 4–6'  ...**Part II, renormalization** (Chapters 4–6), meets t
+00-introduction.md:253: 'Chapters 7–8'  ...**Part III, scale and the vacuum** (Chapters 7–8), applies
+00-introduction.md:257: 'Chapters 9–10'  ...**Part IV, gauge fields** (Chapters 9–10), quantiz
+00-introduction.md:261: 'Chapters 11–12'  ...**Part V, beyond perturbation theory** (Chapters 11–12), turns t
+00-introduction.md:270: 'Chapters 3'  ...  (Chapters 3 and 8), t
+00-introduction.md:282: 'Chapters 5'  ...  running of `α_s` (Chapters 5, 7 and 10
+00-introduction.md:444: 'Chapters 1–3'  ...Chapters 1–3 are a cha
+00-introduction.md:444: 'Chapters 4–6'  ...Chapters 1–3 are a chain, and Chapters 4–6 another, 
+00-introduction.md:456: 'Chapters 1–6'  ...- **The core**: Chapters 1–6, on which
+00-introduction.md:460: 'Chapters 4'  ...  Chapters 4 and 5 onl
+00-introduction.md:470: 'Chapters 1–7'  ...can take Chapters 1–7, which en
+00-introduction.md:480: '§5.2'  ...  symmetry factors (§5.2–5.3); φ⁴ 
+00-introduction.md:480: '§5.4'  ...  symmetry factors (§5.2–5.3); φ⁴ theory on a single point (§5.4), which 
+00-introduction.md:481: '§8.3'  ...  LINK extends; covariant photon quantization (§8.3), which L
+00-introduction.md:482: '§9.4'  ...  replaces by ghosts and BRST; colour and the R-ratio (§9.4); power 
+00-introduction.md:483: '§11.1'  ...  counting and dimensional regularization (§11.1–11.2); th
+00-introduction.md:484: '§11.3.3'  ...  (§11.3.3); and Gol
+00-introduction.md:484: '§12.2'  ...  (§11.3.3); and Goldstone's theorem and the Higgs mechanism (§12.2–12.3). 
+00-introduction.md:489: '§8.3.1'  ...  transfer matrix (§8.3.1 and §8.3.
+00-introduction.md:489: '§8.3.2'  ...  transfer matrix (§8.3.1 and §8.3.2), and gro
+00-introduction.md:490: '§8.3.3'  ...  imaginary times (§8.3.3); and WKB
+00-introduction.md:490: '§7.4.3'  ...  imaginary times (§8.3.3); and WKB tunnelling in a double well (§7.4.3), 
+00-introduction.md:495: '§10.3.1'  ...  duality and Onsager's solution (§10.3.1 and §10.3
+00-introduction.md:495: '§10.3.2'  ...  duality and Onsager's solution (§10.3.1 and §10.3.2), and Met
+00-introduction.md:496: '§10.2'  ...  sampling with its autocorrelations (§10.2 and §10.4
+00-introduction.md:496: '§10.4'  ...  sampling with its autocorrelations (§10.2 and §10.4), which C
+00-introduction.md:496: 'Chapters 7'  ...  sampling with its autocorrelations (§10.2 and §10.4), which Chapters 7 
+00-introduction.md:727: 'Chapters 4'  ...the mass**, `m = 1`, for the loops of Chapters 4 and 5, wi
+00-introduction.md:751: 'Chapters 9–11'  ...- **Euclidean formulas in Chapters 9–11** include
+00-introduction.md:765: 'Chapters 6'  ...  Wilson–Fisher expansion in Chapters 6 and 7 is 
+01-path-integrals.md:13: 'Chapter 8'  ...e path integral of one particle (the advanced quantum mechanics book, Chapter 8) as a Gau
+01-path-integrals.md:130: 'Chapter 3'  ...ly as in the canonical quantization of the quantum field theory book, Chapter 3. 
+01-path-integrals.md:160: '§5.2'  ...ors that the quantum field theory book built with Wick's theorem (its §5.2). The der
+01-path-integrals.md:273: 'Chapter 11'  ...nd leaves `A` without an inverse; gauge fields (LINK) and instantons (Chapter 11) have suc
+01-path-integrals.md:855: 'Chapter 11'  ...sign that the determinant loses. Witten's global SU(2) anomaly, which Chapter 11 meets as 
+02-euclidean-lattice.md:5: 'Sub chapter 2.1'  ...Sub chapter 2.1 makes the
+02-euclidean-lattice.md:5: 'Sub chapter 2.2'  ... makes the Wick rotation precise and fixes the Euclidean conventions. Sub chapter 2.2 builds th
+02-euclidean-lattice.md:5: 'Sub chapter 2.3'  ... a length of imaginary time, a mass is an inverse correlation length. Sub chapter 2.3 solves th
+02-euclidean-lattice.md:5: 'Sub chapter 2.4'  ...the mass in the lattice action is not the mass a correlator measures. Sub chapter 2.4 recovers 
+02-euclidean-lattice.md:9: '§2.1.2'  ...natural, `ħ = c = 1`, and `k_B = 1` where a temperature appears. From §2.1.2 on, the s
+02-euclidean-lattice.md:49: '§1.3.3'  ...decimals. On the real axis the integral converges only conditionally (§1.3.3 found a t
+02-euclidean-lattice.md:184: '§2.3.2'  ...ither the box is periodic and `G` is turning back up past the middle (§2.3.2), or some
+02-euclidean-lattice.md:224: '§2.3.3'  ...ing of `a`. The lattice replaces `βω/2` by `Nm̂/2 = (β/2)(m̂/a)`, and §2.3.3 shows tha
+02-euclidean-lattice.md:339: '§2.3.1'  ... is `⟨φ_jφ_{j+n}⟩ = σ²ρ^{|n|}`. Matching to the lattice propagator of §2.3.1, `a e^{−m
+02-euclidean-lattice.md:702: '§2.3.2'  ...ains terms `(λ_k/λ₀)^{N−n}` as well as `(λ_k/λ₀)^n`. Which feature of §2.3.2 do they p
+02-euclidean-lattice.md:706: '§2.3.2'  ...)` term, `λ₁^{N−n}λ₀^n`, decays with `N − n`. These are the images of §2.3.2, which pr
+02-euclidean-lattice.md:714: '§2.2.1'  ...e evaluated three ways: as `det(−Δ + M²)^{−1/2} = 1/(2 sinh(Nm̂/2))` (§2.2.1), as `Σ_k
+02-euclidean-lattice.md:773: 'Chapters 7'  ...s a gap that closes at a finite `K_c`; LINK decimates this chain, and Chapters 7 and 12 fo
+02-euclidean-lattice.md:834: '§2.3.3'  ...A tempting remedy for the `O(a²)` errors of §2.3.3 is the fi
+03-generating-functional.md:7: '§5.4'  ...adrature. The quantum field theory book used the same integral in its §5.4 to show t
+03-generating-functional.md:333: '§10.1.1'  ...rings down `x` (the computational-physics book made the same point in §10.1.1): 
+03-generating-functional.md:342: '§10.3.3'  ...istribution, not its width. The computational-physics book used it in §10.3.3 as the Bi
+03-generating-functional.md:727: '§11.2.2'  ...tum mechanics book met the same disease in the anharmonic oscillator, §11.2.2 (Bender a
+03-generating-functional.md:838: '§7.4.3'  ... advanced quantum mechanics book treated the double-well instanton in §7.4.3). The Bes
+03-generating-functional.md:838: '§10.34'  ...ν}K_ν(w) + iπI_ν(w)` (NIST Digital Library of Mathematical Functions, §10.34), togethe
+04-loops-regularization.md:714: 'Chapter 11'  ...term, in the fermion triangle, is the origin of the chiral anomaly of Chapter 11. 
+05-phi4-renormalization.md:9: 'Chapter 5'  ...called `1/ε` is therefore `2/ε` here. The course functions are in the Chapter 5 block of 
+07-critical-phenomena.md:7: 'Section 7.1'  ...Section 7.1 defines t
+07-critical-phenomena.md:7: 'Section 7.2'  ...Section 7.1 defines the exponents and the relations among them. Section 7.2 solves me
+07-critical-phenomena.md:7: 'Section 7.3'  ...ure right and the numbers wrong below four dimensions, and shows why. Section 7.3 does the 
+07-critical-phenomena.md:7: 'Section 7.4'  ...ace, exactly for the Ising chain and approximately in two dimensions. Section 7.4 turns the
+07-critical-phenomena.md:7: 'Chapter 6'  ...in two dimensions. Section 7.4 turns the Wilson–Fisher fixed point of Chapter 6 into the 
+07-critical-phenomena.md:7: 'Chapter 10'  ...and `η` to `O(ε²)` for `O(N)` models. The computational-physics book, Chapter 10, samples 
+07-critical-phenomena.md:9: 'Section 7.4'  ...J/k_B` and `K = J/(k_BT) = 1/T`; lattice quantities in lattice units. Section 7.4 is Euclid
+07-critical-phenomena.md:9: 'Chapter 6'  ...λφ⁴/4!` and the dimensionless couplings `r = m²/μ²`, `u = λμ^{−ε}` of Chapter 6. Every nu
+07-critical-phenomena.md:33: 'Section 7.3'  ...(the computational-physics book, §10.3.1). The duality map returns in Section 7.3. 
+07-critical-phenomena.md:35: 'Section 7.2'  ...mple 7.1** (critical temperatures of the square lattice). Mean field (Section 7.2) predicts
+07-critical-phenomena.md:61: 'Chapter 6'  ...of the field that near four dimensions are irrelevant in the sense of Chapter 6.) 
+07-critical-phenomena.md:158: 'Section 7.3'  ...rom thermodynamic stability; the hypothesis makes it an equality, and Section 7.3 explains 
+07-critical-phenomena.md:186: 'Section 7.4'  ...ns leave two independent exponents, conventionally `ν` and `η`, which Section 7.4 computes.
+07-critical-phenomena.md:818: 'Section 7.4'  ...re right and the numbers wrong. A systematic method is the subject of Section 7.4. 
+07-critical-phenomena.md:856: 'Chapter 6'  ..., Euclidean, with `r = m²/μ²` and `u = λμ^{−ε}`, the one-loop flow of Chapter 6 is 
+08-effective-potential.md:7: 'Chapter 12'  ...nd the tree-level symmetry breaking of the quantum field theory book, Chapter 12. LINK's m
+08-effective-potential.md:237: 'Chapter 11'  ...finite piece left behind by a regulator as it is removed, of the kind Chapter 11 meets as 
+08-effective-potential.md:858: 'Chapter 11'  ...symmetry from `S` to `W`, and the Legendre transform from `W` to `Γ`. Chapter 11 shows wha
+09-gauge-theories.md:124: '§8.1.3'  ...ships whose compasses were turned by different amounts. As for QED in §8.1.3 of the qu
+09-gauge-theories.md:327: '§8.3.3'  ... For Yang–Mills theory that part is `N² − 1` copies of Maxwell's, and §8.3.3 of the qu
+09-gauge-theories.md:544: '§8.3.2'  ...ngitudinal, unphysical. In QED they decouple from conserved currents (§8.3.2 of the qu
+09-gauge-theories.md:704: '§8.3.1'  ... longitudinal gluons and ghosts, with an indefinite inner product, as §8.3.1 of the qu
+10-asymptotic-freedom.md:5: 'Chapter 9'  ...dμ = β(g)`, and the habit of reading it as a flow. The Lie algebra of Chapter 9 supplies 
+10-asymptotic-freedom.md:5: '§11.3'  ... needs. The QED vacuum polarization of the quantum field theory book (§11.3) supplies
+10-asymptotic-freedom.md:7: 'Chapter 12'  ...d say where perturbation theory fails, handing over to the lattice of Chapter 12. 
+10-asymptotic-freedom.md:9: 'Chapter 9'  ...The conventions are those of Chapter 9: natural 
+10-asymptotic-freedom.md:9: 'Chapter 10'  ...= α_s/4π` is the expansion parameter. The course functions are in the Chapter 10 block of 
+10-asymptotic-freedom.md:17: 'Chapter 9'  ...QCD is the SU(3) Yang–Mills theory of Chapter 9, coupled 
+10-asymptotic-freedom.md:26: 'Chapter 9'  ...plus the gauge-fixing and ghost terms of Chapter 9 when the 
+10-asymptotic-freedom.md:28: 'Chapter 9'  ...Every colour sum in a Feynman diagram reduces to three numbers, which Chapter 9 computed 
+10-asymptotic-freedom.md:166: 'Section 16.5'  ...ynman gauge these are the values Peskin and Schroeder derive in their Section 16.5. To one l
+10-asymptotic-freedom.md:176: '§5.4.1'  ...This is the logic of the φ⁴ case of §5.4.1. The bare
+10-asymptotic-freedom.md:189: 'Chapter 9'  ... the non-Abelian Ward identity that follows from the BRST symmetry of Chapter 9. In QED t
+10-asymptotic-freedom.md:270: 'Chapter 6'  ... solution resums an infinite series of large logarithms, and it turns Chapter 6's ultravi
+10-asymptotic-freedom.md:278: 'Sub chapter 10.4'  ...upling is a straight line, and the slopes of QED and QCD, compared in Sub chapter 10.4, tell the
+10-asymptotic-freedom.md:284: 'Section 10.4'  ...on. Any point on the line fixes the line, because the slope is known. Section 10.4.1 takes u
+10-asymptotic-freedom.md:335: 'Section 10.4'  ...a, but the series it sums no longer converges. That point is `Λ`, and Section 10.4.1 shows t
+10-asymptotic-freedom.md:355: 'Section 10.4'  ...re it threatens the consistency of the theory, to the infrared, where Section 10.4.3 shows i
+10-asymptotic-freedom.md:446: 'Sub chapter 10.3'  ...he quantitative content of "perturbation theory degrades at low `Q`". Sub chapter 10.3 shows wha
+10-asymptotic-freedom.md:638: 'Section 10.2'  ...Section 10.2.1 introdu
+10-asymptotic-freedom.md:644: 'Chapter 12'  ...ing that number is a non-perturbative problem, one for the lattice of Chapter 12. 
+10-asymptotic-freedom.md:676: 'Chapter 11'  ...to zero for every power, not only the fifth. The instanton effects of Chapter 11, which ca
+10-asymptotic-freedom.md:754: 'Section 10.4'  ...rk loops run through the strongly coupled region below 1–2 GeV, where Section 10.4.3 shows p
+10-asymptotic-freedom.md:762: '§11.3.1'  ...the electron alone and at leading log, the quantum field theory book (§11.3.1) puts the
+10-asymptotic-freedom.md:827: 'Chapter 12'  ...The physics has to be computed without expanding in it, on a lattice (Chapter 12). Couplin
+11-anomalies-instantons.md:7: '§7.1.1'  ...0}` and `B^i = −½ε^{ijk}F^{jk}`, as in the quantum field theory book (§7.1.1 and §7.3.
+11-anomalies-instantons.md:7: '§7.3.1'  ...i = −½ε^{ijk}F^{jk}`, as in the quantum field theory book (§7.1.1 and §7.3.1). The ind
+11-anomalies-instantons.md:7: 'Chapter 11'  ... link angles are radians in lattice units. The functions are those of Chapter 11 of `qfd.p
+11-anomalies-instantons.md:29: '§7.3.2'  ... term and the photon coupling never mix them; only the mass does (its §7.3.2). Then `j
+11-anomalies-instantons.md:528: '§7.4.3'  ...n. The advanced quantum mechanics book treats the splitting with WKB (§7.4.3) and the 
+11-anomalies-instantons.md:528: '§8.3.3'  ...k treats the splitting with WKB (§7.4.3) and the imaginary-time path (§8.3.3); here th
+12-lattice-field-theory.md:5: 'Chapter 10'  ...ate magnets simulate quantum fields. The computational-physics book's Chapter 10 built tho
+12-lattice-field-theory.md:87: 'Chapter 4'  ...#### The Lattice Cutoff Compared with Chapter 4 
+12-lattice-field-theory.md:424: '§10.2.1'  ...The computational-physics book proved (its §10.2.1) that a c
+12-lattice-field-theory.md:478: '§10.2.2'  ...rsible, like the sequential sweep of the computational-physics book's §10.2.2. 
+12-lattice-field-theory.md:516: '§10.4.1'  ...ments. The computational-physics book derived the consequences in its §10.4.1; here we 
+12-lattice-field-theory.md:878: 'Chapter 12'  ...try breaking is the essence (LINK and the quantum field theory book's Chapter 12), the pri

@@ -1,0 +1,243 @@
+
+--- Example 4.1: kT0 and the quantum correction
+k = 1.380649e-23 J/K, T0 = 290 K
+kT0 = 4.00388e-21 W/Hz = -203.98 dBW/Hz = -173.98 dBm/Hz
+Planck factor x/(e^x - 1), x = hf/(kT0):
+  S band     f =    3 GHz   x = 0.00050   factor 0.99975 (-0.0011 dB)
+  X band     f =   10 GHz   x = 0.00165   factor 0.99917 (-0.0036 dB)
+  automotive f =   77 GHz   x = 0.01274   factor 0.99364 (-0.0277 dB)
+
+--- Example 4.2: Noise floors of four radars
+radar                 B         F (dB)   kT0BF (dBm)   kT0BF (W)
+S-band surveillance   1 MHz       3.0     -110.98     7.989e-15
+airport approach      2 MHz       2.0     -108.96     1.269e-14
+X-band SAR            150 MHz     3.5      -88.71     1.345e-12
+77 GHz automotive     20 kHz     12.0     -118.96     1.269e-15
+kT0B in 1 MHz across 50 ohm: rms voltage 0.4474 uV
+
+--- Example 4.3: Noise figure and noise temperature
+F (dB)   F (linear)   T_e = T0(F - 1) (K)
+  0.5      1.1220         35.4
+  1.5      1.4125        119.6
+  3.0      1.9953        288.6
+  8.0      6.3096       1539.8
+input SNR 20.0 dB with source noise at T0, F = 3.0 dB: output SNR 17.00 dB
+
+--- Example 4.4: A receiver looking at cold sky
+antenna at T0   : T_sys = T_a + T_e =  409.6 K   kT_sys =  -172.48 dBm/Hz
+antenna at 50 K : T_sys = T_a + T_e =  169.6 K   kT_sys =  -176.30 dBm/Hz
+noise floor lower by 3.83 dB than the kT0F of the radar equation
+
+--- Example 4.5: Friis's formula, stage by stage
+stage     F (dB)  G (dB)   T_i (K)    gain before   T_i/(gain before) (K)
+LNA         1.5    20.0     119.6        1.000        119.64
+mixer       8.0    -8.0    1539.8      100.000         15.40
+IF amp      6.0    30.0     864.5       15.849         54.55
+sum T_e = 189.6 K;  F = 1 + T_e/T0 = 2.185 dB;  friis_noise_figure: 2.185 dB
+
+--- Example 4.6: Order matters: the mixer first
+LNA, mixer, IF amp               F =  2.185 dB   T_e =   189.6 K
+mixer, LNA, IF amp               F =  9.591 dB   T_e =  2349.2 K
+1 dB cable, LNA, mixer, IF amp   F =  3.185 dB   T_e =   313.8 K
+
+--- Example 4.7: A Monte Carlo receiver
+each stage adds noise kT0B(F_i - 1), then multiplies by G_i; 400000 complex samples
+LNA, mixer, IF amp   Friis 2.185 dB   simulated 2.186 dB   (3 s.e. = 0.47 %)
+mixer, LNA, IF amp   Friis 9.591 dB   simulated 9.596 dB   (3 s.e. = 0.47 %)
+
+--- Example 4.8: Complex Gaussian noise
+200000 samples, sigma^2 = 1 per quadrature
+var(I) = 1.0011  var(Q) = 0.9978  E[IQ] = +0.0035  E|n|^2 = 1.9990  |E[n^2]| = 0.0077
+
+--- Example 4.9: Moments of the Rayleigh envelope
+                 closed form   quadrature   simulated
+integral of p0    1             1.000000
+mean  E r         1.253314      1.253314     1.2531
+median            1.177410                   1.1767
+rms   sqrt(E r^2) 1.414214                   1.4139
+
+--- Example 4.10: Noise power is exponential
+2000000 samples
+level above mean noise power   P(|n|^2 > level) simulated   e^(-level)
+    0.0 dB ( 1.0000)            3.674e-01                3.679e-01
+    5.0 dB ( 3.1623)            4.229e-02                4.233e-02
+   10.0 dB (10.0000)            4.800e-05                4.540e-05
+P(r > 4 x median) = 2^(-16) = 1.526e-05
+
+--- Example 4.11: The Rice density against a histogram
+A = 3 sigma, 200000 samples
+bin          simulated   integral of p1
+[0, 1)       0.01095     0.01083
+[1, 2)       0.10386     0.10245
+[2, 3)       0.31963     0.31924
+[3, 4)       0.36900     0.37097
+[4, 5)       0.16680     0.16583
+[5, 6)       0.02789     0.02871
+[6, 7)       0.00180     0.00192
+[7, 8)       0.00007     0.00005
+integral of p1 = 1.000000;  E r^2 = 11.0000 = A^2 + 2 sigma^2 = 11;  simulated 10.9730
+
+--- Example 4.12: From Rice to Gaussian at high SNR
+A = 6 sigma: E r = 6.0839 (A + sigma^2/(2A) = 6.0833), std r = 0.9928 sigma
+r/sigma   Rice p1(r)   Gaussian N(A, sigma^2)
+  4       0.04432      0.05399
+  5       0.22183      0.24197
+  6       0.40035      0.39894
+  7       0.26215      0.24197
+  8       0.06251      0.05399
+
+--- Example 4.13: The chi-square view
+r^2/sigma^2 with A = 3 sigma: noncentral chi-square, 2 dof, noncentrality A^2/sigma^2 = 9
+mean     simulated 11.002   theory 2 + lambda = 11
+variance simulated 40.056   theory 4 + 4 lambda = 40
+x        P(r^2 > x) ncx2     integral of the Rice density above sqrt(x)
+   5     0.831901             0.831901
+  10     0.501217             0.501217
+  20     0.090959             0.090959
+
+--- Example 4.14: Moving the threshold trades the two errors
+A = 3 sigma (single-sample SNR 6.53 dB)
+T/sigma    P_fa = e^(-T^2/2)     P_d = Q1(A, T)    P_miss
+  2         1.3534e-01            0.88672          0.11328
+  3         1.1109e-02            0.56748          0.43252
+  4         3.3546e-04            0.19651          0.80349
+  5         3.7267e-06            0.03068          0.96932
+
+--- Example 4.15: The likelihood ratio grows with r
+A = 3 sigma: Lambda(r) = p1/p0 = e^(-A^2/2) I0(A r)
+  r = 0.0000   Lambda = 0.011109
+  r = 1.0000   Lambda = 0.054221
+  r = 1.5000   Lambda = 0.1942
+  r = 2.0000   Lambda = 0.74691
+  r = 3.0000   Lambda = 12.149
+  r = 4.0000   Lambda = 210.5
+  r = 5.2565   Lambda = 7940.9
+Lambda = 1 at r = 2.1063 sigma
+
+--- Example 4.16: Averaging over the unknown phase
+A = 3 sigma, |z| = 2.5 sigma: phase-averaged likelihood ratio for several arg z
+  arg z = 0.0 rad   (1/2pi) int p1(z|phi)/p0(z) dphi = 2.97900308
+  arg z = 1.0 rad   (1/2pi) int p1(z|phi)/p0(z) dphi = 2.97900308
+  arg z = 2.5 rad   (1/2pi) int p1(z|phi)/p0(z) dphi = 2.97900308
+  e^(-A^2/2) I0(A|z|) = 2.97900308
+
+--- Example 4.17: The threshold for P_fa = 1e-6
+T = sigma sqrt(-2 ln P_fa) = 5.2565 sigma;  integral of p0 above T = 1.000000e-06
+in power: T^2/(2 sigma^2) = -ln P_fa = 13.8155, i.e. 11.40 dB above the mean noise power
+Monte Carlo at P_fa = 1e-3: 1000000 noise samples, measured 0.000929 (3 s.e. = 0.00009)
+
+--- Example 4.18: The Marcum Q function
+A = 3 sigma, T = 5.2565 sigma: marcum_q = 0.016545, integral of the Rice density = 0.016545
+A = 5 sigma: P_d = 0.437081
+A = 7 sigma: P_d = 0.966076
+
+--- Example 4.19: Receiver operating characteristics
+SNR (dB)   P_d at P_fa = 1e-02      1e-04      1e-06      1e-08
+    6             0.4845       0.0925       0.0106       0.0009
+    9             0.8635       0.4270       0.1228       0.0237
+   12             0.9967       0.9251       0.6794       0.3618
+   15             1.0000       0.9999       0.9972       0.9747
+
+--- Example 4.20: The SNR for P_d = 0.9 at P_fa = 1e-6
+required_snr_db(0.9, 1e-6) = 13.183 dB (A = 6.4519 sigma); Q1 there = 0.9000000000
+Monte Carlo, 100000 trials: P_d = 0.9004 (3 s.e. = 0.0028)
+Chapter 1 S-band radar, 1 m^2: R_max = 166.05 km at 13.18 dB
+
+--- Example 4.21: Albersheim's formula
+A = ln(0.62/P_fa) = 13.3375   B = ln(P_d/(1 - P_d)) = 2.1972
+A + 0.12AB + 1.7B = 20.5894;  (6.2 + 4.54/sqrt(1.44)) log10 of it = 13.115 dB
+exact 13.183 dB; Albersheim - exact = -0.069 dB
+
+--- Example 4.22: Rare false alarms are cheap
+  P_fa     T/sigma   exact (dB)   Albersheim (dB)   step from previous row (dB)
+  1e-3      3.717      10.76         10.72           
+  1e-4      4.292      11.75         11.67           +0.99
+  1e-6      5.257      13.18         13.11           +1.43
+  1e-8      6.070      14.23         14.19           +1.04
+  1e-10     6.786      15.05         15.06           +0.82
+  1e-12     7.434      15.73         15.78           +0.68
+1e-6 -> 1e-12: +2.55 dB; Albersheim within 0.075 dB of exact in every row
+
+--- Example 4.23: False alarms per hour at an approach radar
+1333 range cells x PRF 1000 Hz = 1.33e+06 threshold tests per second
+P_fa = 1e-6: 1.333 false alarms per second, one every 0.75 s
+one per hour needs P_fa = 2.084e-10 (T = 6.677 sigma), costing +1.75 dB
+
+--- Example 4.24: Coherent integration gains N
+N = 10, A = 1 sigma: per-pulse SNR -3.01 dB; after the sum: signal 100, noise 20.051, SNR 6.98 dB
+gain 9.99 dB (10 log10 N = 10.00 dB)
+for P_d = 0.9 at 1e-6: 3.18 dB per pulse; Marcum P_d of the sum = 0.900000
+simulated coherent detector, 100000 trials: P_d = 0.8992
+
+--- Example 4.25: A phase drift spoils the sum
+N = 10: loss |sum e^(i 2 pi f m T)|^2 / N^2 for a frequency offset f
+  f T = 0.000 (offset 0.00 bin)   loss    0.00 dB
+  f T = 0.025 (offset 0.25 bin)   loss   -0.90 dB
+  f T = 0.050 (offset 0.50 bin)   loss   -3.89 dB
+  f T = 0.075 (offset 0.75 bin)   loss  -10.37 dB
+  f T = 0.100 (offset 1.00 bin)   loss    null (exact zero)
+S band, PRF 1 kHz: half a bin (f T = 0.05) is a radial speed of 2.50 m/s
+
+--- Example 4.26: The threshold of a sum of ten square-law samples
+N = 10, P_fa = 1e-6: threshold eta = 32.7103 (mean noise power per pulse = 1)
+P(sum > eta) = e^-eta sum_k<N eta^k/k! = 1.000000e-06;  eta/N = 3.2710 (5.15 dB) against 13.8155 (11.40 dB) for one pulse
+check at P_fa = 1e-3 (eta = 22.6574): Monte Carlo of 400000 sums gives 0.00090
+
+--- Example 4.27: Integration gain and integration loss
+  N    exact (dB/pulse)   gain (dB)   10 log10 N   loss (dB)   Albersheim (dB/pulse)
+   1       13.18           0.00        0.00       0.00           13.11
+   2       10.65           2.53        3.01       0.48           10.46
+   4        8.25           4.94        6.02       1.08            7.96
+  10        5.27           7.92       10.00       2.08            4.99
+  30        2.00          11.18       14.77       3.59            1.84
+ 100       -1.26          14.44       20.00       5.56           -1.26
+N = 10 at 5.27 dB/pulse: Monte Carlo of 40000 dwells gives P_d = 0.9005 (3 s.e. = 0.0045)
+
+--- Example 4.28: Linear against square-law detection
+N = 1:  square law 13.18  linear (convolution) 13.18 dB
+N = 10: square law 5.27  linear (convolution) 5.09  Albersheim 4.99 dB/pulse
+Albersheim - square law = -0.28 dB;  Albersheim - linear = -0.10 dB
+
+--- Example 4.29: Detection range with one and ten pulses
+S-band radar of Chapter 1, 1 m^2, P_d = 0.9, P_fa = 1e-6
+  one pulse             13.18 dB   R_max =  166.0 km
+  10 pulses coherent     3.18 dB   R_max =  295.3 km  (x 1.778)
+  10 pulses noncoh.      5.27 dB   R_max =  261.9 km  (x 1.577)
+
+--- Example 4.30: Fluctuating targets and ten pulses
+N = 10, mean SNR 5.27 dB per pulse, P_fa = 1e-6
+case                          closed form / quadrature    Monte Carlo (40000)
+steady (Swerling 0)            0.9000                      0.9001
+Swerling 1 (scan to scan)      0.5062                      0.5056
+Swerling 2 (pulse to pulse)    0.7768                      0.7756
+
+--- Example 4.31: A wrong noise estimate
+threshold set for P_fa = 1e-6 with an assumed noise power; true noise power differs by:
+  -1.0 dB   actual P_fa = 2.795e-08  (  0.02795 x)
+  +0.5 dB   actual P_fa = 4.493e-06  (    4.493 x)
+  +1.0 dB   actual P_fa = 1.714e-05  (    17.14 x)
+  +3.0 dB   actual P_fa = 9.837e-04  (    983.7 x)
+Monte Carlo: threshold for 1e-4, noise 1 dB high, 2000000 samples: 6.650e-04 (predicted 6.648e-04)
+
+--- Exercise answers
+4.1  B = 1 MHz, F = 3 dB: -110.98 dBm
+4.2  Planck factor 0.99 at f = 121.3 GHz
+4.3  open-circuit rms voltage of 50 ohm, 1 MHz: 0.8949 uV; available power 4.0039e-15 W
+4.4  F = 2 dB: T_e = 169.6 K; T_e = 50 K: F = 0.691 dB
+4.6  noise floor at 50 K sky, F = 1.5 dB, 1 MHz: -116.30 dBm
+4.7  T_e of the LNA-first cascade = 189.6 K
+4.9  LNA gain for a cascade within 0.1 dB of the LNA's 1.5 dB: 28.65 dB
+4.12 P(|n|^2 > 10 x mean) = e^-10 = 4.540e-05
+4.13 median/mean of the Rayleigh = 0.9394
+4.18 equal priors, A = 3 sigma: threshold 2.1063 sigma, P_fa = 0.1088, P_d = 0.8638
+4.19 T/sigma at 1e-3 = 3.717; at 1e-9 = 6.438
+4.21 P_d at 13.18 dB with P_fa = 1e-3: 0.9977
+4.22 1e6 cells/s: every 1 s at 1e-6, every 100 s at 1e-8; +1.04 dB
+4.23 P_d = 0.5: exact 11.24 dB, Albersheim 11.23 dB
+4.23 P_d = 0.99: exact 14.49 dB, Albersheim 14.52 dB
+4.27 noncoherent N = 100: gain 14.44 dB, loss 5.56 dB
+4.30 coherent 10 pulses: range factor 10^(1/4) = 1.778; 16 pulses: 2.000
+4.31 noise 0.5 dB high: P_fa = 4.493e-06
+4.32 estimate 1 dB high, target at 13.18 dB: P_d = 0.7374
+
+Chapter 4 examples: 185 checks passed, 0 failed

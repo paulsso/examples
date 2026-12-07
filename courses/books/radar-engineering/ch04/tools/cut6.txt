@@ -1,0 +1,68 @@
+<<<
+Now add an echo. Over the short time of one sample a target's echo is a
+fixed complex number, a phasor of amplitude `A` and some phase `φ`.
+
+#### Adding a Steady Phasor
+
+The sample is `z = Ae^{iφ} + n`. The phase `φ` depends on the target's
+range to a fraction of a wavelength (it is `−4πR/λ` plus constants), and
+a few centimetres of range change it completely, so for detection it is
+unknown and uniformly distributed. Because the noise is circular, we may
+rotate the whole picture so that the echo lies along the real axis
+without changing the distribution of `|z|`. Then `z_I = A + n_I` and
+`z_Q = n_Q`, and the joint density is a Gaussian centred at `(A, 0)`,
+===
+Now add an echo: over one sample, a fixed phasor of amplitude `A` and
+phase `φ`.
+
+#### Adding a Steady Phasor
+
+The sample is `z = Ae^{iφ} + n`. The phase `−4πR/λ` changes completely
+with a few centimetres of range, so it is unknown and uniform. Because
+the noise is circular, we may rotate the picture so that the echo lies on
+the real axis; then the joint density is a Gaussian centred at `(A, 0)`,
+>>>
+<<<
+In polar coordinates the exponent is `−(r² − 2Ar cos θ + A²)/(2σ²)`. This
+time the density does depend on `θ`, through `cos θ`, and integrating it
+around the circle needs the integral
+===
+In polar coordinates the exponent is `−(r² − 2Ar cos θ + A²)/(2σ²)`, and
+integrating around the circle needs
+>>>
+<<<
+This is the SNR of this chapter. It is a *per-pulse* SNR, of one complex
+sample at the output of the matched filter, at the range cell of the
+target. For a steady target the signal power is the same in every sample,
+so its peak and average SNR coincide; for the fluctuating targets of
+Chapter 3, SNR means the *mean* over the fluctuations. Chapter 5 shows
+that the matched filter's output SNR equals the radar equation's SNR, so
+the number from Chapter 1's budget can be used here directly.
+
+The module's `rician_pdf` computes `p₁`, and its code shows a numerical
+point:
+===
+This is the SNR of this chapter: *per pulse*, of one complex sample at
+the matched filter's output in the target's range cell. For a steady
+target peak and average SNR coincide; for the fluctuating targets of
+Chapter 3, SNR means the *mean*. Chapter 5 shows that the matched
+filter's output SNR is the radar equation's SNR, so Chapter 1's budget
+plugs in directly. The module's `rician_pdf` computes `p₁` with a
+numerical twist:
+>>>
+<<<
+For a strong echo, `rA/σ²` can be several hundred, and `I₀` overflows a
+double near `x = 713` while the exponential factor underflows; their
+product is a perfectly ordinary number. The function `i0e(x) = e^{−x}I₀(x)`
+is the scaled Bessel function, and moving `e^{rA/σ²}` into the exponent
+turns `r² + A²` into `(r − A)²`. Every factor is then of order one. The
+computational-physics book, §1.1.1, lists the range of doubles that makes
+this necessary.
+===
+For a strong echo `I₀(rA/σ²)` overflows a double (SciPy's `i0` returns
+infinity above an argument of about 710) while the exponential
+underflows, though their product is ordinary. The scaled Bessel function
+`i0e(x) = e^{−x}I₀(x)` moves `e^{rA/σ²}` into the exponent, turning
+`r² + A²` into `(r − A)²`, and every factor stays of order one (the range
+of doubles is in the computational-physics book, §1.1.1).
+>>>

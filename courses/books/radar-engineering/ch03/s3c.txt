@@ -1,0 +1,9 @@
+REP Chapter 2 showed that an aperture of effective area
+Chapter 2 showed that an aperture of effective area `A_e` has gain
+`G = 4πA_e/λ²`, with `A_e = A` for uniform illumination. A plane wave
+falling squarely on a plate of area `A ≫ λ²` induces a uniform, in-phase
+current, so the plate intercepts `S_i A` and reradiates it with gain
+`4πA/λ²` straight back: `σ = A · G = 4πA²/λ²`, growing as the *square* of
+the area. A torch shone at a mirror ball returns a dim glint; shone at a
+flat mirror, a beam into your eyes. Both mirrors intercept similar power;
+what differs is the gain of the reflection.

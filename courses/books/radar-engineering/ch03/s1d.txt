@@ -1,0 +1,14 @@
+REP After this chapter you can convert
+After this chapter you can convert between field ratios, square metres and
+dBsm, evaluate the Mie series with `radar.sphere_rcs_normalized`, size
+plates and calibration reflectors, and find the mean SNR a fluctuating
+target needs, borrowing the threshold of
+[Chapter 4](04-noise-detection.md#432-the-threshold-and-the-marcum-q-function).
+The trihedral returns in SAR, [Chapter 12](12-fmcw-sar.md#123-synthetic-aperture-radar-resolution-from-motion).
+=====
+REP Each 10 dB step of `σ` moves
+Each 10 dB of `σ` moves the SNR by exactly 10 dB and the range by
+`10^{1/4} = 1.778`. A 0.01 m² drone or bird is detected only inside 52 km;
+a 100 m² airliner out to 525 km, far beyond the radar's 150 km unambiguous
+range ([§1.1.3](01-radar-equation.md#113-unambiguous-range-and-second-time-around-echoes)),
+so its echo folds into the wrong range interval.

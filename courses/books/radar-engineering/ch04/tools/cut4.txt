@@ -1,0 +1,157 @@
+<<<
+A radar receiver is a chain: a low-noise amplifier (LNA), a mixer that
+shifts the echo to an intermediate frequency (IF), IF amplifiers and
+filters, and finally an analog-to-digital converter. Each stage adds
+noise. This section finds the noise figure of the whole chain.
+===
+A radar receiver is a chain: a low-noise amplifier (LNA), a mixer that
+shifts the echo to an intermediate frequency (IF), IF amplifiers and
+filters, and an analog-to-digital converter. Each stage adds noise.
+>>>
+<<<
+Follow a cascade of stages with gains `G₁, G₂, G₃` and effective
+temperatures `T₁, T₂, T₃`. The source noise `kT₀B` and the first stage's
+own `kT₁B` both pass through all three gains. The second stage adds
+`kT₂B` at its input, which is the first stage's output, so its noise is
+amplified by `G₂G₃` only. The third stage's noise is amplified by `G₃`
+only. At the output,
+
+    N_out = kB [ (T₀ + T₁) G₁G₂G₃ + T₂ G₂G₃ + T₃ G₃ ].
+
+To compare these with the input, divide by the total gain `G₁G₂G₃`. The
+result is the noise of a single equivalent stage whose input temperature
+is
+===
+Take stages with gains `G₁, G₂, G₃` and effective temperatures
+`T₁, T₂, T₃`. The source noise `kT₀B` and the first stage's `kT₁B` pass
+through all three gains; the second stage's `kT₂B` only through `G₂G₃`;
+the third's only through `G₃`. At the output,
+
+    N_out = kB [ (T₀ + T₁) G₁G₂G₃ + T₂ G₂G₃ + T₃ G₃ ].
+
+Dividing by the total gain refers this to the input, as a single stage of
+temperature
+>>>
+<<<
+The gains here are *available* power gains, the gains each stage would
+have into a matched load. A mixer's gain is less than one; its
+*conversion loss* is quoted as a positive number of dB.
+
+An analogy captures the formula. Imagine a relay of whisperers passing a
+message down a noisy corridor. The first whisperer speaks straight into
+the listener's ear and the background chatter at that point matters in
+full. If she amplifies the message well, by shouting it, the chatter
+near the second whisperer barely matters, because the message arrives
+there already loud. A weak first whisperer, one who mumbles, lets every
+later bit of chatter matter more. The module implements the formula in a
+few lines, with the gain before each stage from a cumulative product:
+===
+The gains are *available* power gains (into a matched load); a mixer's is
+below one, and its *conversion loss* is quoted as a positive number of dB.
+Picture a relay of messengers down a noisy corridor. The chatter at the
+first one matters in full. If she shouts the message on, the chatter near
+the second barely matters; if she mumbles, every later bit of chatter
+matters more. The module computes the gain before each stage with a
+cumulative product:
+>>>
+<<<
+The cascade's noise figure is 2.185 dB (`T_e` = 189.6 K), only 0.685 dB
+worse than the LNA alone. The mixer's 1539.8 K shrinks to 15.4 K behind
+the LNA's factor of 100. The IF amplifier is behind a gain of only 15.8
+(20 − 8 = 12 dB), so its 864.5 K still contributes 54.5 K, more than the
+mixer. A designer who wants to shave the last few tenths of a decibel
+would look at the IF amplifier first, or give the LNA more gain
+(Exercise 4.9).
+===
+The cascade has 2.185 dB (`T_e` = 189.6 K), only 0.685 dB worse than the
+LNA alone. The mixer's 1539.8 K shrinks to 15.4 K behind the LNA's factor
+of 100. The IF amplifier sits behind only 12 dB (a factor 15.8), so its
+864.5 K still contributes 54.5 K, more than the mixer; more LNA gain would
+help (Exercise 4.9).
+>>>
+<<<
+Friis's formula is not symmetric in the stages. Swap the first two and
+the result changes completely.
+
+**Example 4.6** (Order matters: the mixer first). The program reorders
+the stages, and also adds a 1 dB lossy cable in front of the LNA, as when
+the receiver sits at the foot of an antenna mast:
+===
+Friis's formula is not symmetric in the stages.
+
+**Example 4.6** (Order matters: the mixer first). The program swaps the
+first two stages, and also puts a 1 dB lossy cable in front of the LNA,
+as when the receiver sits at the foot of an antenna mast:
+>>>
+<<<
+With the mixer first, the noise figure is 9.591 dB. This is worse than
+the mixer's own 8 dB, because the mixer's loss makes the following
+stages' noise count `1/G₁ = 6.3` times *more* at the input. Moving one
+component costs 7.4 dB of sensitivity, which by the `R⁴` law of Chapter 1
+is a factor `10^{7.4/40} = 1.53` in detection range. The cable is a
+cleaner illustration. A passive, matched, lossy component at temperature
+`T₀` with loss `L` has noise figure exactly `L` (Exercise 4.8), and when it
+is first in line its loss adds straight onto the noise figure in decibels:
+1 dB of cable makes 2.185 dB into 3.185 dB. This is why radar designers
+put the LNA as close to the antenna as they can, in phased arrays (Chapter 10)
+right behind every element.
+
+The comparison is worth a small table of rules:
+===
+With the mixer first the cascade has 9.591 dB, worse than the mixer's own
+8 dB, because the mixer's loss makes the later stages' noise count
+`1/G₁ = 6.3` times *more* at the input. Moving one component costs 7.4 dB,
+by the `R⁴` law of Chapter 1 a factor `10^{7.4/40} = 1.53` in range. A
+matched lossy component at `T₀` has noise figure equal to its loss
+(Exercise 4.8), so first in line its loss adds straight onto `F` in dB.
+This is why the LNA sits as close to the antenna as possible; in phased
+arrays (Chapter 10), behind every element.
+>>>
+<<<
+Friis's formula is short enough to trust, but a simulation shows that it
+describes what the stages actually do to a signal.
+`simulate_receiver_cascade` sends complex noise of unit power, standing
+for `kT₀B`, through the stages. Each stage adds independent noise of
+power `F_i − 1` (its `kT_iB` in the same units) at its input and then
+multiplies the power by `G_i`:
+===
+A simulation shows that Friis's formula describes what the stages do to a
+signal. `simulate_receiver_cascade` sends complex noise of unit power
+(standing for `kT₀B`) through the stages; each adds independent noise of
+power `F_i − 1` and multiplies the power by `G_i`:
+>>>
+<<<
+The amplitude is multiplied by `√G`, because a power gain `G` is a
+voltage gain `√G`. The output power divided by the total gain is the
+noise referred to the input, which in units of `kT₀B` is `F`. The
+estimate is an average of `n` independent exponentially distributed powers
+([§4.2.1](#421-complex-noise-and-the-rayleigh-envelope)), so its relative
+standard error is `1/√n`.
+
+**Example 4.7** (A Monte Carlo receiver). With 400,000 samples and a
+seeded generator, the simulation is accepted if it lies within three
+standard errors, 0.47 %, of Friis's value:
+===
+A power gain `G` is a voltage gain `√G`. The output power over the total
+gain is `F`, estimated from `n` independent exponential powers
+([§4.2.1](#421-complex-noise-and-the-rayleigh-envelope)) with relative
+standard error `1/√n`.
+
+**Example 4.7** (A Monte Carlo receiver). With 400,000 seeded samples, the
+simulation must lie within three standard errors, 0.47 %, of Friis:
+>>>
+<<<
+Both orders agree with Friis. The test has the same shape as every Monte
+Carlo check in this book: a closed form, a seeded simulation, and an
+acceptance band of a few standard errors. A band of three standard
+errors fails by chance about 3 times in 1000, so a failure signals a bug,
+not bad luck. The computational-physics book, §10.4.1, explains when a
+naive standard error is honest. Here it is, because the samples are
+independent.
+===
+Both orders agree. Every Monte Carlo check in this book has this shape: a
+closed form, a seeded simulation, and a band of three standard errors,
+which fails by chance 3 times in 1000, so a failure signals a bug. The
+naive standard error is honest here because the samples are independent
+(the computational-physics book, §10.4.1, treats correlated samples).
+>>>

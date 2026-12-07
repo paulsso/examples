@@ -10,6 +10,6 @@ def sub(m):
     n = int(m.group(1))
     return f'[Chapter {n}]({files[n]})' if n in files else m.group(0)
 for i in range(0, len(parts), 2):
-    parts[i] = re.sub(r'(?<!\[)Chapter (\d+)(?!\d)(?!\]\()', sub, parts[i])
+    parts[i] = re.sub(r'(?<!\[)(?<!its )(?<!course, )Chapter (\d+)(?!\d)(?!\]\()', sub, parts[i])
 Path(out).write_text(''.join(parts))
 print('linked chapters:', sorted(files))

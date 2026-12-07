@@ -1,0 +1,13 @@
+REP Swerling 3 needs 17.30 dB
+Swerling 3 needs 17.30 dB, between the steady target and Swerling 1; the
+bracket lifts the exponential factor 0.6087 by 1.4786 to 0.9. The program
+also checks `p(y)` at `y = 20` against a direct numerical average, which
+needs SciPy's scaled `i0e` because `I₀(2√(yS))` overflows (stable
+rewriting, the computational-physics book, §1.2.2).
+=====
+REP At `P_d = 0.3` the steady target needs 10.30 dB
+At `P_d = 0.3` the fluctuating targets need *less* SNR than the steady
+one. The curves cross at `P_d = 0.3130` (Swerling 1) and 0.3490
+(Swerling 3), which the program confirms with the steady target's Marcum
+`P_d` at the crossover SNR. Fluctuation loss is a statement about the tails
+of `p(σ)`, not about the target being weaker.

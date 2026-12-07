@@ -1,0 +1,219 @@
+
+--- Example 5.1: Complex noise, one sample at a time
+200000 samples of complex_noise with power sigma^2 = 1:
+  mean |n|^2 = 0.9963   var(Re n) = 0.4988   var(Im n) = 0.4975   mean(Re n Im n) = -0.0005
+  fraction with |n|^2 > 3: 0.0499   exponential law e^-3 = 0.0498
+  echo of amplitude 1 in noise of power 4: per-sample SNR -6.02 dB
+
+--- Example 5.2: Filtering white noise
+h = [1, -2i, 3, 1+i], sum |h|^2 = 16, input noise power 2
+  output noise power: measured 32.041   sigma^2 sum|h|^2 = 32
+  lag-1 correlation of the output: measured +5.99+14.04i   predicted +6+14i
+
+--- Example 5.3: A boxcar of the wrong length
+rectangular pulse of N = 16 samples, amplitude 1, noise power 1 per sample
+  boxcar L   peak signal   noise power   output SNR   closed form min(L,N)^2/L
+        4           4             4     4.00 ( 6.02 dB)     4.00
+        8           8             8     8.00 ( 9.03 dB)     8.00
+       16          16            16    16.00 (12.04 dB)    16.00
+       32          16            32     8.00 ( 9.03 dB)     8.00
+       64          16            64     4.00 ( 6.02 dB)     4.00
+
+--- Example 5.4: The angle between a filter and a signal
+two random vectors f, g in C^8:
+  |<f, g>|^2 = 4.6898   |f|^2 |g|^2 = 90.2027   cos^2 = 0.0520
+  g = (2 - i) f:  cos^2 = 1.000000000000
+  20000 random pairs in C^64: mean cos^2 = 0.01566   1/64 = 0.01562
+
+--- Example 5.5: Keys for the chirp's lock
+64-sample linear-FM pulse (B T = 16) through five filters:
+  filter                          efficiency   loss
+  matched, s*(-t)                    1.0000    0.00 dB
+  matched times (3 - 2i)             1.0000    0.00 dB
+  matched, delayed 50 samples        1.0000    0.00 dB
+  unconjugated s(-t)                 0.0565   12.48 dB
+  boxcar of 64 samples               0.0775   11.11 dB
+
+--- Example 5.6: Real signals, complex baseband and the factor 2
+real echo sqrt(2) cos(pi k/2), 64 samples (E/N0 = 32, 2E/N0 = 64), 20000 noise draws:
+  real matched filter, known carrier phase:  SNR  62.79 +/- 0.63  (2E/N0 = 64)
+  complex baseband matched filter, |y|^2:    SNR  31.73 +/- 0.23  (E/N0 = 32)
+  real matched filter, random carrier phase: SNR  31.35  (mean of cos^2 = 1/2)
+
+--- Example 5.7: Four pulses, one energy
+matched filter, noise power 1 per sample, 4000 noise draws per pulse:
+  pulse                                   E    peak |s|^2   output SNR (MC)
+  rectangular, 64 samples, amplitude 1     64    1.00        18.14 dB (+/- 0.07)
+  rectangular, 16 samples, amplitude 2     64    4.00        17.97 dB (+/- 0.07)
+  linear FM, 64 samples, BT = 16           64    1.00        18.05 dB (+/- 0.07)
+  random-phase code, 64 chips              64    1.00        18.05 dB (+/- 0.07)
+  E/sigma^2 = 64 -> 18.06 dB
+
+--- Example 5.8: Joules on target
+S-band radar, G = 40 dBi, 3 GHz, 1 m^2 at 100 km, F = 3 dB, L = 6 dB, B = 1/tau:
+  P_t        tau     energy   SNR        R_max (13.2 dB)   c tau/2
+    1000 kW     1 us    1.0 J   21.99 dB    165.89 km          149.9 m
+     100 kW    10 us    1.0 J   21.99 dB    165.89 km         1499.0 m
+    1000 kW    10 us   10.0 J   31.99 dB    295.00 km         1499.0 m
+
+--- Example 5.9: Pulling an echo out of noise
+rectangular echo of 64 samples at sample 200, noise power 4 per sample:
+  per-sample SNR -6.02 dB;  matched-filter SNR E/sigma^2 = 64/4 = 16 = 12.04 dB
+  largest raw sample |x|^2/sigma^2 = 5.84 at sample 499
+  output peak at sample 208, |y|^2 = 14.8 x output noise power; largest noise-only output 3.3
+  P_fa = 1e-6, SNR  -6.02 dB: P_d = 0.0000
+  P_fa = 1e-6, SNR  12.04 dB: P_d = 0.6888
+  P_fa = 1e-6, SNR  13.18 dB: P_d = 0.8995
+
+--- Example 5.10: Correlation by FFT and by hand
+x: 10 samples, h: 4 samples -> 13 lags, -3 ... 9, zero lag at index 3
+  max |fft_correlate - np.correlate| < 1e-12: True
+  max |fft_correlate - direct sum|   < 1e-12: True
+  zero lag: y[3] = +2.1883-0.1107i = sum x[k] h*[k]
+
+--- Example 5.11: Autocorrelations: one peak height, many shapes
+  pulse                                  R(0)   |R(1)|   largest |R| at |lag| >= 4
+  rectangular, 64 samples, amplitude 1    64.0    63.00     -0.56 dB
+  rectangular, 16 samples, amplitude 2    64.0    60.00     -2.50 dB
+  linear FM, 64 samples, BT = 16          64.0    56.91    -14.33 dB
+  random-phase code, 64 chips             64.0    12.35    -12.76 dB
+  Barker code, 13 chips                   13.0     0.00    -22.28 dB
+
+--- Example 5.12: Circular wrap-around
+x = h = 8 ones:
+  circular, 8-point FFT:  8 8 8 8 8 8 8 8
+  linear, fft_correlate:  1 2 3 4 5 6 7 8 7 6 5 4 3 2 1
+  cost for 16384 samples against a 4096-sample replica: direct 67,108,864 products; three 32768-point FFTs ~ 1,474,560
+  ratio 46
+
+--- Example 5.13: The spectrum of the autocorrelation
+64-sample chirp, 128-point DFTs:
+  max |DFT(R) - |S|^2| / max |S|^2 < 1e-12: True
+  max |Im DFT(R)| / max |S|^2 < 1e-12: True
+  R(0) = 64.000000   (1/128) sum |S_k|^2 = 64.000000
+
+--- Example 5.14: The width of the main lobe
+3-dB width of the matched-filter output |y| (samples; fs = 1):
+  rectangular, 64 samples (B ~ 1/64):  37.49   = 2 tau (1 - 1/sqrt 2) = 0.5858 tau
+  linear FM, B = 0.25, T = 64:         3.50   sinc estimate 0.8859/B = 3.54
+  first nulls: rectangular +/-64 samples (= tau), chirp ~ +/-4 samples (= 1/B); ratio 16 = BT
+
+--- Example 5.15: One peak or two
+two equal, in-phase echoes; matched-filter output peaks above half the maximum:
+  rectangular, 64 samples  separation  32 samples: 1 peak
+  rectangular, 64 samples  separation  64 samples: 1 peak
+  rectangular, 64 samples  separation  96 samples: 2 peaks
+  linear FM, B T = 16      separation   2 samples: 1 peak
+  linear FM, B T = 16      separation   4 samples: 1 peak
+  linear FM, B T = 16      separation   8 samples: 2 peaks
+  S-band, 1 us pulse (B = 1 MHz)     c/(2B) = 149.9 m
+  X-band SAR, B = 300 MHz            c/(2B) = 0.4997 m
+  77 GHz automotive, B = 1 GHz       c/(2B) = 0.1499 m
+
+--- Example 5.16: The efficiency of a boxcar
+rectangular pulse of 16 samples through a boxcar of L samples:
+  L =  4: efficiency 0.2500   mismatch loss  6.02 dB
+  L =  8: efficiency 0.5000   mismatch loss  3.01 dB
+  L = 16: efficiency 1.0000   mismatch loss  0.00 dB
+  L = 32: efficiency 0.5000   mismatch loss  3.01 dB
+  L = 64: efficiency 0.2500   mismatch loss  6.02 dB
+
+--- Example 5.17: A Gaussian pulse through a Gaussian filter
+Gaussian pulse exp(-t^2/2a^2), filter exp(-t^2/2b^2), a = 20 samples:
+  b/a = 1.0: efficiency 1.0000   2ab/(a^2+b^2) = 1.0000   loss 0.00 dB
+  b/a = 1.5: efficiency 0.9231   2ab/(a^2+b^2) = 0.9231   loss 0.35 dB
+  b/a = 2.0: efficiency 0.8000   2ab/(a^2+b^2) = 0.8000   loss 0.97 dB
+  b/a = 4.0: efficiency 0.4706   2ab/(a^2+b^2) = 0.4706   loss 3.27 dB
+
+--- Example 5.18: The RC filter, closed form against convolution
+rectangular pulse through an RC low-pass (B = two-sided 3-dB bandwidth, x = pi B tau):
+  B tau    RC loss    formula   2(1 - e^-x)^2/x
+   0.05    5.702 dB   5.702 dB   0.2690
+   0.20    1.594 dB   1.594 dB   0.6927
+   0.40    0.891 dB   0.891 dB   0.8145
+   1.00    2.345 dB   2.345 dB   0.5828
+   2.00    4.988 dB   4.988 dB   0.3171
+   5.00    8.950 dB   8.951 dB   0.1273
+
+--- Example 5.19: The best RC bandwidth
+root of 2x e^-x = 1 - e^-x by Newton from x = 1: 1.281718, 1.256525, 1.256431, 1.256431
+  x* = 1.2564, B tau = x*/pi = 0.3999, efficiency 0.8145, loss 0.891 dB
+  optimum_mismatch('rc'): B tau = 0.3999, loss 0.891 dB
+  1 us pulse: B = 400 kHz, baseband cutoff 200 kHz, RC = 0.796 us
+
+--- Example 5.20: The ideal low-pass and the sine integral
+rectangular pulse through a brick-wall low-pass of cutoff B/2:
+  B tau    module loss   Si formula (centre)   Si, true peak   peak at t/tau
+    0.5     3.307 dB     3.308 dB              3.308 dB       +0.000
+    1.0     1.183 dB     1.183 dB              1.183 dB       +0.000
+    2.0     1.581 dB     1.580 dB              1.580 dB       +0.000
+    3.0     4.423 dB     4.566 dB              4.423 dB       +0.167
+  centre is a maximum while B tau/2 < first minimum of sinc, u = 1.4303: B tau < 2.86
+  Si(inf) = pi/2: Si(1e6) = 1.570795
+
+--- Example 5.21: The best brick wall, and the three filters side by side
+  module: B tau = 1.371, loss 0.84 dB;  Si formula: B tau = 1.371, loss 0.84 dB
+  stationarity 2 sin(pi B tau/2) = Si(pi B tau/2): B tau = 1.3709
+  filter on a rectangular pulse     best B tau   loss
+  matched (integrate and dump)        -        0.00 dB
+  RC low-pass                        0.400     0.89 dB
+  brick-wall low-pass                1.371     0.84 dB
+
+--- Example 5.22: A peak between samples
+matched output of a rectangular pulse (a triangle), sampled every Delta:
+  Delta = 0.5 tau: worst -2.50 dB   20 log10(1 - Delta/(2 tau)) = -2.50 dB
+  Delta = 1.0 tau: worst -6.02 dB   20 log10(1 - Delta/(2 tau)) = -6.02 dB
+  as a power ratio: 0.250 at Delta = tau, 0.562 at Delta = tau/2
+
+--- Example 5.23: Averaging over the offset
+  Delta = 0.5 tau: mean over offsets -1.19 dB   closed form -1.19 dB   quadrature -1.19 dB
+  Delta = 1.0 tau: mean over offsets -2.67 dB   closed form -2.67 dB   quadrature -2.67 dB
+
+--- Example 5.24: How finely to sample
+S-band radar, tau = 1 us (c tau/2 = 149.9 m):
+  Delta/tau   rate     range bin   worst     mean
+   1.000      1 MHz    149.9 m    -6.02 dB   -2.67 dB
+   0.500      2 MHz     74.9 m    -2.50 dB   -1.19 dB
+   0.250      4 MHz     37.5 m    -1.16 dB   -0.57 dB
+   0.125      8 MHz     18.7 m    -0.56 dB   -0.28 dB
+
+--- Example 5.25: Sampling a sinc
+  compressed pulse sampled every 1.0/B: worst -3.92 dB (20 log10 sinc(0.5) = -3.92 dB), mean -1.26 dB (quadrature -1.26 dB)
+  compressed pulse sampled every 0.5/B: worst -0.91 dB (20 log10 sinc(0.25) = -0.91 dB), mean -0.30 dB (quadrature -0.30 dB)
+
+--- Example 5.26: The same loss in the frequency domain
+64-point DFT, rectangular window, tone at bin 10.5:
+  largest bin 40.7478 against 64 on a bin centre: scalloping -3.922 dB
+  Dirichlet kernel 1/(N sin(pi/2N)) -> -3.922 dB;  N -> inf: 20 log10(2/pi) = -3.922 dB
+
+--- Example 5.27: A loss budget for the S-band radar
+RC output (B tau = 0.4) sampled every tau/2: worst -1.93 dB, mean -0.90 dB (triangle: -2.50, -1.19)
+R_max at 13.2 dB with no processing loss: 165.89 km
+  matched filter, sampled every tau/4 (mean straddle)  0.57 dB -> R_max 160.56 km (-3.2 %)
+  RC filter at B tau = 0.4, sampled every tau/2        1.79 dB -> R_max 149.64 km (-9.8 %)
+  matched filter, sampled every tau (worst case)       6.02 dB -> R_max 117.30 km (-29.3 %)
+
+--- Exercise answers
+  ex 5.1: P(|n|^2 > 10 sigma^2) = e^-10 = 4.540e-05; Monte Carlo 4.350e-05
+  ex 5.2: boxcar of 4: lag-1 correlation coefficient 3/4; Monte Carlo 0.750
+  ex 5.3: 12 of 16 samples: efficiency 0.7500, loss 1.25 dB
+  ex 5.5: random filter, N = 13: mean efficiency 1/13 = 0.0769; N = 1000: 30 dB
+  ex 5.6: 10 log10 2 = 3.01 dB
+  ex 5.7: 13-chip code: MC SNR gain 11.16 dB; 10 log10 13 = 11.14 dB
+  ex 5.8: energies 10.0 mJ and 10.0 mJ; resolutions 1499 m and 149.9 m
+  ex 5.9: E/sigma^2 >= 20.80 -> N >= 83.2, N = 84: P_d = 0.9049 (N = 83: 0.8983)
+  ex 5.11: |R(8)| / R(0) = 0.50
+  ex 5.12: linear correlation needs 10012 points -> FFT of 16384
+  ex 5.14: spectrum 3-dB width 0.8859/tau; output 3-dB width 0.5858 tau; product 0.5189
+  ex 5.15: 15 m needs B = 9.993 MHz; 0.1 m needs B = 1.499 GHz
+  ex 5.16: 1 dB loss at b/a = 2.024 (or 0.494); filter_efficiency there 1.000 dB
+  ex 5.19: B tau = 0.05: 2x gives 5.03 dB, exact 5.70 dB
+  ex 5.19: B tau = 5.0: 2/x gives 8.95 dB, exact 8.95 dB
+  ex 5.20: tau = 10 us: B = 40.0 kHz, RC = 7.96 us
+  ex 5.22: B tau < 2 u_min = 2.861
+  ex 5.23: Delta = 0.2175 tau (fs = 4.598 MHz for tau = 1 us): worst -1.000 dB
+  ex 5.24: a = 1/8: -(10/ln 10) a = -0.543 dB; closed form -0.567 dB
+  ex 5.26: sinc sampled every 1/(4B): worst -0.224 dB = 20 log10 sinc(1/8) = -0.224 dB
+  ex 5.28: 1.79 dB -> peak power x 1.510 (or pulse 1.510x longer)
+
+Chapter 5 examples: 179 checks passed, 0 failed

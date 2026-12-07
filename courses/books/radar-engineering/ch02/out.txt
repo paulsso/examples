@@ -1,0 +1,168 @@
+
+--- Example 2.1: What 40 dBi buys
+P_t = 1 MW, R = 100 km: isotropic density P_t/(4 pi R^2) = 7.9577e-06 W/m^2
+with G = 40 dBi on the beam axis: 0.07958 W/m^2 = -10.99 dBW/m^2
+EIRP = P_t G = 100 dBW = 10 GW
+
+--- Example 2.2: The sky in square degrees
+whole sphere: 4 pi sr = 41252.96 deg^2
+G = 40 dBi: Omega_A = 4 pi/G = 1.2566e-03 sr = 4.1253 deg^2, a square 2.031 deg on a side
+
+--- Example 2.3: The aperture of the 40 dBi dish
+f = 3 GHz, lam = 0.099931 m: A_e = G lam^2/(4 pi) = 7.947 m^2
+uniformly lit circle of that area: D = 3.181 m;  (pi D/lam)^2 = 40.00 dBi
+lam/D = 0.031416 = pi/100 = 0.031416
+
+--- Example 2.4: The Airy beam collects lambda^2 over the sky
+integral of (2J1(x)/x)^2 x dx over [0, inf) = 2.00000 (exact 2)
+beam solid angle Omega_A = 1.27324 (lam/D)^2 = 4/pi (lam/D)^2 = lam^2/A
+A x Omega_A / lam^2 = 1.00000
+
+--- Example 2.5: One dish at three frequencies, and a 77 GHz antenna
+  A_e = 7.947 m^2 at  3.0 GHz: G = 40.00 dBi, HPBW = 1.029 lam/D = 1.852 deg
+  A_e = 7.947 m^2 at 10.0 GHz: G = 50.46 dBi, HPBW = 1.029 lam/D = 0.556 deg
+  77 GHz (lam = 3.8934 mm), G = 25 dBi: A_e = 3.8146 cm^2, a square 19.53 mm on a side
+
+--- Example 2.6: Where the far field begins
+  S-band dish         D = 3.181 m, f =  3.0 GHz: 2D^2/lam =   202.52 m; edge path error 0.06250 lam (22.50 deg)
+  X-band SAR antenna  D = 5.000 m, f =  9.6 GHz: 2D^2/lam =  1601.11 m; edge path error 0.06250 lam (22.50 deg)
+  77 GHz sensor       D = 0.050 m, f = 77.0 GHz: 2D^2/lam =     1.28 m; edge path error 0.06249 lam (22.50 deg)
+
+--- Example 2.7: The pattern integral by the midpoint rule
+  n_points =  500: max |E - sinc u| over 0 <= u <= 5 = 9.45e-06  (h^2 max(pi u |sin pi u|)/6 = 9.45e-06)
+  n_points = 2000: max |E - sinc u| over 0 <= u <= 5 = 5.91e-07  (h^2 max(pi u |sin pi u|)/6 = 5.90e-07)
+  error ratio 16.00 for 4x the points (second order: 16)
+
+--- Example 2.8: Beamwidth, null and sidelobe of the uniform line
+beam_metrics: HPBW = 0.8859 lam/D, first null 1.0000, peak sidelobe -13.26 dB
+closed form: sinc^2(u) = 1/2 at u = 0.4429; tan(pi u) = pi u at u = 1.4303, sinc = -0.21723 (-13.26 dB)
+
+--- Example 2.9: The Hankel transform against the Airy pattern
+  uniform  : max |E - closed form| over 0 <= u <= 5: < 1e-13 (2J1(x)/x)
+  parabolic: max |E - closed form| over 0 <= u <= 5: < 1e-13 (8J2(x)/x^2)
+  uniform, fewer Gauss-Legendre nodes (max error over 0 <= u <= 5):
+     5 nodes: 2.9e-02
+    10 nodes: 1.1e-07
+    15 nodes: < 1e-13
+    20 nodes: < 1e-13
+
+--- Example 2.10: The Airy pattern's beamwidth, null and sidelobe
+beam_metrics: HPBW = 1.0290 lam/D, first null 1.2197, peak sidelobe -17.57 dB
+closed form: (2J1(x)/x)^2 = 1/2 at u = 0.5145; j11/pi = 1.2197; sidelobe at J2(x) = 0, x = 5.1356: -17.57 dB
+circle vs line: beam x 1.162, null x 1.220, sidelobe -4.31 dB
+line aperture with the projected taper sqrt(1 - 4 xi^2): max |E - 2J1(x)/x| = 1.4e-07
+
+--- Example 2.11: The dish's beam on the sky
+HPBW = 1.0290 lam/D = 32.3268 mrad = 1.852 deg
+at 100 km the half-power beam spans 3.233 km (range resolution of a 1 us pulse: 149.9 m)
+Omega_A/HPBW^2 = (4/pi)/1.0290^2 = 1.2025: G = 10.450/HPBW^2 = 34306/HPBW_deg^2
+
+--- Example 2.12: The cosine taper
+max |E - cos(pi u)/(1 - 4u^2)| = 1.4e-07
+HPBW = 1.1890 lam/D, first null 1.5000, peak sidelobe -23.00 dB at u = 1.8894
+
+--- Example 2.13: The Hamming taper
+max |E - three-sinc closed form| = 8.7e-08
+HPBW = 1.3030 lam/D, first null 2.0000, second null 2.5981 = sqrt(6.75)
+peak sidelobe: -42.6749 dB from the 2000-point integral, -42.6750 dB from the closed form
+
+--- Example 2.14: Tapering a circular dish
+parabolic 1 - rho^2: HPBW = 1.2697 lam/D, first null 1.6347 (j21/pi = 1.6347), peak sidelobe -24.64 dB
+aperture efficiency (int w dA)^2/(A int w^2 dA) = 0.7500 (-1.249 dB)
+
+--- Example 2.15: Taper efficiency, and what Hamming costs
+  taper     HPBW (lam/D)  peak sidelobe   efficiency    gain
+  uniform      0.8859       -13.26 dB    1.0000    +0.000 dB
+  cosine       1.1890       -23.00 dB    0.8106    -0.912 dB
+  hamming      1.3030       -42.67 dB    0.7338    -1.344 dB
+Hamming vs uniform: sidelobe -29.41 dB, beamwidth x 1.471, gain x 0.7338 (-1.344 dB)
+SNR loss of a 4000-sample Hamming window on a compressed pulse: 1.344 dB
+
+--- Example 2.16: Parseval and the beam solid angle
+  taper     int |E(u)|^2 du    1/eta_t
+  uniform        1.00000     1.00000
+  cosine         1.23370     1.23370
+  hamming        1.36282     1.36283
+
+--- Example 2.17: A rough dish: the Ruze loss
+  rms error   phase rms 4 pi eps/lam   Monte Carlo gain   exp(-sigma^2)   loss
+  lam/50      0.2513 rad              0.9388           0.9388        -0.27 dB
+  lam/32      0.3927 rad              0.8571           0.8571        -0.67 dB
+  lam/16      0.7854 rad              0.5388           0.5396        -2.68 dB
+
+--- Example 2.18: The four-thirds Earth horizon
+k = 4/3: d = sqrt(2 k R_e h) = 4.1218 sqrt(h) km;  k = 1 (no refraction): 3.5696 sqrt(h) km
+  h =      20 m: approx   18.433 km, exact tangent   18.433 km
+  h =       5 m: approx    9.217 km, exact tangent    9.217 km
+  h =   10000 m: approx  412.181 km, exact tangent  412.302 km
+k = 1/(1 + R_e dn/dh): k = 4/3 needs dn/dh = -1/(4 R_e) = -39.2 x 10^-6 per km; k -> infinity at -157 x 10^-6 per km
+
+--- Example 2.19: Line of sight to a sea skimmer and to an airliner
+radar at 20 m, target at 5 m: 27.65 km (exact tangents 27.65 km)
+radar at 20 m, aircraft at 10 km: 430.6 km
+
+--- Example 2.20: Lobes and nulls of a 10 GHz radar on a 20 m mast
+lam = 29.9792 mm: last lobe peak 4 h_r h_t/lam = 13.343 km, nulls at 2 h_r h_t/(n lam) = 6.671 km/n
+     R (km)   F^4 flat earth (dB)   F^4 exact geometry (dB)
+      3.336          < -60               < -60
+      4.448         +12.04              +12.04
+      6.671          < -60               < -60
+     13.343         +12.04              +12.04
+     20.000          +9.55               +9.55
+     25.000          +6.89               +6.89
+max |F_exact - F_flat| over 3-30 km: 2.7e-04
+
+--- Example 2.21: The R^-8 tail
+  R =  13.34 km: x = 1.5708, slope  -40.00 dB/decade, -40(1 + x cot x) =  -40.00
+  R =  20.01 km: x = 1.0472, slope  -64.18 dB/decade, -40(1 + x cot x) =  -64.18
+  R =  27.65 km: x = 0.7580, slope  -72.03 dB/decade, -40(1 + x cot x) =  -72.03
+  R = 100.00 km: x = 0.2096, slope  -79.41 dB/decade, -40(1 + x cot x) =  -79.41
+  at 100 km: F = 0.416107, small-angle 4 pi h_r h_t/(lam R) = 0.419169
+
+--- Example 2.22: The lobes in elevation
+lowest lobe: sin(eps) = lam/(4 h_r) = 0.3747 mrad = 0.0215 deg
+  at R = 10 km:
+    lobe 1: peak at h_t = 3.747 m, null above it at h_t = 7.495 m
+    lobe 2: peak at h_t = 11.242 m, null above it at h_t = 14.990 m
+
+--- Example 2.23: Two-way atmospheric losses
+  S-band, clear air    alpha = 0.01 dB/km, R = 141.030 km: two-way loss  2.82 dB (power x 0.522)
+  X-band, rain         alpha = 0.20 dB/km, R =  20.000 km: two-way loss  8.00 dB (power x 0.158)
+  77 GHz, short range  alpha = 0.50 dB/km, R =   0.250 km: two-way loss  0.25 dB (power x 0.944)
+
+--- Example 2.24: Chapter 1's range with attenuation, and Lambert's W
+free space: R_max = 165.89 km
+  alpha (dB/km)   R_max (km)   ratio   two-way loss   Lambert W (km)
+     0.000         165.89     1.000      0.00 dB        165.89
+     0.005         151.99     0.916      1.52 dB        151.99
+     0.010         141.03     0.850      2.82 dB        141.03
+     0.020         124.53     0.751      4.98 dB        124.53
+     0.050          95.65     0.577      9.57 dB         95.65
+
+--- Exercise answers
+Ex 2.1: EIRP = 35 dBm = 3.162 W; density at 100 m 2.516e-05 W/m^2
+        35.0 dB below the S-band radar's density at 100 km
+Ex 2.2: 30 dBi: Omega_A = 41.25 deg^2, square 6.42 deg
+Ex 2.3: D = 41 dBi with 1 dB ohmic loss: G = 40 dBi, efficiency 0.7943
+Ex 2.4: eta = 0.6: D = 4.107 m
+Ex 2.5: half-wave dipole, D = 1.64 (2.15 dBi): A_e = 0.1305 lam^2; at 3 GHz 13.03 cm^2
+Ex 2.6: same dish at 6 GHz: SNR +6.02 dB
+Ex 2.7: D = 5 m at 2.8 GHz: 2D^2/lam = 467 m
+Ex 2.8: quadratic estimate u = sqrt(3/(2 pi^2)) = 0.3898, HPBW 0.7797 (exact 0.8859)
+Ex 2.9: steered to 60 deg the beam broadens by 1/cos 60 = 2.0
+Ex 2.10: 1 deg beam at 9.4 GHz, uniform circle: D = 1.880 m
+Ex 2.12: at 50 km the 1.852 deg beam spans 1.616 km, 10.8 range cells
+Ex 2.14: Hamming nulls at 2, 2.5981, 3, 4, ...; with a0 = 25/46 the second null is at 2.5000
+Ex 2.11: Airy first sidelobe 2J1(x)/x at x = j21: -0.1323
+Ex 2.15: line taper 1 - 4 xi^2: efficiency 0.8333 (5/6); cosine beam / uniform beam 1.342
+Ex 2.17: cos^2 taper efficiency 0.6667 (-1.76 dB)
+Ex 2.17: ENBW of Hann and Hamming (1/eta): 1.500, 1.363 bins
+Ex 2.18: 1 dB Ruze loss at 10 GHz: eps = 0.0382 lam = 1.145 mm
+Ex 2.19: mast 25 m, target 5 m: 29.83 km
+Ex 2.20: line of sight to 40 km for a 5 m target needs h_r = 55.78 m
+Ex 2.22: lowest lobe 0.3747 mrad = 0.0215 deg; 5 m / 13.343 km = 0.3747 mrad
+Ex 2.24: Gamma = -0.5: F^4 at the old null -12.04 dB, at the old peak +7.04 dB
+Ex 2.25: c R_f = 0.19099; first order R_f(1 - c R_f) = 134.21 km, second order R_f(1 - z + 3z^2/2) = 143.28 km
+Ex 2.26: R_max halves at alpha = 0.07259 dB/km (check: 82.945 km)
+
+Chapter 2 examples: 117 checks passed, 0 failed

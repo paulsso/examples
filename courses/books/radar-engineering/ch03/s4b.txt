@@ -1,0 +1,30 @@
+REP The mean, 19.17 m², is close to
+The mean, 19.17 m², is close to the 20 m² sum of the parts; the aspect
+samples are strongly correlated (Example 3.20), so 4 % is about the
+expected error (the computational-physics book, §10.4.1, treats error bars
+from correlated samples). The normalized variance, 0.934, is near
+`1 − 1/N`, and the mean is exceeded 37.1 % of the time. The echo spans
+56 dB over the circle, short of the all-in-phase `N² = 400 m²`, and nearly
+25 dB between 40° and 41° alone.
+=====
+REP Conditioned on `σ`, the in-phase
+Averaged over an exponential `σ` with uniform phase, the signal phasor is
+circular Gaussian with power `S̄`, so signal plus noise has power `1 + S̄`
+and `P(|z|² > η) = e^{−η/(1 + S̄)}`. At high `P_d` a fade on the one pulse
+loses the detection; at low `P_d` the steady target rarely crosses, while
+the fluctuating one crosses on its glints. Example 3.26 finds the
+crossover at `P_d = 0.3130`.
+=====
+REP At `P_d = 0.99` Swerling 1 needs 16.88 dB more
+At `P_d = 0.99` Swerling 1 needs 16.88 dB more than a steady target, at
+0.9 7.96 dB, at 0.5 only 1.53 dB; Swerling 3 pays about half as much in
+dB. The 7.96 dB shrinks the S-band radar's range from 166 km to 105 km, a
+factor 0.632. (Chapter 1's 165.89 km used 13.2 dB.) Fluctuation is often
+the largest single entry in a detection budget.
+=====
+REP Each pulse's square-law output is the power
+Each pulse's output is exponential with mean `1 + S̄`, independently, so
+the sum is gamma-distributed and `P_d = Q(N, η_N/(1 + S̄))`, the
+regularized upper incomplete gamma function. Solving for `P_d = 0.9`
+gives 6.29 dB per pulse against 5.27 dB for the steady target: ten
+independent looks cut the fluctuation loss from 7.96 dB to about 1 dB.

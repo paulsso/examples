@@ -1,0 +1,91 @@
+<<<
+(SNR 6.53 dB) the program draws 200,000 samples of `|A + n|`, bins them,
+and compares each bin's fraction with the integral of `p₁` over the bin.
+It also checks that `p₁` integrates to 1 and has `E r² = A² + 2σ²`:
+===
+(SNR 6.53 dB) the program bins 200,000 samples of `|A + n|` and compares
+each bin with the integral of `p₁` over it:
+>>>
+<<<
+Every bin agrees within four standard errors. The mean power is the sum
+of the signal power and the noise power, as it must be for independent
+signal and noise (Exercise 4.15). The density peaks near `r = A`, but
+about 1 % of the samples fall below `σ`: the noise sometimes points
+against the echo and nearly cancels it.
+===
+Every bin agrees within four standard errors, and the mean power is
+signal plus noise power (Exercise 4.15). The density peaks near `r = A`,
+but about 1 % of samples fall below `σ`, where the noise nearly cancels
+the echo.
+>>>
+<<<
+a Gaussian of mean `A` and variance `σ²`, tilted by the slowly varying
+factor `√(r/A)`. The picture is simple. A big phasor plus a small noise
+phasor has a length that changes mainly through the noise component
+*along* the phasor, which is a Gaussian of variance `σ²`; the component
+across it only rotates the sum. The envelope of a strong echo is
+therefore nearly Gaussian with the noise of one quadrature.
+===
+a Gaussian of mean `A` and variance `σ²`, tilted by the slowly varying
+factor `√(r/A)`. The length of a big phasor plus a small noise phasor
+changes mainly through the noise component *along* it, a Gaussian of
+variance `σ²`; the component across it only rotates the sum.
+>>>
+<<<
+The mean is pushed above `A` by `σ²/(2A)`: the noise component across the
+phasor always lengthens it slightly, because `√(A² + y²) ≈ A + y²/(2A)`.
+The standard deviation is close to `σ`. The density is lower than the
+Gaussian below `A` and higher above it, by the factor `√(r/A)`, which the
+program checks at four points (with the next term of the Bessel series):
+at `r = 8σ`, `√(8/6) × 0.05399 = 0.0623`. The tilt matters in the far
+tails, which is exactly where detection thresholds sit, so detection
+probabilities use the exact density.
+===
+The mean exceeds `A` by `σ²/(2A)`, because the across component always
+lengthens the phasor, `√(A² + y²) ≈ A + y²/(2A)`. The density is lower
+than the Gaussian below `A` and higher above it by the factor `√(r/A)`,
+which the program checks at four points: at `r = 8σ`,
+`√(8/6) × 0.05399 = 0.0623`. Thresholds sit in the tails, where the tilt
+matters, so detection probabilities use the exact density.
+>>>
+<<<
+The squared envelope is a cleaner variable for many purposes. In units
+of `σ²`, `r²/σ² = (z_I/σ)² + (z_Q/σ)²` is a sum of two squared unit-variance
+Gaussians, with means `A/σ` and 0. Such a sum is a *noncentral
+chi-square* variable with 2 degrees of freedom and noncentrality
+parameter `λ = A²/σ² = 2 SNR`. Without signal it is central chi-square,
+the exponential of [§4.2.1](#421-complex-noise-and-the-rayleigh-envelope).
+A noncentral chi-square with `k` degrees of freedom has mean `k + λ` and
+variance `2(k + 2λ)`. The chi-square language is what SciPy speaks
+(`scipy.stats.ncx2`), and it generalizes at once to sums of several
+pulses, which have more degrees of freedom
+([§4.4.2](#442-noncoherent-integration)).
+
+**Example 4.13** (The chi-square view). For `A = 3σ` the program checks the
+mean and variance of `r²/σ²` on 200,000 samples, and compares the tail
+probabilities of `ncx2` with integrals of the Rice density:
+===
+`r²/σ²` is a sum of two squared unit-variance Gaussians with means `A/σ`
+and 0: a *noncentral chi-square* variable with 2 degrees of freedom and
+noncentrality `λ = A²/σ² = 2 SNR`, with mean `k + λ` and variance
+`2(k + 2λ)` for `k` degrees of freedom. Without signal it is the central
+chi-square of [§4.2.1](#421-complex-noise-and-the-rayleigh-envelope).
+SciPy speaks this language (`scipy.stats.ncx2`), and it extends at once
+to sums of pulses ([§4.4.2](#442-noncoherent-integration)).
+
+**Example 4.13** (The chi-square view). For `A = 3σ` the program checks the
+moments of `r²/σ²` on 200,000 samples and compares `ncx2` tails with
+integrals of the Rice density:
+>>>
+<<<
+The two descriptions agree to all six printed digits; they are the same
+distribution in two coordinates. The variance, 40, is much larger than
+the noise-only value 4, because the signal-times-noise cross term
+`2A n_I` fluctuates with the noise. That cross term will be the source of
+the integration loss of [§4.4.2](#442-noncoherent-integration).
+===
+The two descriptions agree to six digits. The variance, 40 against 4 for
+noise alone, comes mostly from the signal-times-noise cross term
+`2A n_I`, which returns in the integration loss of
+[§4.4.2](#442-noncoherent-integration).
+>>>

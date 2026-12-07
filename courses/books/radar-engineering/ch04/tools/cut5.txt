@@ -1,0 +1,165 @@
+<<<
+Knowing the noise power is not enough to decide. The question "is this
+sample an echo?" needs the full probability distribution of a sample,
+with and without a target. This sub chapter derives both distributions
+for the complex samples a coherent radar produces.
+===
+Knowing the noise power is not enough to decide. Deciding needs the full
+probability distribution of a sample, with and without a target, and this
+sub chapter derives both.
+>>>
+<<<
+A coherent radar measures amplitude and phase. Its samples are complex
+numbers, and its noise is complex Gaussian noise.
+
+#### Complex Baseband
+
+The signal at the antenna is a real voltage oscillating near the
+carrier frequency `f_c`, gigahertz for most radars. All the information,
+however, is in its slowly varying amplitude and phase. Write the real
+bandpass signal as
+===
+A coherent radar measures amplitude and phase, so its samples, and its
+noise, are complex.
+
+#### Complex Baseband
+
+The signal at the antenna oscillates near the carrier frequency `f_c`,
+but its information is in its slowly varying amplitude and phase. Write
+the real bandpass signal as
+>>>
+<<<
+with the *complex envelope* `z = I + iQ`. The receiver recovers `I` and
+`Q` by mixing `x(t)` with `2cos(2πf_c t)` and `−2sin(2πf_c t)` and
+low-pass filtering the products. The *in-phase* and *quadrature* channels
+are the real and imaginary parts of one complex number. The book's sign
+convention, that of `radar.py`, is the carrier `e^{+i2πf_c t}`: an echo
+from range `R` has the phase `−4πR/λ`, and a closing target, whose range
+shrinks, has a phase that increases with time and a positive Doppler
+shift `f_D = 2v_r/λ`. Detection in this chapter depends only on `|z|`, so
+the sign does not matter yet; it matters from Chapter 6 on.
+
+White Gaussian noise in the band, after this demodulation, gives `I` and
+`Q` that are independent Gaussian variables with zero mean and the same
+variance `σ²`. The complex noise `n = n_I + i n_Q` is *circular*: its
+distribution does not change if it is multiplied by `e^{iθ}`, because
+the noise has no preferred phase. Its power is
+
+    E|n|² = E n_I² + E n_Q² = 2σ².
+
+This chapter uses `σ²` for the variance *per quadrature*, as THEORY.md
+and the module's detection functions do. Chapter 5 uses `σ²` for the total
+noise power of a complex sample instead; the two differ by a factor of 2.
+The module's `complex_noise(shape, power, rng)` takes the total power, so
+`σ² = 1` is `power=2`:
+
+```python
+return np.sqrt(power / 2.0) * (rng.standard_normal(shape) + 1j * rng.standard_normal(shape))
+```
+
+**Example 4.8** (Complex Gaussian noise). The program draws 200,000
+seeded samples with `σ² = 1` and measures the variances of the
+quadratures, their correlation, the power, and `E[n²]`, which is zero for
+circular noise because `E[n²] = E n_I² − E n_Q² + 2iE[n_I n_Q]`:
+===
+with the *complex envelope* `z = I + iQ`, recovered by mixing `x(t)` with
+`2cos(2πf_c t)` and `−2sin(2πf_c t)` and low-pass filtering: the
+*in-phase* and *quadrature* channels. The sign convention, that of
+`radar.py`, is the carrier `e^{+i2πf_c t}`: an echo from range `R` has
+phase `−4πR/λ`, so a closing target's phase increases with time and its
+Doppler shift `f_D = 2v_r/λ` is positive. Detection depends only on
+`|z|`, so the sign matters only from Chapter 6 on.
+
+White Gaussian noise in the band gives `I` and `Q` independent, zero-mean
+Gaussians of equal variance `σ²`. The complex noise `n = n_I + i n_Q` is
+*circular*: multiplying it by `e^{iθ}` leaves its distribution unchanged,
+because noise has no preferred phase. Its power is
+
+    E|n|² = E n_I² + E n_Q² = 2σ².
+
+This chapter, like the module's detection functions, uses `σ²` for the
+variance *per quadrature*. Many texts, and the matched-filter bound of
+Chapter 5, write `σ²` for the total power of a complex sample; the two
+differ by a factor of 2. The module's `complex_noise(shape, power, rng)`
+takes the total power, so `σ² = 1` is `power=2`.
+
+**Example 4.8** (Complex Gaussian noise). The program draws 200,000
+seeded samples with `σ² = 1` and measures the quadrature variances, their
+correlation, the power, and `E[n²] = E n_I² − E n_Q² + 2iE[n_I n_Q]`,
+which is zero for circular noise:
+>>>
+<<<
+Every number is within three standard errors of its expected value (the
+program checks each): the quadratures have unit variance, are
+uncorrelated, and share the power `2σ² = 2` equally. A receiver with an
+amplitude or phase imbalance between its I and Q channels would fail the
+last test, and this measurement is how such imbalance is found in
+practice.
+===
+Every number is within three standard errors of its expected value. A
+receiver with an amplitude or phase imbalance between its I and Q
+channels would fail the last test; this is how such imbalance is found.
+>>>
+<<<
+The detector looks at the *envelope* `r = |n|`, the length of the noise
+phasor. Its density follows from a change of variables. The joint density
+of the quadratures is the product of two Gaussians,
+===
+The detector looks at the *envelope* `r = |n|`, the length of the noise
+phasor. The joint density of the quadratures is
+>>>
+<<<
+The factor `r` comes from the area of a thin ring, which grows with its
+radius. It pulls the density to zero at `r = 0`, even though the joint
+density is largest there: there are many ways to be at distance `r` from
+the origin, and only one way to be at the origin. The density peaks at
+its mode `r = σ`. Integrating, the probability that the envelope exceeds
+`T` is
+===
+The factor `r`, the circumference of a ring, pulls the density to zero at
+`r = 0` although the joint density is largest there: there are many ways
+to be at distance `r` from the origin and only one way to be at it. The
+mode is `r = σ`, and the probability that the envelope exceeds `T` is
+>>>
+<<<
+**Example 4.9** (Moments of the Rayleigh envelope). The program
+integrates `rician_pdf(r, 0)`, which is the Rayleigh density when the
+signal amplitude is zero, compares the moments with the closed forms, and
+measures them on the samples of Example 4.8:
+===
+**Example 4.9** (Moments of the Rayleigh envelope). The program
+integrates `rician_pdf(r, 0)`, the Rayleigh density, and measures the
+moments on the samples of Example 4.8:
+>>>
+<<<
+The three typical values are close together, mode 1, median 1.18 and
+mean 1.25 (in units of `σ`), because the density is fairly compact. Its
+tail is what matters for detection, and it falls as `e^{−r²/2σ²}`, like a
+Gaussian. That one fact, the speed of the tail, will explain why rare
+false alarms are cheap ([§4.3.3](#433-the-required-snr)).
+===
+Mode, median and mean (1, 1.18 and 1.25 `σ`) are close together. What
+matters for detection is the tail, which falls as `e^{−r²/2σ²}`, like a
+Gaussian. Its speed will explain why rare false alarms are cheap
+([§4.3.3](#433-the-required-snr)).
+>>>
+<<<
+The square-law detector looks at `|n|²` rather than `|n|`. With
+`P(|n|² > x) = P(r > √x) = e^{−x/(2σ²)}`, the power is *exponentially*
+distributed with mean `2σ²`. Equivalently, `|n|²/σ²` is the sum of the
+squares of two standard Gaussians, a chi-square variable with 2 degrees
+of freedom, which is an exponential with mean 2.
+
+This is the same exponential as the Boltzmann distribution of a classical
+oscillator's energy in the quantum mechanics book, Example 1.2, and for
+the same reason: both are the sum of two squared Gaussian coordinates. A
+resistor's noise and a thermal mode are one physical object seen twice.
+===
+The square-law detector looks at `|n|²`. Since
+`P(|n|² > x) = P(r > √x) = e^{−x/(2σ²)}`, the power is *exponential* with
+mean `2σ²`; `|n|²/σ²`, a sum of two squared standard Gaussians, is
+chi-square with 2 degrees of freedom. It is the same exponential as a
+classical oscillator's energy in the quantum mechanics book, Example 1.2,
+for the same reason: a noise sample and a thermal mode are both two
+squared Gaussian coordinates.
+>>>

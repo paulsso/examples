@@ -1,0 +1,5 @@
+REP `σ = πρ₁ρ₂ = πa²b²/c²`. Nose-on
+`σ = πρ₁ρ₂ = πa²b²/c²`: 0.7854 m² along the 4 m axis. Along the 1 m axis
+the radii are `a²/b = 4 m` and `c²/b = 16 m`, so `σ = 201.06 m²`, 24 dB
+more: a pointed nose is a small target head-on, the same body a large one
+side-on.

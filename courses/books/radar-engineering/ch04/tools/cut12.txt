@@ -1,0 +1,18 @@
+<<<
+bandwidth, less 8.5 dB of noise figure. These are tiny powers. The S-band
+radar's floor is 8 femtowatts, less than half a microvolt rms across
+50 Ω, which is why every tenth of a decibel of receiver noise is fought
+over.
+===
+bandwidth, less 8.5 dB of noise figure. These are tiny powers: the S-band
+radar's floor is 8 femtowatts, and the bare `kT₀B` of a 1 MHz band is
+less than half a microvolt rms across 50 Ω. That is why every tenth of a
+decibel of receiver noise is fought over.
+>>>
+<<<
+121.3 GHz. Radar bands stay below this, so the white `kTB` law holds
+throughout this book.
+===
+121.3 GHz. The radars of this book stay below this, so the white `kTB`
+law holds throughout.
+>>>

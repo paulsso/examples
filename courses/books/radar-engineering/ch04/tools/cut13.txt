@@ -1,0 +1,17 @@
+<<<
+(Exercise 4.8), so first in line its loss adds straight onto `F` in dB.
+This is why the LNA sits as close to the antenna as possible; in phased
+arrays (Chapter 10), behind every element.
+===
+(Exercise 4.8), so first in line its loss adds straight onto `F` in dB:
+the 1 dB cable turns 2.185 dB into 3.185 dB. This is why the LNA sits as
+close to the antenna as possible; in phased arrays (Chapter 10), behind
+every element. In short:
+>>>
+<<<
+Dividing by the total gain refers this to the input, as a single stage of
+temperature
+===
+Dividing by the total gain refers this to the input, as `kB(T₀ + T_e)`
+with a single equivalent temperature
+>>>

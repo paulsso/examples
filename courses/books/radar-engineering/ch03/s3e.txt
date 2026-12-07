@@ -1,0 +1,7 @@
+REP A trihedral's peak cross section is a third
+A trihedral's peak cross section is a third of a plate of side `a`
+(−4.77 dB), but it needs no aiming and its RCS follows from its
+dimensions. In a SAR image
+([Chapter 12](12-fmcw-sar.md#123-synthetic-aperture-radar-resolution-from-motion))
+each surveyed trihedral is a bright point that checks the geometry and
+fixes the absolute scale.

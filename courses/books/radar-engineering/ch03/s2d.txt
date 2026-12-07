@@ -1,0 +1,5 @@
+REP The sphere is brightest in the resonance region
+The sphere is brightest in the resonance region, −9.42 dBsm at 477 MHz,
+almost 6 dB above its optical −15.03 dBsm. At 100 MHz it is 23 dB fainter,
+and halving the frequency again costs a factor of 15.9, the `λ⁻⁴` law. At
+10 GHz it is 0.16 dB below `πa²`, on a small ripple.

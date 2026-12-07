@@ -1,0 +1,162 @@
+REP The radar equation of Chapter 1 has one term
+The radar equation of Chapter 1 has one term that belongs to the target
+rather than to the radar: the radar cross section `σ`. Power, gain,
+wavelength, noise figure and losses are chosen by the engineer. The cross
+section belongs to the aircraft, ship, car, raindrop or calibration sphere
+at the far end of the path. The same object can be large at one frequency
+and small at another, bright nose-on and nearly invisible a few degrees
+off, steady for a millisecond and different on the next scan. This
+chapter is about that one number.
+=====
+REP Think of shouting in a canyon.
+Think of shouting in a canyon. How loud the echo is depends on your voice
+and the distance, but also on what the sound hits. A cliff face square to
+you sends back a loud echo, a rounded boulder a weak one, a field of loose
+rocks a mumble that changes as you step sideways. Radar cross section is
+the loudness of the echo with the voice and the distance divided out.
+=====
+REP The chapter works through three kinds of target.
+The chapter works through three kinds of target. The perfectly conducting
+sphere, solved exactly by the Mie series, shows the Rayleigh, resonance
+and optical regimes and why a small object's echo collapses as the fourth
+power of frequency. The flat plate and the corner reflector follow from
+the antenna theory of Chapter 2 and explain why flat surfaces flash and
+why corner reflectors are the standard calibration targets. The complex
+target, an aircraft or a car made of many scattering centres, has an echo
+that is a random sum of phasors; Swerling's models describe it, and the
+chapter ends by working out what that randomness costs in
+signal-to-noise ratio, and when it helps.
+=====
+REP After this chapter you can convert
+After this chapter you can convert between field ratios, square metres and
+dBsm; evaluate the Mie series with `radar.sphere_rcs_normalized`; compute
+the cross section of plates and trihedrals and size a calibration
+reflector; and find the mean SNR a fluctuating target needs. The
+chapter borrows the detection threshold and the steady-target result of
+Chapter 4, which derives them in full. The trihedral returns in Chapter 12
+as the reference target of SAR images, and fluctuating returns come back
+in Chapter 9 as clutter.
+=====
+REP A radar never measures a target's size.
+A radar never measures a target's size, only how much power comes back.
+The radar cross section turns that power into an area.
+=====
+REP The definition has to separate the target
+The definition separates the target from the radar by comparing scattered
+and incident power densities.
+=====
+REP Each part of this formula has a job.
+The factor `4πR²` cancels the spreading of the scattered wave, so `σ` does
+not depend on range; the ratio of fields cancels the radar's power and
+gain; the limit restricts the definition to the far field, where `|E_s|`
+falls as exactly `1/R`. What remains describes the target alone, for one
+frequency, one aspect and one polarization. For a *monostatic* radar, the
+case of this book, transmitter and receiver share one site and the
+observation direction is straight back.
+=====
+REP The word "isotropic" is where intuition
+The word "isotropic" is where intuition first goes wrong. A flat plate
+sends nearly all its scattered power into a narrow beam, like a mirror. A
+target that concentrates its scattered power towards the radar has an RCS
+much larger than its physical area; one that sends it elsewhere, much
+smaller.
+=====
+REP The isotropic target's density ratio is −90.99 dB.
+The isotropic target's density ratio is −90.99 dB: 10 log₁₀ of the power
+ratio, and equally 20 log₁₀ of the field ratio `|E_s|/|E_i|`. The plate
+collects only 1 m², but its "antenna" has 41.46 dBi of gain, so it looks
+like an isotropic scatterer of about 14,000 m². Its far field begins at
+`2D²/λ ≈ 67 m`, so an indoor range that measures it must create a plane
+wave artificially.
+=====
+REP Cross sections span an enormous range
+Cross sections span insects to ships, so they are quoted in decibels
+relative to one square metre:
+=====
+REP grows only as the fourth root of `σ`.
+grows only as the fourth root of `σ`. A target 10 dB smaller is detected at
+`10^{−10/40} = 0.562` of the range: stealth lives on this fourth root,
+since cutting an aircraft's RCS by 20 dB shrinks its detection range only
+by a factor `100^{1/4} = 3.16`.
+=====
+REP Each 10 dB step of `σ` moves
+Each 10 dB step of `σ` moves the SNR at 100 km by exactly 10 dB and the
+maximum range by `10^{1/4} = 1.778`; the program checks both against the
+1 m² row. A 0.01 m² drone or bird is detected only inside 52 km. A 100 m²
+airliner is seen out to 525 km, far beyond the radar's 150 km unambiguous
+range (Chapter 1), so its echo folds into the wrong range interval.
+=====
+DELRANGE **Exercise 3.3.**|||### 3.1.2 What Radar Cross Section Depends On
+=====
+REP A cross section is a function, not a number
+A cross section is a function, not a number: `σ(f, aspect, polarization)`.
+What matters is the target's size measured in wavelengths.
+=====
+REP *Frequency.* The same plate
+*Frequency.* A plate's cross section `4πA²/λ²` grows as `f²`, 20 dB per
+decade, while a small sphere's falls as `λ⁻⁴` (Section 3.2). No single
+exponent holds for every target.
+=====
+REP *Aspect.* The *aspect* is
+*Aspect.* The *aspect* is the direction from which the target is seen. A
+plate seen face-on is a mirror pointing at the radar; tilted by a degree,
+its echo drops by tens of dB. A sphere's RCS does not depend on aspect at
+all, which is why spheres are used for calibration.
+=====
+REP *Polarization.* The electric field
+*Polarization.* The radar's electric field points, say, horizontally (H)
+or vertically (V). A target can return the same polarization (HH, VV) or
+convert part of it (HV, VH). A sphere or a face-on plate returns no
+cross-polarized field in backscatter, while a dihedral tilted at 45°
+converts H into V almost completely. Polarimetric radars measure the full
+2 × 2 scattering matrix to classify targets; this book uses co-polarized
+cross sections throughout.
+=====
+REP Going from 3 GHz to 77 GHz adds 28.19 dB
+Going from 3 GHz to 77 GHz adds 28.19 dB, `20 log₁₀(77/3)`: the plate is
+659 times larger in square wavelengths, and `A/λ²` is the quantity that
+controls the physics. All three cases satisfy `A ≫ λ²`.
+=====
+REP Maxwell's equations in vacuum contain no length scale.
+Maxwell's equations in vacuum contain no length scale. Multiply every
+dimension of a perfectly conducting target and the wavelength by `s`, and
+the field pattern is the same pattern drawn on a larger sheet; the
+scattered field at `sR` equals the small problem's field at `R`, so
+=====
+REP Dividing by a physical area removes the `s²`.
+Dividing by a physical area removes the `s²`, so for the sphere `σ/πa²`
+depends only on the *electrical size*
+=====
+REP the circumference measured in wavelengths.
+the circumference in wavelengths. One curve `σ/πa²` against `ka`, which
+`radar.sphere_rcs_normalized(ka)` returns, describes every conducting
+sphere at every frequency. RCS ranges use the same law to measure scale
+models: a 1:10 model at ten times the frequency is exactly 20 dB below
+full scale.
+=====
+REP The two spheres have the same `ka = 6.2875`
+The two spheres share `ka = 6.2875` and the normalized value 1.00798, and
+their areas differ by exactly `s² = 100`; the plate model is exactly
+20 dB below full scale.
+=====
+REP The two previous topics already show
+Four objects that each present about one square metre make the point.
+=====
+REP The four answers span 42 dB
+The answers span 42 dB, a factor of 18,000, though every object intercepts
+about a square metre. Head-on, the plate focuses its echo straight back;
+at 2° only its sidelobes reach the radar; at its first null, 0.859°,
+physical optics gives no echo at all. The sphere returns its shadow area,
+0.9995 m², from every direction. This is the root of stealth shaping:
+flat facets angled away from likely radar directions give a small RCS
+from almost everywhere, at the price of brief flashes.
+=====
+REP The RCS compares the target with an isotropic scatterer.
+The RCS compares the target with an isotropic scatterer. A target that
+focuses its scattered power towards the radar (a face-on plate, a corner
+reflector) sends far more density than an isotropic scatterer of its own
+area. A plate seen from any other direction sends its mirror beam
+elsewhere, so its RCS is below its area from almost every direction (the
+30° row of Example 3.5: 0.77 m²).
+=====
+DELTOEND **Exercise 3.6.**

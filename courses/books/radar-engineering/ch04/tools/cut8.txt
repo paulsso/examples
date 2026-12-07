@@ -1,0 +1,149 @@
+<<<
+With the two densities in hand, the decision can be designed. This sub
+chapter shows that the best test is a threshold on the envelope, computes
+the threshold for a given false-alarm probability, and finds the SNR a
+target needs.
+
+### 4.3.1 Detection as a Hypothesis Test
+
+Statistics has a name for deciding between two explanations of a
+measurement: a *hypothesis test*. Radar detection is the textbook case.
+===
+With the two densities in hand, the decision can be designed: the best
+test, its threshold, and the SNR a target needs.
+
+### 4.3.1 Detection as a Hypothesis Test
+
+Deciding between two explanations of a measurement is a *hypothesis
+test*, and radar detection is the textbook case.
+>>>
+<<<
+The detector chooses a region of `r` values for which it announces a
+target. Two errors are possible. A *false alarm* announces a target under
+`H₀`; its probability is `P_fa`. A *miss* stays silent under `H₁`; its
+probability is `1 − P_d`, where `P_d`, the *probability of detection*, is
+the probability of announcing a target under `H₁`. A smoke detector makes
+the same two errors: it can sound for burnt toast or stay silent in a
+fire, and a more sensitive setting trades one error for the other.
+
+The natural detector announces a target when `r` exceeds a threshold
+`T`. Then
+===
+A *false alarm* announces a target under `H₀`, with probability `P_fa`. A
+*miss* stays silent under `H₁`, with probability `1 − P_d`, where `P_d` is
+the *probability of detection*. A smoke detector makes the same two
+errors, sounding for burnt toast or staying silent in a fire, and a more
+sensitive setting trades one for the other. With a threshold `T` on `r`,
+>>>
+<<<
+Lowering `T` raises both. There is no threshold that makes both errors
+small unless the two densities are well separated, which is to say,
+unless the SNR is large.
+===
+Lowering `T` raises both; only well-separated densities, a large SNR,
+make both errors small.
+>>>
+<<<
+At `T = 2σ` the target is found 89 % of the time, but 14 % of noise
+samples also cross; at `5σ` false alarms are rare and the target is
+nearly always missed. Both columns fall as `T` rises, but at very
+different rates. `P_fa` falls by more than four decades while `P_d` falls
+by a factor of 29. A 6.53 dB echo is simply too weak to detect reliably;
+[§4.3.3](#433-the-required-snr) finds how strong it must be.
+===
+At `T = 2σ` the target is found 89 % of the time, but 14 % of noise
+samples also cross; at `5σ` false alarms are rare and the target is
+nearly always missed. `P_fa` falls by more than four decades, `P_d` by a
+factor of 29. A 6.53 dB echo is too weak;
+[§4.3.3](#433-the-required-snr) finds how strong it must be.
+>>>
+<<<
+Is a threshold on `r` the best detector, or could some cleverer region do
+better? The answer depends on what "better" means. A Bayesian would
+assign prior probabilities to `H₀` and `H₁` and costs to each error, and
+minimize the expected cost. A radar cannot do this. The prior probability
+that an aircraft occupies a particular range cell at a particular instant
+is unknown and tiny, and the cost of a miss (a collision) is not
+commensurable with the cost of a false alarm (an operator's wasted
+attention, a track on nothing). A radar therefore fixes the false-alarm
+probability it can tolerate and asks for the largest `P_d` at that
+`P_fa`. This is the *Neyman–Pearson criterion*.
+===
+Could some cleverer region beat a threshold on `r`? A Bayesian would
+assign prior probabilities to `H₀` and `H₁` and costs to the errors. A
+radar cannot: the prior probability of an aircraft in a given cell is
+unknown and tiny, and the cost of a miss (a collision) is not commensurable
+with that of a false alarm (a track on nothing). It fixes the `P_fa` it
+can tolerate and asks for the largest `P_d`: the *Neyman–Pearson
+criterion*.
+>>>
+<<<
+the last bracket vanishing because both regions have the same `P_fa`. The
+lemma is a greedy shopping rule: with a fixed budget of false-alarm
+probability to spend, buy first the values of `r` that give the most
+detection probability per unit of false-alarm probability, which is to
+say the largest `Λ`.
+===
+the last bracket vanishing because both regions have the same `P_fa`. The
+lemma is a shopping rule: with a fixed budget of false-alarm probability,
+buy first the values of `r` with the most detection per unit of false
+alarm, the largest `Λ`.
+>>>
+<<<
+Since `I₀` increases with its argument, `Λ` increases with `r`, so
+"`Λ > η`" is the same as "`r > T`" for some `T`. The threshold on the
+envelope is optimal, whatever the SNR. Any increasing function of `r`
+gives the same test: thresholding `r²` (the square-law detector) is the
+same detector for a single pulse.
+===
+Since `I₀` increases, `Λ` increases with `r`, and "`Λ > η`" is "`r > T`":
+the envelope threshold is optimal at every SNR. Thresholding `r²` (the
+square-law detector) is the same test for one pulse.
+>>>
+<<<
+The ratio rises monotonically over six orders of magnitude. At the
+threshold that [§4.3.2](#432-the-threshold-and-the-marcum-q-function) sets
+for `P_fa = 10⁻⁶`, 5.2565σ, an observation is 7941 times likelier under
+`H₁` than under `H₀`. Yet the radar demands this much evidence because
+targets are rare: if one cell in a million holds a target, prior odds of
+10⁻⁶ against it need a strong likelihood ratio to overturn. The point
+`Λ = 1`, at 2.1063σ, is where the two densities cross; Exercise 4.18
+shows what a detector set there would do.
+===
+The ratio rises over six orders of magnitude. At the `10⁻⁶` threshold of
+[§4.3.2](#432-the-threshold-and-the-marcum-q-function), 5.2565σ, an
+observation is 7941 times likelier under `H₁`; the radar demands this
+much evidence because targets are rare. At `Λ = 1`, 2.1063σ, the
+densities cross (Exercise 4.18).
+>>>
+<<<
+The densities `p₀(r)` and `p₁(r)` describe the envelope. The receiver,
+however, measures the complex number `z`, not just `|z|`. Could the phase
+of `z` carry information about whether an echo is present? Only if the
+detector knew the echo's phase `φ`, and it does not. The proper
+likelihood of `z` under `H₁` is the average over the unknown `φ`,
+===
+The receiver measures `z`, not just `|z|`. Could its phase help? Not
+without knowing the echo's phase `φ`, so the likelihood of `z` under `H₁`
+is the average over `φ`,
+>>>
+<<<
+integral, which becomes the `I₀` of the Rice density (Exercise 4.17). The
+ratio `p₁(z)/p₀(z)` therefore depends on `|z|` alone. The phase of a
+single sample is useless for detection, though the *changes* of phase
+from pulse to pulse carry the Doppler shift that Chapter 8 measures.
+===
+integral (Exercise 4.17): `p₁(z)/p₀(z)` depends on `|z|` alone. The phase
+of one sample is useless for detection, though its pulse-to-pulse
+*changes* carry the Doppler shift of Chapter 8.
+>>>
+<<<
+All eight digits agree for every `arg z`. An equally spaced average of a
+smooth periodic function is spectrally accurate (the error falls faster
+than any power of the number of points), so 4096 points reproduce the
+integral to rounding error.
+===
+All eight digits agree for every `arg z`; an equally spaced average of a
+smooth periodic function converges faster than any power of the number
+of points.
+>>>

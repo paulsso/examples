@@ -1,0 +1,208 @@
+
+--- Example 12.1: A 77 GHz automotive chirp
+carrier 77 GHz: lambda = 3.8934 mm; sweep 77 -> 81 GHz in T = 51.2 us
+chirp slope k = B/T = 78.1250 MHz/us; 512 complex samples per chirp -> fs = 10.0 MHz
+chirp period T_r = 60 us (sweep occupies 85.3 %), 128 chirps, frame 7.68 ms
+
+--- Example 12.2: The beat of a target at 5 m
+delay tau = 2R/c = 33.3564 ns; f_b = k tau = 2RB/(cT) = 2.605969 MHz
+phase slope of the simulated beat signal: 2.605969 MHz
+cycles of beat in one chirp f_b T = 133.426  (the range FFT bin of the target)
+
+--- Example 12.3: The three phase terms at 5 m
+f_c tau      =   2568.444 cycles  (constant over the chirp, changes from chirp to chirp if R moves)
+k tau T      =    133.426 cycles  (accumulated over the chirp: the beat tone)
+k tau^2 / 2  =   0.043463 cycles = 0.2731 rad  (residual video phase)
+
+--- Example 12.4: One FFT bin is one resolution cell
+FFT bin = fs/N_s = 1/T = 19.5312 kHz
+range per bin = c fs/(2 k N_s) = 3.7474 cm;  c/(2B) = 3.7474 cm
+fmcw_range_resolution(4e9) = 0.03747406 m
+
+--- Example 12.5: Two targets 7.5 cm and 2.5 cm apart
+separation 7.5 cm = 2.00 bins: two peaks, dip between them 0.10 of the peak
+separation 2.5 cm = 0.67 bins: one peak
+
+--- Example 12.6: Rectangular and Hann range profiles
+window        peak sidelobe   -3 dB width        SNR loss
+rectangular    -13.26 dB     0.886 bin = 3.32 cm   0.00 dB
+Hann           -31.47 dB     1.441 bin = 5.40 cm   1.76 dB
+
+--- Example 12.7: Sweep bandwidth against beat bandwidth
+swept bandwidth B = 4 GHz; ADC rate fs = 10 MHz; ratio B/fs = 400
+beat frequencies for 0 ... 19.19 m: 0 ... 10.00 MHz
+samples per chirp: stretch 512; Nyquist-sampled pulse of the same B and T 204800
+
+--- Example 12.8: Range span equals samples times resolution
+  B (GHz)   c/(2B) (cm)   R_max = fs c T/(2B) (m)   N_s c/(2B) (m)
+      4        3.747           19.187                   19.187
+      2        7.495           38.373                   38.373
+      1       14.990           76.747                   76.747
+
+--- Example 12.9: Chapter 6's stretch processor, mirrored
+stretch_beat_signal tone: -2.605969 MHz (rx times ref*); fmcw beat +2.605969 MHz (tx times rx*)
+stretch_range_profile peak at 4.9981 m (grid 0.468 cm)
+product of the two beats: phase spread 5.8e-12 rad (complex conjugates up to a constant)
+
+--- Example 12.10: Phase advance from chirp to chirp
+range rate +2 m/s (receding), T_r = 60 us: range change per chirp 120 um
+predicted 4 pi rdot T_r/lambda = 0.387312 rad = 22.191 deg
+simulated advance at fast-time sample 0: 0.387299 rad (difference -1.3e-05 rad: the change of k tau^2/2)
+
+--- Example 12.11: The velocity axis of the chirp sequence
+v_max = lambda/(4 T_r) = +-16.2225 m/s;  dv = lambda/(2 N T_r) = 0.2535 m/s
+slow-time sample rate 1/T_r = 16.6667 kHz; Doppler bin 1/(N T_r) = 130.2083 Hz
+phase per chirp at v_max = 1.000000 pi rad; 128 bins x dv = 32.445 m/s = 2 v_max
+
+--- Example 12.12: The range-Doppler map of two targets
+peak   bin (range, rate)   range (m)   rate (m/s)   truth at mid-frame
+       (134,  +8)            5.022      +2.028      5.008 m, +2.0 m/s
+       (328, -18)           12.291      -4.563      12.283 m, -4.5 m/s
+
+--- Example 12.13: Range-Doppler coupling
+  rdot (m/s)   Doppler 2 rdot/lambda   in range bins 1/T   apparent range shift
+     2.000         1.027 kHz           0.053             1.971 mm
+     4.500         2.312 kHz           0.118             4.435 mm
+    16.223         8.333 kHz           0.427            15.989 mm
+
+--- Example 12.14: Range walk inside one chirp
+target at 5 m with rdot = v_max = 16.223 m/s: beat moves by 8765.106 Hz
+Doppler 2 rdot/lambda = 8333.333 Hz, range walk in the chirp 2 rdot B/c = 432.900 Hz, sum 8766.234 Hz
+
+--- Example 12.15: Range migration over the frame
+  rdot (m/s)   walk rdot N T_r   in bins   peak loss (sim)   model: mean of sinc over the walk
+     2.0         1.536 cm        0.41       -0.26 dB           -0.20 dB
+     4.5         3.456 cm        0.92       -1.03 dB           -1.01 dB
+    10.0         7.680 cm        2.05       -4.82 dB           -4.81 dB
+
+--- Example 12.16: Which wavelength sets the velocity scale
+phase per chirp for rdot = 2 m/s: first sample 0.38730 rad, last sample 0.40738 rad, range-FFT bin 0.39732 rad
+rate read with lambda(77 GHz): 2.0517 m/s; ratio to truth 1.02583; (f_c + B/2)/f_c = 1.02597
+unambiguous rate with the centre wavelength lambda(79 GHz)/(4 T_r) = +-15.812 m/s
+
+--- Example 12.17: The L-band strip map
+lambda = c/1.25 GHz = 0.2398 m;  v = 100 m/s, PRF = 200 Hz -> 0.50 m of track per pulse
+range pulse: B = 100 MHz, 2 us, B tau = 200; sampled at 120 MHz -> 240 samples per pulse
+range sample c/(2 fs) = 1.2491 m; range resolution c/(2B) = 1.4990 m
+1024 pulses = 512 m of track; 512 range samples = 639.6 m of slant range from 2900 m
+
+--- Example 12.18: The real beam's footprint
+  antenna     range     footprint lambda R/D
+  L band, D = 2 m         3 km       359.8 m
+  L band, D = 2 m        10 km      1199.2 m
+  L band, D = 4 m         3 km       179.9 m
+  X band, D = 4.8 m     600 km      3903.5 m
+
+--- Example 12.19: The synthetic aperture and the illuminated pulses
+     D     L = lambda R/D   B_d = 2v/D   D/2     0.886 D/2   migration   lit pulses x v/PRF   2 R0 tan(phi)
+     2 m       359.8 m       100.0 Hz   1.0 m   0.886 m     5.388 m       721 x 0.5 = 360.5 m      360.39 m
+     4 m       179.9 m        50.0 Hz   2.0 m   1.772 m     1.348 m       359 x 0.5 = 179.5 m      179.95 m
+
+--- Example 12.20: The hyperbolic range history
+R0 = 3 km, aperture edge eta = L/(2v) = 1.7988 s
+R(eta) exact 3005.3877 m, parabola R0 + v^2 eta^2/(2 R0) = 3005.3925 m
+two-way phase change 4 pi (R - R0)/lambda = 282.3 rad = 44.93 cycles
+azimuth FM rate K_a = 2 v^2/(lambda R0) = 27.7970 Hz/s
+
+--- Example 12.21: Doppler bandwidth and the D/2 law
+dwell L/v = 3.5975 s; B_d = K_a x dwell = 100.000 Hz = 2v/D = 100.0 Hz
+simulated slow-time Doppler: entering the beam +49.872 Hz, at closest approach -0.069 Hz, leaving -49.872 Hz
+time-bandwidth product B_d L/v = 359.8;  resolution v/B_d = 1.0000 m
+
+--- Example 12.22: Resolution against range and wavelength
+  radar                          R        real beam lambda R/D   SAR D/2   ratio
+  L band airborne, D = 2 m         3 km        359.8 m            1.0 m       360
+  L band airborne, D = 2 m        10 km       1199.2 m            1.0 m      1199
+  X band airborne, D = 2 m        10 km        156.1 m            1.0 m       156
+  C band satellite, D = 10 m     850 km       4811.0 m            5.0 m       962
+  X band satellite, D = 4.8 m    600 km       3903.5 m            2.4 m      1626
+
+--- Example 12.23: The PRF window
+  platform                      v (m/s)   D (m)   PRF_min = 2v/D   c/(2 PRF_min)
+  L band airborne                  100     2.0         100 Hz       1498.96 km
+  C band satellite                7500    10.0        1500 Hz         99.93 km
+our airborne PRF 200 Hz: 0.50 m of travel per pulse (<= D/2 = 1 m), unambiguous range c/(2 PRF) = 749.5 km
+
+--- Example 12.24: The minimum antenna area
+C band satellite: v = 7500 m/s, lambda = 5.66 cm, R = 850 km, incidence 23 deg
+A_min = 4 v lambda R tan(theta)/c = 2.044 m^2 -> with D = 10 m, height >= 0.204 m
+a 10 m x 1 m antenna: elevation beam 0.0566 rad, ground swath 52.3 km, slant extent 20.4 km, needs PRF <= 7340 Hz (>= 1500 Hz)
+
+--- Example 12.25: Simulated strip-map echoes
+raw data shape (1024, 512) (pulses, range samples)
+  target (x, R0) (m)        first lit pulse   last lit pulse   lit pulses   range sample of R0
+  ( +0.0,  2999.93)           152              872             721          80.00
+  (+25.0,  2979.94)           205              919             715          64.00
+  (-20.0,  3029.91)           109              835             727         104.00
+
+--- Example 12.26: Range compression of one echo
+replica length 240 samples; compressed peak 240.000 at sample 80
+sar_range_compress vs fft_correlate (first 300 lags): max difference 3.4e-14
+range IRW 1.3297 m;  0.886 c/(2B) = 1.3281 m
+
+--- Example 12.27: Following the migration curve
+  pulse   eta (s)   along-track (m)   predicted (R - R0)/dr   measured peak shift (samples)
+    152   -1.800      -180.0             4.319                   4.318
+    242   -1.350      -135.0             2.431                   2.431
+    332   -0.900       -90.0             1.081                   1.078
+    422   -0.450       -45.0             0.270                   0.268
+    512   +0.000        +0.0             0.000                  -0.001
+
+--- Example 12.28: One curve for every target at one range
+  f_eta (Hz)   predicted R0(1/D - 1)/dr for x = 0, +25, -20     measured shift (samples)
+    9.961       0.171   0.170   0.173           0.154   0.161   0.190
+   19.922       0.686   0.681   0.692           0.680   0.696   0.705
+   30.078       1.564   1.553   1.579           1.565   1.555   1.592
+   40.039       2.773   2.755   2.801           2.777   2.752   2.800
+
+--- Example 12.29: Bulk RCMC at the reference range
+band edge f_eta = v/D = 50 Hz: D(f) = 0.998201, shift R_ref(1/D - 1) = 5.4071 m = 4.329 samples
+  target at R0 = 2999.93 m: residual (R0 - R_ref)(1/D - 1) =  -0.01 cm = -0.0001 samples
+  target at R0 = 2979.94 m: residual (R0 - R_ref)(1/D - 1) =  -3.61 cm = -0.0289 samples
+  target at R0 = 3029.91 m: residual (R0 - R_ref)(1/D - 1) =  +5.39 cm = +0.0432 samples
+
+--- Example 12.30: The azimuth matched filter: hyperbola and parabola
+  L band airborne  : at f = v/D =    50 Hz the exact phase   -282.802 rad, parabola -pi f^2/K_a   -282.548 rad, difference -0.2544 rad
+  C band satellite : at f = v/D =   750 Hz the exact phase   -755.712 rad, parabola -pi f^2/K_a   -755.710 rad, difference -0.0015 rad
+
+--- Example 12.31: Three targets at their own pixels
+  target (x, R0) (m)      peak pixel (x, R) (m)    azimuth IRW   range IRW
+  ( +0.0, 2999.93)       ( +0.0, 2999.93)          0.886 m      1.338 m
+  (+25.0, 2979.94)       (+25.0, 2979.94)          0.888 m      1.339 m
+  (-20.0, 3029.91)       (-20.0, 3029.91)          0.887 m      1.339 m
+
+--- Example 12.32: A 4 m antenna blurs the image
+  R0 (m)      azimuth IRW D = 2 m   D = 4 m   ratio
+  2999.93        0.886 m         1.773 m   2.002
+  2979.94        0.888 m         1.772 m   1.996
+  3029.91        0.887 m         1.772 m   1.997
+peak amplitude D = 4 m relative to D = 2 m: -6.03 dB; energy 359/721 pulses and width x 2: 10 log10(N_4 B_4/(N_2 B_2)) = -6.04 dB
+
+--- Example 12.33: Skipping range-cell-migration correction
+migration 5.388 m = 4.31 range samples
+without RCMC: peak -8.24 dB re the focused image, azimuth IRW 1.197 m (focused 0.886 m)
+
+--- Exercise answers
+12.2  beat at 12.3 m 6.4107 MHz, at 100 m 52.119 MHz (> fs = 10 MHz)
+12.5  Hann -3 dB width 1.441 bin = 5.40 cm
+12.6  sidelobe 20.5 bins away: rectangular -36.16 dB (1/(pi u): -36.18), Hann -88.63 dB (1/(pi u (u^2 - 1)): -88.63)
+12.7  R_max complex sampling 19.187 m, real sampling 9.593 m
+12.8  250 m with a 20 MHz complex ADC and T = 51.2 us: B <= 614.0 MHz, resolution 24.41 cm
+12.10 25 m/s with v_max = 16.223 m/s: carrier phase folds to -7.445 m/s; with the centre frequency the map shows -6.796 m/s; simulated peak -6.939 m/s
+12.11 v_max = 50 m/s needs T_r = 19.47 us; 512 samples in a 16.55 us sweep need fs = 30.9 MHz
+12.12 256 chirps: dv = 0.1267 m/s, frame 15.36 ms
+12.13 10 m/s: Doppler 5.137 kHz, range offset 9.856 mm = 0.263 bin
+12.14 walk < dR over the frame: |rdot| < dR/(N T_r) = 4.879 m/s
+12.15 centre wavelength 3.7948 mm: v_max = 15.812 m/s, 2.53 % below the carrier value
+12.16 C band satellite: L = 4.81 km, resolution 5 m, migration 3.40 m
+12.17 real aperture for a 1 m footprint at 3 km, L band: D = 719.5 m
+12.20 satellite: K_a = 2338.4 Hz/s, dwell 0.6415 s, B_d = 1500.0 Hz, time-bandwidth 962
+12.22 X band satellite (7.6 km/s, 600 km, 35 deg): A_min = 1.330 m^2; 4.8 m long -> height >= 0.277 m
+12.23 D = 0.1 m, airborne: PRF >= 2000 Hz, unambiguous range c/(2 PRF) = 74.948 km
+12.23 D = 0.1 m, satellite: PRF >= 150000 Hz, unambiguous range c/(2 PRF) = 0.999 km
+12.25 D = 4 m: 359 lit pulses = 179.5 m
+12.27 D = 4 m: migration 1.348 m = 1.08 range samples = 0.90 resolution cells
+12.29 300 m from the reference at the band edge: 0.541 m = 0.433 samples
+12.31 D = 1 m: 0.886 D/2 = 0.443 m, B_d = 200 Hz = PRF
+
+Chapter 12 examples: 174 checks passed, 0 failed

@@ -1,0 +1,14 @@
+REP The mean is the sum of the parts
+The mean is the sum of the parts, since the cross terms average to zero.
+The standard deviation equals the mean, and fades are common: the RCS is
+below a tenth of its mean 9.5 % of the time. Think of a choir singing one
+note slightly out of tune: the loudness at one seat swells and collapses
+as the phases drift, though every singer is steady. For `N` equal
+scatterers the normalized variance is exactly `1 − 1/N` (Exercise 3.17).
+=====
+REP With one pulse a Swerling 1 target is detected only
+With one pulse a Swerling 1 target is detected only if this scan's draw
+is strong enough. For `P_d = 0.9` it may fall short only about 10 % of
+the time, and the exponential is below a tenth of its mean 9.5 % of the
+time, so the mean must sit roughly 10 dB higher. The exact 7.96 dB is less
+because noise sometimes lifts a faded target over the threshold.

@@ -1,0 +1,103 @@
+<<<
+With the test settled, two numbers remain to compute: the threshold that
+gives a chosen `P_fa`, and the `P_d` that a given SNR then achieves.
+===
+Two numbers remain: the threshold for a chosen `P_fa`, and the `P_d` a
+given SNR then achieves.
+>>>
+<<<
+In terms of power, the threshold on `r²/(2σ²)`, the squared envelope in
+units of the mean noise power, is `−ln P_fa`. The module's
+`envelope_threshold(pfa, sigma)` returns `T`. The threshold depends on
+`σ`, the noise level, which this chapter assumes the radar knows; in
+practice it must be estimated, and Chapter 9 shows how.
+
+**Example 4.17** (The threshold for P_fa = 10⁻⁶). The program computes
+`T`, integrates the Rayleigh density above it, and measures the
+false-alarm probability of a lower threshold, `P_fa = 10⁻³`, on a million
+noise samples with `monte_carlo_detection_probability(0.0, 1e-3, ...)`
+(a zero SNR measures `P_fa`):
+===
+In units of the mean noise power the squared-envelope threshold is
+`−ln P_fa`. The module's `envelope_threshold(pfa, sigma)` returns `T`. It
+needs the noise level `σ`, assumed known here and estimated in Chapter 9.
+
+**Example 4.17** (The threshold for P_fa = 10⁻⁶). The program computes
+`T`, integrates the Rayleigh density above it, and measures a `10⁻³`
+threshold on a million noise samples with
+`monte_carlo_detection_probability(0.0, 1e-3, ...)` (zero SNR measures
+`P_fa`):
+>>>
+<<<
+The threshold sits 11.40 dB above the mean noise power. The Monte Carlo
+check runs at `10⁻³` because at `10⁻⁶` a million samples would give one
+expected crossing, far too few to measure a probability; checking rare
+events needs either enormous samples or a closed form, which is why the
+closed forms matter. The measured 0.000929 is within 3 standard errors
+(0.00009) of 0.001.
+===
+The threshold sits 11.40 dB above the mean noise power. The Monte Carlo
+runs at `10⁻³` because at `10⁻⁶` a million samples would give one expected
+crossing; rare events need closed forms. The measured 0.000929 is within
+3 standard errors of 0.001.
+>>>
+<<<
+This is the *Marcum Q function* (Marcum 1960), tabulated by Marcum for
+exactly this purpose. In the chi-square language of
+[§4.2.2](#422-signal-plus-noise-the-rice-density), `Q₁(a, b)` is the
+probability that a noncentral chi-square variable with 2 degrees of
+freedom and noncentrality `a²` exceeds `b²`, and that is how the module
+computes it:
+===
+This is the *Marcum Q function* (Marcum 1960). In the chi-square language
+of [§4.2.2](#422-signal-plus-noise-the-rice-density) it is the probability
+that a noncentral chi-square with 2 degrees of freedom and noncentrality
+`a²` exceeds `b²`, which is how the module computes it:
+>>>
+<<<
+The jump from `A = 3σ` to `7σ`, a factor of 2.33 in amplitude or 7.4 dB
+in power, takes `P_d` from 1.7 % to 96.6 %. Detection is a steep function
+of SNR: the Rice density is nearly a Gaussian of width `σ` centred at
+`A`, and `P_d` is roughly the probability that this Gaussian exceeds `T`.
+It is about one half when `A ≈ T`, and it moves from 0.1 to 0.9 as `A`
+moves through `T ± 1.3σ`.
+===
+From `A = 3σ` to `7σ`, 7.4 dB in power, `P_d` rises from 1.7 % to 96.6 %.
+Detection is steep in SNR because the Rice density is nearly a Gaussian
+of width `σ` around `A`: `P_d` is about one half when `A ≈ T` and moves
+from 0.1 to 0.9 as `A` moves through `T ± 1.28σ`.
+>>>
+<<<
+The complete performance of a detector at one SNR is a curve, `P_d`
+against `P_fa` as the threshold varies, called the *receiver operating
+characteristic* (ROC), a term from the radar engineers of the 1940s that
+medicine and machine learning later adopted. A family of ROC curves, one
+per SNR, is a radar's detection chart. The notebook plots them on a
+logarithmic `P_fa` axis.
+===
+A detector's performance at one SNR is a curve, `P_d` against `P_fa` as
+the threshold varies: the *receiver operating characteristic* (ROC), a
+term from 1940s radar that medicine and machine learning later adopted.
+The notebook plots a family of them.
+>>>
+<<<
+This is the "about 13.2 dB" of Chapter 1, now exact: 13.183 dB. The echo
+amplitude, 6.45σ, sits 1.2σ above the 5.26σ threshold, as the Gaussian
+picture of Example 4.18 predicts for `P_d = 0.9`. With the exact
+requirement, Chapter 1's radar reaches 166.05 km instead of the 165.89 km
+computed there with the rounded 13.2 dB.
+===
+This is Chapter 1's "about 13.2 dB", now exact: 13.183 dB. The echo,
+6.45σ, sits 1.20σ above the 5.26σ threshold: the Gaussian picture's
+1.28σ, less the `σ²/(2A) = 0.08σ` by which the Rice mean exceeds `A`.
+Chapter 1's radar reaches 166.05 km, not the 165.89 km of the rounded
+13.2 dB.
+>>>
+<<<
+The required SNR is the `SNR_min` of Chapter 1's maximum range,
+`R_max ∝ SNR_min^{−1/4}`. Every decibel saved by integration buys a
+tenth of a decibel in range.
+===
+The required SNR is the `SNR_min` of Chapter 1's maximum range,
+`R_max ∝ SNR_min^{−1/4}`, so every 12.04 dB saved doubles the range.
+>>>

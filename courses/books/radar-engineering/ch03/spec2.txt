@@ -1,0 +1,250 @@
+REP The perfectly conducting sphere is the hydrogen atom
+The perfectly conducting sphere is the hydrogen atom of radar scattering:
+the one target whose cross section is known exactly at every frequency.
+Gustav Mie published the solution in 1908, for light scattered by
+colloidal gold; radar engineers inherited it unchanged.
+=====
+REP The solution expands the incident wave
+The solution expands the incident wave into standing waves of definite
+angular pattern and solves the boundary condition for each separately.
+=====
+REP A plane wave can be written as a sum of *multipoles*
+A plane wave can be written as a sum of *multipoles*: spherical waves with
+the angular patterns of a dipole (`n = 1`), a quadrupole (`n = 2`) and so
+on. The radial dependence of the `n`th multipole is a *spherical Bessel
+function*. The incident wave uses `j_n(x)`, finite at the origin. The
+scattered wave uses the *spherical Hankel function*
+`h_n = j_n + i y_n`, built with the second solution `y_n`, which behaves at
+large `x` as `e^{ix}/x` up to a constant phase: an outgoing spherical
+wave. The lowest orders are elementary:
+=====
+REP For each order there are two families of multipole
+For each order there are two families: one whose tangential electric
+field on a sphere of radius `r` is proportional to `z_n(kr)`, and one
+whose tangential field is proportional to `(1/r) d[r z_n(kr)]/dr`, with
+`z_n` either `j_n` or `h_n`. A perfect conductor forces the total
+tangential field to vanish at `r = a`: `j_n + c h_n = 0` for the first
+family and `[x j_n]′ + c [x h_n]′ = 0` for the second, with `x = ka`. The
+scattered amplitudes, up to sign, are the *Mie coefficients*
+=====
+DEL These are the *Mie coefficients*.
+=====
+REP The coefficients have a property
+The coefficients have a property worth seeing. Write `h_n = |h_n| e^{iφ}`;
+since `j_n` is the real part of `h_n`, `j_n = |h_n| cos φ` and
+=====
+REP The coefficient lies on a circle
+The coefficient lies on a circle of diameter 1 in the complex plane, and
+so does `b_n`: a lossless sphere can shift the phase of each multipole but
+cannot absorb it. (The formulas assume the physicist's `e^{−iωt}`, for
+which `h_n` is the outgoing wave. With the engineer's `e^{+iωt}` every
+coefficient is conjugated; cross sections do not notice.)
+=====
+REP **Example 3.6** (Mie coefficients at ka = 1).
+**Example 3.6** (Mie coefficients at ka = 1). The module's private helper
+`radar._sphere_mie_terms(ka)` evaluates `j_n`, `y_n` and their derivatives
+with `scipy.special.spherical_jn` and `spherical_yn`, using
+`[x z_n]′ = z_n + x z_n′`, and returns `n`, `a_n`, `b_n`:
+=====
+DEL ```python
+def _sphere
+=====
+DEL The last line uses `[x z_n]′ = z_n + x z_n′`.
+=====
+REP The dipole terms dominate
+The dipole terms dominate; each further order is smaller by a factor that
+grows from about 12 to over 100, and the phases approach ±90°. The
+program checks `|a_n|² = Re a_n` for every `n` and checks `a₁` against the
+closed forms of `j₁` and `y₁`.
+=====
+REP Each multipole contributes a scattered wave
+Each multipole contributes a scattered wave, and the backscattered field
+is their sum in the direction straight back. The angular functions there
+give a factor `(2n + 1)/2` and an alternating sign: multipoles of
+successive order point alternately towards and away from the radar.
+Normalized by the shadow area `πa²`,
+=====
+REP How many terms are needed?
+How many terms are needed? By the *localization principle* the multipole
+of order `n` corresponds to a ray passing the centre at about
+`(n + ½)/k`. For `n > ka` the ray misses the sphere and the coefficients
+die off rapidly; a margin of order `x^{1/3}` covers the grazing rays.
+Wiscombe (1980) settled on
+=====
+REP and the module uses exactly that.
+which the module uses: 7 terms at `ka = 1`, 66 at `ka = 50`.
+=====
+REP **Example 3.7** (The Mie series from Rayleigh to optical).
+**Example 3.7** (The Mie series from Rayleigh to optical).
+`radar.sphere_rcs_normalized` evaluates the sum for an array of `ka`. The
+program checks it against a second implementation that builds `j_n` by
+Miller's downward recurrence and `y_n` by upward recurrence (each stable
+in its own direction, the stable rewriting of the computational-physics
+book, §1.2.2), and repeats the sum with 20 extra terms:
+=====
+REP The two implementations agree
+The implementations agree to 10⁻⁹ at every `ka`, and 20 extra terms change
+the result by at most 1.8 × 10⁻⁸. The table already tells the whole story:
+`9(ka)⁴` is excellent at `ka = 0.05` and useless by `ka = 1`; near `ka = 1`
+the cross section is almost four times the shadow area; by `ka = 50` it is
+within half a percent of `πa²`.
+=====
+DEL Why two recurrences in opposite directions?
+=====
+REP Backscatter is what a monostatic radar sees
+The sphere also scatters in every other direction. Integrating the
+squared far field over all directions (the cross terms vanish by
+orthogonality) gives the *total scattering cross section*
+=====
+REP The power removed from the incident wave
+The power removed from the incident wave, the *extinction*, follows from
+the *optical theorem*: only in the forward direction can the scattered
+wave interfere with the incident one and reduce it, so the forward
+amplitude alone fixes it:
+=====
+REP A lossless sphere absorbs nothing
+A lossless sphere absorbs nothing, so extinction equals scattering, term
+by term the circle property `|a_n|² = Re a_n`.
+=====
+REP The two columns agree to 12 digits
+The columns agree to 12 digits, as energy conservation demands. At
+`ka = 0.05` the total is 1.0006 times the Rayleigh value `(10/3)(ka)⁴`; at
+`ka = 100` it is 2.0081. A sphere with a shadow of `πa²` removes *twice*
+that power from the incident wave, the extinction paradox of Section
+3.2.2.
+=====
+REP `n_max = int(x + 4x^{1/3} + 2)`: 66
+`n_max = int(x + 4x^{1/3} + 2)`: 66 at `ka = 50`, 120 at `ka = 100`: one
+multipole per ray that hits the sphere, plus `4(ka)^{1/3}` for the grazing
+rays, whose band widens slowly with size.
+=====
+DELRANGE **Exercise 3.9.**|||### 3.2.2 The Three Regions
+=====
+REP Plotted against `ka` on logarithmic axes
+On logarithmic axes the normalized cross section rises with slope 4,
+overshoots near `ka = 1`, oscillates and settles on 1. The three parts have
+separate physical explanations (Ruck et al. 1970).
+=====
+REP When the sphere is much smaller than the wavelength
+For `ka ≪ 1` the incident field is nearly uniform across the sphere. A
+uniform electric field induces an electric dipole `p = 4πε₀a³E₀` as the
+charges cancel the field inside. A magnetic field is excluded by surface
+currents, which form a magnetic dipole `m = −2πa³H₀`, half as strong in
+radiated field.
+=====
+REP An oscillating dipole radiates
+An oscillating dipole radiates a far field proportional to `k²` times its
+moment. The electric dipole alone gives a backscattered amplitude
+`k²a³E₀/R` and `σ = 4πk⁴a⁶ = 4(ka)⁴ πa²`; the magnetic one half the
+amplitude, `(ka)⁴ πa²`. Straight back the two add in phase (forward they
+partly cancel), so the amplitude is `3/2` times the electric one:
+=====
+REP The total scattered power is easier
+The total power is easier: the two dipoles radiate orthogonal patterns,
+so their powers add. The electric dipole scatters `(8π/3)k⁴a⁶`, the
+magnetic a quarter of that, together `(10/3)(ka)⁴ πa²`.
+=====
+REP The key result is `σ ∝ k⁴ ∝ f⁴ ∝ λ⁻⁴`.
+The key result is `σ ∝ λ⁻⁴`: halve the frequency and a small object's
+echo falls by 12 dB. The same law makes the sky blue; blue light, about
+two-thirds the wavelength of red, is scattered about five times more
+strongly by air molecules. Raindrops are dielectric, with no magnetic
+dipole and a factor `|K|²`, `K = (ε − 1)/(ε + 2)` (about 0.93 for water at
+microwave frequencies), but obey the same `λ⁻⁴` law. Weather radars
+therefore work at S- and C-band, where rain is visible, while long-range
+L-band surveillance radars see through it.
+=====
+REP In the series, `b₁ ≈ −2a₁`
+In the series `b₁ ≈ −2a₁`: the dipole coefficients have opposite signs, so
+`a₁ − b₁ = 3a₁` adds them, with the electric twice the magnetic. The
+deviation from `9(ka)⁴` divided by `(ka)²` is −0.185 at all three sizes,
+so the exact series is `9(ka)⁴[1 − 0.185(ka)² + …]` and halving `ka`
+divides the error by 3.995. Up to `ka = 0.2` the Rayleigh law is good to
+1 %.
+=====
+REP Between `ka ≈ 0.5` and `ka ≈ 10` the curve oscillates.
+Between `ka ≈ 0.5` and `ka ≈ 10` two contributions interfere: the
+*specular* echo from the point nearest the radar, and a *creeping wave*
+that grazes the sphere at its shadow boundary, travels around the dark
+side, and leaves towards the radar from the far boundary. Relative to the
+specular point it has extra path `2a` (to the tangent plane through the
+centre and back) plus half the circumference `πa`, so the two come in and
+out of phase with period
+=====
+REP The creeping wave loses energy as it travels
+The creeping wave radiates energy away as it travels, so the oscillation
+dies as `ka` grows. The largest maximum comes first, at `ka = 1.028`, where
+the circumference is about one wavelength and the sphere acts like a
+resonant loop: the cross section reaches 3.655 times the shadow area.
+=====
+DEL The largest maximum comes first
+=====
+REP The peak, 5.63 dB above the optical value
+The peak, 5.63 dB above the optical value, is at `λ = 6.111a`. The maxima
+then come every 1.207 in `ka`, 1.2 % closer than 1.222. That is physics,
+not numerical error: the creeping wave is slightly slower than light, so
+its electrical path is a little longer than `(2 + π)a`. Each maximum is
+lower and each minimum higher than the one before, as the creeping wave
+weakens; at the first minimum, `ka = 1.744`, the two contributions nearly
+cancel and the sphere returns only 0.285 of its shadow area.
+=====
+REP For `ka ≫ 1` the creeping wave is negligible
+For `ka ≫ 1` only the specular point matters, and geometrical optics
+gives the cross section from its curvature. Rays hitting the sphere within
+`b` of the axis meet the surface `θ ≈ b/a` from the normal and leave at
+`2θ`, so the power on the disc `πb²` spreads over a solid angle
+`π(2b/a)² = 4πb²/a²`: `S_i a²/4` per steradian. An isotropic scatterer
+sends `σ S_i/(4π)`. Equating,
+=====
+REP For a general smooth surface with principal radii
+For a smooth surface with principal radii of curvature `ρ₁, ρ₂` at the
+specular point the same argument gives `σ = πρ₁ρ₂`. Flatter surfaces
+reflect more strongly; the flat plate, `ρ → ∞`, needs diffraction
+(Section 3.3).
+=====
+REP Total scattering in the optical region tends to
+Total scattering tends to `2πa²`, the *extinction paradox*. The sphere
+reflects the power on its shadow area, but the shadow itself is a wave
+effect: a diffracted wave cancels the incident wave behind the sphere,
+and by Babinet's principle it carries just as much power. It is confined
+to a forward cone of order `1/(ka)` radians, invisible in backscatter but
+exploited by forward-scatter radars.
+=====
+REP The ripple shrinks from 13 %
+The ripple shrinks from 13 % near `ka = 10` to 0.7 % near `ka = 50`, and at
+`ka = 100` the sphere is within 0.004 dB of `πa²`.
+=====
+DELRANGE **Exercise 3.13.**|||### 3.2.3 One Sphere, Many Frequencies
+=====
+REP A real calibration sphere has a fixed radius
+A real sphere has a fixed radius and a radar a fixed band; this section
+shows where on the normalized curve each band falls.
+=====
+REP `radar.sphere_rcs(radius, frequency)` multiplies
+`radar.sphere_rcs(radius, frequency)` multiplies the normalized curve by
+`πa²` at `ka = 2πaf/c`.
+=====
+DEL ```python
+def sphere_rcs
+=====
+REP The sphere is brightest in the resonance region
+The sphere is brightest in the resonance region, −9.42 dBsm at 477 MHz,
+almost 6 dB above its optical −15.03 dBsm. At 100 MHz it is 23 dB fainter,
+and halving the frequency again costs a factor of 15.9, the `λ⁻⁴` law short
+of 16 by the `(ka)²` correction. At 10 GHz it is 0.16 dB below `πa²`, still
+on a small ripple. The intuition that a longer wavelength "sees" a target
+better holds only down to the resonance.
+=====
+REP Radars are calibrated by measuring a target
+Radars are calibrated by measuring a target of known cross section. A
+sphere's RCS does not depend on aspect, so it can hang from a balloon or
+tumble in orbit. The question is its `ka` and how much its RCS changes
+across the band.
+=====
+REP At VHF the sphere is in the Rayleigh region
+At VHF the sphere is more than 10 dB below its shadow area and changes as
+`f⁴`; at UHF it is 5.4 dB above, at the resonance peak. At L-band it
+happens to sit near `πa²` at 1.3 GHz, but within ±10 % it is off by up to
+3 dB. From X-band upwards it is within 0.22 dB everywhere. The rule of
+thumb: a calibration sphere needs `ka` of at least 20, or the exact Mie
+value at the exact frequency.

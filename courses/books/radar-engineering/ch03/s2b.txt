@@ -1,0 +1,22 @@
+REP The key result is `σ ∝ λ⁻⁴`
+The key result is `σ ∝ λ⁻⁴`: halve the frequency and a small object's
+echo falls by 12 dB. The same law makes the sky blue. Raindrops are
+dielectric, with no magnetic dipole and a factor `|K|²`,
+`K = (ε − 1)/(ε + 2)` (about 0.93 for water at microwave frequencies),
+but obey the same law, which is why weather radars use S- and C-band while
+long-range L-band surveillance radars see through rain.
+=====
+REP The peak, 5.63 dB above the optical value
+The peak, 5.63 dB above the optical value, is at `λ = 6.111a`. The maxima
+then come every 1.207 in `ka`, 1.2 % closer than 1.222, because the
+creeping wave is slightly slower than light. Each maximum is lower and
+each minimum higher than the one before; at the first minimum,
+`ka = 1.744`, the two contributions nearly cancel, leaving 0.285 of the
+shadow area.
+=====
+REP At VHF the sphere is more than 10 dB below
+At VHF the sphere is more than 10 dB below its shadow area; at UHF it is
+at the resonance peak, 5.4 dB above. At L-band it happens to sit near `πa²`
+at 1.3 GHz, but within ±10 % it is off by up to 3 dB. From X-band upwards
+it is within 0.22 dB everywhere. A calibration sphere needs `ka` of at
+least 20, or the exact Mie value at the exact frequency.

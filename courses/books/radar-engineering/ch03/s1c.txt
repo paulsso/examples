@@ -1,0 +1,9 @@
+REP *Polarization.* The radar's electric field
+*Polarization.* A target can return the polarization it receives (HH,
+VV) or convert part of it (HV, VH). A sphere or a face-on plate returns no
+cross-polarized field in backscatter; a dihedral tilted at 45° converts H
+into V almost completely. This book uses co-polarized cross sections.
+=====
+REP Going from 3 GHz to 77 GHz adds 28.19 dB
+Going from 3 GHz to 77 GHz adds 28.19 dB, `20 log₁₀(77/3)`, because the
+plate is 659 times larger in square wavelengths.
