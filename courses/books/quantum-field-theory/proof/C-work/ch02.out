@@ -1,0 +1,165 @@
+
+--- Example 2.1: The Lagrangian density is a Lorentz scalar
+frame S : k = (2.236068, 2.000000),  k.x = -1.529180,  L = +0.12456726
+frame S': k = (3.563639, 3.420456),  k.x = -1.529180,  L = +0.12456726
+k.k in both frames: 1.000000000000, 1.000000000000
+
+--- Example 2.2: The first variation vanishes on solutions
+phi = cos(omega t - k x), k = 1.5, omega = sqrt(k^2 + M^2); Lagrangian mass m = 1
+    M     dS (gradient form)     (M^2 - m^2) * int eta phi
+  1.0     -0.0000000000          +0.0000000000
+  1.2     +0.2701543819          +0.2701543819
+
+--- Example 2.3: Phase and group velocity
+k = 2, m = 1: omega = 2.236068, v_phase = omega/k = 1.118034, v_group = k/omega = 0.894427
+d omega/dk by central difference: 0.894427;  v_phase * v_group = 1.000000
+pion, m = 139.57039 MeV: 1/m = hbar c/(m c^2) = 1.41382 fm; k = 2m is 279.14 MeV = 1.41461 fm^-1
+
+--- Example 2.4: The energy of a travelling wave
+phi = A cos(k x - omega t) on a ring L = 10, A = 0.5, k = 6 pi/L = 1.884956, omega = 2.133789
+  t = 0.0: H = int dx [pi^2/2 + (phi')^2/2 + m^2 phi^2/2] = 5.69132198
+  t = 0.7: H = int dx [pi^2/2 + (phi')^2/2 + m^2 phi^2/2] = 5.69132198
+  t = 2.3: H = int dx [pi^2/2 + (phi')^2/2 + m^2 phi^2/2] = 5.69132198
+  closed form A^2 omega^2 L/2 = 5.69132198
+
+--- Example 2.5: The stiffness matrix of a small ring
+K for N = 4, a = 0.5, m = 1 (phi'' = -K phi):
+    +9.0   -4.0   +0.0   -4.0
+    -4.0   +9.0   -4.0   +0.0
+    +0.0   -4.0   +9.0   -4.0
+    -4.0   +0.0   -4.0   +9.0
+eigenvalues omega^2: 1.000000  9.000000  9.000000  17.000000  ; 1 + 16 sin^2(ka/2): 1.000000  9.000000  9.000000  17.000000
+N = 2: eigenvalues 1.000000, 17.000000  (m^2 and m^2 + 4/a^2);  N = 1: 1.000000  (m^2)
+
+--- Example 2.6: The lattice Laplacian of a plane wave
+N = 20, a = 0.5, k = 6 pi/L = 1.884956
+  (lattice Laplacian of e^(ikx))/e^(ikx) = -3.29771798  at every site (spread < 1e-12)
+  -(2/a)^2 sin^2(ka/2)                  = -3.29771798
+  continuum -k^2                        = -3.55305758
+  relative difference -0.071865;  -(ka)^2/12 = -0.074022,  -(ka)^2/12 + (ka)^4/360 = -0.071830
+
+--- Example 2.7: All the modes of a ring
+N = 20, a = 0.5, m = 1: sqrt(eigenvalues of K) against the dispersion formula
+   j   k = 2 pi j/L   omega (eigen)   omega (formula)   sqrt(k^2 + m^2)
+   0     0.000000     1.00000000       1.00000000       1.00000000
+   2     1.256637     1.58992580       1.58992580       1.60596909
+   4     2.513274     2.55496850       2.55496850       2.70491161
+   6     3.769911     3.38705417       3.38705417       3.90028593
+   8     5.026548     3.93346361       3.93346361       5.12505486
+  10     6.283185     4.12310563       4.12310563       6.36226513
+max |eigen - formula| over all 20 modes < 1e-13
+
+--- Example 2.8: The a^2 convergence of one mode
+mode k = 6 pi/L = 1.884956; continuum omega = sqrt(k^2 + m^2) = 2.133789
+    N      a     omega_3 (eigen)   omega_3/omega - 1   -k^4 a^2/(24 omega^2)
+    20  0.500     2.07309382       -2.84450e-02          -2.88822e-02
+    40  0.250     2.11844075       -7.19318e-03          -7.22055e-03
+    80  0.125     2.12994136       -1.80343e-03          -1.80514e-03
+error ratios N = 20/40: 3.9544,  N = 40/80: 3.9886
+N = 80: error / leading term = 0.9991
+
+--- Example 2.9: The Brillouin zone is an ultraviolet cutoff
+    N      a     k_max = pi/a   omega_max (eigen)   sqrt(m^2 + 4/a^2)   sqrt(k_max^2 + m^2)
+    20  0.500      6.28319        4.123106           4.123106            6.362265
+    40  0.250     12.56637        8.062258           8.062258           12.606097
+    80  0.125     25.13274       16.031220          16.031220           25.152628
+group velocity |d omega/dk| at the zone edge (a = 0.125) < 1e-6
+pion with a = 0.1/m: a = 0.14138 fm, cutoff pi/a = 4384.7 MeV
+
+--- Example 2.10: A symmetry and a total derivative
+complex field, three on-shell waves: L(x) = +4.1770924147
+after phi -> e^(i 0.73) phi:            L(x) = +4.1770924147
+translation by b: dL/d(eps) = -1.36667573;  b^mu d_mu L = -1.36667573
+
+--- Example 2.11: The divergence of the U(1) current
+at a random event: j^mu = (+27.747844, -8.786086, -11.883210, -7.477973)
+  d_t j^0 = +1.22468041,  |d_mu j^mu| < 1e-6  (central differences, h = 1e-4)
+
+--- Example 2.12: Energy and momentum of a travelling wave
+phi = A cos(k x - omega t), A = 0.5, k = 1.884956, omega = 2.133789, ring L = 10, t = 0.4
+  E = int T^00 dx = 5.69132198   (A^2 omega^2 L/2 = 5.69132198)
+  P = int T^01 dx = 5.02762304   (A^2 omega k L/2 = 5.02762304)
+  P/E = 0.883384 = k/omega = 0.883384;  int T^10 dx = 5.02762304
+
+--- Example 2.13: Symmetry and trace of the scalar tensor
+real field, four on-shell waves, at a random event: phi = -0.267402, d phi.d phi = +18.770747
+  max |T - T^T| < 1e-14
+  trace g_mu nu T^mu nu = -18.62773932;  -d phi.d phi + 2 m^2 phi^2 = -18.62773932
+
+--- Example 2.14: The charge of a Gaussian packet
+phi = exp(-x^2/2 + 2ix), phi' = -i omega0 phi, omega0 = sqrt 5; N = 256, a = 0.1
+  Q = a sum i(phi* phi' - phi phi'*) = 7.926655
+  2 omega0 sqrt(pi)                  = 7.926655
+  a sum |phi|^2 = 1.7724538509,  sqrt(pi) = 1.7724538509
+
+--- Example 2.15: Charges of both signs
+  phi ~ e^(-i omega t), omega = +sqrt 5 : Q = +7.926655
+  phi ~ e^(+i omega t)                  : Q = -7.926655
+  real part of the packet (real field)  : Q = +0.000000
+  e^(-i sqrt5 t) at x = -5 plus e^(+i sqrt2 t) at x = +5: Q = +2.913398  (2 sqrt(pi)(sqrt5 - sqrt2) = 2.913398)
+
+--- Example 2.16: The energy of the lattice packet
+H = a sum [ |phi'|^2 + |phi_{j+1} - phi_j|^2/a^2 + m^2|phi|^2 + (lambda/4)|phi|^4 ], lambda = 1
+  lattice_field_energy                     = 18.881742
+  closed form with lattice gradient term   = 18.881742
+  continuum: gradient term sqrt(pi)(k0^2 + 1/2) = 7.976042, H = 18.924094
+  lattice gradient term sqrt(pi)(2/a^2)(1 - cos(k0 a) e^(-a^2/4)) = 7.933691
+
+--- Example 2.17: Kick and drift each conserve the charge
+random complex state, 32 sites, dt = 0.05: Q = +0.822889, E = 1609.980563
+  kick  v -> v + dt F(phi):  |dQ|/Q < 1e-13
+  drift phi -> phi + dt v:   |dQ|/Q < 1e-13
+  one full leapfrog step:    |dQ|/Q < 1e-13,  dE/E = -1.22e-01
+
+--- Example 2.18: Exact charge, wobbling energy
+complex phi^4: N = 256, a = 0.1, m = 1, lambda = 1.0, packet k0 = 2, t = 0..20
+  dt = 0.02: max |Q(t) - Q(0)|/Q(0) < 1e-13,  max |E(t) - E(0)|/E(0) = 1.5303e-04
+  dt = 0.01: max |Q(t) - Q(0)|/Q(0) < 1e-13,  max |E(t) - E(0)|/E(0) = 3.8338e-05
+  energy-error ratio dt = 0.02 vs 0.01: 3.992
+
+--- Example 2.19: Leapfrog solves a modified dispersion relation
+lambda = 0, dt = 0.02, t = 20; the packet's central mode k0 = 2:
+  continuum   omega = sqrt(k0^2 + m^2)                 = 2.236068
+  lattice     omega = sqrt(m^2 + (2/a)^2 sin^2(k0 a/2)) = 2.233089
+  leapfrog    theta/dt, cos theta = 1 - dt^2 omega^2/2  = 2.233274
+  max |phi - leapfrog closed form| < 1e-10
+  max |phi - exact lattice solution| = 4.62e-03 (phase error)
+  energy        E: max |E(t) - E(0)|/E(0)      = 1.15e-04
+  shadow energy  : max |H~(t) - H~(0)|/H~(0)   < 1e-13
+
+--- Example 2.20: The CFL bound
+a = 0.1, m = 1: omega_max = sqrt(m^2 + 4/a^2) = 20.0250, stable for dt < 2/omega_max = 0.09988
+  single-site kick, 400 steps: dt = 0.0995 -> max|phi| = 0.2448;  dt = 0.1005 -> 5.421e+36
+  growth per step at dt = 0.1005: measured 1.25055, predicted |c| + sqrt(c^2 - 1) = 1.25056 (c = -1.025100)
+
+--- Example 2.21: The canonical Maxwell tensor
+uniform E = x^, B = y^; gauge A0 = -E.x, A = B x x/2
+  canonical: T00 = +0.000, T03 = +0.500, T30 = +0.000, max|T - T^T| = 0.500
+  after A -> A + d(0.7 t x): T00 = +0.700, T03 = +0.500, T30 = +0.700
+  fields from F: E = (1, 0, 0), B = (0, 1, 0);  (E^2 + B^2)/2 = 1.000
+
+--- Example 2.22: The Belinfante tensor
+  Belinfante: T00 = +1.000, T03 = +1.000, T30 = +1.000, max|T - T^T| = 0.000, trace = +0.000
+  after the gauge change: max |T_B change| < 1e-14
+  T00(Belinfante) - T00(canonical) = 1.000;  -div(A0 E) = 1.000
+  random gradient (seed 2): T00 = (E^2 + B^2)/2, T0i = (E x B)_i, traceless, symmetric: True
+
+--- Example 2.23: Angular momentum needs a symmetric tensor
+d_mu M^{mu nu rho} for the uniform crossed fields (nonzero entries):
+  canonical : (nu,rho) = (0,3): +0.500; (nu,rho) = (3,0): -0.500
+  Belinfante: all zero
+
+--- Exercise answers
+  d = 4: [phi] = 1, [lambda] = 0
+  d = 2: [phi] = 0, [lambda] = 2
+  standing wave A cos(kx) cos(omega t): H = 2.84566099, 2.84566099; A^2 omega^2 L/4 = 2.84566099
+  fixed ends, N = 9, a = 1: lowest omega = 1.047801, highest = 2.214072
+  N = 160: omega_3/omega - 1 = -4.5118e-04 (errs[N=80]/4 = -4.5086e-04)
+  lattice group velocity at k = 6 pi/L, a = 0.5: 0.780492 (continuum k/omega = 0.883384)
+  packet with k0 = 0: Q = 3.544908 (2 m sqrt(pi) = 3.544908)
+  a = 0.1: omega_max = 20.0250, dt < 0.09988;  a = 0.05: dt < 0.049984
+  dt = 0.005: max |dE/E| = 9.587e-06 (prediction from dt = 0.01: 9.584e-06)
+  lambda = 0 phase error at t = 20: dt = 0.02 -> 4.624e-03, dt = 0.01 -> 1.156e-03, ratio 4.001
+  T00 difference = -div(A0 E) = 1.000
+
+Chapter 2 examples: 98 checks passed, 0 failed

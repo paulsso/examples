@@ -1,0 +1,165 @@
+11:## 2.1 The Wave Function and the Born Rule
+15:### 2.1.1 Probability from the Wave Function
+122:### 2.1.2 Phase: What Can and Cannot Be Measured
+220:## 2.2 The Schrödinger Equation
+224:### 2.2.1 From Plane Waves to a Wave Equation
+313:### 2.2.2 Linearity and Superposition
+387:### 2.2.3 Stationary States
+508:## 2.3 The Free Gaussian Wave Packet
+512:### 2.3.1 Solving the Free Particle in Fourier Space
+641:### 2.3.2 Spreading, Chirp and the Classical Limit
+726:## 2.4 Probability Current and the Grid
+730:### 2.4.1 The Continuity Equation
+842:### 2.4.2 Exact and Naive Propagation
+11:## 4.1 The Infinite Square Well
+15:### 4.1.1 Standing Waves Between Hard Walls
+119:### 4.1.2 Electrons in Nanometre Boxes
+189:## 4.2 The Finite Square Well
+193:### 4.2.1 Inside, Outside and the Matching Conditions
+303:### 4.2.2 The Dimensionless Problem and Its Graphical Solution
+407:### 4.2.3 Root Finding and the Spectrum
+504:## 4.3 The Delta-Function Well
+508:### 4.3.1 The Limit of a Narrow, Deep Well
+611:### 4.3.2 The Delta Well on a Grid
+689:## 4.4 Finite Differences for Bound States
+700:### 4.4.1 The Grid Hamiltonian in a Box
+795:### 4.4.2 Convergence and the Edge of a Step
+883:### 4.4.3 The Box Around the Well
+11:## 6.1 Unbound States and Probability Current
+15:### 6.1.1 Plane Waves That Cannot Be Normalized
+104:### 6.1.2 The Continuity Equation and R + T = 1
+184:## 6.2 The Potential Step
+188:### 6.2.1 Above the Step: Partial Reflection
+293:### 6.2.2 Below the Step: Total Reflection and Penetration
+373:## 6.3 The Rectangular Barrier
+377:### 6.3.1 Tunnelling Below the Top
+511:### 6.3.2 Above the Top: Transmission Resonances
+579:## 6.4 Transfer Matrices, WKB and Resonant Tunnelling
+583:### 6.4.1 Transfer Matrices for Any Staircase
+692:### 6.4.2 The WKB Approximation
+792:### 6.4.3 Resonant Tunnelling Through Two Barriers
+11:## 3.1 Observables Are Hermitian Operators
+15:### 3.1.1 Operators and Expectation Values
+134:### 3.1.2 The Measurement Postulate
+245:## 3.2 Momentum and Momentum Space
+249:### 3.2.1 The Momentum Operator
+336:### 3.2.2 Momentum Space
+433:### 3.2.3 A State with Corners: the Box Ground State
+510:## 3.3 Commutators and the Uncertainty Principle
+514:### 3.3.1 Commutators
+627:### 3.3.2 Robertson's Inequality
+728:### 3.3.3 The Uncertainty Product in Motion and in a Box
+821:## 3.4 Uncertainty on a Computer, and What It Means
+825:### 3.4.1 Two Estimates of the Momentum Spread
+915:### 3.4.2 The Commutator on a Grid
+989:### 3.4.3 What the Uncertainty Principle Says
+11:## 1.1 Blackbody Radiation and the Ultraviolet Catastrophe
+17:### 1.1.1 Cavity Modes and Equipartition
+137:### 1.1.2 Planck's Quantum Hypothesis
+254:### 1.1.3 Wien's Law and the Stefan–Boltzmann Law
+364:## 1.2 Light Comes in Quanta: Photons
+368:### 1.2.1 The Photoelectric Effect
+479:### 1.2.2 Energy, Number and Momentum of Photons
+569:## 1.3 Matter Waves
+573:### 1.3.1 The de Broglie Hypothesis
+678:### 1.3.2 Diffraction and the Matter Wave
+759:## 1.4 Interference and the Meaning of the Wave
+763:### 1.4.1 The Two-Slit Pattern
+861:### 1.4.2 One Particle at a Time
+9:## 5.1 From a Parabola to a Ladder
+13:### 5.1.1 Why the Oscillator Is Everywhere
+96:### 5.1.2 Ladder Operators
+177:### 5.1.3 Zero-Point Energy
+247:## 5.2 Hermite Functions and the Number-Basis Matrices
+251:### 5.2.1 The Eigenfunctions
+363:### 5.2.2 Position and Momentum as Matrices
+464:### 5.2.3 Truncation and the Commutator
+552:## 5.3 Coherent States
+556:### 5.3.1 Eigenstates of the Lowering Operator
+652:### 5.3.2 Motion Without Spreading
+781:## 5.4 The Oscillator on a Grid
+785:### 5.4.1 The Finite-Difference Levels
+872:### 5.4.2 Not Variational, and What Comes Next
+11:## 7.1 Kets, Bras and Bases
+15:### 7.1.1 States as Vectors
+133:### 7.1.2 Completeness and Change of Basis
+248:## 7.2 Hermitian Operators and the Spectral Theorem
+252:### 7.2.1 Hermitian Operators
+356:### 7.2.2 The Spectral Theorem and Functions of Operators
+453:## 7.3 Time Evolution and Unitary Operators
+457:### 7.3.1 Unitary Operators and the Propagator
+564:### 7.3.2 Dynamics in the Energy Basis
+635:## 7.4 The Driven Two-Level System
+639:### 7.4.1 Rabi Oscillations
+776:### 7.4.2 Avoided Crossings
+872:### 7.4.3 Eigenvectors Have No Phase
+11:## 12.1 Identical Particles
+15:### 12.1.1 The Exchange Operator
+115:### 12.1.2 Slater Determinants and Pauli Exclusion
+206:## 12.2 The Exchange "Force"
+210:### 12.2.1 Two Particles in a Box
+317:### 12.2.2 Overlap, Spin and Hund's Rule
+435:## 12.3 Entanglement
+439:### 12.3.1 Tensor Products
+508:### 12.3.2 The Schmidt Decomposition
+607:### 12.3.3 Density Matrices and the Partial Trace
+681:## 12.4 EPR, Bell and No Signaling
+685:### 12.4.1 Perfect Anticorrelation and the EPR Argument
+767:### 12.4.2 Bell's Theorem and the CHSH Inequality
+900:### 12.4.3 No Signaling
+11:## 10.1 Scales and the Radial Equation
+15:### 10.1.1 Atomic Units
+94:### 10.1.2 The Radial Equation for the Coulomb Potential
+171:## 10.2 The Spectrum and the Wave Functions
+175:### 10.2.1 Why the Series Must Terminate
+274:### 10.2.2 The Radial Functions
+377:### 10.2.3 Accidental Degeneracy
+458:## 10.3 Real Atoms: Reduced Mass and Spectral Lines
+462:### 10.3.1 The Reduced Mass
+530:### 10.3.2 Lines in Vacuum and in Air
+636:## 10.4 Computing Hydrogen on a Grid
+640:### 10.4.1 The Logarithmic Grid
+748:### 10.4.2 Convergence, Richardson and the Hard Sphere
+859:### 10.4.3 Where Intuition Fails: The Cusp on a Uniform Grid
+11:## 11.1 Non-Degenerate Perturbation Theory
+15:### 11.1.1 Expanding in a Small Parameter
+139:### 11.1.2 Second Order and the Recursion
+248:## 11.2 The Anharmonic Oscillator and Asymptotic Series
+252:### 11.2.1 The Quartic Perturbation by Hand
+357:### 11.2.2 A Series with Zero Radius of Convergence
+443:## 11.3 Degenerate Perturbation Theory
+447:### 11.3.1 When the Denominators Vanish
+542:### 11.3.2 The Linear Stark Effect in Hydrogen
+642:## 11.4 The Variational Principle
+646:### 11.4.1 An Upper Bound from Any Trial State
+759:### 11.4.2 Good Energy, Poor Wave Function
+822:### 11.4.3 Helium: From Perturbation Theory to Experiment
+11:## 9.1 The Angular-Momentum Algebra
+15:### 9.1.1 Orbital Angular Momentum and Its Commutators
+116:### 9.1.2 Ladder Operators and the Spectrum
+206:### 9.1.3 Matrices for Any j
+299:## 9.2 Orbital Angular Momentum and the Spherical Harmonics
+303:### 9.2.1 Angular Momentum as a Differential Operator
+389:### 9.2.2 The Spherical Harmonics
+494:### 9.2.3 Orthonormality by Exact Quadrature
+560:## 9.3 Central Potentials and the Radial Equation
+564:### 9.3.1 Separating the Schrödinger Equation
+675:### 9.3.2 The Centrifugal Barrier
+744:### 9.3.3 The Isotropic Oscillator
+837:## 9.4 The Vector Model and Its Limits
+841:### 9.4.1 The Cone That Never Closes
+938:### 9.4.2 Uncertainty for Rotations
+11:## 8.1 Stern–Gerlach and the Two-State Space
+15:### 8.1.1 The Stern–Gerlach Experiment
+111:### 8.1.2 Spinors and the Pauli Matrices
+247:## 8.2 The Pauli Algebra
+251:### 8.2.1 Products, Commutators and Anticommutators
+359:### 8.2.2 Vectors Dotted into σ
+439:## 8.3 The Bloch Sphere and Measurement
+443:### 8.3.1 Every Spinor Points Somewhere
+550:### 8.3.2 Measuring Along an Arbitrary Axis
+665:### 8.3.3 Sequential Stern–Gerlach Experiments
+757:## 8.4 Spin in a Magnetic Field
+761:### 8.4.1 Larmor Precession
+859:### 8.4.2 Rotations of Spinors
+919:### 8.4.3 The 4π Story and Laboratory Frequencies

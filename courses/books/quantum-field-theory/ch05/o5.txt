@@ -1,0 +1,246 @@
+
+--- Example 5.1: The mass dimension of a coupling
+d = spacetime dimension; [phi] = (d - 2)/2; coupling of phi^n has [g_n] = d - n (d - 2)/2
+   d   [phi]   [g_3]   [g_4]   [g_6]
+   2       0       2       2       2
+   3     1/2     3/2       1       0
+   4       1       1       0      -2
+   6       2       0      -2      -6
+
+--- Example 5.2: The interaction picture for one anharmonic mode
+omega = 1.0, lam = 1.0, t = 0.7, 60 number states
+  max |x_I(t) - (x cos wt + p sin wt / w)| = 1.2e-14   (x_I is the free field)
+  i dU_I/dt - H_I(t) U_I by central differences, relative residual:
+    h = 2e-4: 1.86e-05   h = 1e-4: 4.64e-06   ratio 4.000
+
+--- Example 5.3: Dyson series for a mode driven by a source
+J(t) = 0.5 exp(-t^2/2), omega = 1; <0|U_I(+10, -10)|0> by integrating the Schrodinger equation:
+  exact (numerical)      +0.8409997735 +0.2044080299i
+  second-order term A    -0.1444659187 +0.2384302735i
+  1 + A                  +0.8555340813 +0.2384302735i
+  1 + A + A^2/2          +0.8375447844 +0.2039852250i
+  exp(A)                 +0.8409997735 +0.2044080299i
+  |amplitude|^2 = 0.7490632617; exp(-|J(omega)|^2/(2 omega)) = 0.7490632617
+
+--- Example 5.4: Forgetting the time ordering
+second order with T:     -0.1444659187 +0.2384302735i
+second order without T:  -0.1444659187 +0.0000000000i
+difference: +0.0e+00 +0.2384302735i  (the commutator term)
+
+--- Example 5.5: Imaginary time projects onto the interacting vacuum
+lam = 1: E_Omega = 0.5277361273, |<Omega|0>|^2 = 0.9986654370
+  tau    1 - |<Omega|psi(tau)>|^2
+  0.0    1.335e-03
+  1.0    1.192e-05
+  2.0    1.211e-07
+  3.0    1.230e-09
+  predicted factor per unit tau: exp(2(E_2 - E_0)) = 98.4
+
+--- Example 5.6: The denominator carries the vacuum energy
+<0|U_I(T,-T)|0> with T -> T(1 - i eps), eps = 0.1; estimate (i/2T') ln<0|U|0>:
+  T =  1: 0.02743603 -7.72e-04i
+  T =  5: 0.02774037 -1.40e-04i
+  T = 20: 0.02773943 -3.31e-05i
+  T = 40: 0.02773778 -1.65e-05i
+exact E_Omega - omega/2 = 0.02773613
+
+--- Example 5.7: Normal ordering sets the zero
+omega = 1: <0|x^2|0> = 0.5000   <0|:x^2:|0> = 0.0000
+           <0|x^4|0> = 0.7500   <0|:x^4:|0> = 0.0000
+x^4 = :x^4: + 6 G(0) :x^2: + 3 G(0)^2, G(0) = 1/(2 omega): max deviation 4.5e-13
+
+--- Example 5.8: The contraction is the Feynman propagator
+  t      <0|T x(t) x(0)|0> (matrices)   e^{-i|t|}/2              k0 integral, eps = 1e-3
+  -2.5   -0.400572 -0.299236i   -0.400572 -0.299236i   -0.399922 -0.299062i
+  -0.4   +0.460530 -0.194709i   +0.460530 -0.194709i   +0.460536 -0.194440i
+  +0.0   +0.500000 +0.000000i   +0.500000 +0.000000i   +0.500000 +0.000250i
+  +1.0   +0.270151 -0.420735i   +0.270151 -0.420735i   +0.270226 -0.420390i
+  +3.0   -0.494996 -0.070560i   -0.494996 -0.070560i   -0.494219 -0.070701i
+
+--- Example 5.9: Four fields: three pairings
+times [0.3, -1.1, 2.0, 0.7]
+  <0|T x x x x|0> by matrices: -0.6942463791 +0.0685466438i
+  pairing (12)(34): -0.2260180355 -0.1068449701i
+  pairing (13)(24): -0.2341141718 +0.0876958069i
+  pairing (14)(23): -0.2341141718 +0.0876958069i
+  sum of the three:       -0.6942463791 +0.0685466438i
+
+--- Example 5.10: Wick's theorem as an operator identity
+six fields: 15 pairings; matrices -0.4469369586 +1.0137805604i, Wick sum -0.4469369586 +1.0137805604i
+<2|T x x x x|0>: matrices +0.1796495424 -0.2358974822i, six single-contraction terms +0.1796495424 -0.2358974822i
+
+--- Example 5.11: Counting the contractions
+  n   E   contractions   (4n + E - 1)!!   diagrams
+  1   0              3                3          1
+  1   2             15               15          2
+  1   4            105              105         10
+  2   0            105              105          3
+  2   2            945              945          7
+  3   0          10395            10395          7
+  2   4          10395            10395         44
+
+--- Example 5.12: Gaussian moments are Wick's theorem on one point
+  2j   <x^2j>_0 (quadrature)   (2j - 1)!!
+   2               1.00000000            1
+   4               3.00000000            3
+   6              15.00000000           15
+   8             105.00000000          105
+  10             945.00000000          945
+  12           10395.00000000        10395
+
+--- Example 5.13: The first-order two-point function
+<phi(x1) phi(x2) phi(z)^4>: 15 contractions
+  12 contractions  1/S =  1/2  connected     e0-v0 e1-v0 v0-v0
+   3 contractions  1/S =  1/8  disconnected  e0-e1 v0-v0 v0-v0
+
+--- Example 5.14: A tadpole in one dimension of time
+omega = 1.0: d<x^2>/d lam at 0: diagram -0.06250000, exact diagonalization -0.06250001, -1/(16 omega^4) = -0.06250000
+omega = 2.0: d<x^2>/d lam at 0: diagram -0.00390625, exact diagonalization -0.00390625, -1/(16 omega^4) = -0.00390625
+
+--- Example 5.15: Loops are momenta that conservation leaves free
+  diagram                                       V  I_int  I - V + 1  rank count
+  v0-v0 v0-v0                                   1      2          2           2
+  v0-v0 v0-v1 v0-v1 v1-v1                       2      4          3           3
+  v0-v1 v0-v1 v0-v1 v0-v1                       2      4          3           3
+  e0-v0 e1-v0 v0-v0                             1      1          1           1
+  e0-v0 e1-v0 v0-v1 v0-v1 v1-v1                 2      3          2           2
+  e0-v0 e1-v1 v0-v0 v0-v1 v1-v1                 2      3          2           2
+  e0-v0 e1-v1 v0-v1 v0-v1 v0-v1                 2      3          2           2
+  e0-v0 e1-v0 e2-v0 e3-v0                       1      0          0           0
+  e0-v0 e1-v0 e2-v0 e3-v1 v0-v1 v1-v1           2      2          1           1
+
+--- Example 5.16: Symmetry factors of the figure-eight and the tadpole
+  figure-eight:  3 of the contractions; S = 4!/count = 8
+  tadpole     : 12 of the contractions; S = 4!/count = 2
+
+--- Example 5.17: Symmetry factors as graph symmetries
+  n  E  diagrams  S from counting = S from symmetries
+  1  0         1    1 of 1 agree
+  2  0         3    3 of 3 agree
+  3  0         7    7 of 7 agree
+  1  2         2    2 of 2 agree
+  2  2         7    7 of 7 agree
+  1  4        10   10 of 10 agree
+  2  4        44   44 of 44 agree
+
+--- Example 5.18: The order-lam^2 corrections to the propagator
+<phi(x1) phi(x2)> at order lam^2: 945 contractions, 7 diagrams; the connected ones:
+  288 contractions  1/S = 1/4  e0-v0 e1-v0 v0-v1 v0-v1 v1-v1
+  288 contractions  1/S = 1/4  e0-v0 e1-v1 v0-v0 v0-v1 v1-v1
+  192 contractions  1/S = 1/6  e0-v0 e1-v1 v0-v1 v0-v1 v0-v1
+
+--- Example 5.19: Bubbles factor out
+order lam^2 of <phi phi (phi^4)^2>, weights summed over all 7 diagrams:
+  all diagrams: 105/128 = <x^10>_0/(4!^2 2!) = 105/128
+  bubble-free x vacuum: 2/3*1 + 1/2*1/8 + 1*35/384 = 105/128
+
+--- Example 5.20: The denominator removes the bubbles
+<x^2>_lam = 1 -1/2 lam + 2/3 lam^2 -11/8 lam^3 + ...  (ratio of the two series)
+  connected diagrams: order 1: 1/2, order 2: 2/3, order 3: 11/8 (10 diagrams)
+  lam = 0.01: quadrature 0.995065328205, series to lam^3 0.995065291667, difference +3.7e-08
+  lam = 0.05: quadrature 0.976515039742, series to lam^3 0.976494791667, difference +2.0e-05
+
+--- Example 5.21: ln Z keeps the connected bubbles
+Z = 1 -1/8 lam + 35/384 lam^2 + ...;  ln Z = -1/8 lam + 1/12 lam^2 + ...
+  c_2 - c_1^2/2 = 35/384 - 1/128 = 1/12
+  connected two-vertex bubbles: 1/16 + 1/48 = 1/12
+  the disconnected pair 1/128 = (1/8)^2/2!
+
+--- Example 5.22: The vacuum energy of the anharmonic mode from its bubbles
+omega = 1, H = H0 + (lam/4!) x^4:  E_Omega = 1/2 + e1 lam + e2 lam^2 + ...
+  e1: figure-eight (1/8) G(0)^2 = 1/32 = 0.03125000;  diagonalization 0.03125000
+  e2: -[(1/16) G(0)^2 int G^2 + (1/48) int G^4] = -7/1536 = -0.00455729;  diagonalization -0.00455729
+  as g = lam/24: E = 1/2 + (3/4) g -2.6250 g^2
+
+--- Example 5.23: The coefficients from Gaussian moments
+zero-dimensional phi^4: Z(lam) = int dx exp(-x^2/2 - lam x^4/4!)/sqrt(2 pi) = sum c_n lam^n
+  c_0..c_3 = 1, -1/8, 35/384, -385/3072
+  c_1 = -0.1250000000;  (-1)^n <x^4>/(4!^n n!) with the moment by quadrature: -0.1250000000
+  c_2 = +0.0911458333;  (-1)^n <x^8>/(4!^n n!) with the moment by quadrature: +0.0911458333
+  c_3 = -0.1253255208;  (-1)^n <x^12>/(4!^n n!) with the moment by quadrature: -0.1253255208
+
+--- Example 5.24: The coefficients count diagrams
+  n = 1: 1 vacuum diagrams (1 connected), sum of 1/S = 1/8, |c_1| = 1/8
+  n = 2: 3 vacuum diagrams (2 connected), sum of 1/S = 35/384, |c_2| = 35/384
+  n = 3: 7 vacuum diagrams (4 connected), sum of 1/S = 385/3072, |c_3| = 385/3072
+  the n = 3 diagrams:
+    1/S =  1/24  connected     v0-v0 v0-v1 v0-v2 v1-v2 v1-v2 v1-v2
+    1/S =  1/32  connected     v0-v0 v0-v1 v0-v1 v1-v2 v1-v2 v2-v2
+    1/S =  1/48  connected     v0-v0 v0-v1 v0-v2 v1-v1 v1-v2 v2-v2
+    1/S =  1/48  connected     v0-v1 v0-v1 v0-v2 v0-v2 v1-v2 v1-v2
+    1/S = 1/128  disconnected  v0-v0 v0-v0 v1-v1 v1-v2 v1-v2 v2-v2
+    1/S = 1/384  disconnected  v0-v0 v0-v0 v1-v2 v1-v2 v1-v2 v1-v2
+    1/S = 1/3072  disconnected  v0-v0 v0-v0 v1-v1 v1-v1 v2-v2 v2-v2
+
+--- Example 5.25: The exact integral
+Z(0.1) = 0.9883063981 (quadrature), 0.9883063981 (Bessel K_1/4)
+Z(1.0) = 0.9189189059 (quadrature), 0.9189189059 (Bessel K_1/4)
+
+--- Example 5.26: Factorial growth
+   n   |c_n|            (2/3)^n n!/(sqrt2 pi n)   ratio   |c_n/c_(n-1)|   2n/3
+   5   6.852108e-01     7.113610e-01              0.9632     2.6917        3.333
+  10   1.390097e+03     1.416399e+03              0.9814     6.0125        6.667
+  20   8.157055e+12     8.233881e+12              0.9907    12.6729       13.333
+  30   1.031388e+25     1.037854e+25              0.9938    19.3375       20.000
+
+--- Example 5.27: Negative coupling: the integral runs away
+lam = -0.1: exponent -x^2/2 + |lam| x^4/24 has its minimum at x = sqrt(6/|lam|) = 7.7460
+  integrand there = 3.0590e-07 = exp(-3/(2|lam|)) = 3.0590e-07
+  int from -6.000 to 6.000, / sqrt(2 pi) = 1.0135720676e+00
+  int from -7.746 to 7.746, / sqrt(2 pi) = 1.0135733939e+00
+  int from -10.000 to 10.000, / sqrt(2 pi) = 1.0136058556e+00
+  int from -12.000 to 12.000, / sqrt(2 pi) = 8.7190966262e+04
+  int from -14.000 to 14.000, / sqrt(2 pi) = 2.2882134585e+25
+  series at lam = -0.1 summed to its smallest term, S_14 = 1.0135733800e+00; difference from the inner integral +1.4e-08
+
+--- Example 5.28: Better, then worse
+partial sums at lam = 0.1: |S_N - Z|
+  N =  1: 8.06e-04
+  N =  2: 1.05e-04
+  N =  5: 1.66e-06
+  N = 10: 5.44e-08
+  N = 15: 2.18e-08
+  N = 20: 4.61e-08
+  N = 25: 3.40e-07
+  N = 30: 6.83e-06
+
+--- Example 5.29: The smallest term
+smallest term at n* = 15: 4.425e-08; large-order estimate e^(-3/(2 lam))/sqrt(pi n*) = 4.456e-08
+  ratio 0.9931;  neighbours: n = 14: 4.737e-08, n = 16: 4.429e-08
+best partial sum S_(n*-1) = S_14: error 2.25e-08;  S_15: error 2.18e-08
+
+--- Example 5.30: Strong coupling
+  lam    Z(lam)        n*   smallest term   best |S_N - Z|   at N   relative
+  0.05   0.99396361   30   9.606e-15       4.441e-15        29    4.5e-15
+  0.10   0.98830640   15   4.425e-08       2.177e-08        15    2.2e-08
+  0.20   0.97791537    8   1.107e-04       5.521e-05         7    5.6e-05
+  0.50   0.95192637    3   1.567e-02       7.306e-03         3    7.7e-03
+  1.00   0.91891891    2   9.115e-02       4.392e-02         1    4.8e-02
+at lam = 1: S_1 = 1 - 1/8 = 0.875, Z = 0.9189, error 0.0439 = 4.8% of Z
+
+--- Exercise answers
+[lam] in d = 3 for phi^4: 1; phi^6: 0;  phi^3 in d = 6: 0
+orderings of 3 times: 6
+Wick expansion of four fields: 1 + 6 + 3 = 10 terms
+19!! = 654729075
+four-point at lam^2: 11!! = 10395 = <x^12>_0 = 10395.0000
+sunset: 192 contractions, S = 1152/192 = 6
+double scoop and chain: 288 contractions each, S = 4
+c_3 = -385/3072, W_3 = -11/96, connected: 1/48 + 1/48 + 1/32 + 1/24 = 11/96
+four-point at lam^2: 7 connected diagrams, 3 fish with S = 2
+c_4 = 25025/98304 = 0.254567
+|c_10| = 1390.1, estimate 1416.4, ratio 0.9814
+lam = 0.2: n* = 8, smallest term 1.107e-04, error of S_(n*-1) = 5.521e-05, e^(-3/(2lam))/sqrt(pi n*) = 1.103e-04, Z = 0.977915
+lam = 2.0: n* = 1, smallest term 2.500e-01, error of S_(n*-1) = 1.278e-01, e^(-3/(2lam))/sqrt(pi n*) = 2.665e-01, Z = 0.872184
+source: J(omega) = 0.7602, Nbar = 0.2889, P(0) = 0.7491, P(1) = 0.2164
+T = 80: phase of <0|U|0> = -4.438 rad; principal-branch estimate -0.01114414
+T = 80: 0.02773695 -8.26e-06i; predicted 0.02773695 -8.26e-06i;  ln|<Omega|0>|^2 = -0.0013355
+27!! = 213458046676875 = 2.13e+14; at 1e9 per second: 2.5 days
+<x^2> coefficient of lam^4: 34/9 = 3.7778
+  lam = 0.01: (quadrature - series to lam^3)/lam^4 = 3.65
+  lam = 0.05: (quadrature - series to lam^3)/lam^4 = 3.24
+omega = 2: e1 = 0.00781250 (1/128 = 0.00781250), e2 = -1.4242e-04 (-7/(1536*32) = -1.4242e-04)
+lam = 0.1: S_N - Z alternates in sign for N = 0..30: True; |S_N - Z| <= next term: True
+<x^2> coefficient of lam^3: -11/8
+
+Chapter 5 examples: 196 checks passed, 0 failed

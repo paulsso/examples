@@ -6,7 +6,7 @@ findings and fix logs. It is on the never-merged `book-work-notes` branch.
 Update the status table at every milestone, then commit and push this
 branch.
 
-## Status (last updated: PRs #23 quantum courses, #24 radar, #25 QM book MERGED by the user; AQM book proofreading and QFT book writing in progress)
+## Status (last updated: #23–#26 merged; QFT book PR #27 open, awaiting merge go-ahead; QFD book proofreading; radar book starting)
 
 | Item | Branch / PR | State |
 |---|---|---|
@@ -116,8 +116,8 @@ proofreading.
 - Worktree: `~/Projects/examples-wt/books` (branch `book-quantum-mechanics`, based on `course-radar-engineering`). Writers' scratch: `~/scratch/qc/books/<course>/chNN/`.
 - quantum-mechanics book: **done, merged (PR #25)** (proofread; 149,296 words, 331 pp; all checks pass). Needs the user's merge go-ahead (after #23, #24).
 - advanced-quantum-mechanics book: **done, merged (PR #26)**.
-- quantum-field-dynamics book: worktree `~/Projects/examples-wt/books-qfd` (branch `book-quantum-field-dynamics`, based on the QFT book branch); parameters `books/quantum-field-dynamics.md`; 13 writers launched. Commit with `BOOK_WT=~/Projects/examples-wt/books-qfd bash books/commit_chapter.sh quantum-field-dynamics N`.
-- quantum-field-theory book: all 13 parts committed on `book-quantum-field-theory` (Intro linked); full verify passed (148,549 words, 326 pp); proofread + cross-reviewed; `books/quantum-field-theory/proof/decisions.md` written; **apply phase running** (A 00–04, B 05–08, C 09–12). Then commit ranges, re-verify, PR.
+- quantum-field-dynamics book: all 13 parts committed on `book-quantum-field-dynamics` (worktree `~/Projects/examples-wt/books-qfd`, based on the QFT branch; Intro linked); full verify passed (148,470 words, 324 pp, strict build, 40 tests). **Proofreading running** (A/B/C, `books/quantum-field-dynamics/proof/`, known list `proof-known.md`). Next: cross-review (REVIEW-INSTRUCTIONS.md), decisions.md (copy QFT's), apply A 00–04 / B 05–08 / C 09–12, re-verify, PR (base main after #27 merges).
+- quantum-field-theory book: **done, PR #27 open** (fixes applied in 3 ranges; 149,221 words, 327 pp; theory 239/239, strict build, tests, PDF all pass). Needs the user's merge go-ahead.
 
 ## The user's decisions (this round)
 

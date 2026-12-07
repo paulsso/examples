@@ -1,0 +1,40 @@
+p='/home/oskar/Projects/examples-wt/books/quantum-mechanics/book/07-two-level-systems.md'; s=open(p).read()
+R=[]
+def r(a,b): R.append((a,b))
+r("""Such "non-Hermitian Hamiltonians" are sometimes used on purpose, to model a level that decays out of the system, but then probability is not conserved.""",
+"""Such non-Hermitian Hamiltonians model levels that decay out of the system, and probability is not conserved.""")
+r("""Safe: `|⟨u_n|v_n⟩| = 1` column by column (for non-degenerate levels); the projectors `|v_n⟩⟨v_n|`; expectation values `⟨v_n|A|v_n⟩` of any observable; the columns after a fixed gauge rule, if no two components are nearly equal in size. Not safe: the raw columns. For a degenerate level only the projector onto the eigenspace is safe.""",
+"""Safe: `|⟨u_n|v_n⟩| = 1` for non-degenerate levels; the projectors `|v_n⟩⟨v_n|`; expectation values `⟨v_n|A|v_n⟩`; gauge-fixed columns, if no two components are nearly equal in size. Not safe: raw columns. For a degenerate level only the eigenspace projector is safe.""")
+r("""At `Ωt = 2π`, `U = cos π · 1 = −1`, so `|g⟩ → −|g⟩`. All probabilities are back, but the state has acquired a sign. Alone the sign is a global phase and unobservable, but if only one part of a superposition is driven, it becomes a relative phase and can be measured.""",
+"""At `Ωt = 2π`, `U = cos π · 1 = −1`, so `|g⟩ → −|g⟩`. The probabilities are back, but the state has changed sign. Alone the sign is a global phase; if only part of a superposition is driven, it becomes a relative phase and can be measured.""")
+r("""`P = 1` to `10⁻¹²`. Nothing changes but the units: `Ωt` is a pure number.""","""`P = 1` to `10⁻¹²`: `Ωt` is a pure number.""")
+r("""Both populations are `1/2`, and the relative phase `−i` is fixed by the pulse. Atomic clocks use two such pulses separated by a waiting time (Ramsey's method).""",
+"""Both populations are `1/2`, with the relative phase `−i`. Atomic clocks use two such pulses separated by a waiting time (Ramsey's method).""")
+r("""The rotated pair consists of valid eigenvectors, and no phase convention can make it agree with the original pair, because a rotation mixes the components' magnitudes. The projector agrees to round-off, and its trace is the degeneracy, 2. In a degenerate problem, the physics is in the eigenspace, and the code should compare projectors.""",
+"""The rotated pair is a valid set of eigenvectors, and no phase convention can make it agree with the original, because a rotation mixes the magnitudes. The projector agrees, and its trace is the degeneracy, 2. In a degenerate problem, compare projectors.""")
+r("""For a degenerate eigenvalue even gauge fixing is not enough. If `|u⟩` and `|w⟩` both have eigenvalue `E`, so does every combination of them, and a solver may return any orthonormal pair in the eigenspace. Only the eigenspace itself is defined, and with it the projector `P = |u⟩⟨u| + |w⟩⟨w|`, which is the same for every orthonormal basis of the space. The moment of inertia of a round table is the classical analogue: any pair of perpendicular diameters are principal axes, and only the plane they span is determined.""",
+"""If `|u⟩` and `|w⟩` share the eigenvalue `E`, so does every combination, and a solver may return any orthonormal pair in the eigenspace. Only the eigenspace is defined, with its projector `P = |u⟩⟨u| + |w⟩⟨w|`, the same for every orthonormal basis of it. For a round table, any two perpendicular diameters are principal axes of inertia; only their plane is determined.""")
+r("""For `σ_x` both components of each eigenvector have magnitude `1/√2`, and the tie rule makes the first one positive. A gauge rule has a weakness: when two components have nearly equal magnitudes, a tiny change in the matrix can switch the pivot and flip the phase of the whole column. Gauge-invariant comparisons have no such weakness.""",
+"""For `σ_x` both components have magnitude `1/√2`, and the tie rule makes the first positive. The weakness of any gauge rule: when two components are nearly equal in size, a tiny change in the matrix can switch the pivot and the phase of the whole column. Gauge-invariant comparisons have no such weakness.""")
+r("""Sometimes a definite vector is needed, for instance to plot an eigenfunction with a consistent sign or to compare columns directly. Then one fixes the **gauge**, a rule that picks one member of each ray.""",
+"""To plot eigenfunctions with consistent signs or compare columns directly, one fixes the **gauge**, a rule that picks one member of each ray.""")
+r("""The factor `|p|/p` has modulus 1 and turns the pivot `p` onto the positive real axis. The small term `−10⁻⁹ × index` breaks ties: if two components have equal magnitude, the first wins. The largest component is used, not the first, because the first may be zero (Exercise 7.25).""",
+"""The factor `|p|/p` turns the pivot `p` onto the positive real axis. The term `−10⁻⁹ × index` breaks ties in favour of the first component. The largest component is used because the first may be zero (Exercise 7.25).""")
+r("""The phased vectors are perfectly good eigenvectors, yet they differ from the originals by more than 1 in some entries. The two solvers return the same rays and the same projectors.""",
+"""The phased vectors are good eigenvectors, yet differ from the originals by more than 1 in some entries. The two solvers return the same rays and projectors.""")
+r("""Near an avoided crossing the lower eigenvector turns by 90° in Hilbert space (from `|1⟩` to `|2⟩`) while `ε` changes by a few `|V|`. When the gap `2|V|` is tiny, a perturbation of the matrix of size `δ` turns the eigenvectors by an angle of order `δ/|V|`, which can be large, while it moves the eigenvalues by only about `δ`. As `V → 0` the turn becomes a jump: at an exact degeneracy the eigenvectors are not defined at all, only the eigenspace.""",
+"""Near an avoided crossing the lower eigenvector turns from `|1⟩` to `|2⟩` while `ε` changes by a few `|V|`. When the gap `2|V|` is tiny, a perturbation of size `δ` turns the eigenvectors by an angle of order `δ/|V|` but moves the eigenvalues by only about `δ`. As `V → 0` the turn becomes a jump: at an exact degeneracy only the eigenspace is defined.""")
+r("""The eigenvalues depend only on `|V|`, so the gap is unchanged, with minimum 0.6. The eigenvectors acquire a relative phase `±i` between their components. The matrix must then be `[[ε/2, V], [V*, −ε/2]]` to be Hermitian.""",
+"""The matrix must be `[[ε/2, V], [V*, −ε/2]]` to be Hermitian. The eigenvalues depend only on `|V|`, so the gap is unchanged, with minimum 0.6; the eigenvectors acquire a relative phase `±i`.""")
+r("""`(SS†)_mk = Σ_n ⟨m′|n⟩⟨n|k′⟩ = ⟨m′|k′⟩ = δ_mk`, using completeness of the old basis. Likewise `(S†S)_nl = Σ_m ⟨n|m′⟩⟨m′|l⟩ = ⟨n|l⟩ = δ_nl`, using completeness of the new one.""",
+"""`(SS†)_mk = Σ_n ⟨m′|n⟩⟨n|k′⟩ = ⟨m′|k′⟩ = δ_mk` by completeness of the old basis, and `(S†S)_nl = Σ_m ⟨n|m′⟩⟨m′|l⟩ = δ_nl` by that of the new.""")
+r("""In quantum computing it is called the square root of NOT: two applications flip `|g⟩` to `|e⟩`. Other sign choices give three more square roots.""",
+"""Quantum computing calls it the square root of NOT. Other sign choices give three more square roots.""")
+r("""It is 1 at `α = 0`, `1/2` at `α = π/2` and 0 at `α = π`. The probabilities in the basis `|1⟩, |2⟩` are `1/2` for every `α`, so the relative phase is invisible there, yet it controls the outcome along `|+⟩` completely. This is two-path interference in its simplest form.""",
+"""It is 1, `1/2` and 0 at `α = 0, π/2, π`. In the basis `|1⟩, |2⟩` the probabilities are `1/2` for every `α`, yet the relative phase controls the outcome along `|+⟩` completely: two-path interference in its simplest form.""")
+r("""The change of basis swaps the roles of `σ_z` and `σ_x` and reverses `σ_y`, like a rotation by 180° about the axis halfway between x and z.""",
+"""The change of basis swaps `σ_z` and `σ_x` and reverses `σ_y`, like a 180° rotation about the axis halfway between x and z.""")
+for a,b in R:
+    assert s.count(a)==1, a[:70]
+    s=s.replace(a,b)
+open(p,'w').write(s)

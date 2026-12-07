@@ -1,0 +1,191 @@
+
+--- Example 10.1: Kraus operators of a beam splitter
+p = 0.3: K0 = diag(1.000000, 0.836660), K1 = 0.547723 |0><1|
+sum K^+ K = I: True
+Tr_E[U(rho (x) |0><0|)U^+] for rho = |+><+|:
+    0.650000  0.418330
+    0.418330  0.350000
+partial trace = Kraus sum to 1e-15: True
+
+--- Example 10.2: Amplitude damping shrinks the Bloch ball
+p = 0.3:   state      r before               r after
+          |0>    ( 0.000,  0.000,  1.000)   ( 0.000,  0.000,  1.000)
+          |1>    ( 0.000,  0.000, -1.000)   ( 0.000,  0.000, -0.400)
+          |+>    ( 1.000,  0.000,  0.000)   ( 0.837,  0.000,  0.300)
+          |+i>   ( 0.000,  1.000,  0.000)   ( 0.000,  0.837,  0.300)
+          I/2    ( 0.000,  0.000,  0.000)   ( 0.000,  0.000,  0.300)
+
+--- Example 10.3: Two Kraus sets, one channel
+set A: sqrt(1-q) I, sqrt(q) sigma_z with q = 0.1
+set B: diag(1, sqrt(1-lambda)), diag(0, sqrt(lambda)) with lambda = 0.36
+same output on 20 random states (to 1e-15): True
+coherence factor of both: 0.8000 (= 1 - 2q = sqrt(1 - lambda))
+mixing matrix W: 0.9487  0.3162  0.3162  -0.9487
+
+--- Example 10.4: Transposing half of a Bell state
+transpose of 1000 random qubit states: spectrum unchanged: True
+(id (x) T)|Phi+><Phi+| eigenvalues: -0.5000  0.5000  0.5000  0.5000
+
+--- Example 10.5: Choi matrices of amplitude damping and the transpose
+amplitude damping, p = 0.3: Choi eigenvalues 0.0000  0.0000  0.3000  1.7000
+transpose:                  Choi eigenvalues -1.0000  1.0000  1.0000  1.0000
+
+--- Example 10.6: Kraus operators recovered from a Choi matrix
+rank of J = 2 -> 2 Kraus operators
+  K'_0 = 0.000000  0.547723  0.000000  0.000000 (moduli)
+  K'_1 = 1.000000  0.000000  0.000000  0.836660 (moduli)
+same channel on 20 random states: True;  V^+V = I: True  (V is 4 x 2)
+
+--- Example 10.7: The semigroup law for amplitude damping
+p = 0.3 then p = 0.5: one channel with p = 0.65  (1 - p = 0.7 x 0.5)
+Lindblad, L = sigma_-, gamma t = -ln(1 - p) = 0.356675: exp(L t) = Kraus superoperator to 1e-13: True
+
+--- Example 10.8: One Kraus step of length dt
+    dt      |step - exact|   ratio   |sum K^+K - I| / dt^2
+   0.100   3.747e-03              0.500000
+   0.050   9.373e-04        4.00  0.500000
+   0.025   2.344e-04        4.00  0.500000
+
+--- Example 10.9: The rate of a Lindblad term from the golden rule
+hydrogen 2p -> 1s: gamma = 6.2683e+08 s^-1, T1 = 1/gamma = 1.595 ns
+natural linewidth gamma/2pi = 99.76 MHz, transition frequency omega/2pi = 2.4674e+15 Hz
+omega/gamma = 2.47e+07  (the bath forgets in ~1/omega, the atom decays in 1/gamma)
+
+--- Example 10.10: Superoperator against the direct right-hand side
+vec(A X B) = (A (x) B^T) vec(X) to 1e-12: True
+random 4-level model: L is 16 x 16; L vec(rho) = rhs: True; vec(I)^T L = 0: True
+
+--- Example 10.11: Two hundred exact steps of a random model
+200 steps of dt = 0.05: max|Tr rho - 1| < 1e-12: True, max|rho - rho^+| < 1e-12: True
+smallest eigenvalue along the path = 0.0025; purity 1 -> 0.3175
+
+--- Example 10.12: An RK4 step that leaves the state space
+  gamma dt   RK4 rho_11   RK4 rho_00   exact rho_11   trace
+    0.1      0.904838     0.095162     0.904837    1.000000
+    1.0      0.375000     0.625000     0.367879    1.000000
+    2.0      0.333333     0.666667     0.135335    1.000000
+    3.0      1.375000    -0.375000     0.049787    1.000000
+RK4 keeps rho_00 >= 0 only while gamma dt <= 2.785294
+
+--- Example 10.13: A negative rate pushes an eigenvalue below zero
+rate +1: eigenvalues 0.090635, 0.909365;  r_z = 0.818731
+rate -1: eigenvalues -0.110701, 1.110701;  r_z = 1.221403;  Tr rho = 1.000000
+
+--- Example 10.14: Positive but not completely positive
+rates (gamma_x, gamma_y, gamma_z) = (-0.3, 1.0, 1.0), t = 0.1
+Bloch-axis decay rates 4.0  1.4  1.4 -> factors 0.670320  0.869358  0.869358
+2000 random pure states: smallest output eigenvalue 0.0653 (a positive map)
+Choi eigenvalues -0.0342  0.1648  0.1648  1.7045
+on half of |Phi+>: smallest eigenvalue -0.0171
+
+--- Example 10.15: Fitting T1
+L = sigma_-/sqrt(T1), T1 = 1: rho_11 at t = 1, 2, 4: 0.367879, 0.135335, 0.018316
+fitted T1 = 1.000000
+
+--- Example 10.16: Fitting T2 with pure dephasing
+L1 = sqrt(1/T1) sigma_-, L2 = sqrt(gamma_phi/2) sigma_z, T1 = 1, gamma_phi = 0.3
+fitted T1 = 1.000000, T2 = 1.250000  (1/T2 = 1/(2 T1) + gamma_phi)
+
+--- Example 10.17: T2 = 2 T1 without dephasing, and why not more
+gamma_phi = 0: fitted T2 = 2.000000 T1
+  t/T1    |r|^2 (T2 = 2 T1)   |r|^2 (T2 = 2.5 T1)
+   1.0    0.767456            0.848905
+   3.0    0.952692            0.993623
+   5.0    0.993307            1.004885
+   8.0    0.999665            1.000991
+T2 = 2.5 T1 would leave the Bloch ball at t = 3.3799 T1
+
+--- Example 10.18: A qubit in a thermal bath
+nbar = 0.5, gamma = 1.0: steady rho_11 = 0.250000, rho_11/rho_00 = 0.333333
+eigenvalues of -L: 0.0000  1.0000  1.0000  2.0000
+hbar omega / k T = ln((nbar + 1)/nbar) = 1.098612
+
+--- Example 10.19: Damped Rabi oscillations
+Omega = 5.0, Delta = 0, Gamma = 1.0, from |0>:
+   t     rho_11 (exp L t)   rho_11 (Bloch ODE)   sin^2(Omega t/2)
+   0.2   0.208512           0.208512             0.229849
+   0.6   0.792664           0.792664             0.994996
+   1.0   0.459312           0.459312             0.358169
+   2.0   0.591472           0.591472             0.919536
+   4.0   0.476375           0.476375             0.295959
+   8.0   0.490818           0.490818             0.833469
+  40.0   0.490196           0.490196             0.256406
+steady state (Omega^2/4)/(Omega^2/2 + Gamma^2/4) = 0.490196
+Omega = Gamma: rho_11(t = 40) = 0.333333
+
+--- Example 10.20: The steady-state line
+driven two-level atom, Gamma = 1:
+  Omega =  1.0, Delta = 0.0: rho_11 = 0.333333   formula 0.333333
+  Omega =  1.0, Delta = 1.0: rho_11 = 0.142857   formula 0.142857
+  Omega = 10.0, Delta = 0.0: rho_11 = 0.497512   formula 0.497512
+  Omega =  0.1, Delta = 0.0: rho_11 = 0.009804   formula 0.009804
+
+--- Example 10.21: Saturation and power broadening
+Omega = 1000 Gamma: rho_11 = 0.49999975
+   Omega   FWHM (root of rho_11 = peak/2)   Gamma sqrt(1 + 2 Omega^2/Gamma^2)
+    0.1   1.009950                         1.009950
+    1.0   1.732051                         1.732051
+    3.0   4.358899                         4.358899
+   10.0   14.177447                         14.177447
+
+--- Example 10.22: A coherent state stays coherent
+|alpha = 2>, gamma t = 0.5: fidelity with |alpha e^(-gamma t/2)> = |1.557602> is 1.00000000
+purity 1.00000000; mean photon number 2.426123 = 4 e^(-gamma t)
+Fock-space truncation at n = 24: weight lost 9.9e-12
+the cat |2> + |-2> after the same time: purity 0.501287
+
+--- Example 10.23: Cat coherence for three sizes
+cat |alpha> + |-alpha>, L = a, gamma = 1, t = 0.1:
+  alpha = 1.0: coherence 0.826690, mean rate 1.9033 (0.9516 x 2|alpha|^2)
+  alpha = 1.5: coherence 0.651660, mean rate 4.2823 (0.9516 x 2|alpha|^2)
+  alpha = 2.0: coherence 0.467059, mean rate 7.6130 (0.9516 x 2|alpha|^2)
+energy decay factor in the same time: e^(-0.1) = 0.904837;  (1 - e^(-0.1))/0.1 = 0.9516
+
+--- Example 10.24: Decoherence long before dissipation
+alpha = 2: coherence falls to 1/e at gamma t = -ln(7/8) = 0.13353
+coherence then 0.367879;  photon number kept 0.8750;  short-time estimate 1/(2|alpha|^2) = 0.12500
+
+--- Example 10.25: Quadratic survival at short times
+H = (Omega/2) sigma_x, Omega = 1, from |0>: (Delta H)^2 = 0.2500
+    t     P(t)          1 - (Delta H)^2 t^2   difference / t^4
+   0.05   0.9993751302   0.9993750000         0.020832
+   0.10   0.9975020826   0.9975000000         0.020826
+   0.20   0.9900332889   0.9900000000         0.020806
+   0.40   0.9605304970   0.9600000000         0.020723
+
+--- Example 10.26: An interrupted Rabi pi-rotation
+    N    P_N (simulated)   cos^(2N)(pi/2N)   1 - pi^2/(4N)
+     1   0.000000          0.000000          -1.467401
+     2   0.250000          0.250000          -0.233701
+     5   0.605429          0.605429          0.506520
+    10   0.780546          0.780546          0.753260
+   100   0.975627          0.975627          0.975326
+smallest N with P_N >= 0.99: 246;  estimate pi^2/(4 x 0.01) = 246.7
+
+--- Example 10.27: Zeno from strong dephasing
+Omega = 1, L = sqrt(gamma_phi/2) sigma_z (coherence decay gamma_phi):
+  gamma_phi   slowest rate of L   (g - sqrt(g^2 - 4 Omega^2))/2   Omega^2/gamma_phi
+      5.0     0.208712            0.208712                    0.200000
+     20.0     0.050126            0.050126                    0.050000
+     50.0     0.020008            0.020008                    0.020000
+    200.0     0.005000            0.005000                    0.005000
+gamma_phi = 50, t = 10: rho_11 = 0.090503  (without dephasing sin^2(5) = 0.919536)
+
+--- Exercise answers
+  depolarizing p = 0.4: r -> 0.6 r
+  lambda = -1: Choi eigenvalues -1, 1, 1, 1; CP iff -1/3 <= lambda <= 1
+  Tr_out J = I;  Tr_in J = Phi(I) = diag(1.3, 0.7)
+  L -> L + c with H -> H - (i gamma/2)(c* L - c L^+): same generator
+  hydrogen 2p still excited after 1 ns: 0.5343
+  cavity, n_max = 24: superoperator 576 x 576
+  RK4 factor at gamma dt = 2.5: 0.648438
+  rate -1 from r_z = 0.5: eigenvalue reaches 0 at t = ln 2 / 2 = 0.346574
+  T1 = 100 us, T2 = 150 us: gamma_phi = 0.001667 /us, T_phi = 600.0 us
+  5 GHz at 50 mK: hbar omega/kT = 4.7992, nbar = 0.00830, rho_11 = 0.00817
+  Omega = Gamma, Delta = 0: rho_01 = 0.000000 + 0.333333 i
+  Omega = Gamma, Delta = 0, gamma_phi = Gamma/2: rho_11 = 0.250000
+  coherence 1% while 99% of the energy remains: |alpha|^2 = 230.26
+  theta = pi/2, N = 200: P = 0.996920, 1 - theta^2/(4N) = 0.996916
+  slowest rate is largest at gamma_phi = 2.0000 Omega, where it equals 1.0000 Omega
+
+Chapter 10 examples: 237 checks passed, 0 failed

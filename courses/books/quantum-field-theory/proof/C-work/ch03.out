@@ -1,0 +1,203 @@
+
+--- Example 3.1: One oscillator in a truncated Fock basis
+K = [[4]], omega = 2, nmax = 6
+diag H         = 1.0 3.0 5.0 7.0 9.0 11.0
+omega (n + 1/2) = 1.0 3.0 5.0 7.0 9.0 11.0
+diag [b, b+]   = 1 1 1 1 1 -5   trace 0.0
+
+--- Example 3.2: Normal modes of three coupled sites
+K = tridiag(-1, 2, -1); eigenvalues 0.585786 2.000000 3.414214
+omega_k  = 0.765367 1.414214 1.847759
+2 sin(k pi/8) = 0.765367 1.414214 1.847759
+mode 1: O_jk = +0.500000 +0.707107 +0.500000
+mode 2: O_jk = +0.707107 +0.000000 -0.707107
+mode 3: O_jk = +0.500000 -0.707107 +0.500000
+max |O^T O - 1| < 1e-15: True
+
+--- Example 3.3: The chain Hamiltonian in the site basis
+dimension 1728 = 12^3;  max |H - H^T| = 0.0
+site frequency Omega = sqrt(K_jj) = 1.414214;  coupling K_ij/(2 Omega) = -0.353553
+<000|H|000> = 3 Omega/2 = 2.121320   true ground energy 2.013670
+|<000|0>|^2 = 0.946192   Gaussian overlap formula 0.946192
+
+--- Example 3.4: Three coupled oscillators are three independent modes
+  level   exact        E0 + n.omega   occupation (n1 n2 n3)
+     0   2.013670     2.013670       0 0 0   vacuum
+     1   2.779037     2.779037       1 0 0   w1
+     2   3.427883     3.427883       0 1 0   w2
+     3   3.544404     3.544403       2 0 0   2w1
+     4   3.861429     3.861429       0 0 1   w3
+     5   4.193250     4.193250       1 1 0   w1 + w2
+largest deviation 1.3e-07 (level 3)
+
+--- Example 3.5: Truncation error against levels per site
+  nmax   dimension   |E0 error|   |E3 error| (two quanta in mode 1)
+     4          64   4.7e-04      6.5e-02
+     6         216   9.7e-06      3.5e-03
+     8         512   1.9e-07      1.4e-04
+    10        1000   3.8e-09      4.4e-06
+    12        1728   7.4e-11      1.3e-07
+
+--- Example 3.6: Normal modes of a ring are Fourier modes
+ring N = 16, a = 0.5, m = 1.0, L = 8: k = 2 pi n/L, n = -7 ... 8
+    n      k       omega (eigenvalues of K)   lattice dispersion   continuum sqrt(k^2 + m^2)
+    0   0.0000        1.000000              1.000000            1.000000
+    1   0.7854        1.268449              1.268449            1.271554
+    2   1.5708        1.828427              1.828427            1.862096
+    4   3.1416        3.000000              3.000000            3.296908
+    8   6.2832        4.123106              4.123106            6.362265
+max |sorted eigenfrequencies - sorted dispersion| < 1e-12: True
+
+--- Example 3.7: The mode expansion gives the canonical commutator
+ring N = 8, a = 0.5, m = 1.0:  [phi(x_j), Pi(x_l)] = sum_k i omega_k (u_k(x_j) u_k*(x_l) + c.c.)
+diag of [phi, Pi]/i = 2.000000 2.000000 2.000000 2.000000 2.000000 2.000000 2.000000 2.000000   (1/a = 2)
+off-diagonal [phi, Pi], [phi, phi] and [Pi, Pi] all below 1e-13: True
+with 1/sqrt(omega L) in place of 1/sqrt(2 omega L): [phi, Pi]/i on the diagonal = 4.000000
+
+--- Example 3.8: Inverting the expansion: a_k and a_k+ are canonical
+8 modes: max |[a_k, a_q+] - delta_kq| < 1e-14: True
+         max |[a_k, a_q]| < 1e-14: True
+phi_j rebuilt from a_k, a_k+ equals phi_j (no Pi part) to 1e-14: True
+
+--- Example 3.9: Zero-point energy of a ring: mode sum and energy density
+  m = 1, a = 0.5:  E0 = (1/2) sum_k omega_k  against  L x eps_vac,  eps_vac = (1/2) int dk/(2 pi) omega(k)
+  vacuum energy density eps_vac = 2.8056710511
+     N     L    E0 (eigenvalues)   sum of dispersion   L x eps_vac       difference
+    16     8   22.4453136793      22.4453136793     22.4453684089   -5.47e-05
+    32    16   44.8907368041      44.8907368041     44.8907368178   -1.37e-08
+    64    32   89.7814736356      89.7814736356     89.7814736356    < 1e-12
+  m' = (2/a) asinh(ma/2) = 0.989866;  ratio of differences L = 8 -> 16: 2.511e-04,  e^(-8 m')/sqrt(2) = 2.572e-04
+
+--- Example 3.10: Heisenberg picture: a(t) = a e^{-i omega t}
+omega = 2, t = 0.7: max |e^(iHt) a e^(-iHt) - a e^(-i omega t)| < 1e-13: True
+coherent state alpha = 1.5:   t    <phi(t)>     sqrt(2/omega) alpha cos(omega t)
+                             0.0   +1.50000000   +1.50000000
+                             0.4   +1.04506006   +1.04506006
+                             0.7   +0.25495071   +0.25495071
+                             1.2   -1.10609057   -1.10609057
+
+--- Example 3.11: Vacuum fluctuations of the chain
+<0|phi_i phi_j|0> from the 1728-state ground vector:
+   +0.407747 +0.135299 +0.054193
+   +0.135299 +0.461940 +0.135299
+   +0.054193 +0.135299 +0.407747
+(1/2) K^(-1/2) = sum_k O_ik O_jk/(2 omega_k):
+   +0.407747 +0.135299 +0.054193
+   +0.135299 +0.461940 +0.135299
+   +0.054193 +0.135299 +0.407747
+uncoupled sites: <phi_j^2> = 1/(2 Omega) = 0.353553
+
+--- Example 3.12: The invariant measure d^3p/(2E)
+m = 1, p = (0.3, -0.4, 1.2)
+boost eta = 0.8 along (0, 0, 1): E = 1.640122, E' = 3.259284, det(dp'/dp) = 1.98722028, E'/E = 1.98722028
+boost eta = 1.3 along (1, 1, 1): E = 1.640122, E' = 4.311157, det(dp'/dp) = 2.62855906, E'/E = 2.62855906
+
+--- Example 3.13: Two quanta: six symmetric states
+  (n1 n2 n3)   E0 + n.omega   nearest exact level   index
+   2 0 0       3.544403       3.544404          3
+   1 1 0       4.193250       4.193250          5
+   1 0 1       4.626796       4.626796          7
+   0 2 0       4.842097       4.842097          8
+   0 1 1       5.275642       5.275642          11
+   0 0 2       5.709188       5.709188          14
+count: bosons M(M+1)/2 = 6, distinguishable M^2 = 9, fermions M(M-1)/2 = 3
+
+--- Example 3.14: Counting quanta with the number operator
+  level   energy      <N> = sum_k <a_k+ a_k>    (n1 n2 n3) expected
+     0   2.013670   0.00000  = 0.00000 + 0.00000 + 0.00000    0 0 0
+     1   2.779037   1.00000  = 1.00000 + 0.00000 + 0.00000    1 0 0
+     2   3.427883   1.00000  = 0.00000 + 1.00000 + 0.00000    0 1 0
+     3   3.544404   2.00000  = 2.00000 + 0.00000 + 0.00000    2 0 0
+     4   3.861429   1.00000  = 0.00000 + 0.00000 + 1.00000    0 0 1
+     5   4.193250   2.00000  = 1.00000 + 1.00000 + 0.00000    1 1 0
+     6   4.309773   3.00000  = 3.00000 + 0.00000 + 0.00000    3 0 0
+     7   4.626796   2.00000  = 1.00000 + 0.00000 + 1.00000    1 0 1
+
+--- Example 3.15: The complex field: particles and antiparticles
+phi = (phi_1 + i phi_2)/sqrt2, omega = 1, 8 levels per real mode
+Noether charge phi_2 pi_1 - phi_1 pi_2 equals a+a - b+b to 1e-14: True
+  state        energy   charge
+  |0>          1.000000   +0.000000
+  a+|0>        2.000000   +1.000000
+  b+|0>        2.000000   -1.000000
+  a+ b+|0>     3.000000   +0.000000
+  a+ a+|0>     3.000000   +2.000000
+charges of the three two-quantum states: -2 +0 +2
+
+--- Example 3.16: Vacuum energy density with a momentum cutoff
+  rho(Lambda, m) = int_{|p|<Lambda} d^3p/(2 pi)^3 E_p/2
+    Lambda   m   numeric        closed form    rho/(Lambda^4/16 pi^2)
+         1    0   6.332574e-03   6.332574e-03   1.00000000
+        10    1   6.395030e+01   6.395030e+01   1.00986259
+       100    1   6.333207e+05   6.333207e+05   1.00009997
+  1D massless lattice, a = 1: (1/2) int_BZ dk/(2 pi) omega(k) = 0.63661977;  2/pi = 0.63661977
+
+--- Example 3.17: What normal ordering subtracts
+nmax = 6, omega = 1
+diag (1/2)(a a+ + a+ a) = 0.5 1.5 2.5 3.5 4.5 2.5
+diag :same: = a+ a      = 0.0 1.0 2.0 3.0 4.0 5.0
+difference              = 0.5 0.5 0.5 0.5 0.5 -2.5
+
+--- Example 3.18: The 1D Casimir energy with an exponential cutoff
+  L = 1: E(eps) = (1/2) sum (n pi/L) e^{-eps n pi/L}
+      eps        E(eps)          L/(2 pi eps^2)    E - L/(2 pi eps^2)   -pi/24 + (pi/2)(t^2/240 - t^4/6048)
+     0.100       15.785238        15.915494      -0.13025625          -0.13025626
+     0.010     1591.418538      1591.549431      -0.13089323          -0.13089323
+     0.001   159154.812192    159154.943092      -0.13089963          -0.13089963
+  -pi/24 = -0.13089969
+
+--- Example 3.19: A piston: the bulk term exerts no force
+  box of total length 10, partition at L1, eps = 0.01:  E(L1) + E(L - L1) - L/(2 pi eps^2)
+     L1     regulated sum      -pi/24 (1/L1 + 1/L2)     force, numeric    -(pi/24)(1/L1^2 - 1/L2^2)
+     2.0     -0.08181149          -0.08181231            -0.030678          -0.030680
+     3.0     -0.06233293          -0.06233319            -0.011873          -0.011873
+     4.0     -0.05454141          -0.05454154            -0.004545          -0.004545
+     5.0     -0.05235977          -0.05235988            +0.000000          +0.000000
+
+--- Example 3.20: Zeta-function regularization
+scipy zeta(-1) = -0.0833333333   -B_2/2 = -1/12 = -0.0833333333
+t = 0.1: sum n e^(-nt) - 1/t^2 = -0.0832916832   -1/12 + t^2/240 = -0.0832916667
+t = 0.01: sum n e^(-nt) - 1/t^2 = -0.0833329167   -1/12 + t^2/240 = -0.0833329167
+(pi/(2L)) zeta(-1) at L = 1: -0.13089969 = -pi/24
+
+--- Example 3.21: The lattice regulator
+  massless chain, a = 1, fixed ends, L = (N + 1)a
+      N      L       E0 (eigenvalues)   closed form      E0 - 2L/pi + 1/2     (that) x L
+     10     11        6.4909135        6.4909135     -1.1904018e-02       -0.1309442
+     40     41       25.5982179       25.5982179     -3.1927536e-03       -0.1309029
+    160    161      101.9949703      101.9949703     -8.1304287e-04       -0.1308999
+  N = 160: -pi/24 - pi^3/(5760 L^2) = -0.1308999
+
+--- Example 3.22: Two regulators, one Casimir energy
+  L x (E - divergent terms):  lattice a = 1 against exponential cutoff eps = 0.05
+     L     lattice        prediction      cutoff         prediction
+     10   -0.13095356    -0.13095356    -0.13089808    -0.13089808
+     20   -0.13091315    -0.13091315    -0.13089929    -0.13089929
+     40   -0.13090306    -0.13090306    -0.13089959    -0.13089959
+     80   -0.13090054    -0.13090054    -0.13089967    -0.13089967
+
+--- Example 3.23: Restoring units
+hbar c = 197.326980 MeV fm = 197.326980 eV nm
+L = 100 nm: E_Cas = -pi hbar c/(24 L) = -0.258300 eV,  |F| = pi hbar c/(24 L^2) = 0.4138 pN
+
+--- Exercise answers
+3.2  sum omega_k^2 = 6.000000 = Tr K = 6.0
+3.3  m = 1: omega_k = 1.259280 1.732051 2.101003;  E0 = 2.546167
+     chain_fock_hamiltonian(K, 10): E0 = 2.546167, E1 - E0 = 1.259280
+3.5  ring N = 3, m = 1: omega = 1.000000 2.000000 2.000000;  levels 2.500000 3.500000 4.500000 4.500000 4.500000 5.500000
+3.9  a = 0.5, L = 8: omega_lattice/E_p - 1 for n = 1..4: -0.0024 -0.0181 -0.0479 -0.0901
+3.13 m = 1, L = 4: -(m/pi) sum K1(nmL)/n = -0.00399859;  lattice N = 64: -0.00400292,  N = 256: -0.00399887
+3.17 three quanta in three modes: 10 states = C(5, 3) = 10
+3.20 rho_Lambda = 5.253e-10 J/m^3 = (2.24 meV)^4;  M_Pl = 1.2209e+19 GeV
+     M_Pl^4/(16 pi^2) = 1.41e+74 GeV^4;  ratio 10^120.7
+3.23 average over f of (f^2 - f)/2 = -0.0833333333 = -1/12
+     x = 100.00: sum_(n<=x) n - x^2/2 = +50.0000 = x(1/2 - f) + (f^2 - f)/2 = +50.0000
+     x = 100.25: sum_(n<=x) n - x^2/2 = +24.9688 = x(1/2 - f) + (f^2 - f)/2 = +24.9688
+     x = 100.50: sum_(n<=x) n - x^2/2 = -0.1250 = x(1/2 - f) + (f^2 - f)/2 = -0.1250
+3.24 scipy zeta(-3) = 0.0083333333;  -B_4/4 = 1/120 = 0.0083333333
+3.25 t = 0.01: sum n e^(-(nt)^2) - 1/(2t^2) = -0.08333417
+3.25 t = 0.003: sum n e^(-(nt)^2) - 1/(2t^2) = -0.08333341
+3.26 ring N = L = 160: E0 = 101.8558911 = cot(pi/320) = 101.8558911;  L (E0 - 2L/pi) = -0.523602  (-pi/6 = -0.523599)
+3.27 -pi hbar c/(24 L) at L = 1 um = -0.025830 eV;  k_B T at 300 K = 0.025852 eV
+
+Chapter 3 examples: 144 checks passed, 0 failed

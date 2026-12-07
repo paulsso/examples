@@ -1,0 +1,248 @@
+
+--- Example 9.1: L_z on the first-degree polynomials
+basis x, y, z; L_z = -i(x d/dy - y d/dx), hbar = 1
+L_z matrix in this basis:
+  +0+0i  +0-1i  +0+0i
+  +0+1i  +0+0i  +0+0i
+  +0+0i  +0+0i  +0+0i
+  L_z (x + iy) = +1 x (x + iy)
+  L_z (z) = +0 x (z)
+  L_z (x - iy) = -1 x (x - iy)
+
+--- Example 9.2: The commutators, exactly, on polynomials
+ degree  dimension  max|[L_i, L_j] - i eps_ijk L_k|
+   1         3        0.0
+   2         6        0.0
+   3        10        0.0
+   4        15        0.0
+
+--- Example 9.3: L^2 and L_z on second-degree polynomials
+L^2 eigenvalues on the 6 monomials of degree 2: 0 6 6 6 6 6
+L^2 (x^2 + y^2 + z^2) = 0   max|[L^2, L_z]| = 0
+
+--- Example 9.4: Climbing the ladder on x + iy, z, x - iy
+  L+ (x + iy)  = 0
+  L+ z         = (-1+0i)x (+0-1i)y
+  L- (x + iy)  = (-2+0i)z
+  L- z         = (+1+0i)x (+0-1i)y
+  L- (x - iy)  = 0
+with Y_1^1 ~ -(x + iy)/sqrt2 and Y_1^0 ~ z: L- Y_1^1 = 1.414214 Y_1^0 (sqrt 2 = 1.414214)
+
+--- Example 9.5: The ladder must stop: j = 3/2 against j = 5/4
+j = 3/2: j(j+1) = 15/4; ||J-|j, m>||^2 = j(j+1) - m(m-1) for m = j, j-1, ...
+   m = 3/2: 3,  m = 1/2: 4,  m = -1/2: 3,  m = -3/2: 0
+j = 5/4: j(j+1) = 45/16; ||J-|j, m>||^2 = j(j+1) - m(m-1) for m = j, j-1, ...
+   m = 5/4: 5/2,  m = 1/4: 3,  m = -3/4: 3/2,  m = -7/4: -2
+qm.angular_momentum_matrices(1.25) raises ValueError: j must be a non-negative integer or half-integer
+
+--- Example 9.6: The j = 1 matrices
+basis m = 1, 0, -1 (units of hbar)
+  J+                        J_x                       J_y / i                   J_z
+  +0.0000 +1.4142 +0.0000   +0.0000 +0.7071 +0.0000   +0.0000 -0.7071 +0.0000   +1.0000 +0.0000 +0.0000
+  +0.0000 +0.0000 +1.4142   +0.7071 +0.0000 +0.7071   +0.7071 +0.0000 -0.7071   +0.0000 +0.0000 +0.0000
+  +0.0000 +0.0000 +0.0000   +0.0000 +0.7071 +0.0000   +0.0000 +0.7071 +0.0000   +0.0000 +0.0000 -1.0000
+
+--- Example 9.7: The algebra for j = 1/2 to 2
+  j     dim  max|[J_i,J_j] - i eps J_k|  J^2 eigenvalues       J_x spectrum            Tr J_z
+  1/2   2    below 1e-13               0.750000..0.750000   +0.5 -0.5   0
+    1   3    below 1e-13               2.000000..2.000000   +1.0 +0.0 -1.0   0
+  3/2   4    below 1e-13               3.750000..3.750000   +1.5 +0.5 -0.5 -1.5   0
+    2   5    below 1e-13               6.000000..6.000000   +2.0 +1.0 +0.0 -1.0 -2.0   0
+  j = 1/2: (J_x, J_y, J_z) = sigma/2: True
+  oscillator, 5 levels: diag [a, a+] = +1 +1 +1 +1 -4, trace 0
+
+--- Example 9.8: Rotating J_z into J_x
+  j     max|U J_z U+ - J_x|   exp(-2 pi i J_z)
+  1/2   below 1e-13          -1 x identity
+    1   below 1e-13          +1 x identity
+  3/2   below 1e-13          -1 x identity
+    2   below 1e-13          +1 x identity
+
+--- Example 9.9: The differential L^2 on three harmonics
+  (L^2 Y_2^+1) / Y_2^+1 at theta = 0.4, 1.1, 2.3: 6.00000  6.00000  6.00000   l(l+1) = 6
+  (L^2 Y_3^-2) / Y_3^-2 at theta = 0.4, 1.1, 2.3: 12.00000  12.00000  12.00000   l(l+1) = 12
+  (L^2 Y_4^+3) / Y_4^+3 at theta = 0.4, 1.1, 2.3: 20.00000  20.00000  20.00000   l(l+1) = 20
+
+--- Example 9.10: A would-be m = 1/2 harmonic
+  f = sqrt(sin theta) e^(i phi/2) at theta = 0.5, 1.2, 2.0
+  f(phi = 2 pi) / f(phi = 0)      = -1.000000  -1.000000  -1.000000
+  (L_z f) / f                     = +0.500000  +0.500000  +0.500000
+  |L+ f|                          = below 1e-9
+  (L- f) / (-e^(-i phi/2) cos/sqrt(sin)) = +1.000000  +1.000000  +1.000000
+  (L- L- f) sin^(3/2) theta e^(3i phi/2) = -1.000000  -1.000000  -1.000000
+
+--- Example 9.11: The differential L+ on Y_2^0
+  (L+ Y_2^0) / Y_2^1 at 6 angles from 0.3 to 2.8: mean 2.44948974, spread below 1e-8
+  matrix element <2, 1|J+|2, 0> = 2.44948974   sqrt(6) = 2.44948974
+
+--- Example 9.12: The first harmonics against their formulas
+  theta = 0.7, phi = 1.9
+  Y_0^0  = +0.2820947918 +0.0000000000i
+  Y_1^0  = +0.3737038139 +0.0000000000i
+  Y_1^+1 = +0.0719556716 -0.2106212676i
+  Y_1^-1 = -0.0719556716 -0.2106212676i
+  Y_2^0  = +0.2381050875 +0.0000000000i
+  Y_2^+1 = +0.1230614047 -0.3602127320i
+  Y_2^+2 = -0.1268001444 -0.0980870240i
+  max |module - formula| below 1e-14
+
+--- Example 9.13: Nodes and parity
+  l  m   zeros of P_l^m(cos theta) in (0, pi)   l - |m|   parity Y(pi - th, phi + pi)/Y
+  0  0                      0                    0         +1
+  1  0                      1                    1         -1
+  1  1                      0                    0         -1
+  2  0                      2                    2         +1
+  2  1                      1                    1         +1
+  2  2                      0                    0         +1
+  3  0                      3                    3         -1
+  3  1                      2                    2         -1
+  3  2                      1                    1         -1
+  3  3                      0                    0         -1
+
+--- Example 9.14: The argument-order trap
+  Y_1^1(theta = 0.7, phi = 1.9)  = +0.07195567 -0.21062127i
+  sph_harm_y(1, 1, 1.9, 0.7)     = -0.25005838 -0.21062127i
+  Y_3^1(theta = 0.7, phi = 1.9)  = +0.12956308 -0.37924377i
+  sph_harm_y(1, 3, 1.9, 0.7)     = +0.00000000 +0.00000000i
+
+--- Example 9.15: Gauss-Legendre points in cos theta
+  harmonics l <= 4, 10 points in phi
+  n_theta   max|G - I|    <Y_3^0|Y_3^0>   <Y_4^0|Y_4^0>
+     3      1.006231       0.000000        1.012500
+     4      1.000000       1.000000        0.000000
+     5      below 1e-13     1.000000        1.000000
+     6      below 1e-13     1.000000        1.000000
+
+--- Example 9.16: Equally spaced points in phi
+  harmonics l <= 4: 25 functions; default 6 x 10 points: max|G - I| below 1e-13
+  n_phi   max|G - I|    worst entry
+    8     1.000000      <Y_4^-4|Y_4^+4> = 1.000000
+    9     below 1e-13
+   10     below 1e-13
+
+--- Example 9.17: One state, two Laplacians
+  psi = z exp(-r^2/2) at (0.3, -0.4, 0.5), r = 0.707107
+  Cartesian:  (H psi)/psi = 2.50000
+  radial, l = 1, u = r^2 exp(-r^2/2):  (H u)/u = 2.50000   2 n_r + l + 3/2 = 2.5
+
+--- Example 9.18: A particle in a spherical box
+  V = 0 for r < 1, hbar = m = 1; radial FD with n = 2000 against x^2/2, j_l(x) = 0
+  l = 0: FD 4.9348 19.7392   Bessel 4.9348 19.7392   (zeros 3.1416 6.2832)
+  l = 1: FD 10.0954 29.8397   Bessel 10.0954 29.8398   (zeros 4.4934 7.7253)
+  l = 2: FD 16.6087 41.3596   Bessel 16.6087 41.3596   (zeros 5.7635 9.0950)
+
+--- Example 9.19: Shells of the spherical box
+  level  x = ka     E = x^2/2   2l+1   states (x2 for spin)  running total
+   1s     3.1416     4.9348     1          2              2
+   1p     4.4934    10.0954     3          6              8
+   1d     5.7635    16.6087     5         10              18
+   2s     6.2832    19.7392     1          2              20
+   1f     6.9879    24.4156     7         14              34
+   2p     7.7253    29.8398     3          6              40
+   1g     8.1826    33.4772     9         18              58
+   2d     9.0950    41.3596     5         10              68
+   1h     9.3558    43.7656    11         22              90
+   3s     9.4248    44.4132     1          2              92
+
+--- Example 9.20: The effective potential of the 3D oscillator
+  l   r_min (numeric)  (l(l+1))^(1/4)   V_eff,min   sqrt(l(l+1))   lowest E   E - V_eff,min
+   1     1.189207        1.189207        1.414214     1.414214    2.5000     1.0858
+   2     1.565085        1.565085        2.449490     2.449490    3.5000     1.0505
+   3     1.861210        1.861210        3.464102     3.464102    4.5000     1.0359
+  10     3.238532        3.238532        10.488088     10.488088    11.5000     1.0119
+
+--- Example 9.21: u grows like r^(l+1)
+  ground state of each l, V = r^2/2, r_max = 10, n = 1500; slope of ln u between r = 0.1 and 0.2
+  l   measured slope   exact for r^(l+1) e^(-r^2/2)   l + 1
+  0      0.9784             0.9784                1
+  1      1.9784             1.9784                2
+  2      2.9784             2.9784                3
+  3      3.9775             3.9784                4
+
+--- Example 9.22: The 3D oscillator on the radial grid
+  V = r^2/2 (hbar = m = omega = 1), r_max = 10, n = 1500
+  l = 0: 1.499993  3.499965  5.499915   exact 1.5  3.5  5.5
+  l = 1: 2.499991  4.499964  6.499915   exact 2.5  4.5  6.5
+  l = 2: 3.499993  5.499968  7.499922   exact 3.5  5.5  7.5
+  h = 0.006662
+  l = 0 against the odd 1D levels n + 1/2 - h^2 (2n^2 + 2n + 1)/32, n = 1, 3, 5: 1.499993  3.499965  5.499915
+
+--- Example 9.23: Counting the states of level N two ways
+  N   E      Cartesian (n_x, n_y, n_z)   (n_r, l) pairs        states   (N+1)(N+2)/2
+  0   1.5            1                 (0,0)                    1         1
+  1   2.5            3                 (0,1)                    3         3
+  2   3.5            6                 (0,2) (1,0)              6         6
+  3   4.5           10                 (0,3) (1,1)             10        10
+  4   5.5           15                 (0,4) (1,2) (2,0)       15        15
+  5   6.5           21                 (0,5) (1,3) (2,1)       21        21
+
+--- Example 9.24: Accidental degeneracy is exact; its grid splitting is O(h^2)
+  E(n_r = 1, l = 0) - E(n_r = 0, l = 2), both exactly 7/2
+  n =  750, h = 0.01332: gap -1.11e-04
+  n = 1500, h = 0.00666: gap -2.77e-05
+  n = 3000, h = 0.00333: gap -6.94e-06
+  ratios 3.99  4.00  (h^2 scaling: 4)
+  spherical box for comparison: E(2s) - E(1d) = 3.1305 (no degeneracy)
+
+--- Example 9.25: The cone angle
+  l    m   sqrt(l(l+1))   cone angle (deg)   <L_x^2> + <L_y^2>
+   1   1     1.4142          45.00             1.0000
+   2   2     2.4495          35.26             2.0000
+   2   1     2.4495          65.91             5.0000
+   2   0     2.4495          90.00             6.0000
+  10  10     10.4881          17.55             10.0000
+
+--- Example 9.26: Measuring L_x in the states |2, m>
+  state     P(L_x = +2, +1, 0, -1, -2)            <L_x>   Delta L_x   sqrt((6 - m^2)/2)
+  |2,+2>   0.0625 0.2500 0.3750 0.2500 0.0625   +0.000    1.0000      1.0000
+  |2,+1>   0.2500 0.2500 0.0000 0.2500 0.2500   +0.000    1.5811      1.5811
+  |2,0>    0.3750 0.0000 0.2500 0.0000 0.3750   +0.000    1.7321      1.7321
+  |2,-1>   0.2500 0.2500 0.0000 0.2500 0.2500   +0.000    1.5811      1.5811
+  |2,-2>   0.0625 0.2500 0.3750 0.2500 0.0625   +0.000    1.0000      1.0000
+
+--- Example 9.27: A precessing top: <L> in a field
+  |2, 2> tilted by 60 deg about y, H = omega L_z (omega = 1)
+  t        <L_x>     <L_y>     <L_z>    |<L>|    Delta L_z
+  0.000   +1.7321   +0.0000   +1.0000   2.0000   0.8660
+  1.571   +0.0000   +1.7321   +1.0000   2.0000   0.8660
+  3.142   -1.7321   +0.0000   +1.0000   2.0000   0.8660
+  4.712   +0.0000   -1.7321   +1.0000   2.0000   0.8660
+  |<L>| = l = 2, against sqrt(l(l+1)) = 2.4495
+
+--- Example 9.28: Robertson's bound for L_x and L_y
+  state     Delta L_x   Delta L_y   product   bound |<L_z>|/2
+  |1,1>     0.7071      0.7071      0.5000    0.5000
+  |2,2>     1.0000      1.0000      1.0000    1.0000
+  |10,10>   2.2361      2.2361      5.0000    5.0000
+  |2,1>     1.5811      1.5811      2.5000    0.5000
+  |2,0>     1.7321      1.7321      3.0000    0.0000
+
+--- Example 9.29: How slowly the cone closes
+  l          cone angle (rad)   1/sqrt(l)       ratio
+  1          7.853982e-01       1.000000e+00    0.785398
+  10         3.062774e-01       3.162278e-01    0.968534
+  100        9.966865e-02       1.000000e-01    0.996687
+  10000      9.999667e-03       1.000000e-02    0.999967
+  100000000  1.000000e-04       1.000000e-04    1.000000
+  toy top: I = 1.0e-05 kg m^2, omega = 125.66 rad/s, L = 1.2566e-03 J s
+  l = L/hbar = 1.192e+31, cone angle = 2.9e-16 rad
+
+--- Exercise answers
+  Ex 9.3: L^2 on degree 3: 2 2 2 12 12 12 12 12 12 12
+  Ex 9.5: ||J+|2,0>||^2 = 6.000000, ||J-|2,-1>||^2 = 4.000000
+  Ex 9.6: J_x = +1 eigenvector, P(m = 1, 0, -1) = 0.2500 0.5000 0.2500
+  Ex 9.7: Tr J_z^2 for j = 2: 10
+  Ex 9.10: int sin^2(theta) dOmega = 8.377580 = 8 pi/3, factor sqrt(3/(8 pi)) = 0.345494
+  Ex 9.12: sum_m |Y_3^m|^2 = 7/(4 pi) = 0.557042
+  Ex 9.15: lmax = 10 needs 11 x 21 points; 10 x 21 and 11 x 20 fail; 121 harmonics
+  Ex 9.19: spin-1/2 particles below E = 30: 40
+  Ex 9.20: flux of grad(1/r) through a cube = -12.5663706144 (-4 pi = -12.5663706144)
+  Ex 9.21: V0 = 1.1: lowest l = 0 level +0.0023 (box continuum)
+  Ex 9.21: V0 = 1.4: lowest l = 0 level -0.0135 (bound)
+  Ex 9.21: threshold V0 = pi^2/8 = 1.2337
+  Ex 9.25: E(h = 1/75) = 1.49997222, E(h = 1/150) = 1.49999306, Richardson 1.50000000
+  Ex 9.27: <L_x^2> in |2,1> = 2.500000
+  Ex 9.32: 1/tan^2(1 deg) = 3282.1 -> l = 3283;  1/tan^2(1e-3) = 999999.33 -> l = 1000000
+  9.4.1: spin one-half cone angle = 54.74 deg
+
+Chapter 9 examples: 327 checks passed, 0 failed

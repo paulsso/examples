@@ -1,0 +1,211 @@
+
+--- Example 8.1: The free kernel moves a Gaussian packet
+sigma0 = 1, k0 = 2, t = 1: psi(x_b, 1) = integral of K0(x_b, x_a; 1) psi(x_a, 0) dx_a
+   x_b     quadrature               closed form             |difference|
+   -1.0   -0.096960 +0.018671i   -0.096960 +0.018671i   3.3e-14
+    0.0   -0.069268 -0.259314i   -0.069268 -0.259314i   9.0e-14
+    2.0   -0.117140 +0.585750i   -0.117140 +0.585750i   2.0e-13
+    4.0   +0.266633 -0.030801i   +0.266633 -0.030801i   9.0e-14
+norm 1.00000000   <x> = 2.000000 (k0 t = 2)   width 1.118034 (sqrt(1 + 1/4) = 1.118034)
+
+--- Example 8.2: The Fresnel integral and the principal square root
+integral of exp(i a y^2 - delta y^2) dy on [-L, L], against sqrt(pi/(delta - i a))
+     a    delta    quadrature               closed form          phase/pi
+    +1   0.050   1.283425 +1.220857i   1.283425 +1.220857i   +0.2420
+    +1   0.005   1.256436 +1.250169i   1.256436 +1.250169i   +0.2492
+  delta -> 0: sqrt(i pi/a) = 1.253314 +1.253314i, modulus sqrt(pi) = 1.772454, phase +0.25 pi
+    -1   0.050   1.283425 -1.220857i   1.283425 -1.220857i   -0.2420
+    -1   0.005   1.256436 -1.250169i   1.256436 -1.250169i   -0.2492
+  delta -> 0: sqrt(i pi/a) = 1.253314 -1.253314i, modulus sqrt(pi) = 1.772454, phase -0.25 pi
+
+--- Example 8.3: The symmetric split is third order per step
+6x6 random Hermitian T and V (seed 8); U = exp(-i eps (T + V))
+    eps     |U - Lie|     ratio   |U - Strang|   ratio   |U - Strang| / |BCH term|
+  0.200   8.7423e-02             9.6861e-03            0.9820
+  0.100   2.2196e-02   3.939   1.2274e-03   7.892    0.9955
+  0.050   5.5703e-03   3.985   1.5395e-04   7.973    0.9989
+  0.025   1.3939e-03   3.996   1.9260e-05   7.993    0.9997
+global error at t = 1, N = 10, 20, 40 Strang steps: 5.3141e-03 1.3256e-03 3.3121e-04   ratios 4.009 4.002
+
+--- Example 8.4: The action of a polygon
+free particle, t = 1: straight line from 0 to 1, and x(s) = s + 0.1 sin(2 pi s)
+   N    straight line   wiggly path    S_N - S      ratio      (continuum S = 0.598696)
+    4    0.5000000000    0.580000    -1.8696e-02
+    8    0.5000000000    0.593726    -4.9702e-03   3.7616
+   16    0.5000000000    0.597434    -1.2618e-03   3.9388
+   32    0.5000000000    0.598379    -3.1668e-04   3.9846
+   64    0.5000000000    0.598617    -7.9246e-05   3.9961
+
+--- Example 8.5: Two slits as two families of paths
+source at 0 (t = 0), point slits at +-1 (t = 1), screen at t = 6
+dark fringes at x = -7.8540, +7.8540
+fringe spacing 15.7080   2 pi hbar t2/(m d) = 15.7080
+intensity at x = 0: 0.020264 = 4 x single-slit 0.005066
+
+--- Example 8.6: Slicing the free particle: exact for every N
+x_a = 0.3, x_b = -0.5, t = 1: K0 = +0.35651196 -0.17903678i
+      N    K_N                         |K_N/K0 - 1|
+      1    +0.35651196 -0.17903678i   below 1e-12
+      2    +0.35651196 -0.17903678i   below 1e-12
+      3    +0.35651196 -0.17903678i   below 1e-12
+     10    +0.35651196 -0.17903678i   below 1e-12
+    100    +0.35651196 -0.17903678i   below 1e-12
+   1000    +0.35651196 -0.17903678i   below 1e-12
+
+--- Example 8.7: The classical action and its stationarity
+oscillator (omega = 1), x_a = 0 at t = 0 to x_b = 1 at t = 1: x_cl(s) = sin s/sin 1
+S_cl: closed form cot(1)/2 = 0.32104631   trapezoid along x_cl: 0.32104631
+   a      S[x_cl + a sin(pi s)]    S_cl + a^2 (pi^2 - 1)/4
+  -0.2   0.40974235               0.40974235
+  -0.1   0.34322032               0.34322032
+  +0.1   0.34322032               0.34322032
+  +0.2   0.40974235               0.40974235
+
+--- Example 8.8: Mehler's kernel solves the Schrodinger equation
+K(x_b = -0.5, 1; x_a = 0.3, 0) = +0.38208135 -0.20773251i,  |K|^2 = 0.18913896
+|i dK/dt - (-K''/2 + x_b^2 K/2)| = 3.6e-08  (finite differences, steps 1e-4 and 1e-3)
+   t       |K_Mehler/K_0 - 1|
+  0.100   3.2767e-03
+  0.050   1.5973e-03
+  0.025   7.9341e-04
+|K|^2 = 1/(2 pi sin 1) = 0.18913896
+
+--- Example 8.9: Slicing the oscillator: an O(eps^2) error
+oscillator, omega = 1, t = 1: Mehler K = +0.38208135 -0.20773251i
+     N    |K_N - K_Mehler|    ratio    |K_N - K_lattice|
+    10    3.9708e-04                 below 1e-12
+    20    9.9232e-05        4.0015   below 1e-12
+    40    2.4806e-05        4.0004   below 1e-12
+    80    6.2012e-06        4.0001   below 1e-12
+   160    1.5503e-06        4.0000   below 1e-12
+Richardson (4 K_160 - K_80)/3 = +0.38208135 -0.20773251i,  |error| 2.0e-11
+
+--- Example 8.10: The lattice oscillator behind the slices
+   N    omega~ - 1     eps^2/24       M - 1          -eps^2/6
+   10   4.171361e-04   4.166667e-04   -1.667223e-03   -1.666667e-03
+   20   1.041960e-04   1.041667e-04   -4.167014e-04   -4.166667e-04
+   40   2.604350e-05   2.604167e-05   -1.041688e-04   -1.041667e-04
+predicted K_N - K = eps^2 (dK/domega/24 - dK/dm/6) = eps^2 (-0.039523 -0.003609i)
+measured (K_160 - K) N^2                           =       (-0.039523 -0.003609i)
+|coefficient| = 0.039688  -> |K_N - K| ~ 0.0397/N^2
+
+--- Example 8.11: Half a period is a parity flip
+grid: 800 points on [-10, 10], h = 0.02497; packet exp(-(x - 2)^2)(1 + 0.3 x)
+|<-i psi(-x)|psi(pi)>| = 1.00000   phase of <psi(-x)|psi(pi)> = -0.4996 pi
+grid levels E_0..E_3: 0.499981, 1.499903, 2.499747, 3.499513
+exp(-i pi (n + 1/2)), n = 0..5: -i, +i, -i, +i, -i, +i
+
+--- Example 8.12: The Maslov phase past each focal point
+   t     nu   arg(K_N e^{-iS_cl})/pi (N = 400)   Mehler -1/4 - nu/2   |K_N - K|
+  1.0    0    -0.25000                         -0.25              2.5e-07
+  3.0    0    -0.25000                         -0.25              2.4e-05
+  3.3    1    -0.75000                         -0.75              3.5e-05
+  4.0    1    -0.75000                         -0.75              6.2e-06
+  5.0    1    -0.75000                         -0.75              2.5e-06
+  7.0    2    -1.25002                         -1.25              5.1e-05
+
+--- Example 8.13: The Euclidean kernel as a sum over levels
+  tau    x_b    x_a    closed form K_E      sum n = 0..80        all positive
+  0.5   -0.5   +0.3   0.2868618141         0.2868618141         yes
+  0.5   +0.0   +0.0   0.5526516684         0.5526516684
+  3.0   -0.5   +0.3   0.1046700630         0.1046700630         yes
+  3.0   +0.0   +0.0   0.1260440250         0.1260440250
+tau = 3, x = 0: K_E = 0.126044; ground-state term e^(-3/2) psi_0(0)^2 = 0.125888
+
+--- Example 8.14: The partition function from closed paths
+beta = 2 (hbar omega = 1):
+  Z = 1/(2 sinh 1) = 0.42545906   sum of e^(-beta E_n) = 0.42545906   integral of K_E(x, x; beta) dx = 0.42545906
+  <E> = coth(1)/2 = 0.65651764   -d ln Z/d beta (finite difference) = 0.65651764
+  <E> = 1/2 + 1/(e^beta - 1) = 0.5 + 0.15651764: zero point plus Bose occupation
+
+--- Example 8.15: E_0 from the transfer matrix
+Euclidean transfer matrix, V = x^2/2, grid 301 points on [-8, 8]:
+   dtau    E_0 = -ln(lambda_0)/dtau   arccosh(1 + dtau^2/2)/(2 dtau)   E_0 - 1/2    ratio
+   0.40   0.4967252759               0.4967252759                   -3.2747e-03
+   0.20   0.4991703945               0.4991703945                   -8.2961e-04   3.9473
+   0.10   0.4997919007               0.4997919007                   -2.0810e-04   3.9866
+   0.05   0.4999479313               0.4999479313                   -5.2069e-05   3.9966
+
+--- Example 8.16: The whole lattice ladder at a coarse step
+dtau = 0.5: omega~ = arccosh(1.125)/0.5 = 0.98986585
+   n    E_n (transfer matrix)   (n + 1/2) omega~   n + 1/2
+   0    0.49493292              0.49493292         0.5
+   1    1.48479877              1.48479877         1.5
+   2    2.47466462              2.47466462         2.5
+   3    3.46453046              3.46453046         3.5
+E_0 = 0.49493;  1/2 - dtau^2/48 = 0.494792;  with + 3 dtau^4/1280: 0.494938
+spacing E_1 - E_0 = 0.989866: even, but below 1
+
+--- Example 8.17: E_0 from the partition function
+   beta   N    Z = Tr T^N (dtau = 0.025)   exact Z          -ln(Tr T^N)/beta   exact -ln Z/beta
+    1.0   40    9.59544410e-01             9.59517376e-01   0.041297           0.041325
+    2.0   80    4.25473611e-01             4.25459064e-01   0.427276           0.427293
+    5.0  200    8.26472881e-02             8.26418349e-02   0.498635           0.498648
+   10.0  400    6.73913037e-03             6.73825292e-03   0.499982           0.499995
+   20.0  800    4.54117535e-05             4.53999299e-05   0.499987           0.500000
+beta = 2, dtau = 0.01: Tr T^200 = 0.4254614 = lattice 1/(2 sinh(beta omega~/2)) = 0.4254614; Z = 0.4254591
+
+--- Example 8.18: The ground-state density from closed paths
+  beta   K_E(0,0)/Z closed form   transfer matrix (dtau = 0.025)   classical sqrt(beta/(2 pi))
+   0.5   0.279213                 0.279221                         0.282095
+   2.0   0.492365                 0.492380                         0.564190
+  10.0   0.564164                 0.564186                         1.261566
+beta -> infinity: |psi_0(0)|^2 = 1/sqrt(pi) = 0.564190
+
+--- Example 8.19: Tunnelling as an imaginary-time path
+double well V = (x^2 - a^2)^2/(8 a^2), a = 3: kink x(tau) = a tanh(tau/2)
+Euclidean action of the kink: 6.00000000   S_0 = 2a^2/3 = 6.00000000
+splitting E_1 - E_0: transfer matrix (dtau = 0.05) 0.013544   grid 0.013546
+instanton (4a/sqrt pi) e^(-2a^2/3) = 0.016782;  with (1 - 71/(72 S_0)): 0.014024
+E_0: transfer matrix 0.460339   grid 0.460383
+
+--- Example 8.20: Stationary phase for a Bessel function
+J_0(lam) = (1/2 pi) integral of exp(i lam cos theta) over theta
+    lam      J_0 (scipy)      stationary phase   difference    next term
+      10   -0.24593576     -0.24676089        +8.25e-04     +6.58e-04
+     100   +0.01998585     +0.02008251        -9.67e-05     -9.65e-05
+    1000   +0.02478669     +0.02478610        +5.88e-07     +5.90e-07
+
+--- Example 8.21: The Van Vleck determinant rebuilds the kernel
+   t    d2S/dx_a dx_b     -1/sin t       |K_vV - K_Mehler|
+  1.0   -1.188395        -1.188395       2.8e-11
+  4.0   +1.321349        +1.321349       1.3e-10
+t = 1: |S_ab|/(2 pi) = 0.18914 = |K|^2 = 0.18914
+
+--- Example 8.22: Typical paths are rough
+Brownian bridges from 0 to 0 in tau = 1, 4000 samples, seed 2026
+     N    sum (dx)^2          (N-1)/N   sum (dx)^2/(2 eps)   (N-1)/2   |dx|/eps
+     10    0.8982 +- 0.0066   0.9000         4.49              4.5      2.4
+    100    0.9914 +- 0.0022   0.9900        49.57             49.5      7.9
+   1000    0.9989 +- 0.0007   0.9990       499.43            499.5     25.2
+
+--- Example 8.23: Midpoint against prepoint for A = lambda x
+lambda = 1, t = 1: exact kernel e^{i lambda (x_b^2 - x_a^2)/2} K0
+      N    |K_mid/K - 1|    |K_pre/K|    (1 - lambda eps)^(-(N-1)/2)
+     10    below 1e-10      1.60660      1.60660
+    100    below 1e-10      1.64459      1.64459
+   1000    below 1e-10      1.64831      1.64831
+N -> infinity: e^(lambda t/2) = 1.64872
+
+--- Exercise answers
+8.2: sigma(5) = 2.6926
+8.2: sigma(10) = 5.0990
+8.3: |K0| electron, t = 1 ns: 1.1725e+06 1/m; spreading length sqrt(hbar t/m) = 3.4025e-07 m
+8.6: N = 4 polygon action of s + 0.1 sin(2 pi s): 0.5800 (continuum 0.598696)
+8.8: delta = 0.01: integral = +0.356026 -0.179908i, |minus K0| = 9.98e-04
+8.8: delta = 0.001: integral = +0.356464 -0.179124i, |minus K0| = 9.98e-05
+8.11: t = 4, eta = a sin(pi s/4): second variation a^2 (t/4)((pi/t)^2 - 1) = -0.3831 a^2
+8.14: |K_320 - K| = 3.8757e-07 (prediction 1.5503e-06/4 = 3.8758e-07)
+8.16: t = 1: negative eigenvalues of the sliced action's Hessian: 0 (nu = 0)
+8.16: t = 4: negative eigenvalues of the sliced action's Hessian: 1 (nu = 1)
+8.16: t = 7: negative eigenvalues of the sliced action's Hessian: 2 (nu = 2)
+8.17: beta = 0.1: Z = 9.99583, classical 1/beta = 10, (1/beta)(1 - beta^2/24) = 9.99583
+8.19: dtau = 0.001 on the 301-point grid: E_0 = -1.270309, lattice closed form 0.500000
+      h = 0.05298, sqrt(dtau) = 0.03162, e^(-2 pi^2 dtau/h^2) = 8.8e-04
+8.20: 1/2 - dtau^2/48 + 3 dtau^4/1280 at 0.5: 0.494938; exact 0.494933
+8.21: V = x^4: E_0(dtau = 0.02) = 0.667916, E_0(0.01) = 0.667969, Richardson 0.667986; grid 0.667986; 2^(-2/3) x 1.0603621 = 0.667986
+8.22: beta = 10: -ln(Z e^(beta/2) - 1)/beta = 0.999995
+8.26: N = 10: (1 - 1/N)^(-(N-1)/2) = 1.6066
+8.26: N = 100: (1 - 1/N)^(-(N-1)/2) = 1.6446
+
+Chapter 8 examples: 184 checks passed, 0 failed

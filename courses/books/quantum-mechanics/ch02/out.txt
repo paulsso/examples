@@ -1,0 +1,215 @@
+
+--- Example 2.1: A normalized Gaussian on a grid
+grid N = 4096, L = 200, dx = 0.0488281; sigma0 = 1, k0 = 2
+norm = 1.00000000   <x> = 0.00000000   Delta x = 1.00000000
+peak density |psi(0)|^2 = 0.39894228   1/sqrt(2 pi sigma0^2) = 0.39894228
+
+--- Example 2.2: The Born rule for an interval
+P(-1 < x < 1) = 0.68268949   erf(1/sqrt 2)       = 0.68268949
+P(-2 < x < 2) = 0.95449974   erf(sqrt 2)         = 0.95449974
+P(x > 3)      = 0.00134990   erfc(3/sqrt 2) / 2  = 0.00134990
+
+--- Example 2.3: Normalizable and non-normalizable
+    L    exp(-|x|)    (1+x^2)^(-1/2)   (1+x^2)^(-1/4)
+     10   1.000000     2.942255         5.996446
+    100   1.000000     3.121593         10.596685
+   1000   1.000000     3.139593         15.201805
+  limit   1            pi = 3.141593    diverges like 2 ln(2L)
+
+--- Example 2.4: A global phase changes nothing
+alpha = 1.234; at t = 3, x = 6.0059:
+  psi          = +0.340047 -0.325054i
+  e^(i alpha) psi = +0.419166 +0.213524i
+  change in (norm, <x>, Delta x): < 1e-14;  in integral of j: < 1e-14
+  change in |psi~(k)|^2 (relative): < 1e-14;  in the state 2 time units later: < 1e-14
+
+--- Example 2.5: Relative phase moves the particle
+psi = (phi_1 + e^(i alpha) phi_2)/sqrt 2 in a box [0, 1]
+  alpha     <x>/L       P(left half)   |c1|^2  |c2|^2
+  0        0.319873    0.924413       0.5     0.5
+  pi/2     0.500000    0.500000       0.5     0.5
+  pi       0.680127    0.075587       0.5     0.5
+  x12 = -16/(9 pi^2) = -0.180127;  integral of phi_1 phi_2 over the left half = 4/(3 pi) = 0.424413
+
+--- Example 2.6: The phase gradient carries momentum
+  state                        k0     <p> derivative   <p> Fourier
+  Gaussian, sigma0 = 1          0.0    -0.00000000      +0.00000000
+  Gaussian, sigma0 = 1          2.0    +2.00000000      +2.00000000
+  Gaussian, sigma0 = 1          5.0    +5.00000000      +5.00000000
+  sech(x)/sqrt 2               -1.5    -1.50000000      -1.50000000
+
+--- Example 2.7: An electron of 1 eV as a plane wave (SI)
+k = p/hbar = 5.1232e+09 1/m;  lambda = 2 pi/k = 1.2264 nm  (qm.de_broglie_wavelength: 1.2264 nm)
+omega = E/hbar = 1.5193e+15 rad/s;  f = 2.4180e+14 Hz
+particle speed p/m      = 5.9310e+05 m/s
+phase velocity omega/k  = 2.9655e+05 m/s   (ratio to p/m: 0.500000)
+group velocity d omega/dk = 5.9310e+05 m/s   (ratio to p/m: 1.000000)
+
+--- Example 2.8: A constant potential only turns the phase
+fd_hamiltonian on 599 points, h = 0.100; V0 = 0.7, t = 2
+  max |psi_V - e^(-i V0 t) psi_0| < 1e-12;  max |rho_V - rho_0| < 1e-12
+  phase of <psi_0(t)|psi_V(t)> = -1.40000000 rad  (-V0 t = -1.4)
+
+--- Example 2.9: The present fixes the future, and the past
+forward to t = 10: Delta x = 5.09901951;  back to t = 0: Delta x = 1.00000000
+  FFT: max |U(-10) U(10) psi0 - psi0| < 1e-13;  max |U(6) U(4) psi0 - U(10) psi0| < 1e-13
+  fd_hamiltonian, evolve: max |U(-5) U(5) psi - psi| < 1e-12
+
+--- Example 2.10: Solutions superpose
+a = 0.6, b = 0.8i; packets at -20 (k0 = 2) and +15 (k0 = -1), t = 7
+  max |U(a psi_a + b psi_b) - (a U psi_a + b U psi_b)| < 1e-13
+  overlap |<psi_a|psi_b>| < 1e-15;  norm of the superposition = 1.00000000 = |a|^2 + |b|^2
+
+--- Example 2.11: Two packets interfere
+sigma0 = 1, k0 = +-4, starting at x0 = -+10; they meet at x = 0 when t = 2.5
+  rho(0) / [(|psi_a|^2 + |psi_b|^2)/2] at x = 0: 2.00000000
+  dark fringes near the centre: -2.7489, -1.9635, -1.1781, -0.3927, +0.3927, +1.1781, +1.9635, +2.7489
+  mean spacing of the dark fringes 0.785398;  pi/k0 = 0.785398
+  rho at x = pi/(2 k0) = 0.392699: < 1e-15
+  bright fringes: +0.0000, +0.7761, +1.5522, +2.3283 (pulled inward by the envelope)
+  at t = 5 the packets have passed through each other: P(x < 0) = 0.50000000
+
+--- Example 2.12: Why the i: Schrodinger against the heat equation
+  equation       k0    norm at t = 2    closed form
+  Schrodinger     0    1.00000000       1
+  heat            0    0.70710678       0.70710678
+  Schrodinger     2    1.00000000       1
+  heat            2    0.01295111       0.01295111
+
+--- Example 2.13: A stationary state only turns its phase
+box [0, 1], fd_hamiltonian on 399 points, h = 1/400
+  E_1 = 4.93477683   lattice (1 - cos(pi h))/h^2 = 4.93477683   continuum pi^2/2 = 4.93480220
+  t = 0.3: max |rho(t) - rho(0)| < 1e-12;  <phi_1|psi(t)> = 1.00000000 e^(i -1.48043305)
+  -E_1 t = -1.48043305
+
+--- Example 2.14: Expanding a parabola in box states
+   n    c_n (quadrature)   8 sqrt(15)/(n pi)^3 (odd n)
+   1    +0.99927725        +0.99927725
+   2    +0.00000000        +0.00000000
+   3    +0.03701027        +0.03701027
+   4    +0.00000000        +0.00000000
+   5    +0.00799422        +0.00799422
+   6    +0.00000000        +0.00000000
+   N    sum_{n<=N} |c_n|^2    sum_{n<=N} |c_n|^2 E_n
+   1    0.99855501            4.92767148
+   3    0.99992477            4.98850693
+   9    0.99999905            4.99919460
+  99    1.00000000            4.99999918
+  <H> directly: integral of psi (-psi''/2) dx = 5.00000000
+
+--- Example 2.15: Bohr frequencies: a sloshing particle
+psi = (phi_1 + phi_2)/sqrt 2; omega = (E_2 - E_1)/hbar = 3 pi^2/2 = 14.8044, period 0.424413
+   t/T     <x> fd_hamiltonian   1/2 + x12 cos(omega t)
+   0.00    0.31987              0.31987
+   0.25    0.50000              0.50000
+   0.50    0.68013              0.68013
+   0.75    0.50000              0.50000
+   1.00    0.31987              0.31987
+  max difference < 2e-5 (the lattice levels of h = 1/1000)
+
+--- Example 2.16: The momentum distribution does not change
+t = 0:  <p> = 2.00000000   Delta p = 0.50000000   sigma0 Delta p = 0.50000000
+t = 10: <p> = 2.00000000   Delta p = 0.50000000
+  max change of |phi(p)|^2 between t = 0 and 10: < 1e-12
+
+--- Example 2.17: The closed form solves the Schrodinger equation
+t = 4: max|i dpsi/dt + (1/2) d2psi/dx2| / max|dpsi/dt| = 2.2e-08  (time step 1e-4)
+  norm 1.00000000, <x> 8.00000000, Delta x 2.23606798, sigma(4) = sqrt 5 = 2.23606798
+  density at the centre x = 8: 0.17841241;  1/(sqrt(2 pi) sigma(4)) = 0.17841241
+
+--- Example 2.18: Free Gaussian packet, FFT propagation
+grid N = 4096, L = 200, dx = 0.04883; sigma0 = 1, k0 = 2
+    t     <x>        Delta x     sigma(t) closed form
+     0    0.000000   1.00000000   1.00000000
+     2    4.000000   1.41421356   1.41421356
+     5   10.000000   2.69258240   2.69258240
+    10   20.000000   5.09901951   5.09901951
+over these times: max |norm - 1| < 1e-14, max |psi - closed form| < 1e-13
+
+--- Example 2.19: Spreading times in SI units
+  particle            sigma0      tau = 2 m sigma0^2/hbar   sigma(tau)/sigma0
+  electron           0.1 nm         0.1728 fs             1.41421356
+  electron           1 um          17.2760 ns             1.41421356
+  C60 (720 u)        10 nm          2.2674 us             1.41421356
+
+--- Example 2.20: Late-time spreading and the best starting width
+     t     sigma(t)       t/(2 sigma0)   ratio
+     10       5.099020          5.0     1.019804
+    100      50.009999         50.0     1.000200
+   1000     500.001000        500.0     1.000002
+  width at t = 10 for different starting widths:
+    sigma0 = 0.5       sigma(10) = 10.012492
+    sigma0 = 1.0       sigma(10) = 5.099020
+    sigma0 = 2.0       sigma(10) = 3.201562
+    sigma0 = 2.236068  sigma(10) = 3.162278
+    sigma0 = 4.0       sigma(10) = 4.190764
+  numerical minimum at sigma0 = 2.236068: sigma(10) = 3.162278 = sqrt(10)
+
+--- Example 2.21: The chirp: fast components run ahead
+t = 10: centre 20, sigma(10) = 5.099020; slope t/(4 sigma0^4 + t^2) = 0.0961538
+   x          local wave number    k0 + (x - 20) slope
+   14.90098   1.509710             1.509710
+   20.00000   2.000000             2.000000
+   25.09902   2.490290             2.490290
+  over |x - 20| < 2.5 sigma: max |unwrapped-phase gradient - formula| < 1e-9
+
+--- Example 2.22: A real packet spreads in place
+    t     <x>         Delta x      <p>          integral of j   max |j|
+     0   0.00000000   1.00000000   0.00000000   < 1e-14        0.000000
+     5   0.00000000   2.69258240   0.00000000   < 1e-14        0.041719
+  |phi(p)|^2 against |phi(-p)|^2 at t = 5: max relative difference < 1e-12
+  max |j| at t = 5 from rho x t/(4 + t^2): 0.041719
+
+--- Example 2.23: Currents of plane waves
+k = 2 pi 64/L = 2.0106193 (a wave that fits the periodic box)
+  state                        min j        max j        (hbar k/m)(|A|^2 - |B|^2)
+  e^(ikx)                     +2.0106193   +2.0106193   +2.0106193
+  0.5 e^(ikx)                 +0.5026548   +0.5026548   +0.5026548
+  cos(kx)                     -0.0000000   +0.0000000   +0.0000000
+  e^(ikx) + 0.5 e^(-ikx)      +1.5079645   +1.5079645   +1.5079645
+
+--- Example 2.24: Probability is conserved locally
+t = 3: residual max|d rho/dt + dj/dx| / max|d rho/dt|, with d rho/dt by central differences
+  dt = 2e-04: 2.6e-08
+  dt = 1e-04: 6.4e-09
+  ratio 4.00 (O(dt^2): 4);  d/dt of the norm: |integral of d rho/dt| < 1e-12
+
+--- Example 2.25: Current equals density times velocity
+t = 3: integral of j = 2.0000000000;  <p>/m = 2.0000000000  (hbar k0/m = 2)
+  j against rho [k0 + (x - k0 t) t/(4 sigma0^4 + t^2)]: max relative error < 1e-13
+  real packet (k0 = 0) at t = 0: max |j| < 1e-14
+
+--- Example 2.26: Exact on a ring: the FFT and wrap-around
+H e^(ikx) by FFT against (k^2/2) e^(ikx), k = 2.0106193: max difference < 1e-10
+t = 40 on the box [-100, 100): FFT <x> = 48.1494, Delta x = 61.7551, norm = 1.00000000
+  free line: <x> = 80.0000, sigma(40) = 20.0250; fraction beyond x = 100: 0.1590
+  FFT against the closed form wrapped around the ring: max difference < 1e-12
+
+--- Example 2.27: Central differences undercount the flux
+t = 3: integral of j, spectral        = 2.0000000000
+       integral of j, np.gradient     = 1.9962275903
+       sin(k0 dx)/dx exp(-dx^2/8)     = 1.9962275903   (shortfall 0.189%)
+
+--- Example 2.28: The naive grid runs slow
+  h        <x>(5) fd_hamiltonian   5 sin(k0 h)/h exp(-h^2/8)   lag      |norm - 1|
+  0.05     9.980222                9.980222                   0.0198   < 1e-12
+  0.10     9.921057                9.921057                   0.0789   < 1e-12
+  0.20     9.686903                9.686903                   0.3131   < 1e-12
+
+--- Exercise answers
+Ex 2.1: A = sqrt(2/sqrt(pi)) = 1.0622519; norm 1.0000000000
+Ex 2.2: P(1 < x < 2) = 0.1359051
+Ex 2.5: cos alpha = 3 pi/16 = 0.589049, alpha = 0.941; largest P_left = 0.9244
+Ex 2.8: 100 eV electron: lambda = 0.12264 nm, omega = 1.5193e+17 rad/s
+Ex 2.11: fringe spacing for k0 = 2: pi/2 = 1.5708
+Ex 2.13: x12 = -0.180127 L, omega = 14.8044 hbar/(m L^2)
+Ex 2.15: omega_31 = 4 pi^2 = 39.4784; x13 = 4.2e-17
+Ex 2.17: t = 20: <x> = 40.0, sigma = sqrt(101) = 10.049876
+Ex 2.19: doubling time: electron, 1 nm: 29.9 fs; 1 microgram, 1 um: 1.041e+06 years
+Ex 2.20: electron, t = 1 us: best sigma0 = 7.608 um, sigma(t) = 10.760 um
+Ex 2.21: converging packet: Delta x = 2.692582 at the start, 1.000000 after t = 5
+Ex 2.25: plane wave h < 0.0387; sigma0 = 1 packet h < 0.0355 (exact root 0.0355)
+Ex 2.26: Nyquist wave number pi/dx = 64.3398
+Ex 2.26: k0 = 70 sampled on the grid has <p> = -58.68 (70 - 2 pi/dx = -58.68)
+
+Chapter 2 examples: 173 checks passed, 0 failed

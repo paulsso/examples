@@ -1,0 +1,228 @@
+
+--- Example 10.1: Atomic units from SI constants
+k_e = 1/(4 pi eps0) = 8.98755179e+09 N m^2/C^2
+a0  = hbar^2/(k_e m_e e^2) = 0.52917721 angstrom
+E_h = k_e e^2/a0 = 27.211386 eV,  R_inf hc = E_h/2 = 13.605693 eV
+alpha = k_e e^2/(hbar c) = 1/137.03600
+speed scale alpha c = 2.1876913e+06 m/s,  time unit hbar/E_h = 2.4188843e-17 s
+1s mean radius 1.5 a0 = 0.7938 angstrom
+
+--- Example 10.2: An uncertainty estimate, and the classical collapse
+E(r) = hbar^2/(2 m r^2) - k_e e^2/r is least at r = 0.529177 angstrom, E = -13.605693 eV
+classical radiating orbit from a0: falls in t = a0^3/(4 r_e^2 c) = 1.5562e-11 s (integrated: 1.5562e-11 s)
+classical electron radius r_e = k_e e^2/(m_e c^2) = 2.8179 fm
+
+--- Example 10.3: Effective potentials for l = 1, 2, 3
+ l   r at minimum   V_eff minimum   lowest level (n = l + 1)   level - minimum
+ 1     2.000000     -0.25000000     -0.12500000               +0.12500000
+ 2     6.000000     -0.08333333     -0.05555556               +0.02777778
+ 3    12.000000     -0.04166667     -0.03125000               +0.01041667
+
+--- Example 10.4: The ground state by hand
+ kappa   E_L(0.5)     E_L(1)       E_L(2)       E_L(4)      [E_L = (H u)/u for u = r e^{-kappa r}]
+ 1.0   -0.5000000   -0.5000000   -0.5000000   -0.5000000
+ 0.8   -0.7200000   -0.5200000   -0.4200000   -0.3700000
+
+--- Example 10.5: The 3s and 3p polynomials from the recursion
+  3s: c_0..c_3 = 1, -2/3, 2/27, 0
+  3p: c_0..c_3 = 1, -1/6, 0, 0
+
+--- Example 10.6: Shooting either side of E = -1/2
+    E       u(4)          u(8)          u(12)
+  -0.51  +1.19963e-01  +1.16347e+00  +4.18734e+01
+  -0.50  +7.32626e-02  +2.68370e-03  +7.37300e-05
+  -0.49  +2.87616e-02  -9.97571e-01  -3.29307e+01
+
+--- Example 10.7: The Bohr levels and their degeneracy
+ n   E_n (hartree)   E_n (eV)      l values   n^2   with spin 2n^2
+ 1   -0.50000000     -13.605693    0..0        1     2
+ 2   -0.12500000     -3.401423    0..1        4     8
+ 3   -0.05555556     -1.511744    0..2        9    18
+ 4   -0.03125000     -0.850356    0..3       16    32
+ 5   -0.02000000     -0.544228    0..4       25    50
+He+ (Z = 2): E_1 = -54.42277 eV;  Li2+ (Z = 3): E_1 = -122.45124 eV  (infinite nuclear mass)
+
+--- Example 10.8: Normalization and mean radius by quadrature
+  1s: norm 1.0000000000, <r> = 1.50000000 a0 (closed form 1.5)
+  2s: norm 1.0000000000, <r> = 6.00000000 a0 (closed form 6)
+  2p: norm 1.0000000000, <r> = 5.00000000 a0 (closed form 5)
+  3s: norm 1.0000000000, <r> = 13.50000000 a0 (closed form 13.5)
+  3p: norm 1.0000000000, <r> = 12.50000000 a0 (closed form 12.5)
+  3d: norm 1.0000000000, <r> = 10.50000000 a0 (closed form 10.5)
+
+--- Example 10.9: Peaks and nodes of the radial densities
+  1s: most probable radius 1.000000 a0 (n^2 = 1), <r> = 1.5 a0
+  2p: most probable radius 4.000000 a0 (n^2 = 4), <r> = 5 a0
+  3d: most probable radius 9.000000 a0 (n^2 = 9), <r> = 10.5 a0
+  2s: nodes at r = 2.0000000 a0
+  3s: nodes at r = 1.9019238, 7.0980762 a0
+  3p: nodes at r = 6.0000000 a0
+
+--- Example 10.10: The virial theorem: <T> = -E, <V> = 2E
+ state   <1/r>         <V>           <T>          E_n
+  1s    1.00000000   -1.00000000   0.50000000   -0.50000000
+  2s    0.25000000   -0.25000000   0.12500000   -0.12500000
+  2p    0.25000000   -0.25000000   0.12500000   -0.12500000
+  3d    0.11111111   -0.11111111   0.05555556   -0.05555556
+
+--- Example 10.11: A 1/r^2 perturbation: orbits precess, levels split
+  classical, beta = 0.00: aphelion advance +0.000000 rad/orbit, A (-0.3600, +0.0000) -> (-0.3600, +0.0000)
+  classical, beta = 0.05: aphelion advance +0.557080 rad/orbit, A (-0.3600, +0.0000) -> (+0.3374, -0.1255)
+      predicted 2 pi (1/gamma - 1) = 0.557080 rad = 31.92 deg
+  quantum, beta = 0.05 (log grid + Richardson) vs closed form:
+    2p: -0.12932302  closed form -0.12932302  (Coulomb -0.12500000)
+    3p: -0.05682552  closed form -0.05682552  (Coulomb -0.05555556)
+    3d: -0.05630682  closed form -0.05630682  (Coulomb -0.05555556)
+
+--- Example 10.12: A lithium-like model potential
+  V(r) = -[1 + 2 exp(-r/b)]/r, b = 0.5 a0: Z = 3 at the nucleus, 1 far away
+  state   model (hartree)   uniform grid    hydrogen
+   1s    -1.943933         -1.943934       -0.500000
+   2s    -0.201004         -0.201004       -0.125000
+   2p    -0.133747         -0.133747       -0.125000
+   3s    -0.074903         -0.074903       -0.055556
+   3p    -0.058345         -0.058345       -0.055556
+   3d    -0.055612         -0.055612       -0.055556
+  largest difference between the two solvers: 4.0e-07 hartree
+  2p -> 2s: 0.067257 hartree = 1.8302 eV, wavelength 677.4 nm
+
+--- Example 10.13: Hydrogen's reduced mass
+m_p/m_e = 1836.15;  infinite mass: E_1 = -13.605693 eV
+hydrogen:  mu/m_e = 0.999455679, E_1 = -13.598287 eV (shift +0.007406 eV)
+deuterium: mu/m_e = 0.999727630, E_1 = -13.601987 eV (shift +0.003706 eV)
+
+--- Example 10.14: H-alpha of hydrogen and deuterium
+vacuum: H 656.470 nm, D 656.291 nm, separation 0.1786 nm
+first-order estimate lambda (m_e/m_p - m_e/m_d) = 0.1787 nm
+standard air: H 656.288 nm, D 656.110 nm
+
+--- Example 10.15: Lines and series limits from the Rydberg formula
+  R_inf = E_h/(2hc) = 1.0973731568e+07 1/m
+  Lyman alpha     2->1: vacuum 121.568 nm   (R_H formula 121.568 nm)
+  Balmer H-alpha  3->2: vacuum 656.470 nm   (R_H formula 656.470 nm)
+  Balmer H-beta   4->2: vacuum 486.274 nm   (R_H formula 486.274 nm)
+  Lyman    series limit (n -> infinity): 91.176 nm = 1 / R_H
+  Balmer   series limit (n -> infinity): 364.705 nm = 4 / R_H
+  Paschen  series limit (n -> infinity): 820.587 nm = 9 / R_H
+
+--- Example 10.16: The Balmer series in standard air
+  line    vacuum (nm)   air (nm)    n - 1
+  3->2     656.470       656.288   2.7625e-04
+  4->2     486.274       486.138   2.7935e-04
+  5->2     434.173       434.051   2.8115e-04
+  6->2     410.294       410.178   2.8223e-04
+  7->2     397.124       397.011   2.8292e-04
+  8->2     389.019       388.909   2.8338e-04
+  limit     364.705       364.601
+  Lyman alpha 121.568 nm: air_refractive_index raises ValueError: True
+
+--- Example 10.17: The size of fine structure
+n = 2: E(2p3/2) - E(2p1/2) = 1.66410e-06 hartree = 4.5283e-05 eV = 10.949 GHz
+       alpha^2/32 = 1.66410e-06 hartree; ratio to the n = 2 -> 3 gap: 2.40e-05
+1s: Dirac - Bohr = -1.8113e-04 eV (-alpha^2/8 hartree)
+
+--- Example 10.18: Where the logarithmic grid puts its points
+n = 4000, r in [1e-8, 200] a0: dx = 0.00592827
+  local spacing r dx near r = 1e-8, 1e-3, 1, 40: 5.928e-11, 5.928e-06, 5.928e-03, 2.371e-01 a0
+  points below 1 a0: 3107 of 4000; below 1e-3 a0: 1942
+  a uniform grid of 4000 points on [0, 200] has h = 0.0500 and 20 points below 1 a0
+  probability that the 1s electron is inside 1 a0: 0.3233
+
+--- Example 10.19: Log-grid eigenvectors against r R_nl
+  1s: max |u - r R| = 2.0e-06 (peak 0.7358), sum u^2 r dx = 1.000000000000
+  2s: max |u - r R| = 4.4e-06 (peak 0.4370), sum u^2 r dx = 1.000000000000
+  2p: max |u - r R| = 2.1e-06 (peak 0.4420), sum u^2 r dx = 1.000000000000
+  3d: max |u - r R| = 2.1e-06 (peak 0.3272), sum u^2 r dx = 1.000000000000
+
+--- Example 10.20: The naive reduction against shift-invert
+largest entry of M = 2.81e+20, ||M|| ~ 5.61e+20 hartree, eps ||M|| ~ 1.2e+05 hartree
+  bisection on M:      1s -3.2e+04   2s -3.2e+04   (garbage)
+  QL iteration on M:   1s -0.50000090   2s -0.12500075
+  shift-invert (A, B): 1s -0.50000090   2s -0.12500075
+
+--- Example 10.21: p, d and f levels at dx and dx/2
+  errors E_nl + 1/(2n^2) in hartree, dx = 0.00593 and dx/2
+  2p: dx -2.518e-07  dx/2 -6.295e-08  ratio 4.000  Richardson +3.6e-13
+  3p: dx -4.273e-07  dx/2 -1.068e-07  ratio 4.000  Richardson +1.5e-12
+  4p: dx -5.351e-07  dx/2 -1.338e-07  ratio 4.000  Richardson +3.6e-12
+  3d: dx -1.153e-07  dx/2 -2.883e-08  ratio 4.000  Richardson +2.2e-13
+  4d: dx -2.661e-07  dx/2 -6.653e-08  ratio 4.000  Richardson +1.2e-12
+  4f: dx -6.581e-08  dx/2 -1.645e-08  ratio 4.000  Richardson +1.6e-13
+
+--- Example 10.22: The s levels and the wall at r_min
+  1s: dx -8.957e-07  dx/2 -2.089e-07  ratio 4.287  wall removed 4.0000  Richardson +2.000e-08 (2r_min/n^3 2.000e-08)
+  2s: dx -7.529e-07  dx/2 -1.864e-07  ratio 4.040  wall removed 4.0000  Richardson +2.502e-09 (2r_min/n^3 2.500e-09)
+  3s: dx -7.386e-07  dx/2 -1.841e-07  ratio 4.012  wall removed 4.0001  Richardson +7.441e-10 (2r_min/n^3 7.407e-10)
+  4s: dx -7.351e-07  dx/2 -1.835e-07  ratio 4.005  wall removed 4.0001  Richardson +3.183e-10 (2r_min/n^3 3.125e-10)
+
+--- Example 10.23: Moving the wall out
+  r_min = 0.001:
+    1s: shift 1.9679e-03   2 r_min/n^3 = 2.0000e-03   ratio 0.9840
+    2s: shift 2.4638e-04   2 r_min/n^3 = 2.5000e-04   ratio 0.9855
+    2p: shift +6.2e-11
+    3p: shift +2.1e-11
+  r_min = 0.0001:
+    1s: shift 1.9956e-04   2 r_min/n^3 = 2.0000e-04   ratio 0.9978
+    2s: shift 2.4949e-05   2 r_min/n^3 = 2.5000e-05   ratio 0.9980
+    2p: shift -2.8e-13
+    3p: shift -1.3e-12
+  1s: relative correction falls 7.3-fold when r_min falls tenfold
+
+--- Example 10.24: Nodes and the n^2 degeneracy from the computed levels
+  n   levels within 1e-5 of -1/(2n^2)    radial nodes    sum of (2l + 1)
+  1   1s                                0               1
+  2   2s 2p                             1 0             4
+  3   3s 3p 3d                          2 1 0           9
+  4   4s 4p 4d 4f                       3 2 1 0         16
+
+--- Example 10.25: 1s and 2p on a uniform grid at h = 0.02
+  1s: E(h) = -0.49995001, error +4.9990e-05, error/h^2 = +0.12498
+  2p: E(h) = -0.12500104, error -1.0404e-06, error/h^2 = -0.00260
+  |1s error| / |2p error| = 48.1
+  log grid, 4000 points: 1s error -8.95e-07, 56 times smaller
+
+--- Example 10.26: The cusp error from two integrals
+  state   int (u'')^2 dr   2Z u'(0)^2   predicted error/h^2
+   1s     5.000000         8.000000     +0.125000
+   2p     0.062500         0.000000     -0.002604
+   h       1s error/h^2   2p error/h^2
+   0.08    +0.12460       -0.002607
+   0.04    +0.12490       -0.002604
+   0.02    +0.12498       -0.002601
+   0.01    +0.12499       -0.002591
+   2p with r_max = 50 at h = 0.01: -0.0026042
+
+--- Example 10.27: Reading Kato's cusp off a computed eigenvector
+  d ln R/dr of the log-grid eigenvectors (n = 8000) against the closed form
+  r_min    r        1s grid     1s exact    2s grid     2s exact
+  1e-08  0.0010   -0.990048   -1.000000   -0.990298   -1.000250
+  1e-08  0.0100   -0.999901   -1.000000   -1.002411   -1.002510
+  1e-12  0.0010   -1.000084   -1.000000   -1.000334   -1.000250
+  1e-12  0.0100   -1.000005   -1.000000   -1.002521   -1.002516
+
+--- Exercise answers
+  Ex 10.1: orbit period 2 pi a0/(alpha c) = 1.5198e-16 s = 2 pi hbar/E_h
+  Ex 10.2: He+ <r>_1s = 0.75 a0 = 0.3969 angstrom, E_1 = -54.423 eV
+  Ex 10.3: with dp = hbar/(2r): r = 0.250000 a0, E = -2.000000 hartree = -54.42 eV
+  Ex 10.5: kappa = 0.8, r = 1: E_L = -0.52
+  Ex 10.6: local energy of r^2 e^(-r/2), l = 1: -0.125000, -0.125000, -0.125000
+  Ex 10.9: Li2+ E_1 = -122.451 eV, ionization 122.451 eV; 2->1 (infinite mass) 13.500 nm
+  Ex 10.10: P(r > 2 a0) in 1s = 0.238103  (13 e^-4 = 0.238103)
+  Ex 10.11: 4f <r> = 18.000000, peak 16.000000
+  Ex 10.12: P(r < 1 a0): 2s 0.03432, 2p 0.00366, ratio 9.38
+  Ex 10.14: Yukawa D = 3: s levels -0.2368, +9.8e-05;  D = 3.5: -0.2669, -5.4e-04
+  Ex 10.15: model 3d - hydrogen 3d = -5.67e-05 hartree; hydrogen 3d P(r < 1) = 6.5e-06
+  Ex 10.16: He+ 2->1: 30.3797 nm (Lyman alpha / 4 = 30.3921 nm)
+  Ex 10.17: positronium E_1 = -6.8028 eV, 2->1 243.005 nm
+  Ex 10.18: muonic H: mu/m_e = 185.84, radius 284.7 fm, E_1 = -2528.5 eV, 2->1 0.6538 nm (1.896 keV)
+  Ex 10.19: H-alpha component shifts (nm): -0.0127, +0.0031, -0.0173, -0.0016, -0.0032
+  Ex 10.20: He+ 4->3: vacuum 468.716 nm, air 468.585 nm
+  Ex 10.21: He+ 6->4 656.202 nm vs H 3->2 656.470 nm (vacuum): 0.267 nm apart
+  Ex 10.23: shift = 0 returns -0.00312, -0.00111, +0.00125, +0.00392
+  Ex 10.27: 2p error = -7.161e-03 dx^2 -> dx = 3.74e-04, about 63474 points
+  Ex 10.28: He+ 1s at h = 0.02: error/h^2 = 1.9984 (Z^4/8 = 2)
+  Ex 10.30: 2s: int u''^2 = 0.812500 ((8n-3)/n^4 = 0.812500), 2Z u'(0)^2 = 1.000000, predicted 0.0078125 (1/(8n^4) = 0.0078125), measured 0.0078124
+  Ex 10.30: 3s: int u''^2 = 0.259259 ((8n-3)/n^4 = 0.259259), 2Z u'(0)^2 = 0.296296, predicted 0.0015432 (1/(8n^4) = 0.0015432), measured 0.0015432
+  Ex 10.30: 4s: int u''^2 = 0.113281 ((8n-3)/n^4 = 0.113281), 2Z u'(0)^2 = 0.125000, predicted 0.0004883 (1/(8n^4) = 0.0004883), measured 0.0004883
+
+Chapter 10 examples: 265 checks passed, 0 failed

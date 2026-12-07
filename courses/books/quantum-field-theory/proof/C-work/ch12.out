@@ -1,0 +1,192 @@
+
+--- Example 12.1: A symmetric potential with an asymmetric minimum
+mu = 2.0, lambda = 0.5: v = mu/sqrt(lambda) = 2.82842712
+V(0) = 0.000000   V(v) = -8.000000   -mu^4/(4 lambda) = -8.000000
+random point phi = (-0.013654, 2.092287): V(phi) = -6.36000328, V(R phi) = -6.36000328
+vacuum (v, 0) rotated by 0.7 rad moves a distance 1.939723 = 2 v sin(0.35); V unchanged
+
+--- Example 12.2: Eight seeds, eight vacua
+seed 0: vacuum = (+1.949957, -2.048821)  |v| = 2.82842712  angle   -46.42 deg
+seed 1: vacuum = (+1.096620, +2.607187)  |v| = 2.82842712  angle   +67.19 deg
+seed 2: vacuum = (+0.961934, -2.659828)  |v| = 2.82842712  angle   -70.12 deg
+seed 3: vacuum = (+1.764999, -2.210154)  |v| = 2.82842712  angle   -51.39 deg
+seed 4: vacuum = (-2.731977, -0.732326)  |v| = 2.82842712  angle  -164.99 deg
+seed 5: vacuum = (-1.465029, -2.419440)  |v| = 2.82842712  angle  -121.20 deg
+seed 6: vacuum = (+1.442324, +2.433044)  |v| = 2.82842712  angle   +59.34 deg
+seed 7: vacuum = (+0.011647, +2.828403)  |v| = 2.82842712  angle   +89.76 deg
+
+--- Example 12.3: The discrete case: two vacua and the wall between them
+N = 1, seeds 0-9: vacuum sign + + + + - - + + - -
+fluctuation m^2 at -v: 8.000000 (2 mu^2 = 8.0); no zero modes
+kink phi = v tanh(mu x/sqrt2): energy per area 15.08494; integral of sqrt(2 dV) 15.08494; (2 sqrt2/3) mu^3/lambda = 15.08494
+
+--- Example 12.4: Across the brim and along it
+step 0.01 radially:            dV = 4.014155e-04   (m^2/2) s^2 + lambda v s^3 + lambda s^4/4 = 4.014155e-04
+step 0.01 along the tangent:   dV = 1.249999e-09   lambda s^4/4 = 1.250000e-09
+step 0.01 along the brim (arc): dV = 0.0e+00
+
+--- Example 12.5: Counting zero modes for N = 1 to 4
+N = 1: |v| = 2.82842712, massless modes 0, massive m^2 = 8.000000
+N = 2: |v| = 2.82842712, massless modes 1, massive m^2 = 8.000000
+N = 3: |v| = 2.82842712, massless modes 2, massive m^2 = 8.000000
+N = 4: |v| = 2.82842712, massless modes 3, massive m^2 = 8.000000
+
+--- Example 12.6: The finite-difference step and the noise floor
+    h       largest |zero mode|   massive m^2 - 8
+  1e-01     1.00e-02             +1.00e-02
+  1e-02     1.00e-04             +1.00e-04
+  1e-03     1.00e-06             +1.00e-06
+  1e-04     3.57e-09             +5.80e-10
+  1e-05     2.69e-06             +1.41e-06
+  1e-06     2.33e-04             +7.32e-06
+
+--- Example 12.7: Tunnelling of the uniform mode in a box of size L
+V = -x^2/2 + x^4/4 (mu = lambda = 1), H = p^2/(2L) + L (V - V_min), 1200 grid points on [-4, 4]
+   L    E_1 - E_0
+   4    1.1560e-01
+   8    4.8583e-03
+  12    1.4559e-04
+  16    3.9794e-06
+
+--- Example 12.8: The exponent is the kink's tension
+slope -d[ln dE - (1/2) ln L]/dL: 0.8790, 0.9276, 0.9359   kink tension S_0 = 0.9428
+L =  8: S = L S_0 = 7.5425; instanton 2w sqrt(L w d^2/pi) e^(-S)(1 - 71/(72 S)) = 4.9465e-03, exact/instanton = 0.9822
+L = 16: S = L S_0 = 15.0849; instanton 2w sqrt(L w d^2/pi) e^(-S)(1 - 71/(72 S)) = 3.9870e-06, exact/instanton = 0.9981
+
+--- Example 12.9: Generators acting on the O(3) vacuum
+numerical vacuum (seed 3): (+1.750751, -2.192313, +0.358656)
+  T_12 phi_0 = (+2.192313, +1.750751, +0.000000)   |M^2 T phi_0| < 1e-6: True
+  T_13 phi_0 = (-0.358656, +0.000000, +1.750751)   |M^2 T phi_0| < 1e-6: True
+  T_23 phi_0 = (+0.000000, -0.358656, -2.192313)   |M^2 T phi_0| < 1e-6: True
+rank of {T phi_0} = 2; unbroken combination +0.1268 T_12 +0.7751 T_13 +0.6190 T_23 = rotation about (+0.6190, -0.7751, +0.1268) = phi_0/|phi_0|
+
+--- Example 12.10: dim G - dim H for O(N)
+  N   dim O(N)  dim O(N-1)  broken   rank{T phi_0}   Hessian zeros
+  2      1          0         1           1               1
+  3      3          1         2           2               2
+  4      6          3         3           3               3
+  5     10          6         4           4               4
+  6     15         10         5           5               5
+
+--- Example 12.11: A twist around the brim costs only gradient energy
+ring of n sites, a = 1, phi_j = v (cos 2 pi j/n, sin 2 pi j/n): potential energy 0, gradient energy E
+  n = 10: E = 15.278640   n E = 152.7864   potential 0.0e+00
+  n = 20: E = 7.830957   n E = 156.6191   potential 0.0e+00
+  n = 40: E = 3.939731   n E = 157.5892   potential 0.0e+00
+  n = 80: E = 1.972906   n E = 157.8325   potential 0.0e+00
+n E -> 2 pi^2 v^2 = 157.9137
+
+--- Example 12.12: A tilted hat: pseudo-Goldstone bosons
+O(4), mu = 2.0, lambda = 0.5, tilt -eps phi_4 with eps = 0.1
+vacuum (0, 0, 0, 2.840845) (first three below 1e-6: True); root of lambda v^3 - mu^2 v = eps: 2.840845
+m^2: 0.035201, 0.035201, 0.035201 (eps/v = 0.035201); 8.105602 (3 lambda v^2 - mu^2 = 8.105602)
+
+--- Example 12.13: The complex doublet: four generators, three broken
+  T_1 Phi_0 = (+0.3536+0.0000i, +0.0000+0.0000i)
+  T_2 Phi_0 = (+0.0000-0.3536i, +0.0000+0.0000i)
+  T_3 Phi_0 = (+0.0000+0.0000i, -0.3536+0.0000i)
+  Y Phi_0 = (+0.0000+0.0000i, +0.3536+0.0000i)
+real rank 3: broken generators 3; unbroken combination (+0.0000, +0.0000, +0.7071, +0.7071) ~ T_3 + Y = Q
+
+--- Example 12.14: The photon mass in the Abelian Higgs model
+e = 0.3, v = 5.0: M^2 = Phi_0^+ {e, e} Phi_0 = 2 e^2 v^2/2 -> m_A = 1.500000 (e v = 1.5)
+vacuum rephased by e^(0.9 i): m_A = 1.500000
+
+--- Example 12.15: Couplings proportional to masses
+V(v + h) - V(v) = 4.000000 h^2 + 1.414214 h^3 + 0.125000 h^4   (v = 2 sqrt2, m_h^2 = 8.0)
+   m_h^2/2 = 4.000000,  m_h^2/(2v) = 1.414214,  m_h^2/(8v^2) = 0.125000
+e = 0.3: (1/2) m_A^2(v + h) A^2 = (1/2) m_A^2 A^2 + 0.254558 h A^2 + 0.045000 h^2 A^2;  m_A^2/v = 0.254558, m_A^2/(2v^2) = 0.045000
+
+--- Example 12.16: The penetration depth is the inverse photon mass
+static field in the condensate, -B'' + m_A^2 B = 0 with m_A = 1.5: B(1/m_A) = 0.36788 (e^-1 = 0.36788), decay length 0.66667 (1/m_A = 0.66667)
+lambda_L = 50 nm  ->  m_A c^2 = hbar c/lambda_L = 3.9465 eV
+lambda_L = 100 nm  ->  m_A c^2 = hbar c/lambda_L = 1.9733 eV
+
+--- Example 12.17: Type I or type II?
+  e     lambda   m_A = e v    m_h = sqrt(2 lambda) v   kappa = m_h/(sqrt2 m_A)   type
+  0.5   0.1      1.5811       1.4142                  0.6325                   I
+  0.2   0.5      0.2828       1.4142                  3.5355                   II
+
+--- Example 12.18: Polarizations of a massive vector
+|k| =     2: k.eps_L = 0, eps_L.eps_L = -1.000000, eps_L^0 = 1.3333, eps_L - k/m = -0.333333(1,0,0,-1)  [-m/(E+|k|) = -0.333333]
+|k| =    20: k.eps_L = 0, eps_L.eps_L = -1.000000, eps_L^0 = 13.3333, eps_L - k/m = -0.037447(1,0,0,-1)  [-m/(E+|k|) = -0.037447]
+|k| =   200: k.eps_L = 0, eps_L.eps_L = -1.000000, eps_L^0 = 133.3333, eps_L - k/m = -0.003750(1,0,0,-1)  [-m/(E+|k|) = -0.003750]
+sum over 3 polarizations = -g + k k/m^2: True; eigenvalues of delta^mu_nu - k^mu k_nu/m^2: 0, 1, 1, 1
+
+--- Example 12.19: The R_xi propagator: a physical pole and a gauge pole
+m_A = 1.5, off-shell k^2 = -7.802917
+  xi = 0: Goldstone and gauge pole at k^2 = xi m_A^2 = 0.0000 (mass 0.0000); R_xi = unitary + pole term to 1e-12: True
+  xi = 1: Goldstone and gauge pole at k^2 = xi m_A^2 = 2.2500 (mass 1.5000); R_xi = unitary + pole term to 1e-12: True
+  xi = 3: Goldstone and gauge pole at k^2 = xi m_A^2 = 6.7500 (mass 2.5981); R_xi = unitary + pole term to 1e-12: True
+
+--- Example 12.20: The mass matrix against its closed form
+M^2 (GeV^2), rows and columns (W1, W2, W3, B):
+     6393.53       0.00       0.00       0.00
+        0.00    6393.53       0.00       0.00
+        0.00       0.00    6393.53   -3505.15
+        0.00       0.00   -3505.15    1921.64
+closed form v^2/4 [g^2, g^2, (g^2, -g g'; -g g', g'^2)]: g^2 v^2/4 = 6393.53, -g g' v^2/4 = -3505.15, g'^2 v^2/4 = 1921.64
+
+--- Example 12.21: W, Z and the photon
+inputs alpha(M_Z) = 1/128.9, G_F = 1.1663787e-05 GeV^-2, M_Z = 91.1876 GeV
+v = 246.2197 GeV, sin^2 theta_W = 0.2311, g = 0.6495, g' = 0.3561
+masses: 0.0000, 79.9596, 79.9596, 91.1876 GeV
+photon = 0.4807 W3 + 0.8769 B;  Z = 0.8769 W3 -0.4807 B;  sin theta_W = 0.4807, cos theta_W = 0.8769
+
+--- Example 12.22: The photon couples to Q, the Z to T_3 - sin^2 theta_W Q
+e = sqrt(4 pi alpha) = 0.31223;  g sin theta_W = 0.31223;  g' cos theta_W = 0.31223
+sin theta_W X_3 + cos theta_W X_4 = diag(0.31223, 0.00000) = e Q;  |X_A Phi_0| < 1e-12: True
+cos theta_W X_3 - sin theta_W X_4 = (g/cos theta_W)(T_3 - sin^2 theta_W Q): True
+
+--- Example 12.23: rho = 1 for any doublet vacuum, 1/2 for a triplet
+  random doublet vacuum (-82.3+49.3j, -129.0+66.8j) GeV: masses 0.0000, 79.9596, 79.9596, 91.1876;  rho = 1.00000000
+  random doublet vacuum (+162.0-8.9j, -52.3-35.5j) GeV: masses 0.0000, 79.9596, 79.9596, 91.1876;  rho = 1.00000000
+  random doublet vacuum (+134.5+5.7j, +85.7+69.6j) GeV: masses 0.0000, 79.9596, 79.9596, 91.1876;  rho = 1.00000000
+  triplet T = 1, Y = 1, vacuum in T_3 = -1, u = 50.0: masses 0.0000, 32.4749, 32.4749, 52.3755;  rho = 0.50000000
+
+--- Example 12.24: The Fermi constant, v and the muon lifetime
+G_F = 1.1663787e-05 GeV^-2:  v = (sqrt2 G_F)^(-1/2) = 246.2197 GeV;  g^2/(8 m_W^2) sqrt2 = 1.1663787e-05 GeV^-2
+muon: tau = 192 pi^3 hbar/(G_F^2 m_mu^5) = 2.1873 us; with the electron-mass factor 0.999813 and QED factor 0.995796: 2.19699 us; measured 2.19698 us
+
+--- Example 12.25: Predicting the W mass
+sin^2 2theta_W = 4 pi alpha/(sqrt2 G_F M_Z^2) = 0.7107728
+tree level m_W = 79.9596 GeV; measured 0.88145 M_Z = 80.377 GeV (-0.52%)
+with alpha(0) = 1/137.036: m_W = 80.94 GeV (+0.70%)
+sin^2 theta_W: 0.2311 from the couplings, 1 - m_W^2/m_Z^2 = 0.2230 on shell (CODATA weak mixing angle 0.22305)
+
+--- Example 12.26: The top quark's contribution to rho
+m_t = 172.6 GeV: Delta rho = 3 G_F m_t^2/(8 sqrt2 pi^2) = 0.00934
+Delta r = -(cos^2/sin^2) Delta rho = -0.03106  ->  m_W = 80.47 GeV (tree 79.96, measured 80.38)
+
+--- Exercise answers
+12.18: g = 0.6495, g' = 0.3561: X_a = g sigma_a/2 (a = 1, 2, 3), X_4 = g' Y with Y = 0.5
+12.18: [T_1, T_2] = i T_3: True;  [T_2, T_3] = i T_1: True;  [T_a, Y] = 0: True;  Tr T_a T_b = delta_ab/2: True
+opening: hbar c/m_W = 0.00246 fm
+text 12.3.2: 3.9465 eV / m_W = 4.9e-11
+12.1: mu = 1, lambda = 1/4: v = 2.0000, V_min = -1.0000
+12.2: width 4/m_h = 1.4142; max residual of phi'' - V'(phi) = 3.9e-04
+12.4: coefficient of sigma pi^2 = 1.414213, lambda v = 1.414214
+12.6: L = 20 predicted 1.039e-07, computed 1.042e-07
+12.8: O(6) -> O(5) zero modes 5 = 9 - 4
+12.9: winding 2: E / E(winding 1) = 3.9938
+12.9: winding 3: E / E(winding 1) = 8.9630
+12.10: eps = 0.4: v = 2.877160, m_pi^2 = 0.139026 = eps/v = 0.139026; ratio m_pi^2(0.4)/m_pi^2(0.1) = 3.9495
+12.11: SU(3) x SU(3) -> SU(3): 8 Goldstones
+12.13: e^2/2 = 0.0450
+12.14: e = 0.3, lambda = 0.1: m_A/m_h = 0.6708, kappa = 1.0541
+text 12.3.1: Abelian Higgs dof: 2 + 2 = 4 = 1 + 3 = 4
+12.15: 100 nm -> 1.9733 eV; m_A = 1 eV -> 197.3 nm
+12.17: E = 1000 GeV: E/m_W = 12.44, (E/m_W)^2 = 155
+12.19: [Q, T_+] = +T_+: True; [Q, T_-] = -T_-: True
+12.20: Q = diag(1, 0), |Q Phi_0| = 0.0, |M^2 photon| = 5.1e-13
+12.21: nu_L: T_3 - s^2 Q = +0.5000
+12.21: e_L: T_3 - s^2 Q = -0.2689
+12.21: e_R: T_3 - s^2 Q = +0.2311
+12.21: u_L: T_3 - s^2 Q = +0.3459
+12.21: g_V(e) = -1/2 + 2 s^2 = -0.038
+12.22: septet T = 3, Y = 2: rho = 1.00000000; formula (T(T+1) - Y^2)/(2 Y^2): doublet 1.00, triplet 0.50, septet 1.00
+12.23: lambda = 0.1293 (G_F m_h^2/sqrt2 = 0.1293), mu = 88.53 GeV; numerical |v| = 246.2197, m_h = 125.2000
+12.24: tree-level m_W = 80.377 needs 1/alpha = 132.17
+text 12.4.3: before 4 + 4*2 = 12; after 1 + 3*3 + 2 = 12
+
+Chapter 12 examples: 186 checks passed, 0 failed

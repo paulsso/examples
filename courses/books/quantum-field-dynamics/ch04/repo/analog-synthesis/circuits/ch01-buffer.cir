@@ -1,0 +1,43 @@
+* ============================================================================
+* ch01-buffer.cir — Unity-gain non-inverting buffer (Eurorack signal conventions)
+* ============================================================================
+* Open in Qucs-S: File → Open → select this netlist, or rebuild from the
+* schematic description below. Backend: ngspice / Xyce / SpiceOpus.
+*
+* ASCII schematic:
+*
+*          +12V
+*           |
+*          [TL072]
+*   Vin----|+ \
+*          |   >----+---- Vout  (probe)
+*     +----|− /     |
+*     |     |       |
+*     |    -12V     |
+*     +-------------+   feedback short (−in tied to output): unity gain
+*
+* Eurorack conventions encoded in this course:
+*   Rails:     ±12 V
+*   Audio:     ~10 Vpp (±5 V)
+*   CV:        0–10 V (or ±5 V bipolar)
+*   Pitch:     1 V / octave
+*
+* Simulation: AC sweep 10 Hz – 100 kHz, probe V(out)/V(in) → 0 dB flat.
+* ============================================================================
+
+.TITLE ch01 unity-gain buffer
+
+VDD  vdd 0 DC 12
+VSS  vss 0 DC -12
+VIN  vin 0 AC 1 SIN(0 1 1000)
+
+* Op-amp as a high-gain VCVS: +in = vin, −in = vout (the feedback short).
+* Closed-loop gain = A/(1+A) with A = 1e6 → −8.7 µdB, i.e. 0 dB flat.
+* (No GBW pole here; see DOCUMENTATION.md ch1 for the finite-GBW model.)
+EOP amp_out 0 vin vout 1e6
+ROUT amp_out vout 10
+RLOAD vout 0 100k
+
+.AC DEC 20 10 100k
+.PRINT AC V(vout)
+.END

@@ -1,0 +1,244 @@
+
+--- Example 4.1: Counting loops in phi^4 diagrams
+diagram                   E  V  I  L   D = 4L - 2I   4 - E
+tadpole                   2  1  1  1        2           2
+s-channel bubble          4  2  2  1        0           0
+sunset                    2  2  3  2        2           2
+double scoop              2  2  3  2        2           2
+figure-eight (vacuum)     0  1  2  2        4           4
+basketball (vacuum)       0  2  4  3        4           4
+six-point triangle        6  3  3  1       -2          -2
+chain of two bubbles      4  3  4  2        0           0
+
+--- Example 4.2: Mass dimensions of phi^n couplings
+  phi^3 in d = 4: [g] = 1
+  phi^4 in d = 4: [g] = 0
+  phi^6 in d = 4: [g] = -2
+  phi^6 in d = 3: [g] = 0
+  phi^3 in d = 6: [g] = 0
+  phi^8 in d = 2: [g] = 2
+  critical dimension d_c = 2n/(n - 2), where [g] = 0:
+    phi^3: d_c = 6
+    phi^4: d_c = 4
+    phi^6: d_c = 3
+    phi^8: d_c = 2.66667
+
+--- Example 4.3: The degree from the external legs
+D = d - (d-2)E/2 + (d-4)V against D = dL - 2I from the topology:
+  d = 4, E = 2: D(V = 1, 2, 3) = 2, 2, 2
+  d = 4, E = 4: D(V = 1, 2, 3) = 0, 0, 0
+  d = 4, E = 6: D(V = 1, 2, 3) = -2, -2, -2
+  d = 3, E = 2: D(V = 1, 2, 3) = 1, 0, -1
+  d = 3, E = 4: D(V = 1, 2, 3) = 0, -1, -2
+  d = 6, E = 4: D(V = 1, 2, 3) = 0, 2, 4
+
+--- Example 4.4: What D predicts about the cutoff
+I_n(Lambda) = int^Lambda d^4k/(2 pi)^4 (k^2 + 1)^-n, by radial quadrature
+ Lambda   16pi^2 I_1/Lambda^2   16pi^2 I_2   16pi^2 Lambda^2 [I_3(inf) - I_3(Lambda)]
+     10      0.953849          3.625022       0.985198
+    100      0.999079          8.210540       0.999850
+   1000      0.999986          12.815513       0.999999
+
+--- Example 4.5: Divergent subdiagrams
+  six-point, bubble on a leg pair: E = 6, V = 4, I = 5, L = 2, D = -2
+     subdiagram bubble: V = 2, I = 2, L = 1, its own E = 4, D = 0
+  chain of two bubbles: E = 4, V = 3, I = 4, L = 2, D = 0
+     subdiagram left bubble: V = 2, I = 2, L = 1, its own E = 4, D = 0
+     subdiagram right bubble: V = 2, I = 2, L = 1, its own E = 4, D = 0
+  sunset: E = 2, V = 2, I = 3, L = 2, D = 2
+     subdiagram any two of its three lines: V = 2, I = 2, L = 1, its own E = 4, D = 0
+
+--- Example 4.6: phi^4 in three, four and six dimensions
+  D(V) for V = 1..6:
+    d = 3, E = 2:   1   0  -1  -2  -3  -4
+    d = 3, E = 4:   0  -1  -2  -3  -4  -5
+    d = 4, E = 2:   2   2   2   2   2   2
+    d = 4, E = 4:   0   0   0   0   0   0
+    d = 6, E = 2:   4   6   8  10  12  14
+    d = 6, E = 4:   0   2   4   6   8  10
+  divergent loop diagrams (L >= 1, D >= 0, E >= 2) of phi^4 in d = 3, V <= 20:
+    E = 2, V = 1, L = 1: D = 1
+    E = 2, V = 2, L = 2: D = 0
+
+--- Example 4.7: Fermi's constant and the electroweak scale
+  G_F = 1.1663787e-05 GeV^-2, [G_F] = -2
+  G_F^(-1/2) = 292.81 GeV,  v = (sqrt(2) G_F)^(-1/2) = 246.22 GeV
+  E =    1.00 GeV: G_F E^2 = 1.166e-05
+  E =   10.00 GeV: G_F E^2 = 0.001166
+  E =  100.00 GeV: G_F E^2 = 0.1166
+  E =  292.81 GeV: G_F E^2 = 1
+
+--- Example 4.8: Newton's constant and the Planck mass
+  G_N/(hbar c) = 6.70883e-39 GeV^-2 (CODATA table: 6.70883e-39)
+  M_Pl = G_N^(-1/2) = 1.22089e+19 GeV;  M_Pl / v = 4.959e+16
+  G_N E^2 at E = 1 TeV: 6.71e-33
+
+--- Example 4.9: The symmetry factor of the bubble
+  12 points (4 external + 2 vertices x 4 legs): 10395 contractions = 11!!
+  s               :  576 contractions, weight 576/1152 = 0.5
+  t               :  576 contractions, weight 576/1152 = 0.5
+  u               :  576 contractions, weight 576/1152 = 0.5
+  tadpole on a leg: 2304 contractions, weight 2304/1152 = 2
+
+--- Example 4.10: The sphere area and the cutoff bubble
+  S_2 = 6.28318531 (known 6.28318531);  S_2 int k^1 e^(-k^2) dk = 3.14159265 = pi^(2/2)
+  S_3 = 12.56637061 (known 12.56637061);  S_3 int k^2 e^(-k^2) dk = 5.56832800 = pi^(3/2)
+  S_4 = 19.73920880 (known 19.73920880);  S_4 int k^3 e^(-k^2) dk = 9.86960440 = pi^(4/2)
+  bubble at p = 0, m = 1, hard cutoff:
+    Lambda =     10: closed form 0.02295572   radial quadrature 0.02295572
+    Lambda =    100: closed form 0.05199385   radial quadrature 0.05199385
+    Lambda =   1000: closed form 0.08115518   radial quadrature 0.08115518
+
+--- Example 4.11: Each decade adds the same amount
+  I(10 Lambda) - I(Lambda), m = 1;  ln(100)/(16 pi^2) = 0.02916258
+    Lambda =      1: 0.02173260
+    Lambda =     10: 0.02903814
+    Lambda =    100: 0.02916133
+    Lambda =   1000: 0.02916257
+  Lambda = 1000: exact 0.08115518,  (ln(Lambda^2/m^2) - 1)/(16 pi^2) = 0.08115517
+
+--- Example 4.12: The master integral at non-integer dimension
+  I(d, n) = int d^dk/(2 pi)^d (k^2 + Delta)^-n, Delta = 1.3
+    d =   2, n = 2: Gamma formula 0.06121344   radial quadrature 0.06121344
+    d =   3, n = 2: Gamma formula 0.03489703   radial quadrature 0.03489703
+    d =   3, n = 3: Gamma formula 0.0067109673   radial quadrature 0.0067109673
+    d = 3.5, n = 2: Gamma formula 0.040483493   radial quadrature 0.040483493
+    d = 1.5, n = 1: Gamma formula 0.50873057   radial quadrature 0.50873057
+    d = 3, n = 2 by hand: 1/(8 pi sqrt(Delta)) = 0.03489703
+
+--- Example 4.13: The pole at d = 4
+  (4 - d) I(d, 2), Delta = 1 -> 1/(8 pi^2) = 0.01266515
+    d = 3.9: 0.01399293   (value - residue)/(4 - d) = 0.013278
+    d = 3.99: 0.01278974   (value - residue)/(4 - d) = 0.012460
+    d = 3.999: 0.01267753   (value - residue)/(4 - d) = 0.012381
+  slope (ln 4 pi - gamma_E)/(16 pi^2) = 0.012373
+
+--- Example 4.14: The MS-bar finite part
+  mu^2 = 4, Delta = 1:  ln(mu^2/Delta)/(16 pi^2) = 0.00877881
+    eps = 1e-03: mu^(2 eps) I = 6.353766;  minus (1/eps - gamma_E + ln 4pi)/(16 pi^2) = 0.00881940
+    eps = 1e-04: mu^(2 eps) I = 63.346895;  minus (1/eps - gamma_E + ln 4pi)/(16 pi^2) = 0.00878287
+    eps = 1e-05: mu^(2 eps) I = 633.278550;  minus (1/eps - gamma_E + ln 4pi)/(16 pi^2) = 0.00877921
+
+--- Example 4.15: MS against MS-bar
+  ln 4pi - gamma_E = 1.95380858;  4 pi e^(-gamma_E) = 7.055508;  sqrt = 2.656221
+  bubble at p = 0, m = 1:  MS at mu = 1: 0.012373;  MS-bar at mu = 2.6562: 0.012373
+
+--- Example 4.16: Cutoff and MS-bar, one constant apart
+  Lambda = mu =     10: cutoff 0.02295572   MS-bar 0.02916258   difference -0.00620686
+  Lambda = mu =    100: cutoff 0.05199385   MS-bar 0.05832516   difference -0.00633131
+  Lambda = mu =   1000: cutoff 0.08115518   MS-bar 0.08748774   difference -0.00633256
+  -1/(16 pi^2) = -0.00633257
+
+--- Example 4.17: A difference that no regulator changes
+  I(m = 1) - I(m = 2) at p = 0:  ln(4)/(16 pi^2) = 0.00877881
+    cutoff, Lambda =     10: 0.00841259
+    cutoff, Lambda =    100: 0.00877501
+    cutoff, Lambda =   1000: 0.00877877
+    MS-bar, any mu:          0.00877881
+
+--- Example 4.18: Feynman's identity for two denominators
+  A =     2, B =     5: int_0^1 dx [xA + (1-x)B]^-2 = 0.100000000000;  1/(AB) = 0.100000000000
+  A =     1, B =     1: int_0^1 dx [xA + (1-x)B]^-2 = 1.000000000000;  1/(AB) = 1.000000000000
+  A =   0.3, B =     7: int_0^1 dx [xA + (1-x)B]^-2 = 0.476190476190;  1/(AB) = 0.476190476190
+  A =     1, B =   100: int_0^1 dx [xA + (1-x)B]^-2 = 0.010000000000;  1/(AB) = 0.010000000000
+
+--- Example 4.19: Three denominators and a squared one
+  A = 1.5, B = 4.0, C = 0.7
+  2 int dx dy [xA + yB + (1-x-y)C]^-3 = 0.2380952381;  1/(ABC) = 0.2380952381
+  int_0^1 dx 2x [xA + (1-x)B]^-3     = 0.1111111111;  1/(A^2 B) = 0.1111111111
+
+--- Example 4.20: The three-dimensional bubble at nonzero momentum
+  B_3(p) = int d^3k/(2 pi)^3 1/((k^2 + 1)((k + p)^2 + 1))
+      p    Feynman parameters   direct (no shift)   arctan(p/2)/(4 pi p)
+     0.5      0.0389895652       0.0389895652       0.0389895652
+     2.0      0.0312500000       0.0312500000       0.0312500000
+    10.0      0.0109291760       0.0109291760       0.0109291760
+
+--- Example 4.21: A shift that leaves a surface term
+  shift a = 1, m = 1;  a/(32 pi^2) = 0.00316629
+   Lambda   linear (D = 1): int g(k + a)   log (D = 0): int h(k + a) - int h(k)
+       10         0.00310328                    -6.176e-05
+      100         0.00316565                    -6.331e-07
+     1000         0.00316628                    -6.333e-09
+
+--- Example 4.22: The MS-bar bubble at p^2 = m^2
+  16 pi^2 B(p^2 = m^2 = mu^2): Feynman-parameter quadrature -0.15204470
+  closed form 2 - sqrt(5) ln((sqrt(5) + 1)/(sqrt(5) - 1)) = -0.15204470
+
+--- Example 4.23: Small and large momentum
+  16 pi^2 B(p^2), mu = m = 1
+     p^2    quadrature     closed form    approximation
+     0.01  -0.00166500   -0.00166500   -0.00166500  (-p^2/6 + p^4/60)
+      0.1  -0.01650234   -0.01650234   -0.01650000  (-p^2/6 + p^4/60)
+        1  -0.15204470   -0.15204470   -0.15000000  (-p^2/6 + p^4/60)
+      100  -2.71646729   -2.71646729   -2.60517019  (2 - ln p^2)
+    10000  -7.21238227   -7.21238227   -7.21034037  (2 - ln p^2)
+    1e+06  -11.81554019   -11.81554019   -11.81551056  (2 - ln p^2)
+
+--- Example 4.24: The vacuum-polarization weight
+  V(Q^2) = int_0^1 dx x(1-x) ln(1 + x(1-x) Q^2/m^2)
+     Q^2/m^2    V(Q^2)       approximation
+        0.01   0.00033298   0.00033333  (Q^2/(30 m^2))
+         100   0.49924521   0.48975059  (ln(Q^2/m^2)/6 - 5/18)
+       10000   1.25737885   1.25727895  (ln(Q^2/m^2)/6 - 5/18)
+       1e+06   2.02480832   2.02480732  (ln(Q^2/m^2)/6 - 5/18)
+  int_0^1 x(1-x) ln(x(1-x)) dx = -0.2777777778 = -5/18
+
+--- Example 4.25: Symmetric integration
+  d =   3: <n_1^2> = 0.3333333333 = 1/d = 0.3333333333;  |<n_1>| < 1e-14
+  d =   4: <n_1^2> = 0.2500000000 = 1/d = 0.2500000000;  |<n_1>| < 1e-14
+  d = 3.5: <n_1^2> = 0.2857142857 = 1/d = 0.2857142857;  |<n_1>| < 1e-14
+
+--- Example 4.26: P below two dimensions
+  P = (2/d) int k^2/(k^2+1)^2 - int 1/(k^2+1), m = 1, no regulator
+    d = 0.8: first term 0.54108665   second term 0.54108665   |P| < 1e-12   integrand changes sign at k = 0.8165
+    d = 1.2: first term 0.48581046   second term 0.48581046   |P| < 1e-12   integrand changes sign at k = 1.2247
+    d = 1.5: first term 0.54321741   second term 0.54321741   |P| < 1e-12   integrand changes sign at k = 1.7321
+
+--- Example 4.27: A cutoff gives the photon a mass
+  d = 4, m = 1:  -1/(32 pi^2) = -0.00316629
+    Lambda =     10: P = -0.31349376   -Lambda^4/(32 pi^2 (Lambda^2 + m^2)) = -0.31349376   P/Lambda^2 = -0.00313494
+    Lambda =    100: P = -31.65970392   -Lambda^4/(32 pi^2 (Lambda^2 + m^2)) = -31.65970392   P/Lambda^2 = -0.00316597
+    Lambda =   1000: P = -3166.28382254   -Lambda^4/(32 pi^2 (Lambda^2 + m^2)) = -3166.28382254   P/Lambda^2 = -0.00316628
+
+--- Example 4.28: Zero in dimensional regularization
+  P = ((2-d)/d) I(d,1) - (2/d) m^2 I(d,2), m = 1
+    d = 3.7: terms 0.03112429 and 0.03112429   |P| < 1e-12 x term   (4 - d) x term = 0.009337
+    d = 3.99: terms 0.64108987 and 0.64108987   |P| < 1e-12 x term   (4 - d) x term = 0.006411
+    d = 3.999: terms 6.34034971 and 6.34034971   |P| < 1e-12 x term   (4 - d) x term = 0.006340
+  1/(16 pi^2) = 0.006333
+
+--- Example 4.29: No quadratic divergence in dimensional regularization
+  tadpole I(d, 1) = int d^dk/(2 pi)^d 1/(k^2 + m^2)
+    m = 1: dim reg (4 - d) I at d = 3.999: -0.012684  (-m^2/(8 pi^2) = -0.012665);  cutoff 16pi^2 I - Lambda^2 at Lambda = 100: -9.2104
+    m = 2: dim reg (4 - d) I at d = 3.999: -0.050700  (-m^2/(8 pi^2) = -0.050661);  cutoff 16pi^2 I - Lambda^2 at Lambda = 100: -31.2978
+    m = 3: dim reg (4 - d) I at d = 3.999: -0.114029  (-m^2/(8 pi^2) = -0.113986);  cutoff 16pi^2 I - Lambda^2 at Lambda = 100: -63.1261
+
+--- Exercise answers
+Ex 4.2: phi^3, d = 6, (E, V) = (2, 2), (2, 4), (3, 3), (4, 2): D = 2, 2, 0, -2; loops = 1, 2, 1, 0
+Ex 4.3: Yukawa box: L = 1, D = 4L - I_psi - 2 I_phi = 0; 4 - E_phi = 0
+Ex 4.5: I_Lambda(1000)^2 = 0.00658616; ((ln 10^6 - 1)/(16 pi^2))^2 = 0.00658616
+Ex 4.6: phi^6, d = 3, D(V = 1, 2, 3): E = 2: 2, 2, 2; E = 4: 1, 1, 1; E = 6: 0, 0, 0; E = 8: -1, -1, -1
+Ex 4.7: G_F (80.4 GeV)^2 = 0.0754
+Ex 4.8: [c] = 4 - 2*(3/2) - 2 = -1
+Ex 4.9: tadpole: 12 of 15 contractions, weight 12/24 = 0.5
+Ex 4.10: Lambda = 100: 16 pi^2 I = 7.6349515; ln(Lambda^2) - gamma_E - 1 = 7.6331247
+Ex 4.10: Lambda = 1000: 16 pi^2 I = 12.2383224; ln(Lambda^2) - gamma_E - 1 = 12.2382949
+Ex 4.11: tadpole at Lambda = 10: 0.60403181 = (100 - ln 101)/(16 pi^2) = 0.60403181
+Ex 4.13: eps = 1e-4, m = mu = 1: I(d, 1) = -63.344449; -(1/eps - gamma_E + ln 4pi + 1)/(16 pi^2) = -63.344445
+Ex 4.15: Lambda = 1000: MS-bar at mu = Lambda/sqrt(e) = 606.531: 0.08115517; cutoff 0.08115518
+Ex 4.17: Lambda = 10: cutoff difference 0.00841259, ln 4/(16 pi^2) = 0.00877881
+Ex 4.19: A = 3, B = 1: int 2x/[xA + (1-x)B]^3 = 0.1111111111; 1/9 = 0.1111111111
+Ex 4.20: p = 1000: B_3 = 1.248408e-04; 1/(8p) = 1.250000e-04
+Ex 4.22: 16 pi^2 B(p^2 = 4 m^2, mu = m) = -0.49290096
+Ex 4.23: int_0^1 ln(x(1-x)) dx = -2.0000000000
+Ex 4.24: 16 pi^2 B = -1 at p^2/m^2 = 11.216337
+Ex 4.25: d = 3: <n_1^4> = 0.2000000000; 3/(d(d+2)) = 0.2000000000
+Ex 4.25: d = 4: <n_1^4> = 0.1250000000; 3/(d(d+2)) = 0.1250000000
+Ex 4.26: d = 1.2: k = sqrt(d/(2-d)) = 1.2247
+Ex 4.27: P + Lambda^2/(32 pi^2) at Lambda = 100: 0.00316597; m^2/(32 pi^2) = 0.00316629
+Ex 4.28: Lambda = 1e+03: one regulator -0.313431 ((m^2 - M^2)/(32 pi^2) = -0.313462); two regulators (c1 = -1.3300, c2 = 0.3300) -1.25e-04
+Ex 4.28: Lambda = 1e+04: one regulator -0.313462 ((m^2 - M^2)/(32 pi^2) = -0.313462); two regulators (c1 = -1.3300, c2 = 0.3300) -1.25e-06
+Ex 4.29: S_4/(2 pi)^4 = 0.01266515 = 1/(8 pi^2) = 0.01266515
+
+Chapter 4 examples: 185 checks passed, 0 failed

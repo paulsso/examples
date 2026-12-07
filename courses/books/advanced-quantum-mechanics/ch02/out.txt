@@ -1,0 +1,177 @@
+
+--- Example 2.1: What a symmetry must preserve
+|<phi|psi>|^2                      = 0.30437516
+after a random unitary U           = 0.30437516
+after complex conjugation K        = 0.30437516
+after U K                          = 0.30437516
+after separate phases on each ket  = 0.30437516
+after S = diag(1, 2, 1), renormed  = 0.57016423
+
+--- Example 2.2: Complex conjugation is antiunitary, and its square is linear
+<phi|psi>       = +0.14675570 -0.53182509 i
+<K phi|K psi>   = +0.14675570 +0.53182509 i   (the complex conjugate)
+K(c psi) - c* K psi: < 1e-15;  K(c psi) - c K psi: 0.791184  (c = e^0.7i)
+(UK)^2 (c psi) - c (UK)^2 psi: < 1e-14;  (UK)^2 = the matrix U U*: < 1e-14
+
+--- Example 2.3: Translating a wave packet
+<x>: -3.000000 -> +2.000000   <p>: 1.000000 -> 1.000000
+max |T(a) psi(x) - psi(x - a)| = < 1e-12   (a = 5, 512 points)
+
+--- Example 2.4: The group commutator of two rotations
+angular_momentum_matrices(j), j = 1/2 ... 2: [J_x, J_y] = i J_z (cyclic) and J^2 = j(j+1): max error < 1e-13
+eps = 0.02: |Rx Ry Rx^-1 Ry^-1 - Rz(eps^2)|: j = 1 matrices 4.000e-06, 3-d rotation matrices 4.000e-06
+eps = 0.01: |Rx Ry Rx^-1 Ry^-1 - Rz(eps^2)|: j = 1 matrices 5.000e-07, 3-d rotation matrices 5.000e-07
+halving eps divides the deviation by 8.00 (order eps^3)
+
+--- Example 2.5: A rotation by 2 pi
+axis (1, 2, 3):   j     D(2 pi)    D(4 pi)
+                 0.5    -1.000000  +1.000000  x identity
+                   1    +1.000000  +1.000000  x identity
+                 1.5    -1.000000  +1.000000  x identity
+                   2    +1.000000  +1.000000  x identity
+max deviation from a multiple of the identity < 1e-12
+
+--- Example 2.6: Conserved and non-conserved spin in a dimer
+H = J S1.S2 + b S_z(total), J = 1.0, b = 0.3
+   t     <S1z>(|ud>)  cos(Jt)/2    <Sz tot>(|ud>)  <Sx tot>(|rr>)  cos(bt)
+  0.0    +0.500000    +0.500000    +0.000000       +1.000000       +1.000000
+  1.0    +0.270151    +0.270151    +0.000000       +0.955336       +0.955336
+  2.0    -0.208073    -0.208073    +0.000000       +0.825336       +0.825336
+  3.0    -0.494996    -0.494996    +0.000000       +0.621610       +0.621610
+max |[H, S_z tot]| < 1e-15,  max |[H, S_x tot]| = 0.150000 (= b/2)
+
+--- Example 2.7: The Heisenberg dimer: good quantum numbers and a forced degeneracy
+J S1.S2 (J = 1): eigenvalues [-0.750000, 0.250000, 0.250000, 0.250000]; max |[H, S_tot]| < 1e-15
+with b = 0.3:   E          <S^2>      <S_z>
+            -0.750000  0.000000  +0.000000
+            -0.050000  2.000000  -1.000000
+            +0.250000  2.000000  +0.000000
+            +0.550000  2.000000  +1.000000
+
+--- Example 2.8: Parity on a symmetric grid
+grid: 1200 points, box of length 24, V = x^2/2
+  Pi^2 = 1: < 1e-12;  Pi X Pi = -X: < 1e-12;  Pi P Pi = -P: < 1e-12;  [H, Pi] = 0: < 1e-12
+  parities <n|Pi|n>, n = 0..5: +1.000000, -1.000000, +1.000000, -1.000000, +1.000000, -1.000000
+
+--- Example 2.9: Parity selection rules for the oscillator
+|<0|x|1>| = 0.707089, |<0|x|2>| < 1e-10, |<0|x^2|2>| = 0.707080   (exact 1/sqrt2 = 0.707107, 0, sqrt2/2)
+|<m|x|n>|, m, n = 0..5:
+  0.0000  0.7071  0.0000  0.0000  0.0000  0.0000
+  0.7071  0.0000  1.0000  0.0000  0.0000  0.0000
+  0.0000  1.0000  0.0000  1.2247  0.0000  0.0001
+  0.0000  0.0000  1.2247  0.0000  1.4141  0.0000
+  0.0000  0.0000  0.0000  1.4141  0.0000  1.5809
+  0.0000  0.0000  0.0001  0.0000  1.5809  0.0000
+largest same-parity element < 1e-10;  largest |m - n| >= 3 element 6.8e-05
+
+--- Example 2.10: Laporte's rule in hydrogen
+<l'0|cos theta|l0>, l', l = 0..3:
+  0.000000  0.577350  0.000000  0.000000
+  0.577350  0.000000  0.516398  0.000000
+  0.000000  0.516398  0.000000  0.507093
+  0.000000  0.000000  0.507093  0.000000
+<1s|z|2p0> = 0.744936 a0 (closed form 128 sqrt2/243 = 0.744936);  <1s|z|2s> = 0.000000
+
+--- Example 2.11: Running the film backwards
+V = x^2/2 + 0.1 x^4, packet x0 = -1, k0 = 1.5, t = 3
+  start          <x> = -1.000000  <p> = +1.498685
+  after U(t)     <x> = -0.430070  <p> = -1.859225
+  then K         <x> = -0.430070  <p> = +1.859225
+  K U(t) K U(t): distance from the start < 1e-10
+  U(t) U(t) instead: |<start|U(2t) start>| = 0.359869
+
+--- Example 2.12: Complex conjugation reverses momentum, not position
+grid P = -i D (central difference): max |P* + P| < 1e-15, max |X* - X| < 1e-15
+packet k0 = 2: <p> = +1.995444, <K psi|p|K psi> = -1.995444
+<[X, P]> = 0.994410 i in psi and 0.994410 i in K psi;  grid closed forms: <p> = sin(k0 h) e^(-h^2/4)/h = 1.995444, <[X, P]> = i cos(k0 h) e^(-h^2/4) = 0.994410 i
+
+--- Example 2.13: Which components complex conjugation flips
+j = 1: K J K = (J_x, -J_y, J_z) < 1e-15;  R_y(pi) J R_y(pi)^-1 = (-J_x, J_y, -J_z) < 1e-14;  Theta J Theta^-1 = -J < 1e-14
+j = 1.5: K J K = (J_x, -J_y, J_z) < 1e-15;  R_y(pi) J R_y(pi)^-1 = (-J_x, J_y, -J_z) < 1e-14;  Theta J Theta^-1 = -J < 1e-14
+
+--- Example 2.14: Theta for spin one-half
+spin 1/2: U = -i sigma_y = [[0.0, -1.0], [1.0, 0.0]], Theta^2 = U U* = [-1.0, -1.0]
+spin along (theta, phi) = (0.7, 1.1): Bloch vector [0.292215, 0.574132, 0.764842]; after Theta [-0.292215, -0.574132, -0.764842]
+
+--- Example 2.15: Two rewinds are not enough
+  system                     Theta^2
+  spin 1/2                   -1 x identity
+  spin 1                     +1 x identity
+  spin 3/2                   -1 x identity
+  spin 2                     +1 x identity
+  2 spins 1/2                +1 x identity
+  3 spins 1/2                -1 x identity
+  4 spins 1/2                +1 x identity
+  spin 1 x spin 1/2          -1 x identity
+
+--- Example 2.16: Theta v is orthogonal to v
+max and min of |<v|Theta v>| over 1000 random unit vectors (seed 3):
+  spin 1/2     Theta^2 = -1: max < 1e-15
+  spin 3/2     Theta^2 = -1: max < 1e-15
+  3 spins 1/2  Theta^2 = -1: max < 1e-15
+  spin 1       Theta^2 = +1: max 0.9998, min 0.0277
+  2 spins 1/2  Theta^2 = +1: max 0.9936, min 0.0226
+
+--- Example 2.17: Kramers pairs in random Hamiltonians
+random Theta-invariant Hamiltonians, 200 each (seed 2):
+  spin 1/2 x 3 orbitals  dim 6, Theta^2 = -1: largest pair splitting < 1e-12 -> 3 Kramers doublets
+  spin 3/2               dim 4, Theta^2 = -1: largest pair splitting < 1e-12 -> 2 Kramers doublets
+  three spins 1/2        dim 8, Theta^2 = -1: largest pair splitting < 1e-12 -> 4 Kramers doublets
+  spin 1 x 2 orbitals    dim 6, Theta^2 = +1: smallest level spacing 0.0579 -> no degeneracy
+  two spins 1/2          dim 4, Theta^2 = +1: smallest level spacing 0.0452 -> no degeneracy
+  spin 1                 dim 3, Theta^2 = +1: smallest level spacing 0.0591 -> no degeneracy
+
+--- Example 2.18: Only a magnetic field splits a Kramers pair
+Theta S_z Theta^-1 = -S_z: < 1e-15;  Theta V Theta^-1 = V for the T-even V: < 1e-15
+doublet       splitting/b at b = 1e-3    first-order prediction
+  1             0.702234                  0.702234
+  2             0.788031                  0.788031
+  3             0.574583                  0.574583
+H0 + 0.5 V (T-even): largest pair splitting < 1e-12
+
+--- Example 2.19: A real basis for integer spin
+U for spin 1 = exp(-i pi J_y):
+  +0.000000  +0.000000  +1.000000
+  +0.000000  -1.000000  +0.000000
+  +1.000000  +0.000000  +0.000000
+random T-invariant H, spin 1 x 2 orbitals (seed 5): max |Im H| = 0.7895 in the |m> basis, < 1e-15 in the invariant basis
+
+--- Example 2.20: A spin-1 ion in a crystal field
+D Sz^2 + E(Sx^2 - Sy^2), D = 1, E = 0.2: eigenvalues [0.000000, 0.800000, 1.200000]; T-invariant: < 1e-14
+  eigenvectors (m = 1, 0, -1) and <S_z>:
+    E = 0.000000: [0.000000, 1.000000, 0.000000]  <S_z> = +0.000000
+    E = 0.800000: [0.707107, 0.000000, -0.707107]  <S_z> = +0.000000
+    E = 1.200000: [0.707107, 0.000000, 0.707107]  <S_z> = +0.000000
+  E = 0: eigenvalues [0.000000, 1.000000, 1.000000] (axial symmetry, not Kramers)
+
+--- Example 2.21: Level repulsion along a T-even path
+H(lambda) = H1 cos(lambda) + H2 sin(lambda), 121 points on [0, pi] (seed 7)
+  spin 1/2 x 3 orbitals: pair splitting < 1e-12 all along; closest approach of different doublets 0.9672
+  spin 1 x 2 orbitals:   closest approach of any two levels 0.2504
+spin 1, 2000 random T-invariant H (seed 11): spacings below 0.1 x mean: 0.0043; three independent Gaussian numbers: 0.0415
+
+--- Example 2.22: Eigenvalues of the matrix U are not properties of Theta
+matrix -i sigma_y: eigenvalues [-1.0, 1.0] (times i); |<e|Theta e>| for its eigenvectors: < 1e-15
+spin 1: Theta v = v; for e^(0.4 i) v the 'eigenvalue' is e^(-0.800000 i)
+H = A x 1 + B x sigma_y (seed 4): max |[H, U]| < 1e-14, max |U H* U^-1 - H| = 1.9397
+  smallest level spacing 0.0073: no Kramers pairs
+
+--- Example 2.23: Dyson's threefold way: counting parameters
+Hermitian 6 x 6 matrices, real parameters:
+  no time reversal           36   (N^2 = 36)
+  Theta^2 = +1 (spin 1 x 2)  21   (real symmetric, N(N+1)/2 = 21)
+  Theta^2 = -1 (spin 1/2 x 3) 15   (quaternion-real, n(2n-1) = 15, n = 3 doublets)
+each 2 x 2 block of a random spin-1/2 T-invariant H is a + i(b.sigma) with real a, b: deviation < 1e-15
+
+--- Exercise answers
+  2.2  (U_a K)(U_b K) = U_a U_b*, linear: < 1e-14
+  2.5  chi(0.9) = 1.800894, 2.243220, 2.238908, 1.788816 for j = 1/2, 1, 3/2, 2
+  2.15 FFT of psi* against conj(phi(-p)): < 1e-14
+  2.17 Theta sigma_k Theta^-1 + sigma_k: < 1e-15; invariant 2 x 2 H: off-diagonal < 1e-15, H11 - H22 < 1e-15
+  2.16 Theta^2 = -1.000000, +1.000000, -1.000000, +1.000000 for j = 1/2, 1, 3/2, 2
+  2.19 Kramers partners: T-even A -0.036768, -0.036768;  S_z +0.063150, -0.063150
+  2.21 max |Theta v - v| over (|1>+|-1>)/sqrt2, i|0>, i(|1>-|-1>)/sqrt2: < 1e-15
+  2.23 D = 1, E = 0.2, b = 0.05: levels [0.000000, 0.793845, 1.206155] (shift of D + E: 0.006155)
+  2.25 parameter counts n(2n-1) for n = 1..4 doublets: 1, 6, 15, 28
+
+Chapter 2 examples: 197 checks passed, 0 failed

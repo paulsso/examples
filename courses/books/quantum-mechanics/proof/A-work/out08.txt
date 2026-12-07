@@ -1,0 +1,203 @@
+
+--- Example 8.1: Deflection of a silver atom
+mu_z = 9.2848e-24 J/T   force = 9.2848e-21 N   acceleration = 5.1836e+04 m/s^2
+time in magnet = 70.0 us   deflection = +/-0.1270 mm   splitting = 0.2540 mm
+
+--- Example 8.2: A classical band against two quantum spots
+100000 atoms; fraction landing in five equal bins of mu_z/|mu| from -1 to +1:
+  classical (isotropic):  0.1991  0.2020  0.2000  0.1989  0.2000
+  quantum (spin 1/2):     0.5007  0.0000  0.0000  0.0000  0.4993
+  fraction with |mu_z| < |mu|/2: classical 0.5000, quantum 0.0000
+
+--- Example 8.3: The length of a spin-1/2 vector
+ j    spots 2j+1   |J|/hbar    cone angle for m = j (deg)
+ 0.5      2        0.866025    54.7356
+ 1.0      3        1.414214    45.0000
+ 1.5      4        1.936492    39.2315
+
+--- Example 8.4: Probabilities from a spinor
+psi = (3, 4i)/5: norm 1.000000
+P(up) = 0.360000   P(down) = 0.640000   <S_z> = -0.140000 hbar   Delta S_z = 0.480000 hbar
+
+--- Example 8.5: Six states on three axes
+|<a|b>|^2      +z     -z     +x     -x     +y     -y
+      +z    1.00   0.00   0.50   0.50   0.50   0.50
+      -z    0.00   1.00   0.50   0.50   0.50   0.50
+      +x    0.50   0.50   1.00   0.00   0.50   0.50
+      -x    0.50   0.50   0.00   1.00   0.50   0.50
+      +y    0.50   0.50   0.50   0.50   1.00   0.00
+      -y    0.50   0.50   0.50   0.50   0.00   1.00
+S_x built from |+-x>: [[0.00 0.50] [0.50 0.00]]
+S_y built from |+-y>: [[0, -0.5i], [+0.5i, 0]]
+
+--- Example 8.6: Eigenvalues +-hbar/2 along any axis
+axis n                          eigenvalues of S.n     |<v+|spin_state>|
+  z                       (0.0000, 0.0000, 1.0000)   -0.500000 +0.500000   1.000000
+  (1,1,1)/sqrt3           (0.5774, 0.5774, 0.5774)   -0.500000 +0.500000   1.000000
+  theta=1.1, phi=0.7      (0.6816, 0.5741, 0.4536)   -0.500000 +0.500000   1.000000
+
+--- Example 8.7: Nine products, exactly
+max |sigma_i sigma_j - delta_ij - i eps_ijk sigma_k| over the 9 products: 0.0e+00
+sigma_x sigma_y = [[+1i, 0], [0, -1i]] = i sigma_z
+
+--- Example 8.8: Spin commutators and S^2
+[S_x,S_y] - iS_z, [S_y,S_z] - iS_x, [S_z,S_x] - iS_y: max entries 0.0e+00, 0.0e+00, 0.0e+00
+S^2 = 0.75 * 1 (off-diagonal 0.0e+00);  s(s+1) for s = 1/2: 0.75
+
+--- Example 8.9: Expanding a Hermitian 2x2 matrix in Pauli matrices
+M = random_hermitian(2, seed=3):  a0 = +0.736575, a = (-1.068783, -0.902194, 1.304344)
+max |M - (a0 + a.sigma)| = below 1e-15
+a0 -/+ |a| = -1.175902, +2.649051;  eigvalsh: -1.175902, +2.649051
+
+--- Example 8.10: The vector identity with random vectors
+a = (1, 2, 0), b = (0, 1, 3): a.b = 2, a x b = (6, -3, 1)
+(a.sigma)(b.sigma) = [[2+1i, -3+6i], [+3+6i, 2-1i]]
+five random pairs: identity holds to 1e-14: True
+
+--- Example 8.11: The rotation operator against expm
+rotation about (1,1,0)/sqrt2:  angle   R_00 = cos(angle/2)   max |R - expm|
+                              0.5pi    +0.707107             < 1e-14
+                              2.0pi    -1.000000             < 1e-14
+                              4.0pi    +1.000000             < 1e-14
+
+--- Example 8.12: A state at theta = 60 degrees
+|n+> = (0.866025, 0.460530+0.194709i)
+P(S_z = +hbar/2) = 0.750000;  Bloch vector (0.797662, 0.337246, 0.500000)
+n = (sin th cos ph, sin th sin ph, cos th) = (0.797662, 0.337246, 0.500000)
+
+--- Example 8.13: Reading a spinor's direction
+psi = (3, 4i)/5: Bloch vector (0.000000, 0.960000, -0.280000), length 1.000000
+theta = 106.260205 deg, phi = 90.000000 deg;  |<spin_state(theta, phi)|psi>| = 1.000000
+
+--- Example 8.14: Antipodes are orthogonal
+angle between n and m (deg)   |<n+|m+>|^2   cos^2(angle/2)
+         62.8845               0.727893      0.727893
+         94.5117               0.460669      0.460669
+        157.2935               0.038753      0.038753
+         80.0080               0.586755      0.586755
+        180.0000               0.000000      0.000000   (antipodal pair)
+
+--- Example 8.15: The projector onto '+' along n
+n at theta = 1.1, phi = 0.7:  Tr P = 1.000000, eigenvalues 0.000000, 1.000000
+P^2 = P, P = P^dagger, P_+ + P_- = 1, P_+ P_- = 0: all to 1e-15: True
+P(+n) for |+z> = <+z|P|+z> = 0.726798;  cos^2(theta/2) = 0.726798
+
+--- Example 8.16: Counting particles at five analyzer angles
+1000 particles prepared |+z> per angle
+  angle (deg)   P(+) = cos^2(angle/2)   count '+'   expected +- std
+         0       1.000000                 1000       1000.0 +-  0.0
+        45       0.853553                  858        853.6 +- 11.2
+        90       0.500000                  519        500.0 +- 15.8
+       120       0.250000                  260        250.0 +- 13.7
+       180       0.000000                    0          0.0 +-  0.0
+
+--- Example 8.17: Unpolarized and partially polarized beams
+50/50 mix of |+-z> vs 50/50 mix of |+-x>: same rho = 1/2 to 1e-15: True
+beam                           Bloch vector r               |r|        Tr rho^2
+  50/50 mix of |+z>, |-z>      (0.000000, 0.000000, 0.000000) 0.000000   0.500000
+  80/20 mix of |+z>, |-z>      (0.000000, 0.000000, 0.600000) 0.600000   0.680000
+  superposition |+x>           (1.000000, 0.000000, 0.000000) 1.000000   1.000000
+unpolarized beam along a random axis: P(+) = 0.500000
+
+--- Example 8.18: Three magnets: z, x, z
+z+ -> x filter passes 0.5000; then z: +z 0.2500, -z 0.2500 of the original beam
+z+ -> z analyzer directly: -z 0.0000
+
+--- Example 8.19: Polarizers and spins compared
+analyzer angle    photon: cos^2(alpha)    spin axis 2*alpha: cos^2(alpha)
+     0 deg            1.000000                   1.000000
+    30 deg            0.750000                   0.750000
+    45 deg            0.500000                   0.500000
+    60 deg            0.250000                   0.250000
+    90 deg            0.000000                   0.000000
+polarizers 0 -> 45 -> 90 deg pass 0.2500 of the polarized light (0 without the middle one)
+
+--- Example 8.20: Turning a beam around with N filters
+   N   projector chain   cos^(2N)(pi/2N)   1 - pi^2/(4N)
+   1      0.000000          0.000000          -1.467401
+   2      0.250000          0.250000          -0.233701
+   3      0.421875          0.421875          +0.177533
+   9      0.759148          0.759148          +0.725844
+  30      0.921010          0.921010          +0.917753
+ 100      0.975627          0.975627          +0.975326
+
+--- Example 8.21: The Zeeman splitting of an electron spin
+electron in B = 1 T: f = 28.024951 GHz, Delta E = h f = 115.9019 ueV = 1.3450 K x k_B
+at 300 K: <sigma_z> = -0.002242 (spin down favoured; tanh(DeltaE/2kT) = 0.002242)
+
+--- Example 8.22: Precession of |+x>
+H = omega S_z, omega = 2 pi (period T = 1), start |+x>
+   t/T     <sigma> from evolve          (cos wt, sin wt, 0)
+  0.000   (1.0000, 0.0000, 0.0000)     (1.0000, 0.0000, 0.0000)
+  0.125   (0.7071, 0.7071, 0.0000)     (0.7071, 0.7071, 0.0000)
+  0.250   (0.0000, 1.0000, 0.0000)     (0.0000, 1.0000, 0.0000)
+  0.500   (-1.0000, 0.0000, 0.0000)    (-1.0000, 0.0000, 0.0000)
+  0.750   (0.0000, -1.0000, 0.0000)    (0.0000, -1.0000, 0.0000)
+
+--- Example 8.23: Precession about a tilted field
+H = omega (S_z + 0.5 S_x): axis (0.447214, 0.000000, 0.894427), rate 1.118034 omega, period 0.894427 T
+from |+z>: n.<sigma> stays 0.894427..0.894427; lowest z = 0.600000 at t = 0.447214
+max P(down) = 0.200000;  Rabi: Omega^2/(Omega^2 + Delta^2) with Omega = omega/2, Delta = omega: 0.200000
+
+--- Example 8.24: Spinor rotation against vector rotation
+Bloch vector of |n+> (theta = 1.1, phi = 0.7): (0.681633, 0.574132, 0.453596)
+rotate by 1 rad about (1,2,2)/3:
+  Bloch vector of R|n+>:            (0.440474, 0.844966, 0.303342)
+  Rodrigues 3x3 rotation of n:      (0.440474, 0.844966, 0.303342)
+R_y(1.1)|+z> = (0.852525, 0.522687);  spin_state(1.1, 0) = (0.852525, 0.522687)
+
+--- Example 8.25: Rotations that do not commute
+R_x(90) R_y(90): takes +z to (1.0000, 0.0000, 0.0000)
+    = one rotation by 120.0000 deg about (1.0000, 1.0000, 1.0000)/sqrt3
+R_y(90) R_x(90): takes +z to (0.0000, -1.0000, 0.0000)
+    = one rotation by 120.0000 deg about (1.0000, 1.0000, -1.0000)/sqrt3
+
+--- Example 8.26: One full turn flips the sign
+rotate |+x> about z:  angle    sqrt2 psi_up          sqrt2 psi_down        <sigma_x>
+                     0pi     +1.000000+0.000000i   +1.000000+0.000000i   +1.000000
+                     1pi     +0.000000-1.000000i   +0.000000+1.000000i   -1.000000
+                     2pi     -1.000000+0.000000i   -1.000000+0.000000i   +1.000000
+                     3pi     +0.000000+1.000000i   +0.000000-1.000000i   -1.000000
+                     4pi     +1.000000+0.000000i   +1.000000+0.000000i   +1.000000
+Larmor, H = 2 pi S_z, after one period T: psi(T)/psi(0) = (-1.000000, -1.000000), Bloch vector (1.0000, 0.0000, 0.0000)
+
+--- Example 8.27: A neutron interferometer
+precession angle   I = |psi + R psi|^2/4   (1 + cos(angle/2))/2
+      0pi              1.000000               1.000000
+      1pi              0.500000               0.500000
+      2pi              0.000000               0.000000
+      3pi              0.500000               0.500000
+      4pi              1.000000               1.000000
+neutron |gamma|/2pi = 29.1647 MHz/T; lambda = 1.8 A gives v = 2197.8 m/s
+field x path for a 4 pi turn: B L = 15.072 mT cm (2 pi: 7.536 mT cm)
+
+--- Example 8.28: ESR and MRI frequencies
+electron: g = -2.00231930, gamma/2pi = 28.024951 GHz/T; at 0.35 T: 9.8087 GHz
+proton:   g = 5.58569469, gamma/2pi = 42.57748 MHz/T; at 3 T: 127.732 MHz
+gamma_e/gamma_p = 658.211;  (|g_e|/g_p)(m_p/m_e) = 658.211
+
+--- Exercise answers
+Ex 8.1: gradient for a 1 mm splitting: 3937 T/m; at 250 m/s the 1000 T/m splitting is 1.016 mm
+Ex 8.2: classical fraction with |mu_z| > 0.9|mu|: exact 0.1, the sample of Example 8.2 gives 0.1010
+Ex 8.4: P(up) = 0.333333, P(down) = 0.666667, <S_z> = -0.166667
+Ex 8.5: with |+y> = (1, -i)/sqrt2, [S_x, S_y] = -i S_z: True
+Ex 8.6: n.sigma v = -v for v = (sin(th/2), -e^(i ph) cos(th/2)): True
+Ex 8.7: sigma_x sigma_y sigma_z = i * 1: True
+Ex 8.9: a0 = 1, a = (1, 1, 1); eigenvalues -0.732051, 2.732051
+Ex 8.10: R(0.7)R(1.9) = R(2.6) about (1,2,3): True
+Ex 8.11: R(pi, x)|up> = (0, -1i)
+Ex 8.12: Bloch vector of (1, -i)/sqrt2: (0.000000, -1.000000, 0.000000)
+Ex 8.14: |<n|m>|^2 = 0.9 needs an angle of 36.8699 deg
+Ex 8.15: analyzer at 120 deg: P(+) = 0.250000
+Ex 8.16: N = 1000, p = 1/2: mean 500, std 15.8; 519 is 1.2 std high
+Ex 8.17: r = (0.30, 0.00, 0.70), |r| = 0.761577, P(+z) = 0.85
+Ex 8.18: N = 9: 0.759148; N = 1000: 0.997536
+Ex 8.19: best middle angle 90 deg passes 0.2500
+Ex 8.21: proton, 3 T, 300 K: polarization tanh(hf/2kT) = 1.0217e-05
+Ex 8.23: field at 45 deg: max P(down) = 0.500000, sin^2(45 deg) = 0.500000
+Ex 8.24: R(pi,x)R(pi,y) = R(pi,z): True
+Ex 8.25: R(0.9 + 2 pi) = -R(0.9) about (2,-1,1): True
+Ex 8.26: neutron in 10 mT: 2 pi takes 3.4288 us, 4 pi 6.8576 us
+Ex 8.27: B = 50 uT: electron 1.4012 MHz, proton 2128.9 Hz
+
+Chapter 8 examples: 213 checks passed, 0 failed

@@ -1,0 +1,192 @@
+
+--- Example 11.1: Counting loops
+diagram                         N_e N_g   V  I_e I_g   L
+electron self-energy             2   0   2    1   1   1
+vacuum polarization              0   2   2    2   0   1
+vertex correction                2   1   3    2   1   1
+three-photon triangle            0   3   3    3   0   1
+light-by-light box               0   4   4    4   0   1
+two-photon exchange box          4   0   4    2   2   1
+two-loop vacuum polarization     0   2   4    4   1   2
+two-loop rainbow self-energy     2   0   4    3   2   2
+
+--- Example 11.2: The superficial degree of divergence
+diagram                        D = 4L - I_e - 2I_g   4 - 3N_e/2 - N_g
+electron self-energy                      1                  1
+vacuum polarization                       2                  2
+vertex correction                         0                  0
+three-photon triangle                     1                  1
+light-by-light box                        0                  0
+two-photon exchange box                  -2                 -2
+two-loop vacuum polarization              2                  2
+two-loop rainbow self-energy              1                  1
+all (N_e, N_g) with D >= 0:
+  N_e = 0, N_g = 0:  D = 4
+  N_e = 0, N_g = 1:  D = 3
+  N_e = 0, N_g = 2:  D = 2
+  N_e = 0, N_g = 3:  D = 1
+  N_e = 0, N_g = 4:  D = 0
+  N_e = 2, N_g = 0:  D = 1
+  N_e = 2, N_g = 1:  D = 0
+
+--- Example 11.3: The self-energy: linear becomes logarithmic
+gamma^mu kslash gamma_mu + 2 kslash: max |entry| < 1e-13
+gamma^mu gamma_mu - 4:               max |entry| < 1e-13
+average of k_E over 40000 antipodal points on the unit 3-sphere: < 1e-15
+
+--- Example 11.4: Furry's theorem
+ photons   max |N_forward|   max |N_fwd + N_rev|/max|N_fwd|   max |N_fwd - N_rev|/max|N_fwd|
+   2           11.6242               2.0e+00                     < 1e-14
+   3           16.6289               < 1e-14                     2.0e+00
+   4           34.5636               2.0e+00                     < 1e-14
+   5           59.0153               < 1e-14                     2.0e+00
+
+--- Example 11.5: Rotating the contour
+   eps     real-axis quadrature           closed form i pi/(2 a^3)
+  0.100   -0.23222537 +1.54172590i   -0.23222537 +1.54172590i
+  0.010   -0.02355851 +1.57050184i   -0.02355851 +1.57050184i
+  0.001   -0.00235619 +1.57079338i   -0.00235619 +1.57079338i
+  Wick-rotated: i int dk4 (k4^2 + E^2)^-2 = 1.57079633i;  i pi/(2E^3) = 1.57079633i
+
+--- Example 11.6: The bubble with a hard cutoff
+  Lambda/m    closed form    radial quadrature   [ln(L^2/m^2) - 1]/16pi^2
+       10     0.02295572     0.02295572         0.02283001
+     1000     0.08115518     0.08115518         0.08115517
+
+--- Example 11.7: Integrals in d dimensions
+    d     radial quadrature   Gamma(2 - d/2)/(4 pi)^(d/2)
+   3.0      0.03978874          0.03978874
+   3.5      0.04322787          0.04322787
+  near d = 4 (m = mu = 1): exact vs [2/eps - gamma_E + ln 4 pi]/16pi^2
+    eps = 0.100:  0.13992929   0.13902412   difference 9.052e-04
+    eps = 0.010:  1.27897430   1.27888743   difference 8.687e-05
+    eps = 0.001:  12.67752924   12.67752059   difference 8.651e-06
+
+--- Example 11.8: One logarithm, two constants
+coefficient of ln Lambda^2 (cutoff, Lambda = 1000m): 0.00633256
+coefficient of ln mu^2 (dim. reg., eps = 1e-6):     0.00633257
+1/16pi^2:                                           0.00633257
+constants: cutoff -1;  dim. reg. 2/eps - gamma_E + ln 4pi = 2/eps + 1.9538086
+
+--- Example 11.9: Gauge invariance chooses the regulator
+  g^{mu nu} part of Pi^{mu nu}(0):  J = int d^dk_E/(2pi)^d [(1 - 2/d)k^2 + m^2]/(k^2 + m^2)^2, m = 1
+    cutoff, d = 4, Lambda/m =    10:  J = 0.313494   closed form 0.313494   J/Lambda^2 = 0.003135
+    cutoff, d = 4, Lambda/m =   100:  J = 31.659704   closed form 31.659704   J/Lambda^2 = 0.003166
+    dimensional, d = 1.0:  J < 1e-14
+    dimensional, d = 1.5:  J < 1e-14
+
+--- Example 11.10: Transversality
+q = [ 0.7  0.2 -0.4  1.1],  q^2 = -0.9200
+max |q_mu P^(mu nu)| < 1e-13
+max |P.P - q^2 P|    < 1e-13
+trace P^mu_mu = -2.760000 = 3q^2 = -2.760000
+
+--- Example 11.11: Summing the bubbles
+Pi = 0.1: 60 terms of D0 + D0 X D0 + ... vs -i(g - qq/q^2)/(q^2(1 - Pi)) - i qq/q^4
+  max |difference| < 1e-13
+  conserved currents: j1.D.j2 = +0.83438353i,  -i j1.j2/(q^2(1 - Pi)) = +0.83438353i
+
+--- Example 11.12: The bare charge
+leading log, electron loop only: 1/alpha_0 = 1/alpha - ln(Lambda^2/m_e^2)/(3 pi)
+  Lambda = 1 TeV                  : 1/alpha_0 = 133.962
+  Lambda = M_Planck = 1.22e19 GeV : 1/alpha_0 = 126.102
+  1/alpha_0 = 0 (the Landau pole) at Lambda = 10^277.2 GeV
+
+--- Example 11.13: Feynman parameters
+A = 2.0, B = 5.0, C = 3
+  int_0^1 dx [xA + (1-x)B]^-2        = 0.10000000;  1/(AB)   = 0.10000000
+  int_0^1 dx 2x [xA + (1-x)B]^-3     = 0.05000000;  1/(A^2 B) = 0.05000000
+  int dx dy 2 [xA + yB + (1-x-y)C]^-3 = 0.03333333;  1/(ABC)  = 0.03333333
+
+--- Example 11.14: The electron loop from 100 keV to the Z
+    Q [GeV]     closed form     quadrature     leading log   LL - 5/3 (alpha/3pi)
+     0.0001   5.9062062e-06   5.9062062e-06   -2.525985e-03   -3.816440e-03
+      0.001   4.3443392e-04   4.3443392e-04   +1.039675e-03   -2.507802e-04
+          1   1.0446200e-02   1.0446200e-02   +1.173665e-02   +1.044620e-02
+      91.19   1.7434663e-02   1.7434663e-02   +1.872512e-02   +1.743466e-02
+  at 1 GeV: closed form - (LL - 5/3 alpha/3pi) = 1.2e-09
+
+--- Example 11.15: The Uehling potential and the 2S level
+int_1^inf du (1 + 1/2u^2) sqrt(u^2 - 1)/u^4 = 0.4000000000  (2/5 gives the delta-function strength)
+2S shift, contact term -4 alpha^5 m/(15 pi n^3): -27.129 MHz
+2S shift, full Uehling potential:                -26.887 MHz   ratio 0.99110
+next order, 1 - (25 pi/64) alpha:                                  0.99104
+
+--- Example 11.16: Running to the Z with lepton loops
+1/alpha(0) = 137.036
+1/alpha(Q = M_Z), electron only: leading log 134.470, full one loop 134.647
+1/alpha(Q = M_Z), e + mu + tau:  leading log 132.200, full one loop 132.730
+
+--- Example 11.17: The dispersion relation
+  lepton  Q [GeV]   Pi, Feynman-parameter closed form   Pi, dispersion integral
+  e         0.001        4.34433919e-04                 4.34433919e-04
+  e         91.19        1.74346626e-02                 1.74346626e-02
+  mu        91.19        9.17844129e-03                 9.17844129e-03
+  tau       91.19        4.80962341e-03                 4.80962341e-03
+
+--- Example 11.18: What the leptons leave to the hadrons
+  Pi_e  (-M_Z^2) = 0.01743
+  Pi_mu (-M_Z^2) = 0.00918
+  Pi_tau(-M_Z^2) = 0.00481
+  Delta alpha_lep = 0.03142;  measured 1/alpha(M_Z) = 128.9 needs Delta alpha_had = 0.0279
+
+--- Example 11.19: The Gordon identity
+u-bar(p') gamma^mu u(p) vs u-bar(p')[(p + p')^mu + i sigma^{mu nu} q_nu]u(p)/2m:
+  4 momentum pairs x 4 spin pairs x 4 components: max |difference| < 1e-13
+
+--- Example 11.20: Schwinger's form factor
+   Q/m    F2/(alpha/2pi): Feynman-parameter quadrature   closed form
+    0.0         1.00000000                         1.00000000
+    1.0         0.86081788                         0.86081788
+   10.0         0.09070129                         0.09070129
+  F2(0) = alpha/2pi = 0.0011614097
+
+--- Example 11.21: Four loops against experiment
+a_e through (alpha/pi)^n        minus measured (CODATA 2022)
+  n = 1:   0.0011614097321      +1.758e-06
+  n = 2:   0.0011596374270      -1.475e-08
+  n = 3:   0.0011596522312      +5.078e-11
+  n = 4:   0.0011596521756      -4.892e-12
+C2 = 197/144 + pi^2/12 - (pi^2/2) ln 2 + (3/4) zeta(3) = -0.328478965579
+muon loop in the electron's vertex, coefficient of (alpha/pi)^2:
+  insertion integral 5.19738676e-07;  (1/45)(m_e/m_mu)^2 = 5.19780096e-07
+mu and tau loops: 2.814e-12;  remainder 2.08e-12 = 1.8 ppb
+
+--- Example 11.22: The photon mass cancels
+electron, -q^2 = (10 GeV)^2, resolution E_l = 1 GeV; leading logs only
+   mu_gamma [GeV]   virtual factor   real (soft) factor      sum
+       1e-03        +0.154363        +0.634228       0.788591
+       1e-06        -0.479865        +1.268456       0.788591
+       1e-09        -1.114093        +1.902683       0.788591
+
+--- Example 11.23: The size of the Sudakov logarithm
+   -q^2 [GeV^2]  E_l [GeV]   (alpha/pi) ln(-q^2/m^2) ln(-q^2/E_l^2)   exp(-that)
+          100       1.0                0.2114                     0.8094
+          100       0.1                0.4228                     0.6552
+        10000       0.1                0.7820                     0.4575
+
+--- Example 11.24: Radiation from the beams
+   sqrt(s) [GeV]   beta = (2 alpha/pi)[ln(s/m^2) - 1]   eikonal angular integral
+        1.02              0.065958                        0.065958
+       10.58              0.087692                        0.087692
+       91.19              0.107705                        0.107705
+
+--- Exercise answers
+11.1: phi^4 D = (d - 4)V + d - (d - 2)N/2; d = 4: D = 4 - N
+11.2: two-loop vertex V = 5, I_e = 4, I_g = 2: L = 2, D = 0
+11.3: gamma^mu gamma^nu gamma_mu = (2 - d) gamma^nu (checked at d = 4)
+11.5: int d^4k_E/(2pi)^4 (k^2 + Delta)^-3 at Delta = 2: 0.00158314; 1/(32 pi^2 Delta) = 0.00158314
+11.6: [ln x - 1 + 2/x - 3/(2x^2)]/16pi^2 at Lambda/m = 10: 0.02295571; closed form 0.02295572
+11.8: tadpole at eps = 0.001, m = mu = 1: -12.683871; -[2/eps - gamma_E + ln 4pi + 1]/16pi^2 = -12.683853
+11.10: 1/alpha_0 = 100 at Lambda = 10^72.5 GeV
+11.11: Pi / (alpha Q^2/(15 pi m^2)) at Q = 1e-5 GeV: 0.99996; 1 - (3/28)Q^2/m^2 = 0.99996
+11.12: int x(1-x) ln(x(1-x)) dx = -0.2777777778; -5/18 = -0.2777777778
+11.13: 1/alpha(Q = 10 GeV), leptons, one loop: 134.120
+11.14: constituent masses: Delta alpha_had = 0.0275
+11.14: current masses: Delta alpha_had = 0.0410
+11.15: electron loop in the muon vertex: 1.0942583 (alpha/pi)^2; (1/3)ln(m_mu/m_e) - 25/36 = 1.0827551
+11.16: F2 / [(alpha/pi)(m^2/Q^2) ln(Q^2/m^2)] at Q = 100m: 0.99982
+11.17: beta(10.58 GeV) = 0.0877;  beta ln 10 = 0.202
+11.18: 0.1^beta - 0.01^beta = 0.149;  P(x < 0.01) = 0.668
+
+Chapter 11 examples: 174 checks passed, 0 failed

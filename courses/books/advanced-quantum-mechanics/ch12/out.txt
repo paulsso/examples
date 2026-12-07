@@ -1,0 +1,194 @@
+
+--- Example 12.1: Natural units for the electron
+mc^2 = 0.51099895 MeV, hbar c = 197.326980 MeV fm, 1/alpha = 137.035999
+hbar/mc = hbar c/mc^2 = 386.15927 fm;  a0 = (hbar/mc)/alpha = 52917.7 fm
+Ry = alpha^2 mc^2/2 = 13.6056931 eV;  v/c in the 1s orbit ~ alpha = 0.0072974
+
+--- Example 12.2: The relativistic kinetic energy and its expansion
+   p/m    E - m (exact)   p^2/2m      p^2/2m - p^4/8m^3
+   0.1   0.00498756    0.00500000  0.00498750
+   0.5   0.11803399    0.12500000  0.11718750
+   1.0   0.41421356    0.50000000  0.37500000
+   3.0   2.16227766    4.50000000  -5.62500000
+(exact - two terms)/p^6 at p = 0.01: 0.062496  (next term +p^6/16m^5)
+plane wave p = 0.75, E = +-1.25: |(d_t^2 - d_x^2 + m^2) phi| = 1.8e-07 (finite differences, h = 1e-3)
+
+--- Example 12.3: The Klein-Gordon density of both signs of energy
+E = +1.25: rho = +1.250000  (E/m = +1.25),  j = +0.750000  (p/m = 0.75),  j/rho = +0.600000
+E = -1.25: rho = -1.250000  (E/m = -1.25),  j = +0.750000  (p/m = 0.75),  j/rho = -0.600000
+
+--- Example 12.4: A Klein-Gordon state with negative total charge
+t = 0: charge per unit length = -0.410927;  rho ranges over [-0.8219, +0.0000]
+t = 1: charge per unit length = -0.410927;  rho ranges over [-0.8218, -0.0000]
+t = 2: charge per unit length = -0.410927;  rho ranges over [-0.8218, -0.0000]
+closed form |a|^2 E1/m - |b|^2 E2/m = 0.5 sqrt2 - 0.5 sqrt5 = -0.410927
+
+--- Example 12.5: Klein-Gordon hydrogen
+level  binding (eV)    Bohr Ry/n^2 (eV)  binding - Bohr (micro-eV)
+  1s   13.6065989      13.6056931         905.753
+  2s   3.4015705      3.4014233         147.182
+  2p   3.4014497      3.4014233          26.415
+
+--- Example 12.6: The Klein-Gordon 2p - 2s splitting
+Klein-Gordon: E(2p) - E(2s) = 120.7669 micro-eV = 29.201 GHz (2s lower)
+alpha^2 Ry/6 = 29.198 GHz;  Dirac: 2s1/2 and 2p1/2 degenerate, 0 GHz
+
+--- Example 12.7: No 2x2 matrices will do
+20 random pairs: max |{a.sigma, b.sigma} - 2(a.b) I| = 8.9e-16
+2x2 matrices anticommuting with sigma_x, sigma_y, sigma_z: dimension 0
+4x4 matrices anticommuting with alpha_x, alpha_y, alpha_z: dimension 2 (beta is one)
+trace of alpha_i and beta: 0 0 0 0
+
+--- Example 12.8: The Clifford algebra in two representations
+dirac: 16 anticommutators, max deviation 0.0e+00; gamma^0 Hermitian, gamma^i anti-Hermitian: True
+weyl : 16 anticommutators, max deviation 0.0e+00; gamma^0 Hermitian, gamma^i anti-Hermitian: True
+beta (Dirac):    rows +1 +0 +0 +0; +0 +1 +0 +0; +0 +0 -1 +0; +0 +0 +0 -1
+alpha_z (Dirac): rows +0 +0 +1 +0; +0 +0 +0 -1; +1 +0 +0 +0; +0 -1 +0 +0
+
+--- Example 12.9: Traces, gamma5 and the change of representation
+Tr(g^mu g^nu) diagonal: +4 -4 -4 -4 ; off-diagonal max 0
+gamma5^2 = 1, {gamma5, gamma^mu} = 0, Tr gamma5 = 0: True
+U = [[I, -I], [I, I]]/sqrt2 maps Dirac to Weyl for all four gammas: True
+gamma5 (Dirac) = [[0, I], [I, 0]]: True ; gamma5 (Weyl) diagonal: -1 -1 +1 +1
+
+--- Example 12.10: The free Dirac spectrum
+p = (0, 0, 0.75), m = 1: eigenvalues -1.250000 -1.250000 +1.250000 +1.250000
+100 random (p, m): max |eigenvalue - (-E, -E, +E, +E)| < 1e-12: True
+H(p)^2 = (p^2 + m^2) I for p = (0.3, -0.4, 1.2): True
+
+--- Example 12.11: Large and small components
+  p/m     E/m        small/large  p/(E+m)     v/2 = p/2E
+  0.0072974 1.0000266  0.0036486    0.0036486   0.0036486
+  0.1     1.0049876  0.0498756    0.0498756   0.0497519
+  0.75    1.2500000  0.3333333    0.3333333   0.3000000
+  10      10.0498756 0.9049876    0.9049876   0.4975186
+
+--- Example 12.12: A positive density and the velocity of free states
+E = -1.640122: rho = psi^dag psi = 1.000000, <alpha> = (-0.182913, +0.243884, -0.731653)
+E = -1.640122: rho = psi^dag psi = 1.000000, <alpha> = (-0.182913, +0.243884, -0.731653)
+E = +1.640122: rho = psi^dag psi = 1.000000, <alpha> = (+0.182913, -0.243884, +0.731653)
+E = +1.640122: rho = psi^dag psi = 1.000000, <alpha> = (+0.182913, -0.243884, +0.731653)
+p/E = (+0.182913, -0.243884, +0.731653);  max |P+ alpha_i P+ - (p_i/E) P+| = 5.6e-17
+
+--- Example 12.13: Spin is not conserved, helicity is
+eigenvalues -1.640122 -1.640122 +1.640122 +1.640122 (sqrt 2.69 = 1.640122)
+||[H, Sigma.p/|p|]|| = 2.3e-16;  ||[H, Sigma_z]|| = 2.000000 = 4|p_perp|
+[H, Sigma_z] = 2i(p_y alpha_x - p_x alpha_y): True
+helicity eigenvalues in the positive-energy pair: -1.000000 +1.000000
+
+--- Example 12.14: Rotations act on momentum and spinor together
+theta = 0.7: max |U H(p) U^dag - H(R p)| = 7.9e-17
+U(2 pi) = -1: True;  U(4 pi) = +1: True
+
+--- Example 12.15: (sigma.pi)^2 = pi^2 - q sigma.B on a Fock space
+[pi_x, pi_y] = i qB on the lowest 39 Fock states: True
+max |(sigma.pi)^2 - (pi^2 - qB sigma_z)| away from the truncation edge: 1.8e-15
+lowest eigenvalues of pi^2/qB: 1.000000 3.000000 5.000000 7.000000 = 2 n_L + 1
+
+--- Example 12.16: Dirac Landau levels and g = 2
+lowest positive levels: 1.00000000 1.09544512 1.09544512 1.18321596 1.18321596 1.26491106 1.26491106
+sqrt(1 + 0.2 n), n = 0, 1, 1, 2, 2, 3, 3: 1.00000000 1.09544512 1.09544512 1.18321596 1.18321596 1.26491106 1.26491106
+E_1 - m = 0.09544512; non-relativistic n qB/m = 0.1
+
+--- Example 12.17: The exact 1s level of hydrogen
+E_1s/mc^2 = 0.9999733740 = sqrt(1 - alpha^2) = 0.9999733740
+binding mc^2 (1 - sqrt(1 - alpha^2)) = 13.6058743 eV;  Ry = 13.6056931 eV
+binding - Ry = 181.14 micro-eV;  alpha^4 mc^2/8 + alpha^6 mc^2/16 = 181.14 micro-eV
+alpha^2 Ry/4 = 181.13 micro-eV (the fine-structure formula, n = 1, j = 1/2)
+
+--- Example 12.18: Dirac levels against the fine-structure formula
+H 1s1/2        : binding 13.6058743 eV, Dirac - formula = -4.8229 neV
+H 2s1/2 = 2p1/2: binding 3.4014799 eV, Dirac - formula = -1.5825 neV
+H 2p3/2        : binding 3.4014346 eV, Dirac - formula = -0.0754 neV
+1s: (Dirac - formula)/(Z alpha)^6 = -0.062502 (Z = 1), -0.062709 (Z = 10)
+2p3/2 - 2p1/2 (Dirac): 10.94965 GHz;  alpha^4 mc^2/32 = 10.94928 GHz
+
+--- Example 12.19: Three corrections from one equation
+level    relativistic  spin-orbit  Darwin    sum (micro-eV)  Dirac - Bohr (micro-eV)
+2s1/2   -147.1684      0.0000   90.5652    -56.6032        -56.6048
+2p1/2    -26.4148    -30.1884    0.0000    -56.6032        -56.6048
+2p3/2    -26.4148     15.0942    0.0000    -11.3206        -11.3207
+
+--- Example 12.20: Hydrogen-like uranium in three approximations
+Z alpha = 0.6714
+Bohr Z^2 Ry = 115.159 keV;  alpha^4 formula = 128.135 keV;  Dirac = 132.280 keV
+
+--- Example 12.21: Where the 1s level disappears
+Dirac 1s exists up to Z = 137: E/mc^2 = 0.022920 (1/alpha = 137.036)
+Klein-Gordon 1s exists up to Z = 68: E/mc^2 = 0.749243 (1/2alpha = 68.518)
+Z = 138: Dirac E/mc^2 = nan
+
+--- Example 12.22: Matching spinors at a low step
+E = 2, m = 1, V0 = 0.5: R = 0.016133, T = 0.983867
+E = 2, m = 1, V0 = 2.0: R = 1.000000, T = 0.000000
+closed form at V0 = 0.5: r = (q/k)(E + m)/(E - V0 + m) = 0.774597, R = 0.016133
+Schrodinger step with the same kinetic energy 1 and V0 = 0.5: R = 0.029437
+q/k = 0.645497 (Newtonian 0.707107), (E + m)/(E - V0 + m) = 1.2
+
+--- Example 12.23: The Klein zone
+group velocity choice: r = +2.4495, R = 0.176571, T = 0.823429, R + T = 1.000000
+phase velocity choice: r = -2.4495, R = 5.663429, T = -4.663429, R + T = 1.000000
+
+--- Example 12.24: Scanning the step height
+   V0      regime         R (group)   T (group)
+  0.5     propagating    0.016133    0.983867
+  0.99    propagating    0.611934    0.388066
+  2       gap            1.000000    0.000000
+  3.01    Klein zone     0.849606    0.150394
+  4       Klein zone     0.250000    0.750000
+  5       Klein zone     0.176571    0.823429
+  10      Klein zone     0.105773    0.894227
+  10000   Klein zone     0.071822    0.928178
+V0 -> infinity: r -> (E + m)/k = sqrt 3, T -> 4 sqrt3/(1 + sqrt3)^2 = 0.928203; at V0 = 1e6: T = 0.928203
+
+--- Example 12.25: A velocity whose eigenvalues are +-c
+eigenvalues of alpha_z: -1 -1 +1 +1
+dH/dp_z = i[H, z] = alpha_z: True
+psi = (1, 0, 0, 0) at p = 0.75: weight on E > 0: 0.900000 = (1 + m/E)/2, on E < 0: 0.100000
+mean velocity 0.9(p/E) + 0.1(-p/E) = 0.480000 = mp/E^2 = 0.480000;  p/E = 0.600000
+
+--- Example 12.26: Zitterbewegung of the spinor (1, 0, 0, 0)
+p = m/sqrt2, E = 1.224745: max |<v_z>(t) - (mp/E^2)(1 - cos 2Et)| over 101 times < 1e-12: True
+velocity oscillates between 0 and 2mp/E^2 = 0.942809 about mp/E^2 = 0.471405, at angular frequency 2E = 2.449490
+position amplitude mp/2E^3: largest 0.192450 at p = 0.707 (m/sqrt2 = 0.707, 1/(3 sqrt3) = 0.192450)
+<z>(t) from the integrated velocity vs (mp/E^2)(t - sin 2Et/2E): max difference 9.6e-08
+
+--- Example 12.27: Zitterbewegung scales for the electron
+2mc^2/hbar = 1.5527e+21 rad/s, period 4.047e-21 s;  hbar/2mc = 1.9308e-13 m
+largest position amplitude 0.192450 hbar/mc = 7.4316e-14 m;  Bohr radius / (hbar/2mc) = 274.1
+
+--- Example 12.28: The scales where one particle is not enough
+pair threshold 2mc^2 = 1.02199790 MeV;  Compton length hbar/mc = 386.159 fm
+critical field mc^2/(e hbar/mc) = 1.3233e+18 V/m = m^2c^3/(e hbar) = 1.3233e+18 V/m
+critical magnetic field m^2c^2/(e hbar) = 4.4140e+09 T
+
+--- Example 12.29: g = 2 against experiment
+Dirac: a = (g - 2)/2 = 0;  Schwinger alpha/2pi = 0.00116141 (0.15% above)
+with -0.328479 (alpha/pi)^2: 0.00115964;  measured a_e = 0.00115965;  difference 1.5e-08
+g = 2(1 + a_e) = 2.00231930
+
+--- Exercise answers
+ex12.2: p = 0.20202 m, K = 10.32 keV, ratio check 0.990000
+ex12.4: real phi with d_t phi = 0 has rho = 0 everywhere: True
+ex12.5: KG 1s binding at Z = 68: 0.250757 mc^2; at Z alpha = 1/2: 1 - 1/sqrt2 = 0.292893
+ex12.6: n = 3, l = 0, 1, 2: max |KG - expansion|/alpha^6 = 0.0498
+ex12.8: beta alpha_i = gamma^i: True
+ex12.9: 256 traces Tr(g^a g^b g^c g^d) vs 4(g^ab g^cd - g^ac g^bd + g^ad g^bc): max deviation 0.0e+00
+ex12.10: H v = -E v: True;  u.v = 0.0e+00
+ex12.11: P+ P- = 0: True;  Tr P+ = 2
+ex12.13: p = (0, 0, 1.3): ||[H, Sigma_z]|| = 0.0e+00
+ex12.14: n_fock = 20: 38 levels kept, all exact: True;  multiplicities [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1]
+ex12.14: dropped positive states (E, weight on top Fock level): (1.000000, 1.000), (2.190890, 0.728)
+ex12.15: hbar e B/m at 1 T = 1.157676e-04 eV = 2 mu_B (1 T) = 1.157676e-04 eV; ratio to mc^2 = 2.266e-10;  1% field = 0.02 B_c = 8.828e+07 T
+ex12.16: 2p3/2 - 2s1/2 = 45.284 micro-eV (10.94965 GHz); Lamb shift 1057.8 MHz = 4.3747 micro-eV, 9.7% of it
+ex12.17: n = 3: max |Dirac - formula|/alpha^6 = 0.0066
+ex12.18: Z = 137: 1s binding = 0.4993 MeV = 0.9771 mc^2; Bohr would give 0.2554 MeV
+ex12.19: Z = 92: 2s1/2 = 2p1/2 binding 34.215 keV, 2p3/2 29.650 keV, Bohr 28.790 keV; 2p3/2 exists up to Z = 274 (2/alpha = 274.07)
+ex12.20: E - m = 0.001, V0 = 0.0005: Dirac R = 0.029416, Schrodinger R = 0.029437
+ex12.21: E = 1.2: propagating V0 < 0.2, gap 0.2 < V0 < 2.2, Klein zone V0 > 2.2; V0 = 5 (group): r = 4.342481, R = 0.391428, T = 0.608572
+ex12.23: positive-energy spinor: <alpha_z>(t) = 0.600000, 0.600000, 0.600000 = p/E = 0.600000
+ex12.24: alpha/2pi - a_e = 1.7576e-06; two-loop term 1.7723e-06; remaining -1.5e-08 (0.84% of the gap)
+ex12.24: three-loop 1.181241 (alpha/pi)^3 = 1.48e-08; remaining after it 5.1e-11
+ex12.25: m_mu/m_e = 206.77; 2 m_mu c^2 = 211.3 MeV; (m_mu/m_e)^2 = 42753;  muon critical E field 5.657e+22 V/m
+
+Chapter 12 examples: 162 checks passed, 0 failed

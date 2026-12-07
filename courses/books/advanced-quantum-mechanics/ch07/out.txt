@@ -1,0 +1,227 @@
+
+--- Example 7.1: How well the WKB form solves a ramp
+  V = x, E = 0 (hbar = m = F = 1): residual eps = (psi'' + p^2 psi)/(p^2 psi)
+     x      eps (finite differences)   5/(32|x|^3)    |d lambda-bar/dx|
+    -0.5      1.250003               1.250000       1.000000
+    -1.0      0.156250               0.156250       0.353553
+    -2.0      0.019532               0.019531       0.125000
+    -4.0      0.002442               0.002441       0.044194
+
+--- Example 7.2: The amplitude as time spent
+  V = x^4: probability of |x| < b/2 (b = outer turning point at E_n)
+     n     E_n (grid)    b          quantum    classical    P(|x| > b)
+     0      0.66799   0.90405    0.58301    0.38383      0.09064
+     2      4.69679   1.47214    0.29772    0.38383      0.06978
+    10     31.65907   2.37205    0.38183    0.38383      0.04604
+    20     77.23381   2.96450    0.37383    0.38383      0.03685
+
+--- Example 7.3: The oscillator's tail
+  V = x^2/2, E = 1/2: psi(x)/psi(3) in the forbidden region
+     x     exact          WKB kappa^(-1/2) e^(-int kappa)   bare e^(-int kappa)
+    3    1.000000e+00   1.000000e+00                     1.000000e+00
+    4    3.019738e-02   2.989293e-02                     3.497992e-02
+    5    3.354626e-04   3.305942e-04                     4.350865e-04
+    6    1.370959e-06   1.347844e-06                     1.949324e-06
+  at x = 6: WKB/exact = 0.983139, bare/exact = 1.4219
+
+--- Example 7.4: Where WKB fails on a ramp
+  V = x (hbar = m = F = 1): |d lambda-bar/dx| = 1/(2|x|)^(3/2) = 1 at |x| = 0.5000
+  Airy length (hbar^2/2mF)^(1/3) = 0.7937; ratio |x|/l = 0.6300 = 2^(-2/3)
+
+--- Example 7.5: The failure zone shrinks as n grows
+  V = x^4: d = distance from the turning point b where |d lambda-bar/dx| = 1
+      n     E_n (WKB)     b         l = (2V'(b))^(-1/3)   d         d/l      d/b
+      0       0.54627   0.85971   0.58159               0.27560   0.4739   0.3206
+      1       2.36356   1.23991   0.40325               0.22429   0.5562   0.1809
+     10      31.64931   2.37187   0.21080               0.12889   0.6114   0.0543
+    100     643.18114   5.03597   0.09929               0.06215   0.6260   0.0123
+
+--- Example 7.6: Ai against its asymptotic forms
+     z      Ai(z)          asymptotic      difference
+    +6.0   +9.947694e-06   +1.001516e-05   +6.75e-08
+    +3.0   +6.591139e-03   +6.709259e-03   +1.18e-04
+    +1.0   +1.352924e-01   +1.448323e-01   +9.54e-03
+    -1.0   +5.355609e-01   +5.602175e-01   +2.47e-02
+    -3.0   -3.788143e-01   -3.835785e-01   -4.76e-03
+    -6.0   -3.291452e-01   -3.302889e-01   -1.14e-03
+  relative error on the forbidden side: z = 1: +0.0705, z = 6: +0.0068
+
+--- Example 7.7: Reading the pi/4 from the Airy function
+  phase phi(z) = atan2(Ai(-z), Bi(-z)) minus zeta = (2/3) z^(3/2)
+      z      phi - zeta     pi/4 - 5/(48 z^(3/2))
+      0.0    0.523599          -
+      0.5    0.660648          -
+      1.0    0.712333          -
+      2.0    0.751939       0.748570
+      5.0    0.776163       0.776081
+     10.0    0.782108       0.782104
+
+--- Example 7.8: The oscillator with and without the Maslov 1/2
+  V = x^2/2 (hbar = m = omega = 1)
+  mu = 1/2: 0.5000000000 1.5000000000 2.5000000000 3.5000000000 4.5000000000 5.5000000000
+  mu = 0:   0.0000000000 1.0000000000 2.0000000000 3.0000000000 4.0000000000 5.0000000000
+  grid:     0.5000000000 1.5000000000 2.5000000002 3.5000000004 4.5000000009 5.5000000017
+
+--- Example 7.9: Why the sine substitution
+  V = x^2/2, E = 5/2: oint p dx = 2 pi E = 5 pi; error of 2 x (half-loop quadrature)
+   nodes   with x = c + w sin(phi)   plain Gauss-Legendre
+      4      -1.677e-02                +9.481e-02
+      8      -1.372e-09                +1.359e-02
+     16      -3.375e-14                +1.840e-03
+     64      -3.375e-14                +3.070e-05
+
+--- Example 7.10: One state per 2 pi hbar of phase space
+  V = x^4: number of states below E
+      E      area/(2 pi)   Bohr-Sommerfeld count   grid count
+       10      4.4250          4                     4
+       50     14.7960         15                    15
+      200     41.8493         42                    42
+
+--- Example 7.11: A hard wall: the quantum bouncer
+  V = mgx, hard floor at x = 0; energies in units (hbar^2 m g^2/2)^(1/3)
+    n    exact (-a_n)   WKB mu = 3/4   error      WKB mu = 1/2   error
+    1    2.33811       2.32025      -0.764%    1.77068      -24.27%
+    2    4.08795       4.08181      -0.150%    3.68317      -9.90%
+    3    5.52056       5.51716      -0.062%    5.17751      -6.21%
+    4    6.78671       6.78445      -0.033%    6.47947      -4.53%
+
+--- Example 7.12: Bohr-Sommerfeld is exact for the Morse oscillator
+  V = 10 (1 - e^(-x))^2, omega = sqrt(2D) = 4.472136 (hbar = m = 1)
+    n    Bohr-Sommerfeld   formula        grid
+    0    2.1110679775     2.1110679775   2.1110679788
+    1    5.5832039325     5.5832039325   5.5832039409
+    2    8.0553398875     8.0553398875   8.0553399087
+    3    9.5274758425     9.5274758425   9.5274758706
+  bound states: n + 1/2 < sqrt(2D) = 4.4721, so n <= 3; grid E_4 = 10.0020 > D = 10
+
+--- Example 7.13: Hydrogen with and without Langer's (l + 1/2)^2
+  radial Bohr-Sommerfeld, atomic units; exact E = -1/(2 n^2), n = n_r + l + 1
+    l   n_r   Langer (l+1/2)^2     l(l+1)            exact
+    0    0    -0.5000000000         (no barrier)    -0.5000000000
+    0    1    -0.1250000000         (no barrier)    -0.1250000000
+    1    0    -0.1250000000      -0.1364549286    -0.1250000000
+    1    1    -0.0555555556      -0.0588745030    -0.0555555556
+    2    0    -0.0555555556      -0.0574746353    -0.0555555556
+    2    1    -0.0312500000      -0.0320544274    -0.0312500000
+  Langer: max |error| below 1e-10 hartree; l(l+1), l = 1, n_r = 0: +9.16%
+
+--- Example 7.14: The quartic well in closed form
+  I = int_0^1 sqrt(1 - u^4) du: Gamma(1/4)^2/(6 sqrt(2 pi)) = 0.8740191848, quadrature 0.8740191848
+  c = [pi/(2 sqrt2 I)]^(4/3) = 1.376507;  E_n = c (n + 1/2)^(4/3)
+  numerical Bohr-Sommerfeld vs closed form, n = 0..20: max difference below 1e-11
+
+--- Example 7.15: Bohr-Sommerfeld against the exact quartic levels
+  V = x^4: exact (grid, h = 0.004 and 0.002, Richardson) vs Bohr-Sommerfeld
+    n    exact          WKB            rel. error    rel. error x (n + 1/2)^2
+    0      0.6679863      0.5462673   -1.822e-01    -0.0456
+    1      2.3936440      2.3635614   -1.257e-02    -0.0283
+    2      4.6967954      4.6705199   -5.594e-03    -0.0350
+    5     13.3793366     13.3637642   -1.164e-03    -0.0352
+   10     31.6594565     31.6493127   -3.204e-04    -0.0353
+   20     77.2360828     77.2295847   -8.413e-05    -0.0354
+
+--- Example 7.16: The nodes of the n = 10 state
+  V = x^4, n = 10: 10 exact nodes; WKB nodes at int_a^x p dx = 3pi/4 + k pi
+    k   exact node   WKB node    difference
+    5   0.19740      0.19744     +0.00003
+    6   0.59239      0.59253     +0.00015
+    7   0.98978      0.99019     +0.00041
+    8   1.39820      1.39929     +0.00109
+    9   1.84552      1.84931     +0.00379
+  turning point b = 2.37187
+
+--- Example 7.17: The density at the turning point
+  V = x^4: |psi(b)|^2 exact vs the Airy patch 2 pi l Ai(0)^2 / T_half, T_half = int_a^b dx/p
+     n    b          l          T_half     Airy patch    exact
+     0   0.90405   0.55307   2.05086    0.21357       0.19672
+     2   1.47214   0.33964   1.25944    0.21357       0.21513
+    10   2.37205   0.21079   0.78163    0.21357       0.21389
+    20   2.96450   0.16866   0.62543    0.21357       0.21370
+  ratio patch/exact: n = 0: 1.086, n = 10: 0.999
+
+--- Example 7.18: The inverted parabola: WKB against Kemble's exact result
+  V = V0 - x^2/2 (hbar = m = omega = 1): exact T = 1/(1 + e^(2G)), WKB e^(-2G), G = pi (V0 - E)
+   V0 - E    G (quadrature)   exact T        WKB e^(-2G)    WKB/exact
+    0.00      0.000000       5.000000e-01   1.000000e+00   2.000000
+    0.25      0.785398       1.721029e-01   2.078796e-01   1.207880
+    0.50      1.570796       4.142383e-02   4.321392e-02   1.043214
+    1.00      3.141593       1.863962e-03   1.867443e-03   1.001867
+    2.00      6.283185       3.487330e-06   3.487342e-06   1.000003
+
+--- Example 7.19: The rectangular barrier: where the prefactor goes
+  V0 = 1, width a = 5 (hbar = m = 1): exact T vs e^(-2 kappa a) and 16 E (V0 - E)/V0^2 e^(-2 kappa a)
+     E      exact T        e^(-2G)        with prefactor   exact/e^(-2G)
+    0.25   1.439195e-05   4.797341e-06   1.439202e-05     3.0000
+    0.50   1.815832e-04   4.539993e-05   1.815997e-04     3.9996
+    0.75   2.545813e-03   8.493257e-04   2.547977e-03     2.9975
+
+--- Example 7.20: Uranium-238: the Coulomb barrier integral
+  e^2 = alpha hbar c = 1.439965 MeV fm, mu c^2 = 3663.35 MeV
+  R = 1.2 (234^(1/3) + 4^(1/3)) = 9.2996 fm, b = 2 Z e^2/Q = 60.7011 fm, x = R/b = 0.15320
+  V(R) = 27.872 MeV
+  2G closed form = 87.975343, Gauss-Legendre = 87.975343
+  leading term 2G_0 (R -> 0) = 170.9339; e^(-2G) = 6.2057e-39
+
+--- Example 7.21: Six alpha emitters and the Geiger-Nuttall law
+  R = 1.2 (A_d^(1/3) + 4^(1/3)) fm, assault rate v/(2R):
+  nucleus   Q/MeV   Z_d/sqrt(Q)   2G/ln10   log10 t1/2: model   measured
+  Th-232    4.082     43.556      38.70        +17.65         +17.65
+  U-238     4.270     43.554      38.21        +17.16         +17.15
+  Ra-226    4.871     38.966      31.60        +10.51         +10.70
+  Po-210    5.407     35.264      26.58         +5.47          +7.08
+  Rn-222    5.590     35.528      26.42         +5.30          +5.52
+  Po-214    7.833     29.299      16.94         -4.26          -3.78
+  measured half-lives span 21.4 decades; model - measured within -1.61 .. +0.01
+  without Po-210 (N = 126): |model - measured| <= 0.47
+
+--- Example 7.22: The Geiger-Nuttall slope
+  daughter Z_d = 84, A_d = 218: mu c^2 = 3658.8 MeV
+  leading term: 4 pi alpha sqrt(mu c^2/2)/ln 10 = 1.7034 MeV^(1/2)
+  finite difference of 2G/ln10 with R -> 0:      1.7034 MeV^(1/2)
+  straight-line fit to the full model, Q = 4..9 MeV: 1.6288 MeV^(1/2)
+
+--- Example 7.23: Two wells, two parities
+  a = 3 (barrier a^2/8 = 1.125, omega = 1): E_0 = 0.460381, E_1 = 0.473927, Delta E = 1.35459e-02
+  (psi_0 + psi_1)/sqrt2: P(x < 0) = 0.997259 at t = 0, 0.002741 at t = pi/Delta E = 231.9
+  transfer time / classical period 2 pi: 36.91
+
+--- Example 7.24: Exact, instanton and textbook splittings
+  V = (x^2 - a^2)^2/(8a^2), omega = 1: splitting E_1 - E_0
+    a    S_0      exact          instanton      naive WKB      exact/instanton
+   2.0   2.667   1.729462e-01   3.136147e-01     (E = top)    0.5515
+   3.0   6.000   1.354598e-02   1.678183e-02   1.643263e-02   0.8072
+   4.0  10.667   1.895469e-04   2.104120e-04   2.025766e-04   0.9008
+   5.0  16.667   6.117438e-07   6.519491e-07   6.217445e-07   0.9383
+
+--- Example 7.25: The deep-barrier limit: sqrt(e/pi)
+  ratio naive WKB / instanton as the barrier deepens (logs: both underflow at a = 40)
+     a      S_0       ratio
+       5      16.67   0.95367
+      10      66.67   0.93826
+      20     266.67   0.93279
+      40    1066.67   0.93099
+  sqrt(e/pi) = 0.93019
+
+--- Example 7.26: The instanton's first correction at a = 3
+  S_0 = 6: exact 0.01355, instanton (12/sqrt pi) e^(-6) = 0.016782 (+23.9%),
+  with (1 - 71/432): 0.01402 (+3.5%)
+
+--- Exercise answers
+7.2  oscillator n = 10, x = 0: eps = 0.001134, 1/(8E^2) = 0.001134
+7.4  ramp: |d lambda-bar/dx| = 0.1 at d = 2.9240 l (5^(2/3) = 2.9240)
+7.5  oscillator n = 10: b = 4.58258, failure at b - 0.29751; linear estimate 2^(-2/3) l = 0.30102
+7.7  electron, F = 1 V/nm: l = 0.3365 nm
+7.11 quartic n = 10: (E_11 - E_9)/2 = 4.01696, 2 pi/T = 4.01927
+7.14 Morse D = 50: n < sqrt(2D) - 1/2 = 9.50, so 10 states; grid count 10
+7.15 neutron: unit (hbar^2 m g^2/2)^(1/3) = 0.6016 peV, E_1 = 1.4067 peV, height E_1/(mg) = 13.72 um, length unit 5.869 um
+7.17 x^6: WKB exponent 1.500000; rel. error x (n + 1/2)^2: n = 10 -0.0860, n = 20 -0.0861; n = 0 error -30.0%
+7.18 quartic: |rel. error| = 1e-6 at n + 1/2 = 188, n = 188
+7.21 V = 3 - 2x^2 (omega = 2), E = 2: G = 1.570796, pi (V0 - E)/omega = 1.570796
+7.22 W = 4.5 eV, F = 5 V/nm: width W/eF = 0.900 nm, G = 6.5207 (quadrature 6.5207), e^(-2G) = 2.169e-06; at 10 V/nm 1.473e-03
+7.24 Po-210 - Po-214: model 9.72 decades, of which 2G/ln10 9.65, prefactor 0.08
+7.25 U-238: r0 = 1.2 fm -> +17.16, r0 = 1.3 fm -> +15.81: shift -1.35 decades
+7.26 U-238: 2G_0 - (4/hbar) sqrt(2 mu Z1 Z2 e^2 R) = 170.934 - 85.187 = 85.747 (closed form 87.975)
+     third term (2 sqrt(2 mu Q)/hbar) b x^(3/2)/3 = 2.175: three terms 87.922
+7.28 a = 4: Delta E = 1.8955e-04, pi/Delta E = 1.6574e+04, = 2638 classical periods
+
+Chapter 7 examples: 119 checks passed, 0 failed

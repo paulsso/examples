@@ -1,0 +1,190 @@
+
+--- Example 6.1: An electron at 1 eV as a plane wave
+k = sqrt(2mE)/hbar = 5.1232 /nm   wavelength 2 pi/k = 1.2264 nm
+speed hbar k/m = 5.9310e+05 m/s   sqrt(2E/m) = 5.9310e+05 m/s
+
+--- Example 6.2: A broad packet is nearly a plane wave
+  sigma    Delta k    1/(2 sigma)   Delta E/E0 ~ 2 Delta k/k0 (k0 = 1)
+      2   0.250000   0.250000      0.500000
+     20   0.025000   0.025000      0.050000
+     50   0.010000   0.010000      0.020000
+
+--- Example 6.3: The current of a plane wave
+  A = 1.0, k = 1.0:  j = 1.0000000000 at every grid point   hbar k |A|^2/m = 1.0000
+  A = 0.5, k = 1.0:  j = 0.2500000000 at every grid point   hbar k |A|^2/m = 0.2500
+  A = 1.0, k = 0.5:  j = 0.5000000000 at every grid point   hbar k |A|^2/m = 0.5000
+
+--- Example 6.4: Density ripples, current does not
+psi = e^(ix) + r e^(-ix), |r| = 0.4
+  density: min 0.360065 = (1 - |r|)^2 = 0.360000,  max 1.959935 = (1 + |r|)^2 = 1.960000
+  current: min 0.8400000000, max 0.8400000000;  1 - |r|^2 = 0.8400000000
+
+--- Example 6.5: Evanescent waves and the current under a barrier
+psi = e^(-x):                 max |j| < 1e-14: True
+psi = 0.3 e^(x) + e^(0.5i) e^(-x): j from -0.28765532 to -0.28765532
+  2 kappa Im(a b*) = -0.28765532
+
+--- Example 6.6: Step amplitudes at E = 2V0
+k1 = 2, k2 = sqrt(2):  r = 0.171573  (3 - 2 sqrt 2 = 0.171573)
+                      t = 1.171573  (4 - 2 sqrt 2 = 1.171573)
+1 + r = 1.171573 = t;  k1(1 - r) = 1.656854 = k2 t = 1.656854
+
+--- Example 6.7: The flux factor
+  E/V0    R          T = (k2/k1)|t|^2   |t|^2      R + T
+   1.05   0.411833   0.588167           2.695318   1.0000000000
+   1.25   0.145898   0.854102           1.909830   1.0000000000
+   2.00   0.029437   0.970563           1.372583   1.0000000000
+   5.00   0.003106   0.996894           1.114562   1.0000000000
+  10.00   0.000693   0.999307           1.053362   1.0000000000
+
+--- Example 6.8: Quantum reflection: high energy and the other side
+R(10 V0) = 6.9348e-04   (V0/4E)^2 = 6.2500e-04
+R(100 V0) = 6.3131e-06   (V0/4E)^2 = 6.2500e-06
+same wave numbers, incident from the high side: R = 0.029437, T = 0.970563
+light at normal incidence on glass, n = 1.5: R = ((n - 1)/(n + 1))^2 = 0.0400
+
+--- Example 6.9: Below the step: total reflection with a phase
+  E/V0   kappa/k    r                     |r|        phase/pi   -2 arctan(kappa/k)/pi
+   0.1   3.000000   -0.800000-0.600000i   1.0000000000   -0.795167   -0.795167
+   0.5   1.000000   +0.000000-1.000000i   1.0000000000   -0.500000   -0.500000
+   0.9   0.333333   +0.800000-0.600000i   1.0000000000   -0.204833   -0.204833
+
+--- Example 6.10: How far the wave gets in
+electron at 1 eV, step of 2 eV: kappa = 5.1232 /nm, depth 1/kappa = 0.1952 nm
+  t = 1.000000-1.000000i,  |psi(0)|^2 = |t|^2 = 2.000000  (incident density 1)
+  |psi(1/kappa)|^2 = 0.270671, |psi(1 nm)|^2 = 7.097e-05
+  current inside: max |j| / (hbar k/m) < 1e-14: True
+
+--- Example 6.11: The hard wall as a limit
+  V0        kappa       r                     |psi(0)| = |1 + r|   2k/sqrt(k^2 + kappa^2)
+       10      4.2426   -0.800000-0.600000i   0.632456             0.632456
+      100     14.0712   -0.980000-0.198997i   0.200000             0.200000
+    10000    141.4143   -0.999800-0.019999i   0.020000             0.020000
+
+--- Example 6.12: Solving the four matching conditions
+  V0 = 1, a = 1:   E     |r|^2 + |t|^2    T (4x4 solve)    T (closed form)
+                  0.2   1.0000000000   0.19407250       0.19407250
+                  0.5   1.0000000000   0.41997434       0.41997434
+                  0.9   1.0000000000   0.62751221       0.62751221
+
+--- Example 6.13: An electron at a thin barrier (SI)
+E = 1 eV, V0 = 2 eV: kappa = 5.1232 /nm
+  a (nm)   T (transfer matrix)   1/cosh^2(kappa a)
+   0.25    2.660724e-01          2.660724e-01
+   0.50    2.354712e-02          2.354712e-02
+   1.00    1.419393e-04          1.419393e-04
+
+--- Example 6.14: The thick-barrier limit
+  V0 = 1, E = 0.2:  a     exact T        16E(V0-E)/V0^2 e^(-2 kappa a)   ratio
+                  0.5   5.838028e-01   7.225969e-01                    0.807923
+                  1.0   1.940725e-01   2.039634e-01                    0.951507
+                  2.0   1.619220e-02   1.625041e-02                    0.996418
+                  4.0   1.031523e-04   1.031546e-04                    0.999977
+d ln T/da at a = 4: -2.529765   -2 kappa = -2.529822
+
+--- Example 6.15: The tunnelling microscope
+work function 4.5 eV: kappa = 10.8679 /nm = 1.0868 /angstrom
+current ratio per angstrom of gap: e^(2 kappa * 1 A) = 8.790
+over 5 angstrom: 5.246e+04
+
+--- Example 6.16: Above the top
+  V0 = 1, a = 1:   E      T (closed form)   T (4x4 solve)   classical
+                  1.5    0.80904547        0.80904547      1
+                  2.0    0.89129722        0.89129722      1
+                  5.0    0.99881505        0.99881505      1
+
+--- Example 6.17: Transmission resonances of a barrier with a = 2
+  n   E_n = V0 + n^2 pi^2/(2a^2)   T (transfer matrix)   inside wavelength 2 pi/q
+  1    2.233701                   1.0000000000          4.000000
+  2    5.934802                   1.0000000000          2.000000
+  3   12.103305                   1.0000000000          1.333333
+  minimum between n = 1 and 2: E = 3.352924, T = 0.973270
+  at q a = 3 pi/2 (sin^2 = 1): E = 3.775826, T = 0.976703
+
+--- Example 6.18: Transfer matrix against the closed form
+  barrier V0 = 1, a = 1:   E      closed form    transfer matrix   |R + T - 1| < 1e-12
+                          0.20    0.19407250     0.19407250        True
+                          0.50    0.41997434     0.41997434        True
+                          0.90    0.62751221     0.62751221        True
+                          1.50    0.80904547     0.80904547        True
+                          2.00    0.89129722     0.89129722        True
+                          5.00    0.99881505     0.99881505        True
+
+--- Example 6.19: A random staircase
+11 layers (seed 1), edges 0.609 ... 7.517, V from -0.598 to 1.365
+E = 0.8 from the left:  R = 0.134389, T = 0.865611, |R + T - 1| < 1e-12: True
+E = 0.8 from the right: R = 0.134389, T = 0.865611
+layers with V > E (forbidden): 2
+
+--- Example 6.20: A smooth barrier as a staircase
+V0 sech^2(x/2), E = 0.5: exact T = 7.208327e-03
+  steps   staircase T     relative error   error ratio
+    750   7.210297e-03    +2.734e-04       -
+   1500   7.208819e-03    +6.830e-05       4.002
+   3000   7.208450e-03    +1.707e-05       4.001
+   6000   7.208357e-03    +4.268e-06       4.000
+
+--- Example 6.21: WKB against the exact rectangular barrier
+  E = V0/2:   a     exact T        exp(-2 kappa a)   exact/WKB
+             0.5   7.864477e-01   3.678794e-01      2.1378
+             1.0   4.199743e-01   1.353353e-01      3.1032
+             2.0   7.065082e-02   1.831564e-02      3.8574
+             5.0   1.815832e-04   4.539993e-05      3.9996
+
+--- Example 6.22: WKB on a smooth barrier
+V0 = 1, alpha = 0.5, E = 0.5: exact 7.208327e-03, WKB 5.488165e-03, exact/WKB 1.3134
+  alpha   exact/WKB at E = 0.1, 0.3, 0.5     exp(pi alpha/(4 sqrt(2 V0)))
+  0.50    1.3134  1.3223  1.3134             1.3201
+  0.25    1.1492  1.1493  1.1492             1.1489
+  0.10    1.0571  1.0571  1.0571             1.0571
+
+--- Example 6.23: Gamow's estimate for alpha decay
+  nucleus   Q (MeV)  Z'  R (fm)  b (fm)   G (closed)  G (wkb_transmission)  e^-G        tau = (2R/v) e^G
+  U-238      4.27    90   7.39    60.7     97.383      97.383               5.09e-43    2.0e+21 s
+  Po-212     8.95    82   7.11    26.4     40.157      40.157               3.63e-18    1.9e-04 s
+  measured mean lives t_1/2/ln 2: U-238 2.0e+17 s (estimate/measured 1e+04), Po-212 4.3e-07 s (estimate/measured 436)
+  lifetime ratio U/Po: estimate 1.1e+25, measured 4.7e+23, off by a factor 23
+
+--- Example 6.24: Two barriers in series
+barriers [0, 2] and [5, 7], V0 = 1: first resonance E = 0.244935, T = 1.00000000
+  one barrier alone T1 = 0.021544, product T1 T2 = 4.641e-04
+  off resonance, E = 0.15: two barriers 7.520e-05, one barrier 1.108e-02, product 1.228e-04
+
+--- Example 6.25: The resonances are the levels of the well
+finite well, width 3, depth 1: levels 0.245905, 0.854977 (above the bottom)
+double-barrier resonances:     E = 0.244935, 0.882508   (T = 1.000000, 1.000000)
+infinite well of width 3: pi^2/18 = 0.548311, 4 pi^2/18 = 2.193245
+relative offsets: -0.0039, +0.0322;  kappa a at the resonances: 2.458, 0.970
+
+--- Example 6.26: Width and lifetime of the resonance
+full width at half maximum: Gamma = 3.292589e-03
+estimate (T1 + T2) v/(2 L_eff): v = 0.699907, L_eff = 3 + 2/kappa = 4.627507, Gamma = 3.258441e-03
+lifetime hbar/Gamma = 303.7 time units, round trip 2 L_eff/v = 13.22
+Lorentzian check: T(E_res + Gamma) = 0.2073 (Lorentzian 0.2)
+
+--- Exercise answers
+6.1  proton at 1 eV: k = 219.5 /nm, wavelength 28.62 pm
+6.2  sigma = 20, k0 = 1: Delta E = hbar^2 k0 Delta k/m = 0.0250
+6.3  max |j| for cos(x) < 1e-13: True
+6.5  step down V0 = -3E: R = 0.111111, T = 0.888889
+6.6  E = 1.001: R = 0.8812
+6.6  E = 1.01: R = 0.6708
+     approximation 4 sqrt((E - V0)/E) = 0.398, exact 1 - R = 0.329
+     approximation 4 sqrt((E - V0)/E) = 0.126, exact 1 - R = 0.119
+     step at E = 1.8 V0: k2/k1 = 0.666667, R = 0.0400
+6.7  proton depth 1/kappa = 4.555 pm, electron/proton = 42.85
+6.9 E = V0: T = 0.666667; transfer matrix at V0 +- 1e-7: 0.66666670, 0.66666663
+6.10 proton, 1 eV, 2 eV, 0.5 nm: kappa a = 109.8, T = 1.83e-95
+6.11 STM: 0.5 angstrom closer multiplies the current by 2.965
+6.12 a = 2, E = V0: T = 0.333333
+6.13 well V = -1 on [0, 2]: q a = 1 pi at E = 0.233701, T = 1.0000000000
+6.13 well V = -1 on [0, 2]: q a = 2 pi at E = 3.934802, T = 1.0000000000
+     T at E = 0.1: 0.935469
+6.14 1500 steps sampled at left ends: relative error +6.830e-05 (midpoints +6.830e-05)
+6.15 barrier [x0, x0 + 1], E = 0.5: T = 0.41997434 (x0 = 0), 0.41997434 (x0 = 400), nan (x0 = 800)
+6.16 E = 0.3: WKB 3.230631e-04, closed form 3.230631e-04
+6.17 G(U-238) - G(Po-212) = 57.23, e^dG = 7.1e+24, prefactor ratio (R_U/R_Po)(v_Po/v_U) = 1.506
+6.18 widths 2 and 2.5: peak E = 0.245278, T = 0.6996; T1 = 0.021587, T2 = 0.006350, 4T1T2/(T1+T2)^2 = 0.7026
+6.19 widths 2.5, gap 3: resonance E = 0.245620, T = 1.000000, Gamma = 9.6663e-04; Gamma ratio 0.2936, T1 ratio 0.2955, e^(-2 kappa 0.5) = 0.2926
+
+Chapter 6 examples: 167 checks passed, 0 failed

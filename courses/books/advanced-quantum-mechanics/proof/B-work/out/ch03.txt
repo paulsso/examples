@@ -1,0 +1,206 @@
+
+--- Example 3.1: The total J obeys the algebra
+1 x 1/2: dimension 6; max |[J_x, J_y] - i J_z| (and cyclic) < 1e-13
+  J^2 eigenvalues: 3.75 (x4), 0.75 (x2)  ->  J = 3/2, 1/2
+3/2 x 2: dimension 20; max |[J_x, J_y] - i J_z| (and cyclic) < 1e-13
+  J^2 eigenvalues: 15.75 (x8), 8.75 (x6), 3.75 (x4), 0.75 (x2)  ->  J = 7/2, 5/2, 3/2, 1/2
+
+--- Example 3.2: J^2 is not diagonal in the product basis
+basis |up up>, |up dn>, |dn up>, |dn dn>; J^2 =
+  +2.0000  +0.0000  +0.0000  +0.0000
+  +0.0000  +1.0000  +1.0000  +0.0000
+  +0.0000  +1.0000  +1.0000  +0.0000
+  +0.0000  +0.0000  +0.0000  +2.0000
+max |[J^2, J1z]| = 1.000000;  max |[J^2, J1^2]| = 0.0;  max |[J^2, J_z]| = 0.0
+
+--- Example 3.3: Counting states with each M
+j1 = 2, j2 = 3/2: M      +7/2  +5/2  +3/2  +1/2  -1/2  -3/2  -5/2  -7/2
+   product states n(M)      1     2     3     4     4     3     2     1
+   n(M) - n(M+1), M > 0     1     1     1     1     .     .     .     .
+   multiplets start at M = J = 7/2, 5/2, 3/2, 1/2
+dimension check  (2j1+1)(2j2+1) = sum over J of (2J+1):
+  1/2 x 1/2: 4 = 3 + 1
+  1 x 1: 9 = 5 + 3 + 1
+  2 x 3/2: 20 = 8 + 6 + 4 + 2
+  3 x 2: 35 = 11 + 9 + 7 + 5 + 3
+
+--- Example 3.4: Two spins one-half: triplet and singlet
+|1, +1> = +1.000000 |up up>
+|1, 0> = +0.707107 |up dn> +0.707107 |dn up>
+|1, -1> = +1.000000 |dn dn>
+|0, 0> = +0.707107 |up dn> -0.707107 |dn up>
+
+--- Example 3.5: 1 x 1/2 by hand
+J- |1,up> = 1.000000 |1,dn> + 1.414214 |0,up>   (norm^2 = 3.000000)
+|3/2, +1/2> = +0.577350 |1,dn> +0.816497 |0,up>
+|1/2, +1/2> = +0.816497 |1,dn> -0.577350 |0,up>
+
+--- Example 3.6: Two signs for one eigenvector
+M = +1/2 subspace of 1 x 1/2 (basis |1,dn>, |0,up>):
+  J^2 = [[1.750000, 1.414214], [1.414214, 2.750000]]
+  eigenvalues 0.750000 (J = 1/2) and 3.750000 (J = 3/2)
+  J = 1/2 eigenvector: +/-(+0.816497, -0.577350); Condon-Shortley keeps the + sign
+
+--- Example 3.7: Selected coefficients
+<1 +1; 1 -1|0 0> = +0.57735027   closed form 1/sqrt 3 = +0.57735027
+<1 0; 1 0|0 0> = -0.57735027   closed form -1/sqrt 3 = -0.57735027
+<1/2 +1/2; 1/2 -1/2|1 0> = +0.70710678   closed form 1/sqrt 2 = +0.70710678
+<1 0; 1/2 +1/2|3/2 +1/2> = +0.81649658   closed form sqrt(2/3) = +0.81649658
+forbidden: <1 1; 1 0|1 0> = 0.0 (m1 + m2 != M), <1/2 1/2; 1/2 1/2|0 1> = 0.0 (|M| > J), <1 0; 1 0|3 0> = 0.0 (triangle)
+
+--- Example 3.8: The 1 x 1/2 table
+  m1, m2  |   3/2,+3/2   3/2,+1/2   3/2,-1/2   3/2,-3/2   1/2,+1/2   1/2,-1/2
+  +1, +1/2 |  +1.000000  +0.000000  +0.000000  +0.000000  +0.000000  +0.000000
+  +1, -1/2 |  +0.000000  +0.577350  +0.000000  +0.000000  +0.816497  +0.000000
+   0, +1/2 |  +0.000000  +0.816497  +0.000000  +0.000000  -0.577350  +0.000000
+   0, -1/2 |  +0.000000  +0.000000  +0.816497  +0.000000  +0.000000  +0.577350
+  -1, +1/2 |  +0.000000  +0.000000  +0.577350  +0.000000  +0.000000  -0.816497
+  -1, -1/2 |  +0.000000  +0.000000  +0.000000  +1.000000  +0.000000  +0.000000
+nonzero entries 10 = 1 + 4 + 4 + 1;  max |C^T C - I|, |C C^T - I| < 1e-14
+
+--- Example 3.9: The top-M subspaces of 3/2 x 2
+M = 7/2: subspace dimension 1, J^2 eigenvalues 15.7500; picked J(J+1) = 15.7500
+M = 5/2: subspace dimension 2, J^2 eigenvalues 8.7500, 15.7500; picked J(J+1) = 8.7500
+M = 3/2: subspace dimension 3, J^2 eigenvalues 3.7500, 8.7500, 15.7500; picked J(J+1) = 3.7500
+M = 1/2: subspace dimension 4, J^2 eigenvalues 0.7500, 3.7500, 8.7500, 15.7500; picked J(J+1) = 0.7500
+
+--- Example 3.10: Residuals of all sixteen tables
+j1, j2 in {1/2, 1, 3/2, 2}: max |J^2 C - C J(J+1)| < 1e-12, max |J_z C - C M| < 1e-12
+  max |J- |J M> - sqrt(J(J+1) - M(M-1)) |J M-1>| < 1e-12, max |C^T C - I| < 1e-13
+
+--- Example 3.11: The sign pattern of the top states
+<j1 m1; j2 J-m1|J J> over all sixteen tables: 96 coefficients, all nonzero with sign (-1)^(j1-m1): yes
+  3/2 x 2, |3/2, 3/2>: m1 = +3/2: +0.447214, m1 = +1/2: -0.632456, m1 = -1/2: +0.632456
+
+--- Example 3.12: Racah's formula by hand
+<1 0; 1/2 +1/2|3/2 +1/2>: prefactor^2 = 2/3, terms k=0: 1  ->  +0.816497  (module +0.816497)
+<1 0; 1 0|0 0>: prefactor^2 = 1/3, terms k=1: -1  ->  -0.577350  (module -0.577350)
+
+--- Example 3.13: Two methods, 2916 coefficients
+CG matrices for j1, j2 in {1/2, 1, 3/2, 2}: max |C^T C - I| < 1e-13, max deviation from Racah's formula < 1e-13 over 2916 coefficients
+  2916 = (2^2 + 3^2 + 4^2 + 5^2)^2 = 2916
+
+--- Example 3.14: Closed forms for j2 = 1/2 and for J = 0
+j2 = 1/2, j1 = 1/2 ... 4: 160 coefficients, max deviation from sqrt((j1 +- M + 1/2)/(2j1 + 1)) < 1e-13
+J = 0, j = 0 ... 4: 45 coefficients, max deviation from (-1)^(j-m)/sqrt(2j + 1) < 1e-13
+  d electron: <2 0; 1/2 1/2|5/2 1/2> = 0.774597 = sqrt(3/5), <2 1; 1/2 -1/2|5/2 1/2> = 0.632456 = sqrt(2/5)
+
+--- Example 3.15: Symmetries of the 3j symbol
+all 3j symbols with j1, j2, j3 <= 2: 303 symbols
+  max change under cyclic permutations < 1e-13; odd permutations and m -> -m give (-1)^(j1+j2+j3) times the symbol: deviation < 1e-13
+
+--- Example 3.16: Orthogonality of the 3j symbols for 3/2 x 2
+sum over m1, m2 of (j1 j2 j3; m1 m2 m3)(j1 j2 j3'; m1 m2 m3') = delta delta/(2j3 + 1): 400 cases, max deviation < 1e-13
+sum over j3, m3 of (2j3 + 1)(j1 j2 j3; m1 m2 m3)(j1 j2 j3; m1' m2' m3) = delta delta: 400 cases, max deviation < 1e-13
+
+--- Example 3.17: J and L are vector operators; L is not one with respect to S
+J_q of j = 3/2 with respect to J:              max residual < 1e-13
+L_q on 1 x 1/2 with respect to J = L + S:      max residual < 1e-13
+S_q on 1 x 1/2 with respect to J = L + S:      max residual < 1e-13
+L_q on 1 x 1/2 with respect to S alone:        max residual 1.414214
+
+--- Example 3.18: Position as a rank-1 tensor
+unit vector at theta = 0.7, phi = 1.3:
+  r_+1 = -0.121854 -0.438930i   sqrt(4 pi/3) Y_1^+1 = -0.121854 -0.438930i
+  r_0  = +0.764842 +0.000000i   sqrt(4 pi/3) Y_1^0  = +0.764842 +0.000000i
+  r_-1 = +0.121854 -0.438930i   sqrt(4 pi/3) Y_1^-1 = +0.121854 -0.438930i
+
+--- Example 3.19: A rank-2 tensor built from J
+j = 3/2: T_2 = J+^2, T_(q-1) = [J-, T_q]/sqrt(6 - q(q-1))
+  max |T_0 - sqrt(2/3)(3 J_z^2 - J^2)| < 1e-13;  max |T_-2 - J-^2| < 1e-13
+  rank-2 commutation rules: max residual < 1e-12
+  diagonal of T_0 (m = 3/2 ... -3/2): +2.449490, -2.449490, -2.449490, +2.449490
+
+--- Example 3.20: L on (l = 1) x (s = 1/2) reduces to four numbers
+Wigner-Eckart for L on (l=1) x (s=1/2): <J'||L||J> = (1.5,1.5) +2.581989, (1.5,0.5) +1.154701, (0.5,1.5) -1.154701, (0.5,0.5) +1.632993; spread of the ratios < 1e-13
+  elements per block (all M, M', q): (1.5,1.5) 48, (1.5,0.5) 24, (0.5,1.5) 24, (0.5,0.5) 12; allowed by the CG coefficient: 10, 6, 6, 4
+  projection theorem <3/2||L||3/2> = (2/3) sqrt(J(J+1)(2J+1)) = 2.581989
+  projection theorem <1/2||L||1/2> = (4/3) sqrt(J(J+1)(2J+1)) = 1.632993
+
+--- Example 3.21: Selection rules for free
+L on 1 x 1/2: 82 of 108 elements forbidden by the CG coefficient; largest of them < 1e-15
+two p electrons (1 x 1), L1 acting on the first: max |<0 0|L1_q|0 0>| < 1e-14 (J = 0 -> J' = 0 forbidden)
+  but <1 0|L1_0|0 0> = 0.816497 = sqrt(2/3), so <1||L1||0> = sqrt 3 x 0.816497 = 1.414214
+
+--- Example 3.22: Two vectors, one geometry
+J = 3/2 block of 1 x 1/2: <3/2||L||3/2> = 2.581989, <3/2||S||3/2> = 1.290994, sum 3.872983
+  <3/2||J||3/2> = 3.872983 = sqrt(J(J+1)(2J+1)) = sqrt 15 = 3.872983
+  max |L_q/<||L||> - S_q/<||S||>| over the block: < 1e-13
+
+--- Example 3.23: Inside a multiplet every vector is parallel to J
+  L in J = 3/2: L_q = (2/3) J_q, factor +0.666667, max deviation over all q < 1e-13
+  L in J = 1/2: L_q = (4/3) J_q, factor +1.333333, max deviation over all q < 1e-13
+  S in J = 3/2: S_q = (1/3) J_q, factor +0.333333, max deviation over all q < 1e-13
+  S in J = 1/2: S_q = (-1/3) J_q, factor -0.333333, max deviation over all q < 1e-13
+
+--- Example 3.24: Lande factors by projection
+2P_3/2: projected (L_z + 2 S_z) = g J_z with g = 1.333333; Lande formula 1.333333
+2P_1/2: projected (L_z + 2 S_z) = g J_z with g = 0.666667; Lande formula 0.666667
+  the block of L_z + 2 S_z between J = 3/2 and J = 1/2 is not zero: largest element 0.471405
+
+--- Example 3.25: Weak-field Zeeman slopes from exact diagonalization
+H = zeta L.S + b (L_z + 2 S_z) on 1 x 1/2, zeta = 1, b = 1e-6 (model units):
+  level  zero-field E   slope dE/db   g_J m_J
+  J = 1/2   -1.000000     -0.333333     -0.333333   (m_J = -1/2)
+  J = 1/2   -1.000000     +0.333333     +0.333333   (m_J = +1/2)
+  J = 3/2   +0.500000     -2.000000     -2.000000   (m_J = -3/2)
+  J = 3/2   +0.500000     -0.666667     -0.666667   (m_J = -1/2)
+  J = 3/2   +0.500000     +0.666667     +0.666667   (m_J = +1/2)
+  J = 3/2   +0.500000     +2.000000     +2.000000   (m_J = +3/2)
+weak-field shifts g_J m_J (mu_B/h) B at B = 1 T (mu_B/h = 13.996245 GHz/T):
+  2S_1/2: g_J = 2.000000; shifts +13.9962, -13.9962 GHz
+  2P_1/2: g_J = 0.666667; shifts +4.6654, -4.6654 GHz
+  2P_3/2: g_J = 1.333333; shifts +27.9925, +9.3308, -9.3308, -27.9925 GHz
+
+--- Example 3.26: Swapping j1 and j2
+order of coupling: <1 1; 1/2 -1/2|1/2 1/2> = +0.816497, <1/2 -1/2; 1 1|1/2 1/2> = -0.816497
+  (-1)^(j1+j2-J) rule for 1 x 1/2, 3/2 x 1, 2 x 1: 75 coefficients, max deviation < 1e-13
+
+--- Example 3.27: Probabilities do not see the phase; interference does
+alternative table: J = 1/2 columns times -1; max change of |C|^2: 0.0
+  (|3/2,1/2> + |1/2,1/2>)/sqrt 2 with the Condon-Shortley  table: <L_z> = 0.971405
+  (|3/2,1/2> + |1/2,1/2>)/sqrt 2 with the flipped J = 1/2  table: <L_z> = 0.028595
+
+--- Example 3.28: Reduced matrix elements in three conventions
+  (J', J)     this book   Edmonds (3j form)   Sakurai-Napolitano
+  (1.5, 1.5)   +2.581989    +2.581989           +2.581989
+  (1.5, 0.5)   +1.154701    +1.154701           +0.816497
+  (0.5, 1.5)   -1.154701    -1.154701           -1.632993
+  (0.5, 0.5)   +1.632993    +1.632993           +1.632993
+
+--- Example 3.29: Line strengths are convention-free
+  S(1.5, 1.5) = sum |<J'M'|L_q|JM>|^2 = 6.666667 = 20/3;  R^2 = 6.666667;  R_S^2 (2J'+1)/(2J+1) = 6.666667
+  S(1.5, 0.5) = sum |<J'M'|L_q|JM>|^2 = 1.333333 = 4/3;  R^2 = 1.333333;  R_S^2 (2J'+1)/(2J+1) = 1.333333
+  S(0.5, 1.5) = sum |<J'M'|L_q|JM>|^2 = 1.333333 = 4/3;  R^2 = 1.333333;  R_S^2 (2J'+1)/(2J+1) = 1.333333
+  S(0.5, 0.5) = sum |<J'M'|L_q|JM>|^2 = 2.666667 = 8/3;  R^2 = 2.666667;  R_S^2 (2J'+1)/(2J+1) = 2.666667
+  sum of the four = 12.000000 = Tr(L.L) = l(l+1) x 6 = 12
+<1/2 1/2|L_0|3/2 1/2>: true 0.471405; Sakurai's reduced element in this book's formula gives 0.666667
+
+--- Exercise answers
+  3.1  3/2 x 3/2: J = 3, 2, 1, 0; 16 = 7+5+3+1; 1/2 x 1/2 x 1/2: dim 8 = 4 + 2 + 2
+  3.2  max |[J^2, J1z] - 2i (J1 x J2)_z| = < 1e-13
+  3.3  sum (2J+1) = (2j1+1)(2j2+1) for all j1, j2 <= 6: True
+  3.4  |0 0> of 1 x 1 on |1,-1>, |0,0>, |-1,1>: [0.57735, -0.57735, 0.57735]; <1 1; 1 -1|0 0> = 0.577350
+  3.5  |1 0> on |1,-1>, |0,0>, |-1,1>: [0.707107, 0.0, -0.707107]; |2 0>: [0.408248, 0.816497, 0.408248]
+  3.6  exchange eigenvalue of each 1 x 1 multiplet: J = 2: +1, J = 1: -1, J = 0: +1
+  3.7  |1,dn> = +0.577350 |3/2,1/2> +0.816497 |1/2,1/2>; P(J = 3/2) = 0.333333
+  3.8  |0,up>: P(3/2) = 0.666667, P(1/2) = 0.333333, <J^2> = 2.750000
+  3.9  1 x 1 table: allowed positions 1+4+9+4+1 = 19, nonzero entries 18
+  3.11 c(0)/c(1) for |1/2,1/2> of 1 x 1/2 = -0.707107 = -1/sqrt 2
+  3.12 <1/2 1/2; 1/2 -1/2|1 0>: prefactor^2 = 1/2, terms ['1']
+  3.13 squared 1 x 1 coefficients: 1, 1/2, 1/3, 1/6, 2/3
+  3.14 |3/2,1/2> of 2 x 1/2: -0.632456 |0,up> +0.774597 |1,dn>
+  3.15 (1 1 1; 1 -1 0) = 0.408248; sum over m1 of (1 1 1; m1 -m1 0)^2 = 0.333333
+  3.16 (1 1 1; 0 0 0) = 0.000000, (1 1 2; 0 0 0) = 0.365148 = sqrt(2/15)
+  3.18 sum_q (-1)^q L_q S_-q: max |. - L.S| = < 1e-13; eigenvalues -1.000000 (x2), +0.500000 (x4)
+  3.19 <3/2,-1/2|L_-1|3/2,1/2> / <3/2,3/2|L_+1|3/2,1/2> = -1.154701; CG ratio -1.154701; J ratio -1.154701
+  3.20 <3/2 1/2; 1 0|1/2 1/2> = -0.577350; WE prediction 0.471405; direct sqrt2/3 = 0.471405
+  3.21 rank-2 tensor from L on 1 x 1/2: max |J = 1/2 block| = < 1e-14; J = 3/2 block max 1.154701; J' from J = 2 by k = 1: 1, 2, 3
+  3.22 in |3/2,1/2>: <L_z> = 0.333333, <S_z> = 0.166667; g = 1.333333; g(2P_1/2) = 0.666667, g(2S_1/2) = 2.000000
+  3.23 mu_B/h = 13.996245 GHz/T; 2P_3/2 m=3/2 at 1 T: 27.9925 GHz (g_s = 2.0023193: g_J = 1.3341064, 28.0087 GHz, difference 16.2 MHz)
+  3.24 g(2D_5/2) = 1.200000, g(2D_3/2) = 0.800000, g(3P_1) = 1.500000, g(3P_2) = 1.500000
+  3.25 <1/2 -1/2; 1 1|1/2 1/2> = -0.816497 = (-1)^(1 + 1/2 - 1/2) x 0.816497
+  3.26 1/2 x 1/2 columns under the swap: +1, +1, +1, -1
+  3.28 R(1/2,3/2) = -1.154701 = -R(3/2,1/2); R_S(1/2,3/2) = -1.632993 = -(4/2) R_S(3/2,1/2) = -1.632993
+
+Chapter 3 examples: 221 checks passed, 0 failed

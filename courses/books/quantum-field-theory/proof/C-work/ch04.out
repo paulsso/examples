@@ -1,0 +1,207 @@
+
+--- Example 4.1: One oscillator's two-point function
+unit-mass oscillator, omega = 1, finite-difference grid h = 0.01997
+|<0|x|n>|^2 for n = 0..5: 0.000000  0.499975  0.000000  0.000000  0.000000  0.000000
+<0|x(1) x(0)|0> grid = +0.27016 -0.42070i   e^(-i)/2 = +0.27015 -0.42074i
+
+--- Example 4.2: The invariant measure d3p/(2E)
+p = (-0.651791, -0.174717, +1.663724), E = 2.055076; boost along x, rapidity 0.8
+p' = (+0.953397, -0.174717, +1.663724), E' = 2.169670
+det(dp'/dp) = 1.05576178   E'/E = 1.05576178
+so d3p'/(2E') = d3p/(2E): ratio 1.00000000
+
+--- Example 4.3: The equal-time correlator by k-integration
+    r    numeric k-integral   m K1(mr)/(4 pi^2 r)   massless 1/(4 pi^2 r^2)
+   0.1      2.496008e+00         2.496008e+00          2.533030e+00
+   0.5      8.391629e-02         8.391629e-02          1.013212e-01
+   1.0      1.524649e-02         1.524649e-02          2.533030e-02
+   2.0      1.771422e-03         1.771422e-03          6.332574e-03
+   4.0      7.905268e-05         7.905268e-05          1.583143e-03
+D(0, 1) = K1(1)/(4 pi^2) = 0.0152464883
+
+--- Example 4.4: An integral that converges only with help
+Abel-regulated int_0^inf e^{-eps p} sin(p r) dp at r = 1, against r/(r^2 + eps^2):
+  eps = 0.3    numeric 0.91743119   r/(r^2 + eps^2) 0.91743119
+  eps = 0.1    numeric 0.99009901   r/(r^2 + eps^2) 0.99009901
+  eps = 0.01   numeric 0.99990001   r/(r^2 + eps^2) 0.99990001
+eps -> 0 limit: 1/r = 1
+remainder integrand p/E - 1 against -m^2/(2p^2):
+  p =    10: -4.962810e-03   -5.000000e-03
+  p =   100: -4.999625e-05   -5.000000e-05
+
+--- Example 4.5: Short distance and long distance
+    r    D/(massless) = mr K1(mr)    D/(leading e^{-mr} form)
+   0.1       0.985384                2.747737
+   1.0       0.601907                1.305462
+   4.0       0.049934                1.087638
+charged pion: 1/m = hbar c/(m c^2) = 1.4138 fm; D falls by e^-1 per 1.414 fm at large r
+
+--- Example 4.6: Boost to the simultaneous frame
+x - y = (t, r) = (1, 2): interval x^2 = -3.000000
+boost with rapidity -0.549306 (v = -0.5000): (t', x') = (+0.000000, 1.732051)
+equal-time k-integral at r = sqrt 3:   D = 2.929840e-03
+closed form m K1(m s)/(4 pi^2 s) at (1, 2): D = 2.929840e-03  (not zero)
+
+--- Example 4.7: The Chapter 1 amplitude inside D
+at (t, r) = (1, 2): 2i dD/dt (central difference, dt = 1e-4) = +0.0000000 +0.0065903i
+U = i m^2 t K2(ms)/(2 pi^2 s^2), s = sqrt 3          = +0.0000000 +0.0065903i
+
+--- Example 4.8: The vacuum of a chain of springs is correlated
+periodic chain, spacing a = 0.05, 1200 sites (length 60), m = 1, in 1 + 1 dimensions
+    r    lattice <phi(0) phi(r)>   continuum K0(mr)/(2 pi)   ratio
+   0.5      1.470542e-01            1.471259e-01        0.99951
+   1.0      6.699417e-02            6.700812e-02        0.99979
+   2.0      1.812647e-02            1.812677e-02        0.99998
+   4.0      1.776524e-03            1.776118e-03        1.00023
+
+--- Example 4.9: The same commutator in every state
+oscillator, omega = 1, t = 1 (grid):
+  <0|x(t)x(0)|0> = +0.27016 -0.42070i     <1|x(t)x(0)|1> = +0.81049 -0.42063i
+  <0|[x(t),x(0)]|0> = +0.00000 -0.84140i  <1|[x(t),x(0)]|1> = +0.00000 -0.84126i
+  -i sin(omega t)/omega = +0.00000 -0.84147i
+
+--- Example 4.10: The rotation that reverses a spacelike interval
+Lambda = B(+0.549306) R_z(pi) B(-0.549306)
+Lambda (1, 2, 0, 0) = (-1.000000, -2.000000, +0.000000, +0.000000)
+Lorentz: True   det = +1.000000   Lambda^0_0 = 1.666667
+
+--- Example 4.11: No continuous map reverses a timelike interval
+2000 random proper orthochronous transformations (three boosts and rotations each):
+  timelike (2, 1, 0, 0): time component negative in 0 of 2000; min t' = 1.7982 >= sigma = 1.7321
+  spacelike (1, 2, 0, 0): time component negative in 465 of 2000
+
+--- Example 4.12: Particle and antiparticle terms
+spacelike (t, r) = (1, 2): D(x) = +0.0029298 +0.0000000i   D(-x) = +0.0029298 +0.0000000i
+                           D(x) - D(-x) = +0.0000000 +0.0000000i
+timelike  (t, r) = (2, 1): D(x) = -0.0060867 +0.0133104i   D(-x) = -0.0060867 -0.0133104i
+                           D(x) - D(-x) = +0.0000000 +0.0266208i
+
+--- Example 4.13: A cancellation, not a zero
+regulated commutator C = D(t - i eps, r) - D(-t - i eps, r) at the spacelike point (1, 2):
+    eps        C                C/eps
+   0.30   -1.74872e-03i    -0.0058291i
+   0.10   -6.49818e-04i    -0.0064982i
+   0.03   -1.97458e-04i    -0.0065819i
+   0.01   -6.58938e-05i    -0.0065894i
+  eps -> 0 slope: -U(1, 2) = -0.0065903i
+
+--- Example 4.14: The regulated commutator by k-integration
+Im C, C = <0|[phi(t, x), phi(0)]|0> regulated by e^{-eps E}, m = 1:
+  (t, r)      eps = 0.3      eps = 0.1      eps = 0.03     eps -> 0
+  (1, 2)   -1.74872e-03i -6.49818e-04i -1.97458e-04i   +0.00000e+00i
+  (2, 1)   +1.52475e-02i +2.25930e-02i +2.54022e-02i   +2.66208e-02i
+each k-integral = D(t - i eps, r) - D(-t - i eps, r) to 1e-11
+
+--- Example 4.15: From K1 to J1
+x = m sigma = sqrt 3 = 1.732051
+K1(+ix) = -0.9101452 -0.4162010i   -(pi/2) H1^(2)(x) = -0.9101452 -0.4162010i
+K1(-ix) = -0.9101452 +0.4162010i   -(pi/2) H1^(1)(x) = -0.9101452 +0.4162010i
+K1(+ix) + K1(-ix) = -1.8202904 +0.0000000i   -pi J1(x) = -1.8202904
+pauli_jordan(2, 1, 1) = 0.0266207522 i = i m J1(m sigma)/(4 pi sigma)
+
+--- Example 4.16: The light-cone delta function
+regulated massless commutator at r = 1, integrated over 0 < t < infinity:
+  eps = 0.05   integral = -0.0770465i   closed form -0.0770465i
+  eps = 0.01   integral = -0.0790709i   closed form -0.0790709i
+  eps = 0.002  integral = -0.0794762i   closed form -0.0794762i
+  eps -> 0       -1/(4 pi r) = -0.0795775i
+
+--- Example 4.17: Three Green's functions, one jump
+one mode, omega = 1, eps -> 0: jump of dG/dt at t = 0, and |(d^2/dt^2 + omega^2) G| at t = 1.3
+  feynman   jump = +0.00000 -1.00000i   residual 4.2e-08
+  retarded  jump = +0.00000 -1.00000i   residual 8.0e-08
+  advanced  jump = +0.00000 -1.00000i   residual 0.0e+00
+
+--- Example 4.18: Differences are free solutions
+    t     G_R - G_A          -i sin(t)          G_F - G_R          e^{+it}/2
+  -2.0   +0.00000 +0.90930i   +0.00000 +0.90930i   -0.20807 -0.45465i   -0.20807 -0.45465i
+  +2.0   +0.00000 -0.90930i   +0.00000 -0.90930i   -0.20807 +0.45465i   -0.20807 +0.45465i
+
+--- Example 4.19: Retarded = theta(t) times the commutator
+oscillator, omega = 1: theta(t) <0|[x(t), x(0)]|0> from the grid, against the closed form
+  t = -1.0: grid +0.00000 +0.00000i   closed form +0.00000 +0.00000i
+  t = +1.0: grid +0.00000 -0.84140i   closed form +0.00000 -0.84147i
+  t = +2.0: grid +0.00000 -0.90929i   closed form +0.00000 -0.90930i
+
+--- Example 4.20: Feynman = the time-ordered product
+oscillator, omega = 1: <0|T x(t) x(0)|0> from the grid, against e^{-i omega |t|}/(2 omega)
+  t = -2.0: grid -0.20802 -0.45465i   e^(-2i)/2 -0.20807 -0.45465i
+  t = +2.0: grid -0.20802 -0.45465i   e^(-2i)/2 -0.20807 -0.45465i
+
+--- Example 4.21: Advanced, and the half-and-half
+    t     G_A               (G_R + G_A)/2     -i sin(|t|)/2     i Im G_F
+  -2.0   +0.00000 -0.90930i   +0.00000 -0.45465i   +0.00000 -0.45465i   +0.00000 -0.45465i
+  +2.0   +0.00000 +0.00000i   +0.00000 -0.45465i   +0.00000 -0.45465i   +0.00000 -0.45465i
+
+--- Example 4.22: The Feynman propagator depends only on x^2
+D_F(t, r) = D(|t| - i0, r) against the invariant form m K1(m s)/(4 pi^2 s), s = sqrt(-x^2 + i0):
+  (+2.000, 1.000)  x^2 = +3.0   D_F = -0.0060867 +0.0133104i   -0.0060867 +0.0133104i
+  (-2.000, 1.000)  x^2 = +3.0   D_F = -0.0060867 +0.0133104i   -0.0060867 +0.0133104i
+  (+3.000, 2.449)  x^2 = +3.0   D_F = -0.0060867 +0.0133104i   -0.0060867 +0.0133104i
+  (+1.000, 2.000)  x^2 = -3.0   D_F = +0.0029298 +0.0000000i   +0.0029298 +0.0000000i
+  (+0.000, 1.732)  x^2 = -3.0   D_F = +0.0029298 +0.0000000i   +0.0029298 +0.0000000i
+
+--- Example 4.23: The i eps projects onto the vacuum
+ground state displaced to x0 = 2 (|alpha|^2 = 2), evolved with exp(-i H T (1 - i eps)):
+   eps     T    eps T    |<0|psi>|^2 grid    exp(-|alpha|^2 e^{-2 eps T})
+   0.00    20    0.0      0.13533              0.13534
+   0.05    20    1.0      0.76285              0.76287
+   0.05    40    2.0      0.96403              0.96403
+   0.10    20    2.0      0.96403              0.96403
+   0.10    60    6.0      0.99999              0.99999
+
+--- Example 4.24: Wick rotation: the Euclidean propagator
+int dk/(2 pi) e^{ik tau}/(k^2 + omega^2) by Fourier quadrature, against G_F(t = -i tau) = e^{-omega tau}/(2 omega):
+  tau = 0.5:  numeric 0.30326533   e^(-tau)/2 0.30326533
+  tau = 1.0:  numeric 0.18393972   e^(-tau)/2 0.18393972
+  tau = 2.0:  numeric 0.06766764   e^(-tau)/2 0.06766764
+
+--- Example 4.25: Where the Feynman poles sit
+omega = 1, eps = 0.1: poles of 1/(k0^2 - omega^2 + i eps) at k0 = +-omega'
+omega' = sqrt(omega^2 - i eps) = 1.0012461 -0.0499378i
+-sqrt((|1 - 0.1i| - 1)/2) = -0.0499378
+first order: omega - i eps/(2 omega) = 1 - 0.05i; second order: real part 1 + eps^2/(8 omega^3) = 1.0012500
+
+--- Example 4.26: Residues by a contour integral
+t = +2: G = -2 pi i x (residues below the axis), each by a numerical circle integral
+  feynman   t = +2: contour -0.1681953 -0.4188412i   closed form -0.1681953 -0.4188412i
+  retarded  t = +2: contour +0.0000000 -0.7444698i   closed form +0.0000000 -0.7444698i
+  retarded check: -i e^(-0.2) sin 2 = +0.0000000 -0.7444698i
+  decay rates: |G_F| ~ e^(-0.0499|t|)   G_R envelope ~ e^(-0.1 t)
+
+--- Example 4.27: Approaching eps -> 0
+predicted slope dG_F/deps = (e^(-2i)/2)(-2i - 1)(-i/2) = +0.4353978 +0.3506120i
+  eps = 0.1    G_F(2) = -0.1681953 -0.4188412i   (G_F - e^(-2i)/2)/eps = +0.39878 +0.35808i
+  eps = 0.01   G_F(2) = -0.2037561 -0.4511329i   (G_F - e^(-2i)/2)/eps = +0.43173 +0.35158i
+  eps = 0.001  G_F(2) = -0.2076384 -0.4542980i   (G_F - e^(-2i)/2)/eps = +0.43503 +0.35071i
+  eps -> 0   G_F(2) = -0.2080734 -0.4546487i   e^(-2i)/2 = -0.2080734 -0.4546487i
+
+--- Example 4.28: No contour: integrating along the real k0 axis
+omega = 1, eps = 0.1: G(t) = int dk0/(2 pi) e^{-i k0 t} G~(k0) on the real k0 axis
+  prescription     t     numeric                       closed form
+  feynman      +2.0   -0.1681953 -0.4188412i   -0.1681953 -0.4188412i
+  feynman      -2.0   -0.1681953 -0.4188412i   -0.1681953 -0.4188412i
+  retarded     +2.0   +0.0000000 -0.7444698i   +0.0000000 -0.7444698i
+  retarded     -2.0   +0.0000000 +0.0000000i   +0.0000000 +0.0000000i
+  advanced     +2.0   +0.0000000 +0.0000000i   +0.0000000 +0.0000000i
+  advanced     -2.0   +0.0000000 -0.7444698i   +0.0000000 -0.7444698i
+
+--- Example 4.29: The sign of eps picks the arrow of time
+Feynman form with eps = -0.1, omega = 1: real-axis integral, -conj G_F(+0.1), mode_propagator(eps = -0.1)
+  t = +2.0:  +0.1681953 -0.4188412i   +0.1681953 -0.4188412i   -0.2552546 -0.4884719i
+  t = -2.0:  +0.1681953 -0.4188412i   +0.1681953 -0.4188412i   -0.2552546 -0.4884719i
+
+--- Exercise answers
+4.3  grid <0|x(2)x(0)|0> = -0.20802 -0.45465i   e^(-2i)/2 = -0.20807 -0.45465i   h^2/8 = 4.98e-05
+     real-part shift 5.57e-05 = phase lag 4.53e-05 + weight 1.04e-05
+4.12 <1|x(1)x(0)|1> = (e^i + 2e^-i)/2 = +0.81045 -0.42074i   grid +0.81049 -0.42063i
+4.4  D(0.01)/(1/(4 pi^2 r^2)) = 0.999739   series 0.999739
+4.5  D(10)/leading form = 1.036418   Hankel series to 1/x^5 1.036419   3/(8x) = 0.0375
+4.9  lattice/continuum at r = 1, a = 0.1: 0.99917   (a = 0.05: 0.99979)
+4.14 |C/eps + U|: 7.61e-04 at eps = 0.3, 8.38e-06 at eps = 0.03, ratio 90.9
+4.16 m^2/(8 pi) = 0.0397887;  m J1(m sigma)/(4 pi sigma) at sigma = 1e-4: 0.0397887
+4.25 eps T for vacuum weight 0.99: 2.647
+4.27 omega = 3, eps = 0.1: omega' = 3.0000463 -0.0166664i   eps/(2 omega) = 0.0166667
+4.31 root with Im w < 0: w = -1.0012461 -0.0499378i;  e^(-2iw)/(2w) = +0.1681953 -0.4188412i   real-axis +0.1681953 -0.4188412i
+
+Chapter 4 examples: 134 checks passed, 0 failed

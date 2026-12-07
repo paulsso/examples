@@ -1,5 +1,14 @@
 # quantum-field-dynamics book: things already known to check (for the proofreaders)
-- Intro: chapter references linked only for 4, 5, 6, 8, 10. Coordinator: once all chapters exist run `python3 ~/scratch/qc/books/quantum-field-dynamics/intro/link.py ~/scratch/qc/books/quantum-field-dynamics/intro/intro-plain.md ~/Projects/examples-wt/books-qfd/quantum-field-dynamics/book/00-introduction.md ~/Projects/examples-wt/books-qfd/quantum-field-dynamics/book` (check it doesn't undo later edits — run before proofreading).
-- Conventions (Intro): d = 4 − 2ε in Ch 4, d = 4 − ε from Ch 5 on; β per ln μ for φ⁴, per ln μ² for QCD. Check each chapter states/uses them consistently.
+- Intro: chapter references were linked after all chapters existed (linker run). Check every link target matches the text, and that the Introduction's quoted figures match the chapters' own numbers.
+- Conventions (Intro): d = 4 − 2ε in Ch 4, d = 4 − ε from Ch 5 on; β per ln μ for φ⁴, per ln μ² for QCD. Check each chapter states and uses them consistently.
 - 1/α(M_Z) from leptons alone: THEORY/this book quote 132.200 (leading log); the QFT book quotes 132.730 (full one loop). Any chapter comparing must say which.
-- Ch 10 names Chapters 9, 11, 12 in plain text (files didn't exist yet); link them.
+- Ch 10 and Ch 1 originally cited later chapters in plain text (files didn't exist yet); check all are now links.
+- Ch 3 was restructured while other chapters linked to it (3.3.3 folded into 3.3.2). Check links into Ch 3 from Chs 4, 6, 7, 8 point at the section that actually holds the cited content.
+- Ch 3 calls the reducible cubic one-line vacuum graph the "barbell" and the 1PI two-line λ² graph the "dumbbell" (THEORY uses "dumbbell" for both). Check other chapters use the same names.
+- Ch 3 states Γ⁽ⁿ⁾ = −(sum of amputated 1PI diagrams) for n ≥ 3 and Γ⁽²⁾ = G₀⁻¹ − Σ (THEORY says "the sum of 1PI diagrams"). Check Chs 4, 5, 8 use the corrected sign.
+- Ch 11 states the anomaly as ∂j⁵ = +(e²/2π²)E·B and says THEORY's sign of the FF̃ form is wrong for its conventions. Check no other chapter (or the Introduction) restates THEORY's FF̃ form with the opposite sign.
+- Ch 6 uses s for Wilson's rescaling factor (THEORY uses b for both it and the one-loop coefficient). Check Chs 7 and 12 are consistent.
+- Gaussian fixed point above d = 4 is stable only within the critical surface (r stays relevant); check Chs 6, 7 don't call it plainly "stable".
+- Physical constants typed in by hand: Ch 6 uses M_W = 80.4 GeV, m_H = 125 GeV; Ch 8 uses m_W = 80.37 GeV, m_h = 125.2 GeV. Check whether these disagree visibly anywhere.
+- Ch 12: τ_int(Q²) = 33.3 at β = 4 (THEORY) comes from an under-sampled run; the chapter presents topological freezing with a longer run. Check the Introduction and other chapters don't quote 33.3 as reliable.
+- Citations stated from memory by writers (verify if you can, mark low confidence otherwise): Ch 2 Kac 1949, Glimm–Jaffe 2nd ed. 1987, Montvay–Münster 1994, Mermin–Wagner 1966; Ch 3 Jona-Lasinio 1964, Dyson 1952, Bender–Wu 1969; Ch 7 Pelissetto–Vicari 2002 exponents, Kos–Poland–Simmons-Duffin–Vichi bootstrap ν; Ch 11 Nielsen–Ninomiya 1983, Bär–Wiese 2001; Ch 12 Creutz 1983, Rothe 4th ed. 2012, Gattringer–Lang 2010, Neuberger 1998, Wolff 2004. Ch 12 names Lüscher (1998) without a Further-reading entry.

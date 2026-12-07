@@ -1,0 +1,206 @@
+
+--- Example 9.1: Hydrogen's ladder of energy scales
+mc^2 = 510998.95 eV   alpha = 1/137.035999
+Bohr       Ry = alpha^2 mc^2/2          = 13.605693 eV
+fine       alpha^4 mc^2                 = 1.4490e-03 eV
+Lamb       alpha^5 mc^2 ln(1/alpha^2)   = 1.0406e-04 eV
+hyperfine  alpha^4 mc^2 g_p m_e/m_p     = 4.4081e-06 eV
+
+--- Example 9.2: How fast is the electron?
+Z =  1  n = 1 l = 0:  <p^2> = 1.000000 au   v_rms/c = 0.007297   Z alpha/n = 0.007297
+Z =  1  n = 2 l = 0:  <p^2> = 0.250000 au   v_rms/c = 0.003649   Z alpha/n = 0.003649
+Z =  1  n = 2 l = 1:  <p^2> = 0.250000 au   v_rms/c = 0.003649   Z alpha/n = 0.003649
+Z = 80  n = 1 l = 0:  <p^2> = 6400.000000 au   v_rms/c = 0.583788   Z alpha/n = 0.583788
+
+--- Example 9.3: The p^4 correction from (E - V)^2
+n = 1 l = 0: <(E-V)^2> = 1.25000000 au  <H_rel> =  -905.6520 micro-eV  (closed form  -905.6520)
+n = 2 l = 0: <(E-V)^2> = 0.20312500 au  <H_rel> =  -147.1684 micro-eV  (closed form  -147.1684)
+n = 2 l = 1: <(E-V)^2> = 0.03645833 au  <H_rel> =   -26.4148 micro-eV  (closed form   -26.4148)
+n = 3 l = 2: <(E-V)^2> = 0.00555556 au  <H_rel> =    -4.0251 micro-eV  (closed form    -4.0251)
+
+--- Example 9.4: Radial expectation values
+ n l     <1/r>       <1/r^2>      <1/r^3>    (quadrature; closed forms agree)
+ 1 0   1.00000000   2.00000000     diverges
+ 2 0   0.25000000   0.25000000     diverges
+ 2 1   0.25000000   0.08333333   0.04166667
+ 3 1   0.11111111   0.02469136   0.01234568
+ 3 2   0.11111111   0.01481481   0.00246914
+
+--- Example 9.5: The Darwin term and the Compton wavelength
+reduced Compton wavelength hbar/mc = 386.1593 fm = alpha a0 = 386.1593 fm
+1s: |psi(0)|^2 = 0.318310 a0^-3 (1/(pi n^3) = 0.318310)   Darwin 724.5216 micro-eV
+2s: |psi(0)|^2 = 0.039789 a0^-3 (1/(pi n^3) = 0.039789)   Darwin  90.5652 micro-eV
+3s: |psi(0)|^2 = 0.011789 a0^-3 (1/(pi n^3) = 0.011789)   Darwin  26.8341 micro-eV
+smearing: <dV> = (1/6)<dr^2> lap V matches H_D when <dr^2> = 0.75 (hbar/mc)^2
+
+--- Example 9.6: L.S in the product and coupled bases
+eigenvalues of L.S (hbar^2): -1.0000 -1.0000 +0.5000 +0.5000 +0.5000 +0.5000
+||[L.S, J^2]|| = 3.1e-16   ||[L.S, J_z]|| = 0.0e+00   ||[L.S, L_z]|| = 1.4142
+
+--- Example 9.7: The n = 2 fine structure term by term
+micro-eV     relativistic  spin-orbit    Darwin     total   total/(E_2^2/mc^2)
+2s1/2:       -147.1684      0.0000    90.5652   -56.6032   -2.5000
+2p1/2:        -26.4148    -30.1884     0.0000   -56.6032   -2.5000
+2p3/2:        -26.4148     15.0942     0.0000   -11.3206   -0.5000
+
+--- Example 9.8: The j-only formula against the exact Dirac energy
+level    E_nj - E_n (micro-eV)   Dirac - formula (micro-eV)
+1s1/2       -181.1304            -0.004823
+2s1/2        -56.6032            -0.001583
+2p3/2        -11.3206            -0.000075
+3s1/2        -20.1256            -0.000509
+3p3/2         -6.7085            -0.000048
+3d5/2         -2.2362            -0.000007
+2p3/2 - 2p1/2: 45.2826 micro-eV = 10.9493 GHz = 0.36523 cm^-1
+exact Dirac:   10.949648 GHz, larger by 0.364 MHz
+
+--- Example 9.9: The size of the magnetic energy
+mu_B = 57.8838 micro-eV/T,  mu_B/h = 13.996245 GHz/T
+2p fine-structure splitting = 45.2826 micro-eV = mu_B x 0.7823 T
+
+--- Example 9.10: Lande factors from the projection theorem
+l = 1, j = 0.5: <L_z + 2S_z>/m_j = 0.666667 for all 2 m_j;  lande_g_factor = 0.666667
+l = 1, j = 1.5: <L_z + 2S_z>/m_j = 1.333333 for all 4 m_j;  lande_g_factor = 1.333333
+l = 2, j = 1.5: <L_z + 2S_z>/m_j = 0.800000 for all 4 m_j;  lande_g_factor = 0.800000
+l = 2, j = 2.5: <L_z + 2S_z>/m_j = 1.200000 for all 6 m_j;  lande_g_factor = 1.200000
+
+--- Example 9.11: Weak-field slopes of the 2p levels
+xi = 2 dE_fs/3 = 30.1884 micro-eV
+slopes dE/dB in mu_B at 1e-6 T: -0.3333 +0.3333 -2.0000 -0.6667 +0.6667 +2.0000
+
+--- Example 9.12: Strong field: Paschen-Back and the leftover spin-orbit energy
+B = 1000 T, mu_B B / xi = 1917.4
+ m_l   m_s   slope    (E - mu_B B (m_l + 2 m_s))/xi   m_l m_s
+ -1   -0.5   -2.0000        +0.5000                +0.50
+ +0   -0.5   -1.0000        -0.0003                +0.00
+ +1   -0.5   +0.0000        -0.5003                -0.50
+ -1   +0.5   +0.0000        -0.4997                -0.50
+ +0   +0.5   +1.0000        +0.0003                +0.00
+ +1   +0.5   +2.0000        +0.5000                +0.50
+
+--- Example 9.13: The crossover field B*
+B* = dE_fs / mu_B = 0.7823 T   (x = mu_B B*/xi = 1.5000)
+
+--- Example 9.14: Blocks of fixed m_j
+basis m_j: +1.5 +0.5 +0.5 -0.5 -0.5 -1.5
+largest element between different m_j: 0.0e+00
+B = 0 levels / xi: -1.0000 -1.0000 +0.5000 +0.5000 +0.5000 +0.5000
+stretched states m_j = +-3/2: E = xi/2 +- 2 mu_B B exactly (checked at x = 0.3 and 2)
+
+--- Example 9.15: The six 2p levels through the crossover
+ B/B*     x     levels / xi
+  0.0   0.00   -1.0000  -1.0000  +0.5000  +0.5000  +0.5000  +0.5000
+  0.2   0.30   -1.1141  -0.9124  -0.1000  +0.3141  +0.7124  +1.1000
+  1.0   1.50   -2.5000  -1.8660  -0.7247  -0.1340  +1.7247  +3.5000
+  5.0   7.50  -14.5000  -7.5707  -0.5620  -0.4293  +7.5620 +15.5000
+weak-field formula at 0.2 B*:  -1.1000  -0.9000  -0.1000  +0.3000  +0.7000  +1.1000
+strong-field formula at 5 B*: -14.5000  -7.5000  -0.5000  -0.5000  +7.5000 +15.5000
+
+--- Example 9.16: Parity and the first matrix elements of z
+<1s|z|1s> = 0.0 (selection rule l' = l +- 1)
+<1s|z|2p0> = 0.74493554 a0   (128 sqrt2/243 = 0.74493554)
+2p0 term alone: alpha = 2|<1s|z|2p0>|^2/(E_2p - E_1s) = 2.9596 a0^3
+
+--- Example 9.17: Dalgarno-Lewis: the first-order state in closed form
+max |(H0 - E0) psi1 + z psi0| on 60 points in [0.2, 12] a0: 6.2e-09
+<r^2> = 3.000000, <r^3> = 7.500000;  alpha_d = (2/3)<r^2 + r^3/2> = 4.500000 a0^3
+
+--- Example 9.18: How big is the quadratic Stark shift?
+alpha_d = 4 pi eps0 x 4.5 a0^3 = 7.4195e-41 C m^2/V  (volume 0.6668 A^3)
+atomic unit of field E_h/(e a0) = 5.1422e+11 V/m
+field 1e+06 V/m: 1s shift -alpha_d F^2/2 = -5.5987e+04 Hz
+field 1e+08 V/m: 1s shift -alpha_d F^2/2 = -5.5987e+08 Hz
+
+--- Example 9.19: The polarizability as a sum over a box spectrum
+box r_max = 30 a0, 2000 points: alpha_d = 4.5008 a0^3 (exact 9/2)
+lowest l = 1 box levels (hartree): -0.12500 -0.05547 -0.02591 0.00921  exact -1/2n^2: -0.12500 -0.05556 -0.03125 -0.02000
+states with E < 0: 3, they give 3.5979;  E > 0 states give 0.9029
+
+--- Example 9.20: Bound states alone are not enough
+ n   |<1s|r|np>|^2 formula   quadrature
+ 2     1.6647868719       1.6647868719
+ 3     0.2669677734       0.2669677734
+ 4     0.0927712936       0.0927712936
+2p alone 2.9596; all bound p states 3.6633 = 81.4% of 9/2
+oscillator strengths: bound 0.5650, continuum 0.4350 (sum rule: total 1)
+
+--- Example 9.21: The linear Stark effect of n = 2
+radial integral -5.196152 a0 (-3 sqrt3 = -5.196152), angular 1/sqrt3; <2s|z|2p0> = -3.000000 a0
+3 e F a0 at F = 1e5 V/m: 3.8386 GHz
+eigenvalues of z in (2s, 2p0): -3.0000, +3.0000;  lower state (-0.7071, -0.7071)
+
+--- Example 9.22: Fine structure and the Lamb shift tame the linear effect
+<2s1/2|z|2p1/2> = +1.732051 a0 (sqrt3),  <2s1/2|z|2p3/2> = -2.449490 a0 (-sqrt6)
+3 e F a0 = h x 1057.8 MHz at F = 2.76e+04 V/m
+ F (V/m)    levels of the m_j = 1/2 block (MHz from 2p1/2)
+    1e+03         -0.464    +1058.210   +10949.383
+    1e+04        -44.904    +1092.824   +10959.210
+ 2.76e+04       -290.881    +1273.618   +11024.392
+    1e+05      -2069.767    +2184.962   +11891.933
+    1e+06     -34655.449    +3604.018   +43058.560
+ F (V/m)    lower pair half gap  sqrt3 eFa0/h    outer half spread  3eFa0/h   (MHz)
+    1e+03        529.337         22.162        5474.924       38.386
+    1e+04        568.864        221.624        5502.057      383.863
+ 2.76e+04        782.249        610.747        5657.636     1057.845
+    1e+05       2127.365       2216.237        6980.850     3838.634
+    1e+06      19129.733      22162.366       38857.004    38386.344
+at 1e3 V/m the 2s level moves +0.3648 MHz; second order predicts +0.3650 MHz
+3 e F a0 = h x 10.949 GHz (the fine structure) at F = 2.85e+05 V/m
+
+--- Example 9.23: The proton's magnet
+mu_N/mu_B = 5.446170e-04 = m_e/m_p = 1/1836.153
+g_p = 5.5856947: mu_p = (g_p/2) mu_N = 2.792847 mu_N
+1s hyperfine / 2p fine structure = (4/3) g_p (m_e/m_p) x 32 = 0.1298
+
+--- Example 9.24: S.I and the total spin F
+eigenvalues of S.I (hbar^2): -0.7500 +0.2500 +0.2500 +0.2500
+eigenvalues of F^2 (hbar^2): +0.0000 +2.0000 +2.0000 +2.0000
+
+--- Example 9.25: The 21 cm line from g_p and alpha
+bare (4/3) g_p (m_e/m_p) alpha^4 mc^2/h = 1421.160 MHz
+x (1 + m_e/m_p)^-3                      = 1418.840 MHz
+x (1 + a_e), a_e = 1.159652e-03       = 1420.485 MHz
+measured 1420.405751768 MHz: ratio 1.000056;  wavelength 21.105 cm (measured 21.106 cm)
+
+--- Example 9.26: The degeneracy Dirac could not break
+Dirac: E(2s1/2) = E(2p1/2) = -3401479.8855 micro-eV from mc^2 (depends on n and j only)
+measured 2s1/2 - 2p1/2 = 1057.845 MHz = 4.3749 micro-eV
+ratio to the 2p fine-structure splitting: 0.0966
+
+--- Example 9.27: Bethe's estimate of the 2S Lamb shift
+ln(1/alpha^2) = 9.8405, ln(k0/Ry) = 2.8118, 19/30 = 0.6333; bracket 7.6621
+4 alpha^5 mc^2/(3 pi n^3) = 135.644 MHz;  shift 1039.3 MHz
+measured 1057.845 MHz: estimate is -1.8%
+
+--- Example 9.28: Hydrogen's spectrum on one scale
+Lyman alpha (Bohr)     2.4674e+15 Hz   / Lyman alpha = 1.000e+00
+2p fine structure      1.0949e+10 Hz   / Lyman alpha = 4.438e-06
+1s hyperfine (21 cm)   1.4204e+09 Hz   / Lyman alpha = 5.757e-07
+2s Lamb shift          1.0578e+09 Hz   / Lyman alpha = 4.287e-07
+
+--- Exercise answers
+ex9.1: Z = 1: (Z alpha)^2 = 5.325e-05
+ex9.1: Z = 26: (Z alpha)^2 = 0.036
+ex9.1: Z = 92: (Z alpha)^2 = 0.4507
+ex9.2: Z = 1/(2 alpha) = 68.52
+ex9.5: 1s rel -905.6520, Darwin 724.5216, total -181.1304 micro-eV; -alpha^4 mc^2/8 = -181.1304
+ex9.7: n = 3: 3.2442 GHz (j = 1/2 - 3/2), 1.0814 GHz (3/2 - 5/2), ratio 3.0000
+ex9.9: He+ 2p splitting 175.19 GHz = 16 x 10.9493
+ex9.10: g_J = 2.000000 0.666667 1.333333 ; 2p3/2 m=3/2 at 0.1 T: 2.7992 GHz
+ex9.11: g_s = 2.0023193: g_J(2p3/2) = 1.3341064, g_J(2p1/2) = 0.6658936
+ex9.12: normal Zeeman spacing at 1 T: 13.9962 GHz
+ex9.13: Na 3p splitting 17.196 cm^-1 -> B* = 36.8 T
+ex9.14: x = 10: middle levels -0.5474, -0.4477 xi; gap 0.0997 (1/x = 0.1000)
+ex9.14: x = 100: middle levels -0.5050, -0.4950 xi; gap 0.0100 (1/x = 0.0100)
+ex9.16: m_j = 1/2 at B*: 1.724745 xi, -0.724745 xi
+ex9.17: m_j = -1/2 at B*: -0.133975 xi, -1.866025 xi
+ex9.19: Unsold 2<z^2>/(E_2 - E_1) = 5.3333 >= 4.5 >= 2p-only 2.9596
+ex9.22: 1000 points: 4.50307, 2000 points: 4.50077; error ratio 4.00
+ex9.27: 3 e a0 = 7.625 D;  3 e F a0 at 1e6 V/m = 38.386 GHz
+ex9.28: 2s hyperfine 177.551 MHz; measured 177.557 MHz; residual 34.4 ppm; (5/8) alpha^2 = 33.3 ppm
+ex9.29: A = 2.8689e-15 s^-1; lifetime 11.0 million years
+ex9.30: muonium: g_mu = 2.0023318, m_e/m_mu = 1/206.7683: 4464.2 MHz (measured 4463.3 MHz)
+ex9.30: 202 ppm high
+ex9.31: leading-order 1S shift 8127 MHz; ratio to 2S estimate 7.820
+
+Chapter 9 examples: 172 checks passed, 0 failed

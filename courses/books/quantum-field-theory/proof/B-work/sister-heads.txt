@@ -1,0 +1,500 @@
+## 1.1 The Double-Precision Number System
+### 1.1.1 Representing Real Numbers
+### 1.1.2 The Rounding Model
+## 1.2 Cancellation and Conditioning
+### 1.2.1 Catastrophic Cancellation
+### 1.2.2 Condition Numbers and Stable Rewriting
+## 1.3 Finite-Difference Derivatives
+### 1.3.1 Truncation Error and Order
+### 1.3.2 Richardson Extrapolation and the Spectral View
+## 1.4 Roundoff Meets Truncation: the Optimal Step
+### 1.4.1 The Error Model
+### 1.4.2 The Experiment
+### 1.4.3 Derivatives Without Subtraction
+## 1.5 Summation and Statistics
+### 1.5.1 Adding Many Numbers
+### 1.5.2 Mean and Variance
+## 2.1 Solving Ax = b: Gaussian Elimination and Its Stability
+### 2.1.1 Elimination as a Factorization
+### 2.1.2 Growth Factor and Backward Stability
+## 2.2 Conditioning: When the Problem Is the Problem
+### 2.2.1 Norms and the Condition Number
+### 2.2.2 The Hilbert Matrix
+## 2.3 Eigenvalues by Iteration
+### 2.3.1 The Model Problem: tridiag(−1, 2, −1)
+### 2.3.2 Power and Inverse Iteration
+### 2.3.3 Rayleigh-Quotient Iteration
+## 2.4 Jacobi Rotations and Sturm Sequences
+### 2.4.1 The Jacobi Method
+### 2.4.2 Sturm Sequences and Bisection
+## 3.1 One-Step Methods and Their Errors
+### 3.1.1 The One-Step Map and Its Local Error
+### 3.1.2 From Local to Global Error
+## 3.2 Linear Stability and the Oscillator Test
+### 3.2.1 The Amplification Factor
+### 3.2.2 Predicting the Course's Energy Errors
+## 3.3 Symplectic Integrators
+### 3.3.1 Hamiltonian Flows Preserve Area
+### 3.3.2 Building Higher Order by Composition
+## 3.4 Backward Error Analysis and Shadow Hamiltonians
+### 3.4.1 The Modified Hamiltonian
+### 3.4.2 Consequences for Long Simulations
+## 6.1 Phase-Plane Analysis of Two-Dimensional Flows
+### 6.1.1 Fixed Points and Linearization
+### 6.1.2 Conserved Quantities and Phase-Space Volume
+## 6.2 Lotka–Volterra as a Hamiltonian System
+### 6.2.1 Canonical Logarithmic Variables
+### 6.2.2 Period of the Cycles
+### 6.2.3 Long-Time Invariant Error: Leapfrog versus RK4
+## 6.3 The Van der Pol Oscillator and Limit Cycles
+### 6.3.1 Limit Cycles and Nonlinear Damping
+### 6.3.2 Weakly Nonlinear Regime: Averaging
+### 6.3.3 Relaxation Oscillations
+## 6.4 Stability of Periodic Orbits and the Numerical Toolkit
+### 6.4.1 Floquet Multipliers of a Limit Cycle
+### 6.4.2 Measuring Periods and Monitoring Invariants
+## 5.1 The Pendulum Equation and Its Phase Portrait
+### 5.1.1 From Newton's Law to a Hamiltonian System
+### 5.1.2 Equilibria, Linearization and the Separatrix
+## 5.2 The Period as an Elliptic Integral
+### 5.2.1 From Energy to K(k)
+### 5.2.2 Checking the Elliptic Formula by Simulation
+## 5.3 Computing K(k): the AGM and Spectral Quadrature
+### 5.3.1 The Arithmetic–Geometric Mean
+### 5.3.2 Spectral Accuracy of the Rectangle Rule
+## 5.4 Beyond Small Oscillations: Series, Separatrix and the Exact Solution
+### 5.4.1 The Small-Amplitude Series
+### 5.4.2 Near the Separatrix
+### 5.4.3 The Exact Solution and Its Spectrum
+## 4.1 Normal Modes as an Eigenproblem
+### 4.1.1 From Newton's Equations to M q̈ = −K q
+### 4.1.2 Decoupling: Modal Coordinates and Energy
+## 4.2 The Fixed-End Chain and the Sine Transform
+### 4.2.1 Eigenvalues of tridiag(−1, 2, −1)
+### 4.2.2 Mode Shapes: the DST-I Basis
+## 4.3 The Periodic Ring: Translation Invariance and Dispersion
+### 4.3.1 Circulant Matrices and the Discrete Fourier Transform
+### 4.3.2 Reading the Dispersion Curve
+### 4.3.3 Beyond the Band: Filters and the Density of States
+## 4.4 Two Atoms per Cell, Defects, and Cost
+### 4.4.1 The Diatomic Chain
+### 4.4.2 Impurities and Localized Modes
+### 4.4.3 What It Costs: Jacobi versus Fourier
+## 2.1 The Wave Function and the Born Rule
+### 2.1.1 Probability from the Wave Function
+### 2.1.2 Phase: What Can and Cannot Be Measured
+## 2.2 The Schrödinger Equation
+### 2.2.1 From Plane Waves to a Wave Equation
+### 2.2.2 Linearity and Superposition
+### 2.2.3 Stationary States
+## 2.3 The Free Gaussian Wave Packet
+### 2.3.1 Solving the Free Particle in Fourier Space
+### 2.3.2 Spreading, Chirp and the Classical Limit
+## 2.4 Probability Current and the Grid
+### 2.4.1 The Continuity Equation
+### 2.4.2 Exact and Naive Propagation
+## 1.1 Blackbody Radiation and the Ultraviolet Catastrophe
+### 1.1.1 Cavity Modes and Equipartition
+### 1.1.2 Planck's Quantum Hypothesis
+### 1.1.3 Wien's Law and the Stefan–Boltzmann Law
+## 1.2 Light Comes in Quanta: Photons
+### 1.2.1 The Photoelectric Effect
+### 1.2.2 Energy, Number and Momentum of Photons
+## 1.3 Matter Waves
+### 1.3.1 The de Broglie Hypothesis
+### 1.3.2 Diffraction and the Matter Wave
+## 1.4 Interference and the Meaning of the Wave
+### 1.4.1 The Two-Slit Pattern
+### 1.4.2 One Particle at a Time
+## 5.1 From a Parabola to a Ladder
+### 5.1.1 Why the Oscillator Is Everywhere
+### 5.1.2 Ladder Operators
+### 5.1.3 Zero-Point Energy
+## 5.2 Hermite Functions and the Number-Basis Matrices
+### 5.2.1 The Eigenfunctions
+### 5.2.2 Position and Momentum as Matrices
+### 5.2.3 Truncation and the Commutator
+## 5.3 Coherent States
+### 5.3.1 Eigenstates of the Lowering Operator
+### 5.3.2 Motion Without Spreading
+## 5.4 The Oscillator on a Grid
+### 5.4.1 The Finite-Difference Levels
+### 5.4.2 Not Variational, and What Comes Next
+## 12.1 The Time-Dependent Schrödinger Equation on a Lattice
+### 12.1.1 From the Partial Differential Equation to a Linear System
+### 12.1.2 Why Explicit Methods Fail
+## 12.2 Crank–Nicolson: a Cayley Transform
+### 12.2.1 Unitarity and Unconditional Stability
+### 12.2.2 Solving the Implicit Step: the Thomas Algorithm
+### 12.2.3 Crank–Nicolson Commutes with H
+## 12.3 The Split-Operator Method
+### 12.3.1 Strang Splitting and the Fast Fourier Transform
+### 12.3.2 The Splitting Error and the Verlet Connection
+## 12.4 Transmission Through a Barrier
+### 12.4.1 The Analytic Rectangular Barrier
+### 12.4.2 Wave Packets as Broadband Probes
+### 12.4.3 What the Course's 0.457 Is
+## 12.1 Identical Particles
+### 12.1.1 The Exchange Operator
+### 12.1.2 Slater Determinants and Pauli Exclusion
+## 12.2 The Exchange "Force"
+### 12.2.1 Two Particles in a Box
+### 12.2.2 Overlap, Spin and Hund's Rule
+## 12.3 Entanglement
+### 12.3.1 Tensor Products
+### 12.3.2 The Schmidt Decomposition
+### 12.3.3 Density Matrices and the Partial Trace
+## 12.4 EPR, Bell and No Signaling
+### 12.4.1 Perfect Anticorrelation and the EPR Argument
+### 12.4.2 Bell's Theorem and the CHSH Inequality
+### 12.4.3 No Signaling
+## 3.1 Observables Are Hermitian Operators
+### 3.1.1 Operators and Expectation Values
+### 3.1.2 The Measurement Postulate
+## 3.2 Momentum and Momentum Space
+### 3.2.1 The Momentum Operator
+### 3.2.2 Momentum Space
+### 3.2.3 A State with Corners: the Box Ground State
+## 3.3 Commutators and the Uncertainty Principle
+### 3.3.1 Commutators
+### 3.3.2 Robertson's Inequality
+### 3.3.3 The Uncertainty Product in Motion and in a Box
+## 3.4 Uncertainty on a Computer, and What It Means
+### 3.4.1 Two Estimates of the Momentum Spread
+### 3.4.2 The Commutator on a Grid
+### 3.4.3 What the Uncertainty Principle Says
+## 4.1 The Infinite Square Well
+### 4.1.1 Standing Waves Between Hard Walls
+### 4.1.2 Electrons in Nanometre Boxes
+## 4.2 The Finite Square Well
+### 4.2.1 Inside, Outside and the Matching Conditions
+### 4.2.2 The Dimensionless Problem and Its Graphical Solution
+### 4.2.3 Root Finding and the Spectrum
+## 4.3 The Delta-Function Well
+### 4.3.1 The Limit of a Narrow, Deep Well
+### 4.3.2 The Delta Well on a Grid
+## 4.4 Finite Differences for Bound States
+### 4.4.1 The Grid Hamiltonian in a Box
+### 4.4.2 Convergence and the Edge of a Step
+### 4.4.3 The Box Around the Well
+## 1.1 States as Operators
+### 1.1.1 From State Vectors to Density Operators
+### 1.1.2 Measuring Mixedness: Purity and Entropy
+### 1.1.3 The Bloch Ball
+## 1.2 Mixtures, Ensembles and Their Ambiguity
+### 1.2.1 A Mixture Is Not a Superposition
+### 1.2.2 One Density Operator, Many Ensembles
+## 1.3 Composite Systems: Partial Trace, Schmidt and Purification
+### 1.3.1 The Partial Trace
+### 1.3.2 The Schmidt Decomposition
+### 1.3.3 Purification
+## 1.4 Measurement: Gleason, POVMs and Naimark
+### 1.4.1 Why the Trace Rule: Gleason's Theorem
+### 1.4.2 POVMs and the Trine
+### 1.4.3 Naimark Dilation and Information
+## 4.1 The Interaction Picture and the Dyson Series
+### 4.1.1 Removing the Known Motion
+### 4.1.2 The Dyson Series and Time Ordering
+## 4.2 Harmonic Perturbations and the Two-Level Benchmark
+### 4.2.1 First-Order Amplitudes
+### 4.2.2 The Sinc-Squared Line
+### 4.2.3 First Order Against Rabi's Formula
+## 4.3 Fermi's Golden Rule
+### 4.3.1 From a Probability to a Rate
+### 4.3.2 A Level Decaying into a Ladder
+### 4.3.3 Where the Golden Rule Fails
+## 4.4 Sudden Changes and Spontaneous Emission
+### 4.4.1 The Sudden Limit
+### 4.4.2 Spontaneous Emission
+## 11.1 The Schrödinger Equation as a Matrix Eigenproblem
+### 11.1.1 From Differential Operator to Matrix
+### 11.1.2 Solving It with Jacobi
+## 11.2 Exactness on the Lattice: Dispersion of the Discrete Kinetic Energy
+### 11.2.1 The Lattice Spectrum in Closed Form
+### 11.2.2 Error Structure and the Sign of the Error
+## 11.3 Numerov's Method
+### 11.3.1 Deriving a Fourth-Order Three-Term Recursion
+### 11.3.2 Implementation and Stability
+## 11.4 Shooting, Nodes, and Choosing a Method
+### 11.4.1 Shooting with Bisection
+### 11.4.2 The Node Theorem and Sturm Counting
+### 11.4.3 Which Tool When
+## 8.1 The Lorenz Model
+### 8.1.1 The Equations and Their Symmetries
+### 8.1.2 Fixed Points and Their Stability
+### 8.1.3 Integrating the Flow
+## 8.2 Sensitive Dependence and the Largest Exponent
+### 8.2.1 The Butterfly Effect
+### 8.2.2 Benettin's Renormalization
+### 8.2.3 Predictability and Finite-Time Exponents
+## 8.3 The Lyapunov Spectrum
+### 8.3.1 Tangent Dynamics
+### 8.3.2 Gram–Schmidt and the QR Method
+### 8.3.3 Exact Constraints
+## 8.4 The Spectrum Away from ρ = 28
+### 8.4.1 Below the Hopf Point: ρ = 20
+### 8.4.2 A Periodic Window: ρ = 160
+## 7.1 Kets, Bras and Bases
+### 7.1.1 States as Vectors
+### 7.1.2 Completeness and Change of Basis
+## 7.2 Hermitian Operators and the Spectral Theorem
+### 7.2.1 Hermitian Operators
+### 7.2.2 The Spectral Theorem and Functions of Operators
+## 7.3 Time Evolution and Unitary Operators
+### 7.3.1 Unitary Operators and the Propagator
+### 7.3.2 Dynamics in the Energy Basis
+## 7.4 The Driven Two-Level System
+### 7.4.1 Rabi Oscillations
+### 7.4.2 Avoided Crossings
+### 7.4.3 Eigenvectors Have No Phase
+## 7.1 The Logistic Map as a Dynamical System
+### 7.1.1 Maps, Fixed Points and Stability
+### 7.1.2 Period Doubling and the Bifurcation Diagram
+## 7.2 Computing the Superstable Parameters
+### 7.2.1 Root Finding on gₙ(r)
+### 7.2.2 The Feigenbaum Table
+## 7.3 Universality and Renormalization
+### 7.3.1 Universality Across Maps
+### 7.3.2 The Renormalization Operator
+## 7.4 Lyapunov Exponents
+### 7.4.1 Definition and Periodic Orbits
+### 7.4.2 The Map at r = 4
+### 7.4.3 Floating Point and Shadowing
+## 12.1 The Klein–Gordon Equation
+### 12.1.1 Quantizing E² = p² + m²
+### 12.1.2 The Conserved Current and Its Sign
+### 12.1.3 Spin-0 Hydrogen
+## 12.2 The Dirac Equation
+### 12.2.1 Factoring the Square Root
+### 12.2.2 Free Particles
+### 12.2.3 Spin, Helicity and Total Angular Momentum
+## 12.3 The Non-Relativistic Limit: g = 2 and Hydrogen
+### 12.3.1 The Pauli Equation and g = 2
+### 12.3.2 Hydrogen from the Dirac Equation
+### 12.3.3 Heavy Ions and the Collapse at Zα = 1
+## 12.4 Where the One-Particle Picture Breaks
+### 12.4.1 The Klein Paradox
+### 12.4.2 Zitterbewegung
+### 12.4.3 From Wave Equation to Field
+## 6.1 Unbound States and Probability Current
+### 6.1.1 Plane Waves That Cannot Be Normalized
+### 6.1.2 The Continuity Equation and R + T = 1
+## 6.2 The Potential Step
+### 6.2.1 Above the Step: Partial Reflection
+### 6.2.2 Below the Step: Total Reflection and Penetration
+## 6.3 The Rectangular Barrier
+### 6.3.1 Tunnelling Below the Top
+### 6.3.2 Above the Top: Transmission Resonances
+## 6.4 Transfer Matrices, WKB and Resonant Tunnelling
+### 6.4.1 Transfer Matrices for Any Staircase
+### 6.4.2 The WKB Approximation
+### 6.4.3 Resonant Tunnelling Through Two Barriers
+## 10.1 Scales and the Radial Equation
+### 10.1.1 Atomic Units
+### 10.1.2 The Radial Equation for the Coulomb Potential
+## 10.2 The Spectrum and the Wave Functions
+### 10.2.1 Why the Series Must Terminate
+### 10.2.2 The Radial Functions
+### 10.2.3 Accidental Degeneracy
+## 10.3 Real Atoms: Reduced Mass and Spectral Lines
+### 10.3.1 The Reduced Mass
+### 10.3.2 Lines in Vacuum and in Air
+## 10.4 Computing Hydrogen on a Grid
+### 10.4.1 The Logarithmic Grid
+### 10.4.2 Convergence, Richardson and the Hard Sphere
+### 10.4.3 Where Intuition Fails: The Cusp on a Uniform Grid
+## 11.1 Non-Degenerate Perturbation Theory
+### 11.1.1 Expanding in a Small Parameter
+### 11.1.2 Second Order and the Recursion
+## 11.2 The Anharmonic Oscillator and Asymptotic Series
+### 11.2.1 The Quartic Perturbation by Hand
+### 11.2.2 A Series with Zero Radius of Convergence
+## 11.3 Degenerate Perturbation Theory
+### 11.3.1 When the Denominators Vanish
+### 11.3.2 The Linear Stark Effect in Hydrogen
+## 11.4 The Variational Principle
+### 11.4.1 An Upper Bound from Any Trial State
+### 11.4.2 Good Energy, Poor Wave Function
+### 11.4.3 Helium: From Perturbation Theory to Experiment
+## 8.1 Stern–Gerlach and the Two-State Space
+### 8.1.1 The Stern–Gerlach Experiment
+### 8.1.2 Spinors and the Pauli Matrices
+## 8.2 The Pauli Algebra
+### 8.2.1 Products, Commutators and Anticommutators
+### 8.2.2 Vectors Dotted into σ
+## 8.3 The Bloch Sphere and Measurement
+### 8.3.1 Every Spinor Points Somewhere
+### 8.3.2 Measuring Along an Arbitrary Axis
+### 8.3.3 Sequential Stern–Gerlach Experiments
+## 8.4 Spin in a Magnetic Field
+### 8.4.1 Larmor Precession
+### 8.4.2 Rotations of Spinors
+### 8.4.3 The 4π Story and Laboratory Frequencies
+## 2.1 Symmetry Operators and Wigner's Theorem
+### 2.1.1 What a Symmetry Is
+### 2.1.2 Generators: Translations and Rotations
+## 2.2 Conservation Laws and Parity
+### 2.2.1 Noether's Theorem in Quantum Mechanics
+### 2.2.2 Parity
+## 2.3 Time Reversal
+### 2.3.1 Why Time Reversal Is Antiunitary
+### 2.3.2 Time Reversal with Spin
+## 2.4 Kramers Degeneracy and Its Limits
+### 2.4.1 Kramers' Theorem
+### 2.4.2 Integer Spin: No Protection
+### 2.4.3 Where It Fails: Θ Is Not a Matrix
+## 3.1 Two Bases for One Space
+### 3.1.1 The Product Space and the Total Angular Momentum
+### 3.1.2 Building Coupled States by Hand
+### 3.1.3 The Clebsch–Gordan Matrix
+## 3.2 Computing the Coefficients
+### 3.2.1 The Algorithm in `coupled_basis`
+### 3.2.2 Racah's Closed Form
+### 3.2.3 Wigner 3j Symbols
+## 3.3 Tensor Operators and the Wigner–Eckart Theorem
+### 3.3.1 Spherical Tensor Operators
+### 3.3.2 The Wigner–Eckart Theorem
+### 3.3.3 The Projection Theorem and the Landé Factor
+## 3.4 Where It Fails: Conventions
+### 3.4.1 Phases of the Coefficients
+### 3.4.2 Reduced Matrix Elements and Their Normalizations
+## 5.1 The Adiabatic Theorem
+### 5.1.1 Instantaneous Eigenstates and Their Phases
+### 5.1.2 The Adiabatic Condition
+## 5.2 Landau–Zener Transitions
+### 5.2.1 The Avoided Crossing as a Switch
+### 5.2.2 The Landau–Zener Formula
+## 5.3 Berry's Phase
+### 5.3.1 Connection, Curvature and Gauge
+### 5.3.2 The Discrete Berry Phase
+## 5.4 Cyclic Phases, Fluxes and Bands
+### 5.4.1 Cyclic Evolution Without Adiabaticity
+### 5.4.2 The Aharonov–Bohm Effect
+### 5.4.3 Chern Numbers of Bands
+## 6.1 The Scattering Problem
+### 6.1.1 Amplitude and Cross Section
+### 6.1.2 The Lippmann–Schwinger Equation
+## 6.2 The Born Approximation
+### 6.2.1 Scattering as a Fourier Transform
+### 6.2.2 Yukawa and Rutherford
+### 6.2.3 When Born Works
+## 6.3 Partial Waves
+### 6.3.1 Phase Shifts
+### 6.3.2 Unitarity and the Optical Theorem
+### 6.3.3 Low Energy and the Scattering Length
+## 6.4 The Hard Sphere and the Classical Limit
+### 6.4.1 Low Energy: Four Times the Geometric Area
+### 6.4.2 High Energy: Shadow and Diffraction
+## 9.1 The Angular-Momentum Algebra
+### 9.1.1 Orbital Angular Momentum and Its Commutators
+### 9.1.2 Ladder Operators and the Spectrum
+### 9.1.3 Matrices for Any j
+## 9.2 Orbital Angular Momentum and the Spherical Harmonics
+### 9.2.1 Angular Momentum as a Differential Operator
+### 9.2.2 The Spherical Harmonics
+### 9.2.3 Orthonormality by Exact Quadrature
+## 9.3 Central Potentials and the Radial Equation
+### 9.3.1 Separating the Schrödinger Equation
+### 9.3.2 The Centrifugal Barrier
+### 9.3.3 The Isotropic Oscillator
+## 9.4 The Vector Model and Its Limits
+### 9.4.1 The Cone That Never Closes
+### 9.4.2 Uncertainty for Rotations
+## 9.1 Entropy as a Measure of Uncertainty
+### 9.1.1 Shannon Entropy
+### 9.1.2 Joint Entropy, Conditional Entropy and Mutual Information
+## 9.2 Relative Entropy
+### 9.2.1 Definition and Gibbs' Inequality
+### 9.2.2 Coding and Large Deviations
+### 9.2.3 Relative Entropy Between Gaussians
+## 9.3 Relative Entropy Is Free Energy
+### 9.3.1 The Variational Principle
+### 9.3.2 The H-Theorem for Markov Chains
+## 9.4 Entropy Rates and Chaos
+### 9.4.1 Block Entropies and the Entropy Rate
+### 9.4.2 Kolmogorov–Sinai Entropy and Pesin's Identity
+### 9.4.3 Sampling Noise and Estimation Bias
+## 9.1 The Fine Structure of Hydrogen
+### 9.1.1 A Hierarchy of Small Numbers
+### 9.1.2 The Relativistic Kinetic Energy and the Darwin Term
+### 9.1.3 Spin–Orbit Coupling and the j-Only Formula
+## 9.2 Atoms in a Magnetic Field
+### 9.2.1 The Anomalous Zeeman Effect
+### 9.2.2 Strong Fields: the Paschen–Back Effect
+### 9.2.3 Intermediate Fields: Exact Diagonalization
+## 9.3 Atoms in an Electric Field
+### 9.3.1 The Quadratic Stark Effect and the Polarizability
+### 9.3.2 The Linear Stark Effect of n = 2
+## 9.4 Hyperfine Structure and the Lamb Shift
+### 9.4.1 The Proton's Magnet and the 21 cm Line
+### 9.4.2 The Lamb Shift
+## 11.1 Qubits, Registers and Gates
+### 11.1.1 Qubits and Registers
+### 11.1.2 The Standard Gates
+### 11.1.3 Universality
+## 11.2 No Cloning and the Ebit
+### 11.2.1 The No-Cloning Theorem
+### 11.2.2 Bell States and the Ebit
+## 11.3 Teleportation and Superdense Coding
+### 11.3.1 Teleportation
+### 11.3.2 Superdense Coding
+## 11.4 Quantum Algorithms
+### 11.4.1 Deutsch–Jozsa
+### 11.4.2 Grover Search
+### 11.4.3 The Quantum Fourier Transform
+## 10.1 Quantum Channels
+### 10.1.1 From a Unitary on Two Systems to a Map on One
+### 10.1.2 Complete Positivity and the Choi Test
+## 10.2 The Lindblad Master Equation
+### 10.2.1 From Kraus Steps to a Generator
+### 10.2.2 The Superoperator and Its Exponential
+### 10.2.3 When a Generator Is Not Lindblad
+## 10.3 Relaxation, Dephasing and the Driven Atom
+### 10.3.1 Relaxation and Dephasing of a Qubit
+### 10.3.2 The Optical Bloch Equations
+## 10.4 Decoherence and the Quantum Zeno Effect
+### 10.4.1 A Cat in a Leaky Cavity
+### 10.4.2 The Quantum Zeno Effect
+## 10.1 The Ising Model and Exact Thermodynamics
+### 10.1.1 Spins, Bonds and the Boltzmann Weight
+### 10.1.2 Exact Enumeration of Small Lattices
+## 10.2 Markov Chain Monte Carlo
+### 10.2.1 Markov Chains and Detailed Balance
+### 10.2.2 Implementing the Sweep
+## 10.3 The Phase Transition
+### 10.3.1 Duality and the Critical Point
+### 10.3.2 Onsager's Exact Solution
+### 10.3.3 Finite-Size Scaling
+## 10.4 Statistical Errors and Critical Slowing Down
+### 10.4.1 Autocorrelation and Error Bars
+### 10.4.2 Critical Slowing Down
+### 10.4.3 Cluster Algorithms
+## 7.1 The Semiclassical Wave Function
+### 7.1.1 The Phase Expansion
+### 7.1.2 When the Approximation Holds
+## 7.2 Turning Points and Quantization
+### 7.2.1 The Airy Bridge
+### 7.2.2 The Quantization Rule
+### 7.2.3 Hard Walls, Exact Cases and Langer's Correction
+## 7.3 How Accurate Is Semiclassics?
+### 7.3.1 The Quartic Oscillator
+### 7.3.2 The Wave Function Against the Exact One
+## 7.4 Tunnelling
+### 7.4.1 Transmission Through a Barrier
+### 7.4.2 Gamow's Theory of Alpha Decay
+### 7.4.3 Tunnelling Splitting in a Double Well
+## 8.1 From the Propagator to a Sum over Paths
+### 8.1.1 The Propagator and the Free Kernel
+### 8.1.2 Slicing Time
+### 8.1.3 Every Path Contributes a Phase
+## 8.2 Quadratic Lagrangians: the Oscillator Exactly
+### 8.2.1 The Classical Path and the Fluctuation Factor
+### 8.2.2 Slicing the Oscillator
+### 8.2.3 Caustics and the Maslov Phase
+## 8.3 Imaginary Time and Statistical Mechanics
+### 8.3.1 Rotating to Imaginary Time
+### 8.3.2 The Transfer Matrix
+### 8.3.3 Ground States and Tunnelling from Long Imaginary Times
+## 8.4 Stationary Phase and the Limits of the Path Integral
+### 8.4.1 The Classical Limit
+### 8.4.2 Where the Path Integral Fails

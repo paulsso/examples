@@ -1,0 +1,214 @@
+
+--- Example 4.1: The box spectrum in model units
+L = 1, hbar = m = 1:  E_n = n^2 pi^2/2
+  n = 1:  E_n =   4.93480   E_n/E_1 =  1.00
+  n = 2:  E_n =  19.73921   E_n/E_1 =  4.00
+  n = 3:  E_n =  44.41322   E_n/E_1 =  9.00
+  n = 4:  E_n =  78.95684   E_n/E_1 = 16.00
+  n = 5:  E_n = 123.37006   E_n/E_1 = 25.00
+  gaps E_(n+1) - E_n: 14.8044, 24.6740, 34.5436, 44.4132
+
+--- Example 4.2: Orthonormal sines and their nodes
+overlaps int psi_m psi_n dx, m, n = 1..4 (trapezoid rule, 20001 points): max |S - I| = 2.2e-16
+grid eigenvectors (n = 199 points): nodes 0, 1, 2, 3; |overlap with sqrt(2) sin(n pi x)| = 1.000000, 1.000000, 1.000000, 1.000000
+
+--- Example 4.3: The ground state against the uncertainty bound
+L = 1: <x> = 0.50000, Delta x = 0.18076, Delta p = 3.14159 (pi = 3.14159)
+  Delta x Delta p = 0.5679 hbar  (bound 0.5; excess 13.6%)
+  E_1 = 4.9348;  uncertainty floor hbar^2/(8 m Delta x^2) = 3.8258;  ratio 1.2899
+
+--- Example 4.4: An electron in a 1 nm box
+energy unit hbar^2/(m L^2) = 0.07620 eV
+E_1 = (pi^2/2) x unit = 0.37603 eV;  h^2/(8 m L^2) = 0.37603 eV
+E_2 = 1.50412 eV, E_3 = 3.38427 eV
+check: (hbar c)^2/(m c^2) with hbar c = 197.327 eV nm, m c^2 = 510999 eV: 0.07620 eV nm^2
+a proton in the same box: E_1 = 2.0479e-04 eV (m_p/m_e = 1836.15)
+
+--- Example 4.5: Absorption wavelengths and the thermal limit
+   L [nm]    E_1 [eV]    E_2 - E_1 [eV]   lambda(1 -> 2) [nm]
+    0.50     1.50412      4.51236            274.8
+    0.70     0.76741      2.30223            538.5
+    2.00     0.09401      0.28202           4396.3
+k_B T at 300 K = 0.025852 eV; E_2 - E_1 = k_B T at L = 6.61 nm
+
+--- Example 4.6: Wavenumbers and decay lengths
+a = 1, V0 = 32: level   E           k = sqrt(2(E+V0))   kappa = sqrt(-2E)   1/kappa
+               0     -31.026337       1.39547             7.87735         0.1269
+               5      -0.340517       7.95732             0.82525         1.2118
+level 0: wavelength inside 2 pi/k = 4.5026; one quarter wave 1.1256 vs a = 1
+
+--- Example 4.7: Logarithmic derivatives at the edge
+level  parity  psi'/psi inside at x = a    -kappa (outside)    difference
+  0     even       -7.87735198            -7.87735198      +2.0e-14
+  1     odd        -7.49924992            -7.49924992      +1.4e-14
+  2     even       -6.83038677            -6.83038677      +1.8e-15
+  3     odd        -5.78909573            -5.78909573      -6.2e-15
+  4     even       -4.16435928            -4.16435928      -2.7e-15
+  5     odd        -0.82524823            -0.82524823      -1.9e-15
+
+--- Example 4.8: How much of each state lies outside
+level   P(|x| > a) closed form   FD eigenvector (h = 0.01, L = 10)
+  0          0.00343                  0.00343
+  1          0.01427                  0.01428
+  4          0.14117                  0.14114
+  5          0.54204                  0.53603
+
+--- Example 4.9: Three wells with z0 = 8
+(a, V0) = (1, 32): z0 = 8; (2, 8): z0 = 8; electron, a = 0.5 nm: z0 = 8 needs V0 = 9.7536 eV
+  E/V0 for each:  -0.969573  -0.878730  -0.728972  -0.523650  -0.270967  -0.010641
+                  -0.969573  -0.878730  -0.728972  -0.523650  -0.270967  -0.010641
+                  -0.969573  -0.878730  -0.728972  -0.523650  -0.270967  -0.010641
+  electron levels [eV]: -9.4568, -8.5707, -7.1101, -5.1075, -2.6429, -0.1038
+
+--- Example 4.10: The six roots on their branches
+branch  interval [k pi/2, (k+1) pi/2]   parity   z_k          E_k            residual
+  0     [0.0000, 1.5708]              even    1.39546614   -31.02633712   -2.0e-14
+  1     [1.5708, 3.1416]              odd     2.78590211   -28.11937471   -1.4e-14
+  2     [3.1416, 4.7124]              even    4.16483091   -23.32709173   -1.8e-15
+  3     [4.7124, 6.2832]              odd     5.52144643   -16.75681466   +6.2e-15
+  4     [6.2832, 7.8540]              even    6.83067433    -8.67094412   +2.7e-15
+  5     [7.8540, 9.4248]              odd     7.95732149    -0.34051732   +1.9e-15
+
+--- Example 4.11: The staircase ceil(2 z0/pi)
+   z0      2 z0/pi    ceil    roots found
+   0.05     0.032       1         1
+   1.50     0.955       1         1
+   1.60     1.019       2         2
+   3.10     1.974       2         2
+   3.20     2.037       3         3
+   8.00     5.093       6         6
+  12.00     7.639       8         8
+
+--- Example 4.12: A second root finder on the phase form
+level   brentq (finite_well_energies)   bisection on the phase form   difference
+  0          -31.02633712                -31.02633712           +3.6e-15
+  1          -28.11937471                -28.11937471           +3.6e-15
+  2          -23.32709173                -23.32709173           -3.9e-14
+  3          -16.75681466                -16.75681466           -5.0e-14
+  4           -8.67094412                 -8.67094412           +3.9e-14
+  5           -0.34051732                 -0.34051732           +1.3e-13
+
+--- Example 4.13: Effective width of a leaky well
+level   E + V0      infinite well n^2 pi^2/8    width 2(a + 1/sqrt(2 V0))    ratio
+  0      0.97366         1.23370                  0.97478            0.9989
+  1      3.88063         4.93480                  3.89910            0.9953
+  2      8.67291        11.10330                  8.77298            0.9886
+  3     15.24319        19.73921                 15.59641            0.9774
+  4     23.32906        30.84251                 24.36939            0.9573
+  5     31.65948        44.41322                 35.09193            0.9022
+
+--- Example 4.14: The kink of e^(-kappa |x|)
+alpha = 1: E = -m alpha^2/(2 hbar^2) = -0.5, kappa = 1
+  psi'(0+) = -1.00000, psi'(0-) = 1.00000, jump -2.00000; -2 m alpha psi(0)/hbar^2 = -2.00000
+
+--- Example 4.15: Shrinking a well at fixed area
+   a          V0 = alpha/(2a)     z0       bound states   lowest E
+       10     5.0000e-02        3.1623        3         -0.042964
+        3     1.6667e-01        1.7321        2         -0.113989
+        1     5.0000e-01        1.0000        1         -0.226877
+      0.1     5.0000e+00        0.3162        1         -0.442107
+    0.001     5.0000e+02        0.0316        1         -0.499334
+    1e-06     5.0000e+05        0.0010        1         -0.499999
+
+--- Example 4.16: kappa a -> z0^2 for shallow wells
+   z0      kappa a        z0^2          kappa a / z0^2
+  0.50    2.175654e-01   2.500000e-01     0.870262
+  0.20    3.898172e-02   4.000000e-02     0.974543
+  0.05    2.495846e-03   2.500000e-03     0.998338
+
+--- Example 4.17: The lattice delta well
+h = 0.03, V = -alpha/h = -33.3333 at x = 0 only
+  FD ground state E = -0.49988755; lattice closed form -0.49988755; continuum -0.5
+  next eigenvalue +0.02193 (positive: a box state)
+  finite well a = 1e-6, V0 = alpha/(2a): 1 bound state, E = -0.499999
+
+--- Example 4.18: Lattice error alpha^4 h^2/8
+   h       E(h)            E(h) + 1/2      (E(h) + 1/2)/h^2
+  0.20    -0.49509757    4.902432e-03    0.122561
+  0.10    -0.49875621    1.243789e-03    0.124379
+  0.05    -0.49968789    3.121100e-04    0.124844
+  0.03    -0.49988755    1.124494e-04    0.124944
+
+--- Example 4.19: The free box on a grid
+L = 1, n = 99 interior points, h = 0.01
+  E_1: FD 4.9343963   lattice (1 - cos k pi h)/h^2 4.9343963   exact 4.9348022   error -4.059e-04
+  E_2: FD 19.7327157   lattice (1 - cos k pi h)/h^2 19.7327157   exact 19.7392088   error -6.493e-03
+  E_3: FD 44.3803540   lattice (1 - cos k pi h)/h^2 44.3803540   exact 44.4132198   error -3.287e-02
+
+--- Example 4.20: Six negative eigenvalues
+box L = 10, h = 0.01 (999 points): 6 negative eigenvalues
+level   root finding    FD h = 0.01    FD - root     kinetic      edge         sum
+  0    -31.02633712    -31.026181    +1.56e-04   -7.07e-05   +2.27e-04   +1.56e-04
+  1    -28.11937471    -28.118955    +4.20e-04   -4.35e-04   +8.56e-04   +4.20e-04
+  2    -23.32709173    -23.326894    +1.97e-04   -1.52e-03   +1.72e-03   +1.98e-04
+  3    -16.75681466    -16.758236    -1.42e-03   -3.93e-03   +2.51e-03   -1.42e-03
+  4     -8.67094412     -8.676300    -5.36e-03   -7.97e-03   +2.61e-03   -5.36e-03
+  5     -0.34051732     -0.346837    -6.32e-03   -7.65e-03   +3.94e-04   -7.26e-03
+  6         --           +0.304839    (box state)
+
+--- Example 4.21: Extrapolating the six levels
+ level   root finding    FD h = 0.02    FD h = 0.01    Richardson     Richardson - root
+   0    -31.02633712    -31.025715     -31.026181     -31.026336     +7.0e-07
+   1    -28.11937471    -28.117702     -28.118955     -28.119372     +2.4e-06
+   2    -23.32709173    -23.326314     -23.326894     -23.327088     +3.8e-06
+   3    -16.75681466    -16.762511     -16.758236     -16.756812     +3.0e-06
+   4     -8.67094412     -8.692363      -8.676300      -8.670945     -1.1e-06
+   5     -0.34051732     -0.369049      -0.346837      -0.339433     +1.1e-03
+
+--- Example 4.22: Edge-averaged against naive sampling
+   h      error (edge = -V0/2)  ratio    error (naive step)  ratio
+   0.04     +2.4538e-03             -     +3.2414e-02            -
+   0.02     +6.2171e-04         3.947     +1.6757e-02        1.934
+   0.01     +1.5595e-04         3.987     +8.5110e-03        1.969
+  at h = 0.01 the naive error is 54.6 times the edge-averaged one
+
+--- Example 4.23: Predicting the first-order error
+dE_0/da = -1.72797 (central difference of finite_well_energies)
+   h      naive error    -(dE_0/da) h/2    ratio
+  0.040   3.2414e-02      3.4559e-02       0.9379
+  0.020   1.6757e-02      1.7280e-02       0.9697
+  0.010   8.5110e-03      8.6398e-03       0.9851
+  0.005   4.2880e-03      4.3199e-03       0.9926
+
+--- Example 4.24: A box that is too small
+box L = 3 (h = 0.01): 5 negative eigenvalues; level 5 at +0.5771 (true -0.3405)
+  level 0 moves by +1.62e-04 from its L = 10 value (decay length 0.127)
+box L = 10: level 5 at -0.3468; its decay length 1/kappa = 1.212
+level 5 reaches E = 0 when k cot ka = -1/d: d = 0.850, L = 3.700; grid: E_5(3.6) = +0.0361, E_5(3.8) = -0.0501
+
+--- Example 4.25: Predicting the wall shift
+ L    level   measured shift   2 kappa psi(a)^2 e^(-2 kappa d)   ratio
+   4     4      1.1831e-03          1.1823e-03                    1.0006
+   5     4      1.8373e-05          1.8373e-05                    1.0000
+   6     4      2.8550e-07          2.8551e-07                    1.0000
+   8     5      5.4160e-03          5.2219e-03                    1.0372
+  10     5      1.0113e-03          1.0024e-03                    1.0089
+  12     5      1.9271e-04          1.9241e-04                    1.0016
+
+--- Example 4.26: Eigenvalues that move with L
+   L     level 5      level 6     level 7     L^2 x level 6
+    10   -0.346837   +0.304839   +0.416701    30.484
+    20   -0.347795   +0.060659   +0.072778    24.263
+    40   -0.347795   +0.013643   +0.014934    21.828
+
+--- Exercise answers
+Ex 4.2: Delta x for n = 2: 0.26583 L
+Ex 4.3: x_12 = -0.180127, amplitude 0.18013 L, period 0.42441 m L^2/hbar
+Ex 4.4: E_2 - E_1 = 1.12809 eV, wavelength 1099.1 nm
+Ex 4.5: L = 1 cm: E_1 = 3.7603e-15 eV; n with E_n = k_B T(300 K): 2.622e+06; relative gap 2/n = 7.6e-07
+Ex 4.9: level 2: P(|x| > a) = 0.03461; all levels: 0.34%, 1.4%, 3.5%, 7%, 14%, 54%
+Ex 4.10: z0 = 8.1004, 2 z0/pi = 5.1569, 6 bound states
+Ex 4.11: z0 = pi/2 at V0 = 0.37603 eV (= E_1 of a 1 nm infinite well)
+Ex 4.14: V0 = 128: effective width predicts -126.9072; root finding -126.9074; relative error in E + V0 1.7e-04 (z0 = 8: 1.1e-03)
+Ex 4.16: z0 = 0.1: E = -4.93434e-05; E/(-z0^4/2) = 0.98687; 1 - 4 z0^2/3 = 0.98667
+Ex 4.17: Delta x = 0.70711/kappa, Delta p = 1.00000 hbar kappa, product 0.7071 hbar
+Ex 4.18: hbar^2/m = 0.076200 eV nm^2; E = -6.5617 eV; 1/kappa = 0.0762 nm
+Ex 4.19: h = 0.03: r = sqrt(1 + alpha^2 h^2) - alpha h = 0.9704499; e^(-kappa h) = 0.9704455
+Ex 4.21: -pi^4 h^2/24 = -4.0587e-04; actual -4.0586e-04
+Ex 4.24: naive step, (4E(h/2) - E(h))/3 error +5.762e-03; 2E(h/2) - E(h) error +2.653e-04
+Ex 4.25: n = 500, h = 0.019960: error +2.722e-03
+Ex 4.25: n = 501, h = 0.019920: error -1.096e-02
+Ex 4.26: psi(a)^2 = 0.4473; d = 8.19, L = 2(a + d) = 18.4
+         at L = 18.4: measured shift 9.764e-07, formula 9.783e-07
+
+Chapter 4 examples: 159 checks passed, 0 failed

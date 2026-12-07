@@ -1,0 +1,215 @@
+
+--- Example 7.1: The Clifford algebra in two representations
+dirac: 16 anticommutators, max |{g^mu, g^nu} - 2 g^mu nu| = < 1e-13; g^0 Hermitian, g^i anti-Hermitian: True
+weyl : 16 anticommutators, max |{g^mu, g^nu} - 2 g^mu nu| = < 1e-13; g^0 Hermitian, g^i anti-Hermitian: True
+(g^0)^2, (g^1)^2, (g^2)^2, (g^3)^2 = +1, -1, -1, -1 (x 1)
+U = [[1, -1], [1, 1]]/sqrt2 maps the Dirac gammas to the Weyl gammas: max dev < 1e-13
+
+--- Example 7.2: gamma5 and the chiral projectors
+dirac: g5 Hermitian True, g5^2 = 1 True, max |{g5, g^mu}| = < 1e-13, Tr g5 = 0
+weyl : g5 Hermitian True, g5^2 = 1 True, max |{g5, g^mu}| = < 1e-13, Tr g5 = 0
+g5 (Dirac) = [[0, 1], [1, 0]]: True   g5 (Weyl) = diag(-1, -1, 1, 1)
+P_L = (1 - g5)/2, P_R = (1 + g5)/2: P_L^2 = P_L True, P_R^2 = P_R True, P_L P_R = 0 True, P_L + P_R = 1 True, rank 2 + 2
+P_L g^mu = g^mu P_R for all mu: max dev < 1e-13
+
+--- Example 7.3: Slashed vectors
+p = (E, 0.3, -0.7, 1.1) GeV, m = 0.8 GeV, E = sqrt(m^2 + p^2) = 1.558846 GeV
+pslash pslash = 0.640000 x 1 (max off-identity < 1e-13); p.p = m^2 = 0.640000
+q = (2, 0.4, 0.1, -1.3): pslash qslash + qslash pslash = 2 p.q x 1 with p.q = 4.497691: True
+g^mu^dag = g^0 g^mu g^0: max dev < 1e-13;  pslash^dag = g^0 pslash g^0: True
+
+--- Example 7.4: The generators S^{mu nu} obey the Lorentz algebra
+[S^mn, S^rs] = i(g^nr S^ms - g^mr S^ns - g^ns S^mr + g^ms S^nr): 256 combinations, max dev < 1e-13
+S^12, S^23, S^31 = Sigma_z/2, Sigma_x/2, Sigma_y/2: True;  S^0i = (i/2) alpha_i: True
+S^ij Hermitian (max dev < 1e-13), S^0i anti-Hermitian (max dev < 1e-13)
+[g^mu, S^rs] = (J^rs)^mu_nu g^nu (64 combinations): max dev < 1e-13
+
+--- Example 7.5: A boost of rapidity 0.7: covariance and the boosted spinor
+Lambda (closed form): cosh 0.7 = 1.255169, sinh 0.7 = 0.758584; exp(omega) agrees: True
+max |S^-1 g^mu S - Lambda^mu_nu g^nu| = < 1e-13
+rest momentum boosted: p = (1.004135, 0.606867, 0, 0) = m(cosh, sinh)
+max |S u(rest, s) - u(Lambda p, s)| over both spins = < 1e-13
+S = cosh(eta/2) + alpha_x sinh(eta/2): True
+
+--- Example 7.6: Not unitary, yet psibar psi is invariant
+max |S^dag S - 1| = 0.7585837018;  sinh 0.7 = 0.7585837018
+max |S^dag g^0 S - g^0| = < 1e-13
+rest spinor: ubar u = 1.600000, u^dag u = 1.600000
+boosted:     ubar u = 1.600000, u^dag u = 2.008270 = 2m cosh 0.7 = 2.008270
+
+--- Example 7.7: A spinor needs 4 pi
+  theta/pi   S_11 (spinor)          Lambda^1_1 (vector)
+   0.0       +1.000000 +0.000000i    +1.000000
+   0.5       +0.707107 -0.707107i    +0.000000
+   1.0       +0.000000 -1.000000i    -1.000000
+   1.5       -0.707107 -0.707107i    +0.000000
+   2.0       -1.000000 +0.000000i    +1.000000
+   3.0       +0.000000 +1.000000i    -1.000000
+   4.0       +1.000000 +0.000000i    +1.000000
+theta = 2 pi: S = -1 True, Lambda = +1 True;  theta = 4 pi: S = +1 True
+
+--- Example 7.8: Interference between a rotated and an unrotated spinor
+  theta/pi   |u + S(theta) u|^2 / |2u|^2   (1 + cos(theta/2))/2
+     0       1.000000                        1.000000
+     1       0.500000                        0.500000
+     2       0.000000                        0.000000
+     3       0.500000                        0.500000
+     4       1.000000                        1.000000
+bilinears after 2 pi: psibar psi 1.600000, psibar g^mu psi unchanged: True
+
+--- Example 7.9: The field equation from the Lagrangian
+max |(pslash - m) u| = < 1e-13,  max |(pslash + m) v| = < 1e-13
+on shell: L = ubar (pslash - m) u = 3.0e-16
+off shell (E -> E + 0.1): ubar (pslash' - m) u = 0.311769 = 0.1 u^dag u = 0.311769
+finite differences, h = 1e-4: max |(i g^mu d_mu - m) psi| = 7.8e-09 (O(h^2))
+
+--- Example 7.10: The single-particle Hamiltonian alpha.p + beta m
+eigenvalues of h(p): -1.558846 -1.558846 +1.558846 +1.558846;  E = sqrt(2.43) = 1.558846
+h(p) u(p, s) = +E u: max dev < 1e-13;  h(-p) v(p, s) = -E v: max dev < 1e-13
+h = g^0 (g.p + m): True
+
+--- Example 7.11: The current of a plane wave
+ubar g^mu u = vbar g^mu v = (+3.117691, +0.600000, -1.400000, +2.200000) for s = 0 and 1
+2 p^mu = (+3.117691, +0.600000, -1.400000, +2.200000): max deviation < 1e-13
+
+--- Example 7.12: The positive-energy spinors u(p, s)
+u(p, 0) = (+1.5359+0.0000i, +0.0000+0.0000i, +0.7162+0.0000i, +0.1953-0.4558i)
+u(p, 1) = (+0.0000+0.0000i, +1.5359+0.0000i, +0.1953+0.4558i, -0.7162+0.0000i)
+ubar(p, r) u(p, s) = diag(1.600000, 1.600000), off-diagonal < 1e-13
+u^dag(p, r) u(p, s) = diag(3.117691, 3.117691) = 2E, off-diagonal < 1e-13
+|small|/|large| = |p|/(E + m) = 0.567188
+
+--- Example 7.13: The negative-energy spinors v(p, s)
+v(p, 0) = (+0.1953+0.4558i, -0.7162+0.0000i, +0.0000+0.0000i, +1.5359+0.0000i)
+v(p, 1) = (-0.7162+0.0000i, -0.1953+0.4558i, -1.5359+0.0000i, +0.0000+0.0000i)
+vbar(p, r) v(p, s) = diag(-1.600000, -1.600000), off-diagonal < 1e-13
+max |ubar(p, r) v(p, s)| = < 1e-13;  max |i g^2 u(p, s)* - v(p, s)| = < 1e-13
+
+--- Example 7.14: Helicity and chirality
+|p| = 1.337909 GeV, E = 1.558846 GeV
+helicity +1: Sigma.p_hat = +1.000000, right-handed fraction |P_R u|^2/|u|^2 = 0.929134 = (E + |p|)/2E
+helicity -1: Sigma.p_hat = -1.000000, right-handed fraction |P_R u|^2/|u|^2 = 0.070866 = (E - |p|)/2E
+  |p|/m =    1.25: (E + |p|)/2E = 0.890434
+  |p|/m =   12.50: (E + |p|)/2E = 0.998408
+  |p|/m =  125.00: (E + |p|)/2E = 0.999984
+
+--- Example 7.15: Completeness: the spin sums
+max |sum_s u ubar - (pslash + m)| = < 1e-13,  max |sum_s v vbar - (pslash - m)| = < 1e-13
+Lambda+- = (m +- pslash)/2m: Lambda+^2 = Lambda+ True, Lambda+ Lambda- = 0 True, Tr Lambda+ = 2.000000
+50 seeded random (p, m): max deviation of either spin sum < 1e-12
+
+--- Example 7.16: From a spin sum to a trace
+q = (E_q, 0.4, 0.1, -1.3), E_q = 1.581139;  p.q = 3.844752
+sum over 4 spin pairs |ubar(q, r) u(p, s)|^2 = 17.939006
+Tr[(qslash + m)(pslash + m)] = 17.939006;  4(p.q + m^2) = 17.939006
+with a g^0 vertex: explicit 6.899006, trace 6.899006, 4(2 E_p E_q - p.q + m^2) = 6.899006
+
+--- Example 7.17: Tr 1 = 4 and the odd traces
+Tr 1 = 4;  Tr of 1 gamma (4): < 1e-13;  of 3 (64): < 1e-13;  of 5 (1024): < 1e-13
+the same in the Weyl representation (3 gammas): < 1e-13
+the trick: g5^2 = 1 (dev < 1e-13) and g5 g^mu = -g^mu g5
+
+--- Example 7.18: Two and four gammas
+Tr g^mu g^nu = 4 g^mu nu (16 combinations): max dev < 1e-13
+Tr g^mu g^nu g^rho g^sigma = 4(g^mn g^rs - g^mr g^ns + g^ms g^nr) (256): max dev < 1e-13
+non-zero four-gamma traces: 40 of 256 (indices equal in pairs)
+Tr pslash qslash = 15.379006 = 4 p.q = 15.379006
+
+--- Example 7.19: Contraction identities
+g^mu g_mu = 4: True
+g^mu pslash g_mu = -2 pslash: max dev < 1e-13
+g^mu pslash qslash g_mu = 4 p.q: max dev < 1e-13
+g^mu pslash qslash kslash g_mu = -2 kslash qslash pslash: max dev < 1e-13
+
+--- Example 7.20: Traces with gamma5 and the sign of epsilon
+Tr g5 = < 1e-13;  Tr g^mu g^nu g5 (16): < 1e-13
+Tr g^mu g^nu g^rho g^sigma g5 = -4i eps^mu nu rho sigma, eps^0123 = +1 (256): max dev < 1e-13
+directly: Tr g^0 g^1 g^2 g^3 g5 = +0.000000 -4.000000i
+Weyl representation, same convention: max dev < 1e-13
+
+--- Example 7.21: Charge conjugation
+C = i g^2 g^0: max |C g^mu^T C^-1 + g^mu| = < 1e-13
+C^T = -C True, C^2 = -1 True, C^dag C = 1 True
+psi^c = i g^2 psi*: u(p, s) -> v(p, s) (dev < 1e-13), v(p, s) -> u(p, s) (dev < 1e-13)
+C psibar^T = i g^2 psi*: dev < 1e-13
+
+--- Example 7.22: Parity
+g^0 u(p, s) = +u(-p, s): max dev < 1e-13;  g^0 v(p, s) = -v(-p, s): max dev < 1e-13
+for psi = (1, 0.5i, -0.3, 0.2): psibar psi = +1.120000 -> +1.120000;  psibar i g5 psi = +0.200000 -> -0.200000
+
+--- Example 7.23: Chirality blocks of the bilinears
+vector  psibar g^mu psi: L-R block < 1e-13, L-L block 0.500000 (non-zero)
+mass    psibar psi:      L-L block < 1e-13, L-R block 0.500000 (non-zero)
+psibar g^mu P_L psi = psibar_L g^mu psi_L: True
+Weyl representation, massless k = (1, 0, 0, 1): pslash block-off-diagonal True, null vectors 2
+
+--- Example 7.24: Orthogonality for the mode expansion
+u^dag u = 2E delta: True;  v^dag v = 2E delta: True  (2E = 3.117691)
+max |u^dag(p, r) v(-p, s)| = < 1e-13;  but |u^dag(p, r) v(+p, s)| reaches 2.200000 = 2|p_z|
+
+--- Example 7.25: One mode, two statistics
+  boson, -E b b^dag on n = 0..nmax:  nmax   lowest eigenvalue
+                                       1   -1.000000
+                                       2   -2.000000
+                                       5   -5.000000
+                                      10   -10.000000
+                                      20   -20.000000
+  fermion, -E b b^dag: eigenvalues -1.000000, +0.000000 = E b^dag b - E
+
+--- Example 7.26: Jordan-Wigner fermions
+4 modes, Fock dimension 16: max |{c_i, c_j^dag} - delta_ij| = < 1e-13, max |{c_i, c_j}| = < 1e-13, max |(c_i^dag)^2| = < 1e-13
+c_0^dag c_1^dag |0> = -c_1^dag c_0^dag |0>: True, norm 1.000000
+without the Z strings: max |{a_0, a_1^dag}| = 2.000000 (they commute instead)
+
+--- Example 7.27: Six modes and sixty-four states
+L = 10.0, m = 0.5, k = 2 pi n/L, n = -1, 0, 1: k = -0.628319, +0.000000, +0.628319
+single-particle energies: -0.802985, -0.802985, -0.500000, +0.500000, +0.802985, +0.802985
+Fock dimension 64;  max |{c_i, c_j^dag} - delta_ij| = < 1e-13;  [H, N] = 0: True
+
+--- Example 7.28: Fermions have a floor, bosons do not
+  N   fermions: min E   sum of N lowest   bosons: N x lowest level
+  0       +0.0000000        +0.0000000         +0.0000000
+  1       -0.8029845        -0.8029845         -0.8029845
+  2       -1.6059691        -1.6059691         -1.6059691
+  3       -2.1059691        -2.1059691         -2.4089536
+  4       -1.6059691        -1.6059691         -3.2119382
+  5       -0.8029845        -0.8029845         -4.0149227
+  6       +0.0000000        +0.0000000         -4.8179073
+ground state: N = 3, E_0 = -2.1059691;  -sum_k sqrt(k^2 + m^2) = -2.1059691
+
+--- Example 7.29: Particles and holes
+lowest excitation 0.500000 = m;  cheapest state with N = 2: +0.500000, N = 4: +0.500000 (one hole, one particle)
+all 64 eigenvalues = E_0 + (sum of any subset of |eps_i|): max dev < 1e-12
+charge Q = N - 3 takes the values [-3, -2, -1, 0, 1, 2, 3]; Q = 0 for the sea
+
+--- Example 7.30: The charge and spin of an antiparticle
+  s   electron u(0, s)^dag (Sigma_z/2) u/2m   v(0, s)^dag (Sigma_z/2) v/2m   positron spin = minus that
+  0   +0.500000                              -0.500000                          +0.500000
+  1   -0.500000                              +0.500000                          -0.500000
+off-diagonal v(0, 0)^dag Sigma_z v(0, 1) = 0.0; v(0, s)^dag v(0, s)/2m = 1 for both s
+
+--- Example 7.31: Causality: the anticommutator vanishes outside the light cone
+spacelike point t = 0.5, r = 1.0, m = 1.0: s = sqrt(r^2 - t^2) = 0.866025
+   eps     D(t-ie) - D(-t-ie)   D(t-ie) + D(-t-ie)
+   0.100   0.007316             0.042781
+   0.010   0.000767             0.044553
+   0.001   0.000077             0.044571
+limits: 0 and 2 D(s) = 2 m K1(m s)/(4 pi^2 s) = 0.044571
+timelike t = 1.5, r = 1.0: limit 0.033887i = i m J1(m sigma)/(4 pi sigma); regulated (eps = 1e-4) 0.033874i
+
+--- Exercise answers
+ex7.2: 16 matrices, rank 16; Gram matrix Tr(A^dag B) = 4 x identity: True
+ex7.4: cosh 0.7 - 1 = 0.255169, sinh 0.7 = 0.758584
+ex7.5: S(pi) = -i Sigma_z: True
+ex7.9: sum u ubar at rest, m = 1: diag(2, 2, 0, 0) = m(1 + g^0): True
+ex7.10: electron, |p| = 1 GeV: wrong-chirality fraction (E - |p|)/2E = 6.528e-08, m^2/4p^2 = 6.528e-08
+ex7.11: Tr[(pslash + m)(qslash + m)] = 20.5508 = 4(p.q + m^2) = 20.5508
+ex7.12: sum |ubar(q) v(p)|^2 = 12.819006 = 4(p.q - m^2) = 12.819006
+ex7.13: Tr[g^mu pslash g_mu qslash] = -30.758012 = -8 p.q = -30.758012
+ex7.14: 5 x 3 x 1 = 15 terms; e.g. Tr g^0 g^0 g^1 g^1 g^2 g^2 = +4 = 4 g^00 g^11 g^22
+ex7.15: Tr g_0 g_1 g_2 g_3 g5 = +0+4i = -4i eps_0123 with eps_0123 = -1
+ex7.20: cheapest N = 3 excitation = 1.000000 = 2m
+ex7.21: ten modes, Fock dimension 1024: ground state N = 5, E_0 = -4.8108807 = -4.8108807; gap 0.500000
+ex7.18: six-mode sea E_0 = -2.1059691 = -(1/2) sum_i |eps_i| = -2.1059691: -|eps|/2 per fermionic mode
+
+Chapter 7 examples: 168 checks passed, 0 failed

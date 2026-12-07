@@ -1,0 +1,211 @@
+
+--- Example 1.1: Composing time slices with the N-dimensional Gaussian
+Euclidean free particle, x_a = 0.3, x_b = 1.1, total time 2.0
+   N   det tridiag(2,-1)   composed kernel     one-slice kernel at T
+   2       2.000000        0.2403853247     0.2403853247
+   5       5.000000        0.2403853247     0.2403853247
+  10      10.000000        0.2403853247     0.2403853247
+  40      40.000000        0.2403853247     0.2403853247
+
+--- Example 1.2: The mean path is the classical path
+N = 10 slices: <x_k> = A^-1 J for k = 1..9
+  0.38 0.46 0.54 0.62 0.70 0.78 0.86 0.94 1.02
+  straight line x_a + (x_b - x_a) k/N:
+  0.38 0.46 0.54 0.62 0.70 0.78 0.86 0.94 1.02
+  action of the mean path 0.160000   (x_b - x_a)^2/(2T) = 0.160000
+
+--- Example 1.3: A free field is a set of independent oscillators
+periodic chain of 8 sites, m = 0.5: eigenvalues of A against m^2 + 4 sin^2(pi k/8)
+  0.25000000   0.25000000
+  0.83578644   0.83578644
+  0.83578644   0.83578644
+  2.25000000   2.25000000
+  2.25000000   2.25000000
+  3.66421356   3.66421356
+  3.66421356   3.66421356
+  4.25000000   4.25000000
+  ln det A = sum of ln(m^2 + phat^2) = 3.92094821
+
+--- Example 1.4: Correlators as derivatives of ln Z[J]
+periodic chain of 6 sites, m = 0.5; d^2 ln Z / dJ_0 dJ_n at J = 0 by central differences, h = 1e-3:
+  n   d^2 ln Z      momentum sum G(n)
+  0   1.07511312    1.07511312
+  1   0.70950226    0.70950226
+  2   0.52126697    0.52126697
+  3   0.46334842    0.46334842
+
+--- Example 1.5: Time ordering comes for free
+oscillator omega = 1.0 on a periodic time lattice, a = 0.05, N = 400 (T = 20)
+    tau    G(tau) = A^-1    G(-tau)       lattice closed form    e^(-omega|tau|)/(2 omega)
+    0.0   0.49984383     0.49984383    0.49984383             0.50000000
+    0.5   0.30318639     0.30318639    0.30318639             0.30326533
+    1.0   0.18390142     0.18390142    0.18390142             0.18393972
+    2.0   0.06766060     0.06766060    0.06766060             0.06766764
+  lattice frequency m-hat/a = 0.99989586
+
+--- Example 1.6: One variable: completing the square
+a = 2.0, J = 0.6: sqrt(2 pi/a) e^(J^2/2a) = 1.93937342, grid of 61 points = 1.93937342
+  points   h       relative error   aliasing estimate 2 e^(-2 pi^2/(a h^2)) cos(2 pi (J/a)/h)
+    11   2.000   +9.966e-02       +9.966e-02
+    21   1.000   -3.197e-05       -3.197e-05
+    31   0.667   -4.315e-10       -4.315e-10
+
+--- Example 1.7: Three variables: the course's worked example
+A = [[2, 0.5, 0], [0.5, 1.5, 0.3], [0, 0.3, 1]], J = (0.3, -0.2, 0.5)
+  eigenvalues of A: 0.81168781, 1.35972886, 2.32858333
+  det A = 2.570000, J.A^-1.J = 0.43556420
+  product of sqrt(2 pi/lambda_i) times exp(J.A^-1.J/2) = 12.21475627
+  closed form (2 pi)^(3/2) det(A)^(-1/2) exp(J.A^-1.J/2) = 12.21475627
+  equal-weight sum, 61^3 points on [-10, 10]^3          = 12.21475627
+
+--- Example 1.8: Only the symmetric part of A counts
+B = [[2, 1], [0, 1.5]] (not symmetric), J = (0.3, -0.2)
+  grid sum with B                         = 3.98316453
+  closed form with (B + B^T)/2 = [[2, 0.5], [0.5, 1.5]] = 3.98316453
+  det B = 3.0000, det (B + B^T)/2 = 2.7500
+
+--- Example 1.9: The source is a knob: mean and covariance
+  <x_i> on the grid:  0.23268482  -0.33073930  0.59922179
+  A^-1 J:             0.23268482  -0.33073930  0.59922179
+  covariance <x_i x_j> - <x_i><x_j> on the grid, row by row:
+    0.54863813  -0.19455253  0.05836576
+    -0.19455253  0.77821012  -0.23346304
+    0.05836576  -0.23346304  1.07003891
+  A^-1, row by row:
+    0.54863813  -0.19455253  0.05836576
+    -0.19455253  0.77821012  -0.23346304
+    0.05836576  -0.23346304  1.07003891
+
+--- Example 1.10: Four-point moments are sums over pairings
+  <x1^2 x2^2>   grid 0.50265712   G11 G22 + 2 G12^2     = 0.50265712
+  <x1 x2 x3^2>  grid -0.23543127   G12 G33 + 2 G13 G23   = -0.23543127
+  the pairings of four labels: [[(0, 1), (2, 3)], [(0, 2), (1, 3)], [(0, 3), (1, 2)]]
+
+--- Example 1.11: Counting pairings, and the connected part
+  n    len(wick_pairings(n))   (n - 1)!!
+   2                      1           1
+   4                      3           3
+   6                     15          15
+   8                    105         105
+  10                    945         945
+  12                  10395       10395
+  one variable, a = 2: <x^2> = 0.50000000, <x^4> = 0.75000000, <x^6> = 1.87500000
+  connected four-point part <x^4> - 3<x^2>^2 = 0.00000000
+
+--- Example 1.12: A negative direction: the integral does not exist
+A = [[1, 2], [2, 1]], eigenvalues -1, 3
+  gaussian_integral_closed refuses (ValueError): True
+  half-width L   ln(grid sum)   L^2
+             2         3.4956      4
+             4        14.1168     16
+             6        33.5350     36
+             8        61.2737     64
+
+--- Example 1.13: A zero mode: the massless lattice field
+8x8 periodic lattice, m = 0: smallest eigenvalues 0.00000000, 0.58578644
+  ln det' A (zero mode removed) = 77.73544482
+     m      smallest eigenvalue   ln det A(m) - ln det' A(0) - ln m^2
+   0.100   0.01000000            0.24181974
+   0.010   0.00010000            0.00242739
+   0.001   0.00000100            0.00002428
+
+--- Example 1.14: The lattice action is a quadratic form
+random field (seed 1), S = 1/2 phi.A.phi against the sum over links and sites:
+  8x8, m = 0.5, a = 1:       quadratic form 95.51927591   link sum 95.51927591
+  4x4x4, m = 1, a = 0.5:     quadratic form 84.63812565   link sum 84.63812565
+
+--- Example 1.15: One Minkowski mode: the propagator i/(a + i eps)
+weight exp(i a x^2/2 - eps x^2/2), eps = 0.1; <x^2> by the trapezoid rule on [-60, 60]
+     a     <x^2> quadrature          i/(a + i eps)
+  +1.25   0.063593 + 0.794913i    0.063593 + 0.794913i
+  -1.25   0.063593 - 0.794913i    0.063593 - 0.794913i
+  +0.00   10.000000 + 0.000000i    10.000000 + 0.000000i
+
+--- Example 1.16: The lattice propagator: A^-1 equals the momentum sum
+free scalar field, 8x8 periodic lattice, m = 0.5 (lattice units, a = 1):
+  G(0,0): A^-1 0.38550119   momentum sum 0.38550119
+  G(1,0): A^-1 0.15959501   momentum sum 0.15959501
+  G(1,1): A^-1 0.10617628   momentum sum 0.10617628
+  G(4,4): A^-1 0.02737348   momentum sum 0.02737348
+  sum over all sites of G(x) = 4.00000000 = 1/m^2
+
+--- Example 1.17: Two sources exchange a quantum
+two unit sources at (0,0) and (3,0) on the 8x8 lattice, m = 0.5:
+  W = ln Z[J]/Z[0] from the 64-dimensional closed form = 0.43565355
+  1/2 J.A^-1.J = 0.43565355
+  G(0,0) + G(3,0) = 0.38550119 + 0.05015236 = 0.43565355
+
+--- Example 1.18: A static force of range 1/m
+two static sources on a 32x64 lattice (time x space), m = 0.5, m-hat = 0.49493292
+   r   E_int = -sum_t G(t, r)    closed form -cosh(m-hat(L/2 - r))/(...)   ratio E(r+1)/E(r)
+   1   -0.59141031              -0.59141031                            0.60961180
+   2   -0.36053070              -0.36053070                            0.60961180
+   3   -0.21978377              -0.21978377                            0.60961180
+   4   -0.13398278              -0.13398278                            0.60961180
+   5   -0.08167748              -0.08167748                            0.60961180
+  e^(-m-hat) = 0.60961180; infinite-lattice form -e^(-m-hat r)/(2 sinh m-hat) at r = 1: -0.59141031
+
+--- Example 1.19: One Minkowski mode, truncated
+I(L) = int_{-L}^{L} exp(i x^2/2) dx;  I(inf) = sqrt(2 pi) e^(i pi/4) = 1.772454 + 1.772454i
+     L    I(L)                    |I - I(inf)|   2/L       int |integrand|
+     5    1.730432 + 1.376194i    0.39848      0.40000   10
+    10    1.718068 + 1.580042i    0.19995      0.20000   20
+    20    1.685004 + 1.723954i    0.10000      0.10000   40
+
+--- Example 1.20: Damping the mode, or rotating the contour
+epsilon = 0.01: I(1000) = 1.781249 + 1.763526i;  sqrt(2 pi/(epsilon - i)) = 1.781249 + 1.763526i
+  |I_eps(inf) - I(inf)| = 0.012533;  first order (eps/2) sqrt(2 pi) = 0.012533
+  rotated contour x = e^(i pi/4) y: e^(i pi/4) int exp(-y^2/2) dy = 1.772454 + 1.772454i
+
+--- Example 1.21: Anticommuting numbers in code
+  theta_0 theta_1 -> {(0, 1): 1.0}
+  theta_1 theta_0 -> {(0, 1): -1.0}
+  theta_0 theta_0 -> {}
+  (theta_0 + theta_1)(theta_0 - theta_1) -> {(0, 1): -2.0}
+  exp(theta_0 theta_1 + theta_2 theta_3) -> {(): 1.0, (0, 1): 1.0, (2, 3): 1.0, (0, 1, 2, 3): 1.0}
+
+--- Example 1.22: Berezin's integral
+  int dtheta (a + b theta) with a = 0.7, b = 2.3: 2.300000
+  shifted, int dtheta_0 f(theta_0 + theta_1) -> {(): 2.3}
+  scaled, int dtheta f(c theta) with c = 3.0: 6.900000 = c b
+  one pair, a = 1.7: int dtheta-bar dtheta exp(-theta-bar a theta) = 1.700000 (by hand 1.700000)
+
+--- Example 1.23: The fermionic Gaussian is det A
+  two pairs, A = [[2, 1], [0.5, 3]]: 5.500000   det A = 5.500000
+  three pairs, A = [[3, 1, 0.5], [0.2, 2, 1], [0.3, -0.4, 1.5]]: 9.860000   det A = 9.860000
+  det of the symmetric part of the 2x2 A = 5.437500 (what a bosonic integral would see)
+
+--- Example 1.24: The fermion propagator and the sign of a loop
+  <theta_1 theta-bar_2> = -0.18181818   (A^-1)_12 = -a12/det A = -0.18181818
+  <theta_2 theta-bar_1> = -0.09090909   (A^-1)_21 = -a21/det A = -0.09090909
+  S = [[2, 0.5], [0.5, 1.5]]: complex boson Z_B = 0.36363636 = 1/det S = 0.36363636
+  complex fermion Z_F = 2.75000000 = det S;  ln Z_B = -1.01160091, ln Z_F = 1.01160091
+  Z_B Z_F = 1.000000000000
+
+--- Example 1.25: Real generators: the Pfaffian
+  2x2, a12 = 2.5: Pf = 2.500000
+  four real generators: 8.000000   Pf = a12 a34 - a13 a24 + a14 a23 = 8.000000
+  Pf^2 = 64.000000   det A = 64.000000
+
+--- Exercise answers
+  Ex 1.1: D_n for n = 0..11: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  Ex 1.3: 50 slices give 0.2403853247, exact 0.2403853247
+  Ex 1.4: 2097152 variables; dense kernel 35.2 TB
+  Ex 1.6: open chain of 8, m = 0.5: G(0,1) = 0.37131295, G(3,4) = 0.56914206
+  Ex 1.7: Z = (2 pi/sqrt 3) e^(1/3) = 5.062722 (grid 5.062722)
+  Ex 1.8: diag(1, 4, 9): Z = (2 pi)^(3/2)/6 = 2.62493499
+  Ex 1.9: Wick pairings of 8 fields = 105 = 7!! = 105
+  Ex 1.10: <x1^4> = 0.90301140 = 3 G11^2 = 0.90301140
+  Ex 1.11: <x1^2 x2^2 x3^2> = 0.62417991, sum over 15 pairings = 0.62417991
+  Ex 1.13: ring of 8, m = 0.01: -1/2 ln det A + ln m = -2.079704
+  Ex 1.13: ring of 8, m = 0.001: -1/2 ln det A + ln m = -2.079444
+  Ex 1.16: p = pi/4: phat^2 = 0.5857864, p^2 = 0.6168503, p^2 - p^4/12 = 0.5851416
+  Ex 1.17: 16x16, m = 0.25: sum_x G(x) = 16.000000 = 1/m^2
+  Ex 1.19: m = 0.25: m-hat = 0.24935349, e^(-m-hat) = 0.77930445, range 1/m-hat = 4.010371
+  Ex 1.20: three sources at (0,0), (3,0), (3,3): W = 0.70984549 = 3/2 G(0) + G(3,0) + G(0,3) + G(3,3) = 0.70984549
+  Ex 1.21: (L/2)|I(L) - I(inf)| at L = 20: 0.99998
+  Ex 1.22: 100 modes truncated at L = 20: |prod I(L)/I(inf) - 1| = 0.9918
+  Ex 1.27: boson 1/a = 0.588235, fermion a = 1.700000, product = 1.000000000000
+  Ex 1.29: random antisymmetric 6x6 (seed 3): Pf^2 = 22.924407, det = 22.924407
+
+Chapter 1 examples: 149 checks passed, 0 failed

@@ -1,0 +1,220 @@
+
+--- Example 11.1: A two-level system: exact energy against second order
+H = [[0, lam], [lam, 1]]: exact ground energy vs E0 + lam^2 E2 = -lam^2
+  lam = 0.05: exact -0.00249378  second order -0.00250000  error -6.22e-06  lam^4 = 6.25e-06
+  lam = 0.1 : exact -0.00990195  second order -0.01000000  error -9.80e-05  lam^4 = 1.00e-04
+  lam = 0.3 : exact -0.08309519  second order -0.09000000  error -6.90e-03  lam^4 = 8.10e-03
+
+--- Example 11.2: The first-order state correction
+lam = 0.1: ground state = |0> + c|1> with c = -0.09901951
+  first order: c = -lam/(E1 - E0) = -0.10000000; difference +9.80e-04 (lam^3 = 1e-03)
+  energy from the state: E = lam*c = -0.00990195 (exact -0.00990195)
+
+--- Example 11.3: A box with a tilted floor: the first-order shift
+box [0, 1], V = lam x, lam = 1, grid of 2000 points:
+  n   E_n(0)       E_n(1)       shift      first order <n|x|n>
+  1   4.934801   5.432607   0.497806   0.500000
+  2   19.739193   20.239847   0.500654   0.500000
+  3   44.413138   44.913528   0.500390   0.500000
+
+--- Example 11.4: The second-order energy of a displaced oscillator
+H = p^2/2 + x^2/2 + lam x; terms |<m|x|0>|^2/(E0 - Em):
+  m = 1: <m|x|0> = 0.707107, term -0.500000
+  m = 2: <m|x|0> = 0.000000, term -0.000000
+  m = 3: <m|x|0> = 0.000000, term -0.000000
+  lam = 0.1: diagonalization 0.4950000000, 1/2 - lam^2/2 = 0.4950000000
+  lam = 0.5: diagonalization 0.3750000000, 1/2 - lam^2/2 = 0.3750000000
+
+--- Example 11.5: Level repulsion in the tilted box
+box [0, 1], V = lam x: E_n^(2) by the sum over states vs closed form (n^2 pi^2 - 15)/(24 n^4 pi^4)
+  n = 1: E2 = -0.0021945  closed form -0.0021945  neighbours: -0.0021916
+  n = 2: E2 = +0.0006544  closed form +0.0006544  neighbours: +0.0021916  -0.0015338
+  n = 3: E2 = +0.0003899  closed form +0.0003899  neighbours: +0.0015338  -0.0011407
+  grid, lam = 1: E_1 - E_1(0) - 1/2 = -0.0021943  (E2 = -0.0021945)
+  grid, lam = 1: E_2 - E_2(0) - 1/2 = +0.0006542  (E2 = +0.0006544)
+  fourth order (recursion in 600 box states): +1.777e-07 (n = 1), -1.721e-07 (n = 2)
+
+--- Example 11.6: The recursion to high order: Catalan numbers
+rayleigh_schrodinger_series for H = [[0, lam], [lam, 1]], orders 0-12:
+  +0 +0 -1 +0 +1 +0 -2 +0 +5 +0 -14 +0 +42
+  even orders 2k + 2: (-1)^(k+1) x Catalan(k) = -1, 1, -2, 5, -14, 42
+  lam = 0.2: partial sum to order 12 -0.03851646, exact -0.03851648
+  lam = 0.45: partial sum to order 12 -0.17156480, exact -0.17268120
+
+--- Example 11.7: x^4 acting on the ground state
+components of x^4|0> (x = (a + a+)/sqrt(2)):
+  <0|x^4|0> = 0.75000000
+  <1|x^4|0> = 0.00000000
+  <2|x^4|0> = 2.12132034
+  <3|x^4|0> = 0.00000000
+  <4|x^4|0> = 1.22474487
+  <5|x^4|0> = 0.00000000
+  built at size 6 without padding: <4|x^4|4> = 23.250000 (exact 30.750000)
+
+--- Example 11.8: First and second order for the quartic oscillator
+E1 = <0|x^4|0> = 0.750000
+E2 = -2.250000 (m = 2) -0.375000 (m = 4) = -2.625000
+recursion: c0 = 0.5  c1 = 0.75  c2 = -2.625  c3 = 20.8125  c4 = -241.2890625
+fractions: 1/2, 3/4, -21/8, 333/16, -30885/128
+
+--- Example 11.9: Exact diagonalization as the referee
+ground energy of p^2/2 + x^2/2 + lam x^4: basis of 100 and 200 states vs second order
+  lam = 0.01: exact 0.507256205  first 0.507500  second 0.5072375  error -1.870e-05  |E100 - E200| < 1e-12: True
+  lam = 0.1 : exact 0.559146327  first 0.575000  second 0.5487500  error -1.040e-02  |E100 - E200| < 1e-12: True
+  lam = 1.0 : exact 0.803770651  first 1.250000  second -1.3750000  error -2.179e+00  |E100 - E200| < 1e-12: True
+
+--- Example 11.10: Factorial growth of the coefficients
+  k    c_k              c_k/c_(k-1)   -3k
+   5   +3.580980e+03     -14.841    -15
+  10   -2.447894e+10     -29.367    -30
+  15   +1.900817e+18     -43.931    -45
+  20   -7.694000e+26     -58.771    -60
+  25   +1.085523e+36     -73.699    -75
+c25 = 1.085523e+36; Bender-Wu 1.089779e+36; ratio 0.9961
+
+--- Example 11.11: Dyson's argument: a convergent series and a divergent one
+V = x^2/2 (spring stiffened): E0 = sqrt(1 + lam)/2
+  c_k: +0.500000000  +0.250000000  -0.062500000  +0.031250000  -0.019531250  +0.013671875  -0.010253906
+  c_k/c_(k-1) for k = 2..6: -0.250  -0.500  -0.625  -0.700  -0.750  -> -1: radius 1
+V = x^4: |c_k|^(1/k) = 5.14  10.94  16.54  22.10  27.63
+
+--- Example 11.12: Optimal truncation at lam = 0.1
+order k, term c_k lam^k, error of the partial sum (exact 0.559146327):
+  0: +0.500000  -0.059146
+  1: +0.075000  +0.015854
+  2: -0.026250  -0.010396
+  3: +0.020812  +0.010416
+  4: -0.024129  -0.013713
+  5: +0.035810  +0.022097
+  6: -0.063983  -0.041886
+  7: +0.132973  +0.091088
+  8: -0.314482  -0.223395
+  10: partial-sum error -1.838
+
+--- Example 11.13: Second order breaks down as two levels merge
+H = [[0, g], [g, D]], g = 0.1: ground shift, exact vs second order -g^2/D
+  D = 1.0  : exact -0.009902  second order -0.010000  ratio 1.010
+  D = 0.1  : exact -0.061803  second order -0.100000  ratio 1.618
+  D = 0.01 : exact -0.095125  second order -1.000000  ratio 10.512
+  D = 0.001: exact -0.099501  second order -10.000000  ratio 100.501
+
+--- Example 11.14: Diagonalize inside the degenerate subspace
+H0 = diag(0, 0, 1); V restricted to the degenerate pair: [[0.2, 0.5], [0.5, -0.4]]
+  first-order shifts (eigenvalues of the block): -0.683095 +0.483095
+  closed form -0.1 -+ sqrt(0.34): -0.683095 +0.483095
+  lam = 1e-02: exact (E - 0)/lam = -0.683132 +0.482128
+  lam = 1e-03: exact (E - 0)/lam = -0.683099 +0.482999
+  diagonal elements alone (wrong basis): +0.200000 -0.400000
+
+--- Example 11.15: A square box with V = lam x y: symmetry picks the good states
+<1|x|2> = -16/(9 pi^2) = -0.180127; first-order shifts of the (1,2)/(2,1) pair: 1/4 -+ <1|x|2>^2
+  closed form: 0.217554 0.282446
+  grid 120 x 120, lam = 1e-3: 0.217554 0.282445
+  ground (1,1), non-degenerate: 0.249999 (1/4)
+  exchange symmetry <psi(x,y)|psi(y,x)>: lower -1.000000, upper +1.000000
+
+--- Example 11.16: Selection rules in the n = 2 shell
+matrix of z in (2s, 2p0, 2p+1, 2p-1), units a0:
+  +0.000000 -3.000000 +0.000000 +0.000000
+  -3.000000 +0.000000 +0.000000 +0.000000
+  +0.000000 +0.000000 +0.000000 +0.000000
+  +0.000000 +0.000000 +0.000000 +0.000000
+radial integral -3 sqrt3 = -5.196152, angular 1/sqrt3 = 0.577350, product -3.000000
+
+--- Example 11.17: The linear Stark splitting of n = 2
+eigenvalues of z (a0): -3.000000 +0.000000 +0.000000 +3.000000
+  z = -3 a0: state = +0.707107 2s +0.707107 2p0
+  z = +3 a0: state = +0.707107 2s -0.707107 2p0
+  F = 1e+05 V/m: shifts +-3 e F a0 = +-0.0159 meV
+  F = 1e+06 V/m: shifts +-3 e F a0 = +-0.1588 meV
+  F = 1e+07 V/m: shifts +-3 e F a0 = +-1.5875 meV
+  permanent dipole 3 e a0 = 2.5435e-29 C m = 7.625 D
+
+--- Example 11.18: The ground state: no linear effect, a quadratic one
+|<1s|z|1s>| < 1e-12 a0: True (parity)
+first-order equation solved on a grid (20000 points to r = 40 a0): E2 = -2.250000 F^2, alpha = 4.500001 a0^3
+  psi1 radial shape r^2 (1 + r/2) e^-r: max deviation 1.5e-07
+  <1s|z|2p0> = 0.744936 a0; the 2p0 term alone gives alpha = 2|z12|^2/(E2 - E1) = 2.9596 (66%)
+  at F = 1e6 V/m: 1s shift -2.32e-07 meV, n = 2 splitting +-0.1588 meV, ratio 6.9e+05
+
+--- Example 11.19: Random trial states never beat the ground energy
+6 x 6 random Hermitian H (seed 11): E0 = -3.516758, E5 = +1.796181, Tr H/6 = -0.617971
+20000 random normalized trials: min <H> = -3.065952, mean -0.624127, max +1.507929
+  fraction within 0.5 of E0: 0.0001
+
+--- Example 11.20: Stationarity: energy error ~ eps^2, state error ~ eps
+oscillator, trial |0> + eps|2> (normalized):
+  eps = 0.1 : state error |phi - psi0| = 0.099627, energy error 0.01980198 (2 eps^2/(1 + eps^2) = 0.01980198)
+  eps = 0.01: state error |phi - psi0| = 0.010000, energy error 0.00019998 (2 eps^2/(1 + eps^2) = 0.00019998)
+
+--- Example 11.21: A Gaussian trial for the quartic oscillator
+H = p^2/2 + x^4: a* = 0.908560, E* = 0.681420, exact 0.667986 (+2.01%)
+  (3/4)^(1/3) = 0.908560, (3/4)^(4/3) = 0.681420
+  <T> = a/2 = 0.454280, <V> = 3/(16a^2) = 0.227140
+H = p^2/2 + x^2/2 + 0.1 x^4: a* = 0.610598, E* = 0.560307, exact 0.559146 (+0.21%)
+
+--- Example 11.22: Many parameters: the basis as a variational family
+H = p^2/2 + x^4 in the first N oscillator states (Omega = 2):
+  N =  1: E = 0.687500000   above exact by 1.95e-02
+  N =  3: E = 0.680159736   above exact by 1.22e-02
+  N =  5: E = 0.668530268   above exact by 5.44e-04
+  N =  9: E = 0.668030820   above exact by 4.46e-05
+  N = 17: E = 0.667986318   above exact by 5.85e-08
+  N = 33: E = 0.667986259   above exact by 6.29e-13
+
+--- Example 11.23: Overlap and Eckart's inequality
+pure quartic levels: E0 = 0.667986, E1 = 2.393644, E2 = 4.696795
+grid ground state (3000 points, L = 12): E0 = 0.667985
+|<trial|exact>|^2 = 0.99842, infidelity 0.00158
+Eckart bound (E* - E0)/(E2 - E0) = 0.00333; with E1 instead: 0.00778
+
+--- Example 11.24: The tails: where the Gaussian is wrong
+P(|x| > 2): exact 1.320e-05, trial 1.381e-04 (x10.5)
+  x     exact |psi|^2   trial |psi|^2   ratio
+  0.0   7.0575e-01      7.6053e-01      1.08
+  1.0   1.4019e-01      1.2283e-01      0.876
+  2.0   8.2967e-05      5.2511e-04      6.33
+  3.0   7.2661e-13      5.9415e-08      8.18e+04
+  psi(3)/psi(2.5): grid 4.0415e-03, WKB 4.0158e-03, exp(-sqrt2 (3^3 - 2.5^3)/3) = 4.6905e-03
+
+--- Example 11.25: Helium at first order
+E(0) = -Z^2 = -4 hartree = -108.85 eV (no repulsion)
+<1/r12> at zeta = Z = 2: 5Z/8 = 1.250 hartree = 34.01 eV
+first order: -2.750000 hartree = -74.83 eV; measured -79.005 eV
+  <1/r12> by the Hartree integral on the log grid: 1.250002
+
+--- Example 11.26: Screening: the best exponent
+zeta* = 1.687500 (27/16 = 1.687500), E* = -2.847656 hartree = -77.49 eV
+  parts at zeta*: kinetic 2.847656, nuclear -6.750000, repulsion 1.054688
+  <1/r12> by the Hartree integral: 1.054689 (5 zeta/8 = 1.054688)
+
+--- Example 11.27: Hartree-Fock: the best single orbital
+helium_hartree, 4000 intervals: E = -2.8616836, eps = -0.917955
+helium_hartree, 8000 intervals: E = -2.8616809, eps = -0.917955
+Richardson (4 E_8000 - E_4000)/3: E_HF = -2.8616800 hartree = -77.87 eV, eps_1s = -0.91796
+  Koopmans: -eps_1s = 24.98 eV vs measured first ionization 24.59 eV
+
+--- Example 11.28: Correlation energy and the measured energy
+  zeroth order (no repulsion)  -4.000000 hartree  -108.846 eV
+  first order, zeta = 2        -2.750000 hartree   -74.831 eV
+  variational, zeta = 27/16    -2.847656 hartree   -77.489 eV
+  Hartree-Fock                 -2.861680 hartree   -77.870 eV
+  exact nonrelativistic        -2.903724 hartree   -79.014 eV
+  measured                     -2.903386 hartree   -79.005 eV
+correlation energy E_exact - E_HF = -0.04204 hartree = -1.144 eV
+measured - exact nonrelativistic = +0.0092 eV
+
+--- Exercise answers
+Ex 11.3: unit 0.0762 eV, first order 5.00 meV, second order -2.88e-06 eV
+Ex 11.5: Var(x) = 0.032673, bound 0.0022070, |E2| = 0.0021945
+Ex 11.7: first-order shift of n = 1: 3.750000 lam
+Ex 11.8: second order vanishes at lam = 0.60208
+Ex 11.9: lam = 0.05: E0 = 0.532642755, smallest term at k = 6 (-1.00e-03), error of the sum to k = 5: +5.07e-04
+Ex 11.12: (1,3)/(3,1) shifts: 0.250000 0.250000
+Ex 11.14: 6 e F a0 = 4.53e-5 eV at F = 1.43e+05 V/m
+Ex 11.15: alpha* = 0.282942, E = -0.424413 hartree (-15.1%)
+Ex 11.16: a* = 0.840896, E = 0.707107; <x^2> by quadrature 0.707107
+Ex 11.18: (E* - E0)/(E1 - E0) = 0.00778, (E* - E0)/(E2 - E0) = 0.00333
+Ex 11.20: H-: zeta* = 0.687500, E = -0.472656 hartree (H + e: -0.5)
+
+Chapter 11 examples: 196 checks passed, 0 failed

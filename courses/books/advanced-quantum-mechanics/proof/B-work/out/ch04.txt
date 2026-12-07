@@ -1,0 +1,160 @@
+
+--- Example 4.1: The interaction picture of a static coupling
+H0 = diag(0, 1), V = 0.1 sigma_x, t = 2.5
+  V_I(t)[1,0] = -0.080114+0.059847i   lam e^(i t) = -0.080114+0.059847i
+  V_I(t) = lam (sigma_x cos t + sigma_y sin t) to 0e+00
+  ||[V_I(0), V_I(pi/2)]|| = 0.020000 (2 lam^2 = 0.020000)
+
+--- Example 4.2: Slow amplitudes
+E = (5, 6), V = 0.1 sigma_x, t = 10.0
+  P_f from the interaction-picture amplitudes 0.03299301, from exp(-iHt) 0.03299301
+  max |dc/dt|: interaction picture 0.1000, Schroedinger picture 5.0000
+
+--- Example 4.3: The Dyson series order by order
+H = [[0, lam], [lam, 1]], start in |0>, t = 10.0
+    lam   |c_f - c_f(1)|   |c_i - 1 - c_i(2)|
+  0.100   1.0145e-02       4.0362e-03
+  0.050   1.2094e-03       2.5626e-04
+  0.025   1.4923e-04       1.6082e-05
+  ratios on halving lam: 8.39, 8.10 (first order); 15.75, 15.93 (second order)
+
+--- Example 4.4: Why the time ordering matters
+H(t) = 0.5 (sigma_x cos t + sigma_y sin t), one full turn t = 2 pi, start in |up>
+  rotating-frame closed form P_flip = 0.464554
+  time-ordered product of 20000 steps P_flip = 0.464554
+  naive exp(-i integral H dt) P_flip = 0.000000
+
+--- Example 4.5: A constant coupling switched on at t = 0
+H = [[0, 0.05], [0.05, 1.0]] from t = 0, start in |0>
+  t =  3.1416: first order 0.010000   exact 0.009900
+  t =  6.2832: first order 0.000000   exact 0.000002
+  t =  9.4248: first order 0.010000   exact 0.009896
+  largest P: first order 4 lam^2 = 0.010000, exact 4 lam^2/(1 + 4 lam^2) = 0.009901
+
+--- Example 4.6: Resonant and anti-resonant terms
+V(t) = 2 F cos(wt) sigma_x, F = 0.001, w_fi = 1.0, w = 0.98, t = 50.0
+  |resonant term| = 0.047943   |anti-resonant term| = 0.000700
+  first order, both terms 2.278806e-03; resonant term only 2.298488e-03
+  integrated Schroedinger equation (no RWA) 2.276877e-03
+
+--- Example 4.7: Height, width and area of the sinc^2 line
+sin^2 x / x^2 = 1/2 at x = 1.39156: FWHM = 4x/t = 5.5662/t
+     t   peak V^2 t^2   FWHM        area     2 pi V^2 t
+    10   0.010000      0.556623   0.006283   0.006283
+    20   0.040000      0.278311   0.012566   0.012566
+    50   0.250000      0.111325   0.031416   0.031416
+
+--- Example 4.8: The line becomes a delta function
+weight g = Lorentzian of half width a = 0.5; ratio = integral(P g) / (2 pi V^2 t g(0))
+     t    a t    ratio (quadrature)   1 - (1 - e^{-at})/(at)
+     10      5    0.801348             0.801348
+     50     25    0.960000             0.960000
+    250    125    0.992000             0.992000
+
+--- Example 4.9: Weak detuned driving: first order against Rabi
+V = 0.01, Delta = 0.3, t = 10: first order 0.004422, exact (Rabi) 0.004405, integrated TDSE 0.004405
+  first order / exact = 1.003981
+
+--- Example 4.10: The pi pulse
+V = 0.05, Delta = 0.0, t = 31.42: first order 2.467401, exact (Rabi) 1.000000, integrated TDSE 1.000000
+  pi^2/4 = 2.467401
+
+--- Example 4.11: The three scales of the ladder model
+V = 0.03, spacing delta = 0.025, rho = 1/delta = 40, 801 levels, band B = N delta = 20.025
+  golden rule Gamma = 2 pi V^2 rho = 0.226195, lifetime 1/Gamma = 4.4210
+  scales: delta = 0.025  <<  Gamma = 0.2262  <<  B = 20.025
+  times:  1/B = 0.0499  <<  1/Gamma = 4.4210  <<  Heisenberg time 2 pi/delta = 251.33
+  line width at t = 1/Gamma: 5.5662 Gamma = 1.2590
+
+--- Example 4.12: Counting states in a box
+positive integer triples with nx^2 + ny^2 + nz^2 <= R^2, R = 100:
+  count 511776   octant volume pi R^3/6 = 523599   with the wall term - 3 pi R^2/8: 511818
+  relative difference: octant -0.0226, with wall term -0.000082
+
+--- Example 4.13: A level decaying into 801 states
+ladder: 801 levels, spacing 0.025, V = 0.03: golden rule 2 pi V^2 rho = 0.226195, fitted decay rate (t in [2, 20]) 0.227836 (+0.73%)
+
+--- Example 4.14: Exponential decay beyond first order
+  Gamma t    exact P    e^(-Gamma t)   Z^2 e^(-Gamma' t)   first order 1 - Gamma t
+    0.5    0.613090   0.606531       0.613124          +0.500000
+    1.0    0.370584   0.367879       0.370534          +0.000000
+    2.0    0.135361   0.135335       0.135328          -1.000000
+    4.0    0.018062   0.018316       0.018051          -3.000000
+  Z^2 = 1/(1 - c)^2 = 1.014539, Gamma' = Gamma/(1 - c) = 0.227833
+
+--- Example 4.15: The self-energy and the band edges
+c = 4 V^2/(delta B) = 0.007191
+  Sigma(0.1+0.1i) = +0.0007191-0.1123782i   -i Gamma/2 + c z = +0.0007191-0.1123782i
+  Sigma(0.5+0.2i) = +0.0035971-0.1116557i   -i Gamma/2 + c z = +0.0035955-0.1116591i
+  band-corrected rate Gamma/(1 - c) = 0.227833, fitted 0.227836, ratio 1.000012
+
+--- Example 4.16: Before the rate: quadratic loss
+      t     1 - P      N V^2 t^2   Gamma t
+   0.02   0.000288   0.000288   0.004524
+   0.05   0.001789   0.001802   0.011310
+   0.10   0.006996   0.007209   0.022619
+  N V^2 t^2 = Gamma t at t = Gamma/(N V^2) = 2 pi/B = 0.3138
+
+--- Example 4.17: The revival at the Heisenberg time
+Heisenberg time 2 pi/delta = 251.33; just before it P = 1.41e-09
+  801 levels: revival peak P = 0.5493 at t = 260.04
+  picket fence: P = (2/e)^2 = 0.5413 at t = T + 2/Gamma = 260.17
+  max |amplitude - picket-fence formula| on [T, 1.5 T]: 0.0067
+  1601 levels: revival peak P = 0.5453 at t = 260.10
+
+--- Example 4.18: From weak to strong coupling
+     V      Gamma     Gamma T   Gamma/B   fit/Gamma   weight outside band
+  0.005   0.006283      1.58   0.0003    1.0002      0.0000
+  0.030   0.226195     56.85   0.0113    1.0072      0.0000
+  0.060   0.904779    227.40   0.0452    1.0282      0.0000
+  0.300  22.619467   5684.89   1.1296    0.4326      0.4476
+
+--- Example 4.19: An infinite well doubles its width suddenly
+old ground state of [0, 1] expanded in the eigenstates of [0, 2] (grid of 999 points)
+  P(n=1) = 0.360251   32/(9 pi^2) = 0.360253
+  P(n=2) = 0.500000   1/2
+  P(n=3) = 0.129692   P(n=4) = 1.16e-24   sum over n <= 40: 0.999991
+
+--- Example 4.20: Tritium beta decay in the sudden limit
+tritium -> 3He+: <1s,Z=2|1s,Z=1> = 0.838052, P(1s) closed form 0.702332, quadrature 0.702332
+  a 5 keV electron: v/c = 0.1389, v = 19.0 atomic units of speed
+  time to cross a0: 1.271e-18 s = 0.0525 atomic time units (2.4189e-17 s)
+
+--- Example 4.21: The energy given to the electron
+in the old state: <T> = 0.500000, <1/r> = 1.000000; <H_new> = <T> - 2<1/r> = -1.500000 hartree
+  above the He+ ground state -2: 0.500000 hartree = 13.6057 eV
+
+--- Example 4.22: The angular factor 1/3
+  m    |<Y00|x/r|Y1m>|^2   |<Y00|y/r|Y1m>|^2   |<Y00|z/r|Y1m>|^2   sum
+  +1   0.166667            0.166667            0.000000            0.333333
+  +0   0.000000            0.000000            0.333333            0.333333
+  -1   0.166667            0.166667            0.000000            0.333333
+
+--- Example 4.23: The 2p lifetime of hydrogen
+2p -> 1s: radial integral 1.290266 a0 (closed 128 sqrt6/243 = 1.290266), omega = 1.550302e+16 rad/s
+  |<1s|r|2p m>|^2 = 0.554929 a0^2 (2^15/3^10 = 0.554929)
+  A = 6.2683e+08 s^-1, (2/3)^8 alpha^5 m c^2/hbar = 6.2683e+08 s^-1, lifetime 1.595 ns
+
+--- Example 4.24: The natural linewidth of Lyman-alpha
+A/2 pi = 99.76 MHz, lambda = 2 pi c/omega = 121.50 nm (4/(3 R_inf) = 121.50 nm)
+  line frequency omega/2 pi = 2.4674e+15 Hz, quality factor omega/A = 2.473e+07
+  fractional width A/omega = 4.043e-08; (2/3)^8 alpha^3 / (3/8) = 4.043e-08
+
+--- Exercise answers
+  4.3: nested integral 0.4916995481, (1/2) sin^2 t = 0.4916995481
+  4.5: b = 0.05, one full turn: P_flip = 2.431e-06, 4 b^2 = 1.000e-02, (2 pi)^2 b^6 4 = 2.467e-06
+  4.7: lam^2/omega^2 = 0.002500, exact admixture 0.002481, eigenvector 0.002481
+  4.8: FWHM for t = 1 us: 0.8859 MHz; 4.9: central lobe holds 0.9028 of the area
+  4.10: P1/P = 1.1 at Vt = 0.5322 (series sqrt(0.3) = 0.5477); exact P there 0.2575
+  4.11: W - Delta = 6.659276e-04, 2V^2/Delta = 6.666667e-04, pi/(W - Delta) = 4718
+  4.13: quarter-disc count 125256, pi R^2/4 - R = 125264
+  4.15: 1601 levels: fitted rate 0.227012 (+0.36%), Gamma/(1 - c) = 0.227011
+  4.16: shift 0.039864, V^2 rho ln((B/2+E)/(B/2-E)) = 0.039490, /(1 - Sigma') = 0.039872; rate/Gamma 1.00970, 1/(1 - Sigma') = 1.00967
+  4.17: second revival: predicted P = 0.3819 at t = 525.80; 801 levels 0.3875 at 525.55
+  4.18: 100 measurements spaced 0.05: survival 0.8361; unobserved e^(-5 Gamma) ~ 0.3247
+  4.20: <H_new> in the old state 4.934786 = E_old 4.934786 (pi^2/2 = 4.934802); adiabatic end energy pi^2/8 = 1.233701
+  4.21: P(2s) = 0.250000, P(1s) + P(2s) = 0.952332, sum n <= 8 = 0.972498
+  4.23: reduced mass: A = 6.2649e+08 s^-1, lambda = 121.57 nm
+  4.24: radial 1s-3p 0.516689 a0 (81/(64 sqrt6) = 0.516689), A(3p -> 1s) = 1.6734e+08 s^-1, ratio to 2p 0.2670
+
+Chapter 4 examples: 156 checks passed, 0 failed

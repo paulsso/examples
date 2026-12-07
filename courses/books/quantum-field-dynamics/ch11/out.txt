@@ -1,0 +1,228 @@
+
+--- Example 11.1: A chiral rotation of the bilinears
+psi -> exp(i alpha gamma5) psi, alpha = 0.3:
+  max change of chibar gamma^mu psi:        < 1e-12
+  max change of chibar gamma^mu gamma5 psi: < 1e-12
+  psibar psi: -4.554231 -> -5.947950   cos(2a) S + sin(2a) P = -5.947950
+  psibar i gamma5 psi: -3.877110 -> -0.628405   cos(2a) P - sin(2a) S = -0.628405
+  S^2 + P^2: 35.772999 -> 35.772999
+
+--- Example 11.2: Shifting a linearly divergent integral
+1D: int_-L^L [g(x + a) - g(x)] dx, g = x/sqrt(x^2 + 1), a = 0.3; surface term a[g(+inf) - g(-inf)] = 0.6
+  L =     10: 0.59701968
+  L =    100: 0.59997000
+  L =   1000: 0.59999970
+4D: int_(|k|<K) d^4k [f^0(k + a) - f^0(k)], f^mu = k^mu/(k^2 + 1)^2; surface term pi^2 a/2 = 1.480441
+  K =     10: 1.451245
+  K =    100: 1.480145
+  K =   1000: 1.480438
+
+--- Example 11.3: The gamma5 trace and F Ftilde
+Tr(g^mu g^nu g^rho g^sigma g5) = -4i eps^(mu nu rho sigma), eps^0123 = +1: 256 of 256 index sets
+E = (0.3, -1.2, 0.5), B = (0.7, 0.4, -0.9): E.B = -0.7200
+  F_mn F^mn = -0.6400   2(B^2 - E^2) = -0.6400
+  F_mn Ftilde^mn = 2.8800   -4 E.B = 2.8800   eps FF = 5.7600
+
+--- Example 11.4: Spectral flow on a ring
+right movers E_n = (2 pi/L)(n + Phi), left movers E_n = -(2 pi/L)(n + Phi); regulator exp(-eps|E|), eps = 1e-5
+  Phi    Q_R(evolved)  Q_L(evolved)  Q = Q_R + Q_L  Q5 = Q_R - Q_L   Q_R(vacuum at Phi)
+  0.25  -0.2500       +0.2500       +0.0000        -0.5000          -0.2500
+  0.50  +0.0000       +0.0000       +0.0000        +0.0000          +0.0000
+  0.75  +0.2500       -0.2500       +0.0000        +0.5000          +0.2500
+  1.25  +0.7500       -0.7500       +0.0000        +1.5000          -0.2500
+  1.50  +1.0000       -1.0000       +0.0000        +2.0000          +0.0000
+  1.75  +1.2500       -1.2500       +0.0000        +2.5000          +0.2500
+  2.25  +1.7500       -1.7500       +0.0000        +3.5000          -0.2500
+
+--- Example 11.5: One regulator, one symmetry
+  Phi    energy regulator: Q_R(vacuum)  Q_R(evolved)    label regulator: Q_R(vacuum)  Q_R(evolved)
+  0.25            -0.2500         -0.2500                    -0.5000        -0.5000
+  0.75            +0.2500         +0.2500                    -0.5000        -0.5000
+  1.25            -0.2500         +0.7500                    -1.5000        -0.5000
+  1.75            +0.2500         +1.2500                    -1.5000        -0.5000
+
+--- Example 11.6: The lowest Landau level is chiral
+p_x^2 + (qB x)^2, qB = 1, finite differences: 0.99999, 2.99996, 4.99988   [(2n+1)|qB|: 1, 3, 5]
+  (sigma.pi)^2 = that - qB sigma_z: sigma_z = +1: -0.00001, 1.99996, 3.99988; sigma_z = -1: 1.99999, 3.99996, 5.99988
+  alpha_z = gamma5 Sigma_z: max difference < 1e-12  -> on the LLL (Sigma_z = +1) H = gamma5 p_z
+  eE = 0.2, eB = 1.0: dQ5/dt per volume = 2 (eE/2pi)(eB/2pi) = 0.0101321   (e^2/8pi^2)|F Ftilde| = 0.0101321
+
+--- Example 11.7: The regulated Jacobian in two dimensions
+2D, constant eB = 1: per-area traces of exp(-t (iDslash)^2) by chirality (sums over Landau levels)
+     t       chirality +     chirality -     difference      free 1/(4 pi t)
+    0.01       8.037590       7.878435     0.15915494       7.957747
+    0.10       0.878003       0.718848     0.15915494       0.795775
+    1.00       0.184065       0.024911     0.15915494       0.079577
+   10.00       0.159155       0.000000     0.15915494       0.007958
+
+--- Example 11.8: The four-dimensional index from two Landau problems
+Euclidean T^4, fluxes N12 = 2, N34 = 3: (e^2/32pi^2) int eps FF d^4x = 6.00000000
+     t      Tr gamma5 exp(-t Dslash^2)  (gamma5 = s12 s34, levels add)
+   0.05      6.00000000
+   0.50      6.00000000
+   5.00      6.00000000
+
+--- Example 11.9: The colour factor and the two-photon amplitude
+Q_u^2 - Q_d^2 = 4/9 - 1/9 = 1/3;  N_c (Q_u^2 - Q_d^2) = N_c/3;  N_c Tr(t3 Q^2) = N_c/6
+sum over photon polarizations |eps k1 k2 e1 e2|^2 = 0.500000 m^4   (m^4/2)
+g = alpha N_c/(3 pi f_pi) = 0.025221 GeV^-1;  Gamma = (1/2)(1/2m)(1/8pi) g^2 sum = 7.7796 eV
+closed form alpha^2 m^3/(64 pi^3 f^2): 7.7796 eV
+
+--- Example 11.10: The width against the number of colours
+m_pi0 = 134.9768 MeV, f_pi = 92.1 MeV, 1/alpha = 137.035999; PrimEx-II: 7.80 +- 0.12 eV
+  N_c   Gamma (eV)   (Gamma - measured)/error
+   1      0.8644        -57.80
+   2      3.4576        -36.19
+   3      7.7796         -0.17
+   4     13.8305        +50.25
+   5     21.6101       +115.08
+  partial lifetime hbar/Gamma(N_c = 3) = 8.4607e-17 s
+
+--- Example 11.11: The anomaly coefficient of a gauge group
+SU(2) doublet:  max |Tr(T^a{T^b,T^c})| = < 1e-12
+SU(3) triplet:  Tr(T1{T1,T8}) = 0.288675  Tr(T8{T8,T8}) = -0.288675  max = 0.288675
+SU(3) antitriplet: Tr(T1{T1,T8}) = -0.288675;  triplet + antitriplet: max = < 1e-12
+
+--- Example 11.12: One Standard-Model generation
+left-handed Weyl fields (name, colours, SU(2) dim, Y), Q = T3 + Y:
+  Q(3,2,1/6), u^c(3,1,-2/3), d^c(3,1,1/3), L(1,2,-1/2), e^c(1,1,1)
+  Sum Y^3 term by term: (1/36) + (-8/9) + (1/9) + (-1/4) + (1) = 0
+  U1^3: 0, grav^2 U1: 0, SU3^2 U1: 0, SU2^2 U1: 0, SU3^3: 0, SU2 Witten: 4
+
+--- Example 11.13: Quarks against leptons, and the number of colours
+N_c = 3: Sum Y^3 quarks -3/4, leptons 3/4;  SU(2)^2U(1) quarks 1/2, leptons -1/2
+  N_c   Sum Y^3   Sum Y   SU3^2U1   SU2^2U1   doublets
+   1       1/2       0        0      -1/3      2
+   2       1/4       0        0      -1/6      3
+   3         0       0        0         0      4
+   4      -1/4       0        0       1/6      5
+   5      -1/2       0        0       1/3      6
+
+--- Example 11.14: Charges fixed by anomaly cancellation
+  N_c   Q_u      Q_d      all gauge anomalies   N_c(Q_u^2 - Q_d^2)   doublets
+   1        1        0        all zero            1              2
+   2      3/4     -1/4        all zero            1              3
+   3      2/3     -1/3        all zero            1              4
+   4      5/8     -3/8        all zero            1              5
+   5      3/5     -2/5        all zero            1              6
+
+--- Example 11.15: The instanton solves the inverted-potential equation
+V = lam (x^2 - 1)^2 with S0 = 4: lam = 4.5000, omega = sqrt(8 lam) = 6.0000
+  x(tau) = tanh(omega tau/2) on 13 points of [-3, 3]: max |xddot - V'(x)| = < 1e-05
+  zero Euclidean energy: max |xdot^2/2 - V(x)| = < 1e-12
+  x(0) = 0.0;  x(+-1/omega) = +-0.462117 = tanh(1/2)
+
+--- Example 11.16: The instanton's action three ways
+  S0    lam       omega    int xdot^2 dtau   int sqrt(2V) dx   omega^3/(12 lam)   omega d^2/6
+     4   4.5000    6.000     4.00000000       4.00000000       4.00000000        4.00000000
+     8  18.0000   12.000     8.00000000       8.00000000       8.00000000        8.00000000
+    12  40.5000   18.000     12.00000000       12.00000000       12.00000000        12.00000000
+
+--- Example 11.17: The fluctuation operator around the instanton
+-d^2/dtau^2 + V''(x_cl) = -d^2 + omega^2 (1 - (3/2) sech^2(omega tau/2)), S0 = 4, box 40/omega, 4000 points:
+  eigenvalues / omega^2: 0.0000, 0.7500, 1.0085, 1.0338   [Poschl-Teller: 0, 3/4, then continuum from 1]
+  |<lowest eigenvector, xdot_cl>| / |xdot_cl| = 1.00000000
+
+--- Example 11.18: How dilute is the instanton gas?
+  S0   omega   E1-E0 (exact)   density n = (E1-E0)/2   spacing 1/n   width 2/omega   spacing/width
+    4    6.0   4.145071e-01    2.072536e-01                 4.83     0.3333            14.5
+    8   12.0   2.717059e-02    1.358529e-02                73.61     0.1667           441.7
+   12   18.0   9.664523e-04    4.832261e-04              2069.42     0.1111         18624.8
+
+--- Example 11.19: The determinant ratio and the 12
+det(-d^2 + V'' + mu^2)/det(-d^2 + omega^2 + mu^2), S0 = 4 (omega = 6), box 40/omega, 16000 points
+  mu^2/omega^2   lattice ratio    (k-1)(k-2)/((k+1)(k+2)), k = 2 sqrt(1 + mu^2/omega^2)   12 omega^2 ratio / mu^2
+       1.000     8.19421076e-02   8.19418755e-02                                  0.98331
+       0.100     8.44152465e-03   8.44151510e-03                                  1.01298
+       0.001     8.33411319e-05   8.33471881e-05                                  1.00009
+
+--- Example 11.20: Exact splitting against the dilute gas
+double well V = lam (x^2 - 1)^2, hbar = m = 1:
+  S0    omega    E1-E0 (exact)   dilute gas      ratio   (ratio-1) S0   with 1-71/(72 S0)
+     4   6.000   4.145071e-01    6.074828e-01   0.6823   -1.2707        0.9056
+     6   9.000   1.219138e-01    1.510365e-01   0.8072   -1.1569        0.9659
+     8  12.000   2.717059e-02    3.147031e-02   0.8634   -1.0930        0.9848
+    10  15.000   5.318836e-03    5.952195e-03   0.8936   -1.0641        0.9914
+    12  18.000   9.664523e-04    1.058912e-03   0.9127   -1.0478        0.9944
+
+--- Example 11.21: A function with a vanishing Taylor series
+omega = 1 fixed, S0 = 1/(12 lam): the splitting carries e^(-S0) = e^(-1/(12 lam))
+   lam        S0     e^(-S0)        e^(-S0)/lam^2    e^(-S0)/lam^10   e^(-S0)/lam^20
+  0.008333    10   4.5400e-05     6.5376e-01       2.8110e+16       1.7405e+37
+  0.004167    20   2.0612e-09     1.1872e-04       1.3068e+15       8.2858e+38
+  0.002083    40   4.2484e-18     9.7882e-13       2.7582e+09       1.7908e+36
+  0.001042    80   1.8049e-35     1.6634e-29       1.1999e-05       7.9775e+24
+
+--- Example 11.22: Trusting the exact number
+S0 = 12 (lam = 40.5000): E1 - E0 on [-3, 3]
+  n = 1600, no extrapolation:     9.666224089e-04
+  n = 800 and 1600, Richardson:   9.664522589e-04   (rel. change 1.8e-04)
+  n = 2400 on [-3.6, 3.6]:        9.664521181e-04   (rel. difference < 1e-06)
+  dense eigvalsh, n = 1600:       9.666224143e-04
+
+--- Example 11.23: Winding numbers of a circle map
+e^(ik phi) on 50 points, k = -2, 0, 1, 3: [-2, 0, 1, 3]
+  with 0.3 rad of random noise added:     [-2, 0, 1, 3]
+  k = 24, 26, 30 (steps 2 pi k/50 near or above pi): [24, -24, -20]
+
+--- Example 11.24: The BPST instanton's topological charge
+charge density (g^2/32pi^2) F Ftilde = (6/pi^2) rho^4/(x^2 + rho^2)^4:
+  rho = 0.5: Q = 1.0000000000   fraction inside |x| < rho: 0.5000000000
+  rho = 1.0: Q = 1.0000000000   fraction inside |x| < rho: 0.5000000000
+  rho = 2.0: Q = 1.0000000000   fraction inside |x| < rho: 0.5000000000
+  action 8 pi^2/g^2 = 2 pi/alpha_s; tunnelling factor e^(-2 pi/alpha_s):
+    alpha_s = 0.118: 2 pi/alpha_s =  53.247   e^(-2 pi/alpha_s) = 7.499e-24
+    alpha_s = 0.300: 2 pi/alpha_s =  20.944   e^(-2 pi/alpha_s) = 8.020e-10
+    alpha_s = 0.500: 2 pi/alpha_s =  12.566   e^(-2 pi/alpha_s) = 3.487e-06
+
+--- Example 11.25: A theta band: the pendulum
+H = (p_phi - theta/2pi)^2/2 + V0 (1 - cos phi), I = 1: S0 = 8 sqrt(V0), omega = sqrt(V0)
+   V0    S0      W = E(pi) - E(0)   4 omega sqrt(2 S0/pi) e^-S0   ratio    [E(pi/2)-E(0)]/W
+     1   8.000    2.666990e-03       3.028232e-03               0.8807   0.49724
+     2  11.314    1.701371e-04       1.852833e-04               0.9183   0.49987
+     4  16.000    2.710235e-06       2.873283e-06               0.9433   0.50000
+     8  22.627    6.142520e-09       6.395878e-09               0.9604   0.49996
+
+--- Example 11.26: The U(1)_A problem in numbers
+Weinberg's bound without the anomaly: m < sqrt(3) m_pi0 = 233.79 MeV
+  eta: 547.862 MeV = 2.34 x bound;  eta': 957.78 MeV = 4.10 x bound
+
+--- Example 11.27: Plaquettes are gauge invariant
+8x8 torus, random links, random gauge transformation alpha(x):
+  largest change of a link angle (mod 2 pi):      3.1213
+  largest change of a plaquette angle (mod 2 pi): < 1e-12
+  change of the Wilson action at beta = 2:        < 1e-10
+  Q before and after: -1.0000000000, -1.0000000000
+
+--- Example 11.28: Why Q is an integer on a torus
+2000 random 8x8 fields: max |sum_p theta_p (unwrapped)| = < 1e-12, max |Q - round(Q)| = < 1e-12
+  Q:       -7   -6   -5   -4   -3   -2   -1    0    1    2    3    4    5    6    7    8
+  count:    4   10   38  105  127  232  299  334  324  250  155   64   38    7    9    4
+  mean Q = +0.015, standard deviation 2.366
+
+--- Example 11.29: Smooth, deformed and rough fields
+flux-q fields (q = -2, 0, 1, 3), gauge transformed and deformed by 0.2 rad: Q = [-2, 0, 1, 3]
+  flux per plaquette 2 pi q/L^2 for q = 3: 0.2945 rad
+  noise sigma (rad)   fraction of 200 deformed q = 2 fields that keep Q = 2
+       0.2               1.000
+       0.5               0.910
+       1.0               0.130
+       2.0               0.110
+
+--- Exercise answers
+  Ex 11.2 arctan shift, a = 0.5: 1.57070  (pi a = 1.57080)
+  Ex 11.4 dQ5/dt = eEL/pi for eE = 0.1, L = 50: 1.591549; time per flux quantum 2 pi/(eE L) = 1.256637
+  Ex 11.6 Landau degeneracy at B = 1 T: eB/h = 2.417989e+14 per m^2
+  Ex 11.9 f_pi = 130.2/sqrt 2 = 92.065 MeV: Gamma = 7.7855 eV  (x 1.000754)
+  Ex 11.10 with m = 139.57039 MeV: 8.6013 eV
+  Ex 11.12 B-L: Sum(B-L)^3 = -1, Sum(B-L) = -1 without nu^c; 0, 0 with it
+  Ex 11.15 lam = 2, a = 1.5: S0 = 9.000000
+  Ex 11.17 splitting = 1e-6 omega at S0 = 16.2255; prefactor 11.13, costs 2.41 in S0
+  Ex 11.18 1 - 71/(72*6) = 0.835648
+  Ex 11.19 Poschl-Teller ratio at mu = 100 omega: 0.970; 1 - 6/k = 0.970
+  Ex 11.16 1 - tanh(2.5) = 0.0134, 2 e^-5 = 0.0135
+  Ex 11.22 e^(-4 pi/alpha_W), alpha_W = 1/30: 10^(-163.7)
+  Ex 11.23 minimum action for Q = 2, alpha_s = 0.3: 41.8879
+  Ex 11.27 flux per plaquette on 8x8 reaches pi at q = 32
+
+Chapter 11 examples: 265 checks passed, 0 failed

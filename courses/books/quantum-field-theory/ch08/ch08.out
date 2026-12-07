@@ -1,0 +1,221 @@
+
+--- Example 8.1: E, B and the invariants of F
+F_{mu nu} (rows mu = t, x, y, z):
+  +0.00  +0.30  -0.40  +1.20
+  -0.30  +0.00  +0.70  +0.10
+  +0.40  -0.70  +0.00  -0.50
+  -1.20  -0.10  +0.50  +0.00
+E = F_0i = (+0.30, -0.40, +1.20),  B = (+0.50, +0.10, -0.70)
+F_mn F^mn = -1.8800   2(B^2 - E^2) = -1.8800
+L = -F^2/4 = +0.4700   (E^2 - B^2)/2 = +0.4700
+F_mn F~^mn = +2.9200   -4 E.B = +2.9200
+T^00 = 1.2200 = (E^2 + B^2)/2 = 1.2200
+
+--- Example 8.2: Heaviside-Lorentz charge and Coulomb energies
+alpha = 1/137.035999;  e = sqrt(4 pi alpha) = 0.30282212  (Gaussian units: e = sqrt(alpha) = 0.08542454)
+V(r) = e^2/(4 pi r) = alpha hbar c / r:  r = 1 fm -> 1.43996 MeV;  r = a_0 -> 27.21139 eV
+Hartree energy (CODATA) = 27.21139 eV
+
+--- Example 8.3: Which plane waves solve the Maxwell equation
+A_mu = eps_mu cos(k.x);  d_mu F^{mu nu} vs -(k^2 eps^nu - k^nu k.eps) cos(k.x)
+  k^2 = 0, eps = (0, 1, 0, 0)  |d.F| = 0.0000   predicted 0.0000
+  k^2 = 0, eps = (1, 0, 0, 0)  |d.F| = 0.8776   predicted 0.8776
+  k^2 = 1, eps = (0, 1, 0, 0)  |d.F| = 1.1595   predicted 1.1595
+  k^2 = 1, eps = k             |d.F| = 0.0000   predicted 0.0000
+
+--- Example 8.4: A gauge transformation leaves F unchanged
+at x = (0.2, -0.5, 0.3, 0.7): max |A' - A| = 0.9044, max |dA' - dA| = 0.4443
+  max |F' - F| = < 1e-06   (E and B unchanged)
+
+--- Example 8.5: Canonical momenta: pi^0 = 0
+fields of Example 8.1: E = (+0.30, -0.40, +1.20)
+pi^nu = dL/d(d_0 A_nu) = (+0.000000, +0.300000, -0.400000, +1.200000)
+  pi^0 = 0: A_0 has no momentum;  pi^i = -F^{0i} = E^i
+
+--- Example 8.6: Counting polarizations in d dimensions
+  d   components   rank of delta^ij - k^i k^j/k^2   physical polarizations
+   3       3            1                             1
+   4       4            2                             2
+   5       5            3                             3
+   6       6            4                             4
+  11      11            9                             9
+
+--- Example 8.7: The covariant derivative transforms like the field
+e = 0.30282, alpha(x) = 0.7 sin(t + 2x) + 0.4 y z, at x = (0.2, -0.5, 0.3, 0.7)
+  max |D'psi' - e^(i alpha) D psi| = < 1e-08
+  max |d psi' - e^(i alpha) d psi| = 1.0471  (the ordinary derivative is not covariant)
+
+--- Example 8.8: The commutator of covariant derivatives is the field strength
+[D_mu, D_nu] phi vs i e F_mu nu phi at x0: max deviation < 1e-06
+  F_xz = -0.1000  ([D_x, D_z] phi)/(i e phi) = -0.1000
+
+--- Example 8.9: The current of a Dirac plane wave
+  spin 0: ubar gamma^mu u = (2.441311, 0.600000, -0.400000, 1.200000);  2 p^mu = (2.441311, 0.600000, -0.400000, 1.200000)
+  spin 1: ubar gamma^mu u = (2.441311, 0.600000, -0.400000, 1.200000);  2 p^mu = (2.441311, 0.600000, -0.400000, 1.200000)
+  charge density e ubar gamma^0 u = e u^dag u = 2 E e = 0.739283
+
+--- Example 8.10: The Coulomb potential from 1/k^2
+Gaussian charge of width sigma = 0.2: V(r) = int d^3k/(2pi)^3 e^(ik.r) e^(-k^2 sigma^2/2)/k^2
+   r     4 pi r V(r) (Fourier)   erf(r/(sigma sqrt 2))
+   0.1   0.38292492            0.38292492
+   0.2   0.68268949            0.68268949
+   0.4   0.95449974            0.95449974
+   0.8   0.99993666            0.99993666
+   1.6   1.00000000            1.00000000
+
+--- Example 8.11: Two transverse polarizations
+k = (0.3, -1.2, 0.5), |k| = 1.334166
+  eps_1 = (+0.974391, +0.207563, -0.086484),  eps_2 = (+0.000000, +0.384615, +0.923077)
+  eps_a . eps_b = [[1.000000, 0.000000], [0.000000, 1.000000]]
+  max |sum eps^i eps^j - (delta^ij - k^i k^j/k^2)| = < 1e-13, max |eps.k| = < 1e-13
+  eigenvalues of the transverse projector: +0.000000, +1.000000, +1.000000 -> 2 physical polarizations
+
+--- Example 8.12: Helicity of the circular polarizations
+eigenvalues of k.S (spin-1 matrices (S_i)_jk = -i eps_ijk): -1.000000, +0.000000, +1.000000
+  (k.S) eps_+ = +1.000000 eps_+,  (k.S) eps_- = -1.000000 eps_-
+  (k.S) khat  = +0.000000 khat  (the longitudinal state, absent for a photon)
+  rotation by phi = 0.7 about k: eps_+ -> +0.764842-0.644218i times eps_+  (e^(-i phi) = +0.764842-0.644218i)
+
+--- Example 8.13: Splitting a vector field mode into transverse and longitudinal parts
+k = (0.3, -1.2, 0.5), random v = (+1.8268, -3.0783, +0.9581)
+  P v = (+1.0311, +0.1044, -0.3681),  (1 - P) v = (+0.7957, -3.1827, +1.3261)
+  k.(P v) = < 1e-14;  |(1 - P) v x k| = < 1e-14
+  max |P^2 - P| = < 1e-14;  P (i k chi) = 0: < 1e-14
+
+--- Example 8.14: Counting the photons in a laser beam
+P = 1 mW at 532 nm: hbar omega = 2.3305 eV = 3.7339e-19 J
+  photons per second = 2.6782e+15;  radiation force if absorbed P/c = 3.3356 pN
+
+--- Example 8.15: The zero-point energy density with a cutoff
+rho_0 = 2 x (1/2) int_{|k|<L} d^3k/(2pi)^3 |k| = L^4/(8 pi^2):  L = 1 -> 0.01266515  vs 1/(8 pi^2) = 0.01266515
+cutoff at wavelength 100 nm (L = 6.2832e+07 /m): rho_0 = hbar c L^4/(8 pi^2) = 6.2406e+03 J/m^3
+  compare the Casimir energy per volume between plates 1 um apart: 4.3338e-04 J/m^3
+
+--- Example 8.16: In Feynman gauge the Lagrangian is four Klein-Gordon fields
+random periodic A_mu on a 6^4 grid (6 Fourier modes)
+  <-F^2/4 - (d.A)^2/2> = -14.5121333620
+  <-(1/2) d_mu A_nu d^mu A^nu> = -14.5121333620
+  pointwise, the two densities differ by up to 38.3932: a total derivative
+
+--- Example 8.17: One-photon norms with [a_mu, a_nu^dag] = -g_mu nu
+Gram matrix <eps'|eps> = -g_mu nu: diagonal (-1, +1, +1, +1)
+  eigenvalues for all 4 polarizations: -1.000000, +1.000000, +1.000000, +1.000000
+  eps = (1, 0, 0, 0), timelike       norm -1.000000
+  eps = (0, 0, 0, 1), longitudinal   norm +1.000000
+  eps = (1, 0, 0, 1), along k        norm +0.000000
+
+--- Example 8.18: The Lorenz-condition subspace: norms 0, 1, 1
+k = (|k|, 0.3, -1.2, 0.5): with k.eps = 0, norms +0.000000, +1.000000, +1.000000
+  null direction vs k^mu: cosine = 1.000000000000
+  overlap of the null state with the transverse photons: < 1e-14
+
+--- Example 8.19: On the light cone the Ward identity says M^0 = M^3
+k = (2, 0, 0, 2), M = c1 eps_1 + c2 eps_2 + c3 k with seeded complex c
+  M^mu = (+0.8317-2.9001i, -0.3700-0.6182i, +0.9941+0.6721i, +0.8317-2.9001i)
+  k_mu M^mu = < 1e-14;  M^0 - M^3 = < 1e-14
+  |M^1|^2 + |M^2|^2 = 1.959010;  -g_mu nu M^mu M^nu* = 1.959010
+
+--- Example 8.20: The -g rule needs the Ward identity
+Ward identity: |k.M| = < 1e-13 -> sum_pol |eps.M|^2 = 10.191900, -g_mu nu M^mu M^nu* = 10.191900
+  with |k.M| = 4.002: 10.191900 vs 12.087557 (the -g_mu nu rule fails)
+  |c1|^2 + |c2|^2 = 10.191900
+
+--- Example 8.21: Violations along the time axis and along k
+    c    timelike: phys      -g rule     -2c Re M^0 - c^2 + phys   along k: phys      -g rule
+  -3.0    10.191900    -9.703757    -9.703757                  10.191900    10.191900
+  -1.0    10.191900     5.560014     5.560014                  10.191900    10.191900
+  +0.0    10.191900    10.191900    10.191900                  10.191900    10.191900
+  +1.0    10.191900    12.823785    12.823785                  10.191900    10.191900
+  +3.0    10.191900    12.087557    12.087557                  10.191900    10.191900
+  Re M^0 = -1.815943: second agreement at c = -2 Re M^0 = +3.631886
+
+--- Example 8.22: Inverting the photon's kinetic operator
+k = (1.3, 0.4, -0.2, 0.7), k^2 = 1.000000
+   xi     max |O D - 1|   D_00          D_11
+   0.5   < 1e-14         -0.155000     +1.080000
+   1.0   < 1e-14         -1.000000     +1.000000
+   3.0   < 1e-14         -4.380000     +0.680000
+no gauge fixing (1/xi = 0): det O = < 1e-13, O k_nu = < 1e-14
+
+--- Example 8.23: Conserved currents do not see the gauge parameter
+J1 D J2 / i for conserved currents (k.J = 0) and for random ones:
+   gauge                 conserved      random
+  Landau,  xi = 0      +0.46428657   +0.31742271
+  Feynman, xi = 1      +0.46428657   +1.45135068
+  xi = 3               +0.46428657   +3.71920661
+  Coulomb gauge        +0.46428657
+  -J1.J2/k^2 = +0.46428657
+
+--- Example 8.24: The one-dimensional Casimir energy, recalled
+massless scalar between two points, L = 1: E(eps) - L/(2 pi eps^2) -> -pi/24 = -0.13089969
+  eps = 0.10: -0.13025625   -pi/24 + pi^3 eps^2/480 = -0.13025373   difference -2.5e-06
+  eps = 0.03: -0.13084158   -pi/24 + pi^3 eps^2/480 = -0.13084156   difference -2.0e-08
+  eps = 0.01: -0.13089323   -pi/24 + pi^3 eps^2/480 = -0.13089323   difference -2.5e-10
+
+--- Example 8.25: Counting modes between plates: no surface term
+modes with omega < Omega per unit area, a = 1, Omega = (M + 1/2) pi
+     M    EM: N - a Omega^3/(3pi^2)   Omega/24     scalar (Dirichlet): (N - bulk)/Omega^2   -1/(8pi)
+     10         1.374447              1.374447   -0.039157                         -0.039789
+    100        13.155419             13.155419   -0.039723                         -0.039789
+   1000       130.965144            130.965144   -0.039782                         -0.039789
+
+--- Example 8.26: The regulated in-plane integral f(n)
+a = 1, delta = 0.1: f(n) = (1/2pi) int_(n pi/a)^inf w^2 e^(-delta w) dw
+   n    closed form       quadrature        2D integral int d^2k/(2pi)^2 w e^(-delta w)
+   0   3.18309886e+02    3.18309886e+02    3.18309886e+02
+   1   3.17007805e+02    3.17007805e+02    3.17007805e+02
+   2   3.10032197e+02    3.10032197e+02    3.10032197e+02
+   5   2.51744031e+02    2.51744031e+02    2.51744031e+02
+
+--- Example 8.27: The Euler-Maclaurin ingredients
+a = 1, delta = 0.1:
+  f'(0) = < 1e-12    (no surface term)
+  f'''(0) = -9.869604   -pi^2/a^3 = -9.869604
+  f^(5)(0) = -5.844545   -6 pi^4 delta^2/a^5 = -5.844545
+  int_0^inf f(n) dn = 3039.6355   3a/(pi^2 delta^4) = 3039.6355
+  terms: -B4/4! f'''(0) = -0.01370778   -B6/6! f^(5)(0) = 1.9327e-04
+
+--- Example 8.28: The Casimir energy from the regulated mode sum
+Casimir energy per area between plates, a = 1: exact -pi^2/720 = -0.01370778
+  delta    finite part   minus exact   predicted pi^4 delta^2/5040
+  0.400  -0.01089929  2.808e-03     3.092e-03
+  0.200  -0.01295342  7.544e-04     7.731e-04
+  0.100  -0.01351570  1.921e-04     1.933e-04
+  0.050  -0.01365954  4.824e-05     4.832e-05
+  0.025  -0.01369571  1.207e-05     1.208e-05
+  Richardson from delta = 0.05, 0.025: -0.01370777
+  error / prediction at delta = 0.05: 0.9985
+  a = 2, delta = 0.05: -0.00171196   -pi^2/(720 x 8) = -0.00171347
+
+--- Example 8.29: The Casimir pressure in SI units
+hbar c = 3.161527e-26 J m
+a = 1 um: E/A = -0.4334 nJ/m^2; pressure -d(E/A)/da = -1.3001 mPa (attractive), |P| = pi^2 hbar c/(240 a^4) = 1.3001 mPa
+a = 100 nm: P = 13.00 Pa
+a = 10 nm:  P = 1.283 atm
+
+--- Example 8.30: Sphere against plate: the proximity-force approximation
+sphere of radius R = 10 cm above a plate; F = int 2 pi rho P(h(rho)) d rho, h = a + R - sqrt(R^2 - rho^2)
+    a        integrated force       2 pi R |E/A|(a)      ratio
+   0.5 um    2.178374e-09 N        2.178382e-09 N     0.999997
+   1.0 um    2.722961e-10 N        2.722977e-10 N     0.999994
+   3.0 um    1.008495e-11 N        1.008510e-11 N     0.999985
+
+--- Example 8.31: Where real metals stop being mirrors
+gold, plasma energy hbar omega_p = 9.0 eV: plasma wavelength 2 pi c/omega_p = 137.8 nm
+  a = 1000.00 nm: a / lambda_p =  7.259
+  a =  100.00 nm: a / lambda_p =  0.726
+  a =   10.64 nm: a / lambda_p =  0.077
+
+--- Exercise answers
+  8.3: alpha hbar c / 1 fm = 1.4400 MeV
+  8.13: 50 kW at 100 MHz: 7.546e+29 photons/s, hbar omega = 4.136e-07 eV
+  8.16: norms +0.0, +3.0
+  8.22: Landau gauge: max |k^mu D_mu nu| = < 1e-14
+  8.24: zeta(-3) = -B4/4 = 0.00833333;  -(pi^2/6) zeta(-3) = -0.01370778
+  8.26: delta = 0.1: observed 1.9209e-04, predicted 1.9327e-04
+  8.27: Richardson residual 1.86e-08
+  8.28: P = 1 atm at a = 10.64 nm
+  8.29: force on 1 cm^2 at 1 um: 1.300e-07 N
+  8.30: weight per area of 100 nm gold: 18.93 mPa;  Casimir/weight at 1 um = 0.0687
+
+Chapter 8 examples: 173 checks passed, 0 failed

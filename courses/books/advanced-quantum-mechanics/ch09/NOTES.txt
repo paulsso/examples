@@ -1,0 +1,3 @@
+progress: read brief, THEORY ch9, aqm ch9 funcs, theory_examples ch9. next: model chapter, QM book refs, then write ch09.py
+progress: 9.1, 9.2 written (9328 words, too long: trim later). examples renumbered: 9.16-9.26 final. writing 9.3 (2 sections), 9.4 (2 sections)
+DONE: final 12384 words, 26 ex, 21 exercises, 166 checks

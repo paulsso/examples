@@ -1,0 +1,203 @@
+Chapter 10: More QED Processes: Compton, Mott and Bhabha
+natural units, Dirac representation, u-bar u = 2m, CODATA 2022 constants
+
+--- Example 10.1: The Compton formula from the mass shell
+photon 662 keV, k = omega/m = 1.295502, theta = 90 deg
+omega' from 1/(1 + k(1 - cos theta)): 288.3901 keV
+omega' from p'^2 = m^2 (root finder):  288.3901 keV
+electron kinetic energy T = omega - omega' = 373.6099 keV
+
+--- Example 10.2: A shift fixed by the electron mass
+theta = 90 deg   omega [keV]    omega' [keV]   omega'/omega   lambda' - lambda [pm]
+                   17.48       16.9018      0.966924     2.426310
+                  662.00      288.3901      0.435635     2.426310
+                10000.00      486.1564      0.048616     2.426310
+lambda_c = h/(m_e c) = 2.426310 pm   (qft.compton_shift(pi/2) = 2.426310 pm)
+
+--- Example 10.3: Compton edges of cobalt-60
+line [keV]     k        backscattered omega' [keV]   Compton edge T_max [keV]
+   1173.2    2.2959            209.8                      963.4
+   1332.5    2.6076            214.4                     1118.1
+
+--- Example 10.4: Three electron lengths
+r_e = alpha/m_e           = 2.817940 fm
+lambda-bar_c = 1/m_e      = 386.1593 fm
+a_0 = 1/(alpha m_e)       = 52917.7 fm
+r_e / lambda-bar_c = 0.0072973526   lambda-bar_c / a_0 = 0.0072973526   alpha = 0.0072973526
+
+--- Example 10.5: The Thomson cross section
+sigma_T = (8 pi/3) r_e^2            = 0.665246 b
+sigma_T = 8 pi alpha^2/(3 m_e^2)    = 1708.477434 GeV^-2 = 0.665246 b
+
+--- Example 10.6: How much energy the photon keeps
+  k = omega/m    omega'/omega at 90 deg   at 180 deg   (Thomson: 1, 1)
+      0.001        0.999001              0.998004
+      0.100        0.909091              0.833333
+      1.000        0.500000              0.333333
+     10.000        0.090909              0.047619
+
+--- Example 10.7: The two propagator denominators
+k = 1.957, theta = 60 deg, m = 1: omega = 1.957000, omega' = 0.989133
+s-channel (p + k)^2 - m^2  = 3.914000   2 m omega  = 3.914000
+u-channel (p - k')^2 - m^2 = -1.978266   -2 m omega' = -1.978266
+p'^2 = 1.000000000000  (on shell)
+
+--- Example 10.8: The Ward identity diagram by diagram
+replace eps(k) by k; outgoing photon eps' = y-polarized; k = 1.957, theta = 60 deg
+  spins (s, s')   |s-channel|    |u-channel|    |sum|        |u'bar eps' u|
+    (0, 0)         0.703199      0.703199      < 1e-12      0.703199
+    (0, 1)         1.200519      1.200519      < 1e-12      1.200519
+    (1, 0)         1.200519      1.200519      < 1e-12      1.200519
+    (1, 1)         0.703199      0.703199      < 1e-12      0.703199
+
+--- Example 10.9: Transverse polarizations against -g
+k = 1.957, theta = 60 deg, sum over electron spins, |M|^2 / e^4 (not averaged)
+  both diagrams :  transverse sum 13.87146727   g_{mu a} g_{nu b} M^{mu nu} M^{a b}* 13.87146727
+  s-channel only:  transverse sum 15.78546727   g_{mu a} g_{nu b} M^{mu nu} M^{a b}* 10.22021210
+  Klein-Nishina 4 x 2(P + 1/P - sin^2 theta) = 13.87146727
+
+--- Example 10.10: Four routes to the spin-averaged |M|^2
+    k     theta   16 spinor amps   numerical traces   dot products   2(P + 1/P - sin^2)
+    0.001   60.0      2.50000050       2.50000050       2.50000050       2.50000050
+    1.957   60.0      3.46786682       3.46786682       3.46786682       3.46786682
+   50.000  150.0    188.12374900     188.12374900     188.12374900     188.12374900
+
+--- Example 10.11: Lab-frame phase space
+dsigma/dOmega / r_e^2 from |M|^2 and the numerical Jacobian |d(omega' + E')/d omega'|
+    k     theta   Jacobian (numeric)   m omega/(omega' E')   from |M|^2      klein_nishina_dcs
+   0.100   30.0     1.01205948          1.01205948          0.85210357      0.85210357
+   1.957   60.0     1.00540341          1.00540341          0.22147786      0.22147786
+  10.000  120.0     1.54216867          1.54216867          0.02990723      0.02990723
+
+--- Example 10.12: The angular distribution
+dsigma/dOmega / r_e^2;  photon in along theta = 0
+     k            0      30      60      90     120     150     180   back/forward
+    0.001    1.0000  0.8748  0.6244  0.4990  0.6231  0.8717  0.9960   0.9960
+    0.100    1.0000  0.8521  0.5680  0.4170  0.4800  0.6319  0.7060   0.7060
+    1.957    1.0000  0.5663  0.2215  0.1312  0.1110  0.1067  0.1060   0.1060
+   10.000    1.0000  0.2299  0.0752  0.0417  0.0299  0.0252  0.0239   0.0239
+  Thomson    1.0000  0.8750  0.6250  0.5000  0.6250  0.8750  1.0000
+
+--- Example 10.13: The total cross section: quadrature against closed form
+     k      quadrature    closed form   sigma/sigma_T
+     0.010   8.21427640    8.21427640    0.98050702
+     0.100   7.04837800    7.04837800    0.84133815
+     1.957   2.65975256    2.65975256    0.31748457
+    10.000   1.02842980    1.02842980    0.12275976
+  1000.000   0.02541606    0.02541606    0.00303382
+(the closed form and quadrature are in units of r_e^2; sigma_T = 8 pi/3 = 8.37758041)
+
+--- Example 10.14: The low-energy series
+     k      quadrature / sigma_T   series to k^4    1 - 2k
+    0.001      0.9980051867       0.9980051867    0.9980
+    0.010      0.9805070193       0.9805070269    0.9800
+    0.050      0.9115200276       0.9115417857    0.9000
+coefficient of k^3 from quadrature at k = 1e-3: -13.27  (series: -133/10 = -13.3)
+closed form at k = 1e-6 off by more than 1e-6: yes (cancellation in the 1/k^3 term)
+
+--- Example 10.15: The high-energy logarithm
+     k       sigma/sigma_T    (3/8k)(ln 2k + 1/2)    ratio
+        10    0.12275976       0.13108996          1.0679
+       100    0.02151062       0.02174369          1.0108
+      1000    0.00303382       0.00303784          1.0013
+     10000    0.00039007       0.00039013          1.0001
+
+--- Example 10.16: Gamma rays in water
+electrons per gram of water: 3.3428e+23
+  E [MeV]     k      sigma_KN [b]   mu/rho [cm^2/g]   half-value layer [cm]   Thomson HVL [cm]
+     0.1    0.1957     0.49275        0.16472               4.21              3.12
+     1.0    1.9570     0.21121        0.07060               9.82              3.12
+    10.0   19.5695     0.05099        0.01704              40.67              3.12
+
+--- Example 10.17: Fourier transform of a screened Coulomb potential
+V(r) = e^{-mu r}/(4 pi r);  V~(q) = (4 pi/q) int r sin(qr) V(r) dr  vs  1/(q^2 + mu^2)
+    mu       q     V~(q) by quadrature    1/(q^2 + mu^2)     1/q^2
+   1.000    1.0      0.5000000000         0.5000000000    1.0000000000
+   1.000    3.0      0.1000000000         0.1000000000    0.1111111111
+   0.100    1.0      0.9900990099         0.9900990099    1.0000000000
+   0.100    3.0      0.1109877913         0.1109877913    0.1111111111
+   0.001    1.0      0.9999990000         0.9999990000    1.0000000000
+   0.001    3.0      0.1111110988         0.1111110988    0.1111111111
+
+--- Example 10.18: Rutherford recovered
+p = 0.01 m_e, theta = 30.0: relativistic Rutherford / (alpha/4T)^2/sin^4 = 1.000050
+p = 0.01 m_e, theta = 90.0: relativistic Rutherford / (alpha/4T)^2/sin^4 = 1.000050
+gold, p = 1 GeV, 90 deg: Rutherford 0.33234179 GeV^-2/sr = 129.4070 ub/sr
+                         Mott       0.16617094 GeV^-2/sr = 64.7035 ub/sr
+
+--- Example 10.19: The Mott factor from spinors
+1/2 sum |u'bar gamma^0 u|^2 / (4E^2)  vs  1 - beta^2 sin^2(theta/2)
+  p = 0.000511 GeV, theta =  90.0:  0.75000000  vs  0.75000000
+  p = 1.000000 GeV, theta =  90.0:  0.50000013  vs  0.50000013
+  p = 1.000000 GeV, theta = 170.0:  0.00759638  vs  0.00759638
+gold at 1 GeV, 90 deg: |M|^2/(16 pi^2) from spinors = 0.16617094 GeV^-2; mott_dcs = 0.16617094
+
+--- Example 10.20: Helicity amplitudes
+|u'bar(h') gamma^0 u(+)|^2 / (4E^2), incoming helicity +, along z
+   p [GeV]   theta   no flip (h' = +)   cos^2(theta/2)   flip (h' = -)   (m/E)^2 sin^2(theta/2)
+   0.000511   90.0     5.000000e-01       5.000000e-01     2.500000e-01      2.500000e-01
+   1.000000   90.0     5.000000e-01       5.000000e-01     1.305599e-07      1.305599e-07
+   1.000000  180.0     0                  0                2.611199e-07      2.611199e-07
+
+--- Example 10.21: Bhabha kinematics
+sqrt(s) = 10 GeV, cos theta = 0.5: s = 100.000000, t = -25.000000, u = -74.999999 GeV^2
+s + t + u = 1.044480e-06 GeV^2 = 4 m_e^2 = 1.044480e-06
+
+--- Example 10.22: The Fermi sign from operator algebra
+<f| (b3^dag b1)(-d4^dag d2) |i> = -1   (t-channel operator string)
+<f| (b3^dag d4^dag)(d2 b1)  |i> = +1   (s-channel operator string)
+relative sign = -1
+
+--- Example 10.23: What the sign does to the cross section
+sqrt(s) = 10 GeV, cos theta = 0.5, (1/4) sum |M|^2 / e^4:
+  spinors, relative sign -1: 42.250000     relative sign +1: 60.250001
+  t-channel 50.0000 + s-channel 1.2500 + interference -9.0000 = 42.2500
+  wrong sign / right sign = 1.4260
+
+--- Example 10.24: The massless formula against spinors
+sqrt(s) = 10 GeV;  (1/4) sum |M|^2 / e^4
+  cos theta   spinors (m_e kept)   massless formula   t-channel   s-channel   interference
+    -0.80           4.089383           4.089383       2.4938     1.6400      -0.0444
+     0.00           9.000000           9.000000      10.0000     1.0000      -2.0000
+     0.50          42.250000          42.250000      50.0000     1.2500      -9.0000
+     0.90        1451.610015        1451.610000    1522.0000     1.8100     -72.2000
+     0.99      158411.961754      158411.960100   159202.0000     1.9801    -792.0200
+
+--- Example 10.25: Crossing: electron-muon scattering
+e- mu- -> e- mu- at sqrt(s) = 20 GeV, (1/4) sum |M|^2 / e^4
+  cos theta   spinors (masses kept)   2(s^2 + u^2)/t^2   e+e- -> mu+mu- formula with s <-> t
+    -0.50            3.777877              3.778175           3.778175
+     0.00           10.000447             10.000893          10.000893
+     0.50           50.002679             50.003573          50.003573
+
+--- Example 10.26: Bhabha against muon pairs
+sqrt(s) = 10 GeV;  dsigma/dOmega in nb/sr
+  theta [deg]   Bhabha        e+e- -> mu+mu-    ratio
+       5.0            57060        0.10328    5.5248e+05
+      10.0           3539.5        0.10211         34663
+      30.0           40.613       0.090716        447.69
+      90.0          0.46654       0.051837             9
+     150.0          0.20935       0.090716        2.3078
+
+--- Example 10.27: A small-angle luminometer
+sqrt(s) = 91.19 GeV, 30 < theta < 50 mrad (one side)
+  sigma, full tree-level QED integral: 89.0645 nb
+  sigma, (16 pi alpha^2/s)(1/theta_1^2 - 1/theta_2^2): 89.1285 nb
+  for comparison, QED sigma(e+e- -> mu+mu-) over all angles: 0.01044 nb
+
+--- Exercise answers
+10.1  Cs-137 Compton edge T_max = 477.7 keV
+10.2  backscatter peak at 662 keV: 184.3 keV; limit m/2 = 255.5 keV; at 10 MeV: 249.1 keV
+10.5  (m_e/m_p)^2 = 2.9661e-07; proton Thomson cross section = 1.9732e-07 b
+10.11 forward dsigma/dOmega / r_e^2 at k = 50: 1.000000
+10.12 KN at k = 1e-7, 60 deg: 0.62499994 (Thomson 0.625)
+10.13 sigma = sigma_T/2 at k = 0.6902, omega = 352.7 keV; quadrature there 0.50000000
+10.14 k = 0.01: 1 - 2k = 0.98, with 26k^2/5: 0.98052, exact 0.98051
+10.16 M(Au) = 183.47 GeV; E'/E at 1 GeV, 90 deg = 0.99458
+10.17 |q| = 1.4142 GeV = 7.17 fm^-1; 1/|q| = 0.1395 fm
+10.18 Mott factor at 180 deg, 1 GeV: 2.6112e-07 = (m/E)^2 = 2.6112e-07
+10.19 Mott/Rutherford, gold 1 GeV 90 deg: 0.50000013; at p = m_e: 0.7500
+10.24 Bhabha (1/4) sum |M|^2 at 90 deg = 9.0000 e^4; dsigma/dOmega at 10 GeV = 0.46654 nb/sr
+10.27 rate at L = 1e31 cm^-2 s^-1: 0.89 per second; per hour 3206
+
+Chapter 10 examples: 191 checks passed, 0 failed

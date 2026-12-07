@@ -1,0 +1,182 @@
+# Chapter 1 — Density Operators and the Structure of Quantum Theory
+## 1.1 States as Operators
+### 1.1.1 From State Vectors to Density Operators
+### 1.1.2 Measuring Mixedness: Purity and Entropy
+### 1.1.3 The Bloch Ball
+## 1.2 Mixtures, Ensembles and Their Ambiguity
+### 1.2.1 A Mixture Is Not a Superposition
+### 1.2.2 One Density Operator, Many Ensembles
+## 1.3 Composite Systems: Partial Trace, Schmidt and Purification
+### 1.3.1 The Partial Trace
+### 1.3.2 The Schmidt Decomposition
+### 1.3.3 Purification
+## 1.4 Measurement: Gleason, POVMs and Naimark
+### 1.4.1 Why the Trace Rule: Gleason's Theorem
+### 1.4.2 POVMs and the Trine
+### 1.4.3 Naimark Dilation and Information
+# Chapter 3 — Adding Angular Momenta: Clebsch–Gordan and Wigner–Eckart
+## 3.1 Two Bases for One Space
+### 3.1.1 The Product Space and the Total Angular Momentum
+### 3.1.2 Building Coupled States by Hand
+### 3.1.3 The Clebsch–Gordan Matrix
+## 3.2 Computing the Coefficients
+### 3.2.1 The Algorithm in `coupled_basis`
+### 3.2.2 Racah's Closed Form
+### 3.2.3 Wigner 3j Symbols
+## 3.3 Tensor Operators and the Wigner–Eckart Theorem
+### 3.3.1 Spherical Tensor Operators
+### 3.3.2 The Wigner–Eckart Theorem
+### 3.3.3 The Projection Theorem and the Landé Factor
+## 3.4 Where It Fails: Conventions
+### 3.4.1 Phases of the Coefficients
+### 3.4.2 Reduced Matrix Elements and Their Normalizations
+# Chapter 2 — Symmetries, Conservation Laws and Time Reversal
+## 2.1 Symmetry Operators and Wigner's Theorem
+### 2.1.1 What a Symmetry Is
+### 2.1.2 Generators: Translations and Rotations
+## 2.2 Conservation Laws and Parity
+### 2.2.1 Noether's Theorem in Quantum Mechanics
+### 2.2.2 Parity
+## 2.3 Time Reversal
+### 2.3.1 Why Time Reversal Is Antiunitary
+### 2.3.2 Time Reversal with Spin
+## 2.4 Kramers Degeneracy and Its Limits
+### 2.4.1 Kramers' Theorem
+### 2.4.2 Integer Spin: No Protection
+### 2.4.3 Where It Fails: Θ Is Not a Matrix
+# Chapter 4 — Time-Dependent Perturbation Theory and Fermi's Golden Rule
+## 4.1 The Interaction Picture and the Dyson Series
+### 4.1.1 Removing the Known Motion
+### 4.1.2 The Dyson Series and Time Ordering
+## 4.2 Harmonic Perturbations and the Two-Level Benchmark
+### 4.2.1 First-Order Amplitudes
+### 4.2.2 The Sinc-Squared Line
+### 4.2.3 First Order Against Rabi's Formula
+## 4.3 Fermi's Golden Rule
+### 4.3.1 From a Probability to a Rate
+### 4.3.2 A Level Decaying into a Ladder
+### 4.3.3 Where the Golden Rule Fails
+## 4.4 Sudden Changes and Spontaneous Emission
+### 4.4.1 The Sudden Limit
+### 4.4.2 Spontaneous Emission
+# Chapter 12 — Relativistic Quantum Mechanics: Klein–Gordon and Dirac
+## 12.1 The Klein–Gordon Equation
+### 12.1.1 Quantizing E² = p² + m²
+### 12.1.2 The Conserved Current and Its Sign
+### 12.1.3 Spin-0 Hydrogen
+## 12.2 The Dirac Equation
+### 12.2.1 Factoring the Square Root
+### 12.2.2 Free Particles
+### 12.2.3 Spin, Helicity and Total Angular Momentum
+## 12.3 The Non-Relativistic Limit: g = 2 and Hydrogen
+### 12.3.1 The Pauli Equation and g = 2
+### 12.3.2 Hydrogen from the Dirac Equation
+### 12.3.3 Heavy Ions and the Collapse at Zα = 1
+## 12.4 Where the One-Particle Picture Breaks
+### 12.4.1 The Klein Paradox
+### 12.4.2 Zitterbewegung
+### 12.4.3 From Wave Equation to Field
+# Chapter 5 — Adiabatic Evolution and Geometric Phases
+## 5.1 The Adiabatic Theorem
+### 5.1.1 Instantaneous Eigenstates and Their Phases
+### 5.1.2 The Adiabatic Condition
+## 5.2 Landau–Zener Transitions
+### 5.2.1 The Avoided Crossing as a Switch
+### 5.2.2 The Landau–Zener Formula
+## 5.3 Berry's Phase
+### 5.3.1 Connection, Curvature and Gauge
+### 5.3.2 The Discrete Berry Phase
+## 5.4 Cyclic Phases, Fluxes and Bands
+### 5.4.1 Cyclic Evolution Without Adiabaticity
+### 5.4.2 The Aharonov–Bohm Effect
+### 5.4.3 Chern Numbers of Bands
+# Chapter 6 — Scattering Theory in Three Dimensions
+## 6.1 The Scattering Problem
+### 6.1.1 Amplitude and Cross Section
+### 6.1.2 The Lippmann–Schwinger Equation
+## 6.2 The Born Approximation
+### 6.2.1 Scattering as a Fourier Transform
+### 6.2.2 Yukawa and Rutherford
+### 6.2.3 When Born Works
+## 6.3 Partial Waves
+### 6.3.1 Phase Shifts
+### 6.3.2 Unitarity and the Optical Theorem
+### 6.3.3 Low Energy and the Scattering Length
+## 6.4 The Hard Sphere and the Classical Limit
+### 6.4.1 Low Energy: Four Times the Geometric Area
+### 6.4.2 High Energy: Shadow and Diffraction
+# Chapter 7 — The WKB Approximation and Semiclassical Physics
+## 7.1 The Semiclassical Wave Function
+### 7.1.1 The Phase Expansion
+### 7.1.2 When the Approximation Holds
+## 7.2 Turning Points and Quantization
+### 7.2.1 The Airy Bridge
+### 7.2.2 The Quantization Rule
+### 7.2.3 Hard Walls, Exact Cases and Langer's Correction
+## 7.3 How Accurate Is Semiclassics?
+### 7.3.1 The Quartic Oscillator
+### 7.3.2 The Wave Function Against the Exact One
+## 7.4 Tunnelling
+### 7.4.1 Transmission Through a Barrier
+### 7.4.2 Gamow's Theory of Alpha Decay
+### 7.4.3 Tunnelling Splitting in a Double Well
+# Chapter 11 — Quantum Information: Qubits, Gates and Algorithms
+## 11.1 Qubits, Registers and Gates
+### 11.1.1 Qubits and Registers
+### 11.1.2 The Standard Gates
+### 11.1.3 Universality
+## 11.2 No Cloning and the Ebit
+### 11.2.1 The No-Cloning Theorem
+### 11.2.2 Bell States and the Ebit
+## 11.3 Teleportation and Superdense Coding
+### 11.3.1 Teleportation
+### 11.3.2 Superdense Coding
+## 11.4 Quantum Algorithms
+### 11.4.1 Deutsch–Jozsa
+### 11.4.2 Grover Search
+### 11.4.3 The Quantum Fourier Transform
+# Chapter 10 — Open Quantum Systems and Decoherence
+## 10.1 Quantum Channels
+### 10.1.1 From a Unitary on Two Systems to a Map on One
+### 10.1.2 Complete Positivity and the Choi Test
+## 10.2 The Lindblad Master Equation
+### 10.2.1 From Kraus Steps to a Generator
+### 10.2.2 The Superoperator and Its Exponential
+### 10.2.3 When a Generator Is Not Lindblad
+## 10.3 Relaxation, Dephasing and the Driven Atom
+### 10.3.1 Relaxation and Dephasing of a Qubit
+### 10.3.2 The Optical Bloch Equations
+## 10.4 Decoherence and the Quantum Zeno Effect
+### 10.4.1 A Cat in a Leaky Cavity
+### 10.4.2 The Quantum Zeno Effect
+# Chapter 8 — Path Integrals in Quantum Mechanics
+## 8.1 From the Propagator to a Sum over Paths
+### 8.1.1 The Propagator and the Free Kernel
+### 8.1.2 Slicing Time
+### 8.1.3 Every Path Contributes a Phase
+## 8.2 Quadratic Lagrangians: the Oscillator Exactly
+### 8.2.1 The Classical Path and the Fluctuation Factor
+### 8.2.2 Slicing the Oscillator
+### 8.2.3 Caustics and the Maslov Phase
+## 8.3 Imaginary Time and Statistical Mechanics
+### 8.3.1 Rotating to Imaginary Time
+### 8.3.2 The Transfer Matrix
+### 8.3.3 Ground States and Tunnelling from Long Imaginary Times
+## 8.4 Stationary Phase and the Limits of the Path Integral
+### 8.4.1 The Classical Limit
+### 8.4.2 Where the Path Integral Fails
+# Chapter 9 — Atomic Structure: Fine Structure, Zeeman and Hyperfine Effects
+## 9.1 The Fine Structure of Hydrogen
+### 9.1.1 A Hierarchy of Small Numbers
+### 9.1.2 The Relativistic Kinetic Energy and the Darwin Term
+### 9.1.3 Spin–Orbit Coupling and the j-Only Formula
+## 9.2 Atoms in a Magnetic Field
+### 9.2.1 The Anomalous Zeeman Effect
+### 9.2.2 Strong Fields: the Paschen–Back Effect
+### 9.2.3 Intermediate Fields: Exact Diagonalization
+## 9.3 Atoms in an Electric Field
+### 9.3.1 The Quadratic Stark Effect and the Polarizability
+### 9.3.2 The Linear Stark Effect of n = 2
+## 9.4 Hyperfine Structure and the Lamb Shift
+### 9.4.1 The Proton's Magnet and the 21 cm Line
+### 9.4.2 The Lamb Shift

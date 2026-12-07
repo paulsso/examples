@@ -1,0 +1,252 @@
+Chapter 6: the S-matrix, LSZ and cross sections (hbar = c = 1, GeV)
+
+--- Example 6.1: The time and length scales of a collision
+range of the pion-exchange force hbar/(m_pi c) = 1.4138 fm
+time to cross 2 ranges at v = c: 9.432e-24 s
+time to reach a detector 1 m away: 3.336e-09 s   ratio 3.54e+14
+
+--- Example 6.2: The invariant measure d3p/(2E)
+boost along z, rapidity 0.8, m = 1.0:  dp'_z/dp_z (finite difference) against E'/E
+     p_z       dp'_z/dp_z      E'/E
+   -2.00    0.55014283    0.55014283
+    0.00    1.33743495    1.33743495
+    0.50    1.72103830    1.72103830
+    3.00    2.17620027    2.17620027
+
+--- Example 6.3: The S-matrix of a pulsed two-level system
+g = 0.5, tau = 1.0, no detuning: pulse area theta = g tau sqrt(pi) = 0.886227
+  S (numerical) = [[0.632339+0.000000i, 0.000000-0.774691i],
+                   [0.000000-0.774691i, 0.632339+0.000000i]]
+  exact cos(theta) = 0.632339, sin(theta) = 0.774691
+  transition probability |S_21|^2 = 0.600147; first-order |T_21|^2 ~ theta^2 = 0.785398
+  max |S^dagger S - 1| < 1e-9; max |S - exp(-i theta sigma_x)| < 1e-9
+
+--- Example 6.4: Energy conservation from a long pulse
+first-order amplitude S_21 = -i g tau sqrt(pi) exp(-d^2 tau^2/4), g = 0.001:
+   tau    detuning d    S_21/(-i g) numerical    first order
+     1       0.0         1.772453               1.772454
+     1       2.0         0.652049               0.652049
+     4       0.5         2.608170               2.608197
+     4       1.0         0.129851               0.129854
+  as tau grows the line narrows and its area stays 2 pi:
+   tau    peak tau sqrt(pi)   FWHM 4 sqrt(ln 2)/tau   area
+      1        1.7725            3.3302          6.283185
+      4        7.0898            0.8326          6.283185
+     16       28.3593            0.2081          6.283185
+
+--- Example 6.5: The mass dimension of M
+  n legs   [<out|in>]   [delta^4]   [M] = 4 - n   tree-level example
+    3         -3          -4            1         phi^3: M = -g, [g] = 1
+    4         -4          -4            0         phi^4: M = -lambda, [lambda] = 0
+    5         -5          -4           -1         (none in phi^3 or phi^4 at tree level)
+    6         -6          -4           -2         phi^4, 2 -> 4: M ~ lambda^2/(p^2 - m^2)
+  dimension of sigma for 2 -> n_f and of Gamma for 1 -> n_f:
+    n_f = 2: [sigma] = -2, [Gamma] = 1
+    n_f = 3: [sigma] = -2, [Gamma] = 1
+    n_f = 4: [sigma] = -2, [Gamma] = 1
+
+--- Example 6.6: Unitarity: T dagger T = -i(T - T dagger)
+pulse of Example 6.3: T = (S - 1)/i
+  T_11 = +0.000000+0.367661i,  T_21 = -0.774691+0.000000i
+  2 Im T_11 = 0.735321;  |T_11|^2 + |T_21|^2 = 0.735321
+  max |T^dagger T + i(T - T^dagger)| < 1e-9
+
+--- Example 6.7: The optical theorem at order lambda^2
+phi^4, lambda = 1.0, m = 1.0 GeV: forward elastic amplitude at one loop
+  sqrt(s)    Im M (bubble, Feynman-parameter integral)   2 sqrt(s) |p| sigma_tot    beta/(32 pi)
+    2.5        0.00596831                              0.00596831            0.00596831
+    4.0        0.00861451                              0.00861451            0.00861451
+   10.0        0.00974621                              0.00974621            0.00974621
+
+--- Example 6.8: The free propagator has a pole of residue i
+one mode, omega = 1.0: G(k0) = int dt e^(i k0 t) G(t), G(t) = qft.mode_propagator(t, omega, eps)
+  eps = 0.05: numerical Fourier transform against i/(k0^2 - omega^2 + i eps)
+   k0       G(k0) numerical            closed form
+   0.50   +0.088496-1.327434i      +0.088496-1.327434i
+   0.90   +1.295337-4.922280i      +1.295337-4.922280i
+   1.00   +20.000000+0.000000i      +20.000000+0.000000i
+   1.10   +1.072961+4.506438i      +1.072961+4.506438i
+  (k0^2 - omega^2) G(k0) as eps -> 0:
+   k0       eps = 1e-2           eps = 1e-4           eps = 1e-6
+   0.90   -0.052486+0.997238i   -0.000526+1.000000i   -0.000005+1.000000i
+   0.99   -0.401202+0.798391i   -0.005025+0.999975i   -0.000050+1.000000i
+
+--- Example 6.9: A pole on top of a continuum
+spectral density: Z delta(mu^2 - m^2) + continuum from (3m)^2, m = 1.0, Z = 0.9
+  continuum weight int rho_c = 0.100000 (closed form 2c/27 = 0.100000);  Z + weight = 1.000000
+   p^2 - m^2     (p^2 - m^2) G(p^2)     continuum part of G
+   +1e+00       0.894891              -0.005109
+   +1e-01       0.899522              -0.004783
+   +1e-02       0.899952              -0.004753
+   +1e-04       0.900000              -0.004749
+   -1e-04       0.900000              -0.004749
+   -1e-02       0.900047              -0.004746
+
+--- Example 6.10: Only the infinite tail makes a pole
+F(p0) = int_0^inf dt e^(i(p0 - E)t - eps t) h(t), h(t) = 1 + 0.7 e^(-t/2.0) (a transient)
+   Delta = p0 - E     (Delta + i eps) F numerical      tail alone    transient alone
+   1e-01            +0.134610+1.026936i         +1.000000i     0.137279
+   1e-02            +0.013994+1.000294i         +1.000000i     0.013997
+   1e-03            +0.001400+1.000017i         +1.000000i     0.001400
+
+--- Example 6.11: LSZ at tree level: iM = -i lambda
+<phi(x1)..phi(x4) (phi^4)> at one vertex: 105 contractions -> 10 diagrams
+  fully connected: 1 diagram, 24 contractions, weight 1/S = 1
+  amplitude: (-i lambda/4!) x 24 = -i lambda x 1
+
+--- Example 6.12: Which order-lambda^2 diagrams contribute to M
+<phi(x1)..phi(x4) (phi^4)^2>: 10395 contractions -> 44 diagrams, 7 connected
+  1/S = 1/2   external-leg correction  e0-v0 e1-v0 e2-v0 e3-v1 v0-v1 v1-v1
+  1/S = 1/2   external-leg correction  e0-v0 e1-v0 e2-v1 e3-v0 v0-v1 v1-v1
+  1/S = 1/2   bubble (amputated)       e0-v0 e1-v0 e2-v1 e3-v1 v0-v1 v0-v1
+  1/S = 1/2   external-leg correction  e0-v0 e1-v1 e2-v0 e3-v0 v0-v1 v1-v1
+  1/S = 1/2   bubble (amputated)       e0-v0 e1-v1 e2-v0 e3-v1 v0-v1 v0-v1
+  1/S = 1/2   bubble (amputated)       e0-v0 e1-v1 e2-v1 e3-v0 v0-v1 v0-v1
+  1/S = 1/2   external-leg correction  e0-v0 e1-v1 e2-v1 e3-v1 v0-v0 v0-v1
+  amputated connected: 3 diagrams (s, t, u), 1728 contractions; leg corrections: 4
+
+--- Example 6.13: Pole mass and residue from a self-energy
+Lagrangian mass m0 = 1.0, self-energy Sigma(p^2) = 0.1 + (-0.05) p^2
+  pole (root of p^2 - m0^2 - Sigma) at p^2 = 1.047619: pole mass m = 1.023533
+  residue Z = 1/(1 - Sigma'(m^2)) = 0.952381
+  closed forms: m^2 = (m0^2 + s0)/(1 - s1) = 1.047619, Z = 1/(1 - s1) = 0.952381
+  at p^2 = 0.7: geometric series of insertions -2.739726, resummed 1/(p^2 - m0^2 - Sigma) = -2.739726
+
+--- Example 6.14: Squaring a delta function
+int d(omega) [sin(omega T/2)/(omega/2)]^2 = 2 pi T:  peak T^2, width ~ 2 pi/T
+     T      integral      2 pi T     peak
+       1     6.283185    6.283185          1
+      10    62.831853   62.831853        100
+     100   628.318531  628.318531      10000
+
+--- Example 6.15: The flux factor in four frames
+m_A = 1.0, m_B = 2.0, sqrt(s) = 10.0: invariant 4 sqrt((pA.pB)^2 - mA^2 mB^2) = 4|p_i| sqrt(s) = 189.831504
+  frame                              4 E_A E_B |v_A - v_B|    invariant form
+  CM                                   189.831504          189.831504
+  B at rest (lab)                      189.831504          189.831504
+  boost along beam, rapidity 0.7       189.831504          189.831504
+  boost along x, rapidity 0.7          238.270620          189.831504
+
+--- Example 6.16: A two-body decay width
+Phi -> chi1 chi2 through -mu Phi chi1 chi2, M = 1.0 GeV, mu = 0.1 GeV, |M|^2 = mu^2:
+   m(chi)    |p*|        Gamma (GeV)      Gamma/Gamma(0)   beta = sqrt(1 - 4m^2/M^2)
+   0.000    0.500000    1.989437e-04     1.000000         1.000000
+   0.300    0.400000    1.591549e-04     0.800000         0.800000
+   0.450    0.217945    8.671754e-05     0.435890         0.435890
+   0.499    0.031607    1.257601e-05     0.063214         0.063214
+  massless daughters: tau = hbar/Gamma = 3.3085e-21 s, c tau = 991.9 fm
+  moving with rapidity 1.0: gamma = 1.5431, Gamma_lab = Gamma/gamma = 1.289263e-04 GeV, decay length gamma beta c tau = 1165.7 fm
+
+--- Example 6.17: Two-body phase space from the Kallen function
+sqrt(s) = 10.0 GeV, m1 = 1.0, m2 = 3.0: lambda(s, m1^2, m2^2) = 8064.0 GeV^4
+  |p*| = sqrt(lambda)/(2 sqrt s) = 4.489989 GeV;  bisection on E1 + E2 = sqrt(s): 4.489989 GeV (agree to < 1e-12)
+  int dPi_2 = |p*|/(4 pi sqrt s) = 0.035730
+
+--- Example 6.18: Six-dimensional phase space by Monte Carlo
+two_body_phase_space_mc, 2e6 points, energy box half-width 1% of sqrt(s), seed 5:
+  pair rapidity 0.0: 0.03565 +- 0.00014  (-0.6 sigma, relative error 0.4%)
+  pair rapidity 1.0: 0.03567 +- 0.00013  (-0.5 sigma, relative error 0.4%)
+  invariant value |p*|/(4 pi sqrt s) = 0.03573
+
+--- Example 6.19: Thresholds and the massless limit
+equal masses m1 = m2 = 1 GeV: int dPi_2 = beta/(8 pi), beta = sqrt(1 - 4m^2/s)
+   sqrt(s)     int dPi_2      beta/(8 pi)   8 pi int dPi_2
+      2.01    0.0039640     0.0039640     0.099627
+      2.10    0.0121320     0.0121320     0.304911
+      3.00    0.0296568     0.0296568     0.745356
+     10.00    0.0389848     0.0389848     0.979796
+    100.00    0.0397808     0.0397808     0.999800
+   1000.00    0.0397887     0.0397887     0.999998
+  massless pair at any sqrt(s): 0.0397887 = 1/(8 pi) = 0.0397887
+
+--- Example 6.20: The phi^4 differential cross section
+phi^4, lambda = 1.0, sqrt(s) = 10.0 GeV, m = 0.5 GeV: |M|^2 = lambda^2 = 1.0
+  dsigma/dOmega = 1.58314e-05 GeV^-2 per sr;  lambda^2/(64 pi^2 s) = 1.58314e-05
+  = 6.1644 nb per sr, the same at every angle
+
+--- Example 6.21: From GeV^-2 to barns
+hbar c = 197.326980 MeV fm;  (hbar c)^2 = 0.0389379 GeV^2 fm^2
+1 fm^2 = 10 mb, so 1 GeV^-2 = 0.389379 mb = 389379.4 nb  (qft.GEV2_TO_MB = 0.389379)
+sigma = 9.94718e-05 GeV^-2 = 0.03873 ub = 38.73 nb
+for scale: sigma(e+e- -> mu+mu-) at sqrt(s) = 10 GeV = 4 pi alpha^2/(3s) = 0.869 nb
+
+--- Example 6.22: An inelastic reaction and the 1/v law
+a a -> b b with |M|^2 = 1, identical b (factor 1/2); sigma = |p_f|/(32 pi s |p_i|)
+  exothermic, m_a = 1, m_b = 0.5:
+     |p_i|        sigma (GeV^-2)    sigma v_rel     closed form
+     0.300     6.969988e-03      4.005623e-03    6.969988e-03
+     0.100     2.146474e-02      4.271642e-03    2.146474e-02
+     0.010     2.153557e-01      4.306898e-03    2.153557e-01
+     0.001     2.153628e+00      4.307253e-03    2.153628e+00
+  sigma v_rel -> sqrt(3)/2 / (64 pi) = 4.307257e-03 at threshold
+  endothermic, m_a = 1, m_b = 1.5 (threshold sqrt(s) = 3):
+   sqrt(s)    sigma (GeV^-2)    beta_f = sqrt(1 - 9/s)
+    3.001     3.824146e-05      0.025813
+    3.010     1.196533e-04      0.081446
+    3.100     3.413188e-04      0.251944
+    4.000     4.748305e-04      0.661438
+
+--- Example 6.23: Mandelstam invariants in a boosted frame
+0.5 + 1.5 -> 1.0 + 2.0 GeV at sqrt(s) = 7 GeV, theta = 0.8; event boosted along y, rapidity 0.6
+  CM frame  E1 = 3.357143: s = 49.000000, t = -6.333463, u = -35.166537, s + t + u = 7.500000 GeV^2
+  boosted   E1 = 3.979776: s = 49.000000, t = -6.333463, u = -35.166537, s + t + u = 7.500000 GeV^2
+
+--- Example 6.24: t and the scattering angle
+elastic, equal masses 0.5 GeV, sqrt(s) = 10.0 GeV, |p| = 4.974937 GeV
+   theta       t            -2p^2(1 - cos)     u           -2p^2(1 + cos)
+   0.000      +0.000000       +0.000000    -99.000000    -99.000000
+   1.571     -49.500000      -49.500000    -49.500000    -49.500000
+   3.142     -99.000000      -99.000000     +0.000000     +0.000000
+  physical region: -4p^2 = -99.000000 <= t <= 0;  4p^2 = s - 4m^2 = 99.000000
+  phi^4: dsigma/dt = |M|^2/(64 pi s |p|^2) = 2.009532e-06 GeV^-4;  x 4p^2 = 1.989437e-04 = 2 sigma
+
+--- Example 6.25: The phi^4 total cross section
+  m = 0.0: sigma = 9.94718e-05 GeV^-2 = 38.73 nb   (lambda^2/(32 pi s) = 9.94718e-05)
+  m = 0.5: sigma = 9.94718e-05 GeV^-2 = 38.73 nb   (lambda^2/(32 pi s) = 9.94718e-05)
+  m = 2.0: sigma = 9.94718e-05 GeV^-2 = 38.73 nb   (lambda^2/(32 pi s) = 9.94718e-05)
+
+--- Example 6.26: The 1/s fall of the phi^4 cross section
+lambda = 1, m = 0.5 GeV
+   sqrt(s) (GeV)    sigma (nb)        s x sigma (GeV^2 nb)
+        1.5            1721.43      3873.23
+       10.0            38.7323      3873.23
+      100.0           0.387323      3873.23
+     1000.0         0.00387323      3873.23
+  s sigma = (1 GeV^-2 in nb)/(32 pi) = 3873.23 GeV^2 nb
+
+--- Example 6.27: Forgetting the identical-particle factor
+phi^4, lambda = 1, sqrt(s) = 10 GeV: with the 1/2 38.73 nb; without it 77.46 nb (twice too large)
+
+--- Example 6.28: Particles against events
+phi phi -> phi phi by exchange of a scalar X (mass 2.0 GeV, coupling g = 1.0 GeV), massless phi, sqrt(s) = 10.0 GeV
+  |M|^2 at cos = 0.9, 0, -0.9: 1.227563e-02, 7.086441e-04, 1.227563e-02 GeV^-4
+  sigma (cross_section_2to2, with 1/2)    = 4.740193e-07 GeV^-2
+  sigma (1/2 int dsigma/dt dt)            = 4.740193e-07 GeV^-2
+  int over the sphere of dsigma/dOmega    = 9.480385e-07 GeV^-2 = 2.000000 sigma (particles)
+  int over the forward hemisphere         = 4.740193e-07 GeV^-2 = 1.000000 sigma (events)
+
+--- Exercise answers
+  6.1 hbar/(M_Z c) = 0.002164 fm = 2.164e-18 m
+  6.4 |S_21|^2/g^2 at tau = 4, d = 1: pi tau^2 e^(-d^2 tau^2/2) = 0.016862
+  6.5 d = 2: [phi] = 0, [lambda_4] = 2, [lambda_6] = 2
+  6.5 d = 3: [phi] = 0.5, [lambda_4] = 1, [lambda_6] = 0
+  6.5 d = 4: [phi] = 1, [lambda_4] = 0, [lambda_6] = -2
+  6.5 d = 6: [phi] = 2, [lambda_4] = -2, [lambda_6] = -6
+  6.7 at sqrt(s) = 2.01 GeV, m = 1: Im M = lambda^2 beta/(32 pi) = 0.000991
+  6.9 Z = 0.75 needs c = 27(1 - Z)/2 = 3.375
+  6.12 amputated connected contractions at order lambda^2: 3 x 576 = 1728, of 10395
+  6.13 Sigma = 0.1 + 0.2 (p^2 - 1)^2: pole at p^2 = 1.102084 (first order 1.1, second order 1.102)
+  6.15 fixed target, massless A of 100 GeV on m_B = 1 GeV: s = 201 GeV^2, sqrt(s) = 14.1774 GeV; flux 4 E_A m_B = 400 = 2(s - m_B^2) = 400
+  6.16 Gamma = mu^2/(32 pi M) = 9.9472e-05 GeV, tau = hbar/Gamma = 6.617e-21 s
+  6.18 MC error at n = 2e5 and 2e6: 0.00046, 0.00014; ratio 3.18 (sqrt(10) = 3.16)
+  6.19 1/(8 pi) = 0.0398
+  6.21 sigma = 1 nb at s = 3873 GeV^2, sqrt(s) = 62.2 GeV
+  6.22 sigma(|p_i| = 0.001)/sigma(|p_i| = 0.01) = 10.0003
+  6.23 |M|^2 = 1 + cos^2, distinguishable, massless, sqrt(s) = 10 GeV: sigma = 2.652582e-04 GeV^-2; 1/(12 pi s) = 2.652582e-04
+  6.24 200 random events: max |s + t + u - sum m^2|/s = 9.9e-15
+  6.26 lambda = 0.1, sqrt(s) = 100 GeV: sigma = 0.00387323 nb
+  6.28 identical-particle factor for n = 3: 1/6
+  6.29 isotropic phi^4: hemisphere fraction of int dsigma/dOmega = 0.5
+  6.30 distinguishable, lambda' = 1, sqrt(s) = 10 GeV: sigma = 1.989437e-04 GeV^-2 = 1/(16 pi s) = 1.989437e-04
+
+Chapter 6 examples: 164 checks passed, 0 failed

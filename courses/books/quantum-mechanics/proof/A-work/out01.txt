@@ -1,0 +1,191 @@
+
+--- Example 1.1: Counting the modes of a cavity
+  lattice points |n| <= R in Z^3 against the sphere volume (4 pi/3) R^3
+  R =  10: count     4169   (4 pi/3) R^3 =     4188.8   ratio 0.99528
+  R =  20: count    33401   (4 pi/3) R^3 =    33510.3   ratio 0.99674
+  R =  40: count   267761   (4 pi/3) R^3 =   268082.6   ratio 0.99880
+  R =  80: count  2143641   (4 pi/3) R^3 =  2144660.6   ratio 0.99952
+  1 mm cube, 500-501 THz: counted 233654048 modes; 8 pi nu^2 V dnu/c^3 = 233660830
+  g(500 THz) = 8 pi nu^2/c^3 = 2.3319e+05 modes per m^3 per Hz
+
+--- Example 1.2: Equipartition for a classical oscillator
+  1000000 oscillators sampled from the Boltzmann weight (k_B T = 1)
+  mean energy 1.0020 (equipartition: 1)   fraction with E > 3 k_B T: 0.0500 (e^-3 = 0.0498)
+  quadrature: int E e^-E dE / int e^-E dE = 1.0000000000
+  k_B T at 300 K = 25.852 meV; at 5772 K = 0.4974 eV
+
+--- Example 1.3: Rayleigh-Jeans in a room-temperature cavity
+  T = 300 K; Planck's total energy density a T^4 = 6.1282e-06 J/m^3
+  RJ energy below      1 THz: 1.2878e-09 J/m^3 =  0.0002101 x Planck total
+  RJ energy below     10 THz: 1.2878e-06 J/m^3 =     0.2101 x Planck total
+  RJ energy below    100 THz: 1.2878e-03 J/m^3 =      210.1 x Planck total
+  RJ energy below   1000 THz: 1.2878e+00 J/m^3 =  2.101e+05 x Planck total
+
+--- Example 1.4: Planck's mean energy by direct summation
+     x    sum_n n x e^{-nx}/sum_n e^{-nx}   x/(e^x - 1)    <n> = 1/(e^x - 1)
+   0.01   0.99500833                      0.99500833     99.5008
+      1   0.58197671                      0.58197671     0.581977
+     10   0.00045402                      0.00045402     4.5402e-05
+
+--- Example 1.5: Planck against Rayleigh-Jeans at the Sun's temperature
+  Rayleigh-Jeans/Planck at h nu/kT = 0.01, 1, 10: 1.00502, 1.71828, 2202.5
+  x = 10: Wien tail x e^-x over x/(e^x - 1) = 0.9999546 (1 - e^-10 = 0.9999546)
+
+--- Example 1.6: Where the classical energy overshoots
+  RJ energy up to h nu/kT = X exceeds Planck's total once X > 2.6908
+  peak of B_nu at x = 2.821439; Planck's own share below X = 2.6908: 0.3254
+  RJ energy below x = 10: 333.3, Planck's total: 6.4939 (ratio 51.3)
+
+--- Example 1.7: Two densities, one spectrum
+  T = 5772 K, lambda = 500 nm: B_lambda = 2.62385e+13 W m^-2 sr^-1 m^-1
+  B_nu(c/lambda) = 2.18806e-08 W m^-2 sr^-1 Hz^-1; B_nu c/lambda^2 = 2.62385e+13
+  400-700 nm: int B_lambda d lambda = 7.34011e+06, int B_nu d nu = 7.34011e+06 W m^-2 sr^-1
+  share of the total flux sigma T^4 in 400-700 nm: 0.3664
+
+--- Example 1.8: Wien's root and the displacement law
+  peak of B_lambda: x = 5(1 - e^-x)  ->  x = 4.9651142317
+  Wien constant b = hc/(x k_B) = 2.8977720 mm K
+  cosmic background T =  2.725 K: lambda_max = b/T =  1063.4026 um
+  human skin        T =    306 K: lambda_max = b/T =     9.4698 um
+  lamp filament     T =   2800 K: lambda_max = b/T =     1.0349 um
+  Sun               T =   5772 K: lambda_max = b/T =     0.5020 um
+
+--- Example 1.9: The Stefan-Boltzmann constant and the Sun
+  integral x^3/(e^x - 1) = 6.493939402267   (pi^4/15 = 6.493939402267)
+  sigma = 2 pi k^4 I/(h^3 c^2) = 5.670374e-08 W m^-2 K^-4
+  Sun: sigma T^4 = 6.2939e+07 W/m^2; 4 pi R^2 sigma T^4 with R = 6.957e8 m: 3.8280e+26 W
+
+--- Example 1.10: How long would a wave take to free an electron?
+  work function 2.28 eV = 3.6530e-19 J; intensity 1 mW/m^2 on an area 1e-19 m^2
+  power collected 1.0e-22 W; time to gather 2.28 eV: 3653 s = 61 min
+
+--- Example 1.11: Stopping voltages for a work function of 2.28 eV
+  hc = 1239.84198 eV nm; 400 nm photon: 3.0996 eV
+  work function 2.28 eV: V_s(400 nm) = 0.8196 V, V_s(250 nm) = 2.6794 V, V_s(550 nm) = 0.0 V (threshold 543.8 nm)
+
+--- Example 1.12: Millikan's line: h from the stopping voltages
+  7 wavelengths 200-500 nm, stopping voltages with 5 mV rms noise; straight-line fit V_s = a nu + c
+  phi (eV)   points   fitted h = e a (J s)   h/e (V s)      phi = -e c (eV)
+      2.28        7   6.6308e-34             4.1386e-15     2.279
+      3.00        5   6.6135e-34             4.1278e-15     2.988
+  exact: h = 6.6261e-34 J s, h/e = 4.1357e-15 V s; standard error of the last slope 0.2%
+
+--- Example 1.13: Photon energies across the spectrum
+  source                     wavelength       E = hc/lambda      h nu/(k_B T), 300 K
+  FM radio, 100 MHz          2.9979e+00 m     4.1357e-07 eV      1.600e-05
+  microwave oven, 2.45 GHz   1.2236e-01 m     1.0132e-05 eV      3.919e-04
+  CO2 laser                  1.0600e-05 m     1.1697e-01 eV      4.524e+00
+  HeNe laser                 6.3280e-07 m     1.9593e+00 eV      7.579e+01
+  violet                     4.0000e-07 m     3.0996e+00 eV      1.199e+02
+  UV lamp                    2.5000e-07 m     4.9594e+00 eV      1.918e+02
+  Cu K-alpha X-ray           1.5406e-10 m     8.0478e+03 eV      3.113e+05
+
+--- Example 1.14: Counting photons in a beam
+  HeNe 632.8 nm, P = 1e-03 W: 3.1856e+15 photons/s; mean spacing c/rate = 9.411e-08 m
+  HeNe 632.8 nm, P = 1e-15 W: 3.1856e+03 photons/s; mean spacing c/rate = 9.411e+04 m
+
+--- Example 1.15: Photon momentum, radiation pressure and the Compton wavelength
+  632.8 nm photon: p = h/lambda = 1.0471e-27 kg m/s;  E/c = 1.0471e-27
+  1 W beam: force when absorbed P/c = 3.3356e-09 N, when reflected 2P/c = 6.6713e-09 N
+  electron Compton wavelength h/(m_e c) = 2.4263102 pm
+  Compton shift at 90 deg on Cu K-alpha (0.15406 nm): 2.4263 pm = 1.57%
+
+--- Example 1.16: A baseball, a dust grain and an electron
+  baseball 0.145 kg at 40 m/s:      lambda = 1.142e-34 m
+  dust grain 1e-15 kg at 1 mm/s:    lambda = 6.626e-16 m
+  electron at 100 eV:               lambda = 1.2264e-10 m = 0.1226426 nm
+
+--- Example 1.17: The electron's wavelength in practical units
+  lambda = h/sqrt(2 m e V) = 1.2264260 nm / sqrt(K/eV)
+  K =      1 eV: lambda = 1.2264 nm
+  K =     10 eV: lambda = 0.3878 nm
+  K =     54 eV: lambda = 0.1669 nm
+  K =    100 eV: lambda = 0.1226 nm
+  K =   1000 eV: lambda = 0.0388 nm
+
+--- Example 1.18: When the electron is fast
+  electron, 100 eV: lambda = 0.1226426 nm (relativistic 0.1226366 nm)
+  fractional shortening 4.892019e-05; K/(4 mc^2) = 4.892378e-05
+  K =    100 keV: non-relativistic 3.8783 pm, relativistic 3.7014 pm
+  K =   1000 keV: non-relativistic 1.2264 pm, relativistic 0.8719 pm
+
+--- Example 1.19: Davisson and Germer's 54 eV electrons
+  Davisson-Germer, 54 eV: lambda = 0.1669 nm; first maximum at sin(theta) = lambda/d, d = 0.215 nm: theta = 50.9 deg
+  no first-order maximum unless lambda < d: K > (h/d)^2/(2m) = 32.54 eV
+
+--- Example 1.20: Atoms and molecules are waves too
+  helium-4 at its rms speed at 300 K (1367 m/s): lambda = 0.0729 nm
+  C60 (720 u) at 220 m/s: lambda = 2.52 pm, about 1/400 of its 1 nm diameter
+
+--- Example 1.21: Phase and group velocity of a matter wave
+  electron at 100 eV: v = 5.9310e+06 m/s, k = p/hbar = 5.1232e+10 1/m, omega = E/hbar = 1.5193e+17 1/s
+  phase velocity omega/k = 2.9655e+06 m/s = 0.5000 v; group velocity d omega/dk = 5.9310e+06 m/s = 1.0000 v
+  plane wave: (i hbar dpsi/dt) / (-(hbar^2/2m) d2psi/dx2) = 1.000000 -0.000000i
+
+--- Example 1.22: Fringe spacing for a HeNe laser
+  lambda = 632.8 nm, d = 0.25 mm, L = 1 m: fringe spacing lambda L/d = 2.5312 mm
+  angle between fringes lambda/d = 2.5312 mrad; Fraunhofer distance d^2/lambda = 0.0988 m
+
+--- Example 1.23: The computed pattern: sin theta against tan theta
+  maxima found in +-12 mm: 9 (m = -4 ... 4)
+  m = 1: L tan(asin(m lambda/d)) = 2.53121 mm   found 2.53120 mm   m lambda L/d = 2.53120 mm
+  m = 4: L tan(asin(m lambda/d)) = 10.12532 mm   found 10.12530 mm   m lambda L/d = 10.12480 mm
+  fringe spacing from the computed pattern: 2.5313 mm; lambda L/d = 2.5312 mm
+  excess of the mean spacing over lambda L/d: 0.13 um
+
+--- Example 1.24: Slits of finite width: the envelope
+  slit width w = 0.05 mm = d/5: height of bright fringe m (sinc^2(m w/d))
+  m = 0: y =  0.0000 mm   height 1.0000
+  m = 1: y =  2.5312 mm   height 0.8751
+  m = 2: y =  5.0625 mm   height 0.5728
+  m = 3: y =  7.5938 mm   height 0.2546
+  m = 4: y = 10.1253 mm   height 0.0547
+  m = 5: y = 12.6570 mm   height 0.0000
+  first zero of the envelope (sin theta = lambda/w) at y = 12.6570 mm
+
+--- Example 1.25: Building the pattern one particle at a time
+  share of the screen that is 'bright half': 0.475; exact share of hits there: 0.8183
+     N    hits in bright halves    share
+     50            43               0.8600
+    500           404               0.8080
+  20000         16337               0.8168
+
+--- Example 1.26: Amplitudes add, probabilities do not
+  point slits, amplitudes psi_1,2 = (1/2) exp(+-i pi d s/lambda), s = sin(theta)
+     s d/lambda   |psi_1|^2   |psi_2|^2   sum of separate   |psi_1 + psi_2|^2
+         0.00      0.2500      0.2500      0.5000            1.0000
+         0.25      0.2500      0.2500      0.5000            0.5000
+         0.50      0.2500      0.2500      0.5000            0.0000
+  average of |psi_1 + psi_2|^2 over one fringe: 0.500000 (sum of separate: 0.5)
+
+--- Example 1.27: Electrons one at a time
+  50 keV electron: lambda = 5.3553 pm, v = 0.4127 c = 1.2372e+08 m/s
+  at 1000 electrons/s the mean distance between electrons is 124 km
+
+--- Example 1.28: Two tests for quantum behaviour
+  thermal wavelength h/sqrt(2 pi m k_B T) at 300 K:
+  electrons in copper: 4.30 nm vs spacing 0.227 nm  (ratio 18.9)
+  nitrogen in air:     0.0190 nm vs spacing 3.44 nm  (ratio 0.0055)
+
+--- Exercise answers
+  ex1.2: modes in 1 L between 400 and 700 nm: 1.065e+17
+  ex1.5: x = 0.1: x/(e^x - 1) = 0.95083319, 1 - x/2 + x^2/12 = 0.95083333
+  ex1.6: (e^x - 1)/x = 1.1 at x = 0.1877; at 2.725 K nu = 10.66 GHz
+  ex1.7: Sun B_lambda peak 502.0 nm; B_nu peak x = 2.821439, nu = 339.3 THz, c/nu = 883 nm
+  ex1.8: sum 6/n^4 = 6.4939394023, pi^4/15 = 6.4939394023
+  ex1.9: 300 K: b/T = 9.659 um; B_nu peak 17.64 THz (c/nu = 17.0 um); RJ/Planck there 5.60
+  ex1.10: phi = 4.5 eV: threshold 275.5 nm, V_s(200 nm) = 1.699 V
+  ex1.12: nu_0 = phi/h = 551.3 THz for phi = 2.28 eV
+  ex1.13: 800 W at 2.45 GHz: 4.928e+26 photons/s, 10.13 ueV each
+  ex1.15: sail 100 m^2, 1361 W/m^2, reflecting: F = 0.908 mN
+  ex1.16: thermal neutron 0.0253 eV: lambda = 0.1798 nm
+  ex1.17: photon 100 eV: 12.40 nm; ratio to electron 101.1
+  ex1.18: lambda shortened by 1% at K = 20.75 keV (first-order estimate 20.44 keV)
+  ex1.19: 65 eV: lambda = 0.1521 nm, theta = 45.0 deg
+  ex1.20: photon of lambda = 0.1669 nm: 7.43 keV
+  ex1.21: 100 keV electron: v_g = 0.5482 c, v_p = 1.8241 c, v_p v_g/c^2 = 1.000000
+  ex1.22: 54 eV electrons, d = 1 um, L = 1 m: fringe spacing 166.8954 um
+  ex1.26: N for 5 sigma from the bright-half share: 37
+  ex1.27: 1 fW HeNe beam: mean number of photons in 1 m: 1.06e-05
+
+Chapter 1 examples: 175 checks passed, 0 failed

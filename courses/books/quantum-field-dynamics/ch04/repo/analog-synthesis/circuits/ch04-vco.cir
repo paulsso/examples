@@ -1,0 +1,45 @@
+* ============================================================================
+* ch04-vco.cir — Voltage-controlled oscillator (triangle / square)
+* ============================================================================
+* Topology: expo converter (ch03) sets capacitor charge current →
+* integrator ramps; Schmitt trigger resets / reverses → triangle.
+* Square = Schmitt output. Optional wave shaper for saw/sine.
+*
+*         Icharge (from expo)
+*              |
+*              v
+*   CV → expo → [integrator C] --+--> triangle buffer --> Tri Out
+*                                |
+*                           [Schmitt] --> Square Out
+*                                |
+*                           reset / direction
+*
+* Design targets (this course):
+*   f(CV=0) ≈ 100 Hz, 1 V/oct to ≥ 5 kHz
+*   Triangle ±5 V, square ±5 V, 50% duty
+*
+* Rails ±12 V, TL074 buffers, 2N3904 expo pair (or behavioral source).
+*
+* Transient: set CV, run .TRAN, measure zero-crossing period of triangle.
+* ============================================================================
+
+.TITLE ch04 VCO triangle-square 1V/oct
+
+VDD vdd 0 DC 12
+VSS vss 0 DC -12
+
+* Control voltage (set for each run: 0, 1, 2 V)
+VCV cv 0 DC 1
+
+* Behavioral frequency readout: V(fhz) = 100 * 2^CV  (matches ch03 law)
+* (A source from node 0 to node 0 would be a singular MNA row.)
+BFREQ fhz 0 V = 100 * (2 ** V(cv))
+* Fixed-frequency stand-ins at the CV=1 target (200 Hz, T = 5 ms):
+* true triangle (rise 2.4995 ms + 1 µs top + fall 2.4995 ms = 5 ms),
+* rising while the square is high — same phase as simulate.py.
+VTRI tri 0 PULSE(-5 5 0 2.4995m 2.4995m 1u 5m)
+VSQ  sq  0 PULSE(-5 5 0 1u 1u 2.5m 5m)
+
+.TRAN 1u 20m
+.PRINT TRAN V(tri) V(sq) V(cv) V(fhz)
+.END

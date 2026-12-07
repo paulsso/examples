@@ -1,0 +1,197 @@
+
+--- Example 1.1: A global phase drops out of the projector
+psi = (1, 1+i)/sqrt 3; rho_00 = 0.333333, rho_11 = 0.666667, rho_01 = 0.333333 -0.333333i
+multiply psi by exp(0.7i): max |rho' - rho| < 1e-14
+  <sigma_x>: <psi|s|psi> = +0.666667, Tr(rho s) = +0.666667
+  <sigma_y>: <psi|s|psi> = +0.666667, Tr(rho s) = +0.666667
+  <sigma_z>: <psi|s|psi> = -0.333333, Tr(rho s) = -0.333333
+
+--- Example 1.2: An ensemble average two ways
+ensemble {|0>: 0.5, |+>: 0.3, |+i>: 0.2}
+rho = [[0.750000, 0.150000-0.100000i], [0.150000+0.100000i, 0.250000]]
+  <sigma_x>: sum_k p_k <psi_k|s|psi_k> = 0.300000, Tr(rho s) = 0.300000
+  <sigma_y>: sum_k p_k <psi_k|s|psi_k> = 0.200000, Tr(rho s) = 0.200000
+  <sigma_z>: sum_k p_k <psi_k|s|psi_k> = 0.500000, Tr(rho s) = 0.500000
+
+--- Example 1.3: Which matrices are states?
+candidate                    Hermitian  trace     min eigenvalue  state?
+  Example 1.2                True       1.000000  +0.191779       True
+  [[0.5, 0.6], [0.6, 0.5]]   True       1.000000  -0.100000       False
+  [[0.5, 0.5], [-0.5, 0.5]]  False      1.000000  +0.500000       False
+  diag(0.6, 0.5)             True       1.100000  +0.500000       False
+pure test rho^2 = rho: Example 1.1 max |rho^2 - rho| < 1e-14, Example 1.2 max |rho^2 - rho| = 0.155000
+
+--- Example 1.4: Purity from pure to maximally mixed
+  I/2: purity 0.500000  (1/d = 0.500000)
+  I/3: purity 0.333333  (1/d = 0.333333)
+  I/4: purity 0.250000  (1/d = 0.250000)
+  random pure state, d = 4: Tr rho^2 = 1.000000, sum lambda^2 = 1.000000, sum |rho_ij|^2 = 1.000000
+  random mixed state, d = 4: Tr rho^2 = 0.418893, sum lambda^2 = 0.418893, sum |rho_ij|^2 = 0.418893
+
+--- Example 1.5: Von Neumann entropy in nats and bits
+  I/2: S = 0.693147 nats = 1.000000 bits  (ln d = 0.693147)
+  I/3: S = 1.098612 nats = 1.584963 bits  (ln d = 1.098612)
+  I/4: S = 1.386294 nats = 2.000000 bits  (ln d = 1.386294)
+  diag(0.9, 0.1): S = 0.325083 nats = 0.468996 bits
+  pure state of Example 1.1: S = 0.000000
+
+--- Example 1.6: A qubit with Bloch vector (0.3, 0, 0.4)
+|r| = 0.500000, purity 0.625000 = (1 + |r|^2)/2 = 0.625000
+eigenvalues [0.750000, 0.250000], S = 0.5623351 nats = 0.8112781 bits
+Bloch vector recovered: [0.300000, 0.000000, 0.400000]
+
+--- Example 1.7: Mixtures lie on chords
+  w    r = (1-w) z + w x          |r|        purity     eigenvalues
+  0.00 (0.000000, 0.000000, 1.000000)  1.000000   1.000000   [1.000000, 0.000000]
+  0.25 (0.250000, 0.000000, 0.750000)  0.790569   0.812500   [0.895285, 0.104715]
+  0.50 (0.500000, 0.000000, 0.500000)  0.707107   0.750000   [0.853553, 0.146447]
+  0.75 (0.750000, 0.000000, 0.250000)  0.790569   0.812500   [0.895285, 0.104715]
+  1.00 (1.000000, 0.000000, 0.000000)  1.000000   1.000000   [1.000000, 0.000000]
+
+--- Example 1.8: A mixture against a superposition
+                     <sigma_z>   P(+z)      <sigma_x>   P(+x)      rho_01     purity
+  mixture |0>,|1>    +0.000000   0.500000   +0.000000   0.500000   0.000000   0.500000
+  superposition |+>  +0.000000   0.500000   +1.000000   1.000000   0.500000   1.000000
+
+--- Example 1.9: Dephasing shrinks the coherence
+  lambda   rho_01     <sigma_x>   purity     S (nats)
+  1.0      0.500000   1.000000    1.000000   0.000000
+  0.6      0.300000   0.600000    0.680000   0.500402
+  0.2      0.100000   0.200000    0.520000   0.673012
+  0.0      0.000000   0.000000    0.500000   0.693147
+
+--- Example 1.10: Two ensembles, one density operator
+<a|b> = 0.500000; cross terms <0|.|1> of |a><a| and |b><b|: +0.433013, -0.433013
+Bloch vectors: |a> [0.866025, 0.000000, 0.500000], |b> [-0.866025, 0.000000, 0.500000], mixture [0.000000, 0.000000, 0.500000]
+ensemble 1 rho = diag[0.750000, 0.250000], ensemble 2 rho = diag[0.750000, 0.250000], max |rho1 - rho2| < 1e-14
+
+--- Example 1.11: Hughston-Jozsa-Wootters: ensembles from a unitary
+Hadamard: weights q = [0.500000, 0.500000], states [0.866025, 0.500000] and [0.866025, -0.500000]
+3x3 Fourier matrix: weights q = [0.333333, 0.333333, 0.333333]
+  phi_0: Bloch vector [0.866025, 0.000000, 0.500000], azimuth 0.0 deg
+  phi_1: Bloch vector [-0.433013, 0.750000, 0.500000], azimuth 120.0 deg
+  phi_2: Bloch vector [-0.433013, -0.750000, 0.500000], azimuth 240.0 deg
+three-member ensemble: max |rho - diag(3/4, 1/4)| < 1e-14
+
+--- Example 1.12: No measurement tells the ensembles apart
+1000 random observables, ensemble averages sum_k p_k <psi_k|A|psi_k>: largest spread between the three ensembles < 1e-14
+a random orthonormal-basis measurement: probabilities [0.743157, 0.256843], [0.743157, 0.256843], [0.743157, 0.256843]
+
+--- Example 1.13: The partial trace by its defining property
+random state on C^2 x C^3: rho_A is 2x2 with trace 1.000000, rho_B is 3x3 with trace 1.000000
+  |partial_trace - index sum sum_k rho_(ik),(jk)| < 1e-14
+  100 random X: max |Tr(rho_A X) - Tr(rho (X x I))| < 1e-14
+  both reduced states are density matrices: True
+
+--- Example 1.14: The singlet: a pure whole with mixed parts
+singlet: Tr rho^2 = 1.000000, S(rho) = 0.000000
+  rho_A = diag[0.500000, 0.500000], off-diagonal |.| < 1e-14; rho_B = diag[0.500000, 0.500000]
+  reduced purity 0.500000, S(rho_A) = 0.693147 nats = 1.000000 bit
+  Schmidt coefficients [0.70710678, 0.70710678]
+
+--- Example 1.15: What Bob does cannot change Alice's state
+cos(pi/8)|00> + sin(pi/8)|11>: rho_A = diag[0.853553, 0.146447], Bloch z = 0.707107
+  after a random unitary on B: max |change of rho_A| < 1e-14
+  Bob measures sigma_x, outcome +: probability 0.500000, Alice's state Bloch vector [0.707107, 0.000000, 0.707107], purity 1.000000
+  Bob measures sigma_x, outcome -: probability 0.500000, Alice's state Bloch vector [-0.707107, 0.000000, 0.707107], purity 1.000000
+  averaged over Bob's outcomes: max |rho_A - before| < 1e-14
+
+--- Example 1.16: The golden-ratio state (|00> + |01> + |10>)/sqrt 3
+rho_A = c c^dag = [[0.666667, 0.333333], [0.333333, 0.333333]]
+Schmidt coefficients [0.9341724, 0.3568221]; phi/sqrt 3 = 0.9341724, 1/(phi sqrt 3) = 0.3568221
+lambda = s^2 = [0.8726780, 0.1273220]; (3 +- sqrt 5)/6 = 0.8726780, 0.1273220
+S_E = 0.3812641 nats = 0.5500478 bit; S(rho_A) = 0.3812641 nats
+
+--- Example 1.17: Entanglement entropy from product to Bell state
+  theta      s_1        s_2        S_E (bits)
+  0pi/16    1.000000   0.000000   0.000000
+  1pi/16    0.980785   0.195090   0.233327
+  2pi/16    0.923880   0.382683   0.600876
+  3pi/16    0.831470   0.555570   0.891619
+  4pi/16    0.707107   0.707107   1.000000
+  20000 random two-qubit states (seed 6): mean S_E = 0.3329 +- 0.0013 nats; Page's formula 1/3 + 1/4 - 1/4 = 0.3333
+  fraction with S_E < 0.01 nats: 0.0080
+
+--- Example 1.18: The Werner state and the Peres test
+  p        purity     eigenvalues of rho_W           min eigenvalue of rho_W^T_B
+  0.000000 0.250000   [0.250000, 0.250000, 0.250000, 0.250000]   +0.250000
+  0.250000 0.296875   [0.437500, 0.187500, 0.187500, 0.187500]   +0.062500
+  0.333333 0.333333   [0.500000, 0.166667, 0.166667, 0.166667]   +0.000000
+  0.500000 0.437500   [0.625000, 0.125000, 0.125000, 0.125000]   -0.125000
+  1.000000 1.000000   [1.000000, 0.000000, 0.000000, 0.000000]   -0.500000
+  p = 1/2: rho_W^T_B eigenvalues [-0.125000, 0.375000, 0.375000, 0.375000]
+  at p = 1/3 - 1e-6 the minimum is +7.50e-07, at p = 1/3 + 1e-6 it is -7.50e-07
+
+--- Example 1.19: Purifying a mixed state
+  diag(3/4, 1/4): |Psi| = 1.000000, max |Tr_R |Psi><Psi| - rho| < 1e-14, S_E(Psi) = 0.5623351, S(rho) = 0.5623351 nats
+  Example 1.2: |Psi| = 1.000000, max |Tr_R |Psi><Psi| - rho| < 1e-14, S_E(Psi) = 0.4887927, S(rho) = 0.4887927 nats
+
+--- Example 1.20: Two purifications differ by a Hadamard on the ancilla
+Psi_1 = sqrt(3/4)|00> + sqrt(1/4)|11>, Psi_2 = (|a>|0> + |b>|1>)/sqrt 2
+  both reduce to diag(3/4, 1/4): True
+  ancilla unitary from M_2 = M_1 U^T: [[0.707107, 0.707107], [0.707107, -0.707107]]
+  |(I x H) Psi_1 - Psi_2| < 1e-14
+
+--- Example 1.21: The trace rule is additive; its square is not
+random qutrit rho, 1000 random orthonormal bases:
+  mu(P) = Tr(rho P): all values in [0.0735, 0.7232], max |sum over basis - 1| < 1e-14
+  mu(P) = Tr(rho P)^2: sum over a basis ranges from 0.3334 to 0.5646
+
+--- Example 1.22: A hidden-variable model of one qubit
+200000 hidden variables lambda, density (lambda.m)/pi on the hemisphere about m = z (seed 8)
+  angle   frequency of +   quantum (1 + cos)/2   frequency of + for -n
+    0     1.0000           1.0000                0.0000
+   60     0.7508           0.7500                0.2492
+   90     0.4997           0.5000                0.5003
+  120     0.2490           0.2500                0.7510
+  180     0.0000           0.0000                1.0000
+
+--- Example 1.23: The trine POVM
+max |sum E_k - I| < 1e-14
+  E_0: eigenvalues [0.000000, 0.666667], Bloch vector n_0 = [0.000000, 0.000000, 1.000000], E^2 = E? False
+  E_1: eigenvalues [0.000000, 0.666667], Bloch vector n_1 = [0.866025, 0.000000, -0.500000], E^2 = E? False
+  E_2: eigenvalues [0.000000, 0.666667], Bloch vector n_2 = [-0.866025, 0.000000, -0.500000], E^2 = E? False
+input |0>: p = [0.666667, 0.166667, 0.166667];  input I/2: p = [0.333333, 0.333333, 0.333333]
+
+--- Example 1.24: Three outcomes on the state |+>
+input |+> (r = x): p = [0.333333, 0.622008, 0.044658];  (1 + sin theta_k)/3 = [0.333333, 0.622008, 0.044658]
+input r = (0.3, 0, 0.4): p = [0.466667, 0.353269, 0.180064];  (1 + r.n_k)/3 = [0.466667, 0.353269, 0.180064]
+input r = (0, 0.8, 0): p = [0.333333, 0.333333, 0.333333];  (1 + r.n_k)/3 = [0.333333, 0.333333, 0.333333]
+
+--- Example 1.25: The anti-trine never fires on its own state
+  p(outcome k | state j)   trine POVM                  anti-trine POVM
+  state 0:                [0.666667, 0.166667, 0.166667]    [0.000000, 0.500000, 0.500000]
+  state 1:                [0.166667, 0.666667, 0.166667]    [0.500000, 0.000000, 0.500000]
+  state 2:                [0.166667, 0.166667, 0.666667]    [0.500000, 0.500000, 0.000000]
+
+--- Example 1.26: Naimark dilation of the trine
+V is 3x2: max |V^dag V - I| < 1e-14; U is 3x3: max |U^dag U - I| < 1e-14
+  row 0 of V (phase fixed): (+0.816497, +0.000000) = sqrt(2/3) <psi_0|
+  row 1 of V (phase fixed): (+0.408248, +0.707107) = sqrt(2/3) <psi_1|
+  row 2 of V (phase fixed): (-0.408248, +0.707107) = sqrt(2/3) <psi_2|
+  input |0>: POVM [0.666667, 0.166667, 0.166667], projective on U(psi, 0) [0.666667, 0.166667, 0.166667]
+  input |+>: POVM [0.333333, 0.622008, 0.044658], projective on U(psi, 0) [0.333333, 0.622008, 0.044658]
+
+--- Example 1.27: How much a measurement learns about the trine
+average state: max |rho_bar - I/2| < 1e-14, Holevo chi = S(rho_bar) = 1.0000000 bit
+  trine POVM:      I(X;Y) = 0.3333333 bit;  log2 3 - H(2/3, 1/6, 1/6) = 0.3333333
+  anti-trine POVM: I(X;Y) = 0.5849625 bit;  log2 3 - 1 = log2(3/2) = 0.5849625
+  best projective measurement (axes on a 1 deg x 5 deg grid): I = 0.459148 bit, axis at polar angle 0 deg (n_0);  1 - (2/3) h(1/4) = 0.459148
+
+--- Exercise answers
+1.2: eigenvalues [0.860555, 0.139445], purity 0.760000
+1.4: -ln 0.625 = 0.470004 <= S = 0.562335
+1.5: |r| = 1.039230, min eigenvalue -0.019615, state? False
+1.7: |rho_01|^2 = 0.032500 <= rho_00 rho_11 = 0.187500
+1.9: t = 0.866025, endpoints |r +- t y| = 1.000000, mixture Bloch vector [0.300000, 0.000000, 0.400000]
+1.10: weights [0.250000, 0.250000, 0.250000, 0.250000], azimuths [0.0, 90.0, 180.0, 270.0], rho = diag(3/4, 1/4): True
+1.12: lambda = 0.853553, 0.146447; S = 0.416496 nats = 0.600876 bits
+1.13: Schmidt coefficients [0.816497, 0.577350], S_E = 0.636514 nats
+1.14: purity 0.333333, S = 1.242453 nats
+1.15: (|00> + |11>)/sqrt 2 reduces to I/2: True, S_E = 1.000000 bit; purify(I/2) Schmidt [0.707107, 0.707107]
+1.16: |r| = 0.616441, rho_R = diag[0.191779, 0.808221], eigenvalues [0.808221, 0.191779]
+1.19: max |sum E_k - I| < 1e-14, p(|0>) = [0.500000, 0.166667, 0.166667, 0.166667], V is 4x2
+1.20: trine on |1>: [0.000000, 0.500000, 0.500000]
+1.22: chi({|0>, |+>}) = 0.600876 bit
+
+Chapter 1 examples: 270 checks passed, 0 failed

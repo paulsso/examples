@@ -1,0 +1,186 @@
+
+--- Example 9.1: Gauge covariance at a point
+e = sqrt(4 pi alpha) = 0.30282212
+max |D'psi' - e^(i lambda) D psi| over mu and components: < 1e-8
+max |d psi' - e^(i lambda) d psi|  (no gauge field):     0.757
+
+--- Example 9.2: The current of a plane wave
+p = (1.392839, 0.3, -0.4, 1.2),  m = 0.5
+  s = 0: u-bar gamma u = (+2.785678, +0.600000, -0.800000, +2.400000)
+         v-bar gamma v = (+2.785678, +0.600000, -0.800000, +2.400000)
+  s = 1: u-bar gamma u = (+2.785678, +0.600000, -0.800000, +2.400000)
+         v-bar gamma v = (+2.785678, +0.600000, -0.800000, +2.400000)
+2p = (+2.785678, +0.600000, -0.800000, +2.400000)
+
+--- Example 9.3: Which second-order terms contribute
+(H_e + H_mu)^2 has 4 ordered terms: H_exH_e, H_exH_mu, H_muxH_e, H_muxH_mu
+terms with one electron vertex and one muon vertex: 2
+weight 2/2! = 1
+
+--- Example 9.4: The fermion propagator inverts the Dirac operator
+p^2 = 0.4300, m^2 = 0.1600  (off shell)
+(pslash - m)(pslash + m) = 0.2700 x identity: max deviation < 1e-14
+(pslash - m) S_F(p) = i x identity: True
+
+--- Example 9.5: Fermion operators anticommute
+b1+ b2+ |0> = [0. 0. 0. 1.]
+b2+ b1+ |0> = [ 0.  0.  0. -1.]
+sum = 0.0   |b1+ b1+ |0>| = 0.0
+
+--- Example 9.6: The annihilating pair as a circularly polarized source
+  e- spin up, e+ spin up: v-bar gamma u / (2E) = (+0.000+0.000i, +1.000+0.000i, +0.000+1.000i, +0.000+0.000i)
+  e- spin dn, e+ spin dn: v-bar gamma u / (2E) = (+0.000+0.000i, -1.000+0.000i, +0.000+1.000i, +0.000+0.000i)
+  e- spin up, e+ spin dn: v-bar gamma u / (2E) = (+0.000+0.000i, +0.000+0.000i, +0.000+0.000i, +0.000+0.000i)
+|M|/e^2 for all spins up at theta = 0: 2.000000  (= 1 + cos 0)
+
+--- Example 9.7: Gauge independence of the amplitude
+max |q_mu v-bar gamma^mu u| over the 4 electron spin pairs: < 1e-12
+max change of M/e^2 between xi = 1 and xi = 0, 3:          < 1e-12
+
+--- Example 9.8: Kinematics in the centre-of-mass frame
+  p1 = (+0.250000, +0.000000, +0.000000, +0.249999)   p^2 = 2.611199e-07
+  p2 = (+0.250000, +0.000000, +0.000000, -0.249999)   p^2 = 2.611199e-07
+  p3 = (+0.250000, +0.216139, +0.000000, +0.067973)   p^2 = 1.116369e-02
+  p4 = (+0.250000, -0.216139, -0.000000, -0.067973)   p^2 = 1.116369e-02
+s = 0.250000  t = -0.079850  u = -0.147822  GeV^2
+s + t + u = 0.02232791 = 2 m_e^2 + 2 m_mu^2 = 0.02232791
+
+--- Example 9.9: Sixteen spin amplitudes at 20 GeV
+  e-  e+  |  mu- mu+:  up,up    up,dn    dn,up    dn,dn    (|M|^2/e^4)
+  up  up  |           1.8680   0.2256   0.2256   0.4010
+  up  dn  |           0.0000   0.0000   0.0000   0.0000
+  dn  up  |           0.0000   0.0000   0.0000   0.0000
+  dn  dn  |           0.4010   0.2256   0.2256   1.8680
+sum/4 = 1.36007145;  entries below 1e-6: 8
+after a boost along y (rapidity 0.7): sum/4 = 1.36007145;  up,up -> up,up entry = 1.5252
+
+--- Example 9.10: Completeness relations
+max |sum u u-bar - (pslash + m)| = < 1e-14
+max |sum v v-bar - (pslash - m)| = < 1e-14
+Tr sum u u-bar = 2.800000 = 4m
+
+--- Example 9.11: The trace theorems, with gamma^5
+Tr 1 = 4;  Tr g^m g^n = 4 g^mn: max error < 1e-14
+Tr of 3 gammas: max |.| < 1e-14;  Tr of 4 gammas vs 4(gg - gg + gg): max error < 1e-14
+Tr g^0 g^1 g^2 g^3 g^5 = +0-4i  = -4i eps^0123 with eps^0123 = +1
+all 256 Tr g^m g^n g^r g^s g^5 vs -4i eps^mnrs: max error < 1e-14
+
+--- Example 9.12: Two tensors and their contraction
+L_e^(mu nu): numerical trace vs 4[p2 p1 + p1 p2 - g(p1.p2 + m_e^2)]: max error < 1e-14
+L_mu^(mu nu): numerical trace vs closed form:                       max error < 1e-14
+L_e^(mu nu) L_mu,(mu nu) = 0.3131368073 GeV^4
+32[(p1.p3)(p2.p4) + (p1.p4)(p2.p3) + m_mu^2 p1.p2 + m_e^2 p3.p4 + 2 m_e^2 m_mu^2] = 0.3131368073
+
+--- Example 9.13: Three methods, one number
+  sqrt(s)  cos(th)   16 spinor amplitudes   numerical traces   dot-product formula
+     0.22   -0.70            1.96055655         1.96055655            1.96055655
+     0.50    0.30            1.25254723         1.25254723            1.25254723
+    20.00    0.60            1.36007145         1.36007145            1.36007145
+
+--- Example 9.14: The massless limit and its mass corrections
+20 GeV, cos 0.6:  exact 1.36007145   massless 2(t^2 + u^2)/s^2 1.359848   1 + cos^2 = 1.36
+r = 4 m_mu^2/s = 1.1164e-04
+exact - (1 + cos^2)          = 7.1449e-05;  r sin^2   = 7.1448e-05
+(1 + cos^2) - massless       = 1.5183e-04;  r(1 + cos^2) = 1.5183e-04
+exact - massless             = 2.2328e-04;  2r         = 2.2327e-04
+
+--- Example 9.15: The differential cross section at 20 GeV
+dsigma/dOmega(cos 0.6) = 4.526365e-08 GeV^-2/sr = 17.6247 pb/sr
+from |M|^2 |p_f| / (64 pi^2 s |p_i|) with |M|^2 = e^4(1 + cos^2): 17.6247 pb/sr
+forward / 90 degrees = 2.0000
+
+--- Example 9.16: The total cross section in nanobarns
+hbar c = 197.326980 MeV fm;  1 GeV^-2 = (hbar c)^2 = 0.389379 mb
+sigma * s = 86.8545 nb GeV^2 (4 pi alpha^2/3);  quad of 1 + cos^2: 86.8545
+sigma(sqrt s = 20 GeV) = 0.2171 nb
+
+--- Example 9.17: Helicity spinors are chirality eigenstates at high energy
+  spinor        chirality c   |gamma5 psi - c psi| / |psi|
+  u(e-, h=+)    +1            5.11e-05
+  u(e-, h=-)    -1            5.11e-05
+  v(e+, h=+)    -1            5.11e-05
+  v(e+, h=-)    +1            5.11e-05
+  u(mu-, h=+)   +1            1.06e-02
+  v(mu+, h=+)   -1            1.06e-02
+m/E for e: 5.11e-05;  for mu: 1.06e-02
+
+--- Example 9.18: Four helicity amplitudes
+  e- e+ -> mu- mu+     |M|^2/e^4
+  R  L  ->  R   L        2.560000
+  R  L  ->  L   R        0.160000
+  L  R  ->  R   L        0.160000
+  L  R  ->  L   R        2.560000
+nonzero: 4 of 16;  (1 + c)^2 = 2.56, (1 - c)^2 = 0.16;  sum/4 = 1.360000
+
+--- Example 9.19: Rotation functions d^1
+theta = 53.1301 deg (cos = 0.6)
+d^1_(1,1)  = 0.800000   (1 + cos)/2 = 0.800000
+d^1_(1,-1) = 0.200000   (1 - cos)/2 = 0.200000
+d^1_(1,0)  = -0.565685   -sin/sqrt2  = -0.565685
+(1 + c)^2 + (1 - c)^2 = 2.72 = 2(1 + c^2) = 2.72
+
+--- Example 9.20: No forward-backward asymmetry
+sqrt(s) = 0.5 GeV, masses kept, 16 spinor amplitudes, 20-point Gauss-Legendre per hemisphere
+forward 1.4524157520   backward 1.4524157520
+A_FB = below 1e-12 in magnitude
+
+--- Example 9.21: The threshold factor
+sqrt(s) = 0.25 GeV: beta = 0.534344
+sigma/sigma(m = 0) = beta(3 - beta^2)/2 = 0.725232
+sigma from 16 spinor amplitudes, integrated: 1007.834744 nb;  closed form: 1007.834744 nb
+
+--- Example 9.22: From isotropic to 1 + cos^2(theta)
+sqrt(s) = 0.25 GeV, cos 0.6, e-_R e+_L initial state, r = 4 m_mu^2/s = 0.714476
+  mu-_R mu+_L: |M|^2/e^4 = 2.560000   (1 + cos)^2 = 2.560000
+  mu-_L mu+_R: |M|^2/e^4 = 0.160000   (1 - cos)^2 = 0.160000
+  mu-_R mu+_R: |M|^2/e^4 = 0.457265   r sin^2 = 0.457265
+  mu-_L mu+_L: |M|^2/e^4 = 0.457265   r sin^2 = 0.457265
+  sqrt(s)    beta     forward/90deg   2/(1 + 4m^2/s)
+    0.215  0.1843        1.0173          1.0173
+    0.250  0.5343        1.1665          1.1665
+    0.500  0.9063        1.6969          1.6969
+   20.000  0.9999        1.9998          1.9998
+
+--- Example 9.23: Quark pairs at the Upsilon(4S)
+sigma(mu mu) at 10.58 GeV = 0.7759 nb
+  u qbar: N_c Q^2 = 4/3   sigma = 1.0346 nb
+  d qbar: N_c Q^2 = 1/3   sigma = 0.2586 nb
+  s qbar: N_c Q^2 = 1/3   sigma = 0.2586 nb
+  c qbar: N_c Q^2 = 4/3   sigma = 1.0346 nb
+  udsc continuum: 10/3 x sigma(mu mu) = 2.5864 nb  (no colour: 0.8621 nb)
+
+--- Example 9.24: The R staircase
+R = N_c sum Q_q^2:
+  uds    R = 2     = 2.0000   without colour: 2/3
+  udsc   R = 10/3  = 3.3333   without colour: 10/9
+  udscb  R = 11/3  = 3.6667   without colour: 11/9
+
+--- Example 9.25: The leading QCD correction
+  udscb  alpha_s = 0.18: R = 3.6667 x (1 + alpha_s/pi) = 3.8768
+  uds    alpha_s = 0.30: R = 2.0000 x (1 + alpha_s/pi) = 2.1910
+
+--- Example 9.26: What colour does to the hadron rate
+  sqrt(s) =  2.0 GeV (uds  ): sigma(hadrons) = 43.4272 nb   without colour 14.4757 nb
+  sqrt(s) = 10.0 GeV (udsc ): sigma(hadrons) = 2.8951 nb   without colour 0.9650 nb
+  sqrt(s) = 30.0 GeV (udscb): sigma(hadrons) = 0.3539 nb   without colour 0.1180 nb
+
+--- Example 9.27: The Z boson and the asymmetry
+G_F = 1.1663787e-05 GeV^-2, M_Z = 91.1876 GeV
+  sqrt(s)   s/(s - M_Z^2)   A_FB leading    A_FB full gamma+Z (sin^2 = 0.2312)
+   10.58        -0.01365        -0.0077        -0.0077
+   35.00        -0.17277        -0.0969        -0.0965
+   58.00        -0.67943        -0.3811        -0.3577
+Re 1/(s - M_Z^2 + i M_Z Gamma_Z) at s = M_Z^2: 0.0
+
+--- Exercise answers
+9.2: Coulomb energy at 1 Angstrom = -14.40 eV
+9.14: m_e^2/s at 20 GeV = 6.53e-10
+9.15: sigma(10.58 GeV) = 0.776 nb; pairs per ab^-1 = 7.76e+08
+9.16: 4 pi alpha^2/3 = 2.2306e-04 -> 86.85 nb GeV^2
+9.17: sqrt(s) for 1 nb = 9.320 GeV; for 1 fb = 9.32 TeV
+9.20: beta at 1.1 x 2 m_mu = 0.4166; fraction = 0.5887
+9.22: scalar pairs at high energy / mu pairs = 0.25
+9.23: R(udsc)(1 + 0.2/pi) = 3.546
+9.25: R(uds) with 4 colours = 8/3; x 1.09: 2.91; 3 colours x 1.09: 2.18
+
+Chapter 9 examples: 129 checks passed, 0 failed
