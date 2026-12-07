@@ -273,6 +273,9 @@ print(f"  amplitude: (-i lambda/4!) x {conn[0]['count']} = -i lambda x {Fraction
 CHECK(total == 105, "7!! = 105 contractions")
 CHECK(len(conn) == 1 and conn[0]["count"] == math.factorial(4), "4! ways to attach four legs")
 CHECK(conn[0]["weight"] == 1, "the 1/4! cancels: 1/S = 1")
+disc = [d for d in diags if not d["connected"]]
+CHECK(sum(1 for d in disc if d["vacuum_free"]) == 6, "six disconnected diagrams: a free line and a tadpole-corrected line")
+CHECK(sum(1 for d in disc if not d["vacuum_free"]) == 3, "three disconnected diagrams: two free lines and a vacuum bubble")
 
 example("6.12", "Which order-lambda^2 diagrams contribute to M")
 diags2 = qft.phi4_wick_diagrams(2, 4)

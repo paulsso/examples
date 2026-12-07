@@ -580,11 +580,12 @@ estimate = math.exp(-1.5 / lv) / math.sqrt(math.pi * n_star)
 terms = [abs(float(qft.phi4_zero_dim_coefficient(n))) * lv**n for n in range(1, 40)]
 print(f"smallest term at n* = {n_star}: {smallest:.3e}; large-order estimate e^(-3/(2 lam))/sqrt(pi n*) = {estimate:.3e}")
 print(f"  ratio {smallest / estimate:.4f};  neighbours: n = 14: {terms[13]:.3e}, n = 16: {terms[15]:.3e}")
-print(f"best partial sum S_(n*-1) = S_14: error {abs(best - zex):.2e};  S_15: error {abs(sums[15] - zex):.2e}")
+print(f"partial sum before the smallest term, S_(n*-1) = S_14: error {abs(best - zex):.2e};  S_15: error {abs(sums[15] - zex):.2e} (the best)")
 CHECK(n_star == 15 and n_star == round(1.5 / lv), "n* = 3/(2 lam) = 15")
 CHECK(min(terms) == terms[n_star - 1], "the module's n* is the argmin")
 CHECK_CLOSE(smallest / estimate, 1.0, 0.01, "smallest term against large-order estimate")
 CHECK(abs(best - zex) < smallest and abs(sums[15] - zex) < smallest, "truncation error below the smallest term")
+CHECK(abs(sums[15] - zex) < abs(best - zex), "S_15 is the best partial sum")
 
 example("5.28", "Strong coupling")
 print("  lam    Z(lam)        n*   smallest term   best |S_N - Z|   at N   relative")

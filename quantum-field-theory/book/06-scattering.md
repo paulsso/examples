@@ -6,7 +6,7 @@ Three steps lead there. The *S-matrix* is the overlap between an incoming state 
 
 After the chapter you will be able to compute a tree-level cross section or decay width from a Lagrangian and quote it in nanobarns or seconds, check the Lorentz invariance of phase space by Monte Carlo, use the Mandelstam invariants `s`, `t` and `u`, and avoid the commonest factor-of-two error of the subject, the one for identical particles. The running example is the quartic scalar theory of [Chapter 5](05-feynman-diagrams.md#511-the-free-part-and-the-interaction), whose single vertex gives `M = −λ` and `σ = λ²/(32πs)`. [Chapter 9](09-qed-tree-level.md) and [Chapter 10](10-compton-mott-bhabha.md) apply the same formulas to QED.
 
-Conventions: natural units `ħ = c = 1`, metric `(+, −, −, −)`, energies in GeV. Cross sections come out in GeV⁻², and `1 GeV⁻² = 0.3894 mb` converts them to barns (`1 b = 10⁻²⁸ m²`); `ħc = 197.327 MeV·fm` converts lengths. One-particle states are normalized as in Chapter 3, `⟨p|q⟩ = 2E_p(2π)³δ³(p − q)`. Only scalar particles appear, so there are no γ-matrices; spinors enter in Chapter 7. The program `book/examples/ch06.py` prints and checks every number quoted, using the course module `qft.py`, and the notebook `notebooks/ch06-scattering.ipynb` draws the figures described here in words.
+Conventions: natural units `ħ = c = 1`, metric `(+, −, −, −)`, energies in GeV. Cross sections come out in GeV⁻², and `1 GeV⁻² = 0.3894 mb` converts them to barns (`1 b = 10⁻²⁸ m²`); `ħc = 197.327 MeV·fm` converts lengths. One-particle states are normalized as in [Chapter 3](03-canonical-quantization.md#331-the-vacuum-and-one-particle-states), `⟨p|q⟩ = 2E_p(2π)³δ³(p − q)`. Only scalar particles appear, so there are no γ-matrices; spinors enter in [Chapter 7](07-dirac-field.md). The program `book/examples/ch06.py` prints and checks every number quoted, using the course module `qft.py`, and the notebook `notebooks/ch06-scattering.ipynb` draws the figures described here in words.
 
 ## 6.1 Asymptotic States and the S-Matrix
 
@@ -37,7 +37,7 @@ The collision lasts `10⁻²³` s; the flight to the detector lasts `3.5 × 10¹
 
 #### Labelling States by Free Momenta
 
-The asymptotic states are built from the free one-particle states `|p⟩ = √(2E_p) a_p†|0⟩` of Chapter 3. Their normalization `⟨p|q⟩ = 2E_p(2π)³δ³(p − q)` is Lorentz invariant because the measure `d³p/(2E_p)` is invariant, so `2E_pδ³(p − q)`, which integrates to one against it, is invariant too. One proof writes the measure as an integral over the mass shell,
+The asymptotic states are built from the free one-particle states `|p⟩ = √(2E_p) a_p†|0⟩` of [Chapter 3](03-canonical-quantization.md#331-the-vacuum-and-one-particle-states). Their normalization `⟨p|q⟩ = 2E_p(2π)³δ³(p − q)` is Lorentz invariant because the measure `d³p/(2E_p)` is invariant, so `2E_pδ³(p − q)`, which integrates to one against it, is invariant too. One proof writes the measure as an integral over the mass shell,
 
     d³p/(2E_p) = d⁴p δ(p² − m²) θ(p⁰),
 
@@ -185,7 +185,7 @@ A cubic coupling `g` has dimension 1 and gives `M = −g` with three legs; the q
 
 <details><summary>Answer</summary>
 
-`πτ²e^{−d²τ²/2} = 16πe^{−8} = 0.016862`, the square of the value 0.129851 in Example 6.4.
+`πτ²e^{−d²τ²/2} = 16πe^{−8} = 0.016862`, the square of the first-order value 0.129854 in Example 6.4.
 
 </details>
 
@@ -241,7 +241,7 @@ The tree amplitude `M = −λ` is real, yet `σ_tot ∝ λ²`. So the amplitude 
 
     M = −λ − λ²[V(s) + V(t) + V(u)],   V(p²) = −(1/32π²) ∫₀¹dx [C − log(m² − x(1 − x)p² − iε)],
 
-with `C` a divergent real constant that renormalization removes and that does not affect the imaginary part. For `p² < 4m²` the logarithm's argument is positive and `V` is real. For `s > 4m²` it is negative on an interval of `x` of length `β = √(1 − 4m²/s)`, where `log(−|a| − iε) = log|a| − iπ`. So `Im V(s) = −β/(32π)` and `Im M = λ²β/(32π)`, switching on at the threshold `√s = 2m`. The `iε` of Chapter 4, which picked the causal direction, here picks the sign.
+with `C` a divergent real constant that renormalization removes and that does not affect the imaginary part. For `p² < 4m²` the logarithm's argument is positive and `V` is real. For `s > 4m²` it is negative on an interval of `x` of length `β = √(1 − 4m²/s)`, where `log(−|a| − iε) = log|a| − iπ`. So `Im V(s) = −β/(32π)` and `Im M = λ²β/(32π)`, switching on at the threshold `√s = 2m`. The `iε` of [Chapter 4](04-propagators.md#433-feynmans-reading-and-the-vacuum), which picked the causal direction, here picks the sign.
 
 **Example 6.7** (The optical theorem at order lambda^2). Forward, `t = 0` and `u = 4m² − s < 0`, so only `V(s)` is complex. The program integrates the imaginary part of the logarithm numerically at `ε = 10⁻¹⁰` and compares with `2√s|p|σ_tot` from `qft.cross_section_2to2`:
 
@@ -284,7 +284,7 @@ The two-point function has a pole at the physical mass, and its residue measures
 
 #### The Free Propagator's Pole
 
-For the free field, Chapter 4 found
+For the free field, [§4.3.2](04-propagators.md#432-retarded-feynman-and-advanced) found
 
     D̃_F(p) = ∫d⁴x e^{ip·x} ⟨0|T φ(x)φ(0)|0⟩ = i/(p² − m² + iε),
 
@@ -295,7 +295,7 @@ w = np.sqrt(omega**2 - 1j * eps)
 return np.exp(-1j * w * np.abs(t)) / (2 * w)
 ```
 
-that is, `G(t) = e^{−iω′|t|}/(2ω′)` with `ω′ = √(ω² − iε)`. The small negative imaginary part of `ω′` damps `G(t)` at large `|t|`: the small friction of Chapter 4 that picks the causal direction.
+that is, `G(t) = e^{−iω′|t|}/(2ω′)` with `ω′ = √(ω² − iε)`. The small negative imaginary part of `ω′` damps `G(t)` at large `|t|`: the small friction of [Chapter 4](04-propagators.md#433-feynmans-reading-and-the-vacuum) that picks the causal direction.
 
 **Example 6.8** (The free propagator has a pole of residue i). The program Fourier transforms `G(t)` by quadrature at `ε = 0.05`, where the damping is fast enough, and compares with `i/(k₀² − ω² + iε)`; then it shows `(k₀² − ω²)G̃` as `ε → 0`:
 
@@ -408,7 +408,7 @@ At first order in quartic theory, the four-point correlator is `⟨0|T φ(x₁)�
   amplitude: (-i lambda/4!) x 24 = -i lambda x 1
 ```
 
-Of the `7!! = 105` contractions, `4! = 24` attach the four external points to the four legs, and they cancel the `1/4!` exactly. The nine other diagrams are disconnected: some external points join directly, with no vertex, and belong to the `1` of `S = 1 + iT`. So `iM = −iλ`, and the `4!` in `λ/4!` is there to make it so.
+Of the `7!! = 105` contractions, `4! = 24` attach the four external points to the four legs, and they cancel the `1/4!` exactly. The nine other diagrams are disconnected: in six, two external points join directly while the other two pass through a tadpole on the vertex, a correction to one particle's propagation; in three, the external points pair off and the vertex forms a vacuum bubble. None of them is scattering, and none contributes to `M`. So `iM = −iλ`, and the `4!` in `λ/4!` is there to make it so.
 
 #### Exercises
 
@@ -713,7 +713,7 @@ At `√s = 2.01` GeV the phase space is a tenth of its limit, at 10 GeV 98 %. Fo
 
 <details><summary>Answer</summary>
 
-`√10 = 3.16`, since the error of a mean falls as `1/√n`. The program finds 0.00046 and 0.00014, ratio 3.18.
+`√10 = 3.16`, since the error of a mean falls as `1/√n`. The program finds 0.00046 and 0.00014, a ratio of 3.18 from the unrounded errors.
 
 </details>
 
@@ -809,7 +809,7 @@ a a -> b b with |M|^2 = 1, identical b (factor 1/2); sigma = |p_f|/(32 pi s |p_i
     4.000     4.748305e-04      0.661438
 ```
 
-Exothermic: `σ` grows tenfold per tenfold drop in `|p_i|`, while `σv_rel = |p_f|/(16πsE_a)`, with `v_rel = 2|p_i|/E_a`, settles at `(√3/2)/(64π) = 4.307 × 10⁻³`. Endothermic: `σ` rises from zero with `β_f`. The threshold laws of potential scattering (the advanced quantum mechanics book, §6.3.3) show the same two behaviours.
+Exothermic: `σ` grows tenfold per tenfold drop in `|p_i|`, while `σv_rel = |p_f|/(16πsE_a)`, with `v_rel = 2|p_i|/E_a`, settles at `(√3/2)/(64π) = 4.307 × 10⁻³`. Endothermic: `σ` rises from zero with `β_f`. Potential scattering has its own threshold laws (the advanced quantum mechanics book, §6.3.3): there the elastic cross section tends to the constant `4πa²`.
 
 #### Exercises
 
@@ -825,7 +825,7 @@ Exothermic: `σ` grows tenfold per tenfold drop in `|p_i|`, while `σv_rel = |p_
 
 <details><summary>Answer</summary>
 
-About 10, since `σ ∝ 1/|p_i|`. The program gives 10.0003: between the two momenta `s` changes by `1.0 × 10⁻⁴` and `|p_f|` by `−0.7 × 10⁻⁴`, relative, and the two nearly cancel.
+About 10, since `σ ∝ 1/|p_i|`. The program gives 10.0003: between the two momenta `s` changes by `1.0 × 10⁻⁴` and `|p_f|` by `0.7 × 10⁻⁴`, relative, in the same direction; since `σ ∝ |p_f|/s` the two nearly cancel.
 
 </details>
 
@@ -882,7 +882,7 @@ both negative, `−4p² ≤ t ≤ 0`: momentum transfer is spacelike. Since `dΩ
 
     dσ/dt = (π/(|p_i||p_f|)) dσ/dΩ = |M|² / (64π s |p_i|²),
 
-a form built from invariants. The same function `M(s, t, u)` also describes the *crossed* processes: moving particle 2 to the final state as its antiparticle exchanges the roles of `s` and `t`, because a Feynman diagram does not know which external lines are incoming. In quartic theory `M = −λ` in every channel; an exchange amplitude has a pole in each, as in Example 6.29, and [§10.4.2](10-compton-mott-bhabha.md#1042-the-squared-amplitude-and-crossing) obtains Bhabha scattering from `e⁺e⁻ → μ⁺μ⁻` by crossing.
+a form built from invariants. The same function `M(s, t, u)` also describes the *crossed* processes: exchanging an incoming particle 2 with an outgoing particle 3, each replaced by its antiparticle (`p₂ ↔ −p₃`), exchanges the roles of `s` and `t`, because a Feynman diagram does not know which external lines are incoming. In quartic theory `M = −λ` in every channel; an exchange amplitude has a pole in each, as in Example 6.29, and [§10.4.2](10-compton-mott-bhabha.md#1042-the-squared-amplitude-and-crossing) obtains Bhabha scattering from `e⁺e⁻ → μ⁺μ⁻` by crossing.
 
 **Example 6.24** (t and the scattering angle). Elastic events from `qft.qed_cm_kinematics(10, 0.5, 0.5, θ)` at three angles, then the quartic `dσ/dt` integrated over the physical range:
 
@@ -909,9 +909,9 @@ where in the non-relativistic limit the energy transfer vanishes and `t = −|q|
 
     Ṽ(q) = −M/(4m₁m₂) = −(g₁g₂/(4m₁m₂)) · 1/(|q|² + M_X²).
 
-The factor `4m₁m₂` is the relativistic normalization `2m` of each heavy particle's state. Transforming back, `V(r) = −(g₁g₂/(4m₁m₂)) e^{−M_X r}/(4πr)`: an attractive Yukawa potential whose range is the Compton wavelength of the exchanged particle, as [Chapter 1](01-why-fields.md#112-compton-wavelengths-and-cross-sections) anticipated. With dimensionless couplings `g₁ = 2m₁g` and `g₂ = 2m₂g`, as for the Yukawa coupling of a scalar to fermions, it is the `−g²e^{−Mr}/(4πr)` quoted there. Scalar exchange between like particles always attracts, whereas vector exchange, as by the photon, repels like charges (Peskin and Schroeder 1995, Section 4.7).
+The factor `4m₁m₂` is the relativistic normalization `2m` of each heavy particle's state. Transforming back, `V(r) = −(g₁g₂/(4m₁m₂)) e^{−M_X r}/(4πr)`: an attractive Yukawa potential whose range is the Compton wavelength of the exchanged particle, as [Chapter 1](01-why-fields.md#112-compton-wavelengths-and-cross-sections) anticipated. With dimensionless couplings `g₁ = 2m₁g` and `g₂ = 2m₂g`, as for the Yukawa coupling of a scalar to fermions, it is the `−g²e^{−Mr}/(4πr)` quoted there. Scalar exchange between like particles always attracts, whereas vector exchange, as by the photon, repels like charges (Peskin and Schroeder 1995, Sections 4.7 and 4.8).
 
-**Example 6.25** (The Yukawa potential from t-channel exchange). The Fourier integral of `1/(q² + M²)` converges only conditionally, so the program splits off `1/q²`, whose transform is exactly `1/(4πr)`, and transforms the remainder `−M²/(q²(q² + M²))` with the module's `radial_fourier_3d`, the Gauss–Legendre routine of [§1.3.2](01-why-fields.md#132-causality-in-quantum-theory):
+**Example 6.25** (The Yukawa potential from t-channel exchange). The Fourier integral of `1/(q² + M²)` converges only conditionally, so the program splits off `1/q²`, whose transform is exactly `1/(4πr)`, and transforms the remainder `−M²/(q²(q² + M²))` with the module's `radial_fourier_3d`, the Gauss–Legendre routine of [§1.4.2](01-why-fields.md#142-a-particle-outside-its-light-cone):
 
 ```text
 --- Example 6.25: The Yukawa potential from t-channel exchange

@@ -225,7 +225,7 @@ Two covariant derivatives do not commute:
 
     [D_μ, D_ν]ψ = ie(∂_μA_ν − ∂_νA_μ)ψ = ieF_{μν}ψ,
 
-since the second derivatives of `ψ`, the `A_μA_ν` terms and the cross terms all cancel. The field strength is the **curvature** of the connection. Carry a phase around a small parallelogram spanned by `dx^μ` and `dx^ν`: by Stokes's theorem it returns multiplied by `exp(−ieF_{μν}dx^μdx^ν)`, as a vector carried around a small loop on a sphere returns rotated by the curvature enclosed. The Aharonov–Bohm phase of the advanced quantum mechanics book, §5.4.2, is the large-loop version.
+since the second derivatives of `ψ`, the `A_μA_ν` terms and the cross terms all cancel. The field strength is the **curvature** of the connection. Carry a phase around a small parallelogram spanned by two small displacements `a^μ` and `b^ν`: by Stokes's theorem it returns multiplied by `exp(−ieF_{μν}a^μb^ν)`, as a vector carried around a small loop on a sphere returns rotated by the curvature enclosed. The Aharonov–Bohm phase of the advanced quantum mechanics book, §5.4.2, is the large-loop version.
 
 **Example 8.7** (The covariant derivative transforms like the field). The program takes `ψ(x) = u(p)e^{−ip·x}(1 + 0.3 sin(x − z))` with `u(p)` from `dirac_spinor_u`, a non-uniform `A_μ(x)` and `α(x) = 0.7 sin(t + 2x) + 0.4yz`, and computes the derivatives before and after the transformation by finite differences:
 
@@ -254,7 +254,7 @@ Together,
 
     ℒ_QED = ψ̄(iγ^μD_μ − m)ψ − ¼F_{μν}F^{μν} = ψ̄(i∂̸ − m)ψ − eψ̄γ^μψA_μ − ¼F_{μν}F^{μν},
 
-invariant under `ψ → e^{iα(x)}ψ`, `A_μ → A_μ − ∂_μα/e`. Comparing with `−J^μA_μ` gives the current `J^μ = eψ̄γ^μψ`, `e` times the Noether current of the global phase symmetry ([§2.3.3](02-classical-fields.md#233-the-u1-charge-of-the-complex-field) derived the scalar analogue `i(φ*∂^μφ − φ∂^μφ*)`). Local phase invariance fixes the coupling completely: one constant `e`, one interaction term with three fields at a point, which [§9.1.2](09-qed-tree-level.md#912-from-wicks-theorem-to-feynman-rules) turns into the vertex `−ieγ^μ`. "Minimal" means that gauge-invariant terms of higher dimension, such as the Pauli term `ψ̄σ^{μν}ψF_{μν}`, are not added by hand.
+invariant under `ψ → e^{iα(x)}ψ`, `A_μ → A_μ − ∂_μα/e`. Comparing with `−J^μA_μ` gives the current `J^μ = eψ̄γ^μψ`, `e` times the Noether current of the global phase symmetry, taken with the sign convention of [§2.3.1](02-classical-fields.md#231-symmetries-and-conserved-currents), where the rotation is `e^{−iα}` and [§2.3.3](02-classical-fields.md#233-the-u1-charge-of-the-complex-field) derived the scalar analogue `i(φ*∂^μφ − φ∂^μφ*)`. Local phase invariance fixes the coupling completely: one constant `e`, one interaction term with three fields at a point, which [§9.1.2](09-qed-tree-level.md#912-from-wicks-theorem-to-feynman-rules) turns into the vertex `−ieγ^μ`. "Minimal" means that gauge-invariant terms of higher dimension, such as the Pauli term `ψ̄σ^{μν}ψF_{μν}`, are not added by hand.
 
 **Example 8.9** (The current of a Dirac plane wave). For `ψ = u(p)e^{−ip·x}` with `ūu = 2m`, the Gordon identity gives `ūγ^μu = 2p^μ`. The program checks it for `p = (0.3, −0.2, 0.6)`, `m = 1`, with `dirac_spinor_u`, `dirac_bar` and `dirac_gamma_matrices`:
 
@@ -291,7 +291,7 @@ The direct way to quantize a theory with a redundancy is to remove the redundanc
 
 ### 8.2.1 Coulomb Gauge and Transverse Photons
 
-Any potential can be brought to Coulomb gauge: if `∇·A ≠ 0`, a gauge transformation with `∇²λ = −∇·A` removes the divergence.
+Any potential can be brought to Coulomb gauge: if `∇·A ≠ 0`, a gauge transformation with `∇²λ = ∇·A` removes the divergence.
 
 #### The Instantaneous Coulomb Potential
 
@@ -1009,8 +1009,8 @@ At 1 μm the ideal formula is a good first approximation; at 10.64 nm the gap is
 - M. D. Schwartz, *Quantum Field Theory and the Standard Model*, Cambridge University Press, 2014.
 - S. Weinberg, *The Quantum Theory of Fields*, Vol. I, Cambridge University Press, 1995.
 - F. Mandl and G. Shaw, *Quantum Field Theory*, 2nd ed., Wiley, 2010.
-- S. N. Gupta, *Theory of longitudinal photons in quantum electrodynamics*, Proc. Phys. Soc. A 63, 681, 1950.
-- K. Bleuler, *Eine neue Methode zur Behandlung der longitudinalen und skalaren Photonen*, Helv. Phys. Acta 23, 567, 1950.
-- H. B. G. Casimir, *On the attraction between two perfectly conducting plates*, Proc. K. Ned. Akad. Wet. 51, 793–795, 1948.
-- S. K. Lamoreaux, *Demonstration of the Casimir force in the 0.6 to 6 μm range*, Phys. Rev. Lett. 78, 5, 1997.
-- G. Bressi, G. Carugno, R. Onofrio and G. Ruoso, *Measurement of the Casimir force between parallel metallic surfaces*, Phys. Rev. Lett. 88, 041804, 2002.
+- S. N. Gupta, *Theory of longitudinal photons in quantum electrodynamics*, Proceedings of the Physical Society A, 1950.
+- K. Bleuler, *Eine neue Methode zur Behandlung der longitudinalen und skalaren Photonen*, Helvetica Physica Acta, 1950.
+- H. B. G. Casimir, *On the attraction between two perfectly conducting plates*, Proceedings of the Koninklijke Nederlandse Akademie van Wetenschappen, 1948.
+- S. K. Lamoreaux, *Demonstration of the Casimir force in the 0.6 to 6 μm range*, Physical Review Letters, 1997.
+- G. Bressi, G. Carugno, R. Onofrio and G. Ruoso, *Measurement of the Casimir force between parallel metallic surfaces*, Physical Review Letters, 2002.

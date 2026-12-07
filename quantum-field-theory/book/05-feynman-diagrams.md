@@ -186,7 +186,7 @@ For real `T` the excited terms oscillate forever. Let `T` run to infinity slight
 
     |Ω⟩ = lim_{T→∞(1−iε)} e^{−iHT}|0⟩ / (e^{−iE_ΩT}⟨Ω|0⟩).
 
-The `iε` is a small friction that damps everything except the slowest-decaying component, the ground state, and it is the same `iε` that picked the Feynman contour in [§4.3.2](04-propagators.md#432-retarded-feynman-and-advanced). Since `H₀|0⟩ = 0`, `e^{−iHT}|0⟩ = e^{−iHT}e^{iH₀T}|0⟩ = U(0, −T)|0⟩`: the projection is interaction-picture evolution from the far past (Gell-Mann and Low 1951). It needs only `⟨Ω|0⟩ ≠ 0`.
+The `iε` is a small friction that damps everything except the slowest-decaying component, the ground state, and it is the same `iε` that picked the Feynman contour in [§4.3.2](04-propagators.md#432-retarded-feynman-and-advanced). Since `H₀|0⟩ = E₀|0⟩` (zero for the normal-ordered field Hamiltonian, `ω/2` for the one-mode laboratory below), `e^{−iHT}|0⟩ = e^{−iE₀T}e^{−iHT}e^{iH₀T}|0⟩ = e^{−iE₀T}U(0, −T)|0⟩`: the projection is interaction-picture evolution from the far past (Gell-Mann and Low 1951). It needs only `⟨Ω|0⟩ ≠ 0`.
 
 **Example 5.5** (Imaginary time projects onto the interacting vacuum). Rotating fully, `T = −iτ`, makes the factors pure decays `e^{−Hτ}`, as in the imaginary-time path integral of the advanced quantum mechanics book, §8.3. The program applies `e^{−Hτ}` to `|0⟩` for the anharmonic mode with `λ = 1` and measures what is not yet `|Ω⟩`:
 
@@ -207,9 +207,9 @@ The free vacuum already overlaps the true one by 99.87 %. The rest dies by `e^{2
 
 For `x⁰ > y⁰`, write the Heisenberg fields as `φ(x) = U(0, x⁰)φ_I(x)U(x⁰, 0)` and insert the projection for `|Ω⟩` and `⟨Ω|`. With `U(t₁, t₂)U(t₂, t₃) = U(t₁, t₃)`,
 
-    ⟨Ω|φ(x)φ(y)|Ω⟩ = ⟨0|U(T, x⁰) φ_I(x) U(x⁰, y⁰) φ_I(y) U(y⁰, −T)|0⟩ / (|⟨Ω|0⟩|² e^{−iE_Ω·2T}).
+    ⟨Ω|φ(x)φ(y)|Ω⟩ = ⟨0|U(T, x⁰) φ_I(x) U(x⁰, y⁰) φ_I(y) U(y⁰, −T)|0⟩ / (|⟨Ω|0⟩|² e^{−i(E_Ω − E₀)·2T}).
 
-The operators stand in time order. The same projection applied to `⟨Ω|Ω⟩ = 1` gives `|⟨Ω|0⟩|²e^{−iE_Ω·2T} = ⟨0|U(T, −T)|0⟩`, which replaces the unknown denominator. Each `U` is a time-ordered exponential and the intervals are already in order, so the numerator is one time-ordered product. For any number of fields,
+The operators stand in time order. The same projection applied to `⟨Ω|Ω⟩ = 1` gives `|⟨Ω|0⟩|²e^{−i(E_Ω − E₀)·2T} = ⟨0|U(T, −T)|0⟩`, which replaces the unknown denominator. Each `U` is a time-ordered exponential and the intervals are already in order, so the numerator is one time-ordered product. For any number of fields,
 
     ⟨Ω|T φ(x₁)…φ(x_k)|Ω⟩ = ⟨0|T φ_I(x₁)…φ_I(x_k) exp(−i∫d⁴z ℋ_I(z))|0⟩ / ⟨0|T exp(−i∫d⁴z ℋ_I(z))|0⟩,
 
@@ -933,7 +933,7 @@ The terms `|c_n|λⁿ ≈ (2λ/3)ⁿn!/(√2πn)` shrink while their ratio `2nλ
 --- Example 5.27: The smallest term
 smallest term at n* = 15: 4.425e-08; large-order estimate e^(-3/(2 lam))/sqrt(pi n*) = 4.456e-08
   ratio 0.9931;  neighbours: n = 14: 4.737e-08, n = 16: 4.429e-08
-best partial sum S_(n*-1) = S_14: error 2.25e-08;  S_15: error 2.18e-08
+partial sum before the smallest term, S_(n*-1) = S_14: error 2.25e-08;  S_15: error 2.18e-08 (the best)
 ```
 
 The smallest term is within 0.7 % of the estimate. The bottom of the V is flat, and the partial sums on both sides of the smallest term are good to about half of it. That is guaranteed: the partial sums of `e^{−u}` for `u ≥ 0` lie alternately above and below it, and integrating against the positive Gaussian weight carries this over to `Z`, so each error is smaller than the next term (Exercise 5.24).
