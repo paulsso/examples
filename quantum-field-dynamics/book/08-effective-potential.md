@@ -58,7 +58,7 @@ For constant `φ` each `φ(xᵢ)` comes out of the integral, and the remaining i
 
     V_eff(φ) = Σₙ (1/n!) Γ⁽ⁿ⁾(0, …, 0) φⁿ.
 
-So `V_eff` is the generating function of the 1PI vertices at zero momentum: the sum of all 1PI graphs, each external leg carrying zero momentum and a factor `φ`. Coleman and Weinberg computed their potential this way; [§8.1.2](#812-the-one-loop-potential) does the sum in one line.
+So `V_eff` is the generating function of the 1PI vertices at zero momentum: apart from the free term `½m²φ²`, it is *minus* the sum of all 1PI graphs with vertices `−λ` (the sign of [§3.3.2](03-generating-functional.md#332-one-particle-irreducibility)), each external leg carrying zero momentum and a factor `φ`. Coleman and Weinberg computed their potential this way; [§8.1.2](#812-the-one-loop-potential) does the sum in one line.
 
 The coefficient of `φ²` is `½Γ⁽²⁾(0)`, half the zero-momentum inverse propagator, and that of `φ⁴` is the zero-momentum four-point vertex divided by `4!`. A function of one variable thus encodes an infinite tower of Green's functions, all at zero momentum; the momentum dependence lives in the derivative terms of `Γ`.
 
@@ -179,11 +179,11 @@ lam = 1, m0 = 1: ring with three mass insertions, I3 = int d^4k/(2pi)^4 (k^2+m0^
   closed form 15 lam^3/(32 pi^2 m0^2) = 0.04749430
 ```
 
-The ring integral (`loop_integral_radial`, by quadrature) and the derivative of the MS-bar formula agree with the closed form. The MS-bar formula was obtained by throwing away poles; what was thrown away cannot touch the finite vertices.
+The ring integral (`loop_integral_radial`) and the MS-bar derivative agree with the closed form. The MS-bar formula was obtained by throwing away poles; what was thrown away cannot touch the finite vertices.
 
 #### MS-bar and the Constant c
 
-Now regulate `V₁` dimensionally, in `d = 4 − 2ε`. It is easiest to differentiate first. Since `d/dm² ln(k² + m²) = 1/(k² + m²)`,
+Now regulate `V₁` dimensionally, in `d = 4 − 2ε` as in [Chapter 4](04-loops-regularization.md#422-dimensional-regularization), not the `d = 4 − ε` of [Chapters 5](05-phi4-renormalization.md) to [7](07-critical-phenomena.md). It is easiest to differentiate first. Since `d/dm² ln(k² + m²) = 1/(k² + m²)`,
 
     dV₁/dm² = ½ ∫ d^dk/(2π)^d 1/(k² + m²) = ½ Γ(1 − d/2) (m²)^{d/2−1}/(4π)^{d/2},
 
@@ -234,7 +234,7 @@ with `c = 3/2` for scalars and fermions and `c = 5/6` for gauge bosons. Ghosts i
   limit (m^2/32 pi^2)(ln m^2 - 1/3) = 0.00227855;  slope of cw_one_loop(c = 5/6) = 0.00227855
 ```
 
-The vector's constant differs from the scalar's only because dimensional regularization counts polarizations in `d` dimensions: an `ε × (1/ε)` effect, a finite piece left behind by a regulator as it is removed, of the kind Chapter 11 meets as the anomaly.
+The vector's constant differs from the scalar's only because dimensional regularization counts polarizations in `d` dimensions: an `ε × (1/ε)` effect, a finite piece left behind by a regulator as it is removed, of the kind [Chapter 11](11-anomalies-instantons.md#111-the-axial-anomaly) meets as the anomaly.
 
 #### Exercises
 
@@ -371,7 +371,7 @@ The model is the Abelian Higgs model of the quantum field theory book, §12.3.1,
 
 #### The Model and Its Field-Dependent Masses
 
-A complex scalar `Φ` of charge `e` couples to the photon through `|D_μΦ|²`, `D_μ = ∂_μ + ieA_μ`. Write `Φ = (φ₁ + iφ₂)/√2` and `φ² = φ₁² + φ₂²`. The tree potential is `λφ⁴/4!` with no `φ²` term: the theory is classically scale invariant.
+A complex scalar `Φ` of charge `e` couples to the photon through `|D_μΦ|²`, `D_μ = ∂_μ + ieA_μ` (the sign of `e` is irrelevant here; only `e²` enters). Write `Φ = (φ₁ + iφ₂)/√2` and `φ² = φ₁² + φ₂²`. The tree potential is `λφ⁴/4!` with no `φ²` term: the theory is classically scale invariant.
 
 In a constant background `φ`, the term `e²A_μA^μ|Φ|² = ½e²φ²A²` is a photon mass term, so the photon has the field-dependent mass
 
@@ -449,7 +449,7 @@ V(phi)/v^4 at phi/v = 0.5, 1, 1.5, and B x^4 (ln x^2 - 1/2)
   B x^4 (ln x^2 - 1/2):                  -4.708487e-06  -1.996926e-05  +6.286659e-05
 ```
 
-A larger `λ` gives a smaller `v`, because a larger tree term needs a more negative logarithm to be balanced. The depth of the well, `V(v) = −Bv⁴/2`, is set by `e` and `v` alone. The notebook plots the three curves on top of each other.
+A larger `λ` gives a smaller `v`, because a larger tree term needs a more negative logarithm to be balanced. The depth of the well, `V(v) = −Bv⁴/2`, is set by `e` and `v` alone.
 
 #### Exercises
 
@@ -502,7 +502,7 @@ Why so light? The scalar mass is the curvature of a potential whose depth comes 
   0.6000    1.0                     1.6667   1.367837e-02    1.367836e-02
 ```
 
-The numerical ratio matches `3e²/(8π²)` to `10⁻⁶` relative, the accuracy of the finite-difference `V''`, for every `e` and both values of `λ`, while `v` changes. The notebook plots the ratio against `e` over a wider range.
+The numerical ratio matches `3e²/(8π²)` to `10⁻⁶` relative, the accuracy of the finite-difference `V''`, for every `e` and both values of `λ`, while `v` changes.
 
 #### Tree Against Loop
 
@@ -754,21 +754,21 @@ a finite source, independent of `N`, and the weight in the right well is `(1 + �
 
     Γ(φ_c) − Γ(0) → ½(1 + φ_c) ln(1 + φ_c) + ½(1 − φ_c) ln(1 − φ_c),
 
-the entropy of mixing two species in proportions `(1 ± φ_c)/2`. As `N → ∞`, `Γ/N` becomes the convex hull of `s`: `s` outside the wells, flat at `−¼` between them. This is the Maxwell construction. Water boiling at fixed pressure does not pass through homogeneous states of intermediate density; it is a mixture of liquid and vapour, and its free energy against the average density is the straight line between the phases.
+the entropy lost by fixing the proportions at `(1 ± φ_c)/2` instead of ½ : ½, `ln 2 − S_mix`, with `S_mix` the entropy of mixing. As `N → ∞`, `Γ/N` becomes the convex hull of `s`: `s` outside the wells, flat at `−¼` between them. This is the Maxwell construction. Water boiling at fixed pressure does not pass through homogeneous states of intermediate density; it is a mixture of liquid and vapour, and its free energy against the average density is the straight line between the phases.
 
-**Example 8.24** (A mixture of two vacua). The program finds `J` for `φ_c = 0.5` by its own quadrature, measures the weight at `φ > 0`, and compares `Γ(0.5) − Γ(0)` (not divided by `N`) with the mixing entropy:
+**Example 8.24** (A mixture of two vacua). The program finds `J` for `φ_c = 0.5` by its own quadrature, measures the weight at `φ > 0`, and compares `Γ(0.5) − Γ(0)` (not divided by `N`) with the lost mixing entropy:
 
 ```text
 --- Example 8.24: A mixture of two vacua
 phi_c = 0.5: J -> artanh(phi_c) = 0.549306, weight in the right well -> (1 + phi_c)/2 = 0.75
-N Gamma gap -> mixing entropy (1+p)/2 ln(1+p) + (1-p)/2 ln(1-p) = 0.130812
+N Gamma gap -> lost mixing entropy (1+p)/2 ln(1+p) + (1-p)/2 ln(1-p) = 0.130812
      N        J          weight phi > 0    Gamma(0.5) - Gamma(0)
      10    0.629009    0.753378          0.149990
     100    0.555002    0.750512          0.132174
    1000    0.549854    0.750050          0.130943
 ```
 
-All three columns converge to the mixture values, with `O(1/N)` corrections. In `d` dimensions the mixture is a pattern of domains, and its cost is the tension of the domain walls, of order `L^{d−1}`, which per unit volume still vanishes as `L → ∞`. A ferromagnet below the Curie point does the same at zero field (the computational-physics book, §10.3.2): an intermediate magnetization is a pattern of oppositely magnetized domains.
+All three columns converge to the mixture values, with `O(1/N)` corrections. In `d` dimensions the mixture is a pattern of domains, and its cost is the tension of the domain walls, of order `L^{d−1}`, which per unit volume still vanishes as `L → ∞`. A ferromagnet below the Curie point does the same at zero field: an intermediate magnetization is a pattern of oppositely magnetized domains.
 
 #### Exercises
 
@@ -784,7 +784,7 @@ All three columns converge to the mixture values, with `O(1/N)` corrections. In 
 
 <details><summary>Answer</summary>
 
-`½(1.9 ln 1.9 + 0.1 ln 0.1) = 0.494632`. At `φ_c → 1` the mixture becomes pure (all weight in the right well), and the mixing entropy reaches `ln 2 = 0.693`, the entropy of one choice out of two. Beyond `φ_c = 1` the field must leave the well's minimum, the cost becomes of order `N`, and `Γ/N` rejoins `s`.
+`½(1.9 ln 1.9 + 0.1 ln 0.1) = 0.494632`. At `φ_c → 1` the mixture becomes pure (all weight in the right well), and the whole mixing entropy `ln 2 = 0.693` of the symmetric state is lost: the cost of one choice out of two. Beyond `φ_c = 1` the field must leave the well's minimum, the cost becomes of order `N`, and `Γ/N` rejoins `s`.
 
 </details>
 
@@ -855,7 +855,7 @@ At tree level, Goldstone's theorem follows from differentiating the invariance o
 
 ### 8.4.1 The Symmetry of Γ
 
-If the action and the measure are invariant under a linear transformation of the fields, so is `Γ`: a change of variables carries the symmetry from `S` to `W`, and the Legendre transform from `W` to `Γ`. Chapter 11 shows what happens when the measure is not invariant.
+If the action and the measure are invariant under a linear transformation of the fields, so is `Γ`: a change of variables carries the symmetry from `S` to `W`, and the Legendre transform from `W` to `Γ`. [Chapter 11](11-anomalies-instantons.md#1113-the-anomaly-in-the-measure) shows what happens when the measure is not invariant.
 
 #### A Ward Identity for V_eff
 

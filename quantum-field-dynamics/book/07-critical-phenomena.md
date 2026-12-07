@@ -4,9 +4,9 @@ Heat water in a sealed tube to 374 °C under 218 atmospheres and the boundary be
 
 The answer is the renormalization group of [Chapter 6](06-renormalization-group.md), read as statistical mechanics. [Chapter 2](02-euclidean-lattice.md) showed that a Euclidean field theory is a classical statistical system, and the Ising model is the lattice version of Euclidean `φ⁴` theory. Near a critical point the correlation length dwarfs the lattice spacing, so only the long-distance behaviour matters, and that is governed by a fixed point of the flow. The exponents are eigenvalues of the flow linearized there, so every Hamiltonian that flows to the same fixed point shares them. That is *universality*: different metals boil alike because, seen from far enough away, they are the same theory.
 
-Section 7.1 defines the exponents and the relations among them. Section 7.2 solves mean-field theory, which gets the picture right and the numbers wrong below four dimensions, and shows why. Section 7.3 does the renormalization group by hand in real space, exactly for the Ising chain and approximately in two dimensions. Section 7.4 turns the Wilson–Fisher fixed point of Chapter 6 into the exponents `ν` and `η` in `d = 4 − ε`. Afterwards you can relate the six critical exponents, compute them in mean field, extract `ν` from a real-space RG map, and compute `ν` and `η` to `O(ε²)` for `O(N)` models. The computational-physics book, Chapter 10, samples the two-dimensional model by Monte Carlo and compares it with Onsager's solution; here we ask *why* the exponents take the values they do. [Chapter 12](12-lattice-field-theory.md) returns to the lattice with Monte Carlo methods.
+[§7.1](#71-critical-behaviour-and-its-exponents) defines the exponents and the relations among them. [§7.2](#72-mean-field-theory-and-its-failure) solves mean-field theory, which gets the picture right and the numbers wrong below four dimensions, and shows why. [§7.3](#73-real-space-renormalization) does the renormalization group by hand in real space, exactly for the Ising chain and approximately in two dimensions. [§7.4](#74-universality-and-the-ε-expansion) turns the Wilson–Fisher fixed point of [Chapter 6](06-renormalization-group.md#642-the-wilsonfisher-point-and-universality) into the exponents `ν` and `η` in `d = 4 − ε`. Afterwards you can relate the six critical exponents, compute them in mean field, extract `ν` from a real-space RG map, and compute `ν` and `η` to `O(ε²)` for `O(N)` models. The computational-physics book, Chapter 10, samples the two-dimensional model by Monte Carlo; here we ask *why* the exponents take their values. [Chapter 12](12-lattice-field-theory.md) returns to the lattice with Monte Carlo methods.
 
-Conventions: Ising units `J = k_B = 1`, so `T` is in units of `J/k_B` and `K = J/(k_BT) = 1/T`; lattice quantities in lattice units. Section 7.4 is Euclidean, in `d = 4 − ε`, with `λφ⁴/4!` and the dimensionless couplings `r = m²/μ²`, `u = λμ^{−ε}` of Chapter 6. Every number comes from `book/examples/ch07.py`, which uses the module `qfd.py`.
+Conventions: Ising units `J = k_B = 1`, so `T` is in units of `J/k_B` and `K = J/(k_BT) = 1/T`; lattice quantities in lattice units. [§7.4](#74-universality-and-the-ε-expansion) is Euclidean, in `d = 4 − ε`, with `λφ⁴/4!` and the dimensionless couplings `r = m²/μ²`, `u = λμ^{−ε}` of [Chapter 6](06-renormalization-group.md#641-fixed-points-and-their-linearization). Every number comes from `book/examples/ch07.py`, which uses the module `qfd.py`.
 
 ## 7.1 Critical Behaviour and Its Exponents
 
@@ -30,9 +30,9 @@ On the square lattice (`z = 4`) the exact critical point is Onsager's (1944),
 
     T_c = 2/ln(1 + √2) = 2.2691853,    K_c = ½ ln(1 + √2) = 0.4406868.
 
-Kramers and Wannier found it first, from duality: the high-temperature expansion in `tanh K` and the low-temperature expansion in `e^{−2K}` count the same polygons, so the free energy at `K` fixes it at the **dual coupling** `K̃`, `tanh K̃ = e^{−2K}`. A unique transition must sit at the self-dual point, `tanh K_c = e^{−2K_c}`, or `sinh 2K_c = 1` (the computational-physics book, §10.3.1). The duality map returns in Section 7.3.
+Kramers and Wannier found it first, from duality: the high-temperature expansion in `tanh K` and the low-temperature expansion in `e^{−2K}` count the same polygons, so the free energy at `K` fixes it at the **dual coupling** `K̃`, `tanh K̃ = e^{−2K}`. A unique transition must sit at the self-dual point, `tanh K_c = e^{−2K_c}`, or `sinh 2K_c = 1` (the computational-physics book, §10.3.1). The duality map returns in [§7.3.2](#732-the-migdalkadanoff-approximation).
 
-**Example 7.1** (critical temperatures of the square lattice). Mean field (Section 7.2) predicts `T_c = zJ = 4`:
+**Example 7.1** (critical temperatures of the square lattice). Mean field ([§7.2](#72-mean-field-theory-and-its-failure)) predicts `T_c = zJ = 4`:
 
 ```text
 --- Example 7.1: Critical temperatures of the square lattice
@@ -58,7 +58,7 @@ The first term is a lattice gradient, `→ a^{2−d} ∫dᵈx (∂φ)²` on a hy
 
     S = Σ_x [ (K/2) Σ_μ (φ_{x+μ̂} − φ_x)² + ½ r₀ φ_x² + (λ/4!) φ_x⁴ ],    r₀ = −Kz − λ/6,
 
-the lattice free-field action of [§2.3.1](02-euclidean-lattice.md#231-the-lattice-action-and-its-propagator) plus a quartic interaction: lattice Euclidean `φ⁴` theory. Rescaling `φ = ψ/√K` gives the standard `½(∂ψ)²`, mass term `r₀/K` and coupling `λ/K²`. Temperature moves the mass term, and the critical point is where the renormalized mass vanishes. The Ising model is the point `λ = ∞` of a family of lattice `φ⁴` theories; universality says the whole family has the same exponents. (The Hubbard–Stratonovich transformation reaches the same action, plus higher powers of the field that near four dimensions are irrelevant in the sense of Chapter 6.)
+the lattice free-field action of [§2.3.1](02-euclidean-lattice.md#231-the-lattice-action-and-its-propagator) plus a quartic interaction: lattice Euclidean `φ⁴` theory. Rescaling `φ = ψ/√K` gives the standard `½(∂ψ)²`, mass term `r₀/K` and coupling `λ/K²`. Temperature moves the mass term, and the critical point is where the renormalized mass vanishes. The Ising model is the point `λ = ∞` of a family of lattice `φ⁴` theories; universality says the whole family has the same exponents. (The Hubbard–Stratonovich transformation reaches the same action, plus higher powers of the field that near four dimensions are irrelevant in the sense of [§6.3.2](06-renormalization-group.md#632-relevant-irrelevant-and-marginal).)
 
 **Example 7.2** (soft spins become Ising spins). For `w = e^{−a(φ² − 1)²}`, `a = λ/24`, the formula `∫₀^∞ e^{−ax⁴ + bx²} dx = (π/4)√(b/2a) e^{b²/8a}[I_{−1/4}(b²/8a) + I_{1/4}(b²/8a)]` with `b = 2a` gives
 
@@ -155,7 +155,7 @@ Subtracting gives `Δ = β + γ`, and then **Rushbrooke's relation** `α + 2β +
 
     γ = β(δ − 1).
 
-Rushbrooke first proved his relation as an inequality from thermodynamic stability; the hypothesis makes it an equality, and Section 7.3 explains why the hypothesis holds.
+Rushbrooke first proved his relation as an inequality from thermodynamic stability; the hypothesis makes it an equality, and [§7.3.3](#733-fixed-points-and-universality) explains why the hypothesis holds.
 
 **Example 7.4** (three exponent sets and the relations between them). For three dimensions the program takes only `ν = 0.6301` and `η = 0.0364` (Pelissetto and Vicari 2002) and derives `γ = ν(2 − η)`, `α = 2 − 3ν`, `β = (2 − α − γ)/2` and `δ = (d + 2 − η)/(d − 2 + η)`, with the relations of this section and the next:
 
@@ -183,7 +183,7 @@ so `γ = ν(2 − η)`, **Fisher's relation**. Second, at criticality the only l
 
     2 − α = dν.
 
-It is the only relation containing `d`, and the only one that can fail: it assumes `ξ` is the *only* length, which above four dimensions is false. The four relations leave two independent exponents, conventionally `ν` and `η`, which Section 7.4 computes.
+It is the only relation containing `d`, and the only one that can fail: it assumes `ξ` is the *only* length, which above four dimensions is false. The four relations leave two independent exponents, conventionally `ν` and `η`, which [§7.4](#74-universality-and-the-ε-expansion) computes.
 
 **Example 7.5** (Fisher's relation from the correlation function). With `η = 1/4`, `d = 2` and `G = r^{−(d−2+η)} e^{−r/ξ}`, `χ = ∫d²r G = S_d Γ(2 − η) ξ^{2−η}` (`S_d` the area of the unit sphere). The program integrates numerically and fits `ln χ` against `ln ξ`:
 
@@ -397,7 +397,7 @@ is the Euclidean `φ⁴` action of [Chapter 2](02-euclidean-lattice.md), the con
 
     G(k) = 1/(k² + ξ⁻²),    ξ⁻² = r ∝ t,
 
-the **Ornstein–Zernike** form. In position space `G(r) = (2π)^{−d/2} (ξr)^{1−d/2} K_{d/2−1}(r/ξ)`, with `K_ν` a modified Bessel function; in three dimensions `G = e^{−r/ξ}/(4πr)`. So `ξ ∝ t^{−1/2}`, **ν = ½**, and at `r = 0` the Coulomb law `G ∝ r^{−(d−2)}` gives **η = 0**. Below `T_c` the curvature at the minimum `φ₀² = −6r/u` is `r + uφ₀²/2 = −2r`, so `ξ` is shorter by `√2` at equal `|t|`.
+the **Ornstein–Zernike** form. In position space `G(r) = (2π)^{−d/2} (ξr)^{1−d/2} K_{d/2−1}(r/ξ)`, with `K_ν` a modified Bessel function; in three dimensions `G = e^{−r/ξ}/(4πr)`. So `ξ ∝ t^{−1/2}`, **ν = ½**, and at the critical point (`r = 0`) the Coulomb law `G(x) ∝ |x|^{−(d−2)}` gives **η = 0**. Below `T_c` the curvature at the minimum `φ₀² = −6r/u` is `r + uφ₀²/2 = −2r`, so `ξ` is shorter by `√2` at equal `|t|`.
 
 **Example 7.11** (Ornstein–Zernike decay of the 3D lattice propagator). The module's `lattice_propagator_fourier` evaluates `G(x) = V⁻¹ Σ_p e^{ip·x}/(m² + Σ_μ 4 sin²(p_μ/2))` by FFT; the program looks along an axis of a `128³` lattice with `m = 0.2`:
 
@@ -415,7 +415,7 @@ The prefactor `4πr G e^{m̂r}` tends to 1 and the decay rate to `m̂ = 2 arcsin
 
 #### Mean Field as the Gaussian Fixed Point
 
-In field-theory language mean field is the **saddle point** of the path integral, the tree level of the loop expansion of [§3.4.1](03-generating-functional.md#341-loops-count-powers-of-ħ), where `Γ[φ] = S[φ] + O(ħ)`. The Landau free energy is the classical potential and Ornstein–Zernike the tree propagator. Gaussian fluctuations change amplitudes, not exponents. The exponents are **engineering dimensions**: `[φ] = (d − 2)/2` and `[r] = 2`, so `ξ = r^{−1/2}` and `G ∝ r^{−(d−2)}`. In the language of [§6.4.1](06-renormalization-group.md#641-fixed-points-and-their-linearization) these are the scaling dimensions at the **Gaussian fixed point** `r = u = 0`: `y_t = [r] = 2` gives `ν = 1/y_t = ½`, and `η = 0`. Mean field is right exactly when that fixed point controls the critical behaviour, which the dimension of `u` decides.
+In field-theory language mean field is the **saddle point** of the path integral, the tree level of the loop expansion of [§3.4.1](03-generating-functional.md#341-loops-count-powers-of-ħ), where `Γ[φ] = S[φ] + O(ħ)`. The Landau free energy is the classical potential and Ornstein–Zernike the tree propagator. Gaussian fluctuations change amplitudes, not exponents. The exponents are **engineering dimensions**: `[φ] = (d − 2)/2` and `[r] = 2`, so `ξ = r^{−1/2}` and `G(x) ∝ |x|^{−(d−2)}`. In the language of [§6.4.1](06-renormalization-group.md#641-fixed-points-and-their-linearization) these are the scaling dimensions at the **Gaussian fixed point** `r = u = 0`: `y_t = [r] = 2` gives `ν = 1/y_t = ½`, and `η = 0`. Mean field is right exactly when that fixed point controls the critical behaviour, which the dimension of `u` decides.
 
 **Example 7.12** (scaling dimensions at the Gaussian fixed point). `operator_coupling_dimension(n, k, d)` returns `d − n(d − 2)/2 − k` for the coupling of `∂ᵏφⁿ`:
 
@@ -587,7 +587,7 @@ Three routes, one number. The coarse chain is hotter: `K' = 0.6625 < 1`.
 
 In the chain `⟨s₀s_r⟩ = tanh^r K`, a bias compounded along `r` noisy links (the computational-physics book, §10.3.1), so `ξ = −1/ln tanh K`, the closed form of the transfer-matrix `ising_chain_correlation_length` of [§2.4.2](02-euclidean-lattice.md#242-partition-functions-and-the-ising-chain). Decimation preserves correlations exactly: spins `r` apart become `r/2` apart, and `tanh^r K = tanh^{r/2} K'`. In new lattice units the correlation length halves, `ξ(K') = ξ(K)/2`.
 
-Every RG step with scale factor `b` has `ξ → ξ/b`, so a **fixed point** `K* = R(K*)` has `ξ = 0` or `ξ = ∞`. For the chain, `tanh K* = tanh² K*` gives `K* = 0` (infinite temperature) and `K* = ∞` (zero temperature). Every finite `K` flows to 0: no finite-temperature transition, the RG version of the domain-wall argument of [§7.2.3](07-critical-phenomena.md#723-where-mean-field-fails).
+Every RG step with scale factor `b` (the `s` of [§6.3.1](06-renormalization-group.md#631-integrating-out-a-momentum-shell), where `b` is the one-loop coefficient) has `ξ → ξ/b`, so a **fixed point** `K* = R(K*)` has `ξ = 0` or `ξ = ∞`. For the chain, `tanh K* = tanh² K*` gives `K* = 0` (infinite temperature) and `K* = ∞` (zero temperature). Every finite `K` flows to 0: no finite-temperature transition, the RG version of the domain-wall argument of [§7.2.3](07-critical-phenomena.md#723-where-mean-field-fails).
 
 **Example 7.17** (the flow of the chain and its correlation length). From `K = 1`, with `ξ` from the closed form and from the transfer-matrix eigenvalues:
 
@@ -777,7 +777,7 @@ Near `K*`, one step gives `δK' = λ δK` with `λ = R'(K*)`. For `λ > 1` the d
 
     ξ ≈ b^{n*} = δK₀^{−ln b/ln λ},    ν = ln b/ln λ = 1/y_t,    y_t = ln λ/ln b,
 
-with `δK₀ ∝ t`. The RG eigenvalue `y_t` is the one of [§6.4.1](06-renormalization-group.md#641-fixed-points-and-their-linearization), where the flow was continuous with `b = e^{−Δt}`. The scaling hypothesis follows too: near the fixed point `t → b^{y_t}t` and `h → b^{y_h}h`, while the free energy per site obeys `f_s(t, h) = b^{−d} f_s(b^{y_t}t, b^{y_h}h)`. Choosing `b = |t|^{−1/y_t}` gives Widom's form with `2 − α = d/y_t` and `Δ = y_h/y_t`. Hyperscaling is built in.
+with `δK₀ ∝ t`. The RG eigenvalue `y_t` is the one of [§6.4.1](06-renormalization-group.md#641-fixed-points-and-their-linearization), where the flow was continuous, with rescaling factor `s = e^{ℓ}` (`ℓ = −Δt`). The scaling hypothesis follows too: near the fixed point `t → b^{y_t}t` and `h → b^{y_h}h`, while the free energy per site obeys `f_s(t, h) = b^{−d} f_s(b^{y_t}t, b^{y_h}h)`. Choosing `b = |t|^{−1/y_t}` gives Widom's form with `2 − α = d/y_t` and `Δ = y_h/y_t`. Hyperscaling is built in.
 
 **Example 7.22** (deviations grow by `R'(K*)` per step). From `10⁻⁶` above the Migdal–Kadanoff fixed point:
 
@@ -815,7 +815,7 @@ stability eigenvalues 1.720759, -0.387426  ((2 +- sqrt10)/3); nu = ln sqrt2 / ln
 T_c(L0 = 0) = 2.5504 against Onsager 2.2692
 ```
 
-Three different critical couplings, one destination: after 16 steps all sit on `(1/3, 1/9)`. For `L₀ = 0`, `T_c = 2.55` is closer to Onsager than either Migdal–Kadanoff bracket, but `ν = 0.64` is far from 1: the truncation gets the structure right and the numbers wrong. A systematic method is the subject of Section 7.4.
+Three different critical couplings, one destination: after 16 steps all sit on `(1/3, 1/9)`. For `L₀ = 0`, `T_c = 2.55` is closer to Onsager than either Migdal–Kadanoff bracket, but `ν = 0.64` is far from 1: the truncation gets the structure right and the numbers wrong. A systematic method is the subject of [§7.4](#74-universality-and-the-ε-expansion).
 
 #### Exercises
 
@@ -853,7 +853,7 @@ Real-space RG shows the mechanism but not the numbers. Wilson and Fisher (1972) 
 
 #### ν from the Thermal Eigenvalue
 
-In `d = 4 − ε`, Euclidean, with `r = m²/μ²` and `u = λμ^{−ε}`, the one-loop flow of Chapter 6 is
+In `d = 4 − ε`, Euclidean, with `r = m²/μ²` and `u = λμ^{−ε}`, the one-loop flow of [§6.4.2](06-renormalization-group.md#642-the-wilsonfisher-point-and-universality) is
 
     μ dr/dμ = (−2 + u/16π²) r,    μ du/dμ = −εu + 3u²/(16π²).
 
@@ -991,7 +991,7 @@ Every system in three dimensions whose order parameter is one real number with a
   eta        0.0000                   0.0364
 ```
 
-Every exponent moves from mean field in the right direction by roughly the right amount; `β = 1/3` is within 2% of 0.3265, while `α` and `δ` need higher orders.
+Every exponent moves from mean field in the right direction by roughly the right amount; `β = 1/3` is about 2% above 0.3265, while `α` and `δ` need higher orders.
 
 #### An Asymptotic Series
 
@@ -1007,7 +1007,7 @@ spread 0.0189; 3D Ising 0.6301; conformal bootstrap 0.62997
 remainder of the 1/nu series scales as eps^3.001
 ```
 
-The spread, 0.019, is three times the error of the `ν` series itself. Here the two bracket the truth, with no guarantee. Quantitative values need resummation (Borel transforms with conformal mapping, using the known large-order growth) or other methods: Monte Carlo with finite-size scaling, high-temperature series, and the conformal bootstrap, which constrains the operator dimensions of the fixed point as a conformal field theory and gives `ν = 0.62997` (Kos, Poland, Simmons-Duffin and Vichi).
+The spread, 0.019, is about five times the error of the `ν` series itself. Here the two bracket the truth, with no guarantee. Quantitative values need resummation (Borel transforms with conformal mapping, using the known large-order growth) or other methods: Monte Carlo with finite-size scaling, high-temperature series, and the conformal bootstrap, which constrains the operator dimensions of the fixed point as a conformal field theory and gives `ν = 0.62997` (Kos, Poland, Simmons-Duffin and Vichi 2016).
 
 #### Stability Above and Below Four Dimensions
 
@@ -1059,6 +1059,7 @@ Below four dimensions the Gaussian point has two relevant directions, so it need
 - L. P. Kadanoff, *Notes on Migdal's recursion formulas*, Annals of Physics, 1976.
 - H. J. Maris and L. P. Kadanoff, *Teaching the renormalization group*, American Journal of Physics, 1978.
 - A. Pelissetto and E. Vicari, *Critical phenomena and renormalization-group theory*, Physics Reports, 2002.
+- F. Kos, D. Poland, D. Simmons-Duffin and A. Vichi, *Precision islands in the Ising and O(N) models*, Journal of High Energy Physics, 2016.
 - J. Cardy, *Scaling and Renormalization in Statistical Physics*, Cambridge University Press, 1996.
 - M. Kardar, *Statistical Physics of Fields*, Cambridge University Press, 2007.
 - N. Goldenfeld, *Lectures on Phase Transitions and the Renormalization Group*, Addison-Wesley, 1992.

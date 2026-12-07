@@ -178,7 +178,7 @@ lambda = 0.5, m(mu = 1) = 1: m_P^2 = 0.99841686
   difference ratio when lambda halves: 3.9984
 ```
 
-The MS-bar mass changes by 0.7% between `μ = 1` and `μ = 10`, the physical mass by 0.005%, and halving `λ` divides that residue by four: it is `O(λ²)`, the order not computed. A parameter can move with `μ`; a physical quantity computed from it may move only at the first uncomputed order. The coupling repeats the pattern in [§5.3.2](#532-momentum-subtraction-and-scheme-independence).
+The MS-bar mass squared changes by 0.7% between `μ = 1` and `μ = 10`, the physical mass squared by 0.005%, and halving `λ` divides that residue by four: it is `O(λ²)`, the order not computed. A parameter can move with `μ`; a physical quantity computed from it may move only at the first uncomputed order. The coupling repeats the pattern in [§5.3.2](#532-momentum-subtraction-and-scheme-independence).
 
 #### A Quadratic Divergence
 
@@ -256,7 +256,7 @@ Each bubble has `D = 0`, a logarithmic divergence, and the divergence is the sam
   tadpole on an external leg: 2304 pairings, weight 2.0000
 ```
 
-The count `576 = 2 × 12 × 12 × 2` has a direct reading: choose which vertex receives lines 1 and 2 (2 ways), attach them to two of its four legs (`4 × 3 = 12`), attach lines 3 and 4 at the other vertex (12), and join the two leftover legs of each vertex crosswise (2 ways). Divided by `2!·4!² = 1152` it is ½. The 2304 external-leg pairings make four diagrams of weight ½ each; they correct a propagator, not the vertex, and are dropped when the external lines are amputated. The rest are disconnected. The quantum field theory book, [§5.3.2](#532-momentum-subtraction-and-scheme-independence), counted symmetry factors as relabellings of a diagram; brute force reaches the same answer without any cleverness.
+The count `576 = 2 × 12 × 12 × 2` has a direct reading: choose which vertex receives lines 1 and 2 (2 ways), attach them to two of its four legs (`4 × 3 = 12`), attach lines 3 and 4 at the other vertex (12), and join the two leftover legs of each vertex crosswise (2 ways). Divided by `2!·4!² = 1152` it is ½. The 2304 external-leg pairings make four diagrams of weight ½ each; they correct a propagator, not the vertex, and are dropped when the external lines are amputated. The rest are disconnected. The quantum field theory book, §5.3.2, counted symmetry factors as relabellings of a diagram; brute force reaches the same answer without any cleverness.
 
 #### Euclidean Channel Momenta
 
@@ -871,6 +871,7 @@ Even the finite renormalized couplings are conventions: `λ_MOM(10) = 0.5` and `
 - G. 't Hooft, *Dimensional regularization and the renormalization group*, Nuclear Physics B, 1973.
 - W. A. Bardeen, A. J. Buras, D. W. Duke and T. Muta, *Deep-inelastic scattering beyond the leading order in asymptotically free gauge theories*, Physical Review D, 1978.
 - T. Appelquist and J. Carazzone, *Infrared singularities and massive fields*, Physical Review D, 1975.
+- M. Aizenman, *Proof of the triviality of φ⁴_d field theory and some mean-field features of Ising models for d > 4*, Physical Review Letters, 1981.
 - M. Aizenman and H. Duminil-Copin, *Marginal triviality of the scaling limits of critical 4D Ising and φ⁴₄ models*, Annals of Mathematics, 2021.
 - J. C. Collins, *Renormalization*, Cambridge University Press, 1984.
 - M. Srednicki, *Quantum Field Theory*, Cambridge University Press, 2007.

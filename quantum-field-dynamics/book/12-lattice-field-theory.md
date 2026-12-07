@@ -950,5 +950,6 @@ Left side: `γ₅ + ε + γ₅ + γ₅εγ₅ = 2γ₅ + ε + γ₅εγ₅`, usi
 - P. H. Ginsparg and K. G. Wilson, *A remnant of chiral symmetry on the lattice*, Physical Review D, 1982.
 - H. Neuberger, *Exactly massless quarks on the lattice*, Physics Letters B, 1998.
 - M. Lüscher, *Exact chiral symmetry on the lattice and the Ginsparg–Wilson relation*, Physics Letters B, 1998.
+- N. Madras and A. D. Sokal, *The pivot algorithm: a highly efficient Monte Carlo method for the self-avoiding walk*, Journal of Statistical Physics, 1988.
 - H. Flyvbjerg and H. G. Petersen, *Error estimates on averages of correlated data*, Journal of Chemical Physics, 1989.
 - U. Wolff, *Monte Carlo errors with less errors*, Computer Physics Communications, 2004.

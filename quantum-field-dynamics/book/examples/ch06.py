@@ -373,6 +373,11 @@ for n in range(1, 101):
                   f"{B1 * math.log(2) * math.log(1 / lam_n):.6f}")
             CHECK_CLOSE(excess / (B1 * math.log(2) * math.log(1 / lam_n)), 1.0, 0.03, "NLL excess")
             CHECK(abs(lam_n - cont) / cont < 1e-2, "100 shells agree with the flow to 1%")
+# one shell as an effective flow: d(1/lambda)/d ln(Lambda/mu) = b + b^2 ln2 lambda + ...,
+# so the finite step shifts the lambda^3 coefficient of beta by b^2 ln 2 (-> 0 as the step shrinks)
+_lam = 1e-3
+_shell = (1 / (_lam - B1 * _lam**2 * math.log(2)) - 1 / _lam) / math.log(2)
+CHECK_CLOSE((_shell - B1) / _lam, B1**2 * math.log(2), 2e-3, "finite step shifts the lambda^3 coefficient by b^2 ln 2")
 
 # ============================================================ 6.3.2
 example("6.18", "Coupling dimensions")

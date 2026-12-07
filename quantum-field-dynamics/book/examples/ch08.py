@@ -465,7 +465,7 @@ example("8.24", "A mixture of two vacua")
 pc = 0.5
 mix = 0.5 * (1 + pc) * math.log(1 + pc) + 0.5 * (1 - pc) * math.log(1 - pc)
 print(f"phi_c = {pc}: J -> artanh(phi_c) = {math.atanh(pc):.6f}, weight in the right well -> (1 + phi_c)/2 = {(1 + pc) / 2}")
-print(f"N Gamma gap -> mixing entropy (1+p)/2 ln(1+p) + (1-p)/2 ln(1-p) = {mix:.6f}")
+print(f"N Gamma gap -> lost mixing entropy (1+p)/2 ln(1+p) + (1-p)/2 ln(1-p) = {mix:.6f}")
 print("     N        J          weight phi > 0    Gamma(0.5) - Gamma(0)")
 for nn in (10, 100, 1000):
     J = dw_source(pc, nn)
@@ -609,8 +609,10 @@ CHECK_CLOSE(c100, 1.0104, 5e-5, "1.0104")
 CHECK(abs(c100 - 1.01) < 5 / 100**2, "difference O(1/N^2)")
 # Exercise 8.16: mixing entropy at 0.9 and the limit ln 2
 mix9 = 0.5 * (1.9 * math.log(1.9) + 0.1 * math.log(0.1))
-print(f"mixing entropy at 0.9: {mix9:.6f}; at 1: ln 2 = {math.log(2):.3f}")
+print(f"lost mixing entropy at 0.9: {mix9:.6f}; at 1: ln 2 = {math.log(2):.3f}")
 CHECK_CLOSE(mix9, 0.494632, 5e-7, "0.494632")
+_p = 0.75  # ln 2 - S_mix(p) is the gap of Example 8.24 at phi_c = 0.5
+CHECK_CLOSE(math.log(2) + _p * math.log(_p) + (1 - _p) * math.log(1 - _p), mix, 1e-12, "gap = ln 2 - S_mix")
 # Exercise 8.17: decay rate at m^2 = -4
 rate = 2 * float(np.imag(qfd.cw_one_loop(-4.0)))
 print(f"decay rate at m^2 = -4: {rate:.6f}")

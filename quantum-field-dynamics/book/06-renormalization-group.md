@@ -161,7 +161,7 @@ symmetric point it depends on `q` and `μ` only through
     [−∂/∂L + β(λ) ∂/∂λ] F(L, λ) = 0.
 
 This is the equation the rest of the chapter solves. The one-loop vertex
-of [Chapter 5](05-phi4-renormalization.md#531-minimal-subtraction-and-ms-bar), written in terms of the MOM coupling defined at `μ`, is
+of [Chapter 5](05-phi4-renormalization.md#532-momentum-subtraction-and-scheme-independence), written in terms of the MOM coupling defined at `μ`, is
 
     F(L, λ) = λ + bλ² L + O(λ³)
 
@@ -229,8 +229,8 @@ explicit `−ln μ` in `L`. With `β = bλ²` the `bλ²` terms cancel and
 <details><summary>Answer</summary>
 
 The residual is `2b²λ(μ)³L` with the same `L = 15` in both runs, so the
-ratio is `(λ_a/λ_b)³`. With `bt = 0.0949886`, `λ_a = 1/(2 − 0.0949886)
-= 0.524931` and `λ_b = 1/(4 − 0.0949886) = 0.256081`, so the ratio is
+ratio is `(λ_a/λ_b)³`. With `bt = 0.0949886`,
+`λ_a = 1/(2 − 0.0949886) = 0.524931` and `λ_b = 1/(4 − 0.0949886) = 0.256081`, so the ratio is
 `2.04986³ = 8.6134`. The couplings at `e⁵μ₀` are not in the ratio 2
 because the larger one has run further.
 
@@ -297,7 +297,8 @@ with `(λ/λ₀)^{1/3}`. The last column is `r(t)/r₀`:
 ```
 
 Even at `t = 50`, near the Landau pole of [§6.2](#62-running-couplings-and-rg-improvement), where the
-coupling has grown twentyfold, the mass has grown less than threefold.
+coupling has grown twentyfold, the squared mass has grown less than
+threefold (the mass by 1.65).
 In units of `μ` it has fallen by 43 orders of magnitude: the classical
 `−2` dominates completely. That is the sense in which the mass term is
 *relevant* ([§6.3](#63-wilsons-renormalization-group)): its importance is set by its dimension, and
@@ -627,7 +628,7 @@ order coincides with the RG-improved `λ(q)`.
 #### Large Logarithms
 
 With `x = bλ(μ) ln(q/μ)`, fixed order gives `λ(1 + x)` and the improved
-result `λ/(1 − x)`. Their ratio `1/(1 − x²)` is small for `x ≪ 1`, two at
+result `λ/(1 − x)`. Their ratio `1/(1 − x²)` is close to 1 for `x ≪ 1`, two at
 `x = 0.71`, and infinite at the Landau pole.
 
 **Example 6.10** (Fixed order against RG-improved). With `λ(μ) = 1`,
@@ -792,8 +793,7 @@ zero: the continuum limit is free. This is *triviality*, which [§5.4.3](05-phi4
 met from the other side, `λ_B` reaching infinity at finite `Λ`. The
 one-loop argument is only suggestive, but the theorems exist: `φ⁴` is
 trivial for `d > 4` (Aizenman 1981) and in `d = 4` (Aizenman and
-Duminil-Copin 2021), and lattice simulations ([Chapter 12](12-lattice-field-theory.md)) saw it long
-before. `φ⁴₄` exists only as an *effective theory* with a cutoff. In the
+Duminil-Copin 2021), and lattice simulations of the 1980s saw it long before. `φ⁴₄` exists only as an *effective theory* with a cutoff. In the
 screening picture of QED (the quantum field theory book, §11.3.3), a
 bare charge, however large, is screened completely by an infinitely
 extended medium; only a finite `ln(Λ/μ)` leaves a residual charge.
@@ -1048,9 +1048,10 @@ integrating out shells of s = 2, lambda_{n+1} = lambda_n - (3 lambda_n^2/16 pi^2
 
 After 100 halvings, 30 decades, they agree to 0.5%. Each shell adds
 `b ln 2 + b² ln²2 λ_n + …` to `1/λ`, the flow exactly `b ln 2`; the
-excess sums to `b ln 2 · ln(λ₀/λ)`, as the last line confirms. It is the
-same order as a two-loop term: a finite step changes only coefficients
-beyond the first, which are scheme dependent anyway ([§5.3.2](05-phi4-renormalization.md#532-momentum-subtraction-and-scheme-independence)).
+excess sums to `b ln 2 · ln(λ₀/λ)`, as the last line confirms. It is of
+two-loop order: a finite step shifts the `λ³` coefficient, which
+[§5.3.2](05-phi4-renormalization.md#532-momentum-subtraction-and-scheme-independence) shows is the same in every scheme, by `b² ln 2`;
+the shift vanishes as the step shrinks.
 
 #### Exercises
 
@@ -1246,7 +1247,7 @@ dimensionless strength `G_F E² = 0.01`?
 `E = √(0.01/G_F) = 0.1 G_F^{−1/2} = 29.3 GeV`. The Fermi theory itself
 fails sooner than its strength suggests. It breaks down at the mass of the
 exchanged particle, `M_W = gv/2 ≈ 80 GeV`, which lies below `G_F^{−1/2}`
-by a factor of the weak coupling `g ≈ 0.65`; the W propagator corrects the
+by the factor `g/2^{5/4} ≈ 0.27`, with `g ≈ 0.65`; the W propagator corrects the
 contact interaction by `E²/M_W²`, already 13% at 29.3 GeV. An effective
 theory's breakdown scale is `Λ`, not `|g|^{1/[g]}`, and the two differ by
 powers of the underlying coupling.
@@ -1316,8 +1317,8 @@ With several couplings `g_i`, linearize the flow near a fixed point:
 A deviation along an eigenvector with eigenvalue `−y` evolves as
 `μ^{−y}`. For `y > 0` it grows toward the infrared: a *relevant*
 direction with *RG eigenvalue* `y`; for `y < 0` it is irrelevant. The
-`[g]` of [§6.3](#63-wilsons-renormalization-group) are these eigenvalues at the Gaussian point without
-loops.
+`[g]` of [§6.3](#63-wilsons-renormalization-group) are these RG eigenvalues `y` (minus the eigenvalues of
+`M`) at the Gaussian point without loops.
 
 For `(r, u)` in `d = 4 − ε`, with `β_r = (−2 + u/16π²)r` and
 `β_u = −εu + bu²`,
@@ -1536,8 +1537,8 @@ adds them.
 
 </details>
 
-**Exercise 6.27.** At `ε = 0`, from `u₀ = 1`, show that `r(t) =
-r₀e^{−2t}(λ(t)/λ₀)^{1/3}` and hence `ξ ∝ r₀^{−1/2}(1 + bλ₀ ln ξ)^{1/6}`.
+**Exercise 6.27.** At `ε = 0`, from `u₀ = 1`, show that
+`r(t) = r₀e^{−2t}(λ(t)/λ₀)^{1/3}` and hence `ξ ∝ r₀^{−1/2}(1 + bλ₀ ln ξ)^{1/6}`.
 Evaluate `ln ξ/ln(1/r₀)` for `r₀ = 10⁻¹⁰` and `10⁻⁴⁰`.
 
 <details><summary>Answer</summary>
