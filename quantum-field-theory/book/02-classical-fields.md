@@ -33,7 +33,7 @@ off the lattice, derive the Noether current of any continuous symmetry,
 compute `T^{μν}` and the U(1) charge of a given field, explain why a
 symplectic integrator conserves one Noether charge exactly and the other
 only approximately, and say when the canonical energy–momentum tensor must
-be improved. Chapter 3 quantizes exactly the oscillators built here, and the
+be improved. [Chapter 3](03-canonical-quantization.md) quantizes exactly the oscillators built here, and the
 two signs of charge become particles and antiparticles there. Natural units `ħ = c = 1`
 and the metric `(+, −, −, −)` are used throughout. The
 chapter's notebook, `notebooks/ch02-classical-fields.ipynb`, draws the
@@ -250,7 +250,7 @@ precise). In two dimensions the field itself is dimensionless.
 
 The Klein–Gordon equation has plane-wave solutions, and a field has an
 energy. This section finds both, and in doing so meets the canonical
-momentum that Chapter 3 will turn into an operator.
+momentum that [Chapter 3](03-canonical-quantization.md) will turn into an operator.
 
 #### Plane Waves, Phase and Group Velocity
 
@@ -265,12 +265,12 @@ example `A cos(k·x − ωt)`. Two velocities describe such waves. The phase
 velocity `ω/k` is the speed of the crests, and since `ω > k` it always
 exceeds 1, the speed of light. The group velocity `dω/dk = k/ω` is the
 speed of a packet's envelope, and of the energy it carries
-([§2.3.2](02-classical-fields.md#232-energy-and-momentum-the-canonical-tensor) shows this), and it is always less than 1. Their product is exactly 1.
+([§2.3.2](#232-energy-and-momentum-the-canonical-tensor) shows this), and it is always less than 1. Their product is exactly 1.
 
 The superluminal phase velocity is no paradox. A crest of an infinite
 plane wave carries no information, any more than the spot where a
 searchlight sweeps across distant clouds. Signals need fronts, and fronts
-travel at most at 1, as Chapter 4 proves for the quantum field.
+travel at most at 1, as [Chapter 4](04-propagators.md#421-a-c-number-commutator) proves for the quantum field.
 
 The mass sets the field's natural unit of length, `1/m`, which in ordinary
 units is the reduced Compton wavelength `ħc/(mc²)`. Waves with `k ≪ m` are
@@ -288,14 +288,14 @@ d omega/dk by central difference: 0.894427;  v_phase * v_group = 1.000000
 pion, m = 139.57039 MeV: 1/m = hbar c/(m c^2) = 1.41382 fm; k = 2m is 279.14 MeV = 1.41461 fm^-1
 ```
 
-The packet of [§2.4](02-classical-fields.md#24-noether-on-the-computer-and-the-maxwell-field) is built around this mode and moves at
+The packet of [§2.4](#24-noether-on-the-computer-and-the-maxwell-field) is built around this mode and moves at
 `0.894`. For a pion, one unit of length is `1.41382 fm`, about the size of
 a proton. Converting is always the same move: multiply or divide by
 `ħc = 197.327 MeV·fm` until the units come out right.
 
 #### Conjugate Momentum and the Hamiltonian Density
 
-Chapter 3 quantizes by imposing commutators between coordinates and their
+[Chapter 3](03-canonical-quantization.md) quantizes by imposing commutators between coordinates and their
 conjugate momenta, so we need the Hamiltonian form. For a particle,
 `p = ∂L/∂q̇` and `H = pq̇ − L`. For a field, each point has its own
 coordinate `φ(x)` and its own momentum, the *conjugate momentum density*
@@ -314,7 +314,7 @@ stretched when the surface tilts, and `½m²φ²` the energy of the springs
 that tie each mass to its rest height and give the field its mass. Each term is a square, so `ℋ ≥ 0`, with `ℋ = 0`
 only for `φ = 0`. The field has a stable ground state, and every
 excitation costs energy. A potential with `m² < 0` would break that, which
-is the starting point of Chapter 12.
+is the starting point of [Chapter 12](12-symmetry-breaking.md).
 
 **Example 2.4** (The energy of a travelling wave). Put
 `φ = A cos(kx − ωt)` on a ring of length `L = 10`, with `A = 0.5` and
@@ -341,7 +341,7 @@ phi = A cos(k x - omega t) on a ring L = 10, A = 0.5, k = 6 pi/L = 1.884956, ome
 The energy is constant and equal to the closed form. The energy density
 moves (the crests of `ℋ` travel with the wave), but
 its integral does not change: a first example of a conserved quantity,
-which [§2.3](02-classical-fields.md#23-noethers-theorem) derives from the symmetry of the action under time
+which [§2.3](#23-noethers-theorem) derives from the symmetry of the action under time
 translations.
 
 #### Exercises
@@ -376,7 +376,7 @@ below?
 `e^{|ω|t}` instead of oscillating. `ℋ` contains `½m²φ² < 0`, so a uniform
 field lowers the energy without limit. The theory is unstable about
 `φ = 0`, and only a quartic term `λφ⁴` can stabilize it. The field then
-rolls to a new minimum, which is the symmetry breaking of Chapter 12.
+rolls to a new minimum, which is the symmetry breaking of [Chapter 12](12-symmetry-breaking.md).
 
 </details>
 
@@ -394,10 +394,10 @@ integrating by parts. So `δH/δπ = π` and `δH/δφ = −∇²φ + m²φ`, an
 
 ## 2.2 Klein–Gordon from Masses and Springs
 
-The mattress of [§2.1](02-classical-fields.md#21-lagrangian-densities-and-the-field-equations) was a picture. This sub chapter makes it a model the
+The mattress of [§2.1](#21-lagrangian-densities-and-the-field-equations) was a picture. This sub chapter makes it a model the
 computer solves exactly, a chain whose continuum limit is the Klein–Gordon
 field. Its normal modes are the field's plane waves, its spacing is an
-ultraviolet cutoff, and Chapter 3 quantizes it oscillator by oscillator.
+ultraviolet cutoff, and [Chapter 3](03-canonical-quantization.md) quantizes it oscillator by oscillator.
 
 ### 2.2.1 The Chain as a Discretized Field
 
@@ -658,7 +658,7 @@ pattern `+, −, +, −` is a standing wave that carries no energy anywhere.
 In field-theory language the lattice is an *ultraviolet cutoff*, or
 *regulator*. A continuum field has modes of every `k`, up to infinity, and
 sums over all of them can diverge, like the zero-point energy `Σ ½ω_k` of
-Chapter 3. On the lattice there are only `N` modes, every sum is finite, and
+[§3.4.1](03-canonical-quantization.md#341-the-infinite-zero-point-energy-and-normal-ordering). On the lattice there are only `N` modes, every sum is finite, and
 the question becomes how the answer behaves as `a → 0`. Physics at
 wavelengths much longer than `a` should not care about the cutoff; a second
 course in quantum field theory makes this the basis of renormalization.
@@ -781,7 +781,8 @@ internal kind made local ([Chapter 8](08-photons.md)).
 **Example 2.10** (A symmetry and a total derivative). The program builds a
 complex Klein–Gordon solution from three plane waves with random on-shell
 wave vectors and random complex amplitudes (seed 10). At a random event it
-evaluates `ℒ` before and after a phase rotation by `α = 0.73`, and compares
+evaluates `ℒ` before and after a phase rotation by `α = 0.73` (the program turns by `e^{+iα}`; either
+sense of rotation leaves `ℒ` unchanged), and compares
 the derivative of `ℒ` along a translation `b = (0.2, −0.1, 0.3, 0.05)` with
 `b^μ∂_μℒ`, each by central differences:
 
@@ -837,7 +838,7 @@ For the complex scalar under `φ → e^{−iα}φ`, the two derivatives are
 The overall sign and normalization of a Noether current are conventions
 (rescaling `α` rescales `j`). The direction of rotation is chosen here so
 that waves of positive frequency, `e^{−iωt}`, carry positive charge, as
-[§2.3.3](02-classical-fields.md#233-the-u1-charge-of-the-complex-field) shows. Rotating the other way, `φ → e^{+iα}φ`, gives `−j^μ`, which is
+[§2.3.3](#233-the-u1-charge-of-the-complex-field) shows. Rotating the other way, `φ → e^{+iα}φ`, gives `−j^μ`, which is
 equally conserved.
 
 **Example 2.11** (The divergence of the U(1) current). The program
@@ -866,7 +867,7 @@ recipe in one dimension (time only) to the time translation
 
 `Δq = q̇` and `L → L + ε dL/dt`, so `K = L`. The Noether charge is
 `(∂L/∂q̇)Δq − K = q̇² − L = ½q̇² + V`, the energy. Energy conservation is
-the Noether charge of time translations; [§2.3.2](02-classical-fields.md#232-energy-and-momentum-the-canonical-tensor) does the same for fields.
+the Noether charge of time translations; [§2.3.2](#232-energy-and-momentum-the-canonical-tensor) does the same for fields.
 
 </details>
 
@@ -880,7 +881,7 @@ that it gives the same charge if `A` vanishes at spatial infinity.
 the extra term is conserved identically, without any field equation. Its
 contribution to the charge is `∫d³x ∂_νA^{ν0} = ∫d³x ∂_iA^{i0}` (the
 `ν = 0` term is `A^{00} = 0`), a surface integral that vanishes. Noether's
-theorem therefore fixes a current only up to such terms. [§2.4.2](02-classical-fields.md#242-the-maxwell-field-and-the-belinfante-tensor) uses this
+theorem therefore fixes a current only up to such terms. [§2.4.2](#242-the-maxwell-field-and-the-belinfante-tensor) uses this
 freedom to repair the energy–momentum tensor of the Maxwell field.
 
 </details>
@@ -908,7 +909,7 @@ conserved charges are
     P^ν = ∫ d³x T^{0ν}.
 
 For the time component, `T^{00} = (∂ℒ/∂φ̇)φ̇ − ℒ = πφ̇ − ℒ = ℋ`, the
-Hamiltonian density of [§2.1.2](02-classical-fields.md#212-the-kleingordon-field-and-its-hamiltonian), so `P⁰ = H` is the energy. For the
+Hamiltonian density of [§2.1.2](#212-the-kleingordon-field-and-its-hamiltonian), so `P⁰ = H` is the energy. For the
 Klein–Gordon field, `∂ℒ/∂(∂_μφ) = ∂^μφ`, so
 
     T^{μν} = ∂^μφ ∂^νφ − g^{μν}ℒ,     T^{0i} = φ̇ ∂^iφ = −π ∂_iφ,
@@ -934,10 +935,10 @@ phi = A cos(k x - omega t), A = 0.5, k = 1.884956, omega = 2.133789, ring L = 10
 
 `T^{00}` agrees with `ℋ` at every point, and the totals agree with the
 closed forms. The ratio `P/E = k/ω` is the group velocity of
-[§2.1.2](02-classical-fields.md#212-the-kleingordon-field-and-its-hamiltonian), which is the velocity of a particle with `E = ω`, `p = k`: the
+[§2.1.2](#212-the-kleingordon-field-and-its-hamiltonian), which is the velocity of a particle with `E = ω`, `p = k`: the
 field's energy moves at the group velocity. The last number, the energy
 flux `T^{10}`, equals the momentum density, as it must with `c = 1`. The
-scalar tensor passes that test because it is symmetric, a property the Maxwell tensor of [§2.4.2](02-classical-fields.md#242-the-maxwell-field-and-the-belinfante-tensor) will lack.
+scalar tensor passes that test because it is symmetric, a property the Maxwell tensor of [§2.4.2](#242-the-maxwell-field-and-the-belinfante-tensor) will lack.
 
 #### Symmetry and Trace
 
@@ -952,7 +953,7 @@ with no length scale is classically scale invariant, and one expects a
 traceless tensor. For `m = 0` the scalar trace is `−(∂φ)²`, which vanishes
 only on average (a further improvement term, not needed here, removes it).
 The Maxwell field gives a traceless tensor after its own repair
-([§2.4.2](02-classical-fields.md#242-the-maxwell-field-and-the-belinfante-tensor)).
+([§2.4.2](#242-the-maxwell-field-and-the-belinfante-tensor)).
 
 **Example 2.13** (Symmetry and trace of the scalar tensor). The program
 superposes four real on-shell waves with random wave vectors and
@@ -1000,11 +1001,11 @@ of a field configuration is never spacelike: energy cannot outrun light.
 
 The phase symmetry of the complex field gives the simplest and most
 important internal charge. Its sign tells positive frequencies from
-negative ones, and in Chapter 3 it will tell particles from antiparticles.
+negative ones, and in [Chapter 3](03-canonical-quantization.md#332-many-particles-and-bose-statistics) it will tell particles from antiparticles.
 
 #### The Charge of a Positive-Frequency Wave
 
-The time component of the current of [§2.3.1](02-classical-fields.md#231-symmetries-and-conserved-currents) is
+The time component of the current of [§2.3.1](#231-symmetries-and-conserved-currents) is
 `j⁰ = i(φ*φ̇ − φφ̇*)`, and the charge is
 
     Q = ∫ d³x i(φ* φ̇ − φ φ̇*).
@@ -1037,7 +1038,7 @@ The lattice charge equals the continuum value to all printed digits,
 because the sum `aΣe^{−x_j²}` approximates `∫e^{−x²}dx` with an error of order
 `e^{−π²/a²}` (the Poisson summation formula), astronomically small for
 `a = 0.1`. This packet is the initial
-condition of the leapfrog runs in [§2.4.1](02-classical-fields.md#241-exact-charge-shadowed-energy), and `Q = 7.926655` is the number
+condition of the leapfrog runs in [§2.4.1](#241-exact-charge-shadowed-energy), and `Q = 7.926655` is the number
 those runs must conserve.
 
 #### Charge, Not Probability
@@ -1054,7 +1055,7 @@ misread it. Read as a charge, nothing is wrong:
 - a real field has `φ* = φ`, so `j^μ = i(φ∂^μφ − φ∂^μφ) = 0` identically.
 
 Charge can have either sign, and a field configuration can mix both.
-Chapter 3 quantizes the complex field and finds two kinds of quanta, with
+[Chapter 3](03-canonical-quantization.md#332-many-particles-and-bose-statistics) quantizes the complex field and finds two kinds of quanta, with
 charge `+1` and `−1`: particles and antiparticles. A real field has
 neutral quanta that are their own antiparticles, like the `π⁰` or the
 photon.
@@ -1109,13 +1110,13 @@ hence the energy.
 
 A computer replaces continuous time by steps, and a step can respect some
 symmetries and break others. This sub chapter runs the complex φ⁴ field
-with the leapfrog integrator and watches the two charges of [§2.3](02-classical-fields.md#23-noethers-theorem) behave
+with the leapfrog integrator and watches the two charges of [§2.3](#23-noethers-theorem) behave
 differently. It then turns to a place where the theorem's output itself is
 at fault: the energy–momentum tensor of the Maxwell field.
 
 ### 2.4.1 Exact Charge, Shadowed Energy
 
-The lattice field of [§2.2](02-classical-fields.md#22-kleingordon-from-masses-and-springs), made complex and given a quartic
+The lattice field of [§2.2](#22-kleingordon-from-masses-and-springs), made complex and given a quartic
 self-interaction, conserves its energy and its U(1) charge. The integrator
 conserves only one of them exactly, and the reason is a discrete Noether
 theorem.
@@ -1239,7 +1240,7 @@ kick–drift–kick step is a 2 × 2 matrix with determinant 1 and trace
 
 so each step rotates the mode by `θ` instead of `ω dt`. Expanding,
 `θ/dt = ω(1 + dt²ω²/24 + …)`: time discretization *raises* the frequency,
-while space discretization ([§2.2.2](02-classical-fields.md#222-normal-modes-and-the-lattice-dispersion-relation)) *lowers* it. The map also conserves a
+while space discretization ([§2.2.2](#222-normal-modes-and-the-lattice-dispersion-relation)) *lowers* it. The map also conserves a
 quantity exactly, not the energy but the *shadow energy*
 
     H̃ = Σ_k [ |v_k|² + ω_k² (1 − ω_k²dt²/4) |φ_k|² ]
@@ -1288,7 +1289,7 @@ decides. On the lattice it is the zone-edge mode with
     dt < 2/ω_max ≈ a.
 
 This is the Courant–Friedrichs–Lewy (CFL) condition: in one step, a signal
-may not travel further than one lattice spacing. The cutoff of [§2.2.2](02-classical-fields.md#222-normal-modes-and-the-lattice-dispersion-relation)
+may not travel further than one lattice spacing. The cutoff of [§2.2.2](#222-normal-modes-and-the-lattice-dispersion-relation)
 returns as a constraint on the time step. Refine the lattice and the time
 step must shrink with it.
 
@@ -1364,7 +1365,7 @@ strength `F_{μν} = ∂_μA_ν − ∂_νA_μ` and Lagrangian `ℒ = −¼F_{μ
 Maxwell's equations from it). With `F^{i0} = E^i` and `F^{ij} = −ε^{ijk}B^k`,
 `ℒ = ½(E² − B²)`. The field equation `∂_μF^{μν} = 0` contains Gauss's and
 Ampère's laws in vacuum. Each component `A_λ` is a field, and
-`∂ℒ/∂(∂_μA_λ) = −F^{μλ}`, so the recipe of [§2.3.2](02-classical-fields.md#232-energy-and-momentum-the-canonical-tensor), summed over `λ`, gives
+`∂ℒ/∂(∂_μA_λ) = −F^{μλ}`, so the recipe of [§2.3.2](#232-energy-and-momentum-the-canonical-tensor), summed over `λ`, gives
 
     T_c^{μν} = −F^{μλ} ∂^νA_λ + ¼ g^{μν} F_{αβ}F^{αβ}.
 
@@ -1453,7 +1454,7 @@ charge, which says that the centre of energy moves at constant velocity
 Angular momentum is conserved with this `M` only if `T` is symmetric.
 Gravity gives a second reason: in general relativity its source is a
 symmetric tensor, and the energy density it sees must be local and gauge
-invariant. For the Dirac field of Chapter 7 the canonical tensor is again
+invariant. For the Dirac field of [Chapter 7](07-dirac-field.md) the canonical tensor is again
 not symmetric, and the same construction combines orbital and spin angular
 momentum into one conserved total.
 

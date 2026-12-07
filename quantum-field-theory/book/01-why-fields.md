@@ -96,7 +96,7 @@ The length that belongs to a mass `m` is the *reduced Compton wavelength*
 
 The Compton wavelength is where a particle stops being a point that can be placed anywhere. Confining it to `Δx` needs a momentum spread `Δp ≳ 1/(2Δx)`. At `Δx = ƛ`, `Δp` reaches `m/2` and the energy spread is comparable with the rest energy; squeeze harder and there is enough energy to create a particle–antiparticle pair. [Sub chapter 1.4](#14-why-one-relativistic-particle-is-not-enough) returns to this.
 
-The Compton wavelength is also the range of a force. Exchanging a particle of mass `M` gives the Yukawa potential `−g²e^{−Mr}/(4πr)`, which [Chapter 6](06-scattering.md) derives from a Feynman diagram. The rough reason for the exponential: the exchanged particle borrows an energy `M`, the uncertainty relation lends it for a time `1/M`, and in that time it travels at most `1/M`. Picture two skaters on a frozen lake throwing a ball back and forth. They push each other apart at any distance they can throw across, and a heavy ball cannot be thrown far. The photon is a massless ball, and the Coulomb force has infinite range. Yukawa (1935) reversed the argument and predicted the pion from the range of the nuclear force (Exercise 1.3). The advanced quantum mechanics book scattered off the Yukawa potential in Born approximation (its §6.2.2).
+The Compton wavelength is also the range of a force. Exchanging a particle of mass `M` gives the Yukawa potential `−g²e^{−Mr}/(4πr)`, which [Chapter 6](06-scattering.md) derives from a Feynman diagram. The rough reason for the exponential: the exchanged particle borrows an energy `M`, the uncertainty relation lends it for a time `1/M`, and in that time it travels at most `1/M`. Picture two skaters on a frozen lake throwing a ball back and forth. They push each other apart at any distance they can throw across, and a heavy ball cannot be thrown far. The photon is a massless ball, and the Coulomb force has infinite range. The picture explains the range, not the sign: this Yukawa potential attracts, which no game of catch can mimic ([§6.4.1](06-scattering.md#641-mandelstam-invariants) derives the sign). Yukawa (1935) reversed the argument and predicted the pion from the range of the nuclear force (Exercise 1.3). The advanced quantum mechanics book scattered off the Yukawa potential in Born approximation (its §6.2.2).
 
 **Example 1.3** (Compton wavelengths of four particles). `qft.compton_wavelength_fm(mass_mev)` returns `ħc/(mc²)` in fm for a rest energy in MeV. The program evaluates it for four particles and checks three against CODATA's tabulated values; CODATA has no pion entry, so that one is checked by `ƛm = ħc`:
 
@@ -535,7 +535,7 @@ This is *microcausality*. It says nothing about timelike separation, where the c
 
 #### Interactions Spread Commutators
 
-Operators that commute at one time can fail to later. In the Heisenberg picture `A(t) = e^{iHt}A e^{−iHt}`, and if `H` couples Alice's system to Bob's, `A(t)` acquires parts that act on Bob's, so `[A(t), B]` grows. On a lattice of spins with nearest-neighbour couplings the growth proceeds at a finite speed, with only exponentially small tails ahead of a front (Lieb and Robinson (1972)). Think of a line of people passing buckets: a bucket reaches the tenth person only after nine handovers. Relativistic field theory sharpens "exponentially small" to exactly zero, with the light cone as the front.
+Operators that commute at one time can fail to later. In the Heisenberg picture `A(t) = e^{iHt}A e^{−iHt}`, and if `H` couples Alice's system to Bob's, `A(t)` acquires parts that act on Bob's, so `[A(t), B]` grows. On a lattice of spins with nearest-neighbour couplings the growth proceeds at a finite speed, with only exponentially small tails ahead of a front (Lieb and Robinson 1972). Think of a line of people passing buckets: a bucket reaches the tenth person only after nine handovers. Relativistic field theory sharpens "exponentially small" to exactly zero, with the light cone as the front.
 
 **Example 1.17** (A commutator that grows). Two qubits with the coupling `H = J σ_x ⊗ σ_x`; Alice has `A = σ_z ⊗ 𝟙`, Bob has `B = 𝟙 ⊗ σ_z`. Since `σ_x ⊗ σ_x` anticommutes with `A`, `A(t) = A(cos 2Jt − i sin 2Jt σ_x ⊗ σ_x)`, and the commutator with `B` has norm `2|sin 2Jt|` (Exercise 1.16). The program evolves `A` with the exact propagator and computes the norm with `qft.commutator`:
 
@@ -757,7 +757,7 @@ The result is general. Newton and Wigner (1949) found the natural position opera
 
 <details><summary>Answer</summary>
 
-`∂D/∂t` brings down `−iE_p`, cancelling the `1/(2E_p)`, so `U = 2i∂_tD`. The chain rule gives `∂_tD = (m/4π²)(−mK₂/s)(−t/s) = m²tK₂(ms)/(4π²s²)`, which vanishes at `t = 0` for `r > 0`. Its slope there at `r = 2` is `K₂(2)/(8π²) = 3.2139 × 10⁻³`, as Example 1.22 found.
+`∂D/∂t` brings down `−iE_p`, cancelling the `1/(2E_p)`, so `U = 2i∂_tD`. The chain rule gives `∂_tD = (m/4π²)(−mK₂/s)(−t/s) = m²tK₂(ms)/(4π²s²)`, which vanishes at `t = 0` for `r > 0`. The slope of `U` there at `r = 2` is `iK₂(2)/(8π²) = 3.2139 × 10⁻³ i`, as Example 1.22 found.
 
 </details>
 
@@ -783,7 +783,7 @@ A relativistic particle cannot be localized more sharply than its Compton wavele
 
 #### Confining a Particle Below Its Compton Wavelength
 
-Nonrelativistic intuition says a particle can be confined as tightly as we like, at the price of a large momentum spread. Relativity adds a threshold. Confining to `Δx` needs `Δp ≳ 1/(2Δx)`; below `Δx = 1/m`, `Δp` exceeds `m` and so does the energy spread. That is enough to create a particle–antiparticle pair, and a state localized this well is no longer a one-particle state.
+Nonrelativistic intuition says a particle can be confined as tightly as we like, at the price of a large momentum spread. Relativity adds a threshold. Confining to `Δx` needs `Δp ≳ 1/(2Δx)`; at `Δx = 1/m` that is already `m/2`, and below `Δx = 1/(2m)` the momentum spread, and with it the energy spread, exceeds `m`. That is enough to create a particle–antiparticle pair, and a state localized this well is no longer a one-particle state.
 
 Picture a ball bouncing in a room whose walls close in. The ball moves faster, and ordinarily it just bounces harder. In this room, once it is fast enough, each bounce can knock new balls loose. Squeeze far enough and "where is *the* ball?" has no answer, because there is no longer one ball.
 

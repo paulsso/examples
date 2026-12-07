@@ -6,11 +6,11 @@ The chapter does this twice. First on a computer, where three coupled sites are 
 
 The same calculation produces an embarrassment: every mode carries a zero-point energy `½E_p`, so the energy of the empty vacuum is infinite. Normal ordering removes the infinite constant, because without gravity only energy differences are observable. What cannot be removed is how the zero-point energy changes when boundaries move, and that change is finite and attractive. It is the Casimir effect, which the last sub chapter computes in one dimension with three regulators, finding `E_Cas = −π/(24L)` each time.
 
-After this chapter you will be able to quantize coupled oscillators through their normal modes, write the free scalar field in terms of `a_p` and `a_p†`, build and normalize multi-particle states, explain why `d³p/(2E_p)` is the natural momentum measure, and separate the cutoff-dependent from the physical part of a divergent mode sum. Chapter 4 uses the mode expansion to compute the propagator; Chapter 5 adds interactions. Units are natural, `ħ = c = 1`, with metric `(+, −, −, −)`, and momentum states are normalized as `⟨p|q⟩ = 2E_p(2π)³δ³(p − q)`. The module `qft.py` supplies the chain and Casimir functions, the program `book/examples/ch03.py` checks every number quoted below, and the notebook `notebooks/ch03-canonical-quantization.ipynb` draws the plots described in words.
+After this chapter you will be able to quantize coupled oscillators through their normal modes, write the free scalar field in terms of `a_p` and `a_p†`, build and normalize multi-particle states, explain why `d³p/(2E_p)` is the natural momentum measure, and separate the cutoff-dependent from the physical part of a divergent mode sum. [Chapter 4](04-propagators.md) uses the mode expansion to compute the propagator; [Chapter 5](05-feynman-diagrams.md) adds interactions. Units are natural, `ħ = c = 1`, with metric `(+, −, −, −)`, and momentum states are normalized as `⟨p|q⟩ = 2E_p(2π)³δ³(p − q)`. The module `qft.py` supplies the chain and Casimir functions, the program `book/examples/ch03.py` checks every number quoted below, and the notebook `notebooks/ch03-canonical-quantization.ipynb` draws the plots described in words.
 
 ## 3.1 From Oscillators to a Quantum Field
 
-A quantum field is a very large number of coupled quantum oscillators. This sub chapter takes that literally: it quantizes one oscillator, then a few coupled ones, and checks on a computer that "quantize, then find the normal modes" and "find the normal modes, then quantize" agree. The continuum theory of Sub chapter 3.2 is this calculation with the number of oscillators sent to infinity.
+A quantum field is a very large number of coupled quantum oscillators. This sub chapter takes that literally: it quantizes one oscillator, then a few coupled ones, and checks on a computer that "quantize, then find the normal modes" and "find the normal modes, then quantize" agree. The continuum theory of [Sub chapter 3.2](#32-the-free-scalar-field-as-operators) is this calculation with the number of oscillators sent to infinity.
 
 ### 3.1.1 One Oscillator, Then Many
 
@@ -148,7 +148,7 @@ for i in range(n):
 
 Each `site(op, j)` is a Kronecker product with `op` in slot `j` and identities elsewhere (the tensor product of the quantum mechanics book, §12.3.1). The coupling `(b_i + b_i†)(b_j + b_j†)` contains `b_i†b_j†`, which creates a quantum on each of two sites, so the site vacuum `|00…0⟩` is *not* the ground state of the coupled chain. By the variational principle its energy `½ΣΩ_j` is an upper bound on the true one.
 
-**Example 3.3** (The chain Hamiltonian in the site basis). For the three-site chain of Example 3.2 with `nmax = 12`, every site has `Ω = √K_jj = √2`, and the coupling coefficient is `K_ij/(2Ω) = −1/(2√2)`. The program also computes the probability that the site vacuum is found in the true ground state, `|⟨000|0⟩|²`, and compares it with the overlap of two Gaussians. The coupled ground state is `ψ₀ ∝ exp(−½φᵀ√K φ)`, the site vacuum is `exp(−½Ωφᵀφ)`, and for normalized Gaussians `exp(−½φᵀAφ)` and `exp(−½φᵀBφ)` the overlap is `(det A det B)^{1/4}/det((A + B)/2)^{1/2}`:
+**Example 3.3** (The chain Hamiltonian in the site basis). For the three-site chain of Example 3.2 with `nmax = 12`, every site has `Ω = √K_jj = √2`, and the coupling coefficient is `K_ij/(2Ω) = −1/(2√2)`. The program also computes the probability that the site vacuum is found in the true ground state, `|⟨000|0⟩|²`, and compares it with the squared overlap of two Gaussians. The coupled ground state is `ψ₀ ∝ exp(−½φᵀ√K φ)`, the site vacuum is `exp(−½Ωφᵀφ)`, and for normalized Gaussians `exp(−½φᵀAφ)` and `exp(−½φᵀBφ)` the overlap is `(det A det B)^{1/4}/det((A + B)/2)^{1/2}`, so the probability is `(det A det B)^{1/2}/det((A + B)/2)`:
 
 ```text
 --- Example 3.3: The chain Hamiltonian in the site basis
@@ -162,7 +162,7 @@ The bound `3/√2 = 2.121320` lies above the true `2.013670`. The site vacuum ha
 
 #### Three Oscillators Are Three Independent Modes
 
-The decoupling argument of §3.1.1 predicts the whole spectrum. Every eigenstate is labelled by three occupation numbers `(n_1, n_2, n_3)`, the number of quanta in each normal mode, with energy
+The decoupling argument of [§3.1.1](#311-one-oscillator-then-many) predicts the whole spectrum. Every eigenstate is labelled by three occupation numbers `(n_1, n_2, n_3)`, the number of quanta in each normal mode, with energy
 
     E = E₀ + n_1ω_1 + n_2ω_2 + n_3ω_3,        E₀ = ½(ω_1 + ω_2 + ω_3).
 
@@ -224,13 +224,13 @@ On the ring `K = 3·1 − (shift + shift⁻¹)`, with eigenvalues `3 − 2cos(2�
 
 <details><summary>Answer</summary>
 
-`12¹⁰ ≈ 6.2 × 10¹⁰` states; a dense matrix would need about `3 × 10²²` bytes. Brute force fails beyond a few sites. Normal modes reduce the free problem to diagonalizing the `n × n` matrix `K`, which is why the free field is solvable; interactions, which couple the modes, bring the difficulty back (Chapter 5).
+`12¹⁰ ≈ 6.2 × 10¹⁰` states; a dense matrix would need about `3 × 10²²` bytes. Brute force fails beyond a few sites. Normal modes reduce the free problem to diagonalizing the `n × n` matrix `K`, which is why the free field is solvable; interactions, which couple the modes, bring the difficulty back ([Chapter 5](05-feynman-diagrams.md)).
 
 </details>
 
 ## 3.2 The Free Scalar Field as Operators
 
-The chain of Sub chapter 3.1 had a handful of sites; the Klein–Gordon field has one at every point of space. This sub chapter does the bookkeeping on a periodic lattice, where every sum is finite and checkable, and then lets the spacing go to zero and the box grow. The result is the mode expansion of the free scalar field, the most used formula of the rest of the book.
+The chain of [Sub chapter 3.1](#31-from-oscillators-to-a-quantum-field) had a handful of sites; the Klein–Gordon field has one at every point of space. This sub chapter does the bookkeeping on a periodic lattice, where every sum is finite and checkable, and then lets the spacing go to zero and the box grow. The result is the mode expansion of the free scalar field, the most used formula of the rest of the book.
 
 ### 3.2.1 The Mode Expansion of the Field
 
@@ -246,7 +246,7 @@ The momentum conjugate to `φ_j` is `π_j = ∂L/∂φ̇_j = aφ̇_j`, and the H
 
     H = Σ_j [ π_j²/(2a) + a(φ_{j+1} − φ_j)²/(2a²) + (a/2)m²φ_j² ] = Σ_j π_j²/(2a) + (a/2) φᵀKφ.
 
-A rescaling `φ̃_j = √a φ_j`, `π̃_j = π_j/√a` keeps `[φ̃_j, π̃_l] = iδ_jl` and turns this into the unit-mass form `H = ½Σπ̃_j² + ½φ̃ᵀKφ̃` of §3.1.1, so the frequencies are those of `K` whatever the masses. The continuum quantities are the field `φ(x_j) = φ_j` and the *momentum density* `Π(x_j) = π_j/a = φ̇_j`, with
+A rescaling `φ̃_j = √a φ_j`, `π̃_j = π_j/√a` keeps `[φ̃_j, π̃_l] = iδ_jl` and turns this into the unit-mass form `H = ½Σπ̃_j² + ½φ̃ᵀKφ̃` of [§3.1.1](#311-one-oscillator-then-many), so the frequencies are those of `K` whatever the masses. The continuum quantities are the field `φ(x_j) = φ_j` and the *momentum density* `Π(x_j) = π_j/a = φ̇_j`, with
 
     [φ(x_j), Π(x_l)] = iδ_jl/a.
 
@@ -284,7 +284,7 @@ and expand
 
     φ(x_j) = Σ_k [ u_k(x_j) a_k + u_k*(x_j) a_k† ],      Π(x_j) = Σ_k (−iω_k) [ u_k(x_j) a_k − u_k*(x_j) a_k† ].
 
-The second line follows because each `a_k` oscillates as `e^{−iω_kt}` (§3.2.2) and `Π = φ̇`. In the normalization `1/√(2ω_kL)`, the `1/√L` makes the plane waves orthonormal under `aΣ_j`, and the `1/√(2ω_k)` is the oscillator's own `q = (a + a†)/√(2ω)` from §3.1.1. Only `[a_k, a_k†] = 1` contributes to the commutator:
+The second line follows because each `a_k` oscillates as `e^{−iω_kt}` ([§3.2.2](#322-hamiltonian-momentum-and-time-evolution)) and `Π = φ̇`. In the normalization `1/√(2ω_kL)`, the `1/√L` makes the plane waves orthonormal under `aΣ_j`, and the `1/√(2ω_k)` is the oscillator's own `q = (a + a†)/√(2ω)` from [§3.1.1](#311-one-oscillator-then-many). Only `[a_k, a_k†] = 1` contributes to the commutator:
 
     [φ(x), Π(y)] = Σ_k iω_k [ u_k(x)u_k*(y) + u_k*(x)u_k(y) ] = (i/L) Σ_k cos k(x − y).
 
@@ -393,7 +393,7 @@ which add to `−E_p/2 + (p² + m²)/(2E_p) = 0`, and the `a_p†a_q†` terms v
 
     H = ∫ d³p/(2π)³ (E_p/2) ( a_pa_p† + a_p†a_p ) = ∫ d³p/(2π)³ E_p ( a_p†a_p + ½[a_p, a_p†] ).
 
-The first term counts quanta of energy `E_p`; the second is the constant sum of `½E_p` over modes, the subject of Sub chapter 3.4.
+The first term counts quanta of energy `E_p`; the second is the constant sum of `½E_p` over modes, the subject of [Sub chapter 3.4](#34-the-vacuum-energy-and-the-casimir-effect).
 
 **Example 3.9** (Zero-point energy of a ring: mode sum and energy density). For a ring with `m = 1`, `a = 0.5`, the program computes `E₀ = ½Σ_kω_k` from the eigenvalues of `K` (`chain_zero_point_energy`) and from the dispersion relation, and compares both with `L` times the infinite lattice's vacuum energy density `ε_vac = ½∫_{−π/a}^{π/a} (dk/2π) ω(k)`, found by quadrature:
 
@@ -408,7 +408,7 @@ The first term counts quanta of energy `E_p`; the second is the constant sum of 
   m' = (2/a) asinh(ma/2) = 0.989866;  ratio of differences L = 8 -> 16: 2.511e-04,  e^(-8 m')/sqrt(2) = 2.572e-04
 ```
 
-The interesting column is the last: the zero-point energy is almost exactly a density times the length, because `Σ_k` over `k = 2πn/L` is a Riemann sum for `L∫dk/2π`, and for a smooth periodic integrand such sums converge exponentially. The leftover, the part that "knows" the size of the box, is `−5.5 × 10⁻⁵` at `L = 8` and shrinks by `2.5 × 10⁻⁴` when `L` doubles, close to `e^{−8m′}/√2` with `m′ = (2/a) asinh(ma/2)`, the lattice's version of the mass. A massive field feels its box only through quanta that wrap around it, at a cost `e^{−mL}`. For `m = 0` the leftover falls only like `1/L`: it is the Casimir energy of Sub chapter 3.4.
+The interesting column is the last: the zero-point energy is almost exactly a density times the length, because `Σ_k` over `k = 2πn/L` is a Riemann sum for `L∫dk/2π`, and for a smooth periodic integrand such sums converge exponentially. The leftover, the part that "knows" the size of the box, is `−5.5 × 10⁻⁵` at `L = 8` and shrinks by `2.5 × 10⁻⁴` when `L` doubles, close to `e^{−8m′}/√2` with `m′ = (2/a) asinh(ma/2)`, the lattice's version of the mass. A massive field feels its box only through quanta that wrap around it, at a cost `e^{−mL}`. For `m = 0` the leftover falls only like `1/L`: it is the Casimir energy of [Sub chapter 3.4](#34-the-vacuum-energy-and-the-casimir-effect).
 
 #### Momentum and the Heisenberg Picture
 
@@ -440,7 +440,7 @@ coherent state alpha = 1.5:   t    <phi(t)>     sqrt(2/omega) alpha cos(omega t)
                              1.2   -1.10609057   -1.10609057
 ```
 
-The annihilation operator turns at the mode's frequency, and the coherent state's field follows the classical solution to eight digits. A classical field, such as a radio wave, sits inside the quantum field as a coherent state of many quanta in one mode. [Chapter 8](08-photons.md) quantizes the electromagnetic field the same way, mode by mode.
+The annihilation operator turns at the mode's frequency, and the coherent state's field follows the classical solution to eight digits. A classical field, such as a radio wave, sits inside the quantum field as a coherent state of many quanta in one mode. [Chapter 8](08-photons.md#822-mode-expansion-and-fock-space) quantizes the electromagnetic field the same way, mode by mode.
 
 #### Exercises
 
@@ -515,7 +515,7 @@ The brute-force vacuum and the formula agree to six digits. Coupling raises each
 
     ⟨0|φ(x)φ(y)|0⟩ = ∫ d³p/(2π)³ e^{ip·(x − y)} / (2E_p),
 
-which falls off like `e^{−m|x − y|}` and becomes the propagator of Chapter 4. At `x = y` it diverges (Exercise 3.21): only field values averaged over a region have finite fluctuations, a first sign that a quantum field is too rough to evaluate at a point.
+which falls off like `e^{−m|x − y|}` and becomes the propagator of [Chapter 4](04-propagators.md). At `x = y` it diverges (Exercise 3.21): only field values averaged over a region have finite fluctuations, a first sign that a quantum field is too rough to evaluate at a point.
 
 #### One-Particle States and Their Normalization
 
@@ -523,7 +523,7 @@ A *one-particle state* of momentum `p` is
 
     |p⟩ = √(2E_p) a_p†|0⟩.
 
-It satisfies `H|p⟩ = E_p|p⟩` (after normal ordering, §3.4.1) and `P|p⟩ = p|p⟩`, because `[a_q†a_q, a_p†] = (2π)³δ³(p − q)a_p†`. Its normalization follows from the commutator,
+It satisfies `H|p⟩ = E_p|p⟩` (after normal ordering, [§3.4.1](#341-the-infinite-zero-point-energy-and-normal-ordering)) and `P|p⟩ = p|p⟩`, because `[a_q†a_q, a_p†] = (2π)³δ³(p − q)a_p†`. Its normalization follows from the commutator,
 
     ⟨p|q⟩ = 2√(E_pE_q) ⟨0|a_pa_q†|0⟩ = 2E_p (2π)³ δ³(p − q).
 
@@ -572,7 +572,7 @@ For any test function `g`, `∫ d³p g(p) 2E_pδ³(p − q) = 2E_q g(q)`. Change
 
 <details><summary>Answer</summary>
 
-Each end site is tied to a wall held at `φ = 0`, which does not fluctuate; the middle site is tied only to fluctuating sites, and moves most in the soft mode (`O_21 = 0.707`). Dirichlet walls suppress vacuum fluctuations near them, the change that the Casimir effect of Sub chapter 3.4 measures.
+Each end site is tied to a wall held at `φ = 0`, which does not fluctuate; the middle site is tied only to fluctuating sites, and moves most in the soft mode (`O_21 = 0.707`). Dirichlet walls suppress vacuum fluctuations near them, the change that the Casimir effect of [Sub chapter 3.4](#34-the-vacuum-energy-and-the-casimir-effect) measures.
 
 </details>
 
@@ -584,7 +584,7 @@ Repeated creation operators make many-particle states, and the commutators make 
 
 A two-particle state is `|p_1, p_2⟩ = √(2E_1 2E_2) a_{p_1}†a_{p_2}†|0⟩`, and since `[a_{p_1}†, a_{p_2}†] = 0`, `|p_1, p_2⟩ = |p_2, p_1⟩`. The quantum mechanics book, §12.1.1, had to postulate exchange symmetry; here it is built in. A state is described by its *occupation numbers* `{n_p}`, how many quanta are in each mode, and "which quantum is in which mode" has no meaning, as a bank balance records how many pounds are in an account but not which pound is which.
 
-Counting differs accordingly. With `M` modes, two distinguishable particles have `M²` states; bosons have one per unordered pair, doubles included, `M(M + 1)/2`; fermions (Chapter 7) cannot double up and have `M(M − 1)/2`.
+Counting differs accordingly. With `M` modes, two distinguishable particles have `M²` states; bosons have one per unordered pair, doubles included, `M(M + 1)/2`; fermions ([Chapter 7](07-dirac-field.md)) cannot double up and have `M(M − 1)/2`.
 
 **Example 3.13** (Two quanta: six symmetric states). For the three-mode chain, the program lists the six ways to put two quanta into three modes and finds each one in the exact spectrum of Example 3.4:
 
@@ -645,7 +645,7 @@ Now the positive-frequency part annihilates an `a` quantum and the negative-freq
 
     :Q: = ∫ d³p/(2π)³ ( a_p†a_p − b_p†b_p ).
 
-Both kinds of quanta have mass `m` and positive energy, and opposite charge: *particles* and *antiparticles*. The negative-charge solutions of Chapter 2 have become antiparticles of positive energy. A real field is the case `a_p = b_p`, whose quanta are their own antiparticles.
+Both kinds of quanta have mass `m` and positive energy, and opposite charge: *particles* and *antiparticles*. The negative-charge solutions of [Chapter 2](02-classical-fields.md#233-the-u1-charge-of-the-complex-field) have become antiparticles of positive energy. A real field is the case `a_p = b_p`, whose quanta are their own antiparticles.
 
 **Example 3.15** (The complex field: particles and antiparticles). One mode of a complex field is two real oscillators, here with `ω = 1` and eight levels each (`chain_fock_hamiltonian` with `K = diag(1, 1)`). In terms of `φ_1`, `φ_2` and their momenta the charge is `Q = φ_2π_1 − φ_1π_2`, minus the angular momentum of the two-dimensional oscillator. The program forms it from the site operators and evaluates energy and charge on states built with `a†` and `b†`:
 
@@ -686,13 +686,13 @@ Only the annihilation parts contribute, and the first can remove either quantum,
 
 <details><summary>Answer</summary>
 
-`{a_p†, a_p†} = 0` gives `(a_p†)² = 0`: no mode holds two quanta (exclusion), and states are antisymmetric. For a spin-0 field this breaks causality: observables built from the field would fail to commute at spacelike separation. Pauli (1940) proved that integer-spin fields need commutators and half-integer-spin fields anticommutators, the spin–statistics theorem. Chapter 4 computes the commutator outside the light cone; Chapter 7 quantizes the Dirac field with anticommutators.
+`{a_p†, a_p†} = 0` gives `(a_p†)² = 0`: no mode holds two quanta (exclusion), and states are antisymmetric. For a spin-0 field this breaks causality: observables built from the field would fail to commute at spacelike separation. Pauli (1940) proved that integer-spin fields need commutators and half-integer-spin fields anticommutators, the spin–statistics theorem. [Chapter 4](04-propagators.md#421-a-c-number-commutator) computes the commutator outside the light cone; [Chapter 7](07-dirac-field.md#741-mode-expansion-and-the-sign-problem) quantizes the Dirac field with anticommutators.
 
 </details>
 
 ## 3.4 The Vacuum Energy and the Casimir Effect
 
-The Hamiltonian of §3.2.2 contains the constant `∫ d³p/(2π)³ ½E_p[a_p, a_p†]`, the zero-point energy of every mode added up. This sub chapter shows that it is infinite, why that harms nothing measured without gravity, and how the same divergent sum yields a finite, physical force.
+The Hamiltonian of [§3.2.2](#322-hamiltonian-momentum-and-time-evolution) contains the constant `∫ d³p/(2π)³ ½E_p[a_p, a_p†]`, the zero-point energy of every mode added up. This sub chapter shows that it is infinite, why that harms nothing measured without gravity, and how the same divergent sum yields a finite, physical force.
 
 ### 3.4.1 The Infinite Zero-Point Energy and Normal Ordering
 
@@ -700,7 +700,7 @@ Each of infinitely many oscillators contributes `½ω`.
 
 #### The Vacuum Energy Diverges
 
-The commutator `[a_p, a_p†] = (2π)³δ³(0)` is infinite, but in a box it has a meaning: `V δ_pq → (2π)³δ³(p − q)` from §3.2.1 gives `(2π)³δ³(0) = V`. So
+The commutator `[a_p, a_p†] = (2π)³δ³(0)` is infinite, but in a box it has a meaning: `V δ_pq → (2π)³δ³(p − q)` from [§3.2.1](#321-the-mode-expansion-of-the-field) gives `(2π)³δ³(0) = V`. So
 
     E₀ = V ∫ d³p/(2π)³ ½E_p,
 
@@ -718,7 +718,7 @@ an energy density times the volume, which is what one expects of a uniform vacuu
   1D massless lattice, a = 1: (1/2) int_BZ dk/(2 pi) omega(k) = 0.63661977;  2/pi = 0.63661977
 ```
 
-The density grows as `Λ⁴/(16π²)`, with a correction `m²Λ²/(16π²)`, the `1 + m²/Λ²` of the last column: the leading divergence comes from short wavelengths, where the mass is irrelevant. On the lattice the density is `2/(πa²)`, finite for any `a`; it returns in §3.4.3.
+The density grows as `Λ⁴/(16π²)`, with a correction `m²Λ²/(16π²)`, the `1 + m²/Λ²` of the last column: the leading divergence comes from short wavelengths, where the mass is irrelevant. On the lattice the density is `2/(πa²)`, finite for any `a`; it returns in [§3.4.3](#343-a-lattice-regulator-and-regulator-independence).
 
 #### Normal Ordering
 
@@ -800,7 +800,7 @@ The energy grows a hundredfold per tenfold decrease of `ε`, nearly all bulk. Th
 
 #### Why the Divergent Term Exerts No Force
 
-The bulk term alone would push the walls apart with an infinite force. It does not act, because the field also lives *outside*, and pushes back with the same energy density. Take a piston in a closed cylinder of length `L_tot`, with the partition at `L_1`: the bulk energy `(L_1 + L_2)/(2πε²) = L_tot/(2πε²)` does not depend on `L_1`, and only the finite parts do:
+The bulk term alone would exert an infinite force on the walls (with this cutoff, `−d/dL` of `L/(2πε²)` is `−1/(2πε²)`, a pull). It does not act, because the field also lives *outside*, and pushes back with the same energy density. Take a piston in a closed cylinder of length `L_tot`, with the partition at `L_1`: the bulk energy `(L_1 + L_2)/(2πε²) = L_tot/(2πε²)` does not depend on `L_1`, and only the finite parts do:
 
     E_piston = −(π/24)(1/L_1 + 1/L_2),        F = −∂E/∂L_1 = −(π/24)(1/L_1² − 1/L_2²).
 
@@ -852,7 +852,7 @@ The exponential sum approaches `−1/12` with a `t²/240` correction, and the ze
 
 <details><summary>Answer</summary>
 
-`ζ(−3) = −B₄/4 = 1/120`, with `B₄ = −1/30`; SciPy gives `0.0083333333`. Chapter 8 turns it into the `−π²/720` of the energy per unit area between plates.
+`ζ(−3) = −B₄/4 = 1/120`, with `B₄ = −1/30`; SciPy gives `0.0083333333`. [Chapter 8](08-photons.md#841-zero-point-energy-between-plates) turns it into the `−π²/720` of the energy per unit area between plates.
 
 </details>
 
@@ -866,7 +866,7 @@ For `g(x) = x e^{−t²x²}`, Euler–Maclaurin gives `Σ_{n≥1} g(n) = ∫_0^�
 
 ### 3.4.3 A Lattice Regulator and Regulator Independence
 
-The chain of Sub chapter 3.1 is a third regulator, and a physical one: a real conductor stops responding at short distances. It disagrees with the exponential cutoff about every divergent term and agrees about the finite one.
+The chain of [Sub chapter 3.1](#31-from-oscillators-to-a-quantum-field) is a third regulator, and a physical one: a real conductor stops responding at short distances. It disagrees with the exponential cutoff about every divergent term and agrees about the finite one.
 
 #### The Lattice Closed Form
 
@@ -917,7 +917,7 @@ The divergent terms differ in coefficient and even in kind: the lattice has a bo
      80   -0.13090054    -0.13090054    -0.13089967    -0.13089967
 ```
 
-The lattice approaches `−π/24` from below and the cutoff from above, as their corrections predict, and at `L = 80` they agree to `10⁻⁶`. (The lattice prediction includes the next term, `−π⁵/(967680L⁴)`.) This is the pattern of renormalization, met in QED in [Chapter 11](11-running-alpha.md): divergences sit in a few terms of fixed form, which are absorbed or shown unobservable, and predictions do not depend on how the divergence was tamed. A second course in quantum field theory makes this systematic.
+The lattice approaches `−π/24` from below and the cutoff from above, as their corrections predict, and at `L = 80` they agree to `10⁻⁶`. (The lattice prediction includes the next term, `−π⁵/(967680L⁴)`.) This is the pattern of renormalization, met in QED in [Chapter 11](11-running-alpha.md#113-vacuum-polarization-and-the-running-of-α): divergences sit in a few terms of fixed form, which are absorbed or shown unobservable, and predictions do not depend on how the divergence was tamed. A second course in quantum field theory makes this systematic.
 
 #### Restoring Units
 
@@ -966,7 +966,7 @@ Sum the geometric series `Σ e^{ijθ} = e^{i(N+1)θ/2} sin(Nθ/2)/sin(θ/2)` and
 - M. Srednicki, *Quantum Field Theory*, Cambridge University Press, 2007.
 - A. Zee, *Quantum Field Theory in a Nutshell*, 2nd ed., Princeton University Press, 2010.
 - S. Weinberg, *The Quantum Theory of Fields*, Vol. I, Cambridge University Press, 1995.
-- H. B. G. Casimir, "On the attraction between two perfectly conducting plates", *Proc. K. Ned. Akad. Wet.* 51, 793–795, 1948.
-- S. K. Lamoreaux, "Demonstration of the Casimir force in the 0.6 to 6 μm range", *Phys. Rev. Lett.* 78, 5, 1997.
-- G. Bressi, G. Carugno, R. Onofrio and G. Ruoso, "Measurement of the Casimir force between parallel metallic surfaces", *Phys. Rev. Lett.* 88, 041804, 2002.
-- W. Pauli, "The connection between spin and statistics", *Phys. Rev.* 58, 716, 1940.
+- H. B. G. Casimir, *On the attraction between two perfectly conducting plates*, Proceedings of the Royal Netherlands Academy of Arts and Sciences, 1948.
+- S. K. Lamoreaux, *Demonstration of the Casimir force in the 0.6 to 6 μm range*, Physical Review Letters, 1997.
+- G. Bressi, G. Carugno, R. Onofrio and G. Ruoso, *Measurement of the Casimir force between parallel metallic surfaces*, Physical Review Letters, 2002.
+- W. Pauli, *The connection between spin and statistics*, Physical Review, 1940.

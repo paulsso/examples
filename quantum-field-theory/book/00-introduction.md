@@ -62,8 +62,9 @@ Why does physics need this? Three facts push from particles to fields.
 
 **Relativity and quantum mechanics together create particles.** To
 confine a particle of mass `m` within its reduced Compton wavelength
-`ƛ = 1/m` takes a momentum spread `Δp ≳ m`, and with it an energy
-uncertainty large enough to make a particle–antiparticle pair. An electron
+`ƛ = 1/m` takes a momentum spread `Δp ≳ m/2`, and with it an energy
+uncertainty comparable with the rest energy; squeezing further makes room
+for a particle–antiparticle pair. An electron
 squeezed into 1 fm has a momentum spread of about 99 MeV, some 193 times
 its mass. A state localized that well is not a one-particle state, so a
 theory of relativistic quanta must let particles appear and disappear.
@@ -112,7 +113,7 @@ physics, and the chapters of this book are the first steps into each.
 
 **Particle physics.** Every number a collider reports is a cross section
 or a decay rate, computed with the formula of [Chapter 6](06-scattering.md) from amplitudes
-built with the rules of Chapters 5 and 9. The ratio of hadron to muon pair
+built with the rules of [Chapters 5](05-feynman-diagrams.md) and [9](09-qed-tree-level.md). The ratio of hadron to muon pair
 production in electron–positron collisions, the R-ratio of [Chapter 9](09-qed-tree-level.md),
 comes out three times too small unless quarks carry colour; it was among
 the first quantitative evidence for the hidden charge of the strong
@@ -132,7 +133,7 @@ falls from 137.036 at low energy to about 128.9 at the Z mass, because
 virtual pairs screen every charge.
 
 **Condensed matter and materials.** The masses and springs of [Chapter 2](02-classical-fields.md)
-are a crystal lattice, and their quanta are phonons. The Casimir force of
+are a crystal lattice, and their quanta are phonons. The Casimir pressure of
 [Chapter 8](08-photons.md) is 1.30 mPa between ideal plates a micrometre apart and grows as
 the inverse fourth power of the gap, which makes it a real force in
 micromachined devices. Goldstone bosons, [Chapter 12](12-symmetry-breaking.md), are the spin waves
@@ -142,7 +143,7 @@ magnetic fields from a superconductor.
 
 **Understanding.** Why does the exclusion principle hold? Which of the
 vacuum's infinities are physical? Why can a quantum correlation span a
-spacelike distance while no signal can? Chapters 3, 4 and 7 answer each
+spacelike distance while no signal can? [Chapters 3](03-canonical-quantization.md), [4](04-propagators.md) and [7](07-dirac-field.md) answer each
 with a calculation.
 
 ## How this book teaches
@@ -236,22 +237,22 @@ its leak from the commutator.
 
 Read in order, the chapters tell one story in four parts.
 
-**Part I, free fields** (Chapters 1–4), builds the free scalar field: why
+**Part I, free fields** ([Chapters 1](01-why-fields.md)–[4](04-propagators.md)), builds the free scalar field: why
 a one-particle theory fails, the classical field from masses and springs
 with Noether's conservation laws, its quantization as a set of
 oscillators, and its correlations, commutator and propagators.
 
-**Part II, interactions and scattering** (Chapters 5–6), switches on a
+**Part II, interactions and scattering** ([Chapters 5](05-feynman-diagrams.md)–[6](06-scattering.md)), switches on a
 coupling. The interaction picture and Wick's theorem turn every
 correlation function into a sum of Feynman diagrams, and the LSZ formula
 turns diagrams into the S-matrix, decay rates and cross sections.
 
-**Part III, spin and light** (Chapters 7–10), adds the fields of nature.
+**Part III, spin and light** ([Chapters 7](07-dirac-field.md)–[10](10-compton-mott-bhabha.md)), adds the fields of nature.
 The Dirac field needs anticommutators, the photon field must shed two of
 its four components, and their minimal coupling is quantum
 electrodynamics, whose tree-level processes are computed in full.
 
-**Part IV, beyond tree level** (Chapters 11–12), meets loops and vacua. The
+**Part IV, beyond tree level** ([Chapters 11](11-running-alpha.md)–[12](12-symmetry-breaking.md)), meets loops and vacua. The
 loop integrals of QED diverge, regularization tames them, and what
 survives is the running of `α` and the anomalous magnetic moment. A
 vacuum that breaks a symmetry gives Goldstone bosons, or, in a gauge
@@ -276,7 +277,7 @@ Four ideas run under all four parts.
   bosons or massive gauge bosons (12).
 - **Infinities and finite parts.** The zero-point energy of the vacuum is
   infinite, yet its change with the boundary is finite and measurable
-  (Chapters 3 and 8). Two regulators that disagree about every divergent
+  ([Chapters 3](03-canonical-quantization.md) and [8](08-photons.md)). Two regulators that disagree about every divergent
   term agree about the finite one; at one loop they agree about the
   coefficient of the logarithm that makes couplings run (11). And the
   perturbation series itself diverges, which sets the limits of what any
@@ -366,7 +367,7 @@ without the factor ½ for identical final particles it would be twice that.
 represent the Lorentz group on spinors; a boost is not unitary, and a
 rotation by `2π` gives `S = −1`. Spinors with `ūu = 2m` give the spin sums
 `Σ uū = p̸ + m` and `Σ vv̄ = p̸ − m`, and the trace theorems, checked over
-all 596 index combinations, turn every spin sum of QED into algebra. With
+every index combination, turn every spin sum of QED into algebra. With
 commutators the Hamiltonian contains `−E_p b†b` and has no lower bound;
 with anticommutators it is positive, and the Pauli principle `(b†)² = 0`
 comes for free. A six-mode Dirac field in one space dimension, quantized
@@ -455,20 +456,20 @@ comparison. Every chapter uses the natural units of [Chapter 1](01-why-fields.md
 | 11 Loops and running `α` | 9, (3), (5), (8) | (12) |
 | 12 Symmetry breaking | 2, 8, (11) | (none) |
 
-Chapters 1–4 are a chain. From [Chapter 5](05-feynman-diagrams.md) two strands run side by side and
-meet in [Chapter 9](09-qed-tree-level.md): the interacting scalar theory of Chapters 5 and 6, with
+[Chapters 1](01-why-fields.md)–[4](04-propagators.md) are a chain. From [Chapter 5](05-feynman-diagrams.md) two strands run side by side and
+meet in [Chapter 9](09-qed-tree-level.md): the interacting scalar theory of [Chapters 5](05-feynman-diagrams.md) and [6](06-scattering.md), with
 diagrams and cross sections, and the free Dirac and photon fields of
-Chapters 7 and 8, with spinors, polarizations and the Ward identity.
-[Chapter 12](12-symmetry-breaking.md) stands almost apart: it needs Chapters 2 and 8, and uses the
+[Chapters 7](07-dirac-field.md) and [8](08-photons.md), with spinors, polarizations and the Ward identity.
+[Chapter 12](12-symmetry-breaking.md) stands almost apart: it needs [Chapters 2](02-classical-fields.md) and [8](08-photons.md), and uses the
 running `α` of [Chapter 11](11-running-alpha.md) only to compare the W mass with experiment.
 
 Some reading paths follow.
 
-- **The core**: Chapters 1–6, the scalar field from natural units to cross
+- **The core**: [Chapters 1](01-why-fields.md)–[6](06-scattering.md), the scalar field from natural units to cross
   sections in nanobarns, on which the later chapters build.
 - **The shortest route to QED**: 1, 3, 4, 5, 6, 7, 8, 9, taking from
   [Chapter 2](02-classical-fields.md) only the Lagrangian, the Euler–Lagrange equation and the
-  Noether current of a complex scalar, then Chapters 10 and 11.
+  Noether current of a complex scalar, then [Chapters 10](10-compton-mott-bhabha.md) and [11](11-running-alpha.md).
 - **Fields and symmetry**: 2, 3, 7, 8, 12, the canonical structure of the
   free fields with Noether's theorem, the Ward identity and spontaneous
   breaking, for a reader who wants the conceptual side first.
@@ -477,9 +478,9 @@ Some reading paths follow.
   and Meissner physics of broken symmetries.
 
 A fourteen-week semester can take one chapter a week and leave two weeks
-for a project. A shorter course can take Chapters 1–9, which end with a
-complete tree-level calculation compared with data, and leave Chapters
-10–12 for reading.
+for a project. A shorter course can take [Chapters 1](01-why-fields.md)–[9](09-qed-tree-level.md), which end with a
+complete tree-level calculation compared with data, and leave
+[Chapters 10](10-compton-mott-bhabha.md)–[12](12-symmetry-breaking.md) for reading.
 
 ## What you need to know beforehand
 
@@ -749,7 +750,7 @@ becomes a lifetime through `τ = ħ/Γ`. Electromagnetism uses
 Heaviside–Lorentz units, in which `α = e²/(4π) ≈ 1/137.036`.
 
 Model calculations use units set by one scale and say so: lengths in
-units of `1/m` in Chapters 1, 2 and 4, of the lattice spacing or the box
+units of `1/m` in [Chapters 1](01-why-fields.md), [2](02-classical-fields.md) and [4](04-propagators.md), of the lattice spacing or the box
 length in [Chapter 3](03-canonical-quantization.md), and of the plate separation in [Chapter 8](08-photons.md) before the
 Casimir pressure is converted to pascals. **SI units** appear where a
 result is meant for the laboratory. Constants are CODATA 2022.
@@ -776,7 +777,8 @@ result is meant for the laboratory. Constants are CODATA 2022.
 ### Fields, states and normalizations
 
 - **Ladder operators** obey `[a_p, a_q†] = (2π)³δ³(p − q)` for bosons and
-  `{b_p, b_q†} = (2π)³δ³(p − q)` for fermions.
+  `{a_p, a_q†} = {b_p, b_q†} = (2π)³δ³(p − q)` for the fermion and
+  antifermion operators of [Chapter 7](07-dirac-field.md).
 - **One-particle states** are `|p⟩ = √(2E_p) a_p†|0⟩`, normalized
   relativistically, `⟨p|q⟩ = 2E_p(2π)³δ³(p − q)`, so that the phase-space
   measure `d³p/((2π)³2E_p)` is Lorentz invariant.
@@ -832,7 +834,8 @@ book reuses several, always saying which is meant.
 - `μ` is a Lorentz index, the mass parameter of a potential, the
   renormalization scale `μ`, or a muon in a process such as
   `e⁺e⁻ → μ⁺μ⁻`.
-- `β` is a velocity `v/c`, the threshold factor `√(1 − 4m²/s)` or the
+- `β` is a velocity `v/c`, the threshold factor `√(1 − 4m²/s)`, its spacelike
+  continuation `√(1 + 4m²/Q²)` in [§11.3.2](11-running-alpha.md#1132-the-vacuum-polarization-function), or the
   radiator of soft photons in [Chapter 11](11-running-alpha.md).
 - `m` is the mass of a field; `M` is the invariant amplitude, a
   decaying particle's mass, or the mass matrix `M²` of [Chapter 12](12-symmetry-breaking.md).
