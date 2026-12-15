@@ -893,7 +893,7 @@ The theorem says more than "there is a zero eigenvalue": it names the eigenvecto
 ```text
 --- Example 8.28: The zero mode points along T v
 vacuum at angle theta = 0.7: (phi1, phi2) = (2.525714, 2.127380)
-  eigenvalues/m_S^2: +1.3e-08, 1.00000;  |<zero mode, T v/|T v|>| = 1.00000000
+  eigenvalues/m_S^2: |lowest| < 1e-6, 1.00000;  |<zero mode, T v/|T v|>| = 1.00000000
 ```
 
 The zero mode is tangent to the circle of vacua. A marble in the brim of a hat rolls around the brim for free.

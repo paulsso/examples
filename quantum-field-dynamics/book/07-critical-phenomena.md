@@ -377,7 +377,7 @@ and `∂f/∂m = 0` is the Curie–Weiss equation. (By the Bogoliubov inequality
 
 ```text
 --- Example 7.10: Landau coefficients of the mean-field free energy
-T = 3.8: minimum of f(m) at m = 0.37948519; Curie-Weiss root 0.37948521
+T = 3.8: minimum of f(m) at m = 0.379485; Curie-Weiss root 0.379485
 Landau form: f = -T ln2 + a m^2 + b m^4 with a = (z/2)(1 - z/T) = -0.10526316, b = z^4/(12T^3) = 0.38878359
    m       f(m) - f(0)       a m^2 + b m^4     difference / m^6   -T(zm/T)^6/45 / m^6
   0.02   -4.2043065134e-05   -4.2043057783e-05   -0.11486          -0.11488
@@ -682,7 +682,7 @@ with solution `g = ⅛ ln cosh 4K`, `q = ⅛ ln cosh 4K − ½ ln cosh 2K`, `c =
 
 ```text
 --- Example 7.19: Decimating one site of the square lattice
-K = K_c = 0.4406868: fit of ln 2cosh(K(s1+s2+s3+s4)) over 16 states, max residual 1.3e-15
+K = K_c = 0.4406868: fit of ln 2cosh(K(s1+s2+s3+s4)) over 16 states, max residual < 1e-12
   constant   1.00376051   closed form ln2 + (1/2)ln cosh 2K + (1/8)ln cosh 4K = 1.00376051
   each pair  0.13732654   closed form (1/8) ln cosh 4K = 0.13732654
   four-spin  -0.03596026   closed form (1/8) ln cosh 4K - (1/2) ln cosh 2K = -0.03596026

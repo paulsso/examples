@@ -156,7 +156,7 @@ computed by `qfd.u1_plaquette_angles(theta)` for a field of shape `(2, L, L)`. A
 --- Example 12.4: gauge invariance of the plaquette
 random 8x8 field and random gauge transformation (seed 4):
   largest change of a link angle  3.1186
-  largest change of a plaquette   1.8e-15
+  largest change of a plaquette   < 1e-13
   Wilson action at beta = 2: 118.31470981 -> 118.31470981
   sum of cos(link angle): 13.4036 -> 6.4248  (not invariant)
 ```
@@ -185,12 +185,12 @@ the Yang–Mills action of [Chapter 9](09-gauge-theories.md). For U(1), `1 − c
 ```text
 --- Example 12.5: Wilson's action for small plaquettes, U(1), SU(2) and SU(3)
   group   eps     1 - Re Tr U_p / N   eps^2 Tr X^2 / (2N)   ratio
-  U(1)    0.1     4.9958347220e-03    5.0000000000e-03      0.99916694
-  U(1)    0.01    4.9999583335e-05    5.0000000000e-05      0.99999167
-  SU(2)   0.1     1.2497396050e-03    1.2500000000e-03      0.99979168
-  SU(2)   0.01    1.2499973958e-05    1.2500000000e-05      0.99999792
-  SU(3)   0.1     8.3315973669e-04    8.3333333333e-04      0.99979168
-  SU(3)   0.01    8.3333159723e-06    8.3333333333e-06      0.99999792
+  U(1)    0.1     4.9958347e-03    5.0000000e-03      0.99916694
+  U(1)    0.01    4.9999583e-05    5.0000000e-05      0.99999167
+  SU(2)   0.1     1.2497396e-03    1.2500000e-03      0.99979168
+  SU(2)   0.01    1.2499974e-05    1.2500000e-05      0.99999792
+  SU(3)   0.1     8.3315974e-04    8.3333333e-04      0.99979168
+  SU(3)   0.01    8.3333160e-06    8.3333333e-06      0.99999792
 ```
 
 The ratio approaches 1 with the `O(ε²)` correction `−ε²Tr X⁴/(12 Tr X²)`, which is `−ε²/12` for U(1) and `−ε²/48` for both SU(2) and SU(3), because traceless Hermitian 2×2 and 3×3 matrices obey `Tr X⁴ = ½(Tr X²)²` (Cayley–Hamilton).
@@ -212,7 +212,7 @@ with `arg ∈ (−π, π]`, is an integer on a torus for *any* configuration: ea
    8   2   +2.000000    1.22974205                     1.23370055
   16   1   +1.000000    0.07710241                     0.07710628
   32   1   +1.000000    0.01927651                     0.01927657
-200 random fields: Q from -6 to +9, largest distance from an integer 1.8e-15
+200 random fields: Q from -6 to +9, largest distance from an integer < 1e-12
 ```
 
 In the continuum, a flux `g∫F₁₂ = −2πq` spread over area `A` gives action `½∫F₁₂² = 2π²q²/(g²A) = 2π²q²β/V`. It falls with the volume: in two dimensions topology is cheap in a large box, like a fixed amount of paint on a larger wall. The random fields show that `Q` is an integer without any smoothness.
@@ -280,9 +280,9 @@ using `I₀′ = I₁` (differentiate `(1/2π)∫e^{β cos θ}dθ` under the int
 ```text
 --- Example 12.8: the plaquette from Bessel functions
   beta   I1/I0 (module)   ratio of theta integrals   difference
-    1    0.4463899659     0.4463899659               2e-16
-    2    0.6977746580     0.6977746580               3e-16
-    4    0.8635226110     0.8635226110               1e-16
+    1    0.4463899659     0.4463899659               < 1e-13
+    2    0.6977746580     0.6977746580               < 1e-13
+    4    0.8635226110     0.8635226110               < 1e-13
 ```
 
 The values 0.446390, 0.697775 and 0.863523 are the targets of the Monte Carlo of [§12.3](#123-monte-carlo-and-honest-error-bars).
@@ -870,7 +870,7 @@ and all but one decouple as `a → 0`. `qfd.wilson_doubler_masses(d, r, m)` enum
 --- Example 12.27: Wilson fermion masses
 d = 4, r = 1: mass (1/a) -> multiplicity: 0: 1, 2: 4, 4: 6, 6: 4, 8: 1
 d = 4, r = 0.5: mass (1/a) -> multiplicity: 0: 1, 1: 4, 2: 6, 3: 4, 4: 1
-1D, r = 1: |D(p)| at p = pi: naive 1.2e-16, Wilson 2.000000; zeros of the Wilson |D| on the grid: 1
+1D, r = 1: |D(p)| at p = pi: naive < 1e-14, Wilson 2.000000; zeros of the Wilson |D| on the grid: 1
 ```
 
 One species stays massless; the others have multiplicities `1, 4, 6, 4, 1`, summing to `2^d`. In one dimension `i sin p + (1 − cos p)` vanishes only at `p = 0`.
@@ -902,7 +902,7 @@ d = 2: chiralities (-1)^n_pi summed over the 4 corners = 0
 d = 3: chiralities (-1)^n_pi summed over the 8 corners = 0
 d = 4: chiralities (-1)^n_pi summed over the 16 corners = 0
 2D free overlap operator D = 1 + X (X^+ X)^(-1/2), X = D_Wilson - 1, at 500 random momenta (seed 28):
-  max |g5 D + D g5 - D g5 D| = 4.5e-16;  eigenvalues on the circle |lambda - 1| = 1 to 1.4e-15
+  max |g5 D + D g5 - D g5 D| < 1e-13;  eigenvalues on the circle |lambda - 1| = 1 to 1e-13
   Wilson operator: max |g5 D_W + D_W g5| = 7.979 (chiral symmetry broken)
   p = (0, 0) pi: overlap eigenvalues 0.000000, 0.000000
   p = (1, 0) pi: overlap eigenvalues 2.000000, 2.000000
@@ -935,7 +935,7 @@ The masses `m + 2k` for `k = 0, 1, 2` with multiplicities `1, 2, 1` become `−2
 
 <details><summary>Answer</summary>
 
-Left side: `γ₅ + ε + γ₅ + γ₅εγ₅ = 2γ₅ + ε + γ₅εγ₅`, using `γ₅² = 1`. Right side: `(1 + γ₅ε)γ₅(1 + γ₅ε) = (γ₅ + γ₅εγ₅)(1 + γ₅ε) = γ₅ + ε + γ₅εγ₅ + γ₅εε = 2γ₅ + ε + γ₅εγ₅`. Equal. `V = γ₅ε` is unitary (a product of two Hermitian involutions), so its eigenvalues have modulus 1, and those of `D = 1 + V` lie on the circle of radius 1 about 1. The program confirms both to `10⁻¹⁵`.
+Left side: `γ₅ + ε + γ₅ + γ₅εγ₅ = 2γ₅ + ε + γ₅εγ₅`, using `γ₅² = 1`. Right side: `(1 + γ₅ε)γ₅(1 + γ₅ε) = (γ₅ + γ₅εγ₅)(1 + γ₅ε) = γ₅ + ε + γ₅εγ₅ + γ₅εε = 2γ₅ + ε + γ₅εγ₅`. Equal. `V = γ₅ε` is unitary (a product of two Hermitian involutions), so its eigenvalues have modulus 1, and those of `D = 1 + V` lie on the circle of radius 1 about 1. The program confirms both to `10⁻¹³`.
 
 </details>
 

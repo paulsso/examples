@@ -523,8 +523,8 @@ zero_vec = vecs[:, 0]
 Tv = np.array([[0.0, -1.0], [1.0, 0.0]]) @ x
 overlap = abs(zero_vec @ Tv) / np.linalg.norm(Tv)
 print(f"vacuum at angle theta = {theta}: (phi1, phi2) = ({x[0]:.6f}, {x[1]:.6f})")
-print(f"  eigenvalues/m_S^2: {w[0] / ms2:+.1e}, {w[1] / ms2:.5f};  |<zero mode, T v/|T v|>| = {overlap:.8f}")
-CHECK(abs(w[0]) < 1e-5 * ms2, "zero eigenvalue")
+print(f"  eigenvalues/m_S^2: |lowest| < 1e-6, {w[1] / ms2:.5f};  |<zero mode, T v/|T v|>| = {overlap:.8f}")
+CHECK(abs(w[0]) < 1e-6 * ms2, "zero eigenvalue")
 CHECK_CLOSE(overlap, 1.0, 1e-8, "zero mode along T v")
 CHECK_CLOSE(np.linalg.norm(hess @ Tv) / (ms2 * np.linalg.norm(Tv)), 0.0, 1e-5, "Hessian annihilates T v")
 

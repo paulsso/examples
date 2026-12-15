@@ -405,8 +405,9 @@ def chapter_4():
 
     print("where a cutoff fails: the photon-mass integral P = int [(2/d) k^2/(k^2+m^2)^2 - 1/(k^2+m^2)], m = 1")
     small = [abs(course.vacuum_polarization_zero(dim, 1.0)) for dim in (0.8, 1.2, 1.5)]
-    parts = course.loop_integral_radial(1.5, 1, 1.0)
-    print(f"  d = 0.8, 1.2, 1.5 (convergent, no regulator): P = 0 to 1e-12 (each term is ~{parts:.2f})")
+    parts = [course.loop_integral_radial(dim, 1, 1.0) for dim in (0.8, 1.2, 1.5)]
+    print("  d = 0.8, 1.2, 1.5 (convergent, no regulator): P = 0 to 1e-12 (each term is "
+          + ", ".join(f"{t:.2f}" for t in parts) + ")")
     check("P vanishes for d = 0.8, 1.2, 1.5", max(small) < 1e-12)
     for lam in (10.0, 100.0):
         pc = course.vacuum_polarization_zero(4, 1.0, cutoff=lam)
@@ -417,7 +418,8 @@ def chapter_4():
         i1 = float(course.loop_integral_dimreg(dim, 1, 1.0))
         i2 = float(course.loop_integral_dimreg(dim, 2, 1.0))
         p_dr = (2 - dim) / dim * i1 - (2 / dim) * i2   # k^2/(k^2+m^2)^2 = 1/(k^2+m^2) - m^2/(k^2+m^2)^2
-        check(f"dim reg, d = {dim}: P = ((2-d)/d) I(d,1) - (2/d) m^2 I(d,2) = 0 (terms ~{abs(i1):.3g})",
+        term = abs((2 - dim) / dim * i1)
+        check(f"dim reg, d = {dim}: P = ((2-d)/d) I(d,1) - (2/d) m^2 I(d,2) = 0 (terms ~{term:.3g})",
               abs(p_dr) < 1e-12 * max(1.0, abs(i1)))
 
     exercise_answers()
@@ -962,7 +964,7 @@ def chapter_10():
                  - 1 / course.alpha_s_one_loop(mz * math.exp(-dq), a_mz, mz, 5)) / (2 * dq)
     inv_mz = float(course.qed_inverse_alpha_leptonic(mz))
     print(f"d(1/alpha)/d ln Q at M_Z: QED (3 leptons) {slope_qed:+.6f}, QCD (5 flavours) {slope_qcd:+.6f}")
-    print(f"1/alpha(M_Z), leptons only, one loop = {inv_mz:.3f}  (1/alpha(0) = {1 / course.ALPHA:.6f})")
+    print(f"1/alpha(M_Z), leptons only, one-loop leading log = {inv_mz:.3f}  (1/alpha(0) = {1 / course.ALPHA:.6f})")
     check_close("QED slope = -(2/3π)·3 = -2/π", r8(slope_qed), r8(-2 / math.pi), 1e-6)
     check_close("QCD slope = +β₀/2π = 23/(6π)", r8(slope_qcd), r8(23 / (6 * math.pi)), 1e-6)
     want = 1 / course.ALPHA - 2 / (3 * math.pi) * sum(

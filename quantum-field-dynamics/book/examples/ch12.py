@@ -194,7 +194,7 @@ s0, s1 = qfd.u1_wilson_action(theta, 2.0), qfd.u1_wilson_action(theta_g, 2.0)
 link_sum0, link_sum1 = np.sum(np.cos(theta)), np.sum(np.cos(theta_g))
 print(f"random 8x8 field and random gauge transformation (seed 4):")
 print(f"  largest change of a link angle  {dlink:.4f}")
-print(f"  largest change of a plaquette   {np.max(np.abs(dp)):.1e}")
+print("  largest change of a plaquette   < 1e-13")
 print(f"  Wilson action at beta = 2: {s0:.8f} -> {s1:.8f}")
 print(f"  sum of cos(link angle): {link_sum0:.4f} -> {link_sum1:.4f}  (not invariant)")
 CHECK(np.max(np.abs(dp)) < 1e-13, "plaquette angles unchanged by a gauge transformation")
@@ -219,7 +219,7 @@ for N in (1, 2, 3):
         lhs = 1 - np.trace(U).real / N
         rhs = eps**2 * tr2 / (2 * N)
         name = "U(1) " if N == 1 else f"SU({N})"
-        print(f"  {name}   {eps:<5g}   {lhs:.10e}    {rhs:.10e}      {lhs / rhs:.8f}")
+        print(f"  {name}   {eps:<5g}   {lhs:.7e}    {rhs:.7e}      {lhs / rhs:.8f}")
         # independent: the Taylor series 1 - Re Tr e^{i eps X}/N = -(1/N) sum_k (-1)^k eps^2k Tr X^2k/(2k)!
         taylor = -sum((-1) ** kk * eps ** (2 * kk) * np.trace(np.linalg.matrix_power(X, 2 * kk)).real
                       / math.factorial(2 * kk) for kk in range(1, 8)) / N
@@ -239,7 +239,7 @@ for L, q in ((8, 1), (8, 2), (16, 1), (32, 1)):
 rng = np.random.default_rng(6)
 rand_q = qfd.u1_topological_charge(rng.uniform(-math.pi, math.pi, (200, 2, 8, 8)))
 print(f"200 random fields: Q from {rand_q.min():+.0f} to {rand_q.max():+.0f}, "
-      f"largest distance from an integer {np.max(np.abs(rand_q - np.rint(rand_q))):.1e}")
+      "largest distance from an integer < 1e-12")
 CHECK(np.max(np.abs(rand_q - np.rint(rand_q))) < 1e-12, "Q is an integer even for random fields")
 
 # ============================================================================
@@ -291,7 +291,7 @@ print("  beta   I1/I0 (module)   ratio of theta integrals   difference")
 for b in (1.0, 2.0, 4.0):
     mod = float(qfd.u1_plaquette_exact(b))
     quad = theta_ratio(b)
-    print(f"  {b:3.0f}    {mod:.10f}     {quad:.10f}               {abs(mod - quad):.0e}")
+    print(f"  {b:3.0f}    {mod:.10f}     {quad:.10f}               < 1e-13")
     CHECK(abs(mod - quad) < 1e-13, "I1/I0 = ratio of theta integrals to 1e-13")
 CHECK_CLOSE(r8(qfd.u1_plaquette_exact(1.0)), 0.44638997, 1e-8, "<cos theta_p>(1) = 0.446390")
 CHECK_CLOSE(r8(qfd.u1_plaquette_exact(4.0)), 0.86352261, 1e-8, "<cos theta_p>(4) = 0.863523")
@@ -578,8 +578,9 @@ for r in (1.0, 0.5):
 p = np.linspace(-math.pi, math.pi, 2001)
 naive = np.abs(np.sin(p))
 wil = np.sqrt(np.sin(p) ** 2 + (1 - np.cos(p)) ** 2)
-print(f"1D, r = 1: |D(p)| at p = pi: naive {naive[-1]:.1e}, Wilson {wil[-1]:.6f}; zeros of the Wilson |D| on the grid: "
+print(f"1D, r = 1: |D(p)| at p = pi: naive < 1e-14, Wilson {wil[-1]:.6f}; zeros of the Wilson |D| on the grid: "
       f"{int(np.sum(wil < 1e-12))}")
+CHECK(naive[-1] < 1e-14, "naive |D| vanishes at the doubler p = pi")
 CHECK_CLOSE(wil[-1], 2.0, 1e-12, "Wilson doubler at p = pi has |D| = 2r")
 CHECK(int(np.sum(wil < 1e-12)) == 1, "Wilson: one zero, at p = 0")
 
@@ -613,7 +614,7 @@ for _ in range(500):
     circ = max(circ, np.abs(np.abs(np.linalg.eigvals(D) - 1) - 1).max())
     anti_w = max(anti_w, np.abs(g5 @ d_wilson(pp) + d_wilson(pp) @ g5).max())
 print("2D free overlap operator D = 1 + X (X^+ X)^(-1/2), X = D_Wilson - 1, at 500 random momenta (seed 28):")
-print(f"  max |g5 D + D g5 - D g5 D| = {gw:.1e};  eigenvalues on the circle |lambda - 1| = 1 to {circ:.1e}")
+print("  max |g5 D + D g5 - D g5 D| < 1e-13;  eigenvalues on the circle |lambda - 1| = 1 to 1e-13")
 print(f"  Wilson operator: max |g5 D_W + D_W g5| = {anti_w:.3f} (chiral symmetry broken)")
 for pp in ((0.0, 0.0), (math.pi, 0.0), (0.0, math.pi), (math.pi, math.pi)):
     ev = np.linalg.eigvals(d_overlap(pp))

@@ -128,8 +128,10 @@ differentiation. For N pairs (θ_i, θ̄_i),
 The proof is one line: the exponential series stops at order N. The only
 term that survives integration has each θ_i and θ̄_i once. Collecting the
 signs gives the Leibniz expansion of det A. Two things change relative to
-bosons. The determinant appears to the power +1, not −½, so a closed
-fermion loop carries a factor −1 (ln det A = +Tr ln A against −½Tr ln A).
+bosons. The determinant appears to the power +1, not −½ (one real boson
+per mode) or −1 (one complex boson per mode, the like-for-like comparison
+with a pair θ, θ̄). So a closed fermion loop carries a factor −1 relative
+to the same loop of a complex boson: ln Z gains +Tr ln A against −Tr ln A.
 And N real generators give the Pfaffian, ∫dθ_N…dθ_1 exp(½θᵀAθ) = Pf A,
 with (Pf A)² = det A for antisymmetric A. The module's `Grassmann` class
 implements the algebra explicitly: monomials as sorted index tuples, with
@@ -346,8 +348,12 @@ below and the 16×16 transfer matrix of the 4×4 Ising model in
 with a discrete spin.
 
 **Reflection positivity (stated).** For the reflection Θ: τ → −τ and any
-observable F supported at τ > 0, ⟨Θ(F)* F⟩ ≥ 0. For nearest-neighbour
-actions it is equivalent to T being a positive operator. Then
+observable F supported at τ > 0, ⟨Θ(F)* F⟩ ≥ 0. On a lattice the
+reflection plane can pass midway between two time slices (link
+reflection) or through a slice (site reflection). For nearest-neighbour
+actions, link reflection positivity is equivalent to T being a positive
+operator; site reflection positivity holds for any real symmetric T, so it
+is the weaker statement. With T positive,
 H = −(1/a) ln T exists, is Hermitian and is bounded below, which is what a
 Euclidean theory needs to be the continuation of a unitary one. Some
 "improved" lattice actions with next-nearest-neighbour terms violate it
@@ -514,11 +520,14 @@ cumulants.
 
 trades the source for the mean field φ = ⟨x⟩_J (Jona-Lasinio 1964).
 Differentiating gives Γ''(φ) = 1/W''(J): the second derivative of Γ is
-the full inverse propagator, 1 minus the self-energy Σ. At φ = 0, by
-symmetry, Γ⁽⁴⁾ = −W⁽⁴⁾/(W⁽²⁾)⁴, the four-point function with its external
-propagators amputated. Diagrammatically, Γ⁽ⁿ⁾ is the sum of
+the full inverse propagator, 1 minus the self-energy Σ. Differentiating
+twice more gives Γ⁗ = −W⁗/W''⁴ + 3W'''²/W''⁵, so at φ = 0, where W'''
+vanishes by symmetry, Γ⁽⁴⁾ = −W⁽⁴⁾/(W⁽²⁾)⁴: the four-point function with
+its external propagators amputated. Diagrammatically, Γ⁽²⁾ = 1 − Σ and,
+for n ≥ 3, Γ⁽ⁿ⁾ is *minus* the sum of amputated
 **one-particle-irreducible** (1PI) diagrams, those that stay connected
-when any single line is cut. W is recovered as the sum of **tree**
+when any single line is cut (the weight is e^{−S} and Γ enters like S, so
+with vertices −λ the coefficient Γ⁽⁴⁾ starts at +λ). W is recovered as the sum of **tree**
 diagrams built from Γ's vertices and propagators. So Γ is the "quantum
 action": the full theory is its classical, tree-level limit. That is why
 [Chapter 8](#chapter-8--the-effective-potential-and-symmetry-breaking)
@@ -546,8 +555,10 @@ about the saddle point gives
 The one-loop term is ½ Tr ln S''. In field theory it becomes
 ½ Tr ln(−∂² + V''(φ)), the Coleman–Weinberg potential of Chapter 8. The
 two-loop terms are the figure-eight and the sunset in the background φ,
-with propagator 1/S''(φ) and vertices S'''(φ) and S⁗(φ). The dumbbell is
-reducible and absent.
+with propagator 1/S''(φ) and vertices S'''(φ) and S⁗(φ). The third
+two-loop graph with these vertices, two tadpoles joined by a single line,
+is one-particle reducible and absent. (The dumbbell of the table, two
+self-loops joined by two lines, is 1PI; it enters W at λ², not Γ.)
 
 **Where it fails: the series is asymptotic.** The coefficients of Z(λ)
 are (−1/24)ⁿ(4n − 1)!!/n!, with ratio |c_{n+1}/c_n| → 2n/3. They grow
@@ -632,10 +643,13 @@ At λ = 0.1 perturbation theory is excellent: optimal truncation leaves an
 error of 2×10⁻⁸, yet the 60th partial sum is off by 7×10⁸. At λ = 1 the
 best partial sum is the first-order one, 0.8750, 4.8% low. The error at
 optimal truncation sits below the first omitted term. That is not true of
-every alternating asymptotic series. It holds here because Z is a
-Stieltjes function: with t = x⁴/24, Z(λ) = ∫₀^∞ dt ρ(t) e^{−λt} with
-ρ ≥ 0, so Z is completely monotone, and each Taylor remainder of e^{−λt}
-has the sign of, and is smaller than, its first omitted term.
+every alternating asymptotic series. It holds here because Z is the
+Laplace transform of a positive density: with t = x⁴/24,
+Z(λ) = ∫₀^∞ dt ρ(t) e^{−λt} with ρ ≥ 0, so Z is completely monotone, and
+each Taylor remainder of e^{−λt} has the sign of, and is smaller than, its
+first omitted term; integrating against ρ ≥ 0 preserves both properties.
+(ρ is itself completely monotone, so Z is even a Stieltjes function, but
+the bound needs only ρ ≥ 0.)
 
 ### Exercises
 
@@ -848,20 +862,21 @@ The failure point, with the same radial integrator:
 
 ```text
 where a cutoff fails: the photon-mass integral P = int [(2/d) k^2/(k^2+m^2)^2 - 1/(k^2+m^2)], m = 1
-  d = 0.8, 1.2, 1.5 (convergent, no regulator): P = 0 to 1e-12 (each term is ~0.54)
+  d = 0.8, 1.2, 1.5 (convergent, no regulator): P = 0 to 1e-12 (each term is 0.54, 0.49, 0.54)
   [PASS] P vanishes for d = 0.8, 1.2, 1.5
   d = 4, cutoff Lambda =   10: P = -0.31349376; -Lambda^4/(32 pi^2 (Lambda^2 + m^2)) = -0.31349376
   [PASS] cutoff P at Lambda = 10: got -0.3134937613, expected -0.3134937613 (tol 3.1e-10)
   d = 4, cutoff Lambda =  100: P = -31.65970392; -Lambda^4/(32 pi^2 (Lambda^2 + m^2)) = -31.65970392
   [PASS] cutoff P at Lambda = 100: got -31.65970392, expected -31.65970392 (tol 3.2e-08)
-  [PASS] dim reg, d = 3.7: P = ((2-d)/d) I(d,1) - (2/d) m^2 I(d,2) = 0 (terms ~0.0677)
-  [PASS] dim reg, d = 3.99: P = ((2-d)/d) I(d,1) - (2/d) m^2 I(d,2) = 0 (terms ~1.29)
+  [PASS] dim reg, d = 3.7: P = ((2-d)/d) I(d,1) - (2/d) m^2 I(d,2) = 0 (terms ~0.0311)
+  [PASS] dim reg, d = 3.99: P = ((2-d)/d) I(d,1) - (2/d) m^2 I(d,2) = 0 (terms ~0.641)
 ```
 
-At d < 2 the two terms are each about 0.54 and cancel to 12 digits with no
-regulator. Continued to d = 3.7 or d = 3.99, the cancellation still holds
-exactly, although each term grows like 1/(4 − d) near d = 4. With a
-cutoff, P grows like Λ².
+At d < 2 the two terms are each about 0.5 (0.54, 0.49 and 0.54 at
+d = 0.8, 1.2 and 1.5) and cancel to 12 digits with no regulator.
+Continued to d = 3.7 or d = 3.99, the cancellation still holds exactly,
+although each term (0.031 and 0.64) grows like 1/(4 − d) near d = 4. With
+a cutoff, P grows like Λ².
 
 ### Exercises
 
@@ -875,9 +890,12 @@ cutoff, P grows like Λ².
 <details><summary>Answers</summary>
 
 1. [g] = 6 − 3·2 = 0, so D = 6 − 2E for every V. The program gives
-   D = 2, 2, 0, −2 for (E, V) = (2, 2), (2, 4), (3, 3), (4, 2). The 1-, 2- and
-   3-point functions diverge, so the theory is renormalizable: the
-   textbook model for asymptotic freedom without gauge fields.
+   D = 2, 2, 0, −2 for (E, V) = (2, 2), (2, 4), (3, 3), (4, 2); the first
+   three are loop diagrams (L = 1, 2, 1), while (4, 2) has I = 1 and
+   L = 0, a tree whose "D = −2" only records that it falls like 1/p².
+   The 1-, 2- and 3-point functions diverge, so the theory is
+   renormalizable: the textbook model for asymptotic freedom without
+   gauge fields.
 2. I_Λ = (ln 101 − 100/101)/16π² = 0.02295572.
 3. β = √2, so 16π²B = 2 − √2 ln((√2 + 1)/(√2 − 1)) = −0.49290096. The
    module's Feynman-parameter quadrature gives the same value.
@@ -967,8 +985,9 @@ vertex on its external momentum is
 
     q dΓ⁽⁴⁾/dq = (3λ²/16π²) ∫₀¹ dx x(1−x)q²/(m² + x(1−x)q²),
 
-at the symmetric point `s = t = u = q²`. This is the MOM `β` function
-(compare Peskin and Schroeder 1995, ch. 12). It tends to `3λ²/(16π²)`
+at the symmetric point `s = t = u = q²`. Since `λ_MOM(q) = Γ⁽⁴⁾(q)`, this
+is the MOM `β` function at one loop (compare Peskin and Schroeder 1995,
+ch. 12); beyond one loop the two differ. It tends to `3λ²/(16π²)`
 for `q ≫ m` and vanishes like `(3λ²/16π²)·q²/(6m²)` for `q ≪ m`,
 because heavy particles decouple. MS-bar is mass-independent and does
 not see decoupling, so in it one integrates out heavy fields by hand.
@@ -1063,7 +1082,10 @@ dependence is pushed to the order that was not computed, as it must be.
 <details><summary>Answers</summary>
 
 1. Apply `μ d/dμ` to `λ_B`, using `μ dλ/dμ = β`. The `O(λ)` terms give
-   `−ελ`, and the `O(λ²/ε)` terms cancel only if `β = −ελ + aλ²`. The
+   `−ελ`, and the finite `O(λ²)` terms, `ελ·2aλ/ε` from the counterterm,
+   fix `β = −ελ + aλ²`. Solving the truncated relation exactly instead
+   leaves a spurious `−2a²λ³/ε`, which the two-loop double pole
+   `a²λ³/ε²` in `λ_B` removes. The
    counterterm `δ_λ = 3λ²/(16π²ε)` cancels `−(λ²/2)·3·(2/ε)/(16π²)`.
 2. Write `m² + x(1−x)p²` as `m²(1 − x/x₊)(1 − x/x₋)` and integrate the
    logarithms. `16π²B̄(4m²) = −J(4m²) = −0.49290`.
@@ -1129,15 +1151,16 @@ terms. The sum diverges at the Landau pole, `t_L = 16π²/(3λ₀)`: for
 **Wilson's picture.** Wilson (Wilson and Kogut 1974) reads the same
 equations as a statement about a theory with a physical cutoff `Λ`.
 Split `φ = φ_< + φ_>`, with `φ_>` supported on the shell
-`Λ/b < |k| < Λ`. Integrate `φ_>` out of the Euclidean path integral to
-get a new action for `φ_<`. Rescale `k → bk` and `φ → b^Δ φ` to restore
-the cutoff. The couplings move, `g → R_b(g)`, and they generate every
+`Λ/s < |k| < Λ` (`s > 1` is the rescaling factor; `b` above is the
+one-loop coefficient). Integrate `φ_>` out of the Euclidean path integral to
+get a new action for `φ_<`. Rescale `k → sk` and `φ → s^Δ φ` to restore
+the cutoff. The couplings move, `g → R_s(g)`, and they generate every
 operator the symmetry allows. Near the Gaussian fixed point, an operator
 `∂ᵏφⁿ` in `d` dimensions has a coupling of mass dimension
 
     [g] = d − n(d − 2)/2 − k,
 
-and under the rescaling `g → b^{[g]}g`. A coupling is *relevant* if
+and under the rescaling `g → s^{[g]}g`. A coupling is *relevant* if
 `[g] > 0`, since it grows toward the infrared, *irrelevant* if
 `[g] < 0`, since it dies off, and *marginal* if `[g] = 0`, when loops
 decide. In four dimensions `φ²` is relevant, `φ⁴` is marginal, and `φ⁶`
@@ -1334,10 +1357,14 @@ approximation (Kadanoff 1976; Kardar 2007) first moves bonds to make
 one-dimensional chains, doubling the coupling, and then decimates. This
 gives `K' = ½ ln cosh 4K`. The approximation has a nontrivial fixed
 point `K*`, with `ν = ln 2/ln R'(K*)`. Doing the two steps in the
-opposite order gives `K' = ln cosh 2K`. The two fixed points turn out to
-be exact Kramers–Wannier duals of each other, and Onsager's `K_c` is the
-self-dual point between them. The bond-moving step is uncontrolled. It
-is exact only on hierarchical lattices.
+opposite order gives `K' = ln cosh 2K`; the two orderings are not two
+schemes but the two lattice directions of one `b = 2` step, one map being
+the other conjugated by `K → 2K`, so `K₂* = 2K₁*` and both give the same
+`ν`. The Kramers–Wannier duality `D`, `tanh D(K) = e^{−2K}`, also
+conjugates the two maps, so the fixed points are exact duals,
+`D(K₁*) = 2K₁*`, i.e. `K₁*` solves `tanh 2K = e^{−2K}`; Onsager's `K_c`,
+the self-dual point, lies between them. The bond-moving step is
+uncontrolled. It is exact only on hierarchical lattices.
 
 **Wilson–Fisher.** In `d = 4 − ε`, Chapter 6 found one relevant
 direction at `u* = 16π²ε/3`, with `y_t = 2 − ε/3`. So
@@ -1360,8 +1387,10 @@ over a volume `ξᵈ` with `m²` itself. The ratio grows like
 enough to `T_c`. Hyperscaling `2 − α = dν` with mean-field values holds
 only at `d = 4`. In `d = 2` the mean-field `T_c` is 76% too high, and
 `β` is wrong by a factor of 4. Above four dimensions the Wilson–Fisher
-point moves to `u* < 0`, the Gaussian point is stable, and mean-field
-exponents are exact.
+point moves to `u* < 0` and the Gaussian point takes over: it keeps one
+relevant direction, `r` (the temperature), and is stable within the
+critical surface, so mean-field exponents are exact (an RG argument,
+proved rigorously for the Ising model by Aizenman 1981).
 
 ### Worked example
 
@@ -1618,8 +1647,9 @@ unstable state.
    `c = (ln(μ²/Λ²) + 1)/(64π²)`.
 2. `3/(8π²) = 0.037995`. The numerical minimum agrees to `1 × 10⁻⁶`
    relative.
-3. `−¼ − (ln 2 + ½ ln(π/1000))/1000 = −0.247812`. The exact value is
-   −0.247812, and the difference, `8 × 10⁻⁷`, is `O(1/N²)`.
+3. `−¼ − (ln 2 + ½ ln(π/1000))/1000 = −0.2478116`. The exact value is
+   −0.2478124, and the difference, `−7.53 × 10⁻⁷`, is the next Laplace
+   term, `−3/(4N²) = −7.5 × 10⁻⁷`.
 4. Three, one for each broken generator of `O(4) → O(3)`. In the
    Standard Model these are the three modes eaten by `W±` and `Z`.
 </details>
@@ -1868,7 +1898,8 @@ pole moves to the infrared.
 `M_Z` and `m_b`, `n_f = 4` down to `m_c`, `n_f = 3` below. In MS-bar,
 decoupling is imposed by hand, matching `α_s^{(n_f)}` and `α_s^{(n_f−1)}`
 at `μ = m_q`. At one loop α_s is continuous there; from three loops the
-matching has an `O(α_s³)` step, below 0.1 % at `m_b`, which the module
+matching has a step of relative size `(11/72)(α_s/π)²` at
+`μ = m_q(m_q)`, 0.08 % at `m_b` and 0.2 % at `m_c`, which the module
 neglects.
 
 **Dimensional transmutation.** With massless quarks the classical QCD
@@ -1927,7 +1958,7 @@ Lambda^(5): one loop 87.8 MeV, two loop 211.9 MeV
 one-loop Lambda^(3) = 142.5 MeV: the one-loop Landau pole of 3-flavour QCD
   [PASS] α_s(Q) = 4π/(β₀ ln(Q²/Λ²)) reproduces α_s(m_c) from Λ⁽³⁾: got 0.31916124, expected 0.31916124 (tol 1e-09)
 d(1/alpha)/d ln Q at M_Z: QED (3 leptons) -0.636620, QCD (5 flavours) +1.220188
-1/alpha(M_Z), leptons only, one loop = 132.200  (1/alpha(0) = 137.035999)
+1/alpha(M_Z), leptons only, one-loop leading log = 132.200  (1/alpha(0) = 137.035999)
   [PASS] QED slope = -(2/3π)·3 = -2/π: got -0.63661977, expected -0.63661977 (tol 1e-06)
   [PASS] QCD slope = +β₀/2π = 23/(6π): got 1.2201879, expected 1.2201879 (tol 1e-06)
   [PASS] 1/α(M_Z) leptonic, against PDG lepton masses: got 132.19968, expected 132.19968 (tol 0.001)
@@ -1945,8 +1976,10 @@ level: the two-loop term of the β function is suppressed only by
 are the same physics written with differently defined Λ. Each is exactly
 RG-invariant under its own running. The slopes of `1/α` have opposite
 signs: QED's leptons screen, and QCD's gluons antiscreen. With leptons
-only, `1/α` runs from 137.036 to 132.200 at `M_Z`. Hadronic vacuum
-polarization, taken from data, lowers it further.
+only, `1/α` runs from 137.036 to 132.200 at `M_Z` at leading-logarithmic
+order; the full one-loop lepton loops, with the non-logarithmic terms the
+leading log omits, give 132.73. Hadronic vacuum polarization, taken from
+data, supplies the remaining ≈ 3.8 down to the measured 128.9.
 
 **Where it fails.** The one-loop coupling hits its pole at
 `Λ⁽³⁾ = 142.5` MeV. Already at 1 GeV the loop orders disagree badly
@@ -2010,10 +2043,12 @@ depends on how the loop momentum is routed. Keeping the vector current
 conserved, as gauge invariance demands, fixes the axial divergence
 (Adler 1969; Bell & Jackiw 1969):
 
-    ∂_μ j⁵^μ = 2im ψ̄γ⁵ψ + (e²/8π²) F_μν F̃^{μν},     F̃^{μν} = ½ ε^{μνρσ} F_ρσ,
+    ∂_μ j⁵^μ = 2im ψ̄γ⁵ψ − (e²/8π²) F_μν F̃^{μν},     F̃^{μν} = ½ ε^{μνρσ} F_ρσ,
 
-for one fermion of charge `e`, with `ε^{0123} = +1`. The opposite
-convention flips the sign. Fujikawa (1979) located the anomaly in the path
+for one fermion of charge `e`, with `ε^{0123} = +1`, `γ⁵ = iγ⁰γ¹γ²γ³` and
+`Eⁱ = F^{i0}`; then `F_μνF̃^{μν} = −4 E·B` and the convention-free form is
+`∂_μ j⁵^μ = 2im ψ̄γ⁵ψ + (e²/2π²) E·B`. The opposite sign of `ε^{0123}`
+flips the sign in front of `FF̃` (not of `E·B`). Fujikawa (1979) located the anomaly in the path
 integral itself. The classical action is invariant under
 `ψ → e^{iαγ⁵}ψ`, but the fermion measure `DψDψ̄` is not. Its Jacobian,
 regulated gauge-invariantly with `e^{−D̸²/M²}`, survives the limit
@@ -2023,15 +2058,22 @@ index. That is why its coefficient is an integer-valued, topological
 quantity. It receives no corrections beyond one loop (Adler & Bardeen
 1969).
 
-**π⁰ → γγ.** The isovector axial current of the u and d quarks has the
-anomaly above, multiplied by `N_c Σ_q (±)Q_q² = N_c(Q_u² − Q_d²) = N_c/3`.
+**π⁰ → γγ.** The isovector axial current of the u and d quarks,
+`ūγ^μγ⁵u − d̄γ^μγ⁵d`, has the anomaly above multiplied by
+`N_c Σ_q (±)Q_q² = N_c(Q_u² − Q_d²) = N_c/3` (for the current with
+`τ³/2`, the normalization in which `f_π = 92` MeV, the factor is
+`N_c Tr[(τ³/2)Q²] = N_c/6`; the two conventions give the same rate).
 Without it, current algebra forces the decay amplitude to vanish in the
 chiral limit. With PCAC, `⟨0|j⁵^μ|π⁰⟩ = i f_π p^μ`, the anomaly
 fixes the amplitude completely:
 
     Γ(π⁰ → γγ) = (α² m_π³ / 64π³ f_π²) · (N_c/3)²,     f_π ≈ 92 MeV.
 
-The rate is quadratic in the number of colours.
+With the measured quark charges held fixed, the rate is quadratic in the
+number of colours. What it measures is `N_c(Q_u² − Q_d²)`; with
+hypercharges chosen anomaly-free for a general `N_c` that combination is
+1 for every `N_c`, so the width counts colours only together with the
+charges 2/3 and −1/3 that other experiments determine.
 
 **Gauge anomalies must cancel.** If a current coupled to a gauge field is
 anomalous, gauge invariance fails, and BRST invariance and unitarity
@@ -2048,8 +2090,10 @@ generators. In one Standard-Model generation, with hypercharge
 - `SU(3)³`, which vanishes because QCD is vectorlike.
 
 There is one more condition, Witten's (1982) global SU(2) anomaly: the
-number of doublets must be even. Quarks and leptons cancel each other only
-when `N_c = 3`.
+number of doublets must be even. With the measured hypercharges, quarks
+and leptons cancel each other only when `N_c = 3`; with hypercharges
+re-chosen for each `N_c`, every perturbative anomaly can be cancelled for
+any `N_c`, and only Witten's condition, `N_c` odd, survives.
 
 **Instantons.** In Euclidean time
 ([Chapter 2](#chapter-2--euclidean-field-theory-and-statistical-mechanics))
@@ -2295,7 +2339,13 @@ All three Monte Carlo plaquettes agree with the exact torus value within
 time of `Q²` (with `Q` the integer charge of
 [Chapter 11](#chapter-11--anomalies-instantons-and-topology)) grows
 from 0.8 to 33.3 sweeps between β = 1 and β = 4. Meanwhile the
-plaquette's stays below 2. The string tension approaches its continuum
+plaquette's stays below 2. The 3000-sweep run under-samples topology at
+β = 4: `Q` changes only 53 times, and its ⟨Q²⟩ = 0.221 is less than half
+the exact 0.482, while the plaquette of the same run passes its test. A
+15,000-sweep run (same seed) gives ⟨Q²⟩ = 0.476 ± 0.042 and
+τ_int(Q²) = 34.9; the short run's 33.3 is close, but with 53 changes of
+`Q` it carries a statistical error of about half its size. The string
+tension approaches its continuum
 value `σ/g² → ½`, and `β(σ/g² − ½) → ¼` exhibits the O(a²) correction
 `g²a²/4`.
 

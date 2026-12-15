@@ -54,6 +54,27 @@ def tridiag(n, diag, off):
     return diag * np.eye(n) + off * (np.eye(n, k=1) + np.eye(n, k=-1))
 
 
+def first_version_gaussian_integral_grid(a_matrix, source=None, half_width=10.0, points=61):
+    """The course's first version of qfd.gaussian_integral_grid, verbatim: it
+    accepted any matrix A and silently integrated exp(-1/2 x^T A x + J^T x),
+    which sees only the symmetric part of A. qfd.py now raises ValueError for
+    a non-symmetric A, like gaussian_integral_closed; Example 1.8 keeps the
+    first version to show what the quadratic form does with the antisymmetric part."""
+    a = np.asarray(a_matrix, dtype=float)
+    n = a.shape[0]
+    j = np.zeros(n) if source is None else np.asarray(source, dtype=float)
+    axis = np.linspace(-half_width, half_width, points)
+    h = axis[1] - axis[0]
+    xs = np.stack(np.meshgrid(*([axis] * n), indexing="ij"), axis=-1).reshape(-1, n)
+    expo = -0.5 * np.einsum("pi,ij,pj->p", xs, a, xs) + xs @ j
+    w = np.exp(expo)
+    z = float(w.sum() * h**n)
+    p = w / w.sum()
+    mean = p @ xs
+    second = np.einsum("p,pi,pj->ij", p, xs, xs)
+    return z, mean, second
+
+
 # ============================================================================
 # 1.1 From particles to fields
 # ============================================================================
@@ -198,14 +219,20 @@ example("1.8", "Only the symmetric part of A counts")
 B2 = np.array([[2.0, 1.0], [0.0, 1.5]])
 S2 = 0.5 * (B2 + B2.T)
 J2 = np.array([0.3, -0.2])
-zb = qfd.gaussian_integral_grid(B2, J2)[0]
+zb = first_version_gaussian_integral_grid(B2, J2)[0]
 zs = qfd.gaussian_integral_closed(S2, J2)
+try:
+    qfd.gaussian_integral_grid(B2, J2)
+    grid_refuses = False
+except ValueError:
+    grid_refuses = True
 print("B = [[2, 1], [0, 1.5]] (not symmetric), J = (0.3, -0.2)")
 print(f"  grid sum with B                         = {zb:.8f}")
 print(f"  closed form with (B + B^T)/2 = [[2, 0.5], [0.5, 1.5]] = {zs:.8f}")
 print(f"  det B = {np.linalg.det(B2):.4f}, det (B + B^T)/2 = {np.linalg.det(S2):.4f}")
 CHECK_CLOSE(zb, zs, 1e-10, "x^T B x sees only the symmetric part")
 CHECK_CLOSE(np.linalg.det(S2), 2.75, 1e-12, "det of the symmetric part = 2.75")
+CHECK(grid_refuses, "qfd.gaussian_integral_grid now refuses a non-symmetric A")
 
 example("1.9", "The source is a knob: mean and covariance")
 conn3 = second3 - np.outer(mean3, mean3)
