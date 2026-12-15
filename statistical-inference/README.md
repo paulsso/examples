@@ -61,9 +61,9 @@ Every simulation is seeded, so a rerun gives the same figures.
 | `statkit.py` | The shared module: the `Distribution`, `Estimator`, `Test` and `IntervalMethod` base classes, then one block of functions and classes per chapter |
 | `notebooks/chNN-*.ipynb` | One notebook per chapter: plots, parameter sweeps and small simulations (committed without outputs) |
 | `THEORY.md` | Companion: theory, worked examples, exercises with answers, test sketches |
-| `theory_examples.py` | Checks every number THEORY.md quotes through `statkit.py`, against independent reference implementations (`make theory`) |
+| `theory_examples.py` | Checks every number THEORY.md quotes through `statkit.py`, against closed forms, second methods or Monte Carlo (`make theory`) |
 | `DOCUMENTATION.md` | What each notebook shows; every function and class of `statkit.py` |
-| `Makefile` | `run`, `theory`, `deps`, `book-check`, `clean` |
+| `Makefile` | `run`, `theory`, `deps`, `clean` |
 | `requirements.txt` | numpy, scipy, matplotlib, jupyter, nbconvert, ipykernel |
 
 ## Sibling courses

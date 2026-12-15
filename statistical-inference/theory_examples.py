@@ -645,6 +645,10 @@ def chapter_2():
               rs.sample(np.random.default_rng(202), 1000))
     rr = RefRice(math.sqrt(s0), sig)
     agree("Rice: pdf, sf, mean, var", (rice.pdf(rg), rice.sf(rg), rice.mean(), rice.var()), (rr.pdf(rg), rr.sf(rg), rr.mean(), rr.var()))
+    nu35 = 10 ** (35 / 20)                       # 35 dB, where unscaled I0, I1 overflow in the mean
+    r35 = lambda x: x / sig**2 * np.exp(-(x - nu35) ** 2 / (2 * sig**2)) * special.i0e(x * nu35 / sig**2)
+    m35 = integrate.quad(lambda x: x * r35(x), nu35 - 40 * sig, nu35 + 40 * sig, epsabs=1e-12, epsrel=1e-13)[0]
+    check_close("statkit Rice.mean at 35 dB vs the integral of x p(x)", course.Rice(nu35, sig).mean(), m35, 1e-9)
     agree("Rice.sample", rice.sample(np.random.default_rng(202), 1000), rr.sample(np.random.default_rng(202), 1000))
     wr, ag = RefWeibull(c, b), np.linspace(0.0, 6.0, 241)
     agree("Weibull(1.5): pdf, sf, mean, var", (wb.pdf(ag), wb.sf(ag), wb.mean(), wb.var()), (wr.pdf(ag), wr.sf(ag), wr.mean(), wr.var()))
@@ -2456,24 +2460,24 @@ def chapter_9():
                             + np.where(n_off > 0, n_off * np.log(np.maximum(mo, 1e-300)), 0.0) - mo)
 
             def interval(self, data, level=0.95):
-                n_on, n_off = (np.asarray(v, dtype=float) for v in data)
+                # One count pair at a time, by Brent's method on a bracket doubled until
+                # it holds the end: independent of statkit's vectorized bisection.
+                from scipy import optimize
                 cut = stats.chi2.ppf(level, 1) / 2
-                s_hat = np.maximum(n_on - n_off / self.tau, 0.0)
-                top = self.profile(s_hat, n_on, n_off)
-                inside = lambda s: cut - (top - self.profile(s, n_on, n_off))
 
-                def bisect(f, lo, hi):              # f(lo) > 0 ≥ f(hi) or the reverse, elementwise
-                    sign = np.sign(f(lo))
-                    for _ in range(60):
-                        mid = 0.5 * (lo + hi)
-                        move = np.sign(f(mid)) == sign
-                        lo, hi = np.where(move, mid, lo), np.where(move, hi, mid)
-                    return 0.5 * (lo + hi)
+                def ends(n_on, n_off):
+                    s_hat = max(n_on - n_off / self.tau, 0.0)
+                    top = float(self.profile(s_hat, n_on, n_off))
+                    f = lambda s: cut - (top - float(self.profile(s, n_on, n_off)))
+                    lo = 0.0 if f(0.0) >= 0 else optimize.brentq(f, 0.0, s_hat, xtol=1e-13, rtol=1e-14)
+                    hi = s_hat + 1.0
+                    while f(hi) > 0:
+                        hi = s_hat + 2.0 * (hi - s_hat)
+                    return lo, optimize.brentq(f, s_hat, hi, xtol=1e-13, rtol=1e-14)
 
-                zero = np.zeros_like(s_hat)
-                lower = np.where(inside(zero) >= 0, 0.0, bisect(inside, zero, s_hat))
-                upper = bisect(inside, s_hat, s_hat + 60.0)
-                return lower, upper
+                n_on, n_off = np.broadcast_arrays(*(np.asarray(v, dtype=float) for v in data))
+                out = np.array([ends(a, b) for a, b in zip(n_on.ravel(), n_off.ravel())]).reshape(n_on.shape + (2,))
+                return out[..., 0], out[..., 1]
 
         class ref_BootstrapInterval(course.IntervalMethod):
             """Percentile bootstrap of the mean (or of `stat`), vectorized over leading axes."""
@@ -2652,8 +2656,10 @@ def chapter_9():
               course.BootstrapInterval(np.random.default_rng(904), 500, np.max).interval(uu[:200]),
               ref_BootstrapInterval(np.random.default_rng(904), 500, np.max).interval(uu[:200]))
         rprof = ref_OnOffProfileInterval(5.0)
-        agree("OnOffProfileInterval: the seed-903 counts and the 80 x 80 grid", (prof.interval((n_on, n_off)), (p_lo, p_hi)),
-              (rprof.interval((n_on, n_off)), rprof.interval((g_on, g_off))))
+        big = (np.array([1000.0, 3000.0]), np.array([0.0, 1000.0]))
+        agree("OnOffProfileInterval: the seed-903 counts, the 80 x 80 grid, and (1000, 0), (3000, 1000)",
+              (prof.interval((n_on, n_off)), (p_lo, p_hi), prof.interval(big)),
+              (rprof.interval((n_on, n_off)), rprof.interval((g_on, g_off)), rprof.interval(big)), atol=1e-9)
         sg = np.linspace(0.0, 15.0, 31)
         agree("OnOffProfileInterval.b_hat, profile (s = 0 .. 15)", (prof.b_hat(sg, n_on, n_off), prof.profile(sg, n_on, n_off)),
               (rprof.b_hat(sg, n_on, n_off), rprof.profile(sg, n_on, n_off)))
@@ -3320,9 +3326,11 @@ def chapter_11():
     agree("periodogram (10 records of 8192; rectangular and Hann; fs = 1 kHz)",
           (course.periodogram(rec[:10]), course.periodogram(rec[:10], 1000.0, course.hann(8192))),
           (ref11_periodogram(rec[:10]), ref11_periodogram(rec[:10], 1000.0, ref11_hann(8192))))
-    agree("welch_psd (Bartlett and Welch-Hann 50 %, 10 records)",
-          (course.welch_psd(rec[:10], 256, window=None, overlap=0.0), course.welch_psd(rec[:10], 256)),
-          (ref11_welch_psd(rec[:10], 256, window=None, overlap=0.0), ref11_welch_psd(rec[:10], 256)))
+    agree("welch_psd (Bartlett, Welch-Hann 50 %, and Hann given as an array; 10 records)",
+          (course.welch_psd(rec[:10], 256, window=None, overlap=0.0), course.welch_psd(rec[:10], 256),
+           course.welch_psd(rec[:10], 256, window=course.hann(256))),
+          (ref11_welch_psd(rec[:10], 256, window=None, overlap=0.0), ref11_welch_psd(rec[:10], 256),
+           ref11_welch_psd(rec[:10], 256)))
     agree("gaussian_clutter_cov, expected_periodogram (rectangular, Hann)",
           (cov_c, course.expected_periodogram(cov_c), course.expected_periodogram(cov_c, course.hann(npul))),
           (ref11_gaussian_clutter_cov(npul, prf, sf, cnr), ref11_expected_periodogram(cov_c),
@@ -3718,6 +3726,8 @@ def chapter_12():
           (sr12.lower, sr12.upper, sr12.up, sr12.down, sr12.statistic(stream[:50]), sr12.run(stream), sr12.wald_asn(0.5),
            sr12.wald_asn(0.75), Ref12SPRT(0.5, 0.75, 0.001, 0.001).wald_asn(0.5)))
     agree("SPRT.exact at p = 0.75", (pa1, en1, left1), sr12.exact(0.75))
+    check("statkit SPRT.decide is the sequential decision (12 ups then 5 downs: H1 at shot 12)",
+          sp.decide([1] * 12 + [0] * 5) and sp.run([1] * 12 + [0] * 5) == (1, 12) and not sp.decide([0] * 20))
     agree("repeated_test_size (horizons 100 and 1000)", (h100, hit),
           (ref12_repeated_test_size(100, zc), ref12_repeated_test_size(nlim, zc)))
     agree("bloch_log_likelihood (60 x 120 grid, seed 1208 counts)", course.bloch_log_likelihood(TT, PP, counts, [300] * 3),

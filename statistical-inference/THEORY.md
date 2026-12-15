@@ -27,7 +27,7 @@ make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
 
 ```text
 =============================================
- theory scorecard: 573 / 573 checks passed
+ theory scorecard: 575 / 575 checks passed
 =============================================
 ```
 
@@ -2405,8 +2405,10 @@ At `n = 1000` the three intervals differ in the third decimal and all
 cover within a point of 0.95. At `n = 44` Wald covers 79.5 %, against
 94.2 % at `n = 43`. The likely outcome `k = 43` (probability 0.149) now
 has an interval whose lower end, 0.93324, lies just above
-`p_x = 0.93301`. Wald's worst case over `p` at `n = 50` is 4.9 %, Wilson's
-86.1 %, and Clopper–Pearson never falls below 95 %. The edge of the sample
+`p_x = 0.93301`. Over the grid `p = 0.001, 0.002, …, 0.999` at `n = 50`,
+Wald's coverage falls to 4.9 % (and it tends to 0 as `p → 0`), Wilson's to
+86.1 % (it dips lower between grid points near the edges), and
+Clopper–Pearson never falls below 95 %. The edge of the sample
 space is also where a false-alarm rate is verified:
 
 ```text

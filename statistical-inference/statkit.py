@@ -477,7 +477,8 @@ class Rice(Distribution):
 
     def mean(self):
         x = -self.nu**2 / (2 * self.sg**2)            # σ √(π/2) L_½(x), a Laguerre function
-        lag = math.exp(x / 2) * ((1 - x) * special.i0(-x / 2) - x * special.i1(-x / 2))
+        # e^{x/2} I_k(−x/2) = I_k e(−x/2) for x ≤ 0: the scaled Bessel functions do not overflow
+        lag = (1 - x) * special.i0e(-x / 2) - x * special.i1e(-x / 2)
         return self.sg * math.sqrt(math.pi / 2) * lag
 
     def var(self):
@@ -652,8 +653,8 @@ def autocorr_time_window(x, c=6.0):
 
 
 def integrated_autocorr_time(x, c=6.0) -> float:
-    """``τ_int`` of a series (the course convention: 1 for independent draws is
-    ½, and ``Var(x̄) ≈ 2τ_int σ²/N``); see ``autocorr_time_window``."""
+    """``τ_int`` of a series, in the course convention ``τ_int = ½ + Σ_{t≥1} ρ(t)``:
+    ½ for independent draws, and ``Var(x̄) ≈ 2τ_int σ²/N``; see ``autocorr_time_window``."""
     return autocorr_time_window(x, c)[0]
 
 
@@ -1186,7 +1187,8 @@ class OnOffProfileInterval(IntervalMethod):
     """Profile-likelihood interval for a signal rate s ≥ 0 over a background
     b: ``n_on ~ Poisson(s + b)``, ``n_off ~ Poisson(τ b)``; data = (n_on, n_off),
     elementwise. The ends solve ``2(ℓ_p(ŝ) − ℓ_p(s)) = χ²₁(level)`` (Wilks),
-    by 60 bisection steps; the lower end is 0 when s = 0 is inside."""
+    by 60 bisection steps; the lower end is 0 when s = 0 is inside. The upper
+    bracket starts ten standard errors above ŝ and doubles until it is outside."""
 
     def __init__(self, tau):
         self.tau = tau
@@ -1225,7 +1227,10 @@ class OnOffProfileInterval(IntervalMethod):
 
         zero = np.zeros_like(s_hat)
         lower = np.where(inside(zero) >= 0, 0.0, bisect(inside, zero, s_hat))
-        upper = bisect(inside, s_hat, s_hat + 60.0)
+        width = 10.0 * np.sqrt(n_on + n_off / self.tau**2) + 10.0
+        while np.any(inside(s_hat + width) > 0):
+            width = np.where(inside(s_hat + width) > 0, 2.0 * width, width)
+        upper = bisect(inside, s_hat, s_hat + width)
         return _scalar(lower), _scalar(upper)
 
 
@@ -1415,9 +1420,15 @@ def welch_psd(x, nperseg, fs=1.0, window="hann", overlap=0.5):
     """Welch's (1967) estimate: the average of windowed periodograms of
     segments of length nperseg starting every ``nperseg(1 − overlap)``
     samples. ``window=None, overlap=0`` is Bartlett's method; "hann" with 50 %
-    overlap equals ``scipy.signal.welch`` (two-sided, no detrending)."""
+    overlap equals ``scipy.signal.welch`` (two-sided, no detrending). ``window``
+    is "hann", None (rectangular) or an array of nperseg weights."""
     x = np.asarray(x)
-    w = hann(nperseg) if window == "hann" else (np.ones(nperseg) if window is None else np.asarray(window))
+    if isinstance(window, str):
+        if window != "hann":
+            raise ValueError(f"unknown window {window!r}: use 'hann', None or an array")
+        w = hann(nperseg)
+    else:
+        w = np.ones(nperseg) if window is None else np.asarray(window, dtype=float)
     hop = int(round(nperseg * (1 - overlap)))
     starts = range(0, x.shape[-1] - nperseg + 1, hop)
     segs = np.stack([x[..., s:s + nperseg] for s in starts], axis=-2)
@@ -1522,13 +1533,21 @@ class SPRT(Test):
     def threshold(self, p_fa: float) -> float:
         return math.log((1 - self.beta) / p_fa)
 
-    def run(self, data):
+    def decide(self, data, p_fa=None) -> bool:
+        """The sequential decision: True when the test, run over the outcomes in
+        order, stops by accepting H1. ``p_fa`` sets the upper threshold (default:
+        the ``alpha`` given at construction)."""
+        upper = self.upper if p_fa is None else self.threshold(p_fa)
+        return self.run(data, upper)[0] == 1
+
+    def run(self, data, upper=None):
         """(decision, n): 1 = accept H1, 0 = accept H0, None = no decision in
-        the data given; n = outcomes used."""
+        the data given; n = outcomes used. ``upper`` overrides the upper threshold."""
+        upper = self.upper if upper is None else upper
         s = 0.0
         for i, x in enumerate(data, 1):
             s += self.up if x else self.down
-            if s >= self.upper:
+            if s >= upper:
                 return 1, i
             if s <= self.lower:
                 return 0, i

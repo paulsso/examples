@@ -23,8 +23,9 @@ described at the end of this file under
 [The shared core](#the-shared-core), so that a Rayleigh law, a CFAR
 detector or a Wilson interval each has one definition that every chapter
 reuses. [`theory_examples.py`](theory_examples.py) imports the module and
-checks every number THEORY.md quotes against an independent reference
-implementation. On top of the module sit twelve Jupyter notebooks in
+checks every number THEORY.md quotes against closed forms, second methods
+or Monte Carlo, and compares each statkit function with the reference code
+its chapter was first written with. On top of the module sit twelve Jupyter notebooks in
 [`notebooks/`](notebooks/), one per chapter. They import the same functions
 and turn them into plots, parameter sweeps and small simulations you can
 change. Any number a notebook states in its text is one THEORY.md quotes and
@@ -436,8 +437,9 @@ The empirical autocorrelation `ρ(t)`, `t = 0 … n − 1`, of a series, by FFT
 `W ≥ c τ_int(W)` (Madras and Sokal 1988), or to `n − 1` if no window
 qualifies. For the `ρ = 0.9` chain of 10⁵ from `default_rng(407)` it gives
 `τ_int = 9.91` with `W = 60`. In this convention independent draws have
-`τ_int = ½`. `emcee.autocorr.integrated_time` uses the same window rule
-but returns `1 + 2Σρ(t)`, twice this `τ_int`; ArviZ's `ess` estimates the
+`τ_int = ½`. `emcee.autocorr.integrated_time` uses the same kind of
+window, `M ≥ c τ(M)`, but on its own `τ = 1 + 2Σρ(t)`, twice this
+`τ_int`, with default `c = 5`, so `c = 3` there reproduces `c = 6` here; ArviZ's `ess` estimates the
 effective sample size directly.
 
 ### `integrated_autocorr_time(x, c=6.0)`
@@ -859,7 +861,7 @@ The naive binomial interval `p̂ ± z√(p̂(1 − p̂)/n)` as an `IntervalMetho
 `interval((k, n), level=0.95)` returns `(lo, hi)`, NumPy scalars for a
 scalar `k` and arrays elementwise in `k`. Its coverage collapses near
 `p = 0` or 1 and oscillates with `n`: at `p_x = 0.9330` it covers 94.2 % at
-`n = 43` and 79.5 % at `n = 44`, its worst case at `n = 50` is 4.9 %, and
+`n = 43` and 79.5 % at `n = 44`, its lowest coverage for `p` in `[0.001, 0.999]` at `n = 50` is 4.9 % (and it tends to 0 as `p → 0`), and
 for `k = 0` it returns `[0, 0]`. Kept as the cautionary example; the fixes
 are `WilsonInterval` and `ClopperPearsonInterval`.
 
@@ -867,8 +869,9 @@ are `WilsonInterval` and `ClopperPearsonInterval`.
 
 Wilson's score interval, the `p` with `|k/n − p| ≤ z√(p(1 − p)/n)`, centred
 at `(p̂ + z²/2n)/(1 + z²/n)`; `data = (k, n)`, elementwise in `k`. For
-`k = 940` of 1000 it is `[0.9235, 0.9531]`; its worst coverage at `n = 50`
-is 86.1 %. For `k = 0` of `10⁶` its upper end is `3.841 × 10⁻⁶`.
+`k = 940` of 1000 it is `[0.9235, 0.9531]`; its lowest coverage for `p` in
+`[0.001, 0.999]` (steps of 0.001) at `n = 50` is 86.1 %; between those grid points,
+near the edges, it dips lower. For `k = 0` of `10⁶` its upper end is `3.841 × 10⁻⁶`.
 `statsmodels.stats.proportion.proportion_confint(method="wilson")` is the
 production equivalent.
 
@@ -905,7 +908,9 @@ The profile-likelihood interval for a signal rate `s ≥ 0` over a background
 background that maximizes the likelihood at fixed `s` (a quadratic root),
 `profile(s, n_on, n_off)` the profile log-likelihood up to constants, and
 `interval` solves `2(ℓ_p(ŝ) − ℓ_p(s)) = χ²₁(level)` (3.841 at 95 %) by
-bisection, with lower end 0 when `s = 0` is inside. For `τ = 5`,
+bisection, with lower end 0 when `s = 0` is inside; the upper bracket starts
+ten standard errors above `ŝ` and doubles until it holds the end, so large
+counts are handled too. For `τ = 5`,
 `n_on = n_off = 6` it returns `[0.977, 11.015]`, where the Wald interval is
 `[−0.096, 9.696]`; its coverage stays within 1.5 points of 0.95 for `s = 4`
 and 10. At the boundary `s = 0` the asymptotic law is the mixture
@@ -986,7 +991,8 @@ one normal, then one uniform. `logpost` may return `−inf` outside the
 prior's support. Returns `(chain of n states, acceptance rate)`. On a
 Gaussian target the acceptance is `(2/π) arctan(2σ/s)`, 0.44 at the
 optimal one-dimensional step `2.4σ`. On the Rabi posterior four chains of
-5000 have `τ_int = 2.06` and an effective sample size of 3903 of 16000
+5000 steps, after 1000 steps of burn-in each, have a mean `τ_int` of 2.06
+and a summed effective sample size of 3903 of the 16000 kept
 draws. For multidimensional work, `emcee` and PyMC are the usual tools,
 and ArviZ computes the diagnostics.
 
@@ -1161,7 +1167,10 @@ threshold for that size; `run(data)` returns `(decision, n)` with 1 for
 `H₁`, 0 for `H₀` and `None` if the data end first; `wald_asn(p)` is Wald's
 approximate expected sample size at `p0` or `p1`; `exact(p, nmax=3000)`
 propagates the law of the up-count and returns
-`(P(accept H₁), E[N], P(N > nmax))`. For the qubit, `SPRT(0.5, 0.75, 0.01,
+`(P(accept H₁), E[N], P(N > nmax))`. `decide(data, p_fa=None)` overrides
+the base class's fixed-sample rule with the sequential decision: true when
+`run` stops by accepting `H₁` (with `p_fa` setting the upper threshold,
+`alpha` by default). For the qubit, `SPRT(0.5, 0.75, 0.01,
 0.01)` has exact error rates 0.0082 and 0.0077 and expected sample sizes
 33.4 and 36.1 shots (Wald 31.31 and 34.43), against 80 shots for the best
 fixed-`n` test, and 82.6 shots at `p = 0.625`.
@@ -1193,7 +1202,7 @@ The top of [`statkit.py`](statkit.py) defines four abstract base classes.
 Every law, estimator, test and interval in the chapters above subclasses
 one of them, so code written against the interface (a coverage simulation,
 a ROC curve, a Monte Carlo of an estimator's variance) works with any of
-them. THEORY.md's preamble lists which chapters use which.
+them. THEORY.md's preamble lists what each is used for.
 
 ### `Distribution`
 
@@ -1222,13 +1231,16 @@ efficiency check that Chapters 6 and 7 run for every estimator.
 A binary test: `statistic(data)`, `threshold(p_fa)` (the threshold whose
 false-alarm, or type I error, probability is `p_fa`) and
 `decide(data, p_fa)`, which declares H₁ when the statistic exceeds the
-threshold. The Neyman–Pearson square-law detector, CA- and OS-CFAR, the
-CHSH test and the SPRT all share it.
+threshold. The Neyman–Pearson square-law detector, CA- and OS-CFAR and the
+CHSH test share it; the SPRT shares `statistic` and `threshold` and
+overrides `decide` with its sequential rule. `decide` takes one data set
+(one window, for CFAR) at a time.
 
 ### `IntervalMethod`
 
 `interval(data, level=0.95)` returns `(lo, hi)` with nominal two-sided
 coverage `level`. The Wald, Wilson, Clopper–Pearson, Jeffreys,
-exponential-mean, profile-likelihood and bootstrap intervals implement it,
-which is what lets Chapter 9's `binomial_coverage` compare their exact
+exponential-mean, profile-likelihood and bootstrap intervals implement it.
+The four binomial ones (Wald, Wilson, Clopper–Pearson, Jeffreys) take
+`data = (k, n)`, which is what lets `binomial_coverage` compare their exact
 coverage with one loop.
