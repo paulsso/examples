@@ -4,7 +4,7 @@ A dish antenna points its beam by turning on its mount. A large dish needs secon
 
 The picture to keep in mind is the wave a stadium crowd sends around the stands. No spectator moves sideways; each stands up a moment after the neighbour, and the timing alone makes the wave travel. A phased array's element-to-element time offsets likewise set the direction in which its wavefronts add up.
 
-Sub chapter [10.1](#101-the-array-factor) derives the *array factor*, the pattern of a row of elements, as a geometric series, shows that it is the discrete version of the aperture Fourier transform of [Chapter 2](02-antennas-propagation.md#22-the-far-field-is-a-fourier-transform), and shows why phase steering works at one frequency only. Sub chapter [10.2](#102-beamwidth-scan-loss-and-grating-lobes) follows the beam as it is steered: it widens, loses gain, and, if the elements are too far apart, grows a full-strength copy of itself in the wrong direction, the *grating lobe*. Sub chapter [10.3](#103-sidelobes-tapers-and-monopulse) lowers the sidelobes with the tapers that tamed the range sidelobes of [Chapter 6](06-pulse-compression.md#63-weighting-no-free-lunch), and splits the array in halves to measure angle from one pulse by *monopulse*. Sub chapter [10.4](#104-adaptive-beamforming) makes the weights adaptive: a jammer 40 dB above the noise is nulled by the minimum-variance distortionless response (MVDR) beamformer, and the Reed–Mallett–Brennan rule counts the data needed to estimate it. By the end you can predict an array's beamwidth, scan loss, sidelobes and grating lobes, invert a monopulse ratio to an angle, and compute adaptive weights and the signal-to-interference-plus-noise ratio (SINR) they reach.
+[§10.1](#101-the-array-factor) derives the *array factor*, the pattern of a row of elements, as a geometric series, shows that it is the discrete version of the aperture Fourier transform of [Chapter 2](02-antennas-propagation.md#22-the-far-field-is-a-fourier-transform), and shows why phase steering works at one frequency only. [§10.2](#102-beamwidth-scan-loss-and-grating-lobes) follows the beam as it is steered: it widens, loses gain, and, if the elements are too far apart, grows a full-strength copy of itself in the wrong direction, the *grating lobe*. [§10.3](#103-sidelobes-tapers-and-monopulse) lowers the sidelobes with the tapers that tamed the range sidelobes of [Chapter 6](06-pulse-compression.md#63-weighting-no-free-lunch), and splits the array in halves to measure angle from one pulse by *monopulse*. [§10.4](#104-adaptive-beamforming) makes the weights adaptive: a jammer 40 dB above the noise is nulled by the minimum-variance distortionless response (MVDR) beamformer, and the Reed–Mallett–Brennan rule counts the data needed to estimate it. By the end you can predict an array's beamwidth, scan loss, sidelobes and grating lobes, invert a monopulse ratio to an angle, and compute adaptive weights and the signal-to-interference-plus-noise ratio (SINR) they reach.
 
 The tools are the Chapter 10 functions of `radar.py`, from `ula_steering_vector` to `smi_mean_sinr_loss`. The program `book/examples/ch10.py` checks every number quoted below, and the notebook `notebooks/ch10-phased-arrays.ipynb` plots the patterns described here in words. [Chapter 11](11-tracking.md) turns the detections into tracks, and [Chapter 12](12-fmcw-sar.md#123-synthetic-aperture-radar-resolution-from-motion) synthesizes a far longer array by moving one antenna.
 
@@ -87,7 +87,7 @@ after the beamformer (20000 snapshots): signal power 1.0000, noise power 0.06252
 output SNR 15.994 = 12.04 dB; array gain N = 16 = 12.04 dB; output_sinr: 16.000
 ```
 
-The signal keeps its unit power and the noise drops to `1/16`. The measured gain of 15.994 lies within three standard errors (`3 × 16/√20000 = 0.34`) of 16. [§10.2.3](#1023-grating-lobes) counts how many such elements fill the 7.947 m² aperture of a 40 dBi antenna at 3 GHz from [§2.1.2](02-antennas-propagation.md#212-effective-aperture-and-reciprocity).
+The signal keeps its unit power and the noise drops to `1/16`. The measured gain of 15.994 lies within three standard errors (`3 × 16/√20000 = 0.34`) of 16.
 
 #### Exercises
 
@@ -140,11 +140,11 @@ The weights `w_m a_m(θ₀)*` combine amplitude and steering phase; the matrix p
 ```text
 --- Example 10.4: The array factor by summation and in closed form
 N = 16, d = lambda/2, steered to 30 deg, 2001 angles:
-  max |array_factor - sin(N psi/2)/(N sin(psi/2))| = 1.1e-15
-  max imaginary part of the sum: 1.1e-16 (the phase-centred AF is real)
+  max |array_factor - sin(N psi/2)/(N sin(psi/2))| < 1e-12
+  max imaginary part of the sum < 1e-12 (the phase-centred AF is real)
 ```
 
-They agree to a few units of double-precision rounding (`2.2 × 10⁻¹⁶`, the computational-physics book, §1.1), and the sum is real, as the centred derivation promised.
+They agree to double-precision rounding (whose unit is `2.2 × 10⁻¹⁶`, the computational-physics book, §1.1), and the sum is real, as the centred derivation promised.
 
 #### Nulls, the Main Beam and the Aperture Transform
 
@@ -160,7 +160,7 @@ The main beam lies between `q = ±1`, so its null-to-null width in `sin θ` is `
 
 the pattern of a continuous aperture of length `Nd`. Near the main beam the two are indistinguishable; far from it they part, because the transform of a sampled aperture is periodic.
 
-**Example 10.5** (The array against the continuous aperture). The program tabulates both patterns at the half-power point, the first null, the first sidelobe peak, two points midway between later nulls, and `u = λ/d = 2`:
+**Example 10.5** (The array against the continuous aperture). The program tabulates both patterns at the half-power point, the first null, the first sidelobe peak, two points midway between later nulls, and `sin θ − sin θ₀ = λ/d = 2`:
 
 ```text
 --- Example 10.5: The array against the continuous aperture
@@ -173,7 +173,7 @@ the pattern of a continuous aperture of length `Nd`. Near the main beam the two 
      2.00000        -1.00000     -0.00000
 ```
 
-At the half-power point they differ in the fourth decimal, and both have their first null at `λ/(Nd) = 1/8`. The array's sidelobes are higher, and increasingly so: at `u = 0.9375` its sidelobe is 48 % larger in amplitude. At `u = 2`, `ψ = 2π`, every element is again in phase with its neighbour and the array factor returns to full magnitude, where the continuous aperture has nothing. This periodic copy is the grating lobe of [§10.2.3](#1023-grating-lobes), the price of sampling. (Its sign is −1 because the phase reference, the centre of an even-length array, sits half a spacing from the nearest element; only `|AF| = 1` matters.)
+At the half-power point they differ in the fourth decimal, and both have their first null at `λ/(Nd) = 1/8`. The array's sidelobes are higher, and increasingly so: at `sin θ − sin θ₀ = 0.9375` its sidelobe is 48 % larger in amplitude. At `sin θ − sin θ₀ = 2`, `ψ = 2π`, every element is again in phase with its neighbour and the array factor returns to full magnitude, where the continuous aperture has nothing. This periodic copy is the grating lobe of [§10.2.3](#1023-grating-lobes), the price of sampling. (Its sign is −1 because the phase reference, the centre of an even-length array, sits half a spacing from the nearest element; only `|AF| = 1` matters.)
 
 #### Weights as a Window
 
@@ -199,7 +199,7 @@ A window's transform is computed fastest by a zero-padded FFT. The module's `arr
 ```text
 --- Example 10.6: The array factor as a DFT of the weights
 Hamming weights on 16 elements, FFT zero-padded to 1024 points:
-  max | |FFT_k|/sum(w) - |AF(psi_k)| | over 14 bins = 2.8e-16
+  max | |FFT_k|/sum(w) - |AF(psi_k)| | over 14 bins < 1e-12
   peak sidelobe from the FFT: -39.37 dB (uniform: -13.15 dB)
 ```
 
@@ -496,7 +496,7 @@ Why not always use λ/2? Every element costs a transmit/receive module. A square
 
 which is `G/π` at `d = λ/2`. The scan requirement sets the element count, and the count sets the cost.
 
-**Example 10.16** (Elements of a 40 dBi array). Chapter 1's 40 dBi gain at 3 GHz as a square-grid planar array:
+**Example 10.16** (Elements of a 40 dBi array). [Chapter 1](01-radar-equation.md)'s 40 dBi gain at 3 GHz as a square-grid planar array:
 
 ```text
 --- Example 10.16: Elements of a 40 dBi array
@@ -610,7 +610,7 @@ Two ways, `2 × (−30.01) = −60.01 dB`, and the ship's 30 dBsm becomes `0.001
 
 </details>
 
-**Exercise 10.15.** The continuous Hamming taper `0.54 + 0.46 cos(2πx)` on `|x| ≤ 1/2` has efficiency `0.54²/(0.54² + 0.46²/2)`. Evaluate it and compare with Chapter 6. Why does `np.hamming(16)` give 0.7008?
+**Exercise 10.15.** The continuous Hamming taper `0.54 + 0.46 cos(2πx)` on `|x| ≤ 1/2` has efficiency `0.54²/(0.54² + 0.46²/2)`. Evaluate it and compare with [§6.3.2](06-pulse-compression.md#632-the-price-of-a-taper). Why does `np.hamming(16)` give 0.7008?
 
 <details><summary>Answer</summary>
 
@@ -638,9 +638,9 @@ The ratio is purely imaginary (a real part flags a corrupted measurement), zero 
 
 ```text
 --- Example 10.20: Sum and difference beams
-target 0.5 deg off broadside: Delta/Sigma = +0.0e+00 +0.110103 i
+target 0.5 deg off broadside: Delta/Sigma = +0.110103 i, |Re| < 1e-12
   i tan(N psi/4) = 0.110103 i
-  echo scaled by 0.3 e^(1.1 i): Delta/Sigma = +2.6e-17 +0.110103 i
+  echo scaled by 0.3 e^(1.1 i): Delta/Sigma = +0.110103 i, |Re| < 1e-12
   target at -0.5 deg: Im Delta/Sigma = -0.110103
 ```
 
@@ -655,12 +655,12 @@ The angle follows by inverting the tangent, `ψ = (4/N) arctan(Im Δ/Σ)` and `s
 ```text
 --- Example 10.21: Inverting the monopulse ratio
 slope at boresight: d(Im Delta/Sigma)/d(theta) = 12.5664 per rad = 0.2193 per deg
-max |recovered - true| over -3..3 deg: 1.4e-17 rad
+max |recovered - true| over -3..3 deg < 1e-12 rad
 the ratio is monotonic out to the sum-beam null, 7.181 deg (1.129 HPBW)
 linear rule at 3 deg: Im = 0.6580, exact 0.7724
 ```
 
-The slope is `4π` per radian, confirmed by a central difference, and the inversion is exact to rounding. The ratio is unambiguous out to ±7.18°, a little beyond a full beamwidth on either side. At 3° the linear rule is already 15 % low, so a tracker should use the arctangent, as `monopulse_angle` does, or a calibrated curve.
+The slope is `4π` per radian, and the inversion is exact to rounding. The ratio is unambiguous out to ±7.18°, a little beyond a full beamwidth on either side. At 3° the linear rule is already 15 % low, so a tracker should use the arctangent, as `monopulse_angle` does, or a calibrated curve.
 
 #### Angle Accuracy in Noise
 
@@ -806,7 +806,7 @@ def mvdr_weights(cov, steering):
 
 ```text
 --- Example 10.25: MVDR weights null the jammer
-w^H a = 1.000000000000 +1.3e-18 i (distortionless)
+w^H a = 1.000000000000, |Im(w^H a)| < 1e-12 (distortionless)
 response at 20 deg: -124.92 dB
 SINR 12.0059 dB (no jammer: 10 log10 N = 12.0412 dB); cost 0.0353 dB
 improvement over uniform weights: 31.10 dB
@@ -836,12 +836,12 @@ using `aᴴR⁻¹a ≈ N/σ²`. The null is the original sidelobe divided by `1 
 
 ```text
 --- Example 10.26: Sherman-Morrison and the null depth
-max |(I - J v v^H/(1 + J N)) - inv(R)| = 5.9e-12
+max |(I - J v v^H/(1 + J N)) - inv(R)| < 1e-10
 null depth: numerical -124.92 dB, closed form -124.92 dB
   sidelobe / (1 + J N): -20.91 - 104.08 = -124.99 dB
 ```
 
-The inverse agrees to `6 × 10⁻¹²`, consistent with the condition number of Example 10.23 times the rounding unit, and the null matches its closed form to `10⁻⁶` dB. The approximation is 0.07 dB deeper than the exact value; the difference is the factor `σ² aᴴR⁻¹a/N`, the 0.035 dB SINR cost entering an amplitude, so counted twice.
+The inverse agrees to better than `10⁻¹⁰`, consistent with the condition number of Example 10.23 times the rounding unit, and the null matches its closed form to `10⁻⁶` dB. The approximation is 0.07 dB deeper than the exact value; the difference is the factor `σ² aᴴR⁻¹a/N`, the 0.035 dB SINR cost entering an amplitude, so counted twice.
 
 #### Null Depth, Jammer Power and the Mainlobe Jammer
 
@@ -865,7 +865,7 @@ Two limits test the formulas. As the jammer strengthens, the null should deepen 
   jammer exactly in the look direction: SINR N/(1 + J N) = -40.00 dB
 ```
 
-Each 20 dB of jammer power deepens the null by 40 dB, since its amplitude scales as `1/J`, so the residual jammer output `J|wᴴv|²` falls by 20 dB, and the SINR does not move in the fourth decimal. Moving the jammer in tells the other half. In the near sidelobes, at 10° and 5°, the loss stays under 1 dB. At 3°, inside the 6.36° main beam, it is 3.4 dB; at 1° the SINR is near 0 dB and at 0.5° it is −5.95 dB. An aperture cannot null a source within its own beamwidth without carving into the main beam, the Rayleigh limit again.
+Each 20 dB of jammer power deepens the null by 40 dB, since its amplitude scales as `1/J`, so the residual jammer output `J|wᴴv|²` falls by 20 dB, and the SINR does not move in the fourth decimal. Moving the jammer in tells the other half. In the first sidelobe, at 10°, and on the main lobe's skirt, at 5°, the loss stays under 1 dB. At 3°, inside the 6.36° main beam, it is 3.4 dB; at 1° the SINR is near 0 dB and at 0.5° it is −5.95 dB. An aperture cannot null a source within its own beamwidth without carving into the main beam, the Rayleigh limit again.
 
 #### Exercises
 
@@ -940,7 +940,7 @@ Setting the mean to one half gives `K = 2N − 3`: *about `2N` snapshots lose ab
    160    0.9068      0.42 dB    0.0228
 ```
 
-With `K = N` the beamformer loses 9.3 dB; at `K = 29` exactly 3.01 dB; halving that takes `4N`, and `10N` still leaves 0.42 dB. The spread matters too: at `K = 2N` one trial in ten loses more than 3.6 dB.
+With `K = N` the beamformer loses 9.3 dB; at `K = 29` exactly 3.01 dB; halving that takes about `3N` (`K ≈ 50`), `4N` leaves 1.14 dB and `10N` still 0.42 dB. The spread matters too: at `K = 2N` one trial in ten loses more than 3.6 dB.
 
 Snapshots are not free. Each must be independent and target-free, and the interference must not change while they are collected. Range cells near the target, which the CFAR detector of [§9.2.1](09-cfar-clutter.md#921-the-sliding-window) also uses, run out quickly for a large array. Practical systems therefore add *diagonal loading*, `R̂ + δI` with `δ` a few times the noise power (Carlson 1988), which pulls the scattered noise eigenvalues together at the price of slightly shallower nulls, and with strong low-rank interference converges with far fewer than `2N` snapshots. A second failure is self-nulling: if the target is in the snapshots, MVDR tries to null it too, and the distortionless constraint protects it only if `a` matches the target exactly. A small pointing or calibration error lets MVDR treat the target as interference, which is why training data exclude the cell under test, the guard-cell idea of CFAR.
 

@@ -220,6 +220,10 @@ print(f"phase per chirp at v_max = {4 * math.pi * VMAX * TR / LAM / math.pi:.6f}
 CHECK_CLOSE(4 * math.pi * VMAX * TR / LAM, math.pi, 1e-12, "phase per chirp at v_max = pi")
 CHECK_CLOSE(1 / (NCH * TR), 2 * DV / LAM, 1e-9, "Doppler bin = 2 dv/lambda")
 CHECK_CLOSE(NCH * DV, 2 * VMAX, 1e-12, "N dv = 2 v_max")
+v_true = float(radar.wavelength(FC + BW / 2)) / (4 * TR)
+print(f"with the sweep-centre wavelength ({(FC + BW / 2) / 1e9:.0f} GHz) the true span is +-{v_true:.2f} m/s = +-{v_true * 3.6:.0f} km/h")
+CHECK_CLOSE(v_true, 15.81, 0.005, "true unambiguous span +-15.81 m/s")
+CHECK_CLOSE(v_true * 3.6, 57, 0.5, "+-57 km/h")
 
 example("12.11", "The range-Doppler map of two targets")
 truth = ((5.0, 2.0, 1.0), (12.3, -4.5, 0.5))
@@ -551,6 +555,9 @@ pred_db = 10 * math.log10(n4 * radar.sar_doppler_bandwidth(V, 4.0) / (n2 * radar
 print(f"peak amplitude D = 4 m relative to D = 2 m: {20 * math.log10(peak4 / peak2):+.2f} dB; "
       f"energy {n4}/{n2} pulses and width x 2: 10 log10(N_4 B_4/(N_2 B_2)) = {pred_db:+.2f} dB")
 CHECK_ABS(20 * math.log10(peak4 / peak2), pred_db, 0.1, "peak^2 x width = energy (0.1 dB)")
+band_db = 10 * math.log10(radar.sar_doppler_bandwidth(V, 2.0) / radar.sar_doppler_bandwidth(V, 4.0))
+print(f"Doppler band 2v/D: D = 4 m keeps half the noise of D = 2 m, {band_db:.2f} dB")
+CHECK_CLOSE(band_db, 3.01, 0.005, "halving the Doppler band halves the noise: 3.01 dB")
 
 example("12.32", "Skipping range-cell-migration correction")
 img_nc = radar.sar_range_doppler_image(raw, FC_S, V, PRF, BR, TAU, FS_S, R_NEAR, False, 3000.0)
