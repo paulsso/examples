@@ -16,6 +16,21 @@ from scipy import integrate, linalg, special
 M = 1.0
 
 
+def first_version_mode_propagator(t, omega, eps, kind="feynman"):
+    """The course's first version of qft.mode_propagator, kept verbatim: its
+    Feynman branch uses the principal root of omega^2 - i eps, which grows with
+    |t| for eps < 0 (Example 4.29). qft.py now takes the root with Im w < 0."""
+    t = np.asarray(t, dtype=float)
+    if kind == "feynman":
+        w = np.sqrt(omega**2 - 1j * eps)
+        return np.exp(-1j * w * np.abs(t)) / (2 * w)
+    if kind == "retarded":
+        return np.where(t > 0, -1j * np.exp(-eps * np.abs(t)) * np.sin(omega * t) / omega, 0.0)
+    if kind == "advanced":
+        return np.where(t < 0, 1j * np.exp(-eps * np.abs(t)) * np.sin(omega * t) / omega, 0.0)
+    raise ValueError(kind)
+
+
 def clean(v, digits=7):
     """Round values below the print precision to +0.0, so that no '-0.0000000' appears."""
     return 0.0 if abs(v) < 0.5 * 10.0**-digits else float(v)
@@ -441,10 +456,12 @@ print("Feynman form with eps = -0.1, omega = 1: real-axis integral, -conj G_F(+0
 for t in (2.0, -2.0):
     num = qft.mode_propagator_numeric(t, 1.0, -0.1, "feynman")
     anti = -np.conj(complex(qft.mode_propagator(t, 1.0, 0.1, "feynman")))
-    naive = complex(qft.mode_propagator(t, 1.0, -0.1, "feynman"))
+    naive = complex(first_version_mode_propagator(t, 1.0, -0.1, "feynman"))
     print(f"  t = {t:+4.1f}:  {cfmt(num)}   {cfmt(anti)}   {cfmt(naive)}")
     CHECK(abs(num - anti) < 1e-9, "anti-Feynman integral = -conj(G_F)")
-    CHECK(abs(naive - num) > 0.1, "the eps > 0 closed form does not apply at eps < 0")
+    CHECK(abs(naive - num) > 0.1, "the first version's principal root does not apply at eps < 0")
+    CHECK(abs(complex(qft.mode_propagator(t, 1.0, -0.1, "feynman")) - num) < 1e-9,
+          "the module's mode_propagator (root with Im w < 0) agrees at eps < 0")
 
 # ============================================================================
 print("\n--- Exercise answers")
@@ -502,5 +519,6 @@ gfix = np.exp(-1j * wneg * 2.0) / (2 * wneg)
 num = qft.mode_propagator_numeric(2.0, 1.0, -0.1, "feynman")
 print(f"4.31 root with Im w < 0: w = {wneg.real:+.7f} {wneg.imag:+.7f}i;  e^(-2iw)/(2w) = {cfmt(gfix)}   real-axis {cfmt(num)}")
 CHECK(abs(gfix - num) < 1e-9, "the Im w < 0 root reproduces the anti-Feynman integral")
+CHECK(abs(complex(qft.mode_propagator(2.0, 1.0, -0.1, "feynman")) - gfix) < 1e-12, "qft.mode_propagator uses this root")
 
 sys.exit(book_finish(4))

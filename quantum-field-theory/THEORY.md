@@ -26,7 +26,7 @@ make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
 
 ```text
 =============================================
- theory scorecard: 239 / 239 checks passed
+ theory scorecard: 240 / 240 checks passed
 =============================================
 ```
 
@@ -133,8 +133,8 @@ as tightly as we like, at the price of a large momentum spread. Relativity
 adds a threshold. Confining a particle to `Δx ≲ ƛ = 1/m` needs `Δp ≳ m`, so
 the energy uncertainty is `ΔE ≳ m`. That is enough to create a
 particle–antiparticle pair, and a state localized this well is no longer a
-one-particle state. To confine an electron to 1 fm takes `Δp ≈ 99 MeV`,
-about `193 m_e`. A theory of relativistic quantum particles must allow
+one-particle state. To confine an electron to 1 fm takes at least
+`Δp ≈ 99 MeV` (the minimum `ħc/(2Δx)`), about `193 m_e`. A theory of relativistic quantum particles must allow
 particles to be created and destroyed, and it must be local.
 
 The way out is to make the field the basic object. Operators `φ(x)` are
@@ -301,8 +301,8 @@ form the canonical energy–momentum tensor
     T^{μν} = (∂ℒ/∂(∂_μφ)) ∂^νφ − g^{μν} ℒ,     ∂_μ T^{μν} = 0,
 
 with `T^{00} = ℋ` and `P^i = ∫ T^{0i} d³x`. The complex scalar,
-`ℒ = ∂_μφ*∂^μφ − m²|φ|² − (λ/4)|φ|⁴`, is also invariant under `φ → e^{iα}φ`.
-Its current and charge are
+`ℒ = ∂_μφ*∂^μφ − m²|φ|² − (λ/4)|φ|⁴`, is also invariant under `φ → e^{−iα}φ`.
+Its Noether current and charge (for this sign of the phase) are
 
     j^μ = i(φ* ∂^μφ − φ ∂^μφ*),     Q = ∫ d³x i(φ*φ̇ − φφ̇*).
 
@@ -534,8 +534,9 @@ has a closed form. For `N` interior sites, `L = (N + 1)a` and
 `ω_j = (2/a) sin(jπ/(2(N + 1)))`, so
 
     E₀ = ½ Σ_j ω_j = (1/(2a)) [cot(πa/(4L)) − 1]
-       = 2L/(πa²) − 1/(2a) − π/(24L) − π³a²/(5760 L³) + … .
+       = 2L/(πa²) − 1/(2a) − π/(24L) − π³a²/(5760 L³) − π⁵a⁴/(967680 L⁵) − … .
 
+(At `L ≈ 10a` the `L⁻⁵` term is still needed to match the sum to `10⁻⁹`.)
 The divergent pieces differ: a bulk density `2/(πa²)` instead of `1/(2πε²)`,
 plus a boundary energy `−1/(2a)` that does not depend on `L`. The
 `L`-dependent finite part, `−π/(24L)`, is the same. Regularization and the
@@ -833,7 +834,7 @@ response only after `t = 0` (retarded) or one only before it (advanced).
    `1 + 3/(8x) − 15/(128x²) + …` of `K₁` at `x = 10`. The 3.6% is mostly the
    first correction, `3/(8x) = 3.75%`, reduced by the next terms.
 3. Only `n = 1` contributes, `|⟨0|x|1⟩|² = 1/(2ω)`, so the correlator is
-   `e^{−2i}/2 = −0.20807 − 0.45465i`. The grid (`h = 0.02`) gives
+   `e^{−2i}/2 = −0.20807 − 0.45465i`. The grid (`h = 12/601 = 0.01997`) gives
    `−0.20802 − 0.45465i`.
 4. `φ = ∫(a_p e^{−ipx} + b_p† e^{ipx})/√(2E_p)` gives
    `[φ(x), φ†(y)] = D(x − y) − D(y − x)`. The first term is from `a, a†`
@@ -1022,7 +1023,8 @@ partial sums at lam = 0.1: |S_N - Z|
   N = 30: 6.83e-06
   [PASS] error falls from N = 1 to 15, then grows past N = 25
   smallest term at n* = 15: 4.425e-08; large-order estimate e^(-3/(2 lam))/sqrt(pi n*) = 4.456e-08
-  best partial sum N = 15: error 2.18e-08
+  phi4_optimal_truncation returns S_(n*-1) = S_14: error 2.25e-08;  best partial sum N = 15: error 2.18e-08
+  [PASS] S_(n*-1) is the partial sum before the smallest term
   [PASS] n* = 3/(2 lam) = 15
   [PASS] smallest term / large-order estimate: got 0.9930805182, expected 1 (tol 0.02)
   [PASS] optimal-truncation error is below the smallest term
@@ -1030,8 +1032,11 @@ at lam = 1: best partial sum N = 1, error 0.0439 = 4.8% of Z
   [PASS] at lam = 1 the best truncation is N = 1, off by 0.044 (4.8% of Z)
 ```
 
-At `λ = 0.1`, the error falls for 15 orders to `2×10⁻⁸` and then climbs. The
-smallest term is within 0.7 % of the large-order estimate. At `λ = 1`,
+At `λ = 0.1`, the error falls for 15 orders to `2×10⁻⁸` and then climbs.
+`phi4_optimal_truncation` returns the partial sum that stops just before the
+smallest term, `S₁₄`, off by `2.25×10⁻⁸`; `S₁₅` is marginally better,
+`2.18×10⁻⁸`, since both sides of the smallest term are good to about half of
+it. The smallest term is within 0.7 % of the large-order estimate. At `λ = 1`,
 where `Z = 0.919` is perfectly finite, the best the series can do is its
 first-order term, off by 0.044 (4.8 %).
 
@@ -1060,7 +1065,8 @@ first-order term, off by 0.044 (4.8 %).
    with a tadpole on its fourth line (`1/24`). Together they give
    `11/96`.
 3. `(2/3)¹⁰·10!/(√2·π·10) = 1416`, against the exact `|c₁₀| = 1390`. The
-   2 % gap is the `O(1/n)` correction to Stirling.
+   2 % gap is the `1/n` correction to Stirling: the exact ratio is
+   `1 − 3/(16n) = 0.981` at `n = 10`.
 4. `(4·2 + 4 − 1)!! = 11!! = 10395`.
 </details>
 
@@ -1154,7 +1160,7 @@ than of events. Forgetting the `1/2` doubles every rate computed from `σ`.
 
 `two_body_phase_space_mc` integrates the six-dimensional phase space
 directly. `δ³` sets `p₂ = P − p₁`, the energy δ becomes a box of half-width
-1 % of `√s`, and `p₁` is sampled uniformly (seeded, `2×10⁶` points) in a
+1 % of `√s`, and `p₁` is sampled uniformly (`seed=5`, `2×10⁶` points) in a
 box around the shell. The run below uses unequal masses (1 and 3 GeV), once
 in the CM frame and once with the pair boosted to rapidity 1, where the
 shell is an off-centre ellipsoid:
@@ -1174,7 +1180,8 @@ two-body phase space, sqrt(s) = 10.0 GeV, m1 = 1.0, m2 = 3.0:
 Both frames agree with `|p*|/(4π√s)` within the statistical error of 0.4 %,
 which is the Lorentz invariance of `dΠ₂` at work. The Mandelstam check uses
 masses 0.5, 1.5 → 1.0, 2.0 GeV at `√s = 7` GeV and `θ = 0.8`, then boosts
-the whole event along `y`:
+the whole event along `y` with rapidity 0.6 (the test sketch below does the
+same with an equal-mass event, 1, 1 → 2, 2 GeV, built by `qed_cm_kinematics`):
 
 ```text
 Mandelstam (boosted frame): s = 49.000000, t = -6.333463, u = -35.166537, s + t + u = 7.500000 GeV^2
@@ -1247,8 +1254,9 @@ give a representation of the Lorentz algebra:
 
 The last identity makes `γ^μ` behave as a four-vector, so the Dirac equation
 is covariant. The boost generators `S^{0i} = (i/2)γ⁰γ^i` are
-anti-Hermitian. `S(Λ)` is therefore not unitary, as no finite-dimensional
-representation of the non-compact Lorentz group can be. The invariant
+anti-Hermitian. `S(Λ)` is therefore not unitary, as no faithful
+finite-dimensional representation of the non-compact Lorentz group can be
+(only the trivial one is). The invariant
 bilinear uses `ψ̄ = ψ†γ⁰`, because `S†γ⁰S = γ⁰`. A rotation by `2π` gives
 `S = −1`: spinors are double-valued.
 
@@ -1508,8 +1516,10 @@ gives
     Σ′ f(n) = 3a/(π²δ⁴) − π²/(720a³) + π⁴δ²/(5040a⁵) + O(δ⁴).
 
 The first term is the free-space vacuum energy of the slab, the same with or
-without plates. No surface term appears, because `f′(0) = 0`. The finite
-remainder is the Casimir energy. Restoring `ħc`,
+without plates. No plate-surface term `∝ 1/δ³` appears: the half-weighted
+`n = 0` TM mode in `Σ′` supplies exactly the end term of Euler–Maclaurin, so
+the TE and TM surface terms cancel (`f′(0) = 0` only removes the `B₂`
+correction). The finite remainder is the Casimir energy. Restoring `ħc`,
 
     E/A = −π²ħc/(720a³),   P = −∂(E/A)/∂a = −π²ħc/(240a⁴),
 
@@ -1725,8 +1735,9 @@ threshold (`√s = 0.22 GeV`) to 20 GeV:
 ```
 
 At 20 GeV the exact result exceeds `1 + cos²θ` by the mass term
-`(4m_μ²/s) sin²θ`; the massless formula, fed the massive `t` and `u`, falls
-short by about twice that. The cross section follows by integrating `dσ/dΩ` over
+`r sin²θ`, `r = 4m_μ²/s`; the massless formula, fed the massive `t` and `u`,
+falls short of `1 + cos²θ` by `r(1 + cos²θ)` (2.1 times the mass term at
+`cos θ = 0.6`), so its gap to the exact result is `2r`. The cross section follows by integrating `dσ/dΩ` over
 angles, with `ħc` taken from SI constants:
 
 ```text
@@ -2171,7 +2182,10 @@ terms, which this chapter does not compute.
 3. `Δα_had = 0.0275` with constituent masses, close to the data, and
    `0.0410` with current masses. The perturbative quark loop has no
    predictive power here: the answer is whatever mass one assumes.
-4. `β = 0.0877`, and `P ≈ β ln 10 = 0.202`: one event in five.
+4. `β = 0.0877`, and `P ≈ β ln 10 = 0.202`: one event in five, at first
+   order. Resumming independent soft emissions gives the fraction `x` of the
+   beam energy the distribution `βx^{β−1}dx`, and `0.1^β − 0.01^β = 0.149`:
+   about one event in seven.
 </details>
 
 ### Test sketch
@@ -2226,7 +2240,9 @@ the sequel's
 [effective-potential chapter](../quantum-field-dynamics/THEORY.md#chapter-8--the-effective-potential-and-symmetry-breaking).
 
 **The Abelian Higgs mechanism.** Now gauge the U(1) of a complex scalar,
-`ℒ = |D_μφ|² − V(φ) − ¼F²` with `D_μ = ∂_μ + ieA_μ` and
+`ℒ = |D_μφ|² − V(φ) − ¼F²` with `D_μ = ∂_μ + ieA_μ` (the electroweak
+section and `gauge_boson_mass_matrix` use `D_μ = ∂_μ − iΣ_a A^a_μ X_a`; the
+sign of the charge does not enter the masses) and
 `V = −μ²|φ|² + λ|φ|⁴`. Write `φ = (v + h)e^{iπ/v}/√2` with
 `v = μ/√λ`. A gauge transformation can remove the phase `π` entirely
 (unitary gauge), and then
@@ -2348,8 +2364,9 @@ differ by the same corrections.
    `Φ₀†{Q, X_b}Φ₀ = 0`, so the combination coupling to `Q` stays massless.
    Numerically `|QΦ₀| = 0` exactly.
 4. `m_A/m_h = e/√(2λ) = 0.6708`. The Higgs is heavier than the photon, so
-   the coherence length `1/m_h` is shorter than the penetration depth
-   `1/m_A`: a type II superconductor.
+   the Ginzburg–Landau coherence length `ξ = √2/m_h` is shorter than the
+   penetration depth `1/m_A` (`κ = m_h/(√2 m_A) = 1.054 > 1/√2`): a type II
+   superconductor.
 </details>
 
 ### Test sketch

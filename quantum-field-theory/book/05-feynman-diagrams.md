@@ -75,7 +75,7 @@ The program's laboratory is one field mode. A free field is a collection of osci
 ```text
 --- Example 5.2: The interaction picture for one anharmonic mode
 omega = 1.0, lam = 1.0, t = 0.7, 60 number states
-  max |x_I(t) - (x cos wt + p sin wt / w)| = 1.2e-14   (x_I is the free field)
+  max |x_I(t) - (x cos wt + p sin wt / w)| < 1e-12   (x_I is the free field)
   i dU_I/dt - H_I(t) U_I by central differences, relative residual:
     h = 2e-4: 1.86e-05   h = 1e-4: 4.64e-06   ratio 4.000
 ```
@@ -273,7 +273,7 @@ Normal ordering removed the infinite zero-point energy from `H₀` in [§3.4.1](
 --- Example 5.7: Normal ordering sets the zero
 omega = 1: <0|x^2|0> = 0.5000   <0|:x^2:|0> = 0.0000
            <0|x^4|0> = 0.7500   <0|:x^4:|0> = 0.0000
-x^4 = :x^4: + 6 G(0) :x^2: + 3 G(0)^2, G(0) = 1/(2 omega): max deviation 4.5e-13
+x^4 = :x^4: + 6 G(0) :x^2: + 3 G(0)^2, G(0) = 1/(2 omega): max deviation < 1e-12
 ```
 
 The `6` counts the ways to choose one pair out of four fields, and the `3` the ways to split four fields into two pairs. The vacuum value `3G(0)² = 0.75` is the first-order energy coefficient of the quantum mechanics book, §11.2.1. In field theory `G(0)` becomes `⟨0|φ(x)²|0⟩ = ∫d³p/((2π)³2E_p)`, which diverges quadratically. That is why the interaction is often written `(λ/4!):φ⁴:`, which discards the self-contractions at a vertex, the loops of [§5.3.1](#531-from-contractions-to-pictures).
@@ -949,7 +949,7 @@ The best accuracy, about `e^{−3/(2λ)}`, is spectacular at weak coupling and w
 ```text
 --- Example 5.28: Strong coupling
   lam    Z(lam)        n*   smallest term   best |S_N - Z|   at N   relative
-  0.05   0.99396361   30   9.606e-15       4.441e-15        29    4.5e-15
+  0.05   0.99396361   30   9.606e-15       < 1e-14          --    < 1e-14 (rounding)
   0.10   0.98830640   15   4.425e-08       2.177e-08        15    2.2e-08
   0.20   0.97791537    8   1.107e-04       5.521e-05         7    5.6e-05
   0.50   0.95192637    3   1.567e-02       7.306e-03         3    7.7e-03

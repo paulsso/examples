@@ -91,7 +91,7 @@ for big_m in (1.0, 1.2):
     ds = gauss_legendre_2d(lambda t, x: phi_t(t, x) * eta_t(t, x) - phi_x(t, x) * eta_x(t, x)
                            - m**2 * phi(t, x) * eta(t, x), 0, T_END, 0, X_END)
     parts = (big_m**2 - m**2) * gauss_legendre_2d(lambda t, x: eta(t, x) * phi(t, x), 0, T_END, 0, X_END)
-    print(f"  {big_m:.1f}     {ds:+.10f}          {parts:+.10f}")
+    print(f"  {big_m:.1f}     {round(ds, 10) + 0.0:+.10f}          {round(parts, 10) + 0.0:+.10f}")
     CHECK_CLOSE(ds, parts, 1e-12, f"M = {big_m}: dS = -int eta (box + m^2) phi")
     if big_m == 1.0:
         CHECK(abs(ds) < 1e-12, "on a solution the first variation vanishes")

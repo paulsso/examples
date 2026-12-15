@@ -196,7 +196,7 @@ energy = sqrt_s / 2
 for s1, s2 in ((0, 0), (1, 1), (0, 1)):
     j_e = current(qft.dirac_bar(v_of(p2, 0.0, s2)), u_of(p1, 0.0, s1))
     print(f"  e- spin {'up' if s1 == 0 else 'dn'}, e+ spin {'up' if s2 == 0 else 'dn'}: "
-          f"v-bar gamma u / (2E) = ({', '.join(f'{z.real / (2*energy):+.3f}{z.imag / (2*energy):+.3f}i' for z in j_e)})")
+          f"v-bar gamma u / (2E) = ({', '.join(f'{round(z.real / (2*energy), 3) + 0.0:+.3f}{round(z.imag / (2*energy), 3) + 0.0:+.3f}i' for z in j_e)})")
 j_uu = current(qft.dirac_bar(v_of(p2, 0.0, 0)), u_of(p1, 0.0, 0))
 j_dd = current(qft.dirac_bar(v_of(p2, 0.0, 1)), u_of(p1, 0.0, 1))
 j_ud = current(qft.dirac_bar(v_of(p2, 0.0, 1)), u_of(p1, 0.0, 0))
@@ -237,7 +237,7 @@ example("9.8", "Kinematics in the centre-of-mass frame")
 p1, p2, p3, p4 = qft.qed_cm_kinematics(0.5, M_E, M_MU, math.acos(0.3))
 s, t, u = qft.mandelstam_invariants(p1, p2, p3, p4)
 for name, v in (("p1", p1), ("p2", p2), ("p3", p3), ("p4", p4)):
-    print(f"  {name} = ({', '.join(f'{z:+.6f}' for z in v)})   p^2 = {dot(v, v):.6e}")
+    print(f"  {name} = ({', '.join(f'{round(float(z), 6) + 0.0:+.6f}' for z in v)})   p^2 = {dot(v, v):.6e}")
 print(f"s = {s:.6f}  t = {t:.6f}  u = {u:.6f}  GeV^2")
 print(f"s + t + u = {s + t + u:.8f} = 2 m_e^2 + 2 m_mu^2 = {2*M_E**2 + 2*M_MU**2:.8f}")
 pi_, pf_ = math.sqrt(0.0625 - M_E**2), math.sqrt(0.0625 - M_MU**2)

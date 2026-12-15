@@ -209,8 +209,8 @@ The determinant of `ΛᵀgΛ = g` gives `det Λ = ±1`, and its 00 component, `(
 
 ```text
 --- Example 1.7: Testing Lambda^T g Lambda = g
-boost, v = 0.6 along x               max |L^T g L - g| = 0.00e+00   is_lorentz: True
-rotation by 40 deg about (1, 1, 0)   max |L^T g L - g| = 6.25e-17   is_lorentz: True
+boost, v = 0.6 along x               max |L^T g L - g| = < 1e-15   is_lorentz: True
+rotation by 40 deg about (1, 1, 0)   max |L^T g L - g| = < 1e-15   is_lorentz: True
 Galilean boost x' = x - 0.6 t        max |L^T g L - g| = 6.00e-01   is_lorentz: False
 Galilean defect: (L^T g L - g)_00 = -0.36, _01 = +0.60
 ```
@@ -457,7 +457,7 @@ An observer moving with velocity `v` along `x` assigns the time `t′ = γ(t −
 +0.000  +0.000       +1.000000                 +0.400000
 +0.500  +0.462       +1.336064                 +0.972146
 +1.500  +0.905       +3.204121                 +3.070243
-largest change of x.x over the boosts: 4.4e-16
+largest change of x.x over the boosts: < 1e-14
 ```
 
 The timelike event stays in the future for every observer. Its smallest time, `0.916515 = √0.84`, is its proper time, reached in its rest frame at `η = −atanh 0.4`. The spacelike event comes after the origin for some observers, before it for others, and at the same time for the observer moving at `+0.4 = t/x`. Both intervals stay fixed to `4 × 10⁻¹⁶`: each event slides along its own hyperbola, which the notebook draws.
@@ -519,9 +519,9 @@ and Bob can read Alice's choice of `ε` from his average: a signal. In ordinary 
 ```text
 --- Example 1.16: Local operations cannot signal
 Bell pair: Bob's <sigma_z> = +0.000000, <sigma_x> = +0.000000
-after Alice's local rotation: max |change in rho_B| = 2.8e-17
-after Alice's sigma_x measurement: max |change in rho_B| = 0.0e+00
-||[A (x) 1, 1 (x) B]|| for A = U_A, B = sigma_z: 0.0e+00
+after Alice's local rotation: max |change in rho_B| = < 1e-15
+after Alice's sigma_x measurement: max |change in rho_B| = < 1e-15
+||[A (x) 1, 1 (x) B]|| for A = U_A, B = sigma_z: < 1e-15
 a joint gate (CNOT) on |+>|up>: Bob's <sigma_z> +1.000000 -> +0.000000
 ```
 
@@ -724,11 +724,11 @@ The module evaluates the closed form as `qft.sqrt_hamiltonian_amplitude(t, r, m)
 ```text
 --- Example 1.21: The closed form, at complex time and by differentiation
 U(1 - 0.3i, 2): numeric +4.2541538265e-03 +4.4475106878e-03i
-                closed  +4.2541538265e-03 +4.4475106878e-03i   |diff| = 3.6e-18
+                closed  +4.2541538265e-03 +4.4475106878e-03i   |diff| < 1e-14
 2i dD/dt at (1, 2) by central difference: 6.5903148e-03 i;  closed form U: 6.5903147e-03 i
 ```
 
-At complex time the methods agree to `4 × 10⁻¹⁸`, which confirms the continuation `t → t − iε`. The finite difference agrees to its own accuracy, about `10⁻⁸`. At real spacelike points `U` is purely imaginary, since `K₂` of a real argument is real.
+At complex time the methods agree to better than `10⁻¹⁴`, which confirms the continuation `t → t − iε`. The finite difference agrees to its own accuracy, about `10⁻⁸`. At real spacelike points `U` is purely imaginary, since `K₂` of a real argument is real.
 
 #### How Large Is the Leak
 

@@ -16,6 +16,7 @@ from scipy import constants as sc
 import functools
 import itertools
 import math
+import warnings
 from fractions import Fraction
 
 from scipy import integrate, linalg, optimize, special
@@ -150,7 +151,10 @@ def minkowski_dot(a, b):
 
 def boost_matrix(rapidity, direction=(1.0, 0.0, 0.0)):
     """4×4 pure boost Λ^μ_ν with rapidity η (dimensionless, v = tanh η) along
-    the unit vector `direction`. Acts on contravariant components x^μ."""
+    the unit vector `direction`. Acts on contravariant components x^μ. Applied
+    to a particle at rest it sets it moving with velocity +v n (active
+    reading); read as a change of frame, x' = Λx gives t' = γ(t + v n·x), the
+    coordinates of an observer moving with velocity −v n (passive reading)."""
     n = np.asarray(direction, dtype=float)
     n = n / np.linalg.norm(n)
     ch, sh = np.cosh(rapidity), np.sinh(rapidity)
@@ -456,13 +460,18 @@ def pauli_jordan(t, r, m):
 def mode_propagator(t, omega, eps, kind="feynman"):
     """Closed-form Green's functions of one field mode, G(t) = ∫ dk₀/(2π) e^{−ik₀t} G̃(k₀),
     at finite ε (natural units; ε has units of ω² for feynman, of ω otherwise):
-      feynman  G̃ = i/(k₀² − ω² + iε)     → e^{−iω'|t|}/(2ω'),  ω' = √(ω² − iε)
+      feynman  G̃ = i/(k₀² − ω² + iε)     → e^{−iω'|t|}/(2ω'),  ω'² = ω² − iε, Im ω' ≤ 0
       retarded G̃ = i/((k₀ + iε)² − ω²)   → −i θ(t) e^{−εt} sin(ωt)/ω
       advanced G̃ = i/((k₀ − iε)² − ω²)   → +i θ(−t) e^{εt} sin(ωt)/ω.
-    All three satisfy (d²/dt² + ω²) G = −i δ(t) as ε → 0."""
+    The Feynman root is the one with non-positive imaginary part, so the formula
+    is the real-axis integral for both signs of ε: for ε > 0 it is the principal
+    root and the function decays; for ε < 0 it is minus the principal root and the
+    formula gives the anti-Feynman function −G_F(t)* (taken at |ε|), which also
+    decays. All three satisfy (d²/dt² + ω²) G = −i δ(t) as ε → 0."""
     t = np.asarray(t, dtype=float)
     if kind == "feynman":
-        w = np.sqrt(omega**2 - 1j * eps)
+        w = np.sqrt(omega**2 - 1j * eps + 0j)
+        w = np.where(w.imag > 0, -w, w)           # the root with Im w <= 0
         return np.exp(-1j * w * np.abs(t)) / (2 * w)
     if kind == "retarded":
         return np.where(t > 0, -1j * np.exp(-eps * np.abs(t)) * np.sin(omega * t) / omega, 0.0)
@@ -474,7 +483,14 @@ def mode_propagator(t, omega, eps, kind="feynman"):
 def mode_propagator_numeric(t, omega, eps, kind="feynman"):
     """The same Green's function by numerical k₀-integration along the real axis,
     with no contour: QUADPACK on [−K, K] (the near-poles at ±ω flagged) plus the
-    1/k₀² tails by Fourier quadrature (QAWF). t is a float."""
+    1/k₀² tails by Fourier quadrature (QAWF). t is a float. Reliable (agrees with
+    the closed forms to 1e-9) for |eps| ≥ 1e-3 in units of ω² (feynman) or ω;
+    below that the peaks at ±ω are too narrow for the quadrature, which returns
+    wrong values (at t = 1, ω = 1, ε = 1e-4: Im −0.58 instead of −0.42), so a
+    warning is issued."""
+    if abs(eps) < 1e-3:
+        warnings.warn(f"mode_propagator_numeric: |eps| = {abs(eps):g} < 1e-3 is below the "
+                      "reliable range of the quadrature; use mode_propagator", RuntimeWarning, stacklevel=2)
     if kind == "feynman":
         gt = lambda k: 1j / (k * k - omega**2 + 1j * eps)
     else:
@@ -547,7 +563,9 @@ def phi4_zero_dim_partial_sums(lam, n_max):
 def phi4_optimal_truncation(lam, n_max=60):
     """Optimal truncation of the asymptotic series: the order n* of the smallest
     term |c_n λⁿ| (n ≥ 1), that term, and the partial sum S_{n*−1} that stops
-    just before it. Returns (n_star, smallest_term, partial_sum)."""
+    just before it. Returns (n_star, smallest_term, partial_sum). The error of
+    S_{n*−1} is below the smallest term, but S_{n*} itself can be marginally
+    better (at λ = 0.1: n* = 15, S_14 is off by 2.25e-8 and S_15 by 2.18e-8)."""
     terms = np.array([abs(float(phi4_zero_dim_coefficient(n))) * lam**n for n in range(n_max + 1)])
     n_star = int(np.argmin(terms[1:]) + 1)
     return n_star, float(terms[n_star]), float(phi4_zero_dim_partial_sums(lam, n_star - 1)[-1])
@@ -655,7 +673,8 @@ def two_body_phase_space_mc(sqrt_s, m1, m2, rapidity=0.0, n=2_000_000, eps=0.01,
     in a frame where the pair moves along z with the given rapidity. The δ³ is
     used to set p₂ = P − p₁; the remaining energy δ is a box of half-width
     eps·√s. p₁ is drawn uniformly in a box that contains the shell. Returns
-    (estimate, standard error). Natural units."""
+    (estimate, standard error). Natural units. The run quoted in THEORY.md and
+    DOCUMENTATION.md passes seed=5; the default seed is 1."""
     rng = np.random.default_rng(seed)
     ch, sh = np.cosh(rapidity), np.sinh(rapidity)
     big_e, big_p = sqrt_s * ch, sqrt_s * sh
@@ -749,9 +768,11 @@ def feynman_slash(p, representation="dirac"):
     return p[0] * g[0] - p[1] * g[1] - p[2] * g[2] - p[3] * g[3]
 
 
-def dirac_bar(psi):
-    """Dirac adjoint ψ̄ = ψ†γ⁰ (Dirac representation) as a row vector."""
-    return np.conj(psi) @ dirac_gamma_matrices("dirac")[0]
+def dirac_bar(psi, representation="dirac"):
+    """Dirac adjoint ψ̄ = ψ†γ⁰ as a row vector. γ⁰ is taken in `representation`
+    ("dirac" by default, or "weyl"); it must be the one the spinor is written
+    in, since γ⁰ differs between the two representations."""
+    return np.conj(psi) @ dirac_gamma_matrices(representation)[0]
 
 
 def dirac_spinor_u(p3, m, s):

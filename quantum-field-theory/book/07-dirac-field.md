@@ -277,7 +277,7 @@ Treat `ψ` and `ψ̄` as independent, as `φ` and `φ*` were for the complex sca
 ```text
 --- Example 7.9: The field equation from the Lagrangian
 max |(pslash - m) u| = < 1e-13,  max |(pslash + m) v| = < 1e-13
-on shell: L = ubar (pslash - m) u = 3.0e-16
+on shell: L = ubar (pslash - m) u = < 1e-12
 off shell (E -> E + 0.1): ubar (pslash' - m) u = 0.311769 = 0.1 u^dag u = 0.311769
 finite differences, h = 1e-4: max |(i g^mu d_mu - m) psi| = 7.8e-09 (O(h^2))
 ```

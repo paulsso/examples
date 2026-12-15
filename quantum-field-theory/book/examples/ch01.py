@@ -23,6 +23,11 @@ def nz(x, digits=6):
     return round(float(x), digits) + 0.0
 
 
+def tiny(x, floor):
+    """A round-off-sized deviation, printed as a bound rather than platform-dependent digits."""
+    return f"< {floor:.0e}" if x < floor else f"{x:.2e}"
+
+
 def gamma_of(v):
     return 1.0 / math.sqrt(1.0 - v * v)
 
@@ -137,7 +142,8 @@ cands = {
 }
 for name, lam in cands.items():
     dev = np.max(np.abs(lam.T @ G @ lam - G))
-    print(f"{name:36s} max |L^T g L - g| = {dev:.2e}   is_lorentz: {qft.is_lorentz(lam)}")
+    print(f"{name:36s} max |L^T g L - g| = {tiny(dev, 1e-15)}   is_lorentz: {qft.is_lorentz(lam)}")
+    CHECK(qft.is_lorentz(lam) == (dev < 1e-15), "%s: is_lorentz agrees with the deviation", name)
 gal = cands["Galilean boost x' = x - 0.6 t"]
 defect = gal.T @ G @ gal - G
 print(f"Galilean defect: (L^T g L - g)_00 = {defect[0, 0]:+.2f}, _01 = {defect[0, 1]:+.2f}")
@@ -255,7 +261,7 @@ for eta_k in (-1.5, -0.5, -math.atanh(0.4), -0.2, 0.0, 0.5, 1.5):
     bt, bs = qft.boost_matrix(eta_k) @ ev_t, qft.boost_matrix(eta_k) @ ev_s
     drift = max(drift, abs(qft.minkowski_dot(bt, bt) - 0.84), abs(qft.minkowski_dot(bs, bs) + 0.84))
     print(f"{eta_k:+6.3f}  {math.tanh(eta_k):+6.3f}       {nz(bt[0]):+9.6f}                 {nz(bs[0]):+9.6f}")
-print(f"largest change of x.x over the boosts: {drift:.1e}")
+print(f"largest change of x.x over the boosts: {tiny(drift, 1e-14)}")
 CHECK(drift < 1e-14, "intervals invariant along the family")
 CHECK_CLOSE((qft.boost_matrix(-math.atanh(0.4)) @ ev_s)[0], 0.0, 1e-15, "t' = 0 at v = -t/x = -0.4")
 CHECK((qft.boost_matrix(-1.5) @ ev_t)[0] > 0 and (qft.boost_matrix(1.5) @ ev_t)[0] > 0,
@@ -296,10 +302,11 @@ rho_b_before = qft.partial_trace(st, [2, 2], [1])
 rho_b_joint = qft.partial_trace(cnot @ st @ qft.dagger(cnot), [2, 2], [1])
 print(f"Bell pair: Bob's <sigma_z> = {qft.expectation(qft.SIGMA_Z, rho_b).real:+.6f}, "
       f"<sigma_x> = {qft.expectation(qft.SIGMA_X, rho_b).real:+.6f}")
-print(f"after Alice's local rotation: max |change in rho_B| = {np.max(np.abs(rho_b_loc - rho_b)):.1e}")
-print(f"after Alice's sigma_x measurement: max |change in rho_B| = {np.max(np.abs(rho_b_meas - rho_b)):.1e}")
-print(f"||[A (x) 1, 1 (x) B]|| for A = U_A, B = sigma_z: "
-      f"{np.linalg.norm(qft.commutator(u_loc, qft.kron(qft.SIGMA_0, qft.SIGMA_Z)), 2):.1e}")
+print(f"after Alice's local rotation: max |change in rho_B| = {tiny(np.max(np.abs(rho_b_loc - rho_b)), 1e-15)}")
+print(f"after Alice's sigma_x measurement: max |change in rho_B| = {tiny(np.max(np.abs(rho_b_meas - rho_b)), 1e-15)}")
+comm_norm = np.linalg.norm(qft.commutator(u_loc, qft.kron(qft.SIGMA_0, qft.SIGMA_Z)), 2)
+print(f"||[A (x) 1, 1 (x) B]|| for A = U_A, B = sigma_z: {tiny(comm_norm, 1e-15)}")
+CHECK(comm_norm < 1e-15, "operators on different qubits commute")
 print(f"a joint gate (CNOT) on |+>|up>: Bob's <sigma_z> {qft.expectation(qft.SIGMA_Z, rho_b_before).real:+.6f}"
       f" -> {qft.expectation(qft.SIGMA_Z, rho_b_joint).real:+.6f}")
 CHECK(np.max(np.abs(rho_b_loc - rho_b)) < 1e-15, "local unitary leaves rho_B alone")
@@ -366,8 +373,8 @@ example("1.21", "The closed form, at complex time and by differentiation")
 reg = qft.sqrt_hamiltonian_amplitude_numeric(1.0, 2.0, 1.0, 0.3)
 cf = complex(qft.sqrt_hamiltonian_amplitude(1.0 - 0.3j, 2.0, 1.0))
 print(f"U(1 - 0.3i, 2): numeric {reg.real:+.10e} {reg.imag:+.10e}i")
-print(f"                closed  {cf.real:+.10e} {cf.imag:+.10e}i   |diff| = {abs(reg - cf):.1e}")
-CHECK(abs(reg - cf) < 1e-12, "regulated amplitude = closed form at complex time to 1e-12")
+print(f"                closed  {cf.real:+.10e} {cf.imag:+.10e}i   |diff| {tiny(abs(reg - cf), 1e-14)}")
+CHECK(abs(reg - cf) < 1e-14, "regulated amplitude = closed form at complex time to 1e-14")
 dt = 1e-4
 dD = (qft.wightman_function(1.0 + dt, 2.0, 1.0) - qft.wightman_function(1.0 - dt, 2.0, 1.0)) / (2 * dt)
 u_fd = complex(2j * dD)
