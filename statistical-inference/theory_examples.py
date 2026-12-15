@@ -2637,7 +2637,9 @@ def chapter_9():
             name = type(meth).__name__
             agree(f"{name}: every k for n = 20, 43, 44, 50, 1000, and k = 0 of 1e6",
                   [meth.interval((np.arange(nn + 1), nn)) for nn in (20, 43, 44, 50, 1000)] + [meth.interval((0, n_cells))],
-                  [rmeth.interval((np.arange(nn + 1), nn)) for nn in (20, 43, 44, 50, 1000)] + [rmeth.interval((0, n_cells))])
+                  [rmeth.interval((np.arange(nn + 1), nn)) for nn in (20, 43, 44, 50, 1000)] + [rmeth.interval((0, n_cells))],
+                  # statkit's Wilson ends are exactly 0 and 1 at k = 0 and k = n, where centre ∓ h rounds
+                  atol=1e-14 if name == "WilsonInterval" else 0.0)
             agree(f"binomial_coverage({name}, 50, 999 values of p)", course.binomial_coverage(meth, 50, p_grid),
                   ref_binomial_coverage(rmeth, 50, p_grid))
         x = np.random.default_rng(901).exponential(1.0, (m_sets, 16))

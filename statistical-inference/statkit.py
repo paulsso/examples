@@ -1141,7 +1141,10 @@ class WilsonInterval(IntervalMethod):
         p, z = np.asarray(k) / n, _z(level)
         centre = (p + z * z / (2 * n)) / (1 + z * z / n)
         h = z / (1 + z * z / n) * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-        return _scalar(centre - h), _scalar(centre + h)
+        # The ends are exactly 0 at k = 0 and 1 at k = n; centre ∓ h rounds.
+        lo = np.where(p == 0, 0.0, centre - h)
+        hi = np.where(p == 1, 1.0, centre + h)
+        return _scalar(lo), _scalar(hi)
 
 
 class ClopperPearsonInterval(IntervalMethod):
