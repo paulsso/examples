@@ -338,7 +338,7 @@ program draws `10⁵` uniforms (seed 401) and passes the same array through
 --- Example 4.6: Noise power and envelope from one set of uniforms
 100000 uniforms (seed 401) -> power -ln(1-U): mean 1.0052, var 1.0078
                           envelope sqrt(-ln(1-U)): mean 0.8884 (exact sqrt(pi)/2 = 0.8862)
-max |envelope - sqrt(power)| = 4.4e-16
+max |envelope - sqrt(power)| < 1e-14
 ```
 
 The mean and variance of the power lie within three standard errors of 1
@@ -402,7 +402,7 @@ uniforms through the shape-2 law:
 --- Example 4.8: Weibull clutter by inverse transform
 Weibull shape c = 1.5, scale b = 1: A = b(-ln(1 - U))^(1/c), N = 100000 (seed 414)
 mean 0.9014 (exact b Gamma(1 + 1/c) = 0.9027); P(A > 3): 0.00578 (exact e^(-3^1.5) = 0.00554)
-Rayleigh envelope with the same uniforms (shape 2): 7.9e-17 mean difference
+Rayleigh envelope with the same uniforms (shape 2): mean difference < 1e-14
 KS distance from the Weibull cdf 0.0024 (DKW 99.9 % radius 0.0062)
 ```
 
@@ -519,8 +519,8 @@ re-creates `U₁` and `U₂` from seed 403 and compares:
 
 ```text
 --- Example 4.11: The Box-Muller radius is the envelope
-max relative difference |z|^2 vs -ln(1 - U1):      8.7e-16
-max relative difference |z| vs Rayleigh ppf(U1):    2.6e-16
+max relative difference |z|^2 vs -ln(1 - U1):   < 1e-13
+max relative difference |z| vs Rayleigh ppf(U1): < 1e-13
 phase quadrant counts: 25149 24919 25041 24891 (expected 25000 +- 137)
 |mean of e^(i phase)| = 0.0009 (s.e. 0.0022)
 ```
@@ -796,7 +796,7 @@ samples from it (seed 416) and weights them by `p(x)/q(x) = e^{−x}/e^{−(x �
 proposal: the conditional law of X given X > T, i.e. T + Exp(1); 10 draws (seed 416)
 draws: 13.818 14.486 14.105 14.714 13.950 15.290 14.422 15.326 14.121 14.250
 weights p(x)/q(x): min 1.0000000000e-06, max 1.0000000000e-06
-estimate 1.0000000000e-06 with sample sd 1.9e-22; exact P = e^-T = 1.0000000000e-06
+estimate 1.0000000000e-06 with sample sd < 1e-18; exact P = e^-T = 1.0000000000e-06
 ```
 
 Every weight equals `e^{−T}`: one sample gives the answer, because we wrote
@@ -1167,7 +1167,7 @@ The program evaluates the log Metropolis–Hastings ratio on `10⁵` pairs
 ```text
 --- Example 4.23: AR(1) is a Metropolis-Hastings chain that never rejects
 proposal y = rho x + sqrt(1 - rho^2) xi, target N(0, 1); 100000 pairs (seed 419)
-max |log of the Metropolis-Hastings ratio| = 2.7e-15: every move accepted
+max |log of the Metropolis-Hastings ratio| < 1e-12: every move accepted
 ar1_chain(0.9, 1e5): mean -0.0215, variance 0.9913, lag-1 correlation 0.8983
 ```
 

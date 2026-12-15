@@ -8,7 +8,7 @@ within three standard errors.
 
 import math, sys
 import numpy as np
-from book_check import example, CHECK, CHECK_CLOSE, book_finish
+from book_check import example, CHECK, CHECK_CLOSE, BELOW, ABOVE, book_finish
 import statkit
 
 from scipy import integrate, special, stats
@@ -100,7 +100,7 @@ for n_c in (10**3, 10**6, 10**9, 10**12):
     series = -sum(n_c ** (1 - j) / j for j in range(1, 8))
     exact = math.exp(series)
     e_d, e_s = abs(direct / exact - 1), abs(stable / exact - 1)
-    print(f"  {n_c:>14d}  {pp:.0e}    {direct:.12f}    {stable:.12f}    {exact:.12f}    {e_d:.1e}          {'< 4e-15' if e_s < 4e-15 else f'{e_s:.1e}'}")
+    print(f"  {n_c:>14d}  {pp:.0e}    {direct:.12f}    {stable:.12f}    {exact:.12f}    {(BELOW(e_d, 1e-14, 'direct power at rounding level') if n_c == 1000 else f'{e_d:.1e}')}          {'< 4e-15' if e_s < 4e-15 else f'{e_s:.1e}'}")
     CHECK(e_s < 4e-15, "log1p form accurate to rounding at N = %d (rel err %.1e)", n_c, e_s)
     if n_c == 10**6:
         e6 = e_d

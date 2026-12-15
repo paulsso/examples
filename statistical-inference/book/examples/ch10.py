@@ -8,7 +8,7 @@ update, a Monte Carlo) or a known constant.
 
 import math, sys
 import numpy as np
-from book_check import example, CHECK, CHECK_CLOSE, book_finish
+from book_check import example, CHECK, CHECK_CLOSE, BELOW, ABOVE, book_finish
 import statkit
 
 from scipy import integrate, optimize, signal, special, stats
@@ -574,7 +574,7 @@ lls = np.concatenate([loglik(c) for c in np.array_split(fsym, 50)])
 ws = np.exp(lls - lls.max())
 upper = float(ws[fsym > 5.0].sum() / ws.sum())
 print(f"prior f uniform on [0, 10] MHz: posterior mass above 5 MHz (grid) = {upper:.6f}")
-print(f"largest |log L(10 MHz - f) - log L(f)| on the grid: {np.max(np.abs(lls - lls[::-1])):.1e} nats")
+print(f"largest |log L(10 MHz - f) - log L(f)| on the grid {BELOW(np.max(np.abs(lls - lls[::-1])), 1e-6, 'alias symmetry')} nats")
 CHECK(np.max(np.abs(lls - lls[::-1])) < 1e-6, "likelihood symmetric under f -> 10 - f")
 CHECK_CLOSE(upper, 0.5, 1e-6, "alias mode holds half the mass")
 CHECK(np.max(np.abs(np.sin(np.pi * (10 - 0.5) * t_r) ** 2 - np.sin(np.pi * 0.5 * t_r) ** 2)) < 1e-12,

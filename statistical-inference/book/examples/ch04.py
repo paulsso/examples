@@ -9,7 +9,7 @@ example; the chapter's own examples use seeds 410-419 and 430-439.
 
 import math, sys
 import numpy as np
-from book_check import example, CHECK, CHECK_CLOSE, book_finish
+from book_check import example, CHECK, CHECK_CLOSE, BELOW, ABOVE, book_finish
 import statkit
 
 from scipy import integrate, optimize, stats
@@ -133,7 +133,7 @@ u = rng.random(n)
 pw, env = NOISE.ppf(u), ENV.ppf(u)
 print(f"{n} uniforms (seed 401) -> power -ln(1-U): mean {pw.mean():.4f}, var {pw.var(ddof=1):.4f}")
 print(f"                          envelope sqrt(-ln(1-U)): mean {env.mean():.4f} (exact sqrt(pi)/2 = {i_true:.4f})")
-print(f"max |envelope - sqrt(power)| = {np.max(np.abs(env - np.sqrt(pw))):.1e}")
+print(f"max |envelope - sqrt(power)| {BELOW(np.max(np.abs(env - np.sqrt(pw))), 1e-14, 'envelope = sqrt(power)')}")
 CHECK_CLOSE(pw.mean(), 1.0, 3 / math.sqrt(n), "power mean = 1 (3 s.e.)")
 CHECK_CLOSE(pw.var(ddof=1), 1.0, 3 * math.sqrt(8 / n), "power variance = 1 (3 s.e., (mu4 - 1)/n = 8/n)")
 CHECK_CLOSE(env.mean(), i_true, 3 * s_true / math.sqrt(n), "envelope mean (3 s.e.)")
@@ -168,7 +168,7 @@ ray_from_same = statkit.Weibull(2.0, 1.0).ppf(np.random.default_rng(414).random(
 env_same = ENV.ppf(np.random.default_rng(414).random(n))
 print(f"Weibull shape c = {c_w}, scale b = 1: A = b(-ln(1 - U))^(1/c), N = {n} (seed 414)")
 print(f"mean {amp.mean():.4f} (exact b Gamma(1 + 1/c) = {wb.mean():.4f}); P(A > 3): {f3:.5f} (exact e^(-3^1.5) = {p3:.5f})")
-print(f"Rayleigh envelope with the same uniforms (shape 2): {np.mean(np.abs(ray_from_same - env_same)):.1e} mean difference")
+print(f"Rayleigh envelope with the same uniforms (shape 2): mean difference {BELOW(np.mean(np.abs(ray_from_same - env_same)), 1e-14, 'Rayleigh = Weibull shape 2')}")
 print(f"KS distance from the Weibull cdf {statkit.ks_statistic(amp, wb.cdf):.4f} (DKW 99.9 % radius {statkit.dkw_epsilon(n, 0.999):.4f})")
 CHECK_CLOSE(wb.mean(), integrate.quad(lambda x: x * wb.pdf(x), 0, np.inf)[0], 1e-9, "Weibull mean by quadrature")
 CHECK_CLOSE(amp.mean(), wb.mean(), 3 * math.sqrt(wb.var() / n), "sample mean (3 s.e.)")
@@ -216,8 +216,8 @@ u2 = np.random.default_rng(403).random(2 * n)[n:]
 rad = np.sqrt(p_bm)
 ph = np.angle(i_ + 1j * q_)
 quad_counts = np.histogram(ph, bins=[-math.pi, -math.pi / 2, 0, math.pi / 2, math.pi])[0]
-print(f"max relative difference |z|^2 vs -ln(1 - U1):      {np.max(np.abs(p_bm - NOISE.ppf(u1)) / p_bm):.1e}")
-print(f"max relative difference |z| vs Rayleigh ppf(U1):    {np.max(np.abs(rad - ENV.ppf(u1)) / rad):.1e}")
+print(f"max relative difference |z|^2 vs -ln(1 - U1):   {BELOW(np.max(np.abs(p_bm - NOISE.ppf(u1)) / p_bm), 1e-13, '|z|^2 = -ln(1-U1)')}")
+print(f"max relative difference |z| vs Rayleigh ppf(U1): {BELOW(np.max(np.abs(rad - ENV.ppf(u1)) / rad), 1e-13, '|z| = Rayleigh ppf')}")
 print(f"phase quadrant counts: {' '.join(map(str, quad_counts))} (expected {n // 4} +- {math.sqrt(n * 0.25 * 0.75):.0f})")
 print(f"|mean of e^(i phase)| = {abs(np.mean(np.exp(1j * ph))):.4f} (s.e. {1 / math.sqrt(2 * n):.4f})")
 CHECK(np.max(np.abs(p_bm - NOISE.ppf(u1)) / p_bm) < 1e-12, "|z|^2 = -ln(1 - U1)")
@@ -316,7 +316,7 @@ w = NOISE.pdf(x) / NOISE.pdf(x - T)
 print(f"proposal: the conditional law of X given X > T, i.e. T + Exp(1); 10 draws (seed 416)")
 print(f"draws: {' '.join(f'{v:.3f}' for v in x)}")
 print(f"weights p(x)/q(x): min {w.min():.10e}, max {w.max():.10e}")
-print(f"estimate {w.mean():.10e} with sample sd {w.std(ddof=1):.1e}; exact P = e^-T = {math.exp(-T):.10e}")
+print(f"estimate {w.mean():.10e} with sample sd {BELOW(w.std(ddof=1), 1e-18, 'zero-variance weights')}; exact P = e^-T = {math.exp(-T):.10e}")
 CHECK(np.all(x > T), "every draw is a hit")
 CHECK(np.max(np.abs(w / P - 1)) < 1e-9, "every weight equals P")
 CHECK_CLOSE(w.mean(), P, 1e-15, "estimate = P")
@@ -450,7 +450,7 @@ log_q = lambda to, frm: -0.5 * (to - rho * frm) ** 2 / (1 - rho**2)     # propos
 log_ratio = (log_pi(ya) + log_q(xa, ya)) - (log_pi(xa) + log_q(ya, xa))
 ch = statkit.ar1_chain(rho, 100_000, np.random.default_rng(419))
 print(f"proposal y = rho x + sqrt(1 - rho^2) xi, target N(0, 1); 100000 pairs (seed 419)")
-print(f"max |log of the Metropolis-Hastings ratio| = {np.max(np.abs(log_ratio)):.1e}: every move accepted")
+print(f"max |log of the Metropolis-Hastings ratio| {BELOW(np.max(np.abs(log_ratio)), 1e-12, 'MH log ratio zero')}: every move accepted")
 print(f"ar1_chain(0.9, 1e5): mean {ch.mean():+.4f}, variance {ch.var():.4f}, lag-1 correlation {np.corrcoef(ch[:-1], ch[1:])[0, 1]:.4f}")
 CHECK(np.max(np.abs(log_ratio)) < 1e-9, "pCN acceptance ratio = 1")
 CHECK_CLOSE(ch.var(), 1.0, 3 * math.sqrt(2 * 2 * tau_exact / 1e5), "chain variance = 1 (3 s.e., correlated)")

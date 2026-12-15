@@ -1386,7 +1386,7 @@ one chain started at the physical mode and one at the alias:
 ```text
 --- Example 10.26: The alias no chain sees
 prior f uniform on [0, 10] MHz: posterior mass above 5 MHz (grid) = 0.500000
-largest |log L(10 MHz - f) - log L(f)| on the grid: 2.2e-10 nats
+largest |log L(10 MHz - f) - log L(f)| on the grid < 1e-6 nats
 chain started at 0.4995 MHz (seed 1007): fraction above 5 MHz 0.000, split R-hat 1.0000, ESS 926
 with a second chain started at 9.5005 MHz: R-hat 7029.8
 posterior mean from the single chain 0.4986 MHz; true posterior mean (grid) 5.0000 MHz

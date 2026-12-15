@@ -9,7 +9,7 @@ construction of the same matrix, or a seeded Monte Carlo run.
 
 import math, sys
 import numpy as np
-from book_check import example, CHECK, CHECK_CLOSE, book_finish
+from book_check import example, CHECK, CHECK_CLOSE, BELOW, ABOVE, book_finish
 import statkit
 
 from scipy import integrate, stats
@@ -102,7 +102,7 @@ for mu in (1.0, 2.0):
     u = -1 / mu + x / mu**2
     e_u = integrate.quad(lambda t: (-1 / mu + t / mu**2) * math.exp(-t / mu) / mu, 0, np.inf)[0]
     e_u2 = integrate.quad(lambda t: (-1 / mu + t / mu**2) ** 2 * math.exp(-t / mu) / mu, 0, np.inf)[0]
-    print(f"  mu = {mu:.0f}: quadrature E u = {e_u:+.1e}, E u^2 = {e_u2:.6f} (1/mu^2 = {1 / mu**2:.6f}); "
+    print(f"  mu = {mu:.0f}: quadrature |E u| {BELOW(e_u, 1e-10, 'E u = 0 by quadrature')}, E u^2 = {e_u2:.6f} (1/mu^2 = {1 / mu**2:.6f}); "
           f"Monte Carlo ({n_mc} draws) mean {u.mean():+.5f}, var {u.var():.5f}")
     CHECK_CLOSE(e_u, 0.0, 1e-10, "E u = 0 by quadrature")
     CHECK_CLOSE(e_u2, 1 / mu**2, 1e-9, "E u^2 = 1/mu^2 by quadrature")
@@ -119,7 +119,7 @@ obs_info = -second(ell, th_hat, 1e-4)
 w = 1 / math.sqrt(N_SHOTS)
 drops = (ell(th_hat - w) - ell(th_hat), ell(th_hat + w) - ell(th_hat))
 print(f"seed 712: k = {k_obs} ups in N = {N_SHOTS} shots; theta_hat = {th_hat:.5f} rad (true {TH:.5f})")
-print(f"  slope of l at theta_hat: {central(ell, th_hat, 1e-6):+.1e}")
+print(f"  |slope of l at theta_hat| {BELOW(central(ell, th_hat, 1e-6), 1e-5, 'score zero at the MLE')}")
 print(f"  curvature -l''(theta_hat) = {obs_info:.3f}   (N I = {est.fisher(th_hat, N_SHOTS):.0f})")
 print(f"  l(theta_hat -+ 1/sqrt(N)) - l(theta_hat) = {drops[0]:.4f}, {drops[1]:.4f}")
 CHECK(abs(central(ell, th_hat, 1e-6)) < 1e-4, "the MLE is a stationary point of l")
@@ -251,7 +251,7 @@ res_p = float(np.max(np.abs(np.polyval(lin, k / N_SHOTS) - u_p)))
 sel = pmf > 1e-12
 lin_t = np.polyfit(th_k[sel], u_t[sel], 1)
 res_t = float(np.max(np.abs(np.polyval(lin_t, th_k[sel]) - u_t[sel])))
-print(f"score u_p as a straight line in k/N: slope {lin[0]:.4f} = N/(p(1-p)), largest residual {res_p:.1e}")
+print(f"score u_p as a straight line in k/N: slope {lin[0]:.4f} = N/(p(1-p)), largest residual {BELOW(res_p, 1e-9, 'u_p linear in k/N')}")
 print(f"score u_theta as a straight line in theta_hat: largest residual {res_t:.2f} (over k with pmf > 1e-12)")
 CHECK_CLOSE(lin[0], N_SHOTS / 0.1875, 1e-8, "slope N/(p(1-p))")
 CHECK(res_p < 1e-6, "u_p is affine in k/N")
@@ -364,8 +364,8 @@ for name, s in (("chirp", chirp), ("chirp shifted +500 kHz", chirp * np.exp(2j *
     print(f"{name}: centroid {round(fbar / 1e3, 2) + 0.0:+.2f} kHz, beta {beta / 1e3:.2f} kHz, SNR 20 dB")
     print(f"  I_tau,tau = {m[0, 0]:.4e} s^-2   I_phi,phi = {m[1, 1]:.2f}   "
           f"I_tau,phi / sqrt(I_tau,tau I_phi,phi) = {round(m[0, 1] / math.sqrt(m[0, 0] * m[1, 1]), 4) + 0.0:+.4f}")
-    print(f"  I_tau,a / sqrt(I_tau,tau I_a,a) = {m[0, 2] / math.sqrt(m[0, 0] * m[2, 2]):+.1e}   "
-          f"I_phi,a / sqrt(I_phi,phi I_a,a) = {m[1, 2] / math.sqrt(m[1, 1] * m[2, 2]):+.1e}")
+    print(f"  I_tau,a / sqrt(I_tau,tau I_a,a) {BELOW(m[0, 2] / math.sqrt(m[0, 0] * m[2, 2]), 1e-10, 'delay-amplitude decoupled')}   "
+          f"I_phi,a / sqrt(I_phi,phi I_a,a) {BELOW(m[1, 2] / math.sqrt(m[1, 1] * m[2, 2]), 1e-10, 'phase-amplitude decoupled')}")
     print(f"  delay sd, phase unknown: {sd_unknown * 1e9:.2f} ns  (crb_time_delay: "
           f"{math.sqrt(statkit.crb_time_delay(beta, snr)) * 1e9:.2f} ns)")
     print(f"  delay sd, phase known:   {sd_known * 1e9:.2f} ns  (1/(2 pi sqrt(2 SNR (beta^2 + fbar^2))): "

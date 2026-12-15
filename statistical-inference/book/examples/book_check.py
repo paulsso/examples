@@ -10,6 +10,7 @@ site/book_check.py) and asserts every number the chapter states:
     example("3.4", "The box ground state")
     CHECK_CLOSE(e1, math.pi**2 / 2, 1e-6, "E_1 = pi^2/2")
     CHECK(n_nodes == 0, "ground state has %d nodes", n_nodes)
+    print("max |H^2 - H| " + BELOW(err, 1e-12, "H idempotent"))  # prints '< 1e-12'
     sys.exit(book_finish(3))                    # exit status 1 if any check failed
 
 The output format is the same as book_check.h's (the C and C++ books).
@@ -21,6 +22,7 @@ the program can import the course module.
 from __future__ import annotations
 
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -57,6 +59,29 @@ def CHECK_CLOSE(got, want, tol, msg: str) -> None:  # noqa: N802
     scale = abs(w) if abs(w) > 1.0 else 1.0
     ok = math.isfinite(g) and abs(g - w) <= t * scale
     _record(ok, f"{msg}: got {g:.17g}, want {w:.17g} (tol {t:.3g})")
+
+
+def _bound_text(b: float) -> str:
+    """1e-05 -> '1e-5', 2.5e-12 -> '2.5e-12'."""
+    return re.sub(r"e([+-])0(\d)", r"e\1\2", f"{b:g}")
+
+
+def BELOW(value, bound, msg: str = "") -> str:  # noqa: N802
+    """Check |value| < bound and return the text '< bound' (e.g. '< 1e-12').
+
+    Use it for any printed value at rounding level: its digits depend on the
+    platform's floating-point library, so the book prints only the bound."""
+    v, b = float(value), float(bound)
+    _record(math.isfinite(v) and abs(v) < b, f"{msg}: |{v:.3g}| not below {b:.0e}")
+    return f"< {_bound_text(b)}"
+
+
+def ABOVE(value, bound, msg: str = "") -> str:  # noqa: N802
+    """Check |value| > bound and return the text '> bound'; the companion of BELOW
+    for a loss of accuracy whose exact size depends on the platform."""
+    v, b = float(value), float(bound)
+    _record(math.isfinite(v) and abs(v) > b, f"{msg}: |{v:.3g}| not above {b:.0e}")
+    return f"> {_bound_text(b)}"
 
 
 def book_finish(chapter: int) -> int:

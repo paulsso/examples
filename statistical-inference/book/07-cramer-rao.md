@@ -97,8 +97,8 @@ The program checks the moments by quadrature and by 400,000 draws from
 ```text
 --- Example 7.1: The score of the noise power has mean zero
 exponential power x with mean mu: score u = -1/mu + x/mu^2
-  mu = 1: quadrature E u = -1.6e-16, E u^2 = 1.000000 (1/mu^2 = 1.000000); Monte Carlo (400000 draws) mean -0.00289, var 0.99329
-  mu = 2: quadrature E u = -5.7e-17, E u^2 = 0.250000 (1/mu^2 = 0.250000); Monte Carlo (400000 draws) mean -0.00060, var 0.24980
+  mu = 1: quadrature |E u| < 1e-10, E u^2 = 1.000000 (1/mu^2 = 1.000000); Monte Carlo (400000 draws) mean -0.00289, var 0.99329
+  mu = 2: quadrature |E u| < 1e-10, E u^2 = 0.250000 (1/mu^2 = 0.250000); Monte Carlo (400000 draws) mean -0.00060, var 0.24980
 ```
 
 The quadrature is exact to rounding, and the Monte Carlo moments lie
@@ -135,7 +135,7 @@ and measures the landscape by finite differences:
 ```text
 --- Example 7.2: The likelihood landscape of 1000 shots
 seed 712: k = 738 ups in N = 1000 shots; theta_hat = 1.07470 rad (true 1.04720)
-  slope of l at theta_hat: +0.0e+00
+  |slope of l at theta_hat| < 1e-5
   curvature -l''(theta_hat) = 1000.000   (N I = 1000)
   l(theta_hat -+ 1/sqrt(N)) - l(theta_hat) = -0.5030, -0.4973
 ```
@@ -461,7 +461,7 @@ each estimator:
 ```text
 --- Example 7.7: k/N attains the bound; theta_hat cannot
 Var(k/N) = 0.0001875000   1/(N I_p) = p(1-p)/N = 0.0001875000
-score u_p as a straight line in k/N: slope 5333.3333 = N/(p(1-p)), largest residual 1.4e-12
+score u_p as a straight line in k/N: slope 5333.3333 = N/(p(1-p)), largest residual < 1e-9
 score u_theta as a straight line in theta_hat: largest residual 10.46 (over k with pmf > 1e-12)
 ```
 
@@ -747,12 +747,12 @@ inverts it; then it repeats this for the chirp shifted up by 500 kHz:
 --- Example 7.12: The 3 x 3 matrix of delay, phase and amplitude
 chirp: centroid +0.00 kHz, beta 328.87 kHz, SNR 20 dB
   I_tau,tau = 8.5399e+14 s^-2   I_phi,phi = 200.00   I_tau,phi / sqrt(I_tau,tau I_phi,phi) = +0.0000
-  I_tau,a / sqrt(I_tau,tau I_a,a) = -2.4e-14   I_phi,a / sqrt(I_phi,phi I_a,a) = -2.6e-13
+  I_tau,a / sqrt(I_tau,tau I_a,a) < 1e-10   I_phi,a / sqrt(I_phi,phi I_a,a) < 1e-10
   delay sd, phase unknown: 34.22 ns  (crb_time_delay: 34.22 ns)
   delay sd, phase known:   34.22 ns  (1/(2 pi sqrt(2 SNR (beta^2 + fbar^2))): 34.22 ns)
 chirp shifted +500 kHz: centroid +492.05 kHz, beta 335.01 kHz, SNR 20 dB
   I_tau,tau = 2.7978e+15 s^-2   I_phi,phi = 200.00   I_tau,phi / sqrt(I_tau,tau I_phi,phi) = -0.8266
-  I_tau,a / sqrt(I_tau,tau I_a,a) = -3.7e-13   I_phi,a / sqrt(I_phi,phi I_a,a) = -3.2e-13
+  I_tau,a / sqrt(I_tau,tau I_a,a) < 1e-10   I_phi,a / sqrt(I_phi,phi I_a,a) < 1e-10
   delay sd, phase unknown: 33.59 ns  (crb_time_delay: 33.59 ns)
   delay sd, phase known:   18.91 ns  (1/(2 pi sqrt(2 SNR (beta^2 + fbar^2))): 18.91 ns)
 ```
