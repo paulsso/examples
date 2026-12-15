@@ -68,8 +68,8 @@ is tied to a number.
   around an airport: 1 MW of peak power at 3 GHz, a 40 dBi antenna, a
   1 μs pulse, a 1 MHz receiver with a 3 dB noise figure, 6 dB of losses.
   A 1 m² target at 100 km gives it a single-pulse signal-to-noise ratio of
-  21.99 dB (Chapter 1), and its dish, 3.181 m across, has a 1.852° beam
-  (Chapter 2).
+  21.99 dB (Chapter 1), and a uniformly lit dish for it, 3.181 m across,
+  has a 1.852° beam (Chapter 2).
 - **X-band radars at 10 GHz** (wavelength 2.9979 cm): a radar on a 20 m
   mast watching for sea skimmers (Chapter 2), and a pulse-Doppler radar
   for which a car at 30 m/s shifts the echo by 2001.38 Hz (Chapter 8).
@@ -78,8 +78,9 @@ is tied to a number.
   (Chapter 12).
 - **Synthetic aperture radars.** An airborne L-band radar with a 2 m
   antenna would see a 360 m blur at 3 km with its real beam; synthesizing
-  an aperture 359.8 m long, it resolves 0.886 m. A C-band satellite with a
-  10 m antenna at 850 km resolves 5 m along track (Chapter 12), and X-band
+  an aperture 359.8 m long, it resolves `D/2` = 1 m (a −3 dB width of
+  0.886 m). A C-band satellite with a 10 m antenna at 850 km resolves
+  `D/2` = 5 m along track (Chapter 12), and X-band
   imaging satellites work the same way.
 
 ## Why it matters
@@ -217,7 +218,7 @@ the power out and back gives the radar equation, written as a column of
 decibel terms that adds to 21.99 dB for the S-band radar and a 1 m²
 target at 100 km. Doubling the range costs 12.04 dB, and a 13.2 dB
 requirement is met out to 165.89 km, beyond the unambiguous range: a
-target at 160 km appears at 10.103 km, where it would be credited with
+target at 160 km appears at about 10.1 km, where it would be credited with
 −47.99 dBsm.
 
 **Chapter 2, Antennas and Propagation.** Gain and effective aperture are
@@ -252,8 +253,8 @@ needs for `P_d = 0.9` at `P_fa = 10⁻⁶`. Ten pulses integrated coherently
 gain exactly 10 dB, noncoherently 7.92 dB.
 
 **Chapter 5, The Matched Filter.** The filter matched to the pulse
-maximizes the output SNR at `2E/N₀` (North 1963), and the Cauchy–Schwarz
-proof shows that only the energy `E` matters: four pulses of energy 64,
+maximizes the output SNR at `E/N₀` (North's `2E/N₀` in the real-signal
+convention; North 1963), and the Cauchy–Schwarz proof shows that only the energy `E` matters: four pulses of energy 64,
 of different peak powers and modulations, all reach 18.06 dB. The output
 is the pulse's autocorrelation, about `1/B` wide, so range resolution is
 `c/(2B)`, set by bandwidth. Real receivers lose a little: an RC filter at
@@ -317,12 +318,12 @@ instead of 40 m.
 **Chapter 12, FMCW Radar and Synthetic Aperture Radar.** An FMCW radar
 mixes its echo with the chirp it is transmitting, so range becomes a beat
 frequency: the 77 GHz sensor sees a target at 5 m as a 2.6060 MHz tone,
-and 128 chirps add a Doppler axis of ±16.223 m/s. A SAR keeps the phase
+and 128 chirps add a Doppler axis of ±15.81 m/s. A SAR keeps the phase
 of every echo along its flight path; a point's echoes form a chirp in
 slow time with Doppler bandwidth `2v/D`, and compressing it resolves
 `D/2` along track. A simulated L-band pass images three points at three
 ranges with the same 0.886 m width. Their echoes migrate through 4.3
-range cells, and the range–Doppler algorithm (Cumming and Wong 2005)
+range samples (5.39 m), and the range–Doppler algorithm (Cumming and Wong 2005)
 straightens them; skipping that step costs 8.24 dB.
 
 ## Where intuition fails
@@ -335,7 +336,7 @@ knowing in advance.
   6.02 dB. A longer pulse detects better but resolves worse. And
   detection range and unambiguous range are set by different parameters:
   the S-band radar detects a target at 160 km and reports it at
-  10.103 km.
+  about 10.1 km.
 - **Chapter 2: near the surface the free-space equation errs both ways.**
   A low target flies through nulls where no power helps and lobes
   12.04 dB above free space, and beyond the last lobe it fades as `R⁻⁸`.
@@ -403,7 +404,7 @@ a light dependence, one section or one comparison.
 | 7 Ambiguity function | 5, 6, (1) | (8) |
 | 8 Doppler processing | 1, 4, 6, (7) | 12, (9) |
 | 9 CFAR and clutter | 3, 4, (6), (8) | 11 |
-| 10 Phased arrays | 2, (6) | (none) |
+| 10 Phased arrays | 2, (4), (5), (6) | (11), (12) |
 | 11 Tracking | 4, 9 | (none) |
 | 12 FMCW and SAR | 1, 5, 6, 8, (2) | (none) |
 
@@ -548,7 +549,7 @@ program, `theory_examples.py`, computes and checks all of them through
 
 ```text
 =============================================
- theory scorecard: 295 / 295 checks passed
+ theory scorecard: 296 / 296 checks passed
 =============================================
 ```
 
@@ -744,8 +745,9 @@ range–Doppler cell, or per gate.
 ### Signals, phase and the Doppler sign
 
 **Complex baseband.** A real radar signal at carrier frequency `f_c` is
-`Re{s(t) e^{i2πf_c t}}`, and the book and the module work with the
-complex envelope `s(t)`. An echo delayed by `τ` carries the phase factor
+`√2 Re{s(t) e^{i2πf_c t}}`, so that `|s|²` is the power averaged over a
+carrier cycle (the `√2` changes no SNR), and the book and the module work
+with the complex envelope `s(t)`. An echo delayed by `τ` carries the phase factor
 `e^{−i2πf_c τ}`, which for a target at range `R` is `e^{−i4πR/λ}`.
 
 **The Doppler sign is positive for a closing target.** A radial velocity
@@ -812,7 +814,7 @@ apart by context; the table lists the overloaded ones.
 | `η` | aperture, taper or filter efficiency (2, 5); a threshold (3); volume reflectivity (9); SAR slow time (12) |
 | `α` | attenuation in dB/km (2); the CFAR multiplier (9); the α–β position gain (11) |
 | `F` | noise figure (1, 4); multipath propagation factor (2); the Kalman transition matrix (11) |
-| `v` | target radial velocity (8); range rate (12, FMCW); platform speed (12, SAR) |
+| `v` | target radial velocity (8, 11); platform speed (12, SAR); the FMCW range rate is `ṙ` (12) |
 | `L`, `D` | loss factor (1) and synthetic aperture length (12); antenna size (2, 12) and the migration factor `D(f_η)` (12) |
 | `R` | range; a covariance matrix (10, 11) |
 
@@ -851,7 +853,7 @@ collected in the Bibliography. Sister books and courses are cited in
 plain text: the python-audio course by chapter, the computational-physics
 book and the quantum mechanics book by section, the last where an analogy
 helps, as when the ambiguity function's volume theorem meets the
-uncertainty relation of the quantum mechanics book, §3.3.
+uncertainty relation of the quantum mechanics book, §3.4.3.
 
 The book starts where every radar starts: with a pulse, a delay, and the
 question of how much of the transmitted power comes back.
@@ -863,7 +865,7 @@ question of how much of the transmitted power comes back.
 - M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed.,
   McGraw-Hill, 2014.
 - M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of Modern
-  Radar: Basic Principles*, SciTech Publishing, 2010.
+  Radar: Basic Principles*, SciTech, 2010.
 - N. Levanon and E. Mozeson, *Radar Signals*, Wiley, 2004.
 - C. A. Balanis, *Antenna Theory: Analysis and Design*, 4th ed., Wiley,
   2016.

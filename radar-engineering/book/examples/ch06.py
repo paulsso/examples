@@ -106,6 +106,7 @@ print(f"  chirp of B = 1 MHz on the 100 us pulse: resolution c/(2B) = {C / 2e6:.
 CHECK_CLOSE(p_need[1e-6] / p_need[100e-6], 100.0, 1e-9, "100x longer pulse needs 100x less peak power")
 CHECK_CLOSE(p_need[1e-6] * 1e-6, p_need[100e-6] * 100e-6, 1e-9, "both pulses need the same energy")
 CHECK_CLOSE(C / 2e6, 149.896229, 1e-8, "c/(2B) at 1 MHz")
+CHECK_CLOSE(float(radar.required_snr_db(0.9, 1e-6)), 13.18, 5e-3, "13.2 dB is the rounded 13.18 dB of section 4.3.3")
 
 # ---------------------------------------------------------------------------
 example("6.2", "Same length, different bandwidth")
@@ -126,6 +127,7 @@ print(f"  ratio of widths {w_rect / w_chirp:.1f}; in range {C * w_rect / 2:.1f} 
 CHECK_CLOSE(w_rect / T, 2 * (1 - 2 ** -0.5), 1e-3, "triangle 3-dB width")
 CHECK_CLOSE(w_chirp * B, sinc_w, 2e-3, "chirp 3-dB width = sinc's 0.8859/B")
 CHECK_CLOSE(w_rect / w_chirp, 2 * (1 - 2 ** -0.5) * B * T / sinc_w, 3e-3, "width ratio = 0.5858 BT / 0.8859")
+CHECK_CLOSE((w_rect / w_chirp) / (0.5858 * B * T / 0.8857), 1.0, 2e-4, "width ratio = 0.5858 BT / 0.8857 (the measured chirp width)")
 
 # ---------------------------------------------------------------------------
 example("6.3", "The chirp's instantaneous frequency")
@@ -142,7 +144,10 @@ CHECK_CLOSE(fi[0], K * tm[0], 1e-6, "first frequency = k t at the first midpoint
 CHECK_CLOSE(fi[0], -4.9975e6, 1e-9, "first frequency = -k (N - 2)/(2 fs)")
 CHECK(np.abs(fi - K * tm).max() < 1e-3, "instantaneous frequency is exactly k t at the midpoints")
 CHECK_CLOSE(np.abs(np.diff(np.unwrap(np.angle(s)))).max() / math.pi, 0.249875, 1e-9,
-            "edge phase step = pi B (1 - 1/N)/fs = 0.249875 pi")
+            "edge phase step = pi B (1 - 2/N)/fs = 0.249875 pi")
+CHECK_CLOSE(np.abs(np.diff(np.unwrap(np.angle(s)))).max() / math.pi, 0.25 * (1 - 2 / N), 1e-9,
+            "edge phase step = 0.25 (1 - 2/N) pi")
+CHECK_CLOSE(tm[-1], T / 2 - 1 / FS, 1e-15, "last midpoint one sample interval inside T/2")
 
 # ---------------------------------------------------------------------------
 example("6.4", "Sampling a chirp too slowly")
@@ -465,7 +470,7 @@ for fd in (5e3, 10e3, 50e3, 500e3, 2e6):
     bound_s = f"{bound:+7.2f} dB" if fd * T >= 0.5 else "   --"
     print(f"  {fd / 1e3:6.0f} kHz {fd * T:6.1f}  {h_c:+7.3f} dB  {(pt_ - ZERO / FS) * 1e6:+8.3f} us"
           f"   {h_r:+7.2f} dB               {bound_s}")
-    CHECK_CLOSE(h_c, 20 * math.log10(1 - fd / B), 3e-3, "chirp ridge height 1 - f_D/B")
+    CHECK_CLOSE(h_c / (20 * math.log10(1 - fd / B)), 1.0, 1e-9, "chirp ridge height 1 - f_D/B")
     if fd * T >= 0.5:
         CHECK_CLOSE(h_r, bound, 0.05, "unmodulated best response 1/(pi f_D T)")
     else:
@@ -675,6 +680,11 @@ _, beat3 = radar.stretch_beat_signal([2 * 300 / C], [1.0], 10e6, 20e-6, 4e6)
 f3 = radar.instantaneous_frequency(beat3[beat3 != 0], 4e6).mean()
 print(f"  ex 6.22: beat from 300 m: {abs(f3) / 1e6:.4f} MHz (k 2R/c = {b_if3 / 1e6:.4f} MHz)")
 CHECK_CLOSE(abs(f3), b_if3, 1e-6, "ex 6.22")
+print(f"  ex 6.22: beat {f3 / 1e6:+.4f} MHz (negative: reference at the near edge); "
+      f"complex ADC at B_beat needs a filter at -B_beat/2 = {-b_if3 / 2e6:.1f} MHz, symmetric low-pass needs 2 B_beat = {2 * b_if3 / 1e6:.1f} MHz")
+CHECK(f3 < 0, "ex 6.22: beat is negative with the reference at the near edge")
+CHECK_CLOSE(b_if3 / 2, 0.5e6, 1e-3, "ex 6.22: B_beat/2 = 0.5 MHz")
+CHECK_CLOSE(2 * b_if3, 2.0e6, 1e-3, "ex 6.22: 2 B_beat = 2.0 MHz")
 # 6.23: RVP at the 75 m edge of Example 6.23 (reference at the window centre)
 tau_e = 2 * 75 / C
 rvp_e = math.pi * 1e13 * tau_e ** 2

@@ -108,6 +108,11 @@ CHECK_CLOSE(np.mean(np.abs(y_sig) ** 2), 1.0, 1e-12, "signal adds in phase: outp
 CHECK_CLOSE(snr_out, N, 3 * N / math.sqrt(K), "Monte Carlo array gain = N (3 s.e.)")
 CHECK_CLOSE(radar.output_sinr(w, a0, np.eye(N)), N, 1e-12, "output_sinr with R = I gives N")
 
+def bound(x, b):
+    """A machine-independent statement of a roundoff-level quantity."""
+    return f"{'<' if x < b else '>='} {b:g}"
+
+
 example("10.4", "The array factor by summation and in closed form")
 thg = np.linspace(-np.pi / 2, np.pi / 2, 2001)
 af = radar.array_factor(thg, UNI, D, th0)
@@ -115,8 +120,8 @@ psi = 2 * np.pi * D * (np.sin(thg) - math.sin(th0))
 err = np.max(np.abs(af - radar.uniform_array_factor(psi, N)))
 hand = np.array([af_by_hand(t, UNI, D, th0) for t in thg[::100]])
 print(f"N = {N}, d = lambda/2, steered to 30 deg, 2001 angles:")
-print(f"  max |array_factor - sin(N psi/2)/(N sin(psi/2))| = {err:.1e}")
-print(f"  max imaginary part of the sum: {np.max(np.abs(af.imag)):.1e} (the phase-centred AF is real)")
+print(f"  max |array_factor - sin(N psi/2)/(N sin(psi/2))| {bound(err, 1e-12)}")
+print(f"  max imaginary part of the sum {bound(np.max(np.abs(af.imag)), 1e-12)} (the phase-centred AF is real)")
 CHECK(err < 1e-12, "summation = closed form to 1e-12 (max err %.2e)", err)
 CHECK(np.max(np.abs(hand - af[::100])) < 1e-12, "array_factor = element-by-element sum")
 CHECK(np.max(np.abs(af.imag)) < 1e-12, "phase-centred AF is real")
@@ -151,7 +156,7 @@ psi_k = -2 * np.pi * k / nfft                         # FFT bin k is psi = -2 pi
 af_k = radar.array_factor(np.arcsin(psi_k / (2 * np.pi * D)), ham, D)
 dev = np.max(np.abs(np.abs(spec[k]) / ham.sum() - np.abs(af_k)))
 print(f"Hamming weights on {N} elements, FFT zero-padded to {nfft} points:")
-print(f"  max | |FFT_k|/sum(w) - |AF(psi_k)| | over {len(k)} bins = {dev:.1e}")
+print(f"  max | |FFT_k|/sum(w) - |AF(psi_k)| | over {len(k)} bins {bound(dev, 1e-12)}")
 print(f"  peak sidelobe from the FFT: {radar.array_peak_sidelobe_db(ham):.2f} dB "
       f"(uniform: {radar.array_peak_sidelobe_db(UNI):.2f} dB)")
 CHECK(dev < 1e-12, "|FFT of weights| = |AF| at psi = -2 pi k/nfft")
@@ -393,13 +398,14 @@ v = radar.ula_steering_vector(N, D, off)
 scaled = 0.3 * np.exp(1.1j) * v                       # a weaker echo with another phase
 left, right = scaled[: N // 2].sum(), scaled[N // 2:].sum()
 r_scaled = (right - left) / (right + left)
-print(f"target 0.5 deg off broadside: Delta/Sigma = {r.real:+.1e} {r.imag:+.6f} i")
+print(f"target 0.5 deg off broadside: Delta/Sigma = {r.imag:+.6f} i, |Re| {bound(abs(r.real), 1e-12)}")
 print(f"  i tan(N psi/4) = {pred:.6f} i")
-print(f"  echo scaled by 0.3 e^(1.1 i): Delta/Sigma = {r_scaled.real:+.1e} {r_scaled.imag:+.6f} i")
+print(f"  echo scaled by 0.3 e^(1.1 i): Delta/Sigma = {r_scaled.imag:+.6f} i, |Re| {bound(abs(r_scaled.real), 1e-12)}")
 rm = radar.monopulse_ratio(-off, N, D)
 print(f"  target at -0.5 deg: Im Delta/Sigma = {rm.imag:+.6f}")
 CHECK_CLOSE(r.imag, pred, 1e-12, "Im = tan(N psi/4)")
 CHECK(abs(r.real) < 1e-12, "real part 0")
+CHECK(abs(r_scaled.real) < 1e-12, "real part 0 for the scaled echo")
 CHECK_CLOSE(r_scaled.imag, r.imag, 1e-12, "amplitude- and phase-independent")
 CHECK_CLOSE(rm.imag, -r.imag, 1e-12, "odd in the offset")
 
@@ -408,7 +414,7 @@ slope = N / 4 * 2 * math.pi * D                    # d(Im)/d(sin theta) at bores
 offs = np.radians(np.linspace(-3, 3, 13))
 rec = radar.monopulse_angle(radar.monopulse_ratio(offs, N, D), N, D)
 print(f"slope at boresight: d(Im Delta/Sigma)/d(theta) = {slope:.4f} per rad = {slope * math.pi / 180:.4f} per deg")
-print(f"max |recovered - true| over -3..3 deg: {np.max(np.abs(rec - offs)):.1e} rad")
+print(f"max |recovered - true| over -3..3 deg {bound(np.max(np.abs(rec - offs)), 1e-12)} rad")
 edge = math.asin(1 / (N * D))
 print(f"the ratio is monotonic out to the sum-beam null, {deg(edge):.3f} deg ({deg(edge) / deg(bw_u):.3f} HPBW)")
 print(f"linear rule at 3 deg: Im = {slope * math.radians(3):.4f}, exact {radar.monopulse_ratio(math.radians(3), N, D).imag:.4f}")
@@ -474,12 +480,13 @@ wm = radar.mvdr_weights(cov, a0)
 sinr = radar.output_sinr(wm, a0, cov)
 sm = N - J * abs(np.vdot(a0, aj)) ** 2 / (1 + J * N)
 null_db = 20 * math.log10(abs(np.vdot(wm, aj)))
-print(f"w^H a = {np.vdot(wm, a0).real:.12f} {np.vdot(wm, a0).imag:+.1e} i (distortionless)")
+print(f"w^H a = {np.vdot(wm, a0).real:.12f}, |Im(w^H a)| {bound(abs(np.vdot(wm, a0).imag), 1e-12)} (distortionless)")
 print(f"response at 20 deg: {null_db:.2f} dB")
 print(f"SINR {radar.db10(sinr):.4f} dB (no jammer: 10 log10 N = {radar.db10(N):.4f} dB); "
       f"cost {radar.db10(N) - radar.db10(sinr):.4f} dB")
 print(f"improvement over uniform weights: {radar.db10(sinr / sinr_conv):.2f} dB")
 CHECK_CLOSE(np.vdot(wm, a0).real, 1.0, 1e-12, "unit gain toward a")
+CHECK(abs(np.vdot(wm, a0).imag) < 1e-12, "w^H a is real")
 CHECK_CLOSE(sinr, sm, 1e-9, "SINR = a^H R^-1 a (Sherman-Morrison)")
 # independent: brute-force constrained minimum by projecting a random search? use explicit inverse
 w_inv = np.linalg.inv(cov) @ a0
@@ -500,7 +507,7 @@ rinv_cf = (np.eye(N) - J * np.outer(aj, aj.conj()) / (1 + J * N))
 err_inv = np.max(np.abs(rinv_cf - np.linalg.inv(cov)))
 null_cf = 20 * math.log10(abs(np.vdot(a0, aj)) / ((1 + J * N) * sm))
 approx = q_db - 20 * math.log10(1 + J * N)
-print(f"max |(I - J v v^H/(1 + J N)) - inv(R)| = {err_inv:.1e}")
+print(f"max |(I - J v v^H/(1 + J N)) - inv(R)| {bound(err_inv, 1e-10)}")
 print(f"null depth: numerical {null_db:.2f} dB, closed form {null_cf:.2f} dB")
 print(f"  sidelobe / (1 + J N): {q_db:.2f} - {20 * math.log10(1 + J * N):.2f} = {approx:.2f} dB")
 CHECK(err_inv < 1e-10, "Sherman-Morrison inverse")
@@ -572,6 +579,11 @@ for kk in (16, 29, 32, 48, 64, 160):
     CHECK_CLOSE(sd, stats.beta(aa, bb).std(), 1e-12, "Beta std at K = %d" % kk)
 CHECK_CLOSE(radar.smi_mean_sinr_loss(N, 2 * N - 3), 0.5, 1e-15, "K = 2N - 3 loses exactly 3.01 dB")
 CHECK_CLOSE(radar.smi_mean_sinr_loss(N, N), 2 / (N + 1), 1e-15, "K = N: 2/(N + 1)")
+k_half = optimize.brentq(lambda kk: -radar.db10(radar.smi_mean_sinr_loss(N, kk)) - 3.0103 / 2, N, 10 * N)
+loss_4n = -radar.db10(radar.smi_mean_sinr_loss(N, 4 * N))
+print(f"half of the 3.01 dB mean loss (1.505 dB) at K = {k_half:.1f} = {k_half / N:.2f} N; at K = 4N the loss is {loss_4n:.2f} dB")
+CHECK_CLOSE(k_half, 50.2, 0.1, "halving the 3 dB loss takes K = 50.2, about 3N")
+CHECK_CLOSE(loss_4n, 1.14, 0.005, "K = 4N leaves 1.14 dB")
 
 # ============================================================================
 #  Exercise answers (checked, not quoted)

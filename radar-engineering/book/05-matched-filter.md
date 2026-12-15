@@ -187,7 +187,7 @@ Each is within Monte Carlo error of its prediction (the first is two standard er
 | | real-signal convention | complex-baseband convention |
 |---|---|---|
 | noise | variance `N₀/2` per unit bandwidth, one channel | power `σ²` per sample, `σ²/2` per quadrature |
-| SNR measures | crest of the signal, squared | envelope power, `|y|²` |
+| SNR measures | crest of the signal, squared | envelope power, `y y*` |
 | matched-filter bound | `2E/N₀` | `E/σ² = E/N₀` |
 | needs carrier phase? | yes | no |
 
@@ -197,7 +197,7 @@ Each is within Monte Carlo error of its prediction (the first is two standard er
 
 <details><summary>Answer</summary>
 
-`Σ_k |u_k|² = 1`, and by symmetry every component has the same mean, so each mean is `1/N`. Rotate coordinates so that the normalized pulse is the first basis vector; then `cos²θ = |u₁|²`. For `N = 13`, the mean is `1/13 = 0.0769`; for `N = 1000` a random filter loses `10 log₁₀ 1000 = 30 dB` on average. Example 5.3 measured `0.01566` against `1/64 = 0.01562`.
+`Σ_k |u_k|² = 1`, and by symmetry every component has the same mean, so each mean is `1/N`. Rotate coordinates so that the normalized pulse is the first basis vector; then `cos²θ = |u₁|²`. For `N = 1000` a random filter loses `10 log₁₀ 1000 = 30 dB` on average. Example 5.3 measured `0.01566` against `1/64 = 0.01562`.
 
 </details>
 
@@ -230,7 +230,7 @@ matched filter, noise power 1 per sample, 4000 noise draws per pulse:
   E/sigma^2 = 64 -> 18.06 dB
 ```
 
-All four land within three standard errors of `10 log₁₀ 64 = 18.06 dB`. The short pulse with four times the peak power gains nothing; the random code, which looks like noise itself, loses nothing. The output noise of each is `σ² Σ|s_k|² = σ²E` (Exercise 5.5), and the output signal is `E`, so the ratio is `E²/(σ²E) = E/σ²` for every pulse. The ratio of the output SNR to the per-sample SNR of a pulse of constant amplitude is the number of samples it spans, 64 here: the *processing gain* of the matched filter.
+All four land within three standard errors of `10 log₁₀ 64 = 18.06 dB`. The short pulse with four times the peak power gains nothing; the random code, which looks like noise itself, loses nothing. The output noise of each is `σ² Σ|s_k|² = σ²E` (Exercise 5.5), and the output signal is `E`, so the ratio is `E²/(σ²E) = E/σ²` for every pulse. The ratio of the output SNR to the per-sample SNR of a pulse of constant amplitude is the number of samples it spans, 64 for the long pulses and 16 for the short one: the *processing gain* of the matched filter.
 
 #### Joules on Target, Not Watts
 
@@ -838,8 +838,8 @@ The worst offset is `1/(8B)`, so the loss is `20 log₁₀ sinc(1/8) = −0.224 
 
 ## Further reading
 
-- D. O. North, "An analysis of the factors which determine signal/noise discrimination in pulsed-carrier systems", *Proceedings of the IEEE* 51, 1016–1027, 1963.
-- G. L. Turin, "An introduction to matched filters", *IRE Transactions on Information Theory* IT-6, 311–329, 1960.
+- D. O. North, *An analysis of the factors which determine signal/noise discrimination in pulsed-carrier systems*, Proceedings of the IEEE, 1963.
+- G. L. Turin, *An introduction to matched filters*, IRE Transactions on Information Theory, 1960.
 - P. M. Woodward, *Probability and Information Theory, with Applications to Radar*, Pergamon Press, 1953.
 - M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
 - M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., McGraw-Hill, 2014.

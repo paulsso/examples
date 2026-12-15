@@ -322,6 +322,13 @@ print(f"  zero-Doppler cut = triangle T - |tau| to < 1e-12 T: {tri < 1e-12 * dur
 CHECK_CLOSE(a8[i8, j8], e8, 1e-15, "|chi(0,0)| = E")
 CHECK(tri < 1e-12 * dur8, "zero-Doppler cut is the triangle")
 CHECK(err8 < 1e-3 and sig(err8, 2) == 9.6e-05, "surface within 9.6e-5 T of the closed form (%.2e)", err8)
+diff8 = np.abs(a8[:, band] - rect_af(d8, f8[band], dur8))
+i8m, j8m = np.unravel_index(np.argmax(diff8), diff8.shape)
+CHECK_CLOSE(abs(d8[i8m]), dur8 / 2, 1e-9, "largest Example 7.8 difference sits at |tau| = T/2")
+CHECK_CLOSE(abs(f8[band][j8m]), 3 / dur8, 1e-9, "largest Example 7.8 difference sits at |f| = 3/T")
+x8 = 3 * math.pi / 128
+CHECK_CLOSE(err8 / (0.5 * abs(np.sinc(1.5)) * (x8 / math.sin(x8) - 1)), 1.0, 2e-2,
+            "largest difference = (1/2)|sinc(1.5)| (x/sin x - 1), x = 3 pi/128")
 
 example("7.9", "What sampling changes: the Dirichlet kernel")
 print("zero-delay cut of a 1 us pulse: sampled kernel D(f) vs sinc(fT); relative excess vs (pi f dt)^2/6")
@@ -682,7 +689,7 @@ for kg in (0.0, 1e12):
     CHECK_CLOSE(vol, 1.0, 1e-9, "Gaussian volume")
     CHECK_CLOSE(area, 2 * math.log(2), 2e-3, "-6 dB ellipse area 2 ln 2")
     wpred = 2 * math.sqrt(8 * math.log(2)) * sigma / math.sqrt(1 + 16 * math.pi ** 2 * sigma ** 4 * kg ** 2)
-    CHECK_CLOSE(w6, wpred, 2e-3, "-6 dB width of the zero-Doppler cut")
+    CHECK_CLOSE(w6 / wpred, 1.0, 2e-3, "-6 dB width of the zero-Doppler cut")
 fac = math.sqrt(1 + 16 * math.pi ** 2 * 1e-24 * 1e24)
 print(f"  chirping narrows the zero-Doppler cut by sqrt(1 + 16 pi^2 sigma^4 k^2) = {fac:.3f}; "
       f"Gaussian Delta t Delta f = sigma x 1/(4 pi sigma) = {1 / (4 * math.pi):.6f}")

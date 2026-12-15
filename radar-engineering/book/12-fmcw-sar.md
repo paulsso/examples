@@ -1,12 +1,12 @@
 # Chapter 12 — FMCW Radar and Synthetic Aperture Radar
 
-The last chapter is about two radars that turn time into frequency. The first sits behind the bumper of a car: a 77 GHz frequency-modulated continuous-wave (FMCW) sensor that measures the distance to the car ahead to a few centimetres, and its speed to a quarter of a metre per second, with a receiver that samples at only 10 MHz. The second, a synthetic aperture radar (SAR) on an aircraft or a satellite, maps the ground with metre resolution from hundreds of kilometres away with an antenna a few metres long. Neither asks for new physics. Each reuses ideas the book has built: the linear-FM chirp and its compression (Chapter 6), the matched filter (Chapter 5), and the slow-time Fourier transform that turns pulse-to-pulse phase into Doppler (Chapter 8).
+The last chapter is about two radars that turn time into frequency. The first sits behind the bumper of a car: a 77 GHz frequency-modulated continuous-wave (FMCW) sensor that measures the distance to the car ahead to a few centimetres, and its speed to a quarter of a metre per second, with a receiver that samples at only 10 MHz. The second, a synthetic aperture radar (SAR) on an aircraft or a satellite, maps the ground with metre resolution from hundreds of kilometres away with an antenna a few metres long. Neither asks for new physics. Each reuses ideas the book has built: the linear-FM chirp and its compression ([Chapter 6](06-pulse-compression.md)), the matched filter ([Chapter 5](05-matched-filter.md)), and the slow-time Fourier transform that turns pulse-to-pulse phase into Doppler ([Chapter 8](08-doppler-processing.md)).
 
 The common thread is one trick. In the FMCW radar a target's delay becomes a beat frequency, because the transmitter's frequency keeps rising while the echo is in flight, and the receiver only has to digitize that beat. In SAR a target's position along the flight path becomes a Doppler frequency, because the range changes as the platform flies past; the echo history of one point is itself a chirp, and compressing it gives a resolution a real antenna would need to be hundreds of metres long to match. In both, a geometric quantity is mapped onto a frequency, a Fourier transform reads it back, and the resolution is the reciprocal of the bandwidth swept.
 
 After this chapter you will be able to derive the FMCW beat signal and its range resolution `c/(2B)`, design a chirp sequence, and explain range–Doppler coupling and range migration. You will be able to derive the SAR azimuth resolution `D/2` in two ways, explain why it depends on neither range nor wavelength, find the limits the pulse repetition frequency puts on the antenna, and form a SAR image with the range–Doppler algorithm. Every number comes from the course module `radar.py` and is checked by `book/examples/ch12.py`; the plots are in `notebooks/ch12-fmcw-sar.ipynb`.
 
-Two sign conventions matter, so they are fixed here. The *range rate* `ṙ = dR/dt` is positive for a receding target; it is what the module's `fmcw_*` functions call `rates`, and THEORY.md lists the 12.3 m target, which approaches at 4.5 m/s, at −4.5 m/s. The *Doppler shift* keeps the book's convention of Chapter 8, `f_D = 2v_r/λ`, positive for a closing target with closing speed `v_r = −ṙ`. The FMCW beat is formed as `tx·rx*`, the transmitted signal times the conjugate of the received one. That is the complex conjugate of Chapter 8's baseband echo, so in the FMCW beat a closing target sits at *negative* slow-time frequency. The SAR echoes keep Chapter 8's form `exp(−i4πR/λ)`, in which a closing target has positive Doppler. Sections 12.1.1, 12.2.1 and 12.3.2 derive each case.
+Two sign conventions matter, so they are fixed here. The *range rate* `ṙ = dR/dt` is positive for a receding target; it is what the module's `fmcw_*` functions call `rates`; the worked example's 12.3 m target, which approaches at 4.5 m/s, has `ṙ = −4.5 m/s` (Example 12.11). The *Doppler shift* keeps the book's convention of [Chapter 8](08-doppler-processing.md), `f_D = 2v_r/λ`, positive for a closing target with closing speed `v_r = −ṙ`. The FMCW beat is formed as `tx·rx*`, the transmitted signal times the conjugate of the received one. That is the complex conjugate of [Chapter 8](08-doppler-processing.md)'s baseband echo, so in the FMCW beat a closing target sits at *negative* slow-time frequency. The SAR echoes keep [Chapter 8](08-doppler-processing.md)'s form `exp(−i4πR/λ)`, in which a closing target has positive Doppler. [§12.1.1](#1211-the-dechirped-signal), [§12.2.1](#1221-the-second-fft) and [§12.3.2](#1232-azimuth-compression) derive each case.
 
 ## 12.1 FMCW: Range Becomes Frequency
 
@@ -28,7 +28,7 @@ from `f_c` up to `f_c + B` over the *chirp time* `T`. The constant `k` is the *c
 
     s_tx(t) = exp(i2π(f_c t + k t²/2)).
 
-Every instant of the sweep now has its own frequency, like the marks on a ruler. An echo that left at time `t − τ` arrives with the frequency `f_c + k(t − τ)`, lower than the one being transmitted by `kτ`. Chapter 6 used this waveform as a short pulse compressed by a matched filter; the FMCW radar uses it as a continuous ruler.
+Every instant of the sweep now has its own frequency, like the marks on a ruler. An echo that left at time `t − τ` arrives with the frequency `f_c + k(t − τ)`, lower than the one being transmitted by `kτ`. [Chapter 6](06-pulse-compression.md) used this waveform as a short pulse compressed by a matched filter; the FMCW radar uses it as a continuous ruler.
 
 **Example 12.1** (A 77 GHz automotive chirp). The worked example's radar sweeps `B = 4 GHz` in `T = 51.2 μs`, starting at `f_c = 77 GHz`, so it covers the 77–81 GHz automotive band. It takes 512 complex samples per chirp and repeats the chirp every 60 μs, 128 times:
 
@@ -43,7 +43,7 @@ The slope is 78 MHz per microsecond: the frequency changes by 2.6 MHz during the
 
 #### Mixing and the Beat Tone
 
-The receiver multiplies the transmitted signal by the conjugate of the echo. With the echo `s_rx(t) = s_tx(t − τ)`, delayed by `τ = 2R/c` (the round trip of Chapter 1), the product has the phase
+The receiver multiplies the transmitted signal by the conjugate of the echo. With the echo `s_rx(t) = s_tx(t − τ)`, delayed by `τ = 2R/c` (the round trip of [Chapter 1](01-radar-equation.md)), the product has the phase
 
     φ(t) = 2π[f_c t + kt²/2] − 2π[f_c(t − τ) + k(t − τ)²/2].
 
@@ -76,7 +76,7 @@ The measured and the predicted frequency agree to all printed digits. The beat c
 
 The beat phase `2π(f_c τ + kτt − kτ²/2)` has three terms, and each has a role.
 
-- `f_c τ` is the *carrier phase*, the number of carrier cycles in the round trip. It is constant during a chirp, so it does not affect the beat frequency, but it turns once around when the range changes by half a wavelength, 1.9 mm. Sub chapter 12.2 uses its chirp-to-chirp change to measure speed.
+- `f_c τ` is the *carrier phase*, the number of carrier cycles in the round trip. It is constant during a chirp, so it does not affect the beat frequency, but it turns once around when the range changes by half a wavelength, 1.9 mm. [§12.2](#122-chirp-sequences-velocity-from-phase) uses its chirp-to-chirp change to measure speed.
 - `kτt` is the beat itself, which carries range.
 - `kτ²/2` is the *residual video phase*, constant during the chirp and tiny at short range.
 
@@ -97,7 +97,7 @@ Only the fractional part of the carrier term is visible, and only its changes ma
 
 <details><summary>Answer</summary>
 
-The product `rx·tx*` is the complex conjugate of `tx·rx*`, so every phase term changes sign: `φ(t) = −2π(f_c τ + kτt − kτ²/2)`. The instantaneous frequency `φ′/2π = −kτ` is negative. A range axis built for this form maps negative frequencies to positive ranges, `R = −c f/(2k)`, which is what Chapter 6's `stretch_range_profile` does.
+The product `rx·tx*` is the complex conjugate of `tx·rx*`, so every phase term changes sign: `φ(t) = −2π(f_c τ + kτt − kτ²/2)`. The instantaneous frequency `φ′/2π = −kτ` is negative. A range axis built for this form maps negative frequencies to positive ranges, `R = −c f/(2k)`, which is what [Chapter 6](06-pulse-compression.md)'s `stretch_range_profile` does.
 
 </details>
 
@@ -105,7 +105,7 @@ The product `rx·tx*` is the complex conjugate of `tx·rx*`, so every phase term
 
 <details><summary>Answer</summary>
 
-`f_b = 2Rk/c`. At 12.3 m it is 6.4107 MHz. At 100 m it is 52.119 MHz, more than five times the 10 MHz complex sample rate. The beat aliases and the target appears at a false range (Section 12.1.3). In practice an anti-aliasing filter in front of the ADC removes such a tone, so the far target is simply not seen.
+`f_b = 2Rk/c`. At 12.3 m it is 6.4107 MHz. At 100 m it is 52.119 MHz, more than five times the 10 MHz complex sample rate. The beat aliases and the target appears at a false range ([§12.1.3](#1213-stretch-processing-and-the-cheap-adc)). In practice an anti-aliasing filter in front of the ADC removes such a tone, so the far target is simply not seen.
 
 </details>
 
@@ -169,7 +169,7 @@ rectangular    -13.26 dB     0.886 bin = 3.32 cm   0.00 dB
 Hann           -31.47 dB     1.441 bin = 5.40 cm   1.76 dB
 ```
 
-Hann lowers the highest sidelobe by 18 dB and widens the main lobe by 63 %. The loss is `10 log₁₀ 1.5 = 1.76 dB`: the Hann window's equivalent noise bandwidth is 1.5 bins. These are the numbers of the python-audio course, Chapter 8, and the same trade as the aperture tapers of Chapter 2 and the range tapers of Chapter 6.
+Hann lowers the highest sidelobe by 18 dB and widens the main lobe by 63 %. The loss is `10 log₁₀ 1.5 = 1.76 dB`: the Hann window's equivalent noise bandwidth is 1.5 bins. These are the numbers of the python-audio course, Chapter 8, and the same trade as the aperture tapers of [Chapter 2](02-antennas-propagation.md) and the range tapers of [Chapter 6](06-pulse-compression.md).
 
 #### Exercises
 
@@ -177,7 +177,7 @@ Hann lowers the highest sidelobe by 18 dB and widens the main lobe by 63 %. The 
 
 <details><summary>Answer</summary>
 
-The bin is `1/T` in frequency, and `R = cf/(2k)` converts it to `c/(2kT) = c/(2B)`. Sampling faster over the same chirp adds bins at higher frequency, a longer range span (Section 12.1.3), but does not lengthen the observation, so the bins stay `1/T` apart.
+The bin is `1/T` in frequency, and `R = cf/(2k)` converts it to `c/(2kT) = c/(2B)`. Sampling faster over the same chirp adds bins at higher frequency, a longer range span ([§12.1.3](#1213-stretch-processing-and-the-cheap-adc)), but does not lengthen the observation, so the bins stay `1/T` apart.
 
 </details>
 
@@ -264,7 +264,7 @@ The beat frequency is `k` times the delay relative to the reference. A window `W
 
 ## 12.2 Chirp Sequences: Velocity from Phase
 
-A car also needs to know how fast each object approaches, and to separate a parked car from a moving one at the same distance. Automotive radars therefore transmit a *chirp sequence*: the same chirp, repeated every `T_r`, `N` times. The range FFT of each chirp gives a profile; a second FFT across the chirps, at each range bin, measures the slow drift of the carrier phase. This is the pulse-Doppler processing of Chapter 8 with chirps in place of pulses.
+A car also needs to know how fast each object approaches, and to separate a parked car from a moving one at the same distance. Automotive radars therefore transmit a *chirp sequence*: the same chirp, repeated every `T_r`, `N` times. The range FFT of each chirp gives a profile; a second FFT across the chirps, at each range bin, measures the slow drift of the carrier phase. This is the pulse-Doppler processing of [Chapter 8](08-doppler-processing.md) with chirps in place of pulses.
 
 ### 12.2.1 The Second FFT
 
@@ -305,7 +305,7 @@ The second FFT over `N` chirps has bins `1/(NT_r)` apart in slow-time frequency,
 
 in range rate. As with range, the resolution is the reciprocal of the observation time, now the frame time `NT_r`: two velocities can be told apart if their phases drift apart by one full turn during the frame.
 
-**Example 12.10** (The velocity axis of the chirp sequence). `radar.fmcw_max_velocity` and `radar.fmcw_velocity_resolution` give:
+**Example 12.10** (The velocity axis of the chirp sequence). The course's first versions of `fmcw_max_velocity` and `fmcw_velocity_resolution`, which use the carrier wavelength (`ch12.py` keeps them as `first_version_fmcw_max_velocity` and `first_version_fmcw_velocity_resolution`), give:
 
 ```text
 --- Example 12.10: The velocity axis of the chirp sequence
@@ -314,7 +314,7 @@ slow-time sample rate 1/T_r = 16.6667 kHz; Doppler bin 1/(N T_r) = 130.2083 Hz
 phase per chirp at v_max = 1.000000 pi rad; 128 bins x dv = 32.445 m/s = 2 v_max
 ```
 
-The span is ±16.2 m/s (±58 km/h), the bins a quarter of a metre per second. Neither depends on the sweep bandwidth: the span is set by the wavelength and the chirp period, the resolution by the wavelength and the frame time. A motorway radar that must see 70 m/s of closing speed needs a shorter chirp period (Exercise 12.11) or a way to resolve the folding.
+With the 77 GHz start wavelength, which the course's first version of this axis used, the span is ±16.2 m/s; the chirp-to-chirp phase actually follows the 79 GHz sweep centre ([§12.2.2](#1222-coupling-and-migration)), so the true span is ±15.81 m/s (±57 km/h). `radar.py`'s two functions now take the bandwidth and use that centre wavelength: ±15.812 m/s and bins of 0.2471 m/s. The bins are a quarter of a metre per second. The bandwidth enters only through that wavelength: the span is set by the wavelength and the chirp period, the resolution by the wavelength and the frame time. A motorway radar that must see 70 m/s of closing speed needs a shorter chirp period (Exercise 12.11) or a way to resolve the folding.
 
 #### The Range–Doppler Map
 
@@ -327,7 +327,7 @@ def fmcw_range_doppler_map(beat):
 
 The two FFTs commute. The result is the range–Doppler map of [§8.3.3](08-doppler-processing.md#833-reading-a-rangedoppler-map), which a CFAR detector ([Chapter 9](09-cfar-clutter.md)) scans for targets and a tracker ([Chapter 11](11-tracking.md)) follows from frame to frame.
 
-**Example 12.11** (The range–Doppler map of two targets). The worked example simulates two targets with `fmcw_chirp_sequence`, which uses the exact delay `2(R + ṙt)/c` at every sample: one at 5 m receding at 2 m/s with amplitude 1, one at 12.3 m approaching at 4.5 m/s with amplitude 0.5. The program finds the two strongest peaks and compares them with the truth at mid-frame:
+**Example 12.11** (The range–Doppler map of two targets). The worked example simulates two targets with `fmcw_chirp_sequence`, which uses the exact delay `2(R + ṙt)/c` at every sample: one at 5 m receding at 2 m/s with amplitude 1, one at 12.3 m approaching at 4.5 m/s with amplitude 0.5. The program finds the two strongest peaks and compares them with the truth at mid-frame, with rates on Example 12.10's first-version axis:
 
 ```text
 --- Example 12.11: The range-Doppler map of two targets
@@ -344,7 +344,7 @@ Both targets land within one bin of the truth, 3.75 cm in range and 0.25 m/s in 
 
 <details><summary>Answer</summary>
 
-The phase per chirp, `4πṙT_r/λ`, folds modulo 2π, so with the carrier wavelength the target appears at `25 − 2 × 16.223 = −7.445 m/s`. Section 12.2.2 refines this: the map's phase per chirp follows the centre of the sweep, 79 GHz, so on the map's axis the fold is near `25 × 79/77 − 32.445 = −6.796 m/s`; the simulated peak is at −6.939 m/s, the rest being the tilt from 19 cm of range walk. Either way a fast receding car shows up as a slower approaching one; real sensors use chirp sequences of two periods, as [§8.4.1](08-doppler-processing.md#841-residues-and-the-chinese-remainder-theorem) used two PRFs.
+The phase per chirp, `4πṙT_r/λ`, folds modulo 2π, so with the carrier wavelength the target appears at `25 − 2 × 16.223 = −7.445 m/s`. [§12.2.2](#1222-coupling-and-migration) refines this: the map's phase per chirp follows the centre of the sweep, 79 GHz, so on the first version's axis the fold is near `25 × 79/77 − 32.445 = −6.796 m/s`; the simulated peak is at −6.939 m/s, the rest being the tilt from 19 cm of range walk. On `radar.py`'s centre-wavelength axis the fold is `25 − 2 × 15.812 = −6.624 m/s` and the peak −6.763 m/s. Either way a fast receding car shows up as a slower approaching one; real sensors use chirp sequences of two periods, as [§8.4.1](08-doppler-processing.md#841-residues-and-the-chinese-remainder-theorem) used two PRFs.
 
 </details>
 
@@ -408,7 +408,7 @@ The simulated shift matches the sum to 0.013 %. The Doppler part dominates, as p
 
 #### Range Migration over the Frame
 
-Over the frame the target moves `ṙNT_r`. If that exceeds the range resolution, its beat drifts across range bins and its energy spreads: *range migration*, the miniature version of the problem that dominates SAR in Sub chapter 12.4. If the tone drifts uniformly over `d` bins, the peak averages the sinc over the drift, `(1/d)∫ sinc(x) dx` over `|x| < d/2`.
+Over the frame the target moves `ṙNT_r`. If that exceeds the range resolution, its beat drifts across range bins and its energy spreads: *range migration*, the miniature version of the problem that dominates SAR in [§12.4](#124-forming-the-image-the-rangedoppler-algorithm). If the tone drifts uniformly over `d` bins, the peak averages the sinc over the drift, `(1/d)∫ sinc(x) dx` over `|x| < d/2`.
 
 **Example 12.14** (Range migration over the frame). The program forms the two-dimensional FFT with eightfold zero-padding (so straddle between bins does not affect the peak) and compares the peak with that of a stationary target, `N_s N`:
 
@@ -424,7 +424,7 @@ Within a bin of walk the loss is about a decibel; at two bins it is nearly 5 dB.
 
 #### Which Wavelength?
 
-`fmcw_max_velocity` uses the carrier wavelength. But the carrier phase at fast time `t` is `2π(f_c + kt)τ`, so the phase advance per chirp grows across the chirp, from `4πṙT_r f_c/c` at the first sample to `4πṙT_r(f_c + B)/c` at the last. The range FFT sums the samples, and its phase follows the *centre* of the sweep, `f_c + B/2`.
+The course's first version of `fmcw_max_velocity` used the carrier wavelength. But the carrier phase at fast time `t` is `2π(f_c + kt)τ`, so the phase advance per chirp grows across the chirp, from `4πṙT_r f_c/c` at the first sample to `4πṙT_r(f_c + B)/c` at the last. The range FFT sums the samples, and its phase follows the *centre* of the sweep, `f_c + B/2`.
 
 **Example 12.15** (Which wavelength sets the velocity scale). For `ṙ = 2 m/s`, the program measures the chirp-to-chirp phase at the first and last sample and at the target's range bin after the range FFT:
 
@@ -435,7 +435,7 @@ rate read with lambda(77 GHz): 2.0517 m/s; ratio to truth 1.02583; (f_c + B/2)/f
 unambiguous rate with the centre wavelength lambda(79 GHz)/(4 T_r) = +-15.812 m/s
 ```
 
-The phase grows by 5 % across the chirp, and after the range FFT a velocity axis built with the 77 GHz wavelength reads 2.6 % high, the ratio 79/77. For the example's targets that is less than a bin, which is why the course's map shows them in the right place, but the true unambiguous interval is ±15.81 m/s, not ±16.22 m/s. Radars with a large `B/f_c` must use the centre wavelength.
+The phase grows by 5 % across the chirp, and after the range FFT a velocity axis built with the 77 GHz wavelength reads 2.6 % high, the ratio 79/77. For the example's targets that is less than a bin, which is why the first version's axis still shows them in the right place (on `radar.py`'s centre-wavelength axis Example 12.11's rates read +1.976 and −4.447 m/s), but the true unambiguous interval is ±15.81 m/s, not ±16.22 m/s. Radars with a large `B/f_c` must use the centre wavelength, as `radar.py` now does.
 
 #### Exercises
 
@@ -465,7 +465,7 @@ The centre frequency is 79 GHz, so `λ = 3.7948 mm` and `v_max = λ/(4T_r) = 15.
 
 ## 12.3 Synthetic Aperture Radar: Resolution from Motion
 
-An imaging radar must resolve the scene in two directions. Across the flight path, in range, pulse compression does it: a 100 MHz chirp resolves 1.5 m at any distance. Along the path, in *azimuth*, the only tool so far is the beam, about `λ/D` wide (Chapter 2), which at 3 km smears an L-band 2 m antenna's view over 360 m. SAR removes that limit by recording the phase of every echo as the platform flies past and combining them as if the recording positions were the elements of one long array.
+An imaging radar must resolve the scene in two directions. Across the flight path, in range, pulse compression does it: a 100 MHz chirp resolves 1.5 m at any distance. Along the path, in *azimuth*, the only tool so far is the beam, about `λ/D` wide ([Chapter 2](02-antennas-propagation.md)), which at 3 km smears an L-band 2 m antenna's view over 360 m. SAR removes that limit by recording the phase of every echo as the platform flies past and combining them as if the recording positions were the elements of one long array.
 
 ### 12.3.1 Real and Synthetic Apertures
 
@@ -487,7 +487,7 @@ range sample c/(2 fs) = 1.2491 m; range resolution c/(2B) = 1.4990 m
 1024 pulses = 512 m of track; 512 range samples = 639.6 m of slant range from 2900 m
 ```
 
-The range samples, 1.25 m apart, are slightly finer than the 1.5 m range resolution. Along the track the platform moves 0.5 m between pulses; Section 12.3.3 asks whether that is fine enough.
+The range samples, 1.25 m apart, are slightly finer than the 1.5 m range resolution. Along the track the platform moves 0.5 m between pulses; [§12.3.3](#1233-the-smaller-antenna-paradox) asks whether that is fine enough.
 
 #### The Real Beam's Footprint
 
@@ -537,7 +537,7 @@ The simulated aperture agrees with `2R₀ tan φ` to within one pulse spacing an
 
 <details><summary>Answer</summary>
 
-`L = λR₀/D = 4.81 km`, `δ_az = D/2 = 5 m`, and the migration is `L²/(8R₀) = 3.40 m` (`radar.sar_range_migration`). That is comparable to a range cell of a few metres, so RCMC (Section 12.4.2) is needed.
+`L = λR₀/D = 4.81 km`, `δ_az = D/2 = 5 m`, and the migration is `L²/(8R₀) = 3.40 m` (`radar.sar_range_migration`). That is comparable to a range cell of a few metres, so RCMC ([§12.4.2](#1242-the-rangedoppler-domain)) is needed.
 
 </details>
 
@@ -545,11 +545,11 @@ The simulated aperture agrees with `2R₀ tan φ` to within one pulse spacing an
 
 <details><summary>Answer</summary>
 
-`D = λR/δ = 0.2398 × 3000/1 = 719.5 m`. No aircraft can carry that; a synthetic aperture of 360 m does better (Section 12.3.2) with a 2 m antenna.
+`D = λR/δ = 0.2398 × 3000/1 = 719.5 m`. No aircraft can carry that; a synthetic aperture of 360 m does better ([§12.3.2](#1232-azimuth-compression)) with a 2 m antenna.
 
 </details>
 
-**Exercise 12.18.** The footprint was taken as `λR/D`, while Chapter 2 gives the −3 dB beamwidth of a uniformly illuminated aperture as `0.886λ/D`. Which is right for the synthetic aperture length?
+**Exercise 12.18.** The footprint was taken as `λR/D`, while [Chapter 2](02-antennas-propagation.md) gives the −3 dB beamwidth of a uniformly illuminated aperture as `0.886λ/D`. Which is right for the synthetic aperture length?
 
 <details><summary>Answer</summary>
 
@@ -567,7 +567,7 @@ Put the target at `x = 0` and closest approach at `η = 0`. At slow time `η` th
 
     R(η) = √(R₀² + v²η²) ≈ R₀ + v²η²/(2R₀),
 
-a hyperbola that the binomial expansion `√(1 + ε) ≈ 1 + ε/2` turns into a parabola as long as `vη ≪ R₀`. The baseband echo carries the two-way phase `−4πR(η)/λ`, the same form as Chapter 8's slow-time samples `exp(−i4πR/λ)`. Substituting the parabola,
+a hyperbola that the binomial expansion `√(1 + ε) ≈ 1 + ε/2` turns into a parabola as long as `vη ≪ R₀`. The baseband echo carries the two-way phase `−4πR(η)/λ`, the same form as [Chapter 8](08-doppler-processing.md)'s slow-time samples `exp(−i4πR/λ)`. Substituting the parabola,
 
     phase(η) = −4πR₀/λ − 2πv²η²/(λR₀).
 
@@ -575,7 +575,7 @@ The first term is constant. The second is quadratic in slow time, so its derivat
 
     f_η = (1/2π) d(phase)/dη = −2v²η/(λR₀) = −K_a η,     K_a = 2v²/(λR₀).
 
-The echo history is a linear FM in slow time with *azimuth FM rate* `K_a`. Its frequency is the Doppler shift `−(2/λ)dR/dη`: positive before closest approach, while the radar approaches the target, zero abeam, negative after. That is the book's sign, positive for closing, and the passing siren of Chapter 8, whose pitch falls through its true value at closest approach.
+The echo history is a linear FM in slow time with *azimuth FM rate* `K_a`. Its frequency is the Doppler shift `−(2/λ)dR/dη`: positive before closest approach, while the radar approaches the target, zero abeam, negative after. That is the book's sign, positive for closing, and the passing siren of [Chapter 8](08-doppler-processing.md), whose pitch falls through its true value at closest approach.
 
 **Example 12.19** (The hyperbolic range history). For the target at 3 km with the 2 m antenna, the aperture edge is at `η = L/(2v)`:
 
@@ -587,7 +587,7 @@ two-way phase change 4 pi (R - R0)/lambda = 282.3 rad = 44.93 cycles
 azimuth FM rate K_a = 2 v^2/(lambda R0) = 27.7970 Hz/s
 ```
 
-At the edge of the aperture the range has grown by 5.39 m and the parabola is off by only 5 mm, but the phase changes by 45 cycles: the echo history is a chirp with a great deal of structure, which is what locates the target to a metre. Section 12.4.2 shows that the 5 mm still matter in phase.
+At the edge of the aperture the range has grown by 5.39 m and the parabola is off by only 5 mm, but the phase changes by 45 cycles: the echo history is a chirp with a great deal of structure, which is what locates the target to a metre. [§12.4.2](#1242-the-rangedoppler-domain) shows that the 5 mm still matter in phase.
 
 #### Doppler Bandwidth and the D/2 Law
 
@@ -597,7 +597,7 @@ The chirp lasts the dwell time `L/v`, so it sweeps the Doppler bandwidth
 
 The same result follows directly from the beam. A target seen at squint angle `φ` has range rate `−v sin φ`, so its Doppler is `2v sin φ/λ`. Across the beam `sin φ` runs from `+λ/(2D)` to `−λ/(2D)`, so the Doppler runs from `+v/D` to `−v/D`, a band `2v/D` wide.
 
-Compressing a chirp of bandwidth `B_d` gives a pulse about `1/B_d` long in slow time (Chapter 6). In slow time the target is located to `1/B_d` seconds, during which the platform moves
+Compressing a chirp of bandwidth `B_d` gives a pulse about `1/B_d` long in slow time ([Chapter 6](06-pulse-compression.md)). In slow time the target is located to `1/B_d` seconds, during which the platform moves
 
     δ_az = v/B_d = v/(2v/D) = D/2.
 
@@ -612,7 +612,7 @@ simulated slow-time Doppler: entering the beam +49.872 Hz, at closest approach -
 time-bandwidth product B_d L/v = 359.8;  resolution v/B_d = 1.0000 m
 ```
 
-The echo enters the beam at +49.9 Hz, passes through zero abeam and leaves at −49.9 Hz, within 0.01 Hz of the geometric `−(2/λ)ΔR/Δη` and within 0.3 % of `±v/D` (the first lit pulse is just inside the beam edge). The few hundredths of a hertz abeam come from sampling the compressed pulse on a fixed range grid. The time–bandwidth product of 360 is the compression ratio in azimuth (Chapter 6).
+The echo enters the beam at +49.9 Hz, passes through zero abeam and leaves at −49.9 Hz, within 0.01 Hz of the geometric `−(2/λ)ΔR/Δη` and within 0.3 % of `±v/D` (the first lit pulse is just inside the beam edge). The few hundredths of a hertz abeam come from sampling the compressed pulse on a fixed range grid. The time–bandwidth product of 360 is the compression ratio in azimuth ([Chapter 6](06-pulse-compression.md)).
 
 #### Exercises
 
@@ -699,7 +699,7 @@ A_min = 4 v lambda R tan(theta)/c = 2.044 m^2 -> with D = 10 m, height >= 0.204 
 a 10 m x 1 m antenna: elevation beam 0.0566 rad, ground swath 52.3 km, slant extent 20.4 km, needs PRF <= 7340 Hz (>= 1500 Hz)
 ```
 
-The bound is 2 m². A 10 m × 1 m antenna, five times larger, leaves a PRF window from 1500 to 7340 Hz. This is why spaceborne SAR antennas are large panels rather than small horns; the extra gain also helps the radar equation of Chapter 1, which from 850 km leaves the echoes weak.
+The bound is 2 m². A 10 m × 1 m antenna, five times larger, leaves a PRF window from 1500 to 7340 Hz. This is why spaceborne SAR antennas are large panels rather than small horns; the extra gain also helps the radar equation of [Chapter 1](01-radar-equation.md), which from 850 km leaves the echoes weak.
 
 #### Exercises
 
@@ -715,7 +715,7 @@ The bound is 2 m². A 10 m × 1 m antenna, five times larger, leaves a PRF windo
 
 <details><summary>Answer</summary>
 
-`PRF ≥ 2v/D`: 2000 Hz for the aircraft, allowing 74.948 km of unambiguous range, which is workable; 150,000 Hz for the satellite, allowing 0.999 km, impossible at 850 km. A 10 cm antenna also has little gain (Chapter 2), and 5 cm range resolution would need 3 GHz of bandwidth.
+`PRF ≥ 2v/D`: 2000 Hz for the aircraft, allowing 74.948 km of unambiguous range, which is workable; 150,000 Hz for the satellite, allowing 0.999 km, impossible at 850 km. A 10 cm antenna also has little gain ([Chapter 2](02-antennas-propagation.md)), and 5 cm range resolution would need 3 GHz of bandwidth.
 
 </details>
 
@@ -729,7 +729,7 @@ Steering keeps the target in view over an angle larger than `λ/D`, so the Doppl
 
 ## 12.4 Forming the Image: The Range–Doppler Algorithm
 
-This sub chapter shows how `sar_range_doppler_image` reaches the resolution of Sub chapter 12.3. The range–Doppler algorithm (Cumming and Wong 2005) has four steps: range compression, an FFT over slow time, range-cell-migration correction (RCMC), and the azimuth matched filter with an inverse FFT.
+This sub chapter shows how `sar_range_doppler_image` reaches the resolution of [§12.3](#123-synthetic-aperture-radar-resolution-from-motion). The range–Doppler algorithm (Cumming and Wong 2005) has four steps: range compression, an FFT over slow time, range-cell-migration correction (RCMC), and the azimuth matched filter with an inverse FFT.
 
 ### 12.4.1 Range Compression and Range Migration
 
@@ -748,7 +748,7 @@ raw += np.where(inside, amp * np.exp(1j * np.pi * k * dt ** 2
                                      - 4j * np.pi * rr[:, None] / lam), 0.0)
 ```
 
-No Doppler shift is put in by hand. It appears by itself, as the change of `−4πR/λ` from pulse to pulse, as in Chapter 8.
+No Doppler shift is put in by hand. It appears by itself, as the change of `−4πR/λ` from pulse to pulse, as in [Chapter 8](08-doppler-processing.md).
 
 **Example 12.24** (Simulated strip-map echoes). Three unit targets at different positions and ranges near 3 km, each exactly on a range sample:
 
@@ -761,7 +761,7 @@ raw data shape (1024, 512) (pulses, range samples)
   (-20.0,  3029.91)           109              835             727         104.00
 ```
 
-Each target is lit for about 720 pulses, centred on its own `x`; the nearer target for fewer and the farther for more, because `λR₀/D` grows with range, the mechanism of Section 12.3.3 visible in the raw data.
+Each target is lit for about 720 pulses, centred on its own `x`; the nearer target for fewer and the farther for more, because `λR₀/D` grows with range, the mechanism of [§12.3.3](#1233-the-smaller-antenna-paradox) visible in the raw data.
 
 #### Range Compression
 
@@ -776,11 +776,11 @@ sar_range_compress vs fft_correlate (first 300 lags): max difference below 1e-12
 range IRW 1.3297 m;  0.886 c/(2B) = 1.3281 m
 ```
 
-The peak equals the 240 samples of the pulse added in phase, the matched filter's gain of Chapter 5, at the target's range sample. The −3 dB impulse response width (IRW), from `impulse_response_width`, is `0.886 c/(2B)` to 0.1 %.
+The peak equals the 240 samples of the pulse added in phase, the matched filter's gain of [Chapter 5](05-matched-filter.md), at the target's range sample. The −3 dB impulse response width (IRW), from `impulse_response_width`, is `0.886 c/(2B)` to 0.1 %.
 
 #### Following the Migration Curve
 
-After range compression each echo is a narrow peak at `R(η)`, so over the pulses the peak traces the hyperbola of Section 12.3.2, moving by `L²/(8R₀)`, 5.39 m or 4.3 range samples, at the aperture edge. This *range migration* makes each target a shallow arc in the compressed data rather than a straight line.
+After range compression each echo is a narrow peak at `R(η)`, so over the pulses the peak traces the hyperbola of [§12.3.2](#1232-azimuth-compression), moving by `L²/(8R₀)`, 5.39 m or 4.3 range samples, at the aperture edge. This *range migration* makes each target a shallow arc in the compressed data rather than a straight line.
 
 **Example 12.26** (Following the migration curve). The program finds the peak of the compressed echo in several pulses, with sub-sample precision from FFT interpolation, and compares it with the geometry:
 
@@ -878,7 +878,7 @@ After RCMC, each range bin holds the azimuth spectrum of its targets. Stationary
 
     exp(i4πR₀(D(f_η) − 1)/λ),
 
-which leaves the constant phase `−4πR₀/λ`. An inverse FFT over slow time then compresses each target to a point. Expanding `D ≈ 1 − x²/2 − x⁴/8`, with `x = λf_η/(2v)`, the quadratic term gives the parabolic filter `−πf_η²/K_a` of the linear-FM model of Section 12.3.2. The quartic term is the error of the parabola: at the band edge it is `πR₀x⁴/(2λ)` with `x = λ/(2D)`.
+which leaves the constant phase `−4πR₀/λ`. An inverse FFT over slow time then compresses each target to a point. Expanding `D ≈ 1 − x²/2 − x⁴/8`, with `x = λf_η/(2v)`, the quadratic term gives the parabolic filter `−πf_η²/K_a` of the linear-FM model of [§12.3.2](#1232-azimuth-compression). The quartic term is the error of the parabola: at the band edge it is `πR₀x⁴/(2λ)` with `x = λ/(2D)`.
 
 **Example 12.29** (The azimuth matched filter: hyperbola and parabola). The program compares the exact filter phase with the parabola at the band edge:
 
@@ -947,7 +947,7 @@ Every target is at its own pixel. The azimuth widths, 0.886 to 0.888 m, are `0.8
 peak amplitude D = 4 m relative to D = 2 m: -6.03 dB; energy 359/721 pulses and width x 2: 10 log10(N_4 B_4/(N_2 B_2)) = -6.04 dB
 ```
 
-Doubling the antenna doubles the azimuth width. The peak falls by 6 dB: half as many pulses carry energy (−3 dB), spread over a response twice as wide (−3 dB). A real 4 m antenna has twice the gain on transmit and on receive, which the flat-beam model leaves out and which would restore the image SNR; only the resolution would suffer.
+Doubling the antenna doubles the azimuth width. The peak falls by 6 dB: half as many pulses carry energy (−3 dB), spread over a response twice as wide (−3 dB). A real 4 m antenna has twice the gain on transmit and on receive, which the flat-beam model leaves out and which would restore the image peak and, with the course's azimuth filter over the whole PRF band, its SNR (a processor that keeps only the Doppler band `2v/D` halves the noise for the 4 m antenna and ends 3 dB better); only the resolution would suffer.
 
 #### Skipping Range-Cell-Migration Correction
 
@@ -992,7 +992,7 @@ The migration `v²η²/(2R₀)` stays below half a cell, 0.75 m, for `|vη| < �
 - I. G. Cumming and F. H. Wong, *Digital Processing of Synthetic Aperture Radar Data: Algorithms and Implementation*, Artech House, 2005.
 - J. C. Curlander and R. N. McDonough, *Synthetic Aperture Radar: Systems and Signal Processing*, Wiley, 1991.
 - W. G. Carrara, R. S. Goodman and R. M. Majewski, *Spotlight Synthetic Aperture Radar: Signal Processing Algorithms*, Artech House, 1995.
-- A. Moreira, P. Prats-Iraola, M. Younis, G. Krieger, I. Hajnsek and K. P. Papathanassiou, "A tutorial on synthetic aperture radar", *IEEE Geoscience and Remote Sensing Magazine* 1, 6–43 (2013).
-- A. G. Stove, "Linear FMCW radar techniques", *IEE Proceedings F (Radar and Signal Processing)* 139, 343–350 (1992).
+- A. Moreira, P. Prats-Iraola, M. Younis, G. Krieger, I. Hajnsek and K. P. Papathanassiou, *A tutorial on synthetic aperture radar*, IEEE Geoscience and Remote Sensing Magazine, 2013.
+- A. G. Stove, *Linear FMCW radar techniques*, IEE Proceedings F (Radar and Signal Processing), 1992.
 - M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., McGraw-Hill, 2014.
 - M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.

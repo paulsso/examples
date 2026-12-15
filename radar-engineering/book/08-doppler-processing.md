@@ -162,7 +162,7 @@ and checks the relative difference against `β/(1 − β)`:
 ```text
 --- Example 8.2: First-order and exact two-way Doppler
 v (m/s)      2v/lambda (Hz)   exact f((c+v)/(c-v) - 1) (Hz)   relative difference
-     30         2001.3846                       2001.3848   1.0001e-07
+     30         2001.3846                       2001.3848   1.0007e-07
     300        20013.8457                      20013.8657   1.0007e-06
    7500       500346.1428                     500358.6604   2.5018e-05
 ```
@@ -235,7 +235,7 @@ f_d = 2001.38 Hz; within a 1 us pulse: 0.0020 cycles = 0.72 degrees
 Within the pulse the echo turns by 0.72°, and the matched filter does not
 notice. Between pulses at 20 kHz it turns by 36°, an easily measured
 angle. At 1 kHz it turns by 720.5°, and the radar sees only the last half
-degree, the subject of §8.1.3.
+degree, the subject of [§8.1.3](#813-slow-time-aliasing-and-blind-speeds).
 
 #### The Slow-Time Sequence
 
@@ -339,7 +339,7 @@ gate, and how many pulses is that at a 10 kHz PRF?
 
 Half a gate is 0.75 m, crossed in `0.75/300 = 2.5 ms`. At 10 kHz that is
 25 pulses. A finer gate shortens the usable CPI, and so worsens the Doppler
-resolution of §8.3.1: fine range resolution and fine Doppler resolution
+resolution of [§8.3.1](#831-the-doppler-filter-bank): fine range resolution and fine Doppler resolution
 compete when the targets are fast.
 
 </details>
@@ -414,7 +414,7 @@ speeds* are
     v_n = n λ·PRF/2,   n = 1, 2, …,
 
 the speeds at which the target moves an exact multiple of `λ/2` per pulse
-interval. A canceller built to reject stationary clutter (§8.2) rejects a
+interval. A canceller built to reject stationary clutter ([§8.2](#82-mti-cancellers)) rejects a
 target at a blind speed just as thoroughly.
 
 **Example 8.7** (Blind speeds). An X-band radar with a 1 kHz PRF, and an
@@ -436,7 +436,7 @@ folds to 1.385 Hz, a scatterer creeping along at 2 cm/s: to the radar the
 car is part of the landscape. The five samples at exactly 29.9792 m/s
 agree to `2×10⁻¹⁵`, the rounding level of double precision. At 2.8 GHz the
 blind speeds, 53.53 and 107.07 m/s, are just the speeds of aircraft on
-approach, which is why airport radars vary their PRF (§8.4).
+approach, which is why airport radars vary their PRF ([§8.4](#84-resolving-ambiguities-with-staggered-prfs)).
 
 #### The Range–Velocity Trade
 
@@ -530,7 +530,7 @@ To find its magnitude, factor out half the phase:
 
 so `|H(f)| = 2|sin(πf/PRF)|`. The response is zero at `f = 0`, as
 designed, and also at every multiple of the PRF: the blind speeds of
-§8.1.3 are exactly this filter's nulls. Between nulls the response rises to
+[§8.1.3](#813-slow-time-aliasing-and-blind-speeds) are exactly this filter's nulls. Between nulls the response rises to
 2, a gain of 6 dB in power, at `f = ±PRF/2`.
 
 The filter is a familiar one. In audio it is the feed-forward comb
@@ -870,20 +870,26 @@ them with the exact values.
 
 </details>
 
-**Exercise 8.10.** Evaluate `radar.mti_improvement_factor(3, 0.01, 1e3)`
+**Exercise 8.10.** The course's first version of `mti_improvement_factor`
+formed `wᵀRw` directly (`ch08.py` keeps it as
+`first_version_mti_improvement_factor`). Evaluate it for `(3, 0.01, 1e3)`
 and compare it with `PRF⁴/(8π⁴σ_f⁴)`. Explain the disagreement, and
 evaluate `wᵀRw` in a way that avoids it.
 
 <details><summary>Answer</summary>
 
-The module returns 159.55 dB against the formula's 171.08 dB. With
+The formula gives 171.08 dB; the first version misses it by more than
+3 dB, by digits that differ from machine to machine. With
 `a = 2π²σ_f²/PRF² ≈ 2×10⁻⁹`, the true `wᵀRw = 12a² ≈ 4.7×10⁻¹⁷` is
 smaller than the rounding error of the terms 6, `8ρ₁` and `2ρ₂`, about
 `6 × 1.1×10⁻¹⁶`: the subtraction cancels catastrophically (the
-computational-physics book, §1.2.1). Expanding the exponentials before
+computational-physics book, §1.2.1). The computed `wᵀRw` is a whole
+number of steps `2⁻⁵³ ≈ 1.1×10⁻¹⁶`, while the truth is 0.42 of a step,
+so the result is at least 3.76 dB off, or even zero or negative. Expanding the exponentials before
 subtracting gives the series
 `6 − 8e^{−a} + 2e^{−4a} = Σ_{k≥2} (−a)^k (2·4^k − 8)/k! = 12a² − 20a³ + …`,
-which has no cancellation and returns 171.08 dB. Real cancellers are
+which has no cancellation and returns 171.08 dB; `radar.py` now sums
+this series for narrow clutter. Real cancellers are
 limited far below this by equipment instability, but the lesson stands.
 
 </details>
@@ -944,7 +950,7 @@ noise power `σ² Σw²`, and the SNR gain `(Σw)²/Σw²`, which is less than `
 for any non-uniform `w` (Cauchy–Schwarz). For the periodic Hann taper
 `w_m = 0.5 − 0.5 cos(2πm/N)`, `Σw = N/2` and `Σw² = 3N/8`, so the gain is
 `2N/3`: a loss of `10 log₁₀(3/2) = 1.76 dB`, the price of the lower
-sidelobes of §8.3.2.
+sidelobes of [§8.3.2](#832-tapers-leakage-and-the-clutter-ridge).
 
 `range_doppler_map` applies the taper down every column of the cube,
 transforms along slow time, and shifts zero Doppler to the middle:
@@ -980,7 +986,7 @@ The bins are spaced `PRF/N` apart, which is also `1/(N/PRF) = 1/T_CPI`, the
 inverse of the coherent processing interval. That is no coincidence: an
 observation of length `T_CPI` resolves frequencies about `1/T_CPI` apart,
 the same rule that made a single 1 μs pulse useless for Doppler in
-§8.1.2. Converted to velocity, the bin is `λ·PRF/(2N)` wide. A finer
+[§8.1.2](#812-fast-time-and-slow-time). Converted to velocity, the bin is `λ·PRF/(2N)` wide. A finer
 velocity resolution needs a longer look, which range walk (Exercise 8.4),
 target acceleration and the antenna's scan all limit.
 
@@ -1185,7 +1191,7 @@ the ambiguity function of a train of `N` pulses at interval
 in delay, the range ambiguities, and at every multiple of `1/T_r = PRF` in
 Doppler, each `1/(N T_r)` wide. The range–Doppler map is the output of
 exactly that matched filter bank. Its Doppler spikes are the folding of
-§8.1.3 seen from the waveform's side, and the spike width
+[§8.1.3](#813-slow-time-aliasing-and-blind-speeds) seen from the waveform's side, and the spike width
 `1/(N T_r) = PRF/N` is the Doppler bin. The only thing that weights the
 distant spikes differently is the single pulse's Doppler response,
 `sinc(n·PRF·τ_p)` for the `n`-th spike and pulse length `τ_p`, very nearly
@@ -1241,13 +1247,13 @@ Change the PRF. A genuine −30 m/s target stays at −30 m/s at any PRF
 above twice its Doppler, while the folded 120 m/s target moves: at 8 kHz, for
 example, its 8005.5 Hz Doppler folds to +5.5 Hz instead of −1994.5 Hz.
 Comparing the apparent Dopplers at two or more PRFs is the subject of
-§8.4.
+[§8.4](#84-resolving-ambiguities-with-staggered-prfs).
 
 </details>
 
 ## 8.4 Resolving Ambiguities with Staggered PRFs
 
-One PRF cannot both see long ranges and measure fast targets, and §8.3.3
+One PRF cannot both see long ranges and measure fast targets, and [§8.3.3](#833-reading-a-rangedoppler-map)
 showed that no processing within a CPI can undo the folding. The remedy is
 to change the PRF. Each PRF folds a given Doppler differently, and the
 pattern across several PRFs pins down the true value, much as two clocks

@@ -32,7 +32,7 @@ A 1 μs pulse resolves 150 m. A 100 μs pulse resolves 15 km, which is useless f
 
 Think of shouting into a canyon. A long shout comes back loud, but two cliffs at slightly different distances return two long shouts that run into each other; a short clap separates them but may be too faint to hear. A transmitter is a voice of fixed loudness. Solid-state amplifiers deliver kilowatts, not megawatts, so energy must come from duration.
 
-**Example 6.1** (The energy–resolution dilemma). An S-band surveillance radar at 3 GHz has a 33 dBi antenna, a 3 dB noise figure and 4 dB of losses. It must see a 1 m² target at 100 km with the 13.2 dB that [§4.3.3](04-noise-detection.md#433-the-required-snr) found necessary for a 90 % probability of detection at a false-alarm probability of 10⁻⁶. The program evaluates `radar_equation_snr` with the matched noise bandwidth `1/τ`, checks it against the radar equation written out by hand, and solves for the peak power:
+**Example 6.1** (The energy–resolution dilemma). An S-band surveillance radar at 3 GHz has a 33 dBi antenna, a 3 dB noise figure and 4 dB of losses. It must see a 1 m² target at 100 km with the 13.2 dB (13.18 dB exactly, [§4.3.3](04-noise-detection.md#433-the-required-snr)) needed for a 90 % probability of detection at a false-alarm probability of 10⁻⁶. The program evaluates `radar_equation_snr` with the matched noise bandwidth `1/τ`, checks it against the radar equation written out by hand, and solves for the peak power:
 
 ```text
 --- Example 6.1: The energy-resolution dilemma
@@ -63,7 +63,7 @@ Energy is a property of the pulse's magnitude, `∫|s|² dt`; bandwidth is a pro
   ratio of widths 661.4; in range 8780.7 m against 13.28 m
 ```
 
-The two pulses have the same energy and so the same peak SNR, but their peaks differ in width by a factor of 661, `0.5858 BT/0.8859` with `BT = 1000`: 8.8 km against 13 m in range. Only the phase changed.
+The two pulses have the same energy and so the same peak SNR, but their peaks differ in width by a factor of 661, `0.5858 BT/0.8857` with `BT = 1000`: 8.8 km against 13 m in range. Only the phase changed.
 
 #### Exercises
 
@@ -89,7 +89,7 @@ This section writes down the chirp, reads its frequency from its phase and asks 
 
 #### Phase Is the Integral of Frequency
 
-A complex baseband signal `s(t)` stands for the real radio-frequency signal `Re{s(t) e^{i2πf_c t}}` on a carrier `f_c`. This book, like `radar.py`, uses the carrier `e^{+i2πf_c t}`. With this sign, a closing target, whose Doppler shift `f_D = 2v_r/λ` is positive (`v_r > 0` for a target approaching the radar), multiplies the echo by `e^{+i2πf_D t}`. A positive baseband frequency is a frequency above the carrier.
+A complex baseband signal `s(t)` stands for the real radio-frequency signal `√2 Re{s(t) e^{i2πf_c t}}` on a carrier `f_c`. This book, like `radar.py`, uses the carrier `e^{+i2πf_c t}`. With this sign, a closing target, whose Doppler shift `f_D = 2v_r/λ` is positive (`v_r > 0` for a target approaching the radar), multiplies the echo by `e^{+i2πf_D t}`. A positive baseband frequency is a frequency above the carrier.
 
 The linear-FM pulse is
 
@@ -124,7 +124,7 @@ B = 10 MHz, T = 100 us, k = B/T = 1e+11 Hz/s, fs = 40 MHz, 4000 samples
   largest phase step per sample 0.2499 pi rad
 ```
 
-The measured frequency is `kt` at every midpoint, to microhertz. The extremes are ±4.9975 MHz, not ±5 MHz, because the outermost midpoints lie half a sample inside the pulse. The largest phase step between samples is a quarter of π, at the band edges.
+The measured frequency is `kt` at every midpoint, to microhertz. The extremes are ±4.9975 MHz, not ±5 MHz, because the outermost midpoints lie one sample interval (25 ns) inside the pulse ends ±T/2. The largest phase step between samples is a quarter of π, at the band edges.
 
 #### Sampling a Chirp
 
@@ -157,7 +157,7 @@ The phase is `−πkt²`, so `f_i = −kt`, falling from `+B/2` to `−B/2`. It 
 
 <details><summary>Answer</summary>
 
-At the band edge `f = B/2`, the step is `2π(B/2)/f_s = πB/f_s`: π/4 = 0.7854 rad at `f_s = 4B` and π = 3.1416 rad at `f_s = B`, the limit itself. Example 6.3 measures `0.2499π`; the edge midpoint lies half a sample inside the band edge, a factor `1 − 1/N` with `N = 4000`.
+At the band edge `f = B/2`, the step is `2π(B/2)/f_s = πB/f_s`: π/4 = 0.7854 rad at `f_s = 4B` and π = 3.1416 rad at `f_s = B`, the limit itself. Example 6.3 measures `0.2499π`; the edge midpoint lies one sample inside the pulse end, a factor `1 − 2/N` with `N = 4000`.
 
 </details>
 
@@ -334,7 +334,7 @@ This section is about SNR: how much compression helps a weak echo, and how to co
 
 #### The Compression Gain
 
-[§5.1.2](05-matched-filter.md#512-the-cauchyschwarz-bound) proved, with the Cauchy–Schwarz inequality, that the matched filter's output SNR is `2E/N₀` for white noise of two-sided spectral density `N₀/2`, or `E/σ²` at complex baseband with noise power `σ²` per sample, whatever the pulse's shape. The chirp attains the bound like any other pulse. The sweep buys resolution, the duration buys energy, and the two purchases do not interfere. Two buckets of the same volume, one tall and narrow, one wide and shallow, hold the same water; pulse compression pours the long shallow pulse into a tall narrow spike without spilling.
+[§5.1.2](05-matched-filter.md#512-the-cauchyschwarz-bound) proved, with the Cauchy–Schwarz inequality, that the matched filter's output SNR is `2E/N₀` for white noise of two-sided spectral density `N₀/2`, or `E/σ²` at complex baseband with noise power `σ²` per sample, whatever the pulse's shape. The chirp attains the bound like any other pulse. The sweep buys resolution, the duration buys energy, and the two purchases do not interfere. Pulse compression pours the long shallow pulse into a tall narrow spike without spilling.
 
 The same fact looks different from the receiver's point of view. Before compression, the echo is spread over `T`, and in a bandwidth `B` the noise power is `N₀B`. At complex baseband sampled at `f_s = B`, each sample sees the echo's power `|a|²` against noise power `σ²`, an SNR of `|a|²/σ²` per sample. The pulse has `N = BT` such samples. The matched filter adds them coherently: their signal amplitudes add (`N|a|`), while their independent noises add in power (`Nσ²`). The output SNR is
 
@@ -342,7 +342,7 @@ The same fact looks different from the receiver's point of view. Before compress
 
 The factor `BT` is the *compression gain*. A chirp of `BT = 1000` lifts an echo by 30 dB. An echo that is invisible in every individual sample, buried 20 dB under the noise, emerges from the compressor 10 dB above it.
 
-This is the arithmetic of averaging `N` noisy measurements of one quantity, the coherent integration of [§4.4.1](04-noise-detection.md#441-coherent-integration) applied to the samples of one pulse; the matched filter undoes each sample's phase before adding, which is what makes the sum coherent.
+This is the arithmetic of averaging `N` noisy measurements of one quantity, the coherent integration of [§4.4.1](04-noise-detection.md#441-coherent-integration) applied to the samples of one pulse.
 
 **Example 6.9** (A target below the noise). The `BT = 1000` chirp is sampled at `f_s = B`, so that each sample is one resolution cell and `N = BT`. Its amplitude is 0.1 in noise of unit power per sample:
 
@@ -846,7 +846,7 @@ The measured phases are `πkτ²`, reduced modulo `2π`: 0.1131 rad at 0.6 μs, 
 
 <details><summary>Answer</summary>
 
-`B_beat = k · 2ΔR/c = 5 × 10¹¹ × 600/c = 1.0007 MHz`. The program dechirps an echo from 300 m and measures exactly this frequency. A matched filter for this 10 MHz chirp would need ten times the sample rate.
+`B_beat = k · 2ΔR/c = 5 × 10¹¹ × 600/c = 1.0007 MHz`. The program dechirps an echo from 300 m and measures exactly this frequency. With the reference at the near edge every beat is negative (0 to −1.0007 MHz), so a complex ADC at about 1 MHz needs an anti-aliasing filter centred on −0.5 MHz or a 0.5 MHz oscillator offset; behind a symmetric low-pass it must sample at 2 MHz. A matched filter for this 10 MHz chirp would need ten times the sample rate.
 
 </details>
 
@@ -862,7 +862,7 @@ The measured phases are `πkτ²`, reduced modulo `2π`: 0.1131 rad at 0.6 μs, 
 
 <details><summary>Answer</summary>
 
-The transmitted signal *is* the reference chirp, so the mixer output is the dechirped beat `−kτ`, a tone whose frequency is proportional to range: exactly stretch processing with the reference timed to zero range. The window is set by the ADC: beats up to its bandwidth `B_ADC` correspond to ranges up to `c B_ADC/(2k)`, and the anti-aliasing filter before the ADC rejects echoes from farther away. [Chapter 12](12-fmcw-sar.md) develops this radar.
+The transmitted signal *is* the reference chirp, so the mixer output is the dechirped beat, a tone at `−kτ` in this chapter's order `rx·tx*` (at `+kτ` in the `tx·rx*` order of [§12.1.1](12-fmcw-sar.md#1211-the-dechirped-signal)), whose frequency is proportional to range: exactly stretch processing with the reference timed to zero range. The window is set by the ADC: beats up to its bandwidth `B_ADC` correspond to ranges up to `c B_ADC/(2k)`, and the anti-aliasing filter before the ADC rejects echoes from farther away. [Chapter 12](12-fmcw-sar.md) develops this radar.
 
 </details>
 
@@ -877,4 +877,4 @@ The transmitted signal *is* the reference chirp, so the mixer output is the dech
 - W. J. Caputi, *Stretch: a time-transformation technique*, IEEE Transactions on Aerospace and Electronic Systems, 1971.
 - T. T. Taylor, *Design of line-source antennas for narrow beamwidth and low side lobes*, IRE Transactions on Antennas and Propagation, 1955.
 - F. J. Harris, *On the use of windows for harmonic analysis with the discrete Fourier transform*, Proceedings of the IEEE, 1978.
-- I. G. Cumming and F. H. Wong, *Digital Processing of Synthetic Aperture Radar Data*, Artech House, 2005.
+- I. G. Cumming and F. H. Wong, *Digital Processing of Synthetic Aperture Radar Data: Algorithms and Implementation*, Artech House, 2005.

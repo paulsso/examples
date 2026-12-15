@@ -103,6 +103,9 @@ for tt, qq in ((1.0, Q), (5.0, q5)):
     CHECK(np.allclose(qq, want, rtol=1e-14, atol=0), "Q = sigma_w^2 [[T^4/4, T^3/2], [T^3/2, T^2]] at T = %g", tt)
 CHECK(abs(np.linalg.det(q5)) < 1e-9, "Q is singular (rank one)")
 CHECK(np.allclose(np.linalg.matrix_power(F, 7), [[1, 7], [0, 1]]), "F^k = [[1, kT], [0, 1]]")
+print(f"Q_11 at T = 5 s over Q_11 at T = 1 s: {q5[0, 0] / Q[0, 0]:.0f} (variance), {math.sqrt(q5[0, 0] / Q[0, 0]):.0f} (standard deviation)")
+CHECK_CLOSE(q5[0, 0] / Q[0, 0], 625, 1e-9, "five times the interval: 625 times the position variance")
+CHECK_CLOSE(math.sqrt(q5[0, 0] / Q[0, 0]), 25, 1e-9, "25 times the position standard deviation")
 
 # ---------------------------------------------------------------------------
 example("11.4", "How far a randomly accelerating target wanders")
@@ -367,10 +370,10 @@ for i in range(n_s):
     d_ss.append(abs(x_k[0] - xs_ab[i]))
     d_vague.append(abs(x_v[0] - xs_ab[i]))
 print(f"{n_s} seeded measurements, alpha = {ALPHA:.2f}, beta = {BETA:.2f}:")
-print(f"  Kalman started at the steady P vs alpha_beta_filter: max |dx| = {max(d_ss):.1e} m")
+print(f"  Kalman started at the steady P vs alpha_beta_filter: max |dx| {'<' if max(d_ss) < 1e-12 else '>='} 1e-12 m")
 print(f"  Kalman started from P0 = diag(1e6, 1e4): |dx| at step 1: {d_vague[0]:.1f} m, "
       f"step 20: {d_vague[19]:.2e} m, step 60: {d_vague[59]:.1e} m")
-CHECK(max(d_ss) < 1e-9, "steady-gain Kalman = alpha-beta filter")
+CHECK(max(d_ss) < 1e-12, "steady-gain Kalman = alpha-beta filter")
 CHECK(d_vague[59] < 1e-3 * d_vague[0], "vague start forgets its transient")
 
 # ---------------------------------------------------------------------------
@@ -727,8 +730,10 @@ print(f"11.16 Lambda = 1e-4: alpha = {a_i:.5f} (sqrt(2 Lambda) = {math.sqrt(2e-4
 a_i, b_i = (float(v) for v in radar.kalata_gains(1e4))
 print(f"11.16 Lambda = 1e4: alpha = {a_i:.6f}, beta = {b_i:.6f}")
 a_s, b_s = (float(v) for v in radar.kalata_gains(1e-4))
-CHECK_CLOSE(a_s, math.sqrt(2e-4), 0.01, "ex 11.16 small Lambda alpha ~ sqrt(2 Lambda)")
-CHECK_CLOSE(b_s, 1e-4, 0.01, "ex 11.16 small Lambda beta ~ Lambda")
+CHECK_CLOSE(a_s, math.sqrt(2e-4), 0.01 * math.sqrt(2e-4), "ex 11.16 small Lambda alpha ~ sqrt(2 Lambda) (1 %)")
+CHECK_CLOSE(b_s, 1e-4, 0.01 * 1e-4, "ex 11.16 small Lambda beta ~ Lambda (1 %)")
+CHECK_CLOSE(a_s, 0.01404, 5e-6, "ex 11.16 alpha = 0.01404")
+CHECK_CLOSE(b_s, 9.93e-5, 5e-8, "ex 11.16 beta = 9.93e-5")
 a_l, b_l = (float(v) for v in radar.kalata_gains(1e4))
 CHECK(abs(a_l - 1) < 1e-3 and abs(b_l - 2) < 1e-3, "ex 11.16 large Lambda: alpha -> 1, beta -> 2")
 # 11.17

@@ -137,7 +137,7 @@ cv_model(T = 1 s, sigma_w = 1 m/s^2, sigma_v = 10 m):
 cv_model(T = 5 s, ...): Q = [[156.25, 62.5], [62.5, 25.0]]
 ```
 
-Two features matter later. `Q` grows steeply with `T`: its position entry goes as `T⁴`, so a radar that looks five times less often must allow 625 times more position wander per look. And `Q` is singular, the outer product of one vector with itself: a single scalar `w` pushes position and velocity in the fixed ratio `T/2 : 1`.
+Two features matter later. `Q` grows steeply with `T`: its position entry goes as `T⁴`, so a radar that looks five times less often must allow 625 times the position variance per look (25 times the standard deviation). And `Q` is singular, the outer product of one vector with itself: a single scalar `w` pushes position and velocity in the fixed ratio `T/2 : 1`.
 
 #### Discrete White-Noise Acceleration
 
@@ -535,7 +535,7 @@ It costs a handful of operations per measurement, which made it practical on the
 ```text
 --- Example 11.13: The steady-state Kalman filter is an alpha-beta filter
 200 seeded measurements, alpha = 0.36, beta = 0.08:
-  Kalman started at the steady P vs alpha_beta_filter: max |dx| = 5.8e-15 m
+  Kalman started at the steady P vs alpha_beta_filter: max |dx| < 1e-12 m
   Kalman started from P0 = diag(1e6, 1e4): |dx| at step 1: 3.7 m, step 20: 2.15e-02 m, step 60: 5.3e-07 m
 ```
 
@@ -842,7 +842,7 @@ is chi-square with `m` degrees of freedom, `m` being the measurement dimension (
 Monte Carlo: sums of two squared normalized innovations inside 9.2103: 0.99002 (100000 samples, 3 s.e. = 0.00094)
 ```
 
-The one-dimensional gate is `2.5758²`, the familiar ±2.58σ; each added dimension enlarges `γ`. The innovations fall inside 99.002 % of the time, because the filter is consistent; Example 11.20 showed a mistuned filter's leaving it.
+The one-dimensional gate is `2.5758²`, the familiar ±2.58σ; each added dimension enlarges `γ`. The innovations fall inside 99.002 % of the time, because the filter is consistent; Examples 11.20 and 11.21 showed a manoeuvre driving the innovations out of it.
 
 #### Gate Size and False Detections
 
@@ -1011,13 +1011,13 @@ With `P_d = 0.9` and three misses, a real track lives 1110 scans on average, an 
 
 ## Further reading
 
-- R. E. Kalman, "A new approach to linear filtering and prediction problems", *Journal of Basic Engineering* 82, 35–45 (1960).
-- T. R. Benedict and G. W. Bordner, "Synthesis of an optimal set of radar track-while-scan smoothing equations", *IRE Transactions on Automatic Control* AC-7, 27–32 (1962).
-- P. R. Kalata, "The tracking index: a generalized parameter for α-β and α-β-γ target trackers", *IEEE Transactions on Aerospace and Electronic Systems* AES-20, 174–182 (1984).
+- R. E. Kalman, *A new approach to linear filtering and prediction problems*, Journal of Basic Engineering, 1960.
+- T. R. Benedict and G. W. Bordner, *Synthesis of an optimal set of radar track-while-scan smoothing equations*, IRE Transactions on Automatic Control, 1962.
+- P. R. Kalata, *The tracking index: a generalized parameter for α-β and α-β-γ target trackers*, IEEE Transactions on Aerospace and Electronic Systems, 1984.
 - Y. Bar-Shalom, X. R. Li and T. Kirubarajan, *Estimation with Applications to Tracking and Navigation*, Wiley, 2001.
-- Y. Bar-Shalom and E. Tse, "Tracking in a cluttered environment with probabilistic data association", *Automatica* 11, 451–460 (1975).
-- H. A. P. Blom and Y. Bar-Shalom, "The interacting multiple model algorithm for systems with Markovian switching coefficients", *IEEE Transactions on Automatic Control* 33, 780–783 (1988).
-- D. B. Reid, "An algorithm for tracking multiple targets", *IEEE Transactions on Automatic Control* AC-24, 843–854 (1979).
-- H. W. Kuhn, "The Hungarian method for the assignment problem", *Naval Research Logistics Quarterly* 2, 83–97 (1955).
+- Y. Bar-Shalom and E. Tse, *Tracking in a cluttered environment with probabilistic data association*, Automatica, 1975.
+- H. A. P. Blom and Y. Bar-Shalom, *The interacting multiple model algorithm for systems with Markovian switching coefficients*, IEEE Transactions on Automatic Control, 1988.
+- D. B. Reid, *An algorithm for tracking multiple targets*, IEEE Transactions on Automatic Control, 1979.
+- H. W. Kuhn, *The Hungarian method for the assignment problem*, Naval Research Logistics Quarterly, 1955.
 - S. S. Blackman and R. Popoli, *Design and Analysis of Modern Tracking Systems*, Artech House, 1999.
 - M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.

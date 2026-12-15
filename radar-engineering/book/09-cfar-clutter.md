@@ -682,7 +682,7 @@ gate |X| > 4 median|X|  <=>  |X|^2 > 16 x (median of |X|^2): OS-CFAR, k = N/2, a
   N -> inf: exp(-16 ln 2) = 2^-16 = 1.5259e-05
 ```
 
-The audio gate takes its median over hundreds of thousands of bins, where the limit holds. As a local CFAR over 16 bins it would leak 80 times more: a 16-cell median is as noisy as a 16-cell mean, and the multiplier must grow to compensate (Exercise 9.20).
+The audio gate takes its median over hundreds of thousands of bins, where the limit holds. As a local CFAR over 16 bins it would leak 80 times more: a 16-cell median is noisier than a 16-cell mean (relative spread 0.36 against 0.25), and the multiplier must grow to compensate (Exercise 9.20).
 
 #### Exercises
 
@@ -752,7 +752,7 @@ beam 1.5 x 1.5 deg, 1 us pulse, R = 20 km: V_c = (pi/4) R^2 theta_az theta_el (c
     16.0       42.28     4.820e-08          1.92       5.951e-06        22.83
 ```
 
-At S band moderate rain (4 mm/h) gives −7.7 dBsm, below a 1 m² target; at X band the same rain gives +13.2 dBsm, 20.9 dB more, the factor `(10/3)⁴ = 123` of the `λ⁻⁴` law. Long-range surveillance radars therefore use S or L band, as do weather radars, which need the beam to cross storms with little attenuation. X band suits a SAR satellite or a marine radar, which accept the rain penalty for a small antenna and fine resolution. Rain moves with the wind, so unlike ground clutter it has a nonzero mean Doppler and a canceller with its null at zero does not remove it.
+At S band moderate rain (4 mm/h) gives −7.7 dBsm, below a 1 m² target; at X band the same rain gives +13.2 dBsm, 20.9 dB more, the factor `(10/3)⁴ = 123` of the `λ⁻⁴` law. Long-range surveillance radars therefore use S or L band; weather radars, which must see rain yet cross storms with little attenuation, use S band or C band. X band suits a SAR satellite or a marine radar, which accept the rain penalty for a small antenna and fine resolution. Rain moves with the wind, so unlike ground clutter it has a nonzero mean Doppler and a canceller with its null at zero does not remove it.
 
 #### More Power Does Not Help
 
@@ -776,7 +776,7 @@ S-band radar of Chapter 1: 1 MW, 40 dBi, 3 GHz, 1 MHz, F = 3 dB, L = 6 dB; sigma
 10 MW at 10 km: SNR 71.99 dB, SCR -25.94 dB (unchanged)
 ```
 
-Per doubling of range the SNR falls 12.04 dB, the CNR 9.03 dB and the SCR 3.01 dB. The target is far above the noise at every range and below the clutter at every range, and ten times the power changes only the SNR. The CNR of 88 dB at 10 km is what clutter suppression must remove, far beyond the cancellers of [§8.2.2](08-doppler-processing.md#822-moving-clutter-and-the-improvement-factor) (27 dB two-pulse and 51 dB three-pulse against a 0.15 m/s clutter spread). Real surveillance radars combine Doppler filtering, clutter maps, sensitivity–time control (lower gain at short range) and an upward-tilted beam, and run the CFAR on what is left. The model is simplified: the horizon and multipath ([§2.4.1](02-antennas-propagation.md#241-the-radar-horizon), [§2.4.2](02-antennas-propagation.md#242-multipath-lobing)) cut clutter off at long range, and `σ⁰` falls steeply at very low grazing angles.
+Per doubling of range the SNR falls 12.04 dB, the CNR 9.03 dB and the SCR 3.01 dB. The target is far above the noise at every range and below the clutter at every range, and ten times the power changes only the SNR. The CNR of 88 dB at 10 km is what clutter suppression must remove, far beyond the cancellers of [§8.2.2](08-doppler-processing.md#822-moving-clutter-and-the-improvement-factor) (at this radar's 3 GHz, a 0.15 m/s spread is `σ_f = 3.0` Hz, for which the two- and three-pulse cancellers give about 37.5 and 72 dB, Exercise 8.11). Real surveillance radars combine Doppler filtering, clutter maps, sensitivity–time control (lower gain at short range) and an upward-tilted beam, and run the CFAR on what is left. The model is simplified: the horizon and multipath ([§2.4.1](02-antennas-propagation.md#241-the-radar-horizon), [§2.4.2](02-antennas-propagation.md#242-multipath-lobing)) cut clutter off at long range, and `σ⁰` falls steeply at very low grazing angles.
 
 #### Exercises
 

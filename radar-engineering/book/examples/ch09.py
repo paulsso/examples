@@ -214,7 +214,8 @@ for s2 in (1.0, 100.0):
     pfix = np.mean(cells9[:, 0] > math.log(1e3))
     print(f"  noise power {s2:5.1f} ({db(s2):2.0f} dB): CA-CFAR P_fa = {pf:.3e}, fixed threshold P_fa = {pfix:.3e}")
     CHECK_CLOSE(pf, 1e-3, 3 * math.sqrt(1e-3 / nt9), "CA P_fa = 1e-3 at any noise power (3 s.e.)")
-    CHECK_CLOSE(pfix, math.exp(-math.log(1e3) / s2), 3 * math.sqrt(0.25 / nt9), "fixed: exp(-T/sigma^2) (3 s.e.)")
+    p_fix = math.exp(-math.log(1e3) / s2)
+    CHECK_CLOSE(pfix, p_fix, 3 * math.sqrt(p_fix * (1 - p_fix) / nt9), "fixed: exp(-T/sigma^2) (3 s.e.)")
 del cells9
 CHECK_CLOSE(A16, 16 * (10 ** (6 / 16) - 1), 1e-12, "alpha = 16(10^(6/16) - 1)")
 CHECK_CLOSE(float(radar.ca_cfar_pfa(A16, N)), PFA, 1e-15, "(1 + alpha/N)^-N = 1e-6")
@@ -404,6 +405,13 @@ mc = np.mean(np.exp(-16 * med8))
 CHECK_CLOSE(mc, float(radar.os_cfar_pfa(16.0, 16, 8)), 0.02 * mc, "N = 16: conditional Monte Carlo (2 %)")
 CHECK_CLOSE(float(radar.os_cfar_pfa(16.0, 1 << 20, 1 << 19)), 2 ** -16, 0.01 * 2 ** -16, "N = 2^20 -> 2^-16")
 CHECK_CLOSE(stats.expon.median(), math.log(2), 1e-15, "median of Exp(1) = ln 2")
+med_mean = sum(1 / (16 - i) for i in range(8))
+med_var = sum(1 / (16 - i) ** 2 for i in range(8))
+med_rel = math.sqrt(med_var) / med_mean
+print(f"relative spread of the 16-cell median (Renyi sums): {med_rel:.2f}; of the 16-cell mean: {1 / math.sqrt(16):.2f}")
+CHECK_CLOSE(med_rel, 0.36, 0.005, "16-cell median: relative spread 0.36")
+CHECK_CLOSE(med8.std() / med8.mean(), med_rel, 0.01, "Monte Carlo relative spread of the median")
+CHECK(med_rel > 0.25, "the median is noisier than the mean (0.25)")
 
 
 # ============================================================================
@@ -461,6 +469,13 @@ snr10 = float(radar.radar_equation_snr(10e6, 40, 3e9, 1.0, 10e3, 1e6, 3, 6))
 cnr10 = float(radar.radar_equation_snr(10e6, 40, 3e9, sc, 10e3, 1e6, 3, 6))
 print(f"10 MW at 10 km: SNR {db(snr10):.2f} dB, SCR {db(snr10 / cnr10):.2f} dB (unchanged)")
 CHECK_CLOSE(db(snr10 / cnr10), db(1 / sc), 1e-9, "10x power leaves the SCR unchanged")
+sig_f = 2 * 0.15 / (3e8 / 3e9)
+i2 = db(radar.mti_improvement_factor(2, sig_f, 1e3))
+i3 = db(radar.mti_improvement_factor(3, sig_f, 1e3))
+print(f"cancellers at 3 GHz, 1 kHz PRF: 0.15 m/s spread = sigma_f {sig_f:.1f} Hz; I_2 = {i2:.1f} dB, I_3 = {i3:.0f} dB")
+CHECK_CLOSE(sig_f, 3.0, 0.01, "0.15 m/s at 3 GHz is sigma_f = 3.0 Hz")
+CHECK_CLOSE(i2, 37.5, 0.05, "two-pulse canceller 37.5 dB")
+CHECK_CLOSE(i3, 72, 0.5, "three-pulse canceller about 72 dB")
 
 
 example("9.26", "Weibull clutter needs a higher threshold")

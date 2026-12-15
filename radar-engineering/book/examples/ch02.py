@@ -163,7 +163,7 @@ for n in (500, 2000):
     print(f"  n_points = {n:4d}: max |E - sinc u| over 0 <= u <= 5 = {errs[n]:.2e}"
           f"  (h^2 max(pi u |sin pi u|)/6 = {pred / n**2:.2e})")
 print(f"  error ratio {errs[500] / errs[2000]:.2f} for 4x the points (second order: 16)")
-CHECK_CLOSE(errs[2000], pred / 2000**2, 0.01, "midpoint error = h^2 pi u sin(pi u)/6")
+CHECK_CLOSE(errs[2000], pred / 2000**2, 0.01 * pred / 2000**2, "midpoint error = h^2 pi u sin(pi u)/6")
 CHECK_CLOSE(errs[500] / errs[2000], 16.0, 0.01, "midpoint rule is second order")
 CHECK(errs[2000] < 1e-6, "2000-point pattern equals sinc to 1e-6")
 

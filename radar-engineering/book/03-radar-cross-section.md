@@ -323,6 +323,11 @@ scattered amplitudes, up to sign, are the *Mie coefficients*
 
     a_n = j_n(x)/h_n(x),     b_n = [x j_n(x)]′/[x h_n(x)]′.
 
+Here `a_n` belongs to the magnetic (TE) multipoles and `b_n` to the
+electric (TM) ones, the labelling of the course module; Bohren and
+Huffman (1983) use the opposite labels. The backscatter sum and the total
+cross section are unchanged by the swap.
+
 The coefficients have a property worth seeing. Write `h_n = |h_n| e^{iφ}`;
 since `j_n` is the real part of `h_n`, `j_n = |h_n| cos φ` and
 
@@ -500,9 +505,8 @@ magnetic a quarter of that, together `(10/3)(ka)⁴ πa²`.
 
 The key result is `σ ∝ λ⁻⁴`: halve the frequency and a small object's
 echo falls by 12 dB. The same law makes the sky blue. Raindrops are
-dielectric, with no magnetic dipole and a factor `|K|²`,
-`K = (ε − 1)/(ε + 2)` (about 0.93 for water at microwave frequencies),
-but obey the same law, which is why weather radars use S- and C-band while
+dielectric, with no magnetic dipole and a factor `|K|²` (about 0.93 for
+water at microwave frequencies), with `K = (ε − 1)/(ε + 2)`, but obey the same law, which is why weather radars use S- and C-band while
 long-range L-band surveillance radars see through rain.
 
 **Example 3.9** (The Rayleigh law and its correction). The program checks
@@ -1156,9 +1160,9 @@ They remain the common language of detection requirements because they
 span the realistic range with closed-form results.
 
 **Example 3.21** (One dominant scatterer: chi-square with 4 degrees of
-freedom). A steady phasor of power `P_d` plus a circular Gaussian of
+freedom). A steady phasor of power `P_s` plus a circular Gaussian of
 power `P_r` has normalized variance `(2a + 1)/(a + 1)²` with
-`a = P_d/P_r`. Setting that to 1/2 gives `a = 1 + √2`. The program
+`a = P_s/P_r`. Setting that to 1/2 gives `a = 1 + √2`. The program
 simulates 400,000 draws of this Rice model and compares its exceedance
 probability, computed exactly with `radar.marcum_q`, with the chi-square-4
 and exponential laws:
@@ -1511,7 +1515,7 @@ independent looks cut the fluctuation loss from 7.96 dB to about 1 dB.
   Metallösungen*, Annalen der Physik, 1908.
 - W. J. Wiscombe, *Improved Mie Scattering Algorithms*, Applied Optics,
   1980.
-- P. Swerling, *Probability of Detection for Fluctuating Targets*, IRE
+- P. Swerling, *Probability of detection for fluctuating targets*, IRE
   Transactions on Information Theory, 1960.
-- J. I. Marcum, *A Statistical Theory of Target Detection by Pulsed
-  Radar*, IRE Transactions on Information Theory, 1960.
+- J. I. Marcum, *A statistical theory of target detection by pulsed
+  radar*, IRE Transactions on Information Theory, 1960.
