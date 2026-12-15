@@ -838,17 +838,21 @@ def chapter_4():
             e[..., 0] /= math.sqrt(1 - rho * rho)                  # start in the stationary law
             return signal.lfilter([math.sqrt(1 - rho * rho)], [1, -rho], e, axis=-1)
 
-        def ref_integrated_autocorr_time(x, c=6.0):
+        def tau_and_window(x, c=6.0):
+            # tau_int(W) = 1/2 + sum_{t=1}^{W} rho(t), summed to the smallest W >= c tau_int(W) (Madras and Sokal)
             x = np.asarray(x, float) - np.mean(x)
             n = len(x)
             f = np.fft.rfft(x, 2 * n)
             acf = np.fft.irfft(f * np.conj(f))[:n] / (x @ x)
-            tau = 0.5 + np.cumsum(acf[1:])                         # tau(W) = 1/2 + sum_{t=1}^{W} rho(t)
-            w = int(np.argmax(np.arange(1, n) >= c * tau)) + 1     # smallest W >= c tau(W) (Sokal)
+            tau = 0.5 + np.cumsum(acf[1:])
+            w = int(np.argmax(np.arange(1, n) >= c * tau)) + 1
             return float(tau[w - 1]), w
 
-        def ref_effective_sample_size(x, c=6.0):
-            return len(x) / (2 * ref_integrated_autocorr_time(x, c)[0])
+        def ref_integrated_autocorr_time(x):
+            return tau_and_window(x)[0]
+
+        def ref_effective_sample_size(x):
+            return len(x) / (2 * ref_integrated_autocorr_time(x))     # ESS = N/(2 tau_int)
 
         T = math.log(1e6)
         noise_power = RefExponential(1.0)
@@ -973,7 +977,8 @@ def chapter_4():
         tau_exact = (1 + rho) / (2 * (1 - rho))
         rng = np.random.default_rng(407)
         chain = ref_ar1_chain(rho, 100_000, rng)
-        tau_hat, w = ref_integrated_autocorr_time(chain)
+        tau_hat, w = tau_and_window(chain)
+        check_close("integrated_autocorr_time(x) returns the windowed tau_int", ref_integrated_autocorr_time(chain), tau_hat, 0.0)
         se_tau = tau_exact * math.sqrt(2 * (2 * w + 1) / len(chain))
         ess = ref_effective_sample_size(chain)
         print(f"  one chain of {len(chain)}: tau_int = {tau_hat:.2f} +- {se_tau:.2f} (window W = {w}; exact (1+rho)/(2(1-rho))"
@@ -1039,6 +1044,7 @@ def chapter_4():
         tau99 = (1 + 0.99) / (2 * (1 - 0.99))
         print(f"  4. rho = 0.99: tau_int = {tau99:.1f}; s.e. 0.01 on the mean needs n = 2 tau / 1e-4 = {2 * tau99 / 1e-4:.4g}")
         check_close("4. tau_int(0.99) vs 1/2 + sum rho^t", tau99, 0.5 + sum(0.99 ** t for t in range(1, 5000)), 1e-9)
+
 
 def chapter_5():
         from scipy import integrate, optimize, special, stats

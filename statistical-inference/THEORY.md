@@ -963,9 +963,13 @@ proposal almost as well as the exact optimization does.
     Var(f̄) = (σ_f²/N) [1 + 2 Σ_{t=1}^{N−1} (1 − t/N) ρ(t)] → 2τ_int σ_f²/N,
     τ_int = ½ + Σ_{t≥1} ρ(t),     ESS = N/(2τ_int).
 
-`τ_int` is estimated by summing the empirical `ρ(t)` up to the smallest
-window `W ≥ 6τ_int(W)` (Madras and Sokal 1988), as for the lattice fields of
-[quantum-field-dynamics, Chapter 12](../quantum-field-dynamics/THEORY.md#chapter-12--lattice-field-theory).
+This is the convention of the whole course, the same as in
+[quantum-field-dynamics, Chapter 12](../quantum-field-dynamics/THEORY.md#chapter-12--lattice-field-theory),
+and [§10](#chapter-10--bayesian-inference) uses it for Metropolis–Hastings:
+`integrated_autocorr_time(x)` returns `τ_int`, and
+`effective_sample_size(x)` returns `N/(2τ_int)`. The estimate sums the
+empirical `ρ(t)` up to the smallest window `W ≥ 6τ_int(W)` (Madras and Sokal
+1988).
 The exactly solvable case is the AR(1) chain `x_{t+1} = ρx_t + √(1 − ρ²) ε_t`.
 It is the Metropolis–Hastings chain with the proposal of the same form
 (preconditioned Crank–Nicolson), which for an `N(0, 1)` target accepts every
@@ -1105,6 +1109,7 @@ Finally the correlated chain, and the clutter dwell:
 
 ```text
 --- 4.6 Markov-chain correlation: AR(1) chain, rho = 0.9 (seeds 407, 408)
+  [PASS] integrated_autocorr_time(x) returns the windowed tau_int: got 9.907989048, expected 9.907989048 (tol 0)
   one chain of 100000: tau_int = 9.91 +- 0.47 (window W = 60; exact (1+rho)/(2(1-rho)) = 9.50), ESS = 5046
   [PASS] tau_int (3 s.e., Sokal: tau sqrt(2(2W+1)/n)): got 9.90799, expected 9.5 (tol 1.4)
   [PASS] ESS = n/(2 tau_int) vs exact n/19 (3 s.e., propagated from tau_int): got 5046.43, expected 5263.16 (tol 7.8e+02)
@@ -1181,8 +1186,9 @@ T = math.log(1e6)
 assert abs(sk.optimal_is_scale(T) - 14.3336) < 1e-4
 p, se = sk.importance_sampling_pfa(T, 10_000, np.random.default_rng(4), scale=sk.optimal_is_scale(T))
 assert abs(p - 1e-6) < 0.2e-6 and 0.03e-6 < se < 0.06e-6
-tau, w = sk.integrated_autocorr_time(sk.ar1_chain(0.9, 100_000, np.random.default_rng(5)))
-assert abs(tau - 9.5) < 1.5 and w >= 6 * tau
+x = sk.ar1_chain(0.9, 100_000, np.random.default_rng(5))
+tau = sk.integrated_autocorr_time(x)
+assert abs(tau - 9.5) < 1.5 and abs(sk.effective_sample_size(x) - len(x) / (2 * tau)) < 1e-9
 ```
 
 ---
