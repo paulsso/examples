@@ -744,13 +744,859 @@ def chapter_3():
     check_close("ex4: 1/(2 f(0) sqrt N) with f(0) = 1/pi", s_med, 1 / (2 * (1 / math.pi) * math.sqrt(1000)), 1e-15)
 
 def chapter_4():
-    print("--- 4 (to be written)")
+        from scipy import integrate, optimize, signal, stats
+
+        # Reference implementations of the statkit functions this chapter uses.
+        # They subclass the module's abstract base classes; once statkit has its
+        # own versions, the chapter checks those against these.
+        class RefExponential(course.Distribution):
+            """Exponential law with the given mean: the square-law noise power."""
+            def __init__(self, mean=1.0):
+                self.mu = float(mean)
+            def pdf(self, x):
+                x = np.asarray(x, float)
+                return np.where(x >= 0, np.exp(-np.maximum(x, 0) / self.mu) / self.mu, 0.0)
+            def cdf(self, x):
+                return -np.expm1(-np.maximum(np.asarray(x, float), 0) / self.mu)
+            def sf(self, x):
+                return np.exp(-np.maximum(np.asarray(x, float), 0) / self.mu)
+            def ppf(self, u):
+                return -self.mu * np.log1p(-np.asarray(u, float))
+            def sample(self, rng, n):
+                return self.ppf(rng.random(n))          # inverse transform
+            def mean(self):
+                return self.mu
+            def var(self):
+                return self.mu ** 2
+
+        class RefRayleigh(course.Distribution):
+            """Rayleigh envelope with per-quadrature standard deviation sigma."""
+            def __init__(self, sigma):
+                self.s = float(sigma)
+            def pdf(self, a):
+                a = np.maximum(np.asarray(a, float), 0)
+                return a / self.s ** 2 * np.exp(-a * a / (2 * self.s ** 2))
+            def cdf(self, a):
+                return -np.expm1(-np.maximum(np.asarray(a, float), 0) ** 2 / (2 * self.s ** 2))
+            def ppf(self, u):
+                return self.s * np.sqrt(-2 * np.log1p(-np.asarray(u, float)))
+            def sample(self, rng, n):
+                return self.ppf(rng.random(n))
+            def mean(self):
+                return self.s * math.sqrt(math.pi / 2)
+            def var(self):
+                return (4 - math.pi) / 2 * self.s ** 2
+
+        class RefBornOutcomes(course.Distribution):
+            """The +1/-1 outcome of measuring a qubit with Bloch vector r along n (as in Chapter 1)."""
+            def __init__(self, bloch, axis):
+                n_ = np.asarray(axis, float)
+                self.p = 0.5 * (1 + float(np.dot(bloch, n_ / np.linalg.norm(n_))))
+            def pdf(self, x):
+                x = np.asarray(x, float)
+                return np.where(x == 1, self.p, np.where(x == -1, 1 - self.p, 0.0))
+            def cdf(self, x):
+                x = np.asarray(x, float)
+                return np.where(x < -1, 0.0, np.where(x < 1, 1 - self.p, 1.0))
+            def sample(self, rng, n):                     # discrete inverse transform: up when U < p
+                return np.where(rng.random(n) < self.p, 1, -1)
+            def mean(self):
+                return 2 * self.p - 1
+            def var(self):
+                return 1 - (2 * self.p - 1) ** 2
+
+        def ref_inverse_transform(ppf, rng, n):
+            return ppf(rng.random(n))
+
+        def ref_box_muller(rng, n, sigma=1.0):
+            u1, u2 = rng.random(n), rng.random(n)
+            r = sigma * np.sqrt(-2 * np.log1p(-u1))
+            return r * np.cos(2 * np.pi * u2), r * np.sin(2 * np.pi * u2)
+
+        def ref_rejection_sample(pdf, propose, proposal_pdf, m, rng, n_proposals):
+            y = propose(rng, n_proposals)
+            keep = rng.random(n_proposals) * m * proposal_pdf(y) < pdf(y)
+            return y[keep], float(np.mean(keep))
+
+        def ref_optimal_is_scale(threshold):
+            # minimizes the second moment s e^{-(2-1/s)T}/(2-1/s): T l^2 - 2(T+1) l + 2 = 0 with l = 1/s
+            return threshold / ((threshold + 1) - math.sqrt(threshold ** 2 + 1))
+
+        def ref_importance_sampling_pfa(threshold, n_samples, rng, scale):
+            x = ref_inverse_transform(RefExponential(scale).ppf, rng, n_samples)   # a receiver `scale` times noisier
+            w = np.where(x > threshold, scale * np.exp(-x * (1 - 1 / scale)), 0.0)   # p(x)/q(x) on hits
+            return float(w.mean()), float(w.std(ddof=1) / math.sqrt(n_samples))
+
+        def is_moment(k, s, t):
+            # E_q[(w 1{x>t})^k] = s^(k-1) e^{-(k-(k-1)/s) t} / (k - (k-1)/s), finite for s > (k-1)/k
+            a = k - (k - 1) / s
+            return s ** (k - 1) * math.exp(-a * t) / a
+
+        def ref_ar1_chain(rho, n, rng, n_chains=None):
+            shape = (n,) if n_chains is None else (n_chains, n)
+            e = rng.standard_normal(shape)
+            e[..., 0] /= math.sqrt(1 - rho * rho)                  # start in the stationary law
+            return signal.lfilter([math.sqrt(1 - rho * rho)], [1, -rho], e, axis=-1)
+
+        def ref_integrated_autocorr_time(x, c=6.0):
+            x = np.asarray(x, float) - np.mean(x)
+            n = len(x)
+            f = np.fft.rfft(x, 2 * n)
+            acf = np.fft.irfft(f * np.conj(f))[:n] / (x @ x)
+            tau = 0.5 + np.cumsum(acf[1:])                         # tau(W) = 1/2 + sum_{t=1}^{W} rho(t)
+            w = int(np.argmax(np.arange(1, n) >= c * tau)) + 1     # smallest W >= c tau(W) (Sokal)
+            return float(tau[w - 1]), w
+
+        def ref_effective_sample_size(x, c=6.0):
+            return len(x) / (2 * ref_integrated_autocorr_time(x, c)[0])
+
+        T = math.log(1e6)
+        noise_power = RefExponential(1.0)
+
+        print("--- 4.1 inverse transform: noise power, envelope and Born outcomes (seeds 401, 402)")
+        rng = np.random.default_rng(401)
+        n = 100_000
+        u = rng.random(n)
+        pw, env = noise_power.ppf(u), RefRayleigh(1 / math.sqrt(2)).ppf(u)     # one set of uniforms for both
+        print(f"  {n} uniforms -> power -ln(1-U): mean {pw.mean():.4f}, var {pw.var(ddof=1):.4f};"
+              f" envelope sqrt(-ln(1-U)): mean {env.mean():.4f}")
+        check_close("power mean = 1 (3 standard errors 1/sqrt(n))", pw.mean(), 1.0, 3 / math.sqrt(n), 6)
+        check_close("power variance = 1 (3 s.e., Var s^2 = (mu4 - 1)/n = 8/n)", pw.var(ddof=1), 1.0,
+                    3 * math.sqrt(8 / n), 6)
+        check_close("envelope mean = sqrt(pi)/2 (3 s.e.)", env.mean(), math.sqrt(math.pi) / 2,
+                    3 * math.sqrt((4 - math.pi) / 4 / n), 6)
+        check("envelope = sqrt(power) from the same uniforms, to 1e-12",
+              np.max(np.abs(env - np.sqrt(pw))) < 1e-12)
+        rng = np.random.default_rng(402)
+        shots = 1000
+        print(f"  Born outcomes, {shots} shots per basis, Bloch vector (sin 60°, 0, cos 60°):")
+        r_bloch = [math.sin(math.pi / 3), 0.0, math.cos(math.pi / 3)]
+        for axis, vec, p_up in (("z", [0, 0, 1], 0.75), ("x", [1, 0, 0], (1 + math.sqrt(3) / 2) / 2), ("y", [0, 1, 0], 0.5)):
+            born = RefBornOutcomes(r_bloch, vec)
+            k_up = int(np.sum(born.sample(rng, shots) == 1))
+            se = math.sqrt(p_up * (1 - p_up) / shots)
+            print(f"    {axis}: p_up = {born.p:.7f}, {k_up} up, fraction {k_up / shots:.3f} +- {se:.4f}")
+            check_close(f"{axis}: Born p_up = (1 + r.n)/2", born.p, p_up, 1e-15)
+            check_close(f"{axis}: up fraction = p_up (3 binomial s.e.)", k_up / shots, p_up, 3 * se, 6)
+        print("--- 4.2 Box-Muller: complex receiver noise, sigma^2 = 1/2 per quadrature (seed 403)")
+        rng = np.random.default_rng(403)
+        i_, q_ = ref_box_muller(rng, n, sigma=1 / math.sqrt(2))
+        p_bm = i_ ** 2 + q_ ** 2
+        d_ks = stats.kstest(p_bm, noise_power.cdf).statistic
+        eps = math.sqrt(math.log(2 / 1e-3) / (2 * n))
+        print(f"  var I {i_.var():.4f}, var Q {q_.var():.4f}, corr(I, Q) {np.corrcoef(i_, q_)[0, 1]:+.4f},"
+              f" mean |z|^2 {p_bm.mean():.4f}")
+        print(f"  KS distance of |z|^2 from Exp(1): {d_ks:.4f} (DKW radius at 99.9 %: {eps:.4f})")
+        check_close("var I = 1/2 (3 s.e. = 3 sqrt(2 sigma^4/n))", i_.var(), 0.5, 3 * math.sqrt(2 * 0.25 / n), 6)
+        check_close("var Q = 1/2 (3 s.e.)", q_.var(), 0.5, 3 * math.sqrt(2 * 0.25 / n), 6)
+        check_close("corr(I, Q) = 0 (3 s.e. = 3/sqrt(n))", np.corrcoef(i_, q_)[0, 1], 0.0, 3 / math.sqrt(n), 6)
+        check("KS distance of |z|^2 from Exp(1) inside the DKW 99.9 % radius", d_ks < eps)
+        rng = np.random.default_rng(403)
+        u1 = rng.random(n)
+        check("|z|^2 = -ln(1 - U1) exactly: Box-Muller's radius is the inverse-transform power",
+              np.max(np.abs(p_bm - noise_power.ppf(u1)) / p_bm) < 1e-12)
+
+        print("--- 4.3 rejection sampling of |psi_1|^2 = 2 sin^2(pi x) in the infinite well, L = 1 (seed 404)")
+        rng = np.random.default_rng(404)
+        born_density = lambda x: 2 * np.sin(np.pi * x) ** 2
+        n_prop = 200_000
+        xs, acc = ref_rejection_sample(born_density, lambda r, m: r.random(m), lambda x: np.ones_like(x),
+                                       2.0, rng, n_prop)
+        mom = [integrate.quad(lambda x, k=k: x ** k * born_density(x), 0, 1, epsabs=1e-14)[0] for k in range(5)]
+        x2_exact = 1 / 3 - 1 / (2 * math.pi ** 2)
+        var_exact = 1 / 12 - 1 / (2 * math.pi ** 2)
+        mu4c = integrate.quad(lambda x: (x - 0.5) ** 4 * born_density(x), 0, 1, epsabs=1e-14)[0]
+        na = len(xs)
+        print(f"  {n_prop} uniform proposals, envelope M = 2: accepted {na}, acceptance {acc:.4f}")
+        print(f"  <x> = {xs.mean():.4f}, <x^2> = {np.mean(xs ** 2):.5f} (exact {x2_exact:.5f}),"
+              f" Delta x = {xs.std(ddof=1):.4f} (exact {math.sqrt(var_exact):.4f})")
+        check_close("acceptance = 1/M = 1/2 (3 s.e.)", acc, 0.5, 3 * math.sqrt(0.25 / n_prop), 6)
+        check_close("<x> = 1/2 (3 s.e.)", xs.mean(), 0.5, 3 * math.sqrt(var_exact / na), 6)
+        check_close("<x^2> = 1/3 - 1/(2 pi^2) (3 s.e. from the exact 4th moment)", np.mean(xs ** 2), x2_exact,
+                    3 * math.sqrt((mom[4] - mom[2] ** 2) / na), 6)
+        check_close("closed form <x^2> vs quadrature of x^2 |psi|^2", x2_exact, mom[2], 1e-13, 8)
+        check_close("(Delta x)^2 = 1/12 - 1/(2 pi^2) (3 s.e. from the exact central 4th moment)",
+                    xs.var(ddof=1), var_exact, 3 * math.sqrt((mu4c - var_exact ** 2) / na), 6)
+
+        print("--- 4.4 naive Monte Carlo of P_fa = 1e-6 at T = ln 1e6 (seed 405)")
+        rng = np.random.default_rng(405)
+        n_mc, runs = 1_000_000, 20
+        hits = [int(np.count_nonzero(ref_inverse_transform(noise_power.ppf, rng, n_mc) > T)) for _ in range(runs)]
+        p0 = (1 - 1e-6) ** n_mc
+        n_needed = (1 - 1e-6) / (1e-6 * 0.1 ** 2)
+        print(f"  T = {T:.4f}; {runs} runs of {n_mc} noise samples, threshold crossings: {' '.join(map(str, hits))}")
+        print(f"  runs with no crossing: {hits.count(0)} of {runs} (P = (1 - 1e-6)^1e6 = {p0:.4f});"
+              f" estimates range {min(hits) / n_mc:.0e} .. {max(hits) / n_mc:.0e}")
+        print(f"  trials for 10 % relative error: (1 - p)/(p 0.1^2) = {n_needed:.4g}")
+        check_close("total crossings in 2e7 trials = 20 (3 Poisson s.e.)", sum(hits), 20.0, 3 * math.sqrt(20), 6)
+        check_close("P(no crossing in 1e6) = (1 - p)^N vs e^-1", p0, math.exp(-1), 1e-6)
+        check_close("zero-crossing runs: 20 e^-1 = 7.4 (3 binomial s.e.)", hits.count(0), runs * p0,
+                    3 * math.sqrt(runs * p0 * (1 - p0)), 6)
+        check_close("N for 10 % relative error = 1e8 (1 - p)", n_needed, 1e8 * (1 - 1e-6), 1e-6)
+
+        print("--- 4.5 importance sampling by variance scaling: Exp(mean s) proposals (seed 406)")
+        s_opt = ref_optimal_is_scale(T)
+        # second method: root of d/dl log m2 = T - 1/l + 1/(2 - l), l = 1/s
+        s_num = 1 / optimize.brentq(lambda l: T - 1 / l + 1 / (2 - l), 1e-3, 1.0, xtol=1e-15)
+        rel_var = is_moment(2, s_opt, T) / 1e-12 - 1
+        vrf = 1e-6 * (1 - 1e-6) / (is_moment(2, s_opt, T) - 1e-12)
+        print(f"  optimal scale s* = {s_opt:.4f} (root of d log m2/ds = 0: {s_num:.4f}); relative variance per sample"
+              f" {rel_var:.3f}; variance reduction vs naive {vrf:.4g}")
+        check_close("s* from the quadratic vs root of the derivative of log m2", s_opt, s_num, 1e-9)
+        check_close("second moment by quadrature at s*", is_moment(2, s_opt, T),
+                    integrate.quad(lambda x: math.exp(-2 * x) / (math.exp(-x / s_opt) / s_opt), T, np.inf,
+                                   epsabs=0, epsrel=1e-12)[0], 1e-21, 8)
+        n_is = 10_000
+        print(f"     s    rel. s.e. (closed form, N = {n_is})    estimate +- s.e. (one run)")
+        for s in (1.0, 2.0, 5.0, T, s_opt, 50.0, 200.0):
+            m2 = is_moment(2, s, T)
+            se_cf = math.sqrt((m2 - 1e-12) / n_is)
+            est, se = ref_importance_sampling_pfa(T, n_is, rng, s)
+            print(f"  {s:7.2f}   {se_cf / 1e-6:10.5f}                         {est:.3e} +- {se:.1e}")
+            check_close(f"s = {s:.2f}: estimate = 1e-6 (3 closed-form s.e.)", est, 1e-6, 3 * se_cf, 6)
+            if s == s_opt:
+                m2_hat = (se ** 2 * n_is) * (n_is - 1) / n_is + est ** 2
+                se_m2 = math.sqrt((is_moment(4, s, T) - m2 ** 2) / n_is)
+                check_close("s*: sample second moment of the weights (3 s.e. from the 4th moment)", m2_hat, m2,
+                            3 * se_m2, 6)
+                check_close("s*: relative s.e. = sqrt(rel. var / N)", se_cf / 1e-6, math.sqrt(rel_var / n_is), 1e-6)
+        rv_t = is_moment(2, T, T) / 1e-12 - 1
+        print(f"  Chernoff tilt of Chapter 3 (theta = 1 - 1/T, i.e. s = T): relative variance {rv_t:.3f} vs {rel_var:.3f} at s*")
+        check_close("s = T: relative variance by quadrature", rv_t,
+                    integrate.quad(lambda x: math.exp(-2 * x) * T * math.exp(x / T), T, np.inf, epsabs=0, epsrel=1e-12)[0]
+                    / 1e-12 - 1, 1e-6, 8)
+        check("s* beats the Chernoff tilt, by less than 1 %", rel_var < rv_t < 1.01 * rel_var)
+        check_close("trials at s* for 10 % relative error = rel. var / 0.01", rel_var / 0.01, 1846.9, 0.1)
+
+        print("--- 4.6 Markov-chain correlation: AR(1) chain, rho = 0.9 (seeds 407, 408)")
+        rho = 0.9
+        tau_exact = (1 + rho) / (2 * (1 - rho))
+        rng = np.random.default_rng(407)
+        chain = ref_ar1_chain(rho, 100_000, rng)
+        tau_hat, w = ref_integrated_autocorr_time(chain)
+        se_tau = tau_exact * math.sqrt(2 * (2 * w + 1) / len(chain))
+        ess = ref_effective_sample_size(chain)
+        print(f"  one chain of {len(chain)}: tau_int = {tau_hat:.2f} +- {se_tau:.2f} (window W = {w}; exact (1+rho)/(2(1-rho))"
+              f" = {tau_exact:.2f}), ESS = {ess:.0f}")
+        check_close("tau_int (3 s.e., Sokal: tau sqrt(2(2W+1)/n))", tau_hat, tau_exact, 3 * se_tau, 6)
+        check_close("ESS = n/(2 tau_int) vs exact n/19 (3 s.e., propagated from tau_int)", ess, len(chain) / (2 * tau_exact),
+                    3 * (len(chain) / (2 * tau_exact)) * se_tau / tau_exact, 6)
+        n_c, r_c = 1000, 400
+        means = ref_ar1_chain(rho, n_c, rng, n_chains=r_c).mean(axis=1)
+        k = np.arange(1, n_c)
+        var_exact = (1 + 2 * np.sum((1 - k / n_c) * rho ** k)) / n_c
+        var_obs = means.var(ddof=1)
+        print(f"  {r_c} chains of {n_c}: sd of the chain means {math.sqrt(var_obs):.4f};"
+              f" exact {math.sqrt(var_exact):.4f}; naive 1/sqrt(n) {1 / math.sqrt(n_c):.4f}"
+              f" (ratio {math.sqrt(var_exact * n_c):.3f})")
+        check_close("variance of chain means vs exact finite-n sum (3 s.e. = 3 sqrt(2/(R-1)) var)", var_obs,
+                    var_exact, 3 * var_exact * math.sqrt(2 / (r_c - 1)), 6)
+        closed = 1 + 2 * (rho / (1 - rho) - rho * (1 - rho ** n_c) / (n_c * (1 - rho) ** 2))
+        check_close("n var(mean) = 2 tau_int - 2 rho (1 - rho^n)/(n (1 - rho)^2), summed in closed form",
+                    var_exact * n_c, closed, 1e-11)
+        check_close("sd ratio vs its n -> infinity limit sqrt(2 tau_int) = sqrt(19) (1/n correction)",
+                    math.sqrt(var_exact * n_c), math.sqrt(2 * tau_exact), 0.03)
+        # 32 pulses of clutter with a Gaussian Doppler spectrum: sigma_f = 10 Hz at PRF 1 kHz
+        n_p, sig_f, prf = 32, 10.0, 1000.0
+        lag = np.arange(n_p)
+        rho_c = np.exp(-2 * np.pi ** 2 * sig_f ** 2 * lag ** 2 / prf ** 2)
+        ess_c = n_p / (1 + 2 * np.sum((1 - lag[1:] / n_p) * rho_c[1:] ** 2))
+        cov = rho_c[np.abs(lag[:, None] - lag[None, :])]
+        ev, vec = np.linalg.eigh(cov)
+        root = vec * np.sqrt(np.clip(ev, 0, None))
+        rng = np.random.default_rng(408)
+        dwells = 20_000
+        z = (rng.standard_normal((dwells, n_p)) + 1j * rng.standard_normal((dwells, n_p))) / math.sqrt(2)
+        pmean = np.mean(np.abs(z @ root.T) ** 2, axis=1)
+        v_hat = pmean.var(ddof=1)
+        se_v = math.sqrt(np.mean((pmean - pmean.mean()) ** 4) - v_hat ** 2) / math.sqrt(dwells)
+        print(f"  clutter, 32 pulses: pulse-to-pulse correlation {rho_c[1]:.4f}; ESS of the mean power"
+              f" {ess_c:.2f}; Monte Carlo 1/var {1 / v_hat:.2f} ({dwells} dwells)")
+        tau_c = 1 / (2 * np.pi * sig_f)
+        print(f"  dwell length {n_p / prf * 1e3:.0f} ms; correlation time 1/(2 pi sigma_f) = {tau_c * 1e3:.1f} ms"
+              f" (rho(t) = exp(-t^2/(2 tau_c^2)))")
+        check_close("rho(1 PRI) = exp(-(1 ms)^2/(2 tau_c^2))", rho_c[1], math.exp(-(1 / prf) ** 2 / (2 * tau_c ** 2)), 1e-15)
+        check_close("var of the dwell's mean power = 1/ESS: Monte Carlo (3 s.e.)", v_hat, 1 / ess_c, 3 * se_v, 6)
+        check_close("ESS = N^2 / sum_ij |rho_ij|^2 (quadratic form)", ess_c, n_p ** 2 / np.sum(cov ** 2), 1e-10)
+
+        exercise_answers()
+        up3 = -math.log(0.05) / 1e6
+        print(f"  1. no crossing in 1e6 trials: 95 % upper limit -ln(0.05)/N = {up3:.4e}")
+        check_close("1. (1 - p_up)^N = 0.05 solved exactly", up3, 1 - 0.05 ** (1e-6), 1e-11)
+        m_cauchy = math.sqrt(2 * math.pi / math.e)
+        m_num = -optimize.minimize_scalar(lambda x: -stats.norm.pdf(x) / stats.cauchy.pdf(x), bounds=(0, 3),
+                                          method="bounded", options={"xatol": 1e-12}).fun
+        print(f"  2. normal from Cauchy proposals: M = sqrt(2 pi/e) = {m_cauchy:.4f}, acceptance {1 / m_cauchy:.4f}")
+        check_close("2. M vs numerical max of phi/Cauchy (attained at x = 1)", m_cauchy, m_num, 1e-9, 8)
+        rng = np.random.default_rng(409)
+        ys, acc2 = ref_rejection_sample(stats.norm.pdf, lambda r, m: r.standard_cauchy(m), stats.cauchy.pdf,
+                                        m_cauchy, rng, 100_000)
+        check_close("2. Monte Carlo acceptance (3 s.e.)", acc2, 1 / m_cauchy,
+                    3 * math.sqrt((1 / m_cauchy) * (1 - 1 / m_cauchy) / 100_000), 6)
+        print(f"  3. 10 % error at P_fa = 1e-6: s* needs {math.ceil(rel_var / 0.01)} samples, naive {n_needed:.4g};"
+              f" ratio {n_needed / (rel_var / 0.01):.3g}")
+        check_close("3. ratio of sample sizes = variance reduction factor", n_needed / (rel_var / 0.01), vrf, 1e-6 * vrf)
+        tau99 = (1 + 0.99) / (2 * (1 - 0.99))
+        print(f"  4. rho = 0.99: tau_int = {tau99:.1f}; s.e. 0.01 on the mean needs n = 2 tau / 1e-4 = {2 * tau99 / 1e-4:.4g}")
+        check_close("4. tau_int(0.99) vs 1/2 + sum rho^t", tau99, 0.5 + sum(0.99 ** t for t in range(1, 5000)), 1e-9)
 
 def chapter_5():
-    print("--- 5 (to be written)")
+        from scipy import integrate, optimize, special, stats
+
+        # Reference implementations of the statkit functions this chapter uses.
+        def ref_ecdf(x):
+            xs = np.sort(np.asarray(x, float))
+            return xs, np.arange(1, len(xs) + 1) / len(xs)
+
+        def ref_ks_statistic(x, cdf):
+            xs, f_hi = ref_ecdf(x)
+            f = cdf(xs)
+            return float(max(np.max(f_hi - f), np.max(f - (f_hi - 1 / len(xs)))))
+
+        def ref_dkw_epsilon(n, level=0.95):
+            return math.sqrt(math.log(2 / (1 - level)) / (2 * n))      # Massart (1990) constant
+
+        def ref_mad(x):
+            x = np.asarray(x, float)
+            return float(np.median(np.abs(x - np.median(x))))
+
+        def ref_fano_factor(counts):
+            counts = np.asarray(counts, float)
+            return float(counts.var(ddof=1) / counts.mean())
+
+        def ref_exp_order_stat_mean(k, n):
+            # Renyi: X_(k) = sum_{i=1}^{k} E_i/(n - i + 1) for unit exponentials
+            return float(sum(1 / (n - i) for i in range(k)))
+
+        def ref_order_stat_pdf(x, k, n, pdf, cdf):
+            f, big_f = pdf(x), cdf(x)
+            return (math.exp(special.gammaln(n + 1) - special.gammaln(k) - special.gammaln(n - k + 1))
+                    * big_f ** (k - 1) * (1 - big_f) ** (n - k) * f)
+
+        class RefOSCFAR(course.Test):
+            """OS-CFAR as a ratio test: statistic = x_CUT / x_(k) of the reference cells."""
+            def __init__(self, n_ref=16, k=12):
+                self.n, self.k = n_ref, k
+            def pfa(self, alpha):
+                return float(np.prod([(self.n - i) / (self.n - i + alpha) for i in range(self.k)]))
+            def statistic(self, data):
+                cut, ref = data
+                return float(cut / np.sort(ref)[self.k - 1])
+            def threshold(self, p_fa):
+                return optimize.brentq(lambda a: math.log(self.pfa(a)) - math.log(p_fa), 1e-9, 1e9, xtol=1e-13)
+
+        def ref_silverman_bandwidth(x):
+            return 1.06 * float(np.std(x, ddof=1)) * len(x) ** (-0.2)
+
+        def ref_kde(x, grid, h):
+            u = (np.asarray(grid, float)[:, None] - np.asarray(x, float)[None, :]) / h
+            return np.exp(-0.5 * u * u).sum(axis=1) / (len(x) * h * math.sqrt(2 * math.pi))
+
+        def order_stat_mean_with_interferer(k, n_clean, mean_i):
+            # E X_(k) = int_0^inf P(X_(k) > t) dt, with n_clean unit exponentials and one exponential of mean mean_i
+            def surv(t):
+                f, g = -math.expm1(-t), -math.expm1(-t / mean_i)
+                return (1 - g) * stats.binom.cdf(k - 1, n_clean, f) + g * stats.binom.cdf(k - 2, n_clean, f)
+            return integrate.quad(surv, 0, np.inf, limit=200, epsabs=1e-12)[0]
+
+        n = 1000
+        T = math.log(1e6)
+
+        print("--- 5.1 location and scale of the noise power, n = 1000 (seeds 501, 502)")
+        rng = np.random.default_rng(501)
+        x = rng.exponential(1.0, n)
+        med, mad = float(np.median(x)), ref_mad(x)
+        mad_exact = math.asinh(0.5)
+        reps = np.random.default_rng(502).exponential(1.0, (2000, n))
+        reps_mad = np.median(np.abs(reps - np.median(reps, axis=1, keepdims=True)), axis=1)
+        print(f"  mean {x.mean():.4f}, variance {x.var(ddof=1):.4f}, median {med:.4f} (ln 2 = {math.log(2):.4f}),"
+              f" MAD {mad:.4f} (asinh(1/2) = {mad_exact:.4f})")
+        print(f"  s.e.: mean 1/sqrt(n) = {1 / math.sqrt(n):.4f}; median 1/(2 f(ln 2) sqrt(n)) = {1 / math.sqrt(n):.4f};"
+              f" MAD {reps_mad.std(ddof=1):.4f} (2000 replicate samples)")
+        check_close("mean = 1 (3 s.e.)", x.mean(), 1.0, 3 / math.sqrt(n), 6)
+        check_close("variance = 1 (3 s.e., sqrt((mu4 - 1)/n) = sqrt(8/n))", x.var(ddof=1), 1.0, 3 * math.sqrt(8 / n), 6)
+        check_close("median = ln 2 (3 s.e., 1/(2 f(m) sqrt n) with f(ln 2) = 1/2)", med, math.log(2), 3 / math.sqrt(n), 6)
+        print(f"  Gaussian MAD consistency factor 1/Phi^-1(3/4) = {1 / stats.norm.ppf(0.75):.4f}")
+        check_close("1/Phi^-1(3/4): MAD of N(0,1) by root of Phi(d) - Phi(-d) = 1/2", 1 / stats.norm.ppf(0.75),
+                    1 / optimize.brentq(lambda d: stats.norm.cdf(d) - stats.norm.cdf(-d) - 0.5, 0.1, 2, xtol=1e-14), 1e-12)
+        check_close("MAD = asinh(1/2) (3 replicate s.e.)", mad, mad_exact, 3 * reps_mad.std(ddof=1), 6)
+        check_close("asinh(1/2) solves F(ln2 + d) - F(ln2 - d) = 1/2", mad_exact,
+                    optimize.brentq(lambda d: math.exp(-(math.log(2) - d)) - math.exp(-(math.log(2) + d)) - 0.5, 0, 0.69),
+                    1e-12)
+
+        print("--- 5.2 one 25 dB interferer in a 16-cell reference window (seed 503)")
+        big = 10 ** 2.5                                  # interferer mean power 1 + 316.2 (Swerling 1 plus noise)
+        w = np.random.default_rng(503).exponential(1.0, (100_000, 16))
+        w_int = w.copy()
+        w_int[:, 0] *= 1 + big
+        ws, wis = np.sort(w, axis=1), np.sort(w_int, axis=1)
+        rows = [
+            ("mean", lambda s: s.mean(axis=1), 1.0, 1 + big / 16),
+            ("median", lambda s: 0.5 * (s[:, 7] + s[:, 8]),
+             0.5 * (ref_exp_order_stat_mean(8, 16) + ref_exp_order_stat_mean(9, 16)),
+             0.5 * (order_stat_mean_with_interferer(8, 15, 1 + big) + order_stat_mean_with_interferer(9, 15, 1 + big))),
+            ("x_(12)", lambda s: s[:, 11], ref_exp_order_stat_mean(12, 16), order_stat_mean_with_interferer(12, 15, 1 + big)),
+        ]
+        print("  estimator   E[clean]  E[with interferer]  ratio   Monte Carlo (1e5 windows)")
+        for name, est, e0, e1 in rows:
+            m0, m1 = float(est(ws).mean()), float(est(wis).mean())
+            s0, s1 = est(ws).std(ddof=1) / math.sqrt(len(w)), est(wis).std(ddof=1) / math.sqrt(len(w))
+            print(f"  {name:9s}  {e0:8.4f}  {e1:12.4f}       {e1 / e0:6.3f}   {m0:.4f} / {m1:.4f}")
+            check_close(f"{name}: clean window, Monte Carlo vs exact (3 s.e.)", m0, e0, 3 * s0, 6)
+            check_close(f"{name}: with interferer, Monte Carlo vs exact (3 s.e.)", m1, e1, 3 * s1, 6)
+        rise_db = 10 * math.log10(rows[0][3])
+        print(f"  CA-CFAR threshold (alpha x mean) rises by {rise_db:.2f} dB with the interferer")
+        check_close("rise = 10 log10(1 + 10^2.5/16)", rise_db, 10 * math.log10(1 + 10 ** 2.5 / 16), 1e-12)
+        check_close("median, exact with interferer vs strong-interferer limit (order stats of 15 cells)",
+                    rows[1][3], 0.5 * (ref_exp_order_stat_mean(8, 15) + ref_exp_order_stat_mean(9, 15)), 2e-3, 8)
+
+        print("--- 5.3 photon counts: Fano factor of coherent and thermal light, mean 4, 1000 windows (seed 504)")
+        rng = np.random.default_rng(504)
+        mu = 4.0
+        coh = rng.poisson(mu, n)
+        th = rng.geometric(1 / (1 + mu), n) - 1           # Bose-Einstein: P(k) = mu^k/(1 + mu)^(k+1)
+        k2, k3, k4 = mu * (1 + mu), mu * (1 + mu) * (1 + 2 * mu), mu * (1 + mu) * (1 + 6 * mu + 6 * mu * mu)
+        kk = np.arange(2000)
+        pmf = stats.nbinom.pmf(kk, 1, 1 / (1 + mu))
+        mu4_sum = float(np.sum((kk - mu) ** 4 * pmf))
+
+        def fano_var(m, s2, m3, m4):                       # delta method for s^2/xbar, per observation
+            return (m4 - s2 * s2 - 2 * (s2 / m) * m3 + (s2 / m) ** 2 * s2) / (m * m)
+        se_coh = math.sqrt(fano_var(mu, mu, mu, mu + 3 * mu * mu) / n)
+        se_th = math.sqrt(fano_var(mu, k2, k3, k4 + 3 * k2 * k2) / n)
+        f_coh, f_th = ref_fano_factor(coh), ref_fano_factor(th)
+        print(f"  coherent: mean {coh.mean():.3f}, var {coh.var(ddof=1):.3f}, Fano {f_coh:.3f} +- {se_coh:.4f} (exact 1)")
+        print(f"  thermal:  mean {th.mean():.3f}, var {th.var(ddof=1):.3f}, Fano {f_th:.3f} +- {se_th:.4f}"
+              f" (exact 1 + mu = 5); mu4 = {k4 + 3 * k2 * k2:.0f}")
+        print(f"  thermal/coherent s.e. ratio sqrt(120/2) = {se_th / se_coh:.3f}")
+        check_close("s.e. ratio = sqrt(60)", se_th / se_coh, math.sqrt(60), 1e-12)
+        check_close("coherent Fano = 1 (3 s.e.)", f_coh, 1.0, 3 * se_coh, 6)
+        check_close("thermal Fano = 5 (3 s.e.)", f_th, 5.0, 3 * se_th, 6)
+        check_close("Poisson: delta-method s.e. of the Fano factor = sqrt(2/n)", se_coh, math.sqrt(2 / n), 1e-12)
+        check_close("thermal mu4 from cumulants vs direct sum over the pmf", k4 + 3 * k2 * k2, mu4_sum, 1e-6)
+        check_close("thermal: n Var(F) = 120", se_th ** 2 * n, 120.0, 1e-9)
+
+        print("--- 5.4 the empirical distribution function and the DKW band (seeds 501, 505, 506)")
+        eps = ref_dkw_epsilon(n, 0.95)
+        d_n = ref_ks_statistic(x, lambda t: -np.expm1(-t))
+        cov_exact = stats.kstwo.cdf(eps, n)
+        reps = np.sort(np.random.default_rng(505).exponential(1.0, (2000, n)), axis=1)
+        fx = -np.expm1(-reps)
+        i = np.arange(1, n + 1)
+        d_reps = np.maximum(np.max(i / n - fx, axis=1), np.max(fx - (i - 1) / n, axis=1))
+        cov_mc = float(np.mean(d_reps <= eps))
+        print(f"  n = {n}: DKW 95 % half-width eps = {eps:.6f}; noise sample KS distance D = {d_n:.4f}")
+        print(f"  coverage of the band: exact (Kolmogorov, finite n) {cov_exact:.4f}, Monte Carlo {cov_mc:.4f} (2000 samples)")
+        check_close("D_n vs scipy.stats.kstest", d_n, stats.kstest(x, "expon").statistic, 1e-12)
+        check("noise sample: D_n < eps (Exp(1) inside the band)", d_n < eps)
+        check("DKW band is conservative: exact coverage >= 0.95", cov_exact >= 0.95)
+        check_close("Monte Carlo coverage vs exact (3 binomial s.e.)", cov_mc, cov_exact,
+                    3 * math.sqrt(cov_exact * (1 - cov_exact) / 2000), 6)
+        # a contaminated background: 1 % of cells carry clutter 10 dB above the noise
+        mix_cdf = lambda t: 1 - 0.99 * np.exp(-t) - 0.01 * np.exp(-t / 10)
+        x_star = math.log(10) / 0.9
+        sup_exact = 0.01 * (math.exp(-x_star / 10) - math.exp(-x_star))
+        grid = np.linspace(0, 50, 500_001)
+        sup_grid = float(np.max(np.abs(mix_cdf(grid) + np.expm1(-grid))))
+        rng = np.random.default_rng(506)
+        y = np.where(rng.random(n) < 0.01, 10.0, 1.0) * rng.exponential(1.0, n)
+        d_mix = ref_ks_statistic(y, lambda t: -np.expm1(-t))
+        pfa_mix = 0.99e-6 + 0.01 * math.exp(-T / 10)
+        print(f"  1 % clutter 10 dB up: sup |F_mix - F_exp| = {sup_exact:.6f} at x = {x_star:.4f}; sample D = {d_mix:.4f} < eps;"
+              f" KS p-value {stats.kstest(y, 'expon').pvalue:.2f}")
+        print(f"  but P(X > ln 1e6) = {pfa_mix:.4e}, {pfa_mix / 1e-6:.0f} times the design 1e-6;"
+              f" a band of half-width 1e-7 needs n = {math.log(40) / (2 * 1e-14):.3g}")
+        check_close("sup distance: closed form vs grid search", sup_exact, sup_grid, 1e-9)
+        check("contaminated sample passes the KS test at 5 % (D < eps)", d_mix < eps)
+        check_close("contaminated P_fa = 0.99e-6 + 0.01 e^{-T/10} vs 1 - F_mix(T)", pfa_mix, 1 - mix_cdf(T), 1e-15)
+
+        print("--- 5.5 order statistics and OS-CFAR, k = 12 of N = 16 (seed 503 windows)")
+        os_cfar = RefOSCFAR(16, 12)
+        alpha = os_cfar.threshold(1e-6)
+        e12 = ref_exp_order_stat_mean(12, 16)
+        e12_quad = integrate.quad(lambda t: t * ref_order_stat_pdf(t, 12, 16, lambda s: np.exp(-s),
+                                                                   lambda s: -np.expm1(-s)), 0, np.inf, epsabs=1e-13)[0]
+        mgf = integrate.quad(lambda t: np.exp(-alpha * t) * ref_order_stat_pdf(t, 12, 16, lambda s: np.exp(-s),
+                                                                             lambda s: -np.expm1(-s)), 0, np.inf,
+                             epsabs=1e-17, epsrel=1e-12)[0]
+        u12 = -np.expm1(-ws[:, 11])
+        print(f"  E x_(12) = H_16 - H_4 = {e12:.6f}; alpha(P_fa = 1e-6) = {alpha:.4f} = {10 * math.log10(alpha):.2f} dB;"
+              f" mean threshold alpha E x_(12) = {alpha * e12:.2f} (CA-CFAR: 21.94)")
+        print(f"  F(x_(12)) ~ Beta(12, 5): mean {u12.mean():.4f} (12/17 = {12 / 17:.4f})")
+        alpha_ca = 16 * (1e-6 ** (-1 / 16) - 1)
+        check_close("CA-CFAR alpha = N(P_fa^(-1/N) - 1) gives (1 + alpha/N)^(-N) = 1e-6", (1 + alpha_ca / 16) ** -16, 1e-6, 1e-18)
+        check_close("CA-CFAR alpha = 21.94 (radar-engineering Ch 9)", alpha_ca, 21.942, 5e-4)
+        check_close("E x_(12): Renyi sum vs integral of the order-statistic density", e12, e12_quad, 1e-10, 8)
+        check_close("P_fa = E exp(-alpha x_(12)): product formula vs integral", mgf, 1e-6, 1e-15)
+        check_close("alpha agrees with radar-engineering Ch 9 (20.9542)", alpha, 20.9542, 5e-5)
+        check_close("F(x_(12)) Beta(12, 5) mean (3 s.e.)", u12.mean(), 12 / 17,
+                    3 * math.sqrt(12 * 5 / (17 ** 2 * 18) / len(u12)), 6)
+        # the 16-cell median: exact finite-n mean and variance by the Renyi representation
+        med16 = 0.5 * (ws[:, 7] + ws[:, 8])
+        m_med = ref_exp_order_stat_mean(8, 16) + 1 / 16
+        v_med = sum(1 / j ** 2 for j in range(9, 17)) + 1 / 256
+        eff16 = (1 / 16) / (v_med / m_med ** 2)
+
+        print("--- 5.6 kernel density estimate of the noise power (seed 501 sample)")
+        h = ref_silverman_bandwidth(x)
+        c_opt = optimize.minimize_scalar(lambda c: 1 / (2 * math.sqrt(math.pi) * c)
+                                         + c ** 4 / 4 * integrate.quad(lambda t: (stats.norm.pdf(t) * (t * t - 1)) ** 2,
+                                                                       -np.inf, np.inf)[0],
+                                         bounds=(0.1, 3), method="bounded", options={"xatol": 1e-12}).x
+        mean_kde = lambda t: math.exp(h * h / 2 - t) * stats.norm.cdf(t / h - h)
+        fhat = ref_kde(x, [0.0, 1.0], h)
+        ek2 = integrate.quad(lambda t: (stats.norm.pdf(t / h) / h) ** 2 * math.exp(-t), 0, np.inf)[0]
+        se0 = math.sqrt((ek2 - mean_kde(0.0) ** 2) / n)
+        print(f"  Silverman h = 1.06 s n^(-1/5) = {h:.4f}; AMISE optimum for Gaussian data c n^(-1/5), c = {c_opt:.4f}"
+              f" ((4/3)^(1/5) = {(4 / 3) ** 0.2:.4f})")
+        print(f"  f(0) = 1: KDE {fhat[0]:.4f}, expected e^(h^2/2) Q(h) = {mean_kde(0.0):.4f}; reflected 2 f_hat(0) = {2 * fhat[0]:.4f}")
+        print(f"  f(1) = {math.exp(-1):.4f}: KDE {fhat[1]:.4f}, expected {mean_kde(1.0):.4f}")
+        check_close("Gaussian-reference AMISE constant (4/3)^(1/5) vs numerical minimum", c_opt, (4 / 3) ** 0.2, 1e-6, 8)
+        check_close("E f_hat(0) closed form vs quadrature of the kernel against e^-x", mean_kde(0.0),
+                    integrate.quad(lambda t: stats.norm.pdf(t / h) / h * math.exp(-t), 0, np.inf)[0], 1e-10, 8)
+        check_close("KDE at the boundary x = 0 vs its expectation (3 s.e.)", fhat[0], mean_kde(0.0), 3 * se0, 6)
+        check_close("KDE at x = 1 vs its expectation (3 s.e., var ~ f R(K)/(n h))", fhat[1], mean_kde(1.0),
+                    3 * math.sqrt(math.exp(-1) / (2 * math.sqrt(math.pi)) / (n * h)), 6)
+
+        exercise_answers()
+        print(f"  1. robust noise power: sigma^2 = median/ln 2 = MAD/asinh(1/2) = MAD/{mad_exact:.4f}")
+        check_close("1. asinh(1/2) = ln((1 + sqrt 5)/2)", mad_exact, math.log((1 + math.sqrt(5)) / 2), 1e-15)
+        print(f"  2. 16-cell median: E = {m_med:.4f}, Var = {v_med:.5f}; efficiency vs the mean {eff16:.3f}"
+              f" (large n: (ln 2)^2 = {math.log(2) ** 2:.3f})")
+        check_close("2. E median (Renyi) vs Monte Carlo over 1e5 windows (3 s.e.)", med16.mean(), m_med,
+                    3 * math.sqrt(v_med / len(med16)), 6)
+        se_v = math.sqrt(np.mean((med16 - med16.mean()) ** 4) - med16.var() ** 2) / math.sqrt(len(med16))
+        check_close("2. Var median (Renyi) vs Monte Carlo (3 s.e., from the sample 4th moment)", med16.var(ddof=1),
+                    v_med, 3 * se_v, 6)
+        n_dkw = math.ceil(math.log(2 / 0.05) / (2 * 0.01 ** 2))
+        print(f"  3. DKW half-width 0.01 at 95 %: n = {n_dkw}")
+        check("3. eps(n) <= 0.01 < eps(n - 1)", ref_dkw_epsilon(n_dkw) <= 0.01 < ref_dkw_epsilon(n_dkw - 1))
+        print(f"  4. thermal Fano factor to +-0.1 (one s.e.): n = 120/0.01 = {120 / 0.01:.0f} windows")
+        check_close("4. 120/0.1^2", 120 / 0.1 ** 2, 12000.0, 1e-9)
 
 def chapter_6():
-    print("--- 6 (to be written)")
+        from scipy import integrate, optimize, special, stats
+
+        # Reference implementations of the statkit estimators this chapter uses.
+        class RefRayleighMLE(course.Estimator):
+            """sigma_hat = sqrt(sum a^2 / 2n): the MLE of the Rayleigh scale."""
+            def fit(self, a):
+                return np.sqrt(np.mean(np.asarray(a, float) ** 2, axis=-1) / 2)
+            def fisher(self, sigma, n):
+                return 4 * n / sigma ** 2
+
+        class RefRayleighMoM(course.Estimator):
+            """sigma_hat = mean(a) sqrt(2/pi): matches the first moment."""
+            def fit(self, a):
+                return np.mean(np.asarray(a, float), axis=-1) * math.sqrt(2 / math.pi)
+
+        class RefWeibullMLE(course.Estimator):
+            """(shape c, scale b) by the profile likelihood equation in c."""
+            def fit(self, x):
+                x = np.asarray(x, float)
+                lx = np.log(x)
+                def g(c):
+                    xc = x ** c
+                    return (xc @ lx) / xc.sum() - 1 / c - lx.mean()
+                c = optimize.brentq(g, 0.05, 50, xtol=1e-12)
+                return c, float(np.mean(x ** c) ** (1 / c))
+            def fisher(self, theta, n):
+                c, b = theta
+                g1 = 1 - np.euler_gamma                     # psi(2) = 1 - gamma
+                return n * np.array([[((g1) ** 2 + math.pi ** 2 / 6) / c ** 2, -g1 / b],
+                                     [-g1 / b, (c / b) ** 2]])
+
+        def weibull_moment_ratio(c):
+            return math.exp(special.gammaln(1 + 2 / c) - 2 * special.gammaln(1 + 1 / c))
+
+        class RefWeibullMoM(course.Estimator):
+            """shape from E[x^2]/E[x]^2 = Gamma(1 + 2/c)/Gamma(1 + 1/c)^2, then scale from the mean."""
+            def fit(self, x):
+                x = np.asarray(x, float)
+                ratio = np.mean(x * x) / np.mean(x) ** 2
+                c = optimize.brentq(lambda c: weibull_moment_ratio(c) - ratio, 0.05, 50, xtol=1e-12)
+                return c, float(np.mean(x) / special.gamma(1 + 1 / c))
+
+        class RefKClutter(course.Distribution):
+            """K-distributed intensity: Exp(1) speckle times Gamma(nu, mean/nu) texture."""
+            def __init__(self, nu, mean=1.0):
+                self.nu, self.mu = float(nu), float(mean)
+            def logpdf(self, i):
+                i = np.asarray(i, float)
+                z = 2 * np.sqrt(self.nu * i / self.mu)
+                return (math.log(2) - special.gammaln(self.nu) + (self.nu + 1) / 2 * math.log(self.nu / self.mu)
+                        + (self.nu - 1) / 2 * np.log(i) + np.log(special.kve(self.nu - 1, z)) - z)
+            def pdf(self, i):
+                return np.exp(self.logpdf(i))
+            def cdf(self, i):
+                z = 2 * np.sqrt(self.nu * np.asarray(i, float) / self.mu)
+                return 1 - 2 / special.gamma(self.nu) * (z / 2) ** self.nu * special.kv(self.nu, z)
+            def sample(self, rng, n):
+                return rng.gamma(self.nu, self.mu / self.nu, n) * rng.exponential(1.0, n)
+            def moment(self, k):
+                return self.mu ** k * math.factorial(k) * math.exp(special.gammaln(self.nu + k) - special.gammaln(self.nu)) / self.nu ** k
+            def mean(self):
+                return self.mu
+            def var(self):
+                return self.moment(2) - self.mu ** 2
+
+        class RefKMoM(course.Estimator):
+            """nu from E[I^2] = 2 mu^2 (1 + 1/nu): nu_hat = 1/(m2/(2 m1^2) - 1); negative or infinite when m2 <= 2 m1^2."""
+            def fit(self, i):
+                i = np.asarray(i, float)
+                m1, m2 = np.mean(i, axis=-1), np.mean(i * i, axis=-1)
+                with np.errstate(divide="ignore"):
+                    return 1 / (m2 / (2 * m1 * m1) - 1), m1
+
+        class RefKMLE(course.Estimator):
+            def fit(self, i):
+                i = np.asarray(i, float)
+                nu0, mu0 = RefKMoM().fit(i)
+                nu0 = nu0 if 0.05 < nu0 < 50 else 1.0
+                res = optimize.minimize(lambda p: -np.sum(RefKClutter(math.exp(p[0]), math.exp(p[1])).logpdf(i)),
+                                        [math.log(nu0), math.log(mu0)], method="Nelder-Mead",
+                                        options={"xatol": 1e-8, "fatol": 1e-10})
+                return float(math.exp(res.x[0])), float(math.exp(res.x[1]))
+
+        def ref_linear_inversion_bloch(k_up, shots):
+            return 2 * np.asarray(k_up, float) / shots - 1
+
+        def ref_density_matrix(r):
+            sx = np.array([[0, 1], [1, 0]], complex)
+            sy = np.array([[0, -1j], [1j, 0]])
+            sz = np.diag([1.0, -1.0]).astype(complex)
+            return 0.5 * (np.eye(2) + r[0] * sx + r[1] * sy + r[2] * sz)
+
+        def ref_bloch_mle(k_up, shots):
+            """Maximum-likelihood Bloch vector in the ball |r| <= 1 from up-counts along x, y, z."""
+            k = np.asarray(k_up, float)
+            r_li = ref_linear_inversion_bloch(k, shots)
+            if r_li @ r_li <= 1:
+                return r_li                                   # interior: the unconstrained maximum is in the ball
+            def nll(a):
+                v = np.clip([math.sin(a[0]) * math.cos(a[1]), math.sin(a[0]) * math.sin(a[1]), math.cos(a[0])],
+                            -1 + 1e-15, 1 - 1e-15)
+                return -float(k @ np.log1p(v) + (shots - k) @ np.log1p(-v))
+            u = r_li / np.linalg.norm(r_li)
+            a = optimize.minimize(nll, [math.acos(u[2]), math.atan2(u[1], u[0])], method="Nelder-Mead",
+                                  options={"xatol": 1e-10, "fatol": 1e-12}).x
+            return np.array([math.sin(a[0]) * math.cos(a[1]), math.sin(a[0]) * math.sin(a[1]), math.cos(a[0])])
+
+        def mc_sd_tol(sd, x):
+            # 3 standard errors of a sample standard deviation, from the sample kurtosis
+            k = np.mean((x - x.mean()) ** 4) / x.var() ** 2
+            return 3 * sd * math.sqrt((k - 1) / (4 * len(x)))
+
+        print("--- 6.1 bias, variance and MSE: the quadrature variance from n = 16 samples, sigma^2 = 1/2 (seed 601)")
+        n, s2 = 16, 0.5
+        iq = np.random.default_rng(601).normal(0, math.sqrt(s2), (100_000, n))
+        ss = np.sum((iq - iq.mean(axis=1, keepdims=True)) ** 2, axis=1)
+        print("  divisor   bias (exact)   MSE (exact)   MSE (Monte Carlo, 1e5 samples)")
+        for d in (n - 1, n, n + 1):
+            bias = s2 * ((n - 1) / d - 1)
+            mse = s2 ** 2 * (2 * (n - 1) / d ** 2 + ((n - 1) / d - 1) ** 2)
+            err2 = (ss / d - s2) ** 2
+            print(f"  n {d - n:+d}     {bias:+.5f}      {mse:.6f}      {err2.mean():.6f}")
+            check_close(f"divisor {d}: Monte Carlo MSE vs (sigma^4)(2(n-1)/d^2 + ((n-1)/d - 1)^2) (3 s.e.)", err2.mean(), mse,
+                        3 * err2.std(ddof=1) / math.sqrt(len(err2)), 6)
+        check_close("divisor n + 1 MSE = 2 sigma^4/(n + 1)", s2 ** 2 * (2 * (n - 1) / (n + 1) ** 2 + (4 / (n + 1) ** 2)),
+                    2 * s2 ** 2 / (n + 1), 1e-15)
+
+        print("--- 6.2 Rayleigh envelope: method of moments vs maximum likelihood, n = 100 (seed 602)")
+        sig, n = 1 / math.sqrt(2), 100
+        a = np.random.default_rng(602).rayleigh(sig, (20_000, n))
+        mle, mom = RefRayleighMLE().fit(a), RefRayleighMoM().fit(a)
+        # exact finite-n: sum a^2 / sigma^2 is chi^2 with 2n d.o.f.; the MoM estimator is linear in the mean
+        e_mle = sig * math.exp(special.gammaln(n + 0.5) - special.gammaln(n)) / math.sqrt(n)
+        v_mle = sig ** 2 - e_mle ** 2
+        v_mom = sig ** 2 * (4 / math.pi - 1) / n
+        print(f"  n Var: MLE {n * mle.var(ddof=1):.5f} (exact {n * v_mle:.5f}, CRB sigma^2/4 = {sig ** 2 / 4:.5f}),"
+              f" MoM {n * mom.var(ddof=1):.5f} (exact sigma^2 (4/pi - 1) = {n * v_mom:.5f})")
+        print(f"  bias: MLE {mle.mean() - sig:+.5f} (exact {e_mle - sig:+.5f}), MoM {mom.mean() - sig:+.5f} (exact 0);"
+              f" asymptotic efficiency of MoM 1/(4(4/pi - 1)) = {1 / (4 * (4 / math.pi - 1)):.4f}")
+        check_close("MLE variance, Monte Carlo vs exact chi^2 result (3 s.e.)", n * mle.var(ddof=1), n * v_mle,
+                    2 * n * mc_sd_tol(math.sqrt(v_mle), mle) * math.sqrt(v_mle), 6)
+        check_close("MoM variance, Monte Carlo vs sigma^2 (4/pi - 1)/n (3 s.e.)", n * mom.var(ddof=1), n * v_mom,
+                    2 * n * mc_sd_tol(math.sqrt(v_mom), mom) * math.sqrt(v_mom), 6)
+        check_close("MLE bias, Monte Carlo vs exact (3 s.e.)", mle.mean() - sig, e_mle - sig, 3 * math.sqrt(v_mle / len(mle)), 6)
+        check_close("MoM bias = 0 (3 s.e.)", mom.mean() - sig, 0.0, 3 * math.sqrt(v_mom / len(mom)), 6)
+        check_close("exact MLE variance -> CRB sigma^2/(4n) (within 1/n)", n * v_mle, sig ** 2 / 4, sig ** 2 / 4 / n)
+
+        c0, n, reps = 1.5, 500, 400
+        b0 = 1 / math.sqrt(special.gamma(1 + 2 / c0))       # unit mean power, as in Chapter 2
+        print(f"--- 6.3 Weibull clutter amplitude, shape c = 1.5, unit mean power (b = {b0:.4f}): n = {n} cells,"
+              f" {reps} data sets (seed 603)")
+        rng = np.random.default_rng(603)
+        fits = np.array([[*RefWeibullMLE().fit(xx), *RefWeibullMoM().fit(xx)] for xx in b0 * rng.weibull(c0, (reps, n))])
+        c_mle, c_mom = fits[:, 0], fits[:, 2]
+        v_cf = np.linalg.inv(RefWeibullMLE().fisher((c0, b0), 1))[0, 0]
+
+        def wb_score(x):
+            z = (x / b0) ** c0
+            return np.array([1 / c0 + np.log(x / b0) * (1 - z), (c0 / b0) * (z - 1)])
+        wpdf = lambda x: stats.weibull_min.pdf(x, c0, scale=b0)
+        fi_quad = np.array([[integrate.quad(lambda x: wb_score(x)[i] * wb_score(x)[j] * wpdf(x), 0, np.inf, limit=200)[0]
+                             for j in range(2)] for i in range(2)])
+        m = [b0 ** k * special.gamma(1 + k / c0) for k in range(5)]
+        cov_m = np.array([[m[2] - m[1] ** 2, m[3] - m[1] * m[2]], [m[3] - m[1] * m[2], m[4] - m[2] ** 2]])
+        grad = np.array([-2 * m[2] / m[1] ** 3, 1 / m[1] ** 2])
+        dh = (weibull_moment_ratio(c0 + 1e-5) - weibull_moment_ratio(c0 - 1e-5)) / 2e-5
+        v_mom_c = grad @ cov_m @ grad / dh ** 2
+        print(f"  sd of c_hat: MLE {c_mle.std(ddof=1):.4f} (asymptotic sqrt(6/pi^2) c/sqrt(n) = {math.sqrt(v_cf / n):.4f}),"
+              f" MoM {c_mom.std(ddof=1):.4f} (delta method {math.sqrt(v_mom_c / n):.4f})")
+        print(f"  mean c_hat: MLE {c_mle.mean():.4f}, MoM {c_mom.mean():.4f}; asymptotic efficiency of MoM {v_cf / v_mom_c:.3f}")
+        check_close("Var c_hat x n: inverse Fisher (closed form) vs 6 c^2/pi^2", v_cf, 6 * c0 ** 2 / math.pi ** 2, 1e-12)
+        check("Fisher matrix: closed form vs quadrature of the score outer product, all entries to 1e-7",
+              bool(np.max(np.abs(RefWeibullMLE().fisher((c0, b0), 1) - fi_quad)) < 1e-7))
+        check_close("MLE sd of c_hat vs asymptotic (3 s.e.)", c_mle.std(ddof=1), math.sqrt(v_cf / n),
+                    mc_sd_tol(math.sqrt(v_cf / n), c_mle), 6)
+        check_close("MoM sd of c_hat vs delta method (3 s.e.)", c_mom.std(ddof=1), math.sqrt(v_mom_c / n),
+                    mc_sd_tol(math.sqrt(v_mom_c / n), c_mom), 6)
+        check_close("MLE mean c_hat = 1.5 (3 s.e.)", c_mle.mean(), c0, 3 * c_mle.std(ddof=1) / math.sqrt(reps), 6)
+        check_close("MoM mean c_hat = 1.5 (3 s.e.)", c_mom.mean(), c0, 3 * c_mom.std(ddof=1) / math.sqrt(reps), 6)
+
+        print("--- 6.4 K-distributed clutter intensity, nu = 1, mean 1 (seeds 604, 605, 606)")
+        kd = RefKClutter(1.0, 1.0)
+        kd_n = 1000
+        data = kd.sample(np.random.default_rng(604), kd_n)
+        nu_mom, mu_mom = RefKMoM().fit(data)
+        nu_mle, mu_mle = RefKMLE().fit(data)
+        # Fisher information per sample by quadrature, two ways: E[score score^T] and -E[Hessian]
+        h = 1e-4
+        def lp(nu, mu, i):
+            return RefKClutter(nu, mu).logpdf(i)
+        def score(i):
+            return np.array([(lp(1 + h, 1, i) - lp(1 - h, 1, i)) / (2 * h), (lp(1, 1 + h, i) - lp(1, 1 - h, i)) / (2 * h)])
+        def neg_hess(i):
+            h2 = 1e-3
+            f = lambda dn, dm: lp(1 + dn, 1 + dm, i)
+            return -np.array([[(f(h2, 0) - 2 * f(0, 0) + f(-h2, 0)) / h2 ** 2,
+                               (f(h2, h2) - f(h2, -h2) - f(-h2, h2) + f(-h2, -h2)) / (4 * h2 ** 2)],
+                              [0, (f(0, h2) - 2 * f(0, 0) + f(0, -h2)) / h2 ** 2]])
+        def quad_mat(fn):
+            out = np.zeros((2, 2))
+            for (i, j) in ((0, 0), (0, 1), (1, 1)):
+                out[i, j] = out[j, i] = sum(integrate.quad(lambda t: fn(t)[i, j] * kd.pdf(t), lo, hi, limit=200)[0]
+                                            for lo, hi in ((0, 1e-6), (1e-6, 1), (1, 60)))
+            return out
+        fi_k = quad_mat(lambda t: np.outer(score(t), score(t)))
+        fi_k2 = quad_mat(neg_hess)
+        v_nu_mle = np.linalg.inv(fi_k)[0, 0]
+        mk = [kd.moment(k) for k in range(5)]
+        cov_k = np.array([[mk[2] - mk[1] ** 2, mk[3] - mk[1] * mk[2]], [mk[3] - mk[1] * mk[2], mk[4] - mk[2] ** 2]])
+        # nu = 1/(m2/(2 m1^2) - 1): gradient at the true moments (m1, m2) = (1, 4)
+        gq = 1 / (mk[2] / (2 * mk[1] ** 2) - 1) ** 2
+        grad_k = np.array([gq * mk[2] / mk[1] ** 3, -gq / (2 * mk[1] ** 2)])
+        v_nu_mom = grad_k @ cov_k @ grad_k
+        print(f"  one data set of {kd_n} cells: MoM nu = {nu_mom:.3f}, MLE nu = {nu_mle:.3f}, MLE mean = {mu_mle:.3f}")
+        print(f"  asymptotic sd of nu_hat at n = {kd_n}: MLE {math.sqrt(v_nu_mle / kd_n):.4f}, MoM (delta method)"
+              f" {math.sqrt(v_nu_mom / kd_n):.4f}; MoM efficiency {v_nu_mle / v_nu_mom:.3f} (1/{v_nu_mom / v_nu_mle:.1f})")
+        print(f"  errors in standard errors: MLE {(nu_mle - 1) / math.sqrt(v_nu_mle / kd_n):+.2f},"
+              f" MoM {(nu_mom - 1) / math.sqrt(v_nu_mom / kd_n):+.2f}")
+        check_close("K pdf integrates to 1 (quadrature)", sum(integrate.quad(kd.pdf, lo, hi, limit=200)[0]
+                                                             for lo, hi in ((0, 1), (1, np.inf))), 1.0, 1e-9)
+        check_close("E[I^2] = 2 mu^2 (1 + 1/nu) = 4 vs quadrature", mk[2],
+                    sum(integrate.quad(lambda t: t * t * kd.pdf(t), lo, hi, limit=200)[0] for lo, hi in ((0, 1), (1, np.inf))),
+                    1e-8)
+        check_close("Fisher info (nu, nu): E[score^2] vs -E[d^2 log p]", fi_k[0, 0], fi_k2[0, 0], 1e-4, 6)
+        check_close("Fisher info (nu, mu): E[score score] vs -E[d^2 log p]", fi_k[0, 1], fi_k2[0, 1], 1e-4, 6)
+        check_close("MLE nu on the data set = 1 (3 asymptotic s.e.)", nu_mle, 1.0, 3 * math.sqrt(v_nu_mle / kd_n), 6)
+        check_close("MLE mean on the data set = 1 (3 asymptotic s.e.)", mu_mle, 1.0,
+                    3 * math.sqrt(np.linalg.inv(fi_k)[1, 1] / kd_n), 6)
+        check_close("MoM nu on the data set = 1 (3 asymptotic s.e.)", nu_mom, 1.0, 3 * math.sqrt(v_nu_mom / kd_n), 6)
+        nu_of = lambda m1, m2: 1 / (m2 / (2 * m1 * m1) - 1)
+        d = 1e-6
+        grad_num = np.array([(nu_of(1 + d, 4) - nu_of(1 - d, 4)) / (2 * d), (nu_of(1, 4 + d) - nu_of(1, 4 - d)) / (2 * d)])
+        print(f"  n Var(nu_hat): MLE {v_nu_mle:.3f} (inverse Fisher), MoM {v_nu_mom:.3f}"
+              f" (16 Var I - 4 Cov(I, I^2) + Var(I^2)/4 = 48 - 128 + 140)")
+        check_close("MoM n Var = 60 from the moments 1, 4, 36, 576", v_nu_mom, 60.0, 1e-9)
+        check_close("MoM delta-method variance: analytic vs numerical gradient", v_nu_mom, grad_num @ cov_k @ grad_num, 1e-6, 8)
+        fail = []
+        for seed, windows in ((605, 20_000), (606, 200_000)):
+            r_ = np.random.default_rng(seed)
+            nu32 = RefKMoM().fit(kd.sample(r_, 32 * windows).reshape(windows, 32))[0]
+            fail.append((float(np.mean(~(nu32 > 0))), windows))
+        print(f"  32-cell windows: MoM nu_hat < 0 or infinite in {fail[0][0]:.3f} of {fail[0][1]} windows"
+              f" ({fail[1][0]:.4f} of {fail[1][1]})")
+        check_close("MoM failure rate: two independent runs agree (3 combined s.e.)", fail[0][0], fail[1][0],
+                    3 * math.sqrt(fail[1][0] * (1 - fail[1][0]) * (1 / fail[0][1] + 1 / fail[1][1])), 6)
+
+        print("--- 6.5 qubit tomography: linear inversion vs maximum likelihood, 1000 shots per axis (seeds 607, 608)")
+        shots = 1000
+        r_true = np.array([math.sin(math.pi / 3), 0.0, math.cos(math.pi / 3)])
+        p_up = (1 + r_true) / 2
+        k_up = np.random.default_rng(607).binomial(shots, p_up)
+        r_li = ref_linear_inversion_bloch(k_up, shots)
+        ev = np.linalg.eigvalsh(ref_density_matrix(r_li))
+        r_ml = ref_bloch_mle(k_up, shots)
+        print(f"  counts up (x, y, z) = {tuple(int(v) for v in k_up)}; linear inversion r = ({r_li[0]:.3f}, {r_li[1]:.3f},"
+              f" {r_li[2]:.3f}), |r| = {np.linalg.norm(r_li):.4f}")
+        print(f"  rho eigenvalues {ev[0]:+.4f}, {ev[1]:+.4f}; MLE r = ({r_ml[0]:.3f}, {r_ml[1]:.3f}, {r_ml[2]:.3f}),"
+              f" |r| = {np.linalg.norm(r_ml):.4f}")
+        r_proj = r_li / np.linalg.norm(r_li)
+        loglik = lambda v: float(k_up @ np.log1p(v) + (shots - k_up) @ np.log1p(-v))
+        print(f"  radial projection r/|r| = ({r_proj[0]:.3f}, {r_proj[1]:.3f}, {r_proj[2]:.3f}):"
+              f" log-likelihood {loglik(r_proj) - loglik(r_ml):+.3f} relative to the MLE")
+        check("MLE log-likelihood exceeds the radial projection's (both on the sphere)", loglik(r_ml) > loglik(r_proj))
+        se_r = np.sqrt((1 - r_true ** 2) / shots)
+        zs = (r_li - r_true) / se_r
+        print(f"  count errors in standard deviations (x, y, z): ({zs[0]:+.2f}, {zs[1]:+.2f}, {zs[2]:+.2f})")
+        check("linear inversion within 3 s.e. of the true Bloch vector, each axis", bool(np.all(np.abs(r_li - r_true) <= 3 * se_r)))
+        check_close("rho eigenvalues = (1 -+ |r|)/2: smallest", ev[0], (1 - np.linalg.norm(r_li)) / 2, 1e-14)
+        check_close("MLE lies on the Bloch sphere when |r_LI| > 1", np.linalg.norm(r_ml), 1.0, 1e-12)
+        # exact probability that linear inversion is unphysical: sum over (k_x, k_z), binomial tail in k_y
+        kk = np.arange(shots + 1)
+        px, pz = stats.binom.pmf(kk, shots, p_up[0]), stats.binom.pmf(kk, shots, p_up[2])
+        rest = 1 - (2 * kk[:, None] / shots - 1) ** 2 - (2 * kk[None, :] / shots - 1) ** 2
+        lim = np.sqrt(np.clip(rest, 0, None))                 # need |2 k_y/N - 1| > lim
+        lo, hi = np.ceil(shots * (1 - lim) / 2 - 1e-9) - 1, np.floor(shots * (1 + lim) / 2 + 1e-9)
+        p_in = stats.binom.cdf(hi, shots, 0.5) - stats.binom.cdf(lo, shots, 0.5)
+        p_out = np.where(rest < 0, 1.0, 1 - p_in)
+        p_unphys = float(px @ p_out @ pz)
+        rng = np.random.default_rng(608)
+        reps = 500
+        ks = rng.binomial(shots, p_up, (reps, 3))
+        lis = ref_linear_inversion_bloch(ks, shots)
+        outside = np.sum(lis ** 2, axis=1) > 1
+        mls = np.array([ref_bloch_mle(k, shots) for k in ks])
+        mse_li = np.sum((lis - r_true) ** 2, axis=1)
+        mse_ml = np.sum((mls - r_true) ** 2, axis=1)
+        print(f"  P(|r_LI| > 1): exact {p_unphys:.4f}, Monte Carlo {outside.mean():.3f} ({reps} experiments)")
+        print(f"  mean squared error x N: linear inversion {shots * mse_li.mean():.3f} (exact sum(1 - r_i^2) = 2),"
+              f" MLE {shots * mse_ml.mean():.3f}")
+        check_close("P(unphysical): Monte Carlo vs exact sum (3 s.e.)", outside.mean(), p_unphys,
+                    3 * math.sqrt(p_unphys * (1 - p_unphys) / reps), 6)
+        check_close("LI MSE x N = 2 (3 s.e.)", shots * mse_li.mean(), 2.0, 3 * shots * mse_li.std(ddof=1) / math.sqrt(reps), 6)
+        check("MLE MSE below linear inversion on the same data (paired, 3 s.e. of the difference)",
+              (mse_li - mse_ml).mean() > 3 * (mse_li - mse_ml).std(ddof=1) / math.sqrt(reps))
+
+        exercise_answers()
+        t, n = 3.0, 16
+        p = math.exp(-t)
+        g = stats.gamma(n)
+        e_umvue = integrate.quad(lambda s: (1 - t / s) ** (n - 1) * g.pdf(s), t, np.inf)[0]
+        v_umvue = integrate.quad(lambda s: (1 - t / s) ** (2 * n - 2) * g.pdf(s), t, np.inf)[0] - p * p
+        e_plug = integrate.quad(lambda s: math.exp(-t * n / s) * g.pdf(s), 0, np.inf)[0]
+        print(f"  1. P(X > 3) = e^-3 = {p:.6f} from 16 cells: fraction above, var {p * (1 - p) / n:.6f};"
+              f" UMVUE (1 - t/S)^15, mean {e_umvue:.6f}, var {v_umvue:.6f}; plug-in e^(-t/xbar), mean {e_plug:.6f}")
+        check_close("1. UMVUE is unbiased (quadrature over S ~ Gamma(16))", e_umvue, p, 1e-10, 8)
+        s_mc = np.random.default_rng(609).gamma(n, 1.0, 200_000)
+        um = np.where(s_mc > t, (1 - t / np.maximum(s_mc, t)) ** (n - 1), 0.0)
+        check_close("1. UMVUE variance: quadrature vs Monte Carlo (3 s.e.)", um.var(ddof=1), v_umvue,
+                    3 * math.sqrt((np.mean((um - um.mean()) ** 4) - um.var() ** 2) / len(um)), 6)
+        plug = np.exp(-t * n / s_mc)
+        check_close("1. plug-in e^(-t/xbar) mean: quadrature vs Monte Carlo (3 s.e.)", plug.mean(), e_plug,
+                    3 * plug.std(ddof=1) / math.sqrt(len(plug)), 6)
+        check("1. UMVUE variance below the indicator average's p(1 - p)/n", v_umvue < p * (1 - p) / n)
+        print(f"  2. Rayleigh MoM efficiency 1/(4(4/pi - 1)) = {1 / (4 * (4 / math.pi - 1)):.4f}")
+        check_close("2. efficiency = (CRB sigma^2/4)/(sigma^2 (4/pi - 1))", 1 / (4 * (4 / math.pi - 1)),
+                    (sig ** 2 / 4) / (sig ** 2 * (4 / math.pi - 1)), 1e-15)
+        n_c = math.ceil(6 * c0 ** 2 / (math.pi ** 2 * 0.05 ** 2))
+        print(f"  3. Weibull shape to +-0.05 (one s.e.): n = 6 c^2/(pi^2 0.05^2) -> {n_c} cells")
+        check("3. sd(n) <= 0.05 < sd(n - 1)", math.sqrt(v_cf / n_c) <= 0.05 < math.sqrt(v_cf / (n_c - 1)))
+        p500 = stats.binom.pmf(500, 1000, 0.5)
+        print(f"  4. pure state along z: P(|r_LI| > 1) = 1 - P(k_x = 500)^2 = {1 - p500 ** 2:.5f} (P(k = 500) = {p500:.5f})")
+        check_close("4. P(k = 500) vs Stirling sqrt(2/(pi N))", p500, math.sqrt(2 / (math.pi * 1000)), 2e-5)
 
 def chapter_7():
     print("--- 7 (to be written)")
@@ -761,14 +1607,987 @@ def chapter_8():
 def chapter_9():
     print("--- 9 (to be written)")
 
+# ---------------------------------------------------------------------------
+# Chapter 10 reference code (to be replaced by statkit's versions; see THEORY.md §10)
+# ---------------------------------------------------------------------------
+
+class Ref10Beta(course.Distribution):
+    """Beta(a, b): the conjugate prior and posterior of a Bernoulli probability."""
+
+    def __init__(self, a: float, b: float):
+        self.a, self.b = float(a), float(b)
+
+    def pdf(self, x):
+        from scipy import stats
+        return stats.beta.pdf(x, self.a, self.b)
+
+    def cdf(self, x):
+        from scipy import special
+        return special.betainc(self.a, self.b, np.clip(x, 0.0, 1.0))
+
+    def ppf(self, q):
+        from scipy import special
+        return special.betaincinv(self.a, self.b, q)
+
+    def sample(self, rng, n):
+        return rng.beta(self.a, self.b, n)
+
+    def mean(self):
+        return self.a / (self.a + self.b)
+
+    def var(self):
+        s = self.a + self.b
+        return self.a * self.b / (s * s * (s + 1.0))
+
+
+def ref10_beta_binomial_update(a: float, b: float, k: int, n: int) -> tuple[float, float]:
+    """Beta(a, b) prior, k successes in n Bernoulli trials -> Beta(a + k, b + n - k)."""
+    return a + k, b + n - k
+
+
+def ref10_gamma_poisson_update(alpha: float, beta: float, counts) -> tuple[float, float]:
+    """Gamma(shape alpha, rate beta) prior on a Poisson mean, counts -> Gamma(alpha + S, beta + n)."""
+    counts = np.asarray(counts)
+    return alpha + float(counts.sum()), beta + counts.size
+
+
+class Ref10JeffreysInterval(course.IntervalMethod):
+    """Equal-tailed credible interval of the Beta(k + 1/2, n - k + 1/2) posterior; data = (k, n)."""
+
+    def interval(self, data, level=0.95):
+        k, n = data
+        post = Ref10Beta(*ref10_beta_binomial_update(0.5, 0.5, k, n))
+        lo, hi = post.ppf([(1 - level) / 2, (1 + level) / 2])
+        return float(lo), float(hi)
+
+
+def ref10_rabi_probability(t, f, a=0.95, b=0.02):
+    """P_up(t) = A sin^2(pi f t) + B, f = Omega/2pi (t in us, f in MHz)."""
+    return a * np.sin(np.pi * f * np.asarray(t)) ** 2 + b
+
+
+def ref10_metropolis_hastings(logpost, x0: float, step: float, n: int, rng) -> tuple[np.ndarray, float]:
+    """Random-walk Metropolis with N(0, step^2) proposals; returns (chain, acceptance rate)."""
+    chain = np.empty(n)
+    x, lp = float(x0), logpost(x0)
+    acc = 0
+    for i in range(n):
+        y = x + step * rng.standard_normal()
+        lq = logpost(y)
+        if math.log(rng.random()) < lq - lp:
+            x, lp = y, lq
+            acc += 1
+        chain[i] = x
+    return chain, acc / n
+
+
+def ref10_integrated_autocorr_time(x) -> tuple[float, int]:
+    """tau_int = 1/2 + sum_t rho(t), summed to the first window W >= 6 tau_int(W) (Madras-Sokal)."""
+    x = np.asarray(x, float) - np.mean(x)
+    n = x.size
+    f = np.fft.rfft(x, 2 * n)
+    acf = np.fft.irfft(f * np.conj(f))[:n]
+    rho = acf / acf[0]
+    tau = 0.5
+    for w in range(1, n):
+        tau += rho[w]
+        if w >= 6 * tau:
+            return float(tau), w
+    return float(tau), n - 1
+
+
+def ref10_effective_sample_size(x) -> float:
+    """N / (2 tau_int)."""
+    return len(x) / (2 * ref10_integrated_autocorr_time(x)[0])
+
+
+def ref10_gelman_rubin(chains) -> float:
+    """Potential scale reduction R-hat of m chains of equal length (Gelman & Rubin 1992)."""
+    c = np.asarray(chains, float)
+    m, n = c.shape
+    w = c.var(axis=1, ddof=1).mean()
+    b = n * c.mean(axis=1).var(ddof=1)
+    return float(math.sqrt(((n - 1) / n * w + b / n) / w))
+
+
 def chapter_10():
-    print("--- 10 (to be written)")
+    from scipy import integrate, special, stats
+
+    # --- (a) Beta-binomial: 1000 z-basis shots of the theta = pi/3 qubit (seed 1001)
+    p_z, n = 0.75, 1000
+    shots = np.random.default_rng(1001).random(n) < p_z
+    k = int(shots.sum())
+    a1, b1 = ref10_beta_binomial_update(0.5, 0.5, k, n)
+    post = Ref10Beta(a1, b1)
+    lo, hi = Ref10JeffreysInterval().interval((k, n), 0.95)
+    print(f"  z basis, seed 1001: k = {k} up of n = {n}; Jeffreys prior Beta(1/2, 1/2) -> Beta({a1}, {b1})")
+    print(f"  posterior mean {post.mean():.6f}, sd {post.std():.6f}, 95 % equal-tailed credible interval "
+          f"[{lo:.4f}, {hi:.4f}]")
+    # independent: quadrature of likelihood x prior
+    logl = lambda p: k * math.log(p) + (n - k) * math.log1p(-p) - (k * math.log(k / n) + (n - k) * math.log1p(-k / n))
+    dens = lambda p: math.exp(logl(p)) / math.sqrt(p * (1 - p))
+    z0 = integrate.quad(dens, 0, 1, points=[k / n], epsabs=0, epsrel=1e-12, limit=200)[0]
+    m1 = integrate.quad(lambda p: p * dens(p), 0, 1, points=[k / n], epsabs=0, epsrel=1e-12, limit=200)[0] / z0
+    m2 = integrate.quad(lambda p: p * p * dens(p), 0, 1, points=[k / n], epsabs=0, epsrel=1e-12, limit=200)[0] / z0
+    check_close("posterior mean (k + 1/2)/(n + 1) vs quadrature of likelihood x prior", post.mean(), m1, 1e-10)
+    check_close("posterior sd vs quadrature", post.std(), math.sqrt(m2 - m1 * m1), 1e-9)
+    tail = integrate.quad(dens, 0, lo, epsabs=0, epsrel=1e-12, limit=200)[0] / z0
+    check_close("posterior mass below the lower limit (quadrature) = 0.025", tail, 0.025, 1e-9)
+    check("the true p_z = 0.75 lies inside the credible interval", lo < p_z < hi)
+    # sequential update on a grid, shot by shot, against the conjugate formula
+    grid = (np.arange(20000) + 0.5) / 20000
+    g = 1 / np.sqrt(grid * (1 - grid))
+    for s in shots:
+        g = g * (grid if s else 1 - grid)
+        g /= g.max()
+    grid_mean = float(np.sum(grid * g) / np.sum(g))
+    check_close("1000 one-shot Bayes updates on a 20000-point grid = conjugate Beta mean", grid_mean, post.mean(), 1e-8)
+    # Bernstein-von Mises: credible ~ Wilson at n = 1000
+    zq = stats.norm.ppf(0.975)
+    ph = k / n
+    cen = (ph + zq**2 / (2 * n)) / (1 + zq**2 / n)
+    half = zq / (1 + zq**2 / n) * math.sqrt(ph * (1 - ph) / n + zq**2 / (4 * n * n))
+    print(f"  Wilson 95 % interval [{cen - half:.4f}, {cen + half:.4f}]; largest endpoint difference "
+          f"{max(abs(lo - cen + half), abs(hi - cen - half)):.1e}")
+    check("n = 1000: Jeffreys credible and Wilson confidence endpoints agree within 1e-3",
+          max(abs(lo - cen + half), abs(hi - cen - half)) < 1e-3)
+
+    # --- (b) small n: 10 up out of 10
+    jl = Ref10JeffreysInterval().interval((10, 10), 0.95)[0]
+    cpl = 0.025 ** (1 / 10)
+    print(f"  k = n = 10: Jeffreys lower limit {jl:.4f}; Clopper-Pearson lower limit 0.025^(1/10) = {cpl:.4f}")
+    jm = integrate.quad(lambda p: p**9.5 * (1 - p) ** -0.5, jl, 1)[0] / special.beta(10.5, 0.5)
+    check_close("Jeffreys: posterior mass above the lower limit (quadrature)", jm, 0.975, 1e-9)
+    check_close("Clopper-Pearson lower limit = Beta(10, 1) quantile", cpl, float(stats.beta.ppf(0.025, 10, 1)), 1e-12)
+    # exact frequentist coverage at p = 0.75, n = 10
+    ks = np.arange(11)
+    pm = stats.binom.pmf(ks, 10, 0.75)
+    ints = [Ref10JeffreysInterval().interval((int(j), 10)) for j in ks]
+    cov_j = float(sum(pm[j] for j in ks if ints[j][0] <= 0.75 <= ints[j][1]))
+    cp = [(0.0 if j == 0 else stats.beta.ppf(0.025, j, 11 - j), 1.0 if j == 10 else stats.beta.ppf(0.975, j + 1, 10 - j))
+          for j in ks]
+    cov_cp = float(sum(pm[j] for j in ks if cp[j][0] <= 0.75 <= cp[j][1]))
+    miss = [int(j) for j in ks if not ints[j][0] <= 0.75 <= ints[j][1]]
+    print(f"  exact coverage at p = 0.75, n = 10: Jeffreys {cov_j:.4f} (misses k = {miss}), "
+          f"Clopper-Pearson {cov_cp:.4f}")
+    check_close("Jeffreys coverage = 1 - P(k in missed set)", cov_j,
+                1 - float(sum(stats.binom.pmf(miss, 10, 0.75))), 1e-12)
+    check("Clopper-Pearson covers at least 95 %; Jeffreys covers less here", cov_cp >= 0.95 > cov_j)
+
+    # --- (c) Jeffreys prior Beta(1/2, 1/2) = uniform in the Bloch polar angle
+    th = np.random.default_rng(1005).uniform(0, np.pi, 100_000)
+    ks_d = stats.kstest(np.cos(th / 2) ** 2, stats.beta(0.5, 0.5).cdf).statistic
+    print(f"  theta uniform on [0, pi] -> p = cos^2(theta/2): KS distance to Beta(1/2, 1/2) {ks_d:.5f} "
+          f"(99 % critical value {1.628 / math.sqrt(1e5):.5f})")
+    check("p = cos^2(theta/2) of a uniform theta is Beta(1/2, 1/2) (KS, 99 %)", ks_d < 1.628 / math.sqrt(1e5))
+
+    # --- (d) Gamma-Poisson: 50 counting windows of coherent light, mean 4.0 (seed 1002)
+    counts = np.random.default_rng(1002).poisson(4.0, 50)
+    al, be = ref10_gamma_poisson_update(0.5, 0.0, counts)
+    gpost = stats.gamma(al, scale=1 / be)
+    glo, ghi = gpost.ppf([0.025, 0.975])
+    print(f"  photon counts, seed 1002: S = {int(counts.sum())} in n = 50 windows; Jeffreys prior "
+          f"lambda^(-1/2) -> Gamma({al}, rate {be:.0f})")
+    print(f"  posterior mean {al / be:.4f}, sd {math.sqrt(al) / be:.4f}, 95 % interval [{glo:.4f}, {ghi:.4f}]")
+    lg = lambda lam: (al - 1) * math.log(lam) - be * lam
+    lmax = lg((al - 1) / be)
+    zg = integrate.quad(lambda x: math.exp(lg(x) - lmax), 0, 20, points=[4.0], epsabs=0, epsrel=1e-12)[0]
+    mg = integrate.quad(lambda x: x * math.exp(lg(x) - lmax), 0, 20, points=[4.0], epsabs=0, epsrel=1e-12)[0] / zg
+    check_close("Gamma posterior mean (S + 1/2)/n vs quadrature", al / be, mg, 1e-10)
+    check("the true rate 4.0 lies inside the credible interval", glo < 4.0 < ghi)
+    # predictive: negative binomial; and thermal light as a Gamma(1)-mixture of Poissons
+    pred = stats.nbinom(al, be / (be + 1))
+    lgam = math.lgamma(al)
+    mix = [integrate.quad(lambda x: math.exp(j * math.log(x) - x - math.lgamma(j + 1) + al * math.log(be)
+                                             + (al - 1) * math.log(x) - be * x - lgam), 0, 20,
+                          points=[4.0], epsabs=1e-14)[0] for j in range(16)]
+    check("posterior predictive = NegBin(S + 1/2, n/(n + 1)) for 0..15 counts (quadrature, 1e-10)",
+          max(abs(mix[j] - pred.pmf(j)) for j in range(16)) < 1e-10)
+    print(f"  predictive mean {pred.mean():.4f}, variance {pred.var():.4f} = E[lambda] + Var[lambda] "
+          f"(Poisson {al / be:.4f} + posterior {al / be**2:.4f})")
+    check_close("predictive variance = E[lambda] + Var[lambda]", float(pred.var()), al / be + al / be**2, 1e-10)
+    therm = [integrate.quad(lambda x: math.exp(j * math.log(x) - x - math.lgamma(j + 1) - x / 4.0) / 4.0, 0, np.inf)[0]
+             for j in range(31)]
+    geo = [4.0**j / 5.0 ** (j + 1) for j in range(31)]
+    check("Poisson mixed over an Exponential(mean 4) intensity = Bose-Einstein 4^n/5^(n+1), n = 0..30",
+          max(abs(x - y) for x, y in zip(therm, geo)) < 1e-10)
+
+    # --- (e) the Rabi frequency: grid posterior, Laplace, and Metropolis-Hastings (seeds 1003, 1004)
+    t = np.round(np.arange(41) * 0.1, 10)
+    nsh = 200
+    kr = np.random.default_rng(1003).binomial(nsh, ref10_rabi_probability(t, 0.5))
+
+    def loglik(f):
+        f = np.atleast_1d(np.asarray(f, float))
+        p = ref10_rabi_probability(t[None, :], f[:, None])
+        return (kr * np.log(p) + (nsh - kr) * np.log1p(-p)).sum(axis=1)
+
+    fg = np.linspace(0.0, 5.0, 50_001)
+    llg = np.concatenate([loglik(c) for c in np.array_split(fg, 25)])
+    i0 = int(np.argmax(llg))
+    peaks = [i for i in range(1, fg.size - 1) if llg[i] >= llg[i - 1] and llg[i] >= llg[i + 1] and i != i0]
+    second = max(llg[i] for i in peaks)
+    print(f"  Rabi scan, seed 1003: 41 times x 200 shots; prior f uniform on [0, 5] MHz")
+    print(f"  global grid (step 0.1 kHz): maximum at f = {fg[i0]:.4f} MHz; next local maximum is "
+          f"{llg[i0] - second:.0f} nats lower")
+    check("the likelihood is multimodal, but every other mode is > 100 nats down", llg[i0] - second > 100)
+    fl = np.linspace(fg[i0] - 0.01, fg[i0] + 0.01, 4001)
+    w = np.exp(loglik(fl) - loglik(fl).max())
+    w /= w.sum()
+    gm = float(np.sum(w * fl))
+    gsd = float(math.sqrt(np.sum(w * (fl - gm) ** 2)))
+    fmap = float(fl[np.argmax(w)])
+    hstep = 1e-4
+    d2 = (loglik(fmap + hstep)[0] - 2 * loglik(fmap)[0] + loglik(fmap - hstep)[0]) / hstep**2
+    lap = 1 / math.sqrt(-d2)
+    p0 = ref10_rabi_probability(t, 0.5)
+    dp = 0.95 * np.pi * t * np.sin(2 * np.pi * 0.5 * t)
+    fish = float(np.sum(nsh * dp**2 / (p0 * (1 - p0))))
+    print(f"  grid posterior: mean {gm:.6f} MHz, sd {gsd * 1e3:.4f} kHz; Laplace sd {lap * 1e3:.4f} kHz; "
+          f"CRB at the true f {1e3 / math.sqrt(fish):.4f} kHz")
+    check_close("grid posterior sd vs Laplace (observed information) sd, kHz", gsd * 1e3, lap * 1e3, 0.01 * lap * 1e3, 6)
+    check_close("grid posterior sd vs 1/sqrt(Fisher) at the true f (10 %), kHz", gsd * 1e3, 1e3 / math.sqrt(fish),
+                0.1e3 / math.sqrt(fish), 6)
+    check("|posterior mean - 0.5 MHz| < 3 posterior sd", abs(gm - 0.5) < 3 * gsd)
+
+    def logpost(f):
+        return -math.inf if not 0.0 < f < 5.0 else float(loglik(f)[0])
+
+    step = 2.4 * lap
+    rng = np.random.default_rng(1004)
+    starts = fmap + np.array([-5.0, -2.0, 2.0, 5.0]) * lap
+    runs = [ref10_metropolis_hastings(logpost, s, step, 5000, rng) for s in starts]
+    chains = np.array([c[1000:] for c, _ in runs])
+    acc = float(np.mean([r for _, r in runs]))
+    draws = chains.ravel()
+    taus = [ref10_integrated_autocorr_time(c)[0] for c in chains]
+    ess = float(sum(len(c) / (2 * tt) for c, tt in zip(chains, taus)))
+    rhat = ref10_gelman_rubin(chains)
+    mm, ms = float(draws.mean()), float(draws.std(ddof=1))
+    mcse = ms / math.sqrt(ess)
+    print(f"  Metropolis, 4 chains x 5000 (1000 burn-in), step 2.4 x Laplace sd: acceptance {acc:.3f} "
+          f"(Gaussian target: (2/pi) arctan(2/2.4) = {2 / np.pi * math.atan(2 / 2.4):.3f})")
+    print(f"  tau_int = {np.mean(taus):.2f}, ESS = {ess:.0f} of {draws.size}, R-hat = {rhat:.4f}")
+    print(f"  MCMC mean {mm:.6f} MHz +- {mcse * 1e3:.4f} kHz (MCSE); naive sd/sqrt(N) = "
+          f"{ms / math.sqrt(draws.size) * 1e3:.4f} kHz; sd {ms * 1e3:.4f} kHz")
+    check_close("MCMC acceptance vs (2/pi) arctan(2 sigma/s) (4 binomial s.e. x sqrt(2 tau))", acc,
+                2 / np.pi * math.atan(2 / 2.4),
+                4 * math.sqrt(0.44 * 0.56 / 16000 * 2 * np.mean(taus)), 4)
+    check("R-hat < 1.01", rhat < 1.01)
+    check_close("MCMC posterior mean vs grid (4 MCSE), MHz", mm, gm, 4 * mcse, 8)
+    check_close("MCMC posterior sd vs grid (4 s.e. = 4 sd/sqrt(2 ESS)), kHz", ms * 1e3, gsd * 1e3,
+                4 * gsd * 1e3 / math.sqrt(2 * ess), 6)
+    check("autocorrelation: ESS < N, so sd/sqrt(N) understates the error", ess < draws.size)
+    # the tau_int estimator on an AR(1) series with a known answer
+    from scipy import signal
+    rho = 0.9
+    ar = signal.lfilter([1.0], [1.0, -rho], np.random.default_rng(1006).standard_normal(200_000))
+    tau_ar, win = ref10_integrated_autocorr_time(ar)
+    tau_true = 0.5 + rho / (1 - rho)
+    se_tau = tau_true * math.sqrt(2 * (2 * win + 1) / ar.size)
+    print(f"  AR(1), rho = 0.9, N = 200000 (seed 1006): tau_int = {tau_ar:.2f} (exact 1/2 + rho/(1 - rho) = "
+          f"{tau_true:.1f}), window W = {win}, s.e. {se_tau:.2f}")
+    check_close("tau_int of AR(1) (3 s.e., Sokal's variance)", tau_ar, tau_true, 3 * se_tau, 6)
+
+    # --- (f) where MCMC fails: the 10 MHz alias, prior f uniform on [0, 10] MHz
+    fsym = np.linspace(0.0, 10.0, 100_001)
+    lls = np.concatenate([loglik(c) for c in np.array_split(fsym, 50)])
+    ws = np.exp(lls - lls.max())
+    upper = float(ws[fsym > 5.0].sum() / ws.sum())
+    print(f"  prior f on [0, 10] MHz: posterior mass above 5 MHz (grid) = {upper:.6f}; "
+          f"L(10 MHz - f) = L(f) at t = 0.1 k us")
+    check("likelihood symmetric under f -> 10 MHz - f (1e-6 nats)", np.max(np.abs(lls - lls[::-1])) < 1e-6)
+    check_close("posterior mass of the alias mode = 1/2", upper, 0.5, 1e-6)
+
+    def logpost10(f):
+        return -math.inf if not 0.0 < f < 10.0 else float(loglik(f)[0])
+
+    rng = np.random.default_rng(1007)
+    ca = ref10_metropolis_hastings(logpost10, 0.4995, step, 5000, rng)[0][1000:]
+    cb = ref10_metropolis_hastings(logpost10, 9.5005, step, 5000, rng)[0][1000:]
+    r_one = ref10_gelman_rubin(np.array([ca[:2000], ca[2000:]]))
+    r_two = ref10_gelman_rubin(np.array([ca, cb]))
+    print(f"  chain started at 0.4995 MHz: fraction above 5 MHz {np.mean(ca > 5):.3f}, split R-hat {r_one:.4f}; "
+          f"with a second chain started at 9.5005 MHz: R-hat {r_two:.1f}")
+    check("one chain never visits the alias; its own split R-hat looks converged", np.mean(ca > 5) == 0 and r_one < 1.01)
+    check("two dispersed chains expose the second mode: R-hat > 100", r_two > 100)
+
+    exercise_answers()
+    # 2. Bayes factor for p_y = 1/2 against a uniform prior, y basis (seed 1008)
+    ky = int((np.random.default_rng(1008).random(1000) < 0.5).sum())
+    bf = math.exp(special.gammaln(1001) - special.gammaln(ky + 1) - special.gammaln(1001 - ky) - 1000 * math.log(2)) * 1001
+    bf_q = 0.5**1000 / integrate.quad(lambda p: math.exp(ky * math.log(p) + (1000 - ky) * math.log1p(-p)), 0, 1,
+                                      points=[0.5], epsabs=0, epsrel=1e-12)[0]
+    print(f"  2. y basis, seed 1008: k = {ky}; Bayes factor B01 = C(n,k) 2^-n (n + 1) = {bf:.2f}")
+    check_close("2. B01 vs quadrature of the marginal likelihood", bf, bf_q, 1e-8 * bf)
+    # 4. zero false alarms in 3000 noise cells: one-sided 95 % upper limits
+    nfa = 3000
+    up_cp = 1 - 0.05 ** (1 / nfa)
+    up_j = float(Ref10Beta(0.5, nfa + 0.5).ppf(0.95))
+    up_j_chi = stats.chi2.ppf(0.95, 1) / (2 * nfa + 1)
+    print(f"  4. 0 of {nfa}: Clopper-Pearson {up_cp:.4e}, rule of three {3 / nfa:.4e}, Jeffreys {up_j:.4e}")
+    check_close("4. Clopper-Pearson = Beta(1, n) 95 % quantile", up_cp, float(stats.beta.ppf(0.95, 1, nfa)), 1e-15)
+    check_close("4. Jeffreys ~ chi2_1(0.95)/(2n + 1) (large n, 0.1 %)", up_j, up_j_chi, 1e-3 * up_j_chi, 6)
+    # 5. acceptance at s = sigma for a Gaussian target, by direct integration
+    # acceptance = 2 P(|x + e| < |x|), x ~ N(0, 1), e ~ N(0, s^2); for x > 0 the band -2x < e < 0
+    a5 = 4 * integrate.quad(lambda x: math.exp(-x * x / 2) / math.sqrt(2 * math.pi) * (0.5 - special.ndtr(-2 * x)),
+                            0, np.inf, epsabs=1e-13)[0]
+    print(f"  5. Gaussian target, s = sigma: acceptance (2/pi) arctan 2 = {2 / np.pi * math.atan(2):.4f}")
+    check_close("5. (2/pi) arctan(2) vs 2 P(|x + e| < |x|) by quadrature", 2 / np.pi * math.atan(2), a5, 1e-10)
+
+# ---------------------------------------------------------------------------
+# Chapter 11 reference code (to be replaced by statkit's versions; see THEORY.md §11)
+# ---------------------------------------------------------------------------
+
+def ref11_linear_fit(X, y, sigma):
+    """Weighted least squares by QR of the whitened design. sigma: scalar or per-point.
+    Returns (beta, cov = (X^T W X)^-1, chi2_min = sum of squared whitened residuals)."""
+    X = np.asarray(X, float)
+    s = np.broadcast_to(np.asarray(sigma, float), (X.shape[0],))
+    Xw, yw = X / s[:, None], np.asarray(y, float) / s
+    q, r = np.linalg.qr(Xw)
+    beta = np.linalg.solve(r, q.T @ yw)
+    rinv = np.linalg.inv(r)
+    return beta, rinv @ rinv.T, float(np.sum((yw - Xw @ beta) ** 2))
+
+
+def ref11_rabi_model(t, theta):
+    f, a, b = theta
+    return a * np.sin(np.pi * f * t) ** 2 + b
+
+
+def ref11_rabi_jacobian(t, theta):
+    f, a, b = theta
+    s = np.sin(np.pi * f * t)
+    return np.column_stack([a * np.pi * t * np.sin(2 * np.pi * f * t), s * s, np.ones_like(t)])
+
+
+def ref11_fit_rabi(t, k, n, theta0, iters=50):
+    """Binomial MLE of (f, A, B) by iteratively reweighted least squares (Gauss-Newton with
+    the model's binomial weights n/(p(1-p))). Returns (theta, Fisher covariance)."""
+    th = np.array(theta0, float)
+    y = np.asarray(k, float) / n
+    for _ in range(iters):
+        p = ref11_rabi_model(t, th)
+        j = ref11_rabi_jacobian(t, th)
+        w = n / (p * (1 - p))
+        step = np.linalg.solve(j.T @ (w[:, None] * j), j.T @ (w * (y - p)))
+        th = th + step
+        if np.max(np.abs(step)) < 1e-13:
+            break
+    p = ref11_rabi_model(t, th)
+    j = ref11_rabi_jacobian(t, th)
+    return th, np.linalg.inv(j.T @ ((n / (p * (1 - p)))[:, None] * j))
+
+
+def ref11_pearson_chi2(k, n, p) -> float:
+    k, p = np.asarray(k, float), np.asarray(p, float)
+    return float(np.sum((k - n * p) ** 2 / (n * p * (1 - p))))
+
+
+def ref11_periodogram(x, fs=1.0, window=None):
+    """Two-sided periodogram of a complex record: |sum w x e^{-i2pi f n}|^2 / (fs sum w^2), FFT order."""
+    x = np.asarray(x)
+    nn = x.shape[-1]
+    w = np.ones(nn) if window is None else np.asarray(window, float)
+    return np.fft.fftfreq(nn, 1 / fs), np.abs(np.fft.fft(x * w, axis=-1)) ** 2 / (fs * np.sum(w * w))
+
+
+def ref11_hann(nn):
+    """Periodic Hann window sin^2(pi n / N)."""
+    return np.sin(np.pi * np.arange(nn) / nn) ** 2
+
+
+def ref11_welch_psd(x, nperseg, fs=1.0, window="hann", overlap=0.5):
+    """Average of windowed periodograms of segments of length nperseg (Welch 1967);
+    window=None and overlap=0 is Bartlett's method."""
+    x = np.asarray(x)
+    w = ref11_hann(nperseg) if window == "hann" else (np.ones(nperseg) if window is None else np.asarray(window))
+    hop = int(round(nperseg * (1 - overlap)))
+    starts = range(0, x.shape[-1] - nperseg + 1, hop)
+    segs = np.stack([x[..., s:s + nperseg] for s in starts], axis=-2)
+    f, p = ref11_periodogram(segs, fs, w)
+    return f, p.mean(axis=-2)
+
+
+def ref11_gaussian_clutter_cov(n_pulses, prf, sigma_f, cnr):
+    """Covariance of clutter (Gaussian spectrum, power cnr) plus unit white noise over n pulses."""
+    lag = np.arange(n_pulses)[:, None] - np.arange(n_pulses)[None, :]
+    return cnr * np.exp(-2 * np.pi**2 * sigma_f**2 * (lag / prf) ** 2) + np.eye(n_pulses)
+
+
+def ref11_expected_periodogram(cov, window=None):
+    """E[periodogram] of a zero-mean complex Gaussian record with covariance cov (FFT bin order)."""
+    nn = cov.shape[0]
+    w = np.ones(nn) if window is None else np.asarray(window, float)
+    e = np.exp(-2j * np.pi * np.outer(np.arange(nn), np.arange(nn)) / nn) * w[None, :]
+    return np.real(np.einsum("kj,jl,kl->k", e, cov, e.conj())) / np.sum(w * w)
+
 
 def chapter_11():
-    print("--- 11 (to be written)")
+    from scipy import optimize, signal, stats
+
+    # --- (a) linear least squares: a quadratic (Gaussian-beam) fit to an antenna pattern in dB
+    u0, sig = 0.05, 0.2
+    u = np.round(np.arange(-12, 13) * 0.05, 10)
+    g = 20 * np.log10(np.abs(np.sinc(u - u0)))
+    X = np.column_stack([np.ones_like(u), u, u * u])
+    nd, npar = X.shape
+    y = g + sig * np.random.default_rng(1101).standard_normal(nd)
+    beta, cov, chi2 = ref11_linear_fit(X, y, sig)
+    beta_ne = np.linalg.solve(X.T @ X, X.T @ y)
+    hm = 10 * math.log10(2)
+    bw = lambda c: 2 * math.sqrt(hm / -c[2])
+    print(f"  antenna pattern: uniform aperture sinc^2(u - 0.05) in dB, 25 points u = -0.6..0.6, noise {sig} dB (seed 1101)")
+    print(f"  quadratic fit: c = [{beta[0]:.4f}, {beta[1]:.4f}, {beta[2]:.4f}] +- "
+          f"[{math.sqrt(cov[0, 0]):.4f}, {math.sqrt(cov[1, 1]):.4f}, {math.sqrt(cov[2, 2]):.4f}]")
+    print(f"  chi2_min = {chi2:.2f} on {nd} - {npar} = {nd - npar} dof, p = {stats.chi2.sf(chi2, nd - npar):.3f}; "
+          f"boresight {-beta[1] / (2 * beta[2]):.4f}, 3 dB beamwidth {bw(beta):.4f} (true 0.05, {2 * 0.442946:.4f})")
+    check("QR solution = normal equations (1e-9)", np.max(np.abs(beta - beta_ne)) < 1e-9)
+    xi = optimize.brentq(lambda v: np.sinc(v) ** 2 - 0.5, 0.3, 0.6)
+    check_close("true half-power half-width of sinc^2 (root) = 0.442946", xi, 0.442946, 1e-6)
+    # the model is wrong: its misfit is a noncentrality
+    hat = X @ np.linalg.solve(X.T @ X, X.T)
+    lam = float(np.sum(((np.eye(nd) - hat) @ g) ** 2) / sig**2)
+    b0 = np.linalg.solve(X.T @ X, X.T @ g)
+    print(f"  noise-free fit (the estimator's limit): boresight {-b0[1] / (2 * b0[2]):.4f}, beamwidth {bw(b0):.4f}; "
+          f"misfit noncentrality lambda = {lam:.3f}")
+    reps = 4000
+    ym = g[None, :] + sig * np.random.default_rng(1102).standard_normal((reps, nd))
+    bm = np.linalg.solve(X.T @ X, X.T @ ym.T).T
+    chim = np.sum((ym - bm @ X.T) ** 2, axis=1) / sig**2
+    bws = 2 * np.sqrt(hm / -bm[:, 2])
+    vc = bm.var(axis=0, ddof=1)
+    print(f"  {reps} noisy replicas (seed 1102): var(c1) = {vc[1]:.6f} (Gauss-Markov {cov[1, 1]:.6f}), "
+          f"var(c2) = {vc[2]:.5f} ({cov[2, 2]:.5f}); mean chi2 = {chim.mean():.3f} (22 + lambda = {22 + lam:.3f})")
+    print(f"  beamwidth: mean {bws.mean():.4f}, sd {bws.std(ddof=1):.4f}; bias vs truth = "
+          f"{(bws.mean() - 2 * xi) / bws.std(ddof=1):.1f} sd; chi2 test rejects at 5 % in "
+          f"{np.mean(chim > stats.chi2.ppf(0.95, 22)):.3f} of replicas (noncentral chi2: "
+          f"{stats.ncx2.sf(stats.chi2.ppf(0.95, 22), 22, lam):.3f})")
+    for i in range(3):
+        zs = (vc[i] / cov[i, i] - 1) / math.sqrt(2 / reps)
+        check_close(f"var(c{i}) vs sigma^2 (X^T X)^-1 [{i},{i}] ({zs:+.1f} s.e.; tol 4 s.e. = 4 sqrt(2/reps))", vc[i],
+                    cov[i, i], 4 * cov[i, i] * math.sqrt(2 / reps), 6)
+    check_close("mean chi2_min vs (n - p) + lambda (3 s.e. = 3 sqrt(2(22 + 2 lambda)/reps))", float(chim.mean()),
+                22 + lam, 3 * math.sqrt(2 * (22 + 2 * lam) / reps), 6)
+    pr = float(np.mean(chim > stats.chi2.ppf(0.95, 22)))
+    pw = float(stats.ncx2.sf(stats.chi2.ppf(0.95, 22), 22, lam))
+    check_close("chi2 test power vs the noncentral chi2 (3 binomial s.e.)", pr, pw, 3 * math.sqrt(pw * (1 - pw) / reps), 4)
+    check("the beamwidth is biased by more than 3 sd, yet the chi2 test passes in most replicas",
+          abs(bws.mean() - 2 * xi) > 3 * bws.std(ddof=1) and pr < 0.5)
+
+    # --- (b) chi2 with the wrong variance: a constant fitted to Poisson(4) counts (seed 1103)
+    mu, nw = 4.0, 20000
+    kc = np.random.default_rng(1103).poisson(mu, nw).astype(float)
+    m_mle = kc.mean()
+    m_pear = math.sqrt(np.mean(kc * kc))
+    wn = 1 / np.maximum(kc, 1)
+    m_ney = float(np.sum(wn * kc) / np.sum(wn))
+    kk = np.arange(200)
+    pk = stats.poisson.pmf(kk, mu)
+    ney_lim = float(np.sum(pk * (kk >= 1)) / np.sum(pk / np.maximum(kk, 1)))
+    se_mle = math.sqrt(mu / nw)
+    m2, m4 = mu + mu**2, mu**4 + 6 * mu**3 + 7 * mu**2 + mu
+    se_pear = math.sqrt((m4 - m2**2) / nw) / (2 * math.sqrt(m2))
+    a_ = (kc >= 1).astype(float)
+    se_ney = float(np.std(a_ - m_ney * wn, ddof=1) / np.mean(wn) / math.sqrt(nw))
+    print(f"  constant fitted to {nw} Poisson(4) counts (seed 1103):")
+    print(f"    Poisson MLE (mean)            {m_mle:.4f}   limit 4")
+    print(f"    Pearson chi2 (sigma^2 = mu)    {m_pear:.4f}   limit sqrt(mu^2 + mu) = {math.sqrt(m2):.4f}")
+    print(f"    Neyman chi2 (sigma^2 = max(k,1)) {m_ney:.4f}   limit {ney_lim:.4f}")
+    check_close("MLE vs 4 (3 s.e.)", m_mle, mu, 3 * se_mle, 6)
+    check_close("Pearson estimate vs sqrt(mu^2 + mu) (3 s.e., delta method)", m_pear, math.sqrt(m2), 3 * se_pear, 6)
+    check_close("Neyman estimate vs its series limit (3 s.e., delta method)", m_ney, ney_lim, 3 * se_ney, 6)
+
+    # --- (c) the Rabi scan: binomial MLE = IRLS, Fisher errors, chi2 on 38 dof (seeds 1104, 1105)
+    t = np.round(np.arange(41) * 0.1, 10)
+    nsh, th_true = 200, np.array([0.5, 0.95, 0.02])
+    kr = np.random.default_rng(1104).binomial(nsh, ref11_rabi_model(t, th_true))
+    th, cf = ref11_fit_rabi(t, kr, nsh, [0.49, 0.9, 0.05])
+
+    def nll(v):
+        p = ref11_rabi_model(t, v)
+        if np.any(p <= 0) or np.any(p >= 1):
+            return 1e300
+        return -float(np.sum(kr * np.log(p) + (nsh - kr) * np.log1p(-p)))
+
+    th_nm = optimize.minimize(nll, [0.49, 0.9, 0.05], method="Nelder-Mead",
+                              options={"xatol": 1e-11, "fatol": 1e-12, "maxiter": 20000, "maxfev": 40000}).x
+    p_hat = ref11_rabi_model(t, th)
+    x2 = ref11_pearson_chi2(kr, nsh, p_hat)
+    se = np.sqrt(np.diag(cf))
+    print(f"  Rabi scan (seed 1104), binomial MLE by IRLS: f = {th[0]:.5f} +- {se[0]:.5f} MHz, "
+          f"A = {th[1]:.4f} +- {se[1]:.4f}, B = {th[2]:.4f} +- {se[2]:.4f}")
+    print(f"  Pearson chi2 = {x2:.2f} on 41 - 3 = 38 dof, p = {stats.chi2.sf(x2, 38):.3f}")
+    check("IRLS fixed point = direct maximization of the binomial likelihood (Nelder-Mead, 1e-6)",
+          np.max(np.abs(th - th_nm)) < 1e-6)
+    j = ref11_rabi_jacobian(t, th)
+    v_mle = np.diag(p_hat * (1 - p_hat) / nsh)
+    jj = np.linalg.inv(j.T @ j)
+    c_ols = jj @ j.T @ v_mle @ j @ jj
+    gm = np.linalg.eigvalsh(c_ols - cf).min()
+    print(f"  unweighted least squares (sandwich covariance): sd(f) = {math.sqrt(c_ols[0, 0]):.5f} MHz, "
+          f"efficiency of f {cf[0, 0] / c_ols[0, 0]:.3f}, of B {cf[2, 2] / c_ols[2, 2]:.3f}")
+    check("Gauss-Markov: Cov(OLS) - Cov(weighted) is positive semidefinite", gm > -1e-15)
+    reps = 400
+    rng = np.random.default_rng(1105)
+    fits, x2s = [], []
+    for _ in range(reps):
+        kk_ = rng.binomial(nsh, ref11_rabi_model(t, th_true))
+        tt, _ = ref11_fit_rabi(t, kk_, nsh, th_true)
+        fits.append(tt)
+        x2s.append(ref11_pearson_chi2(kk_, nsh, ref11_rabi_model(t, tt)))
+    fits, x2s = np.array(fits), np.array(x2s)
+    _, cf_true = ref11_fit_rabi(t, nsh * ref11_rabi_model(t, th_true), nsh, th_true, iters=0)
+    rej = float(np.mean(stats.chi2.sf(x2s, 38) < 0.05))
+    print(f"  {reps} simulated scans (seed 1105): sd(f) = {fits[:, 0].std(ddof=1):.5f} MHz "
+          f"(Fisher {math.sqrt(cf_true[0, 0]):.5f}); mean Pearson chi2 = {x2s.mean():.2f} (dof 38); "
+          f"p < 0.05 in {rej:.3f} of scans")
+    check_close("var(f) over replicas vs Fisher (3 s.e. = 3 sqrt(2/reps))", float(fits[:, 0].var(ddof=1)),
+                float(cf_true[0, 0]), 3 * cf_true[0, 0] * math.sqrt(2 / reps), 6)
+    check_close("mean Pearson chi2 vs n - p = 38 (3 s.e. = 3 sqrt(2 x 38/reps))", float(x2s.mean()), 38.0,
+                3 * math.sqrt(76 / reps), 6)
+    check_close("a correct model fails the 5 % test in 5 % of scans (3 binomial s.e.)", rej, 0.05,
+                3 * math.sqrt(0.05 * 0.95 / reps), 4)
+
+    # --- (d) the periodogram does not converge; Bartlett and Welch do (seed 1106)
+    rng = np.random.default_rng(1106)
+    cn = lambda shape: (rng.standard_normal(shape) + 1j * rng.standard_normal(shape)) / math.sqrt(2)
+    for nn, rr in ((32, 2000), (1024, 64)):
+        _, pp = ref11_periodogram(cn((rr, nn)))
+        m_ = float(pp.mean())
+        v_ = float(pp.var(ddof=1))
+        print(f"  complex unit noise, N = {nn:4d}: periodogram mean {m_:.4f}, variance {v_:.4f} "
+              f"({pp.size} ordinates; Exp(1): 1, 1)")
+        check_close(f"N = {nn}: periodogram variance = mean^2 = 1 (3 s.e. = 3 sqrt(8/M))", v_, 1.0,
+                    3 * math.sqrt(8 / pp.size), 6)
+    rec = cn((100, 8192))
+    _, pb = ref11_welch_psd(rec, 256, window=None, overlap=0.0)
+    _, pw_ = ref11_welch_psd(rec, 256, window="hann", overlap=0.5)
+    hw = ref11_hann(256)
+    rho1 = float(np.sum(hw[:128] * hw[128:]) ** 2 / np.sum(hw * hw) ** 2)
+    kseg = (8192 - 256) // 128 + 1
+    vw = (1 + 2 * (1 - 1 / kseg) * rho1) / kseg
+    vb_ = float(pb.var(ddof=1))
+    vw_ = float(pw_[:, ::4].var(ddof=1))
+    print(f"  8192-sample records, 256-sample segments: Bartlett (32 segments) variance {vb_:.5f} (1/32 = {1 / 32:.5f}); "
+          f"Welch Hann 50 % ({kseg} segments) {vw_:.5f} (theory {vw:.5f}, rho1 = {rho1:.4f})")
+    check_close("Hann, 50 % overlap: rho1 = (sum w_n w_n+L/2 / sum w^2)^2 = (1/6)^2", rho1, 1 / 36, 1e-12)
+    check_close("Bartlett variance vs 1/K (3 s.e.)", vb_, 1 / 32, 3 / 32 * math.sqrt((2 + 6 / 32) / pb.size), 6)
+    check_close("Welch variance vs (1 + 2(1 - 1/K) rho1)/K (3 s.e., every 4th bin)", vw_, vw,
+                3 * vw * math.sqrt((2 + 6 / kseg) / pw_[:, ::4].size), 6)
+    fs_, ps_ = signal.welch(rec[0], fs=1.0, window="hann", nperseg=256, noverlap=128, detrend=False,
+                            return_onesided=False, scaling="density")
+    check("welch_psd = scipy.signal.welch (Hann, 50 %, two-sided) to 1e-12", np.max(np.abs(ps_ - pw_[0])) < 1e-12)
+
+    # --- (e) the clutter Doppler spectrum: 32 pulses, PRF 1 kHz, sigma_f = 10 Hz, CNR 40 dB (seed 1107)
+    npul, prf, sf, cnr = 32, 1000.0, 10.0, 1e4
+    cov_c = ref11_gaussian_clutter_cov(npul, prf, sf, cnr)
+    lc = np.linalg.cholesky(cov_c)
+    gates = 4000
+    leak = {}
+    rng = np.random.default_rng(1107)
+    zc = ((rng.standard_normal((gates, npul)) + 1j * rng.standard_normal((gates, npul))) / math.sqrt(2)) @ lc.T
+    print(f"  clutter: Gaussian spectrum sigma_f = {sf:.0f} Hz, CNR 40 dB, 32 pulses at 1 kHz (bins of 31.25 Hz), "
+          f"{gates} range gates; bin 8 = 250 Hz = {250 * 0.1 / 2:.1f} m/s at lambda = 0.1 m")
+    for name, win in (("rectangular", None), ("Hann", ref11_hann(npul))):
+        ex = ref11_expected_periodogram(cov_c, win) / prf
+        fq, pg = ref11_periodogram(zc, prf, win)
+        av = pg.mean(axis=0)
+        z = np.max(np.abs(av / ex - 1)) * math.sqrt(gates)
+        b8 = 8
+        print(f"    {name:11s}: one gate at 250 Hz: {10 * np.log10(pg[0, b8] * prf):6.1f} dB; average of {gates} gates "
+              f"{10 * np.log10(av[b8] * prf):6.1f} dB; expected {10 * np.log10(ex[b8] * prf):6.1f} dB re noise; "
+              f"peak {10 * np.log10(ex[0] * prf):5.1f} dB")
+        check(f"{name}: gate-averaged periodogram = expected periodogram in all 32 bins (within 4.5 s.e.)", z < 4.5)
+        leak[name] = 10 * np.log10(ref11_expected_periodogram(cov_c - np.eye(npul), win)[b8])
+    print(f"    clutter leakage alone at 250 Hz, re noise: rectangular {leak['rectangular']:.1f} dB, "
+          f"Hann {leak['Hann']:.1f} dB")
+    check("rectangular: 250 Hz is clutter-limited (leakage > 20 dB above the noise)", leak["rectangular"] > 20)
+    check("Hann: 250 Hz is noise-limited (leakage > 10 dB below the noise)", leak["Hann"] < -10)
+
+    exercise_answers()
+    # 2. Pearson chi2 bias for Poisson(mu): sqrt(mu^2 + mu) - mu -> 1/2
+    for m_ in (4.0, 100.0):
+        print(f"  2. mu = {m_:5.1f}: Pearson limit - mu = {math.sqrt(m_ * m_ + m_) - m_:.4f}")
+    check_close("2. sqrt(mu^2 + mu) - mu at mu = 100 vs 1/2 - 1/(8 mu)", math.sqrt(1e4 + 100) - 100, 0.5 - 1 / 800, 1e-5)
+    # 3. resolution: Welch with 256-sample Hann segments, 6 dB bandwidth
+    print(f"  4. Hann 256: equivalent noise bandwidth {256 * np.sum(ref11_hann(256) ** 2) / np.sum(ref11_hann(256)) ** 2:.4f} bins")
+    check_close("4. Hann ENBW = 1.5 bins", 256 * np.sum(ref11_hann(256) ** 2) / np.sum(ref11_hann(256)) ** 2, 1.5, 1e-12)
+    # 4. dof of chi2 when the variance is estimated
+    print(f"  5. 25 points, quadratic, sigma estimated: E[RSS/sigma^2] = 22, so sigma_hat^2 = RSS/22")
+    check_close("5. mean RSS/sigma^2 of the misfit-free part: n - p (trace of I - H)", float(np.trace(np.eye(nd) - hat)), 22.0, 1e-10)
+
+# ---------------------------------------------------------------------------
+# Chapter 12 reference code (to be replaced by statkit's versions; see THEORY.md §12)
+# ---------------------------------------------------------------------------
+
+def ref12_cv_model(T: float, q: float, sigma_r: float):
+    """1-D constant velocity, continuous white-noise acceleration of spectral density q (m^2/s^3)."""
+    F = np.array([[1.0, T], [0.0, 1.0]])
+    H = np.array([[1.0, 0.0]])
+    Q = q * np.array([[T**3 / 3, T**2 / 2], [T**2 / 2, T]])
+    R = np.array([[sigma_r**2]])
+    return F, H, Q, R
+
+
+class Ref12KalmanFilter1D(course.Estimator):
+    """Linear Kalman filter (recursive Bayes for a linear-Gaussian state-space model)."""
+
+    def __init__(self, F, H, Q, R, x0, P0):
+        self.F, self.H, self.Q, self.R = (np.asarray(a, float) for a in (F, H, Q, R))
+        self.x, self.P = np.asarray(x0, float).copy(), np.asarray(P0, float).copy()
+
+    def predict(self):
+        self.x = self.F @ self.x
+        self.P = self.F @ self.P @ self.F.T + self.Q
+
+    def update(self, z):
+        H, R = self.H, self.R
+        nu = np.atleast_1d(z) - H @ self.x
+        S = H @ self.P @ H.T + R
+        K = self.P @ H.T @ np.linalg.inv(S)
+        self.x = self.x + K @ nu
+        ikh = np.eye(self.P.shape[0]) - K @ H
+        self.P = ikh @ self.P @ ikh.T + K @ R @ K.T          # Joseph form
+        return nu, S
+
+    def fit(self, data):
+        """Run predict/update over the measurements; returns (states, covariances, NIS)."""
+        xs, ps, nis = [], [], []
+        for z in data:
+            self.predict()
+            nu, S = self.update(z)
+            xs.append(self.x.copy())
+            ps.append(self.P.copy())
+            nis.append(float(nu @ np.linalg.solve(S, nu)))
+        return np.array(xs), np.array(ps), np.array(nis)
+
+
+def ref12_chi2_band(dof: int, runs: int, level: float = 0.95) -> tuple[float, float]:
+    """Two-sided acceptance band for the average of `runs` independent chi2(dof) values."""
+    from scipy import stats
+    a = (1 - level) / 2
+    return stats.chi2.ppf(a, dof * runs) / runs, stats.chi2.ppf(1 - a, dof * runs) / runs
+
+
+class Ref12SPRT(course.Test):
+    """Wald's SPRT for a Bernoulli probability, H0: p = p0 against H1: p = p1 (> p0)."""
+
+    def __init__(self, p0, p1, alpha, beta):
+        self.p0, self.p1, self.alpha, self.beta = p0, p1, alpha, beta
+        self.up, self.down = math.log(p1 / p0), math.log((1 - p1) / (1 - p0))
+        self.lower = math.log(beta / (1 - alpha))
+        self.upper = self.threshold(alpha)
+
+    def statistic(self, data) -> float:
+        k = int(np.sum(data))
+        return k * self.up + (len(data) - k) * self.down
+
+    def threshold(self, p_fa: float) -> float:
+        return math.log((1 - self.beta) / p_fa)
+
+    def run(self, data):
+        """(decision, n): 1 = accept H1, 0 = accept H0, None = no decision in the data given."""
+        s = 0.0
+        for i, x in enumerate(data, 1):
+            s += self.up if x else self.down
+            if s >= self.upper:
+                return 1, i
+            if s <= self.lower:
+                return 0, i
+        return None, len(data)
+
+    def wald_asn(self, p: float) -> float:
+        """Wald's approximate expected sample size at p = p0 or p1 (overshoot neglected)."""
+        ez = p * self.up + (1 - p) * self.down
+        l_h1 = 1 - self.beta if p == self.p1 else self.alpha
+        return (l_h1 * self.upper + (1 - l_h1) * self.lower) / ez
+
+    def exact(self, p: float, nmax: int = 3000):
+        """Exact P(accept H1), E[N] and P(N > nmax), by propagating the law of the up-count k."""
+        prob = np.array([1.0])
+        p_h1 = en = 0.0
+        for n in range(1, nmax + 1):
+            new = np.zeros(n + 1)
+            new[:-1] += prob * (1 - p)
+            new[1:] += prob * p
+            k = np.arange(n + 1)
+            s = k * self.up + (n - k) * self.down
+            hi, lo = s >= self.upper, s <= self.lower
+            p_h1 += new[hi].sum()
+            en += n * (new[hi].sum() + new[lo].sum())
+            new[hi | lo] = 0.0
+            prob = new
+        return p_h1, en, prob.sum()
+
+
+def ref12_repeated_test_size(n_max: int, z_crit: float) -> float:
+    """Exact P(some n <= n_max has (k - n/2)/sqrt(n/4) > z_crit) for fair coin flips."""
+    prob, hit = np.array([1.0]), 0.0
+    for n in range(1, n_max + 1):
+        new = np.zeros(n + 1)
+        new[:-1] += prob * 0.5
+        new[1:] += prob * 0.5
+        rej = (np.arange(n + 1) - n / 2) / math.sqrt(n / 4) > z_crit
+        hit += new[rej].sum()
+        new[rej] = 0.0
+        prob = new
+    return float(hit)
+
+
+def ref12_bloch_log_likelihood(theta, phi, counts, shots):
+    """Log-likelihood of pure states (theta, phi) for up-counts along x, y, z (Born: p = (1 + r.n)/2)."""
+    r = (np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi), np.cos(theta))
+    out = 0.0
+    for ri, k, n in zip(r, counts, shots):
+        p = np.clip((1 + ri) / 2, 1e-300, 1.0)
+        q = np.clip((1 - ri) / 2, 1e-300, 1.0)
+        out = out + k * np.log(p) + (n - k) * np.log(q)
+    return out
+
 
 def chapter_12():
-    print("--- 12 (to be written)")
+    from scipy import linalg, stats
+
+    # --- (a) the tracked aircraft: Kalman filter = batch Gaussian conditioning (seed 1201)
+    T, q, sr, K = 1.0, 1.0, 50.0, 100
+    F, H, Q, R = ref12_cv_model(T, q, sr)
+    rng = np.random.default_rng(1201)
+    P0 = np.diag([500.0**2, 50.0**2])
+    x_true = np.array([50_000.0, -150.0])
+    m0 = x_true + np.linalg.cholesky(P0) @ rng.standard_normal(2)
+    lq = np.linalg.cholesky(Q)
+    xs_true, zs = [], []
+    x = x_true.copy()
+    for _ in range(K):
+        x = F @ x + lq @ rng.standard_normal(2)
+        xs_true.append(x)
+        zs.append(x[0] + sr * rng.standard_normal())
+    xs_true, zs = np.array(xs_true), np.array(zs)
+    kf = Ref12KalmanFilter1D(F, H, Q, R, m0, P0)
+    xh, ph, nis = kf.fit(zs)
+    print(f"  aircraft: x0 = (50 km, -150 m/s), T = 1 s, sigma_r = 50 m, q = 1 m^2/s^3, 100 scans (seed 1201)")
+    print(f"  prior mean ({m0[0]:.1f} m, {m0[1]:.2f} m/s), sd (500 m, 50 m/s); after scan 100: "
+          f"estimate ({xh[-1, 0]:.1f} m, {xh[-1, 1]:.2f} m/s), truth ({xs_true[-1, 0]:.1f} m, {xs_true[-1, 1]:.2f} m/s)")
+    # batch: the joint Gaussian of (x_1..x_K, z_1..z_K), conditioned in one solve
+    covs, means = [], []
+    m, P = m0.copy(), P0.copy()
+    for _ in range(K):
+        m, P = F @ m, F @ P @ F.T + Q
+        means.append(m)
+        covs.append(P)
+    fp = [np.eye(2)]
+    for _ in range(K):
+        fp.append(F @ fp[-1])
+    czz = np.empty((K, K))
+    cxz = np.empty((2, K))
+    for i in range(K):
+        for j in range(i, K):
+            c = (fp[j - i] @ covs[i])[0, 0]              # Cov(x_j, x_i)[0, 0], j >= i
+            czz[i, j] = czz[j, i] = c
+        for i2 in range(K):
+            cxz[:, i2] = (fp[K - 1 - i2] @ covs[i2])[:, 0]  # Cov(x_K, x_i2) H^T
+    czz += sr**2 * np.eye(K)
+    zm = np.array([mm[0] for mm in means])
+    gain = np.linalg.solve(czz, cxz.T).T
+    xb = means[-1] + gain @ (zs - zm)
+    pb = covs[-1] - gain @ cxz.T
+    print(f"  batch conditioning of the 202-dimensional joint Gaussian: ({xb[0]:.1f} m, {xb[1]:.2f} m/s)")
+    check_close("Kalman position at scan 100 = batch posterior mean (1e-6 m)", float(xh[-1, 0]), float(xb[0]), 1e-6, 12)
+    check_close("Kalman velocity at scan 100 = batch posterior mean (1e-8 m/s)", float(xh[-1, 1]), float(xb[1]), 1e-8, 12)
+    check("Kalman P at scan 100 = batch posterior covariance (1e-9 relative)",
+          np.max(np.abs(ph[-1] - pb) / np.abs(pb)) < 1e-9)
+    # steady state
+    pinf = linalg.solve_discrete_are(F.T, H.T, Q, R)
+    kinf = pinf @ H.T / (pinf[0, 0] + sr**2)
+    pupd = (np.eye(2) - kinf @ H) @ pinf
+    print(f"  steady state (DARE): gains alpha = {kinf[0, 0]:.4f}, beta = T K2 = {kinf[1, 0]:.4f}; "
+          f"filtered sd {math.sqrt(pupd[0, 0]):.2f} m, {math.sqrt(pupd[1, 1]):.3f} m/s (measurement 50 m)")
+    check("P after 100 scans = DARE steady state (1e-6 relative)", np.max(np.abs(ph[-1] - pupd) / np.abs(pupd)) < 1e-6)
+    check_close("steady filtered position variance = alpha sigma_r^2", float(pupd[0, 0]), kinf[0, 0] * sr**2,
+                1e-6 * pupd[0, 0], 10)
+
+    # --- (b) consistency: NEES and NIS over 500 Monte Carlo runs, right and wrong q (seed 1202)
+    M = 500
+
+    def monte_carlo(qf, seed):
+        _, _, Qf, _ = ref12_cv_model(T, qf, sr)
+        g = np.random.default_rng(seed)
+        xt = np.tile(x_true, (M, 1))
+        xe = xt + g.standard_normal((M, 2)) @ np.linalg.cholesky(P0).T
+        Pf, Pt = P0.copy(), P0.copy()
+        nis_sum = np.zeros(M)
+        for _ in range(K):
+            xt = xt @ F.T + g.standard_normal((M, 2)) @ lq.T
+            z = xt[:, 0] + sr * g.standard_normal(M)
+            xe, Pf = xe @ F.T, F @ Pf @ F.T + Qf
+            Pt = F @ Pt @ F.T + Q
+            S = Pf[0, 0] + sr**2
+            Kg = Pf[:, 0] / S
+            nu = z - xe[:, 0]
+            nis_sum += nu**2 / S
+            xe = xe + np.outer(nu, Kg)
+            ikh = np.eye(2) - np.outer(Kg, [1.0, 0.0])
+            Pf = ikh @ Pf @ ikh.T + sr**2 * np.outer(Kg, Kg)
+            Pt = ikh @ Pt @ ikh.T + sr**2 * np.outer(Kg, Kg)
+        e = xt - xe
+        nees = np.einsum("ri,ij,rj->r", e, np.linalg.inv(Pf), e)
+        return nees, nis_sum / K, Pf, Pt
+
+    lo2, hi2 = ref12_chi2_band(2, M)
+    lo1, hi1 = ref12_chi2_band(K, 1)
+    lo1, hi1 = lo1 / K, hi1 / K
+    print(f"  {M} runs: 95 % band for the run-averaged NEES (2 dof) [{lo2:.3f}, {hi2:.3f}]; "
+          f"for one run's time-averaged NIS (100 scans) [{lo1:.3f}, {hi1:.3f}]")
+    print("    filter q   mean NEES  expected  verdict   NIS rejected  filter sd(pos)  true sd(pos)")
+    res = {}
+    for qf, seed in ((1.0, 1202), (0.01, 1203), (100.0, 1204)):
+        nees, nisr, Pf, Pt = monte_carlo(qf, seed)
+        exp_nees = float(np.trace(np.linalg.solve(Pf, Pt)))
+        rej = float(np.mean((nisr < lo1) | (nisr > hi1)))
+        verdict = "pass" if lo2 <= nees.mean() <= hi2 else "FAIL"
+        print(f"    {qf:8.2f}  {nees.mean():9.3f}  {exp_nees:8.3f}   {verdict:7s}  {rej:12.3f}  "
+              f"{math.sqrt(Pf[0, 0]):12.2f} m  {math.sqrt(Pt[0, 0]):10.2f} m")
+        res[qf] = (nees, exp_nees, rej, verdict)
+        se = float(nees.std(ddof=1) / math.sqrt(M))
+        check_close(f"q_f = {qf}: mean NEES vs tr(P_f^-1 P_true) (3 s.e.)", float(nees.mean()), exp_nees, 3 * se, 6)
+    check("matched filter: E[NEES] = 2 exactly, and the NEES test passes",
+          abs(res[1.0][1] - 2) < 1e-9 and res[1.0][3] == "pass")
+    check_close("matched filter: NIS test rejects 5 % of runs (3 binomial s.e.)", res[1.0][2], 0.05,
+                3 * math.sqrt(0.05 * 0.95 / M), 4)
+    check("q_f = 0.01 (overconfident) and q_f = 100 (underconfident) both fail the NEES test",
+          res[0.01][3] == "FAIL" and res[100.0][3] == "FAIL")
+
+    # --- (c) Wald's SPRT: is the qubit p_z = 0.75 or a failed preparation p = 0.5? (seed 1205)
+    sp = Ref12SPRT(0.5, 0.75, 0.01, 0.01)
+    pa0, en0, left0 = sp.exact(0.5)
+    pa1, en1, left1 = sp.exact(0.75)
+    pam, enm, _ = sp.exact(0.625)
+    print(f"  SPRT H0: p = 0.5, H1: p = 0.75, nominal alpha = beta = 0.01: log thresholds "
+          f"[{sp.lower:.4f}, {sp.upper:.4f}], steps +{sp.up:.4f} / {sp.down:.4f}")
+    print(f"  exact: alpha = {pa0:.5f}, beta = {1 - pa1:.5f}; E0[N] = {en0:.2f} (Wald {sp.wald_asn(0.5):.2f}), "
+          f"E1[N] = {en1:.2f} (Wald {sp.wald_asn(0.75):.2f}); E[N] at p = 0.625: {enm:.2f}")
+    nfix = next(n for n in range(10, 400)
+                if any(stats.binom.sf(c - 1, n, 0.5) <= 0.01 and stats.binom.cdf(c - 1, n, 0.75) <= 0.01
+                       for c in range(n + 1)))
+    print(f"  smallest fixed-n test with alpha, beta <= 0.01: n = {nfix}")
+    check("exact error rates are below Wald's nominal 0.01 (overshoot)", pa0 < 0.01 and 1 - pa1 < 0.01)
+    check("Wald's inequalities: alpha' <= alpha/(1 - beta) and alpha' + beta' <= alpha + beta",
+          pa0 <= 0.01 / 0.99 and pa0 + 1 - pa1 <= 0.02)
+    check("truncation at n = 3000 leaves < 1e-15 undecided", left0 < 1e-15 and left1 < 1e-15)
+    check("E[N] is largest between the hypotheses", enm > max(en0, en1))
+    reps, nmax = 10000, 400
+    g = np.random.default_rng(1205)
+    for p_true, en_ex, pa_ex in ((0.75, en1, pa1), (0.5, en0, pa0)):
+        x = g.random((reps, nmax)) < p_true
+        kk = np.cumsum(x, axis=1)
+        nn = np.arange(1, nmax + 1)
+        s = kk * sp.up + (nn - kk) * sp.down
+        cross = (s >= sp.upper) | (s <= sp.lower)
+        first = np.argmax(cross, axis=1)
+        dec = s[np.arange(reps), first] >= sp.upper
+        nst = first + 1
+        se_n = nst.std(ddof=1) / math.sqrt(reps)
+        print(f"  {reps} runs at p = {p_true}: mean N = {nst.mean():.2f} +- {se_n:.2f} (exact {en_ex:.2f}), "
+              f"P(accept H1) = {dec.mean():.4f} (exact {pa_ex:.4f}), max N {nst.max()}")
+        check(f"p = {p_true}: every run stopped within {nmax} shots", bool(np.all(cross.any(axis=1))))
+        check_close(f"p = {p_true}: mean N vs exact (3 s.e.)", float(nst.mean()), en_ex, 3 * se_n, 6)
+        check_close(f"p = {p_true}: P(accept H1) vs exact (3 binomial s.e.)", float(dec.mean()), pa_ex,
+                    3 * math.sqrt(pa_ex * (1 - pa_ex) / reps), 4)
+    dec_q, n_q = sp.run(np.random.default_rng(1206).random(1000) < 0.75)
+    print(f"  the qubit stream (seed 1206): decision {'H1 (p = 0.75)' if dec_q == 1 else 'H0'} after {n_q} shots")
+    check("the qubit run decides H1 before the fixed-n test would", dec_q == 1 and n_q < nfix)
+
+    # --- (d) peeking: a fixed-n z test repeated after every shot (exact law of k, and Monte Carlo)
+    zc, nlim = stats.norm.isf(0.01), 1000
+    hit = ref12_repeated_test_size(nlim, zc)
+    xs_ = np.random.default_rng(1207).random((4000, nlim)) < 0.5
+    zz = (np.cumsum(xs_, axis=1) - np.arange(1, nlim + 1) / 2) / np.sqrt(np.arange(1, nlim + 1) / 4)
+    mc_hit = float(np.mean((zz > zc).any(axis=1)))
+    print(f"  one-sided z test at alpha = 0.01, H0 true (p = 0.5), checked after every shot up to {nlim}: "
+          f"P(reject) = {hit:.4f} exact, {mc_hit:.4f} Monte Carlo (4000 runs, seed 1207)")
+    check_close("optional stopping: Monte Carlo vs exact (3 binomial s.e.)", mc_hit, hit,
+                3 * math.sqrt(hit * (1 - hit) / 4000), 4)
+    check("peeking multiplies the false-alarm rate by more than 5", hit > 0.05)
+
+    # --- (e) sequential Bayes on the qubit: 300 shots each along x, y, z, cyclically (seed 1208)
+    pr = {"x": (1 + math.sin(math.pi / 3)) / 2, "y": 0.5, "z": (1 + math.cos(math.pi / 3)) / 2}
+    g = np.random.default_rng(1208)
+    order = ["x", "y", "z"] * 300
+    outs = [bool(g.random() < pr[a]) for a in order]
+    counts = [sum(o for a, o in zip(order, outs) if a == ax) for ax in "xyz"]
+    tc = (np.arange(60) + 0.5) * np.pi / 60
+    pc = (np.arange(120) + 0.5) * 2 * np.pi / 120
+    TT, PP = np.meshgrid(tc, pc, indexing="ij")
+    rv = {"x": np.sin(TT) * np.cos(PP), "y": np.sin(TT) * np.sin(PP), "z": np.cos(TT)}
+    post = np.sin(TT).copy()                               # uniform (Haar) prior on the Bloch sphere
+    post /= post.sum()
+    for a, o in zip(order, outs):
+        post *= (1 + rv[a]) / 2 if o else (1 - rv[a]) / 2
+        post /= post.sum()
+    lb = ref12_bloch_log_likelihood(TT, PP, counts, [300] * 3) + np.log(np.sin(TT))
+    batch = np.exp(lb - lb.max())
+    batch /= batch.sum()
+    check("900 one-shot updates on a 60 x 120 grid = one batch update from (k_x, k_y, k_z) (1e-12)",
+          np.max(np.abs(post - batch)) < 1e-12)
+    tf = (np.arange(900) + 0.5) * np.pi / 900
+    pf = (np.arange(1800) + 0.5) * 2 * np.pi / 1800 - np.pi
+    TF, PF = np.meshgrid(tf, pf, indexing="ij")
+    lf = ref12_bloch_log_likelihood(TF, PF, counts, [300] * 3) + np.log(np.sin(TF))
+    w = np.exp(lf - lf.max())
+    w /= w.sum()
+    rm = np.array([np.sum(w * np.sin(TF) * np.cos(PF)), np.sum(w * np.sin(TF) * np.sin(PF)), np.sum(w * np.cos(TF))])
+    th_m, ph_m = float(np.sum(w * TF)), float(np.sum(w * PF))
+    sd_t = math.sqrt(float(np.sum(w * (TF - th_m) ** 2)))
+    sd_p = math.sqrt(float(np.sum(w * (PF - ph_m) ** 2)))
+    r_li = np.array([2 * c / 300 - 1 for c in counts])
+    rt = np.array([math.sin(math.pi / 3), 0.0, 0.5])
+    print(f"  qubit, seed 1208: k = (x {counts[0]}, y {counts[1]}, z {counts[2]}) of 300 each")
+    print(f"  posterior mean Bloch vector ({rm[0]:.4f}, {rm[1]:.4f}, {rm[2]:.4f}), |r| = {np.linalg.norm(rm):.4f}; "
+          f"linear inversion |r| = {np.linalg.norm(r_li):.4f}")
+    print(f"  posterior sd: theta {sd_t:.4f} rad (Fisher 1/sqrt(600) = {1 / math.sqrt(600):.4f}), "
+          f"phi {sd_p:.4f} rad (1/sqrt(300 sin^2 theta) = {1 / math.sqrt(225):.4f})")
+    check("the posterior mean is a physical state: |r| <= 1", np.linalg.norm(rm) <= 1.0)
+    # exact probability that linear inversion of 3 x 300 shots of this pure state gives |r| > 1
+    kv = np.arange(301)
+    bx, by, bz = (stats.binom.pmf(kv, 300, pr[a]) for a in "xyz")
+    r2 = (2 * kv / 300 - 1) ** 2
+    p_unphys = float(sum(bx[i] * np.sum(np.outer(by, bz)[r2[i] + r2[:, None] + r2[None, :] > 1.0])
+                         for i in range(301)))
+    p_norm = float(stats.norm.sf(-(2 / 300) / (2 * math.sqrt(0.375 / 300))))
+    print(f"  over all experiments, linear inversion is unphysical (|r| > 1) with probability {p_unphys:.4f} "
+          f"(Gaussian approximation {p_norm:.4f})")
+    check_close("P(|r_LI| > 1) exact vs Gaussian approximation (0.02)", p_unphys, p_norm, 0.02, 4)
+    check("linear inversion is unphysical in more than half of all experiments", p_unphys > 0.5)
+    check_close("posterior sd(theta) vs Fisher (10 %)", sd_t, 1 / math.sqrt(600), 0.1 / math.sqrt(600), 4)
+    check_close("posterior sd(phi) vs Fisher (10 %)", sd_p, 1 / 15, 0.1 / 15, 4)
+    check("the true Bloch vector is within 3 posterior sd in both angles",
+          abs(th_m - math.pi / 3) < 3 * sd_t and abs(ph_m) < 3 * sd_p)
+
+    exercise_answers()
+    # 1. Kalman with one measurement: the posterior variance
+    pp = 1 / (1 / 500.0**2 + 1 / 50.0**2)
+    print(f"  1. prior sd 500 m, one 50 m measurement: posterior sd {math.sqrt(pp):.3f} m")
+    k1 = Ref12KalmanFilter1D(np.eye(2), H, np.zeros((2, 2)), R, [0.0, 0.0], P0)
+    k1.update(0.0)
+    check_close("1. Kalman update = 1/(1/500^2 + 1/50^2)", float(k1.P[0, 0]), pp, 1e-6)
+    # 2. Wald's ASN at p0 and p1 for alpha = beta = 0.001
+    sp3 = Ref12SPRT(0.5, 0.75, 0.001, 0.001)
+    ez0 = 0.5 * math.log(1.5) + 0.5 * math.log(0.5)
+    print(f"  2. alpha = beta = 0.001: E0[z] = {ez0:.4f}, a = -b = ln 999 = {sp3.upper:.3f}; Wald E0[N] = "
+          f"{sp3.wald_asn(0.5):.2f}, E1[N] = {sp3.wald_asn(0.75):.2f} (alpha = beta = 0.01: {sp.wald_asn(0.5):.2f}, "
+          f"{sp.wald_asn(0.75):.2f})")
+    check_close("2. E0[N] = ((1 - a) ln(b/(1 - a)) + a ln((1 - b)/a))/E0[z]", sp3.wald_asn(0.5),
+                (0.999 * math.log(0.001 / 0.999) + 0.001 * math.log(0.999 / 0.001)) / ez0, 1e-10)
+    # 4. the NIS band for one run of 100 scans, against the normal approximation
+    print(f"  4. 95 % band for the 100-scan time-averaged NIS: [{lo1:.4f}, {hi1:.4f}]; "
+          f"normal approximation 1 -+ 1.96 sqrt(2/100) = [{1 - 1.96 * math.sqrt(0.02):.4f}, {1 + 1.96 * math.sqrt(0.02):.4f}]")
+    check_close("4. upper edge vs the normal approximation (0.02)", hi1, 1 + 1.96 * math.sqrt(0.02), 0.02, 4)
+    # 5. peeking up to 100 shots
+    h100 = ref12_repeated_test_size(100, zc)
+    print(f"  5. checked after every shot up to 100: P(reject) = {h100:.4f}")
+    check("5. P(reject) grows with the horizon: 0.01 < P(100) < P(1000)", 0.01 < h100 < hit)
 
 
 TITLES = [
