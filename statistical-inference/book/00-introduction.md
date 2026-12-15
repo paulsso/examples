@@ -18,14 +18,15 @@ program. It is written for a third-year undergraduate in physics or
 electrical engineering who knows calculus, linear algebra, complex
 numbers, Fourier transforms and Python with NumPy, and who has met, or is
 meeting, quantum mechanics and radar. No statistics is assumed:
-probability starts from its axioms in Chapter 1. By the end you will be
-able to derive the distribution of a measured quantity from the physics
-that produces it; to say how far an average, a simulation or a normal
-approximation can be trusted, out to a false-alarm probability of `10⁻⁶`;
-to build estimators and know how close they come to the best possible; to
-design a detector and quote an honest significance; to attach an interval
-or a posterior to every estimate and know what it promises; to fit models
-and spectra; and to do all of it online, one measurement at a time.
+probability starts from its axioms in [Chapter
+1](01-probability-born-rule.md). By the end you will be able to derive the
+distribution of a measured quantity from the physics that produces it; to
+say how far an average, a simulation or a normal approximation can be
+trusted, out to a false-alarm probability of `10⁻⁶`; to build estimators
+and know how close they come to the best possible; to design a detector
+and quote an honest significance; to attach an interval or a posterior to
+every estimate and know what it promises; to fit models and spectra; and
+to do all of it online, one measurement at a time.
 
 This Introduction says what statistical inference is and why it matters,
 how the book is built and in what orders it can be read, what it assumes,
@@ -100,12 +101,13 @@ Hz wide; and an aircraft at 50 km closing at 150 m/s, tracked for 100
 scans with 50 m range measurements.
 
 Returning to the same data is a teaching device. The exponential noise
-power of Chapter 1 is the false-alarm law of Chapter 2, the sum whose tail
-defeats the central limit theorem in Chapter 3, the rare event that
-Chapter 4 learns to simulate, the sample behind OS-CFAR in [Chapter
-5](05-order-statistics.md), and the pivot of an exact interval in [Chapter
-9](09-confidence-intervals.md). Each time the same numbers answer a new
-question, and the reader sees what the new tool adds.
+power of [Chapter 1](01-probability-born-rule.md) is the false-alarm law
+of [Chapter 2](02-counting-noise.md), the sum whose tail defeats the
+central limit theorem in [Chapter 3](03-limit-theorems.md), the rare event
+that [Chapter 4](04-monte-carlo.md) learns to simulate, the sample behind
+OS-CFAR in [Chapter 5](05-order-statistics.md), and the pivot of an exact
+interval in [Chapter 9](09-confidence-intervals.md). Each time the same
+numbers answer a new question, and the reader sees what the new tool adds.
 
 ## Why it matters
 
@@ -124,17 +126,19 @@ radar sample a random draw, set by Boltzmann's constant and the
 temperature. The question is never whether there is noise, but how to
 reason through it.
 
-The ideas also travel. The likelihood ratio that Chapter 1 meets in Bayes'
-theorem becomes the optimal detector of Chapter 8 (Neyman and Pearson
+The ideas also travel. The likelihood ratio that [Chapter
+1](01-probability-born-rule.md) meets in Bayes' theorem becomes the
+optimal detector of [Chapter 8](08-detection.md) (Neyman and Pearson
 1933), the principle behind digital receivers and screening tests. The
 bootstrap of [Chapter 9](09-confidence-intervals.md) is the working tool
 of experimental science wherever no formula for an error bar exists, and
-the Kalman filter of Chapter 12 guides spacecraft and phones. The warnings
-travel too: the peeking of Chapter 12, which inflates a false-alarm rate,
-and the look-elsewhere effect of Chapter 8, which deflates a significance,
-are well-known ways for a published result to fail to replicate. Learning
-these ideas on data whose physics you understand is a good way to learn
-them for every field that uses them.
+the Kalman filter of [Chapter 12](12-kalman-sequential.md) guides
+spacecraft and phones. The warnings travel too: the peeking of [Chapter
+12](12-kalman-sequential.md), which inflates a false-alarm rate, and the
+look-elsewhere effect of [Chapter 8](08-detection.md), which deflates a
+significance, are well-known ways for a published result to fail to
+replicate. Learning these ideas on data whose physics you understand is a
+good way to learn them for every field that uses them.
 
 ## How this book teaches inference
 
@@ -208,110 +212,120 @@ median; moments against maximum likelihood; Wald's interval against
 Wilson's; confidence against credibility; a fixed-sample test against a
 sequential one. And it calls back, because statistics reuses its few ideas
 relentlessly. The Fisher information that sets the Cramér–Rao bound in
-Chapter 7 returns as the Jeffreys prior in [Chapter
+[Chapter 7](07-cramer-rao.md) returns as the Jeffreys prior in [Chapter
 10](10-bayesian-inference.md), as the curvature matrix of a nonlinear fit
-in Chapter 11, and as the width of a qubit's posterior in Chapter 12.
+in [Chapter 11](11-least-squares-spectra.md), and as the width of a
+qubit's posterior in [Chapter 12](12-kalman-sequential.md).
 
 ## The thread through the twelve chapters
 
-Read in order, the chapters fall into four parts: **foundations** (Chapter
-1, Chapter 2), the distributions of counting and noise; **how far to trust
-an average** (Chapter 3 to [Chapter 5](05-order-statistics.md)), on limit
-theorems, simulation and descriptive statistics; **inference proper**
-(Chapter 6 to [Chapter 10](10-bayesian-inference.md)), which estimates,
-bounds, decides and quantifies uncertainty, first in the frequentist way
-and then in the Bayesian; and **models and time** (Chapter 11, Chapter
-12). Five ideas run under all four.
+Read in order, the chapters fall into four parts: **foundations**
+([Chapter 1](01-probability-born-rule.md), [Chapter
+2](02-counting-noise.md)), the distributions of counting and noise; **how
+far to trust an average** ([Chapter 3](03-limit-theorems.md) to [Chapter
+5](05-order-statistics.md)), on limit theorems, simulation and descriptive
+statistics; **inference proper** ([Chapter 6](06-maximum-likelihood.md) to
+[Chapter 10](10-bayesian-inference.md)), which estimates, bounds, decides
+and quantifies uncertainty, first in the frequentist way and then in the
+Bayesian; and **models and time** ([Chapter
+11](11-least-squares-spectra.md), [Chapter 12](12-kalman-sequential.md)).
+Five ideas run under all four.
 
 - **The likelihood.** The probability of the observed data, read as a
   function of the unknown, carries everything the data say. Its ratio is
-  the evidence in Bayes' theorem (Chapter 1) and the optimal detector
-  (Chapter 8); its maximum is the estimator of Chapter 6; its curvature is
-  the Fisher information of Chapter 7; its drop from the maximum gives the
+  the evidence in Bayes' theorem ([Chapter
+  1](01-probability-born-rule.md)) and the optimal detector ([Chapter
+  8](08-detection.md)); its maximum is the estimator of [Chapter
+  6](06-maximum-likelihood.md); its curvature is the Fisher information of
+  [Chapter 7](07-cramer-rao.md); its drop from the maximum gives the
   profile interval of [Chapter 9](09-confidence-intervals.md); times a
   prior it is the posterior of [Chapter 10](10-bayesian-inference.md);
-  accumulated shot by shot it is the sequential test of Chapter 12.
+  accumulated shot by shot it is the sequential test of [Chapter
+  12](12-kalman-sequential.md).
 - **The exponential law of noise and its relatives.** Unit exponential
   power, χ² sums, gamma laws and their order statistics carry the radar
-  half of the book, from the threshold `ln 10⁶` in Chapter 1 to the
-  noncoherent integration of Chapter 3, the CFAR tests of [Chapter
-  5](05-order-statistics.md) and Chapter 8, and the pivot of [Chapter
-  9](09-confidence-intervals.md), and their closed forms let every
-  simulation be checked.
+  half of the book, from the threshold `ln 10⁶` in [Chapter
+  1](01-probability-born-rule.md) to the noncoherent integration of
+  [Chapter 3](03-limit-theorems.md), the CFAR tests of [Chapter
+  5](05-order-statistics.md) and [Chapter 8](08-detection.md), and the
+  pivot of [Chapter 9](09-confidence-intervals.md), and their closed forms
+  let every simulation be checked.
 - **The `1/√N` law, and its three failures.** The error of an average
-  falls as one over the square root of the sample size (Chapter 3, Chapter
-  4), but not in the tail, where a probability of `10⁻⁶` needs a relative
-  accuracy the central limit theorem never promised; not for correlated
-  samples, where `N` draws are worth `N/(2τ_int)` (Chapter 4, [Chapter
-  10](10-bayesian-inference.md)); and not at all when the mean does not
-  exist, as for the ratio `Q/I` of receiver noise (Chapter 3).
+  falls as one over the square root of the sample size ([Chapter
+  3](03-limit-theorems.md), [Chapter 4](04-monte-carlo.md)), but not in
+  the tail, where a probability of `10⁻⁶` needs a relative accuracy the
+  central limit theorem never promised; not for correlated samples, where
+  `N` draws are worth `N/(2τ_int)` ([Chapter 4](04-monte-carlo.md),
+  [Chapter 10](10-bayesian-inference.md)); and not at all when the mean
+  does not exist, as for the ratio `Q/I` of receiver noise ([Chapter
+  3](03-limit-theorems.md)).
 - **Information as currency.** One `z` shot of the running qubit carries
-  exactly one unit of Fisher information about its polar angle (Chapter
-  7). Information adds over independent data, is lost to nuisance
-  parameters, sets the best accuracy any estimator can reach, and can be
-  bought faster with an entangled probe.
+  exactly one unit of Fisher information about its polar angle ([Chapter
+  7](07-cramer-rao.md)). Information adds over independent data, is lost
+  to nuisance parameters, sets the best accuracy any estimator can reach,
+  and can be bought faster with an entangled probe.
 - **Local against global.** Many of the book's failures share one shape: a
   method that looks near an answer misses what happens far away. The
-  central limit theorem describes the bulk, not the tail (Chapter 3); a
-  goodness-of-fit test checks the bulk, not the threshold ([Chapter
-  5](05-order-statistics.md)); the Cramér–Rao bound is a local curvature
-  and the threshold effect a global outlier (Chapter 7); a Markov chain's
-  diagnostics see only the mode it visits ([Chapter
-  10](10-bayesian-inference.md)).
+  central limit theorem describes the bulk, not the tail ([Chapter
+  3](03-limit-theorems.md)); a goodness-of-fit test checks the bulk, not
+  the threshold ([Chapter 5](05-order-statistics.md)); the Cramér–Rao
+  bound is a local curvature and the threshold effect a global outlier
+  ([Chapter 7](07-cramer-rao.md)); a Markov chain's diagnostics see only
+  the mode it visits ([Chapter 10](10-bayesian-inference.md)).
 
 ## A roadmap
 
 One paragraph per chapter follows, with the result each builds to; the
 chapter named derives and checks each number.
 
-**Chapter 1, Probability, Random Variables and Born's Rule.** Kolmogorov's
-(1933) axioms define probability as a measure, and Bayes' theorem follows
-in a few lines. A change of variables with its Jacobian turns the two
-Gaussian quadratures of receiver noise into a uniform phase, a Rayleigh
-envelope of mean 0.886227 and an exponential power, so a square-law
-threshold of `ln 10⁶ = 13.8155` gives a false-alarm probability of `10⁻⁶`;
-dropping the Jacobian gives a "density" of total mass `√π`. Born's rule
-`P(±1) = (1 ± r·n)/2` is an ordinary two-point law, and 1000 shots per
-axis of the running qubit invert to a Bloch vector of length 1.022,
-outside the ball of physical states. And when one target hides among `10⁶`
-cells, an alarm from a detector with `P_d = 0.9` and `P_fa = 10⁻⁶` means a
-target with probability only 0.47.
+**[Chapter 1](01-probability-born-rule.md), Probability, Random Variables
+and Born's Rule.** Kolmogorov's (1933) axioms define probability as a
+measure, and Bayes' theorem follows in a few lines. A change of variables
+with its Jacobian turns the two Gaussian quadratures of receiver noise
+into a uniform phase, a Rayleigh envelope of mean 0.886227 and an
+exponential power, so a square-law threshold of `ln 10⁶ = 13.8155` gives a
+false-alarm probability of `10⁻⁶`; dropping the Jacobian gives a "density"
+of total mass `√π`. Born's rule `P(±1) = (1 ± r·n)/2` is an ordinary
+two-point law, and 1000 shots per axis of the running qubit invert to a
+Bloch vector of length 1.022, outside the ball of physical states. And
+when one target hides among `10⁶` cells, an alarm from a detector with
+`P_d = 0.9` and `P_fa = 10⁻⁶` means a target with probability only 0.47.
 
-**Chapter 2, The Distributions of Counting and Noise.** The binomial law
-counts spin-up shots, 750 ± 13.69 in 1000 `z` shots, half the spread a
-Poisson model of the same mean would claim; the Poisson law counts the
-false alarms of `10⁶` cells to within `10⁻⁶`, by Le Cam's bound. Photon
-counts separate light by its Fano factor: at a mean of 4 photons, coherent
-light has variance 4, thermal light 20, and the number state `|8⟩` seen
-with efficiency ½ only 2. The Rice envelope and the Marcum `Q` function
-give the 13.18 dB a steady target needs for `P_d = 0.9` at `P_fa = 10⁻⁶`,
-against 21.14 dB for a Swerling 1 target and 17.30 dB for Swerling 3.
-M-of-N confirmation is a binomial tail: 2-of-3 lifts 0.9 to 0.972 and
-crushes `10⁻³` to `3 × 10⁻⁶`.
+**[Chapter 2](02-counting-noise.md), The Distributions of Counting and
+Noise.** The binomial law counts spin-up shots, 750 ± 13.69 in 1000 `z`
+shots, half the spread a Poisson model of the same mean would claim; the
+Poisson law counts the false alarms of `10⁶` cells to within `10⁻⁶`, by Le
+Cam's bound. Photon counts separate light by its Fano factor: at a mean of
+4 photons, coherent light has variance 4, thermal light 20, and the number
+state `|8⟩` seen with efficiency ½ only 2. The Rice envelope and the
+Marcum `Q` function give the 13.18 dB a steady target needs for
+`P_d = 0.9` at `P_fa = 10⁻⁶`, against 21.14 dB for a Swerling 1 target and
+17.30 dB for Swerling 3. M-of-N confirmation is a binomial tail: 2-of-3
+lifts 0.9 to 0.972 and crushes `10⁻³` to `3 × 10⁻⁶`.
 
-**Chapter 3, Limit Theorems.** For the chance that 1000 shots miss `p_z`
-by 0.05, Chebyshev's bound overstates the exact binomial tail 248-fold,
-Hoeffding's 44.5-fold, and the continuity-corrected normal approximation
-is within 1 %. The Berry–Esseen bound measures how fast a sum of `N`
-exponential powers becomes Gaussian. But a threshold at `10⁻⁶` sits in the
-tail, where the Gaussian threshold lets through 217 times the designed
-false alarms at `N = 10`. Chernoff's bound works on the right scale,
-exponential in `N`; its threshold is never too low and costs only 0.52 dB
-at `N = 10`. And the average of a thousand values of `Q/I` from receiver
-noise is as uncertain as a single one, while their median has a standard
-error of 0.04967.
+**[Chapter 3](03-limit-theorems.md), Limit Theorems.** For the chance that
+1000 shots miss `p_z` by 0.05, Chebyshev's bound overstates the exact
+binomial tail 248-fold, Hoeffding's 44.5-fold, and the
+continuity-corrected normal approximation is within 1 %. The Berry–Esseen
+bound measures how fast a sum of `N` exponential powers becomes Gaussian.
+But a threshold at `10⁻⁶` sits in the tail, where the Gaussian threshold
+lets through 217 times the designed false alarms at `N = 10`. Chernoff's
+bound works on the right scale, exponential in `N`; its threshold is never
+too low and costs only 0.52 dB at `N = 10`. And the average of a thousand
+values of `Q/I` from receiver noise is as uncertain as a single one, while
+their median has a standard error of 0.04967.
 
-**Chapter 4, Monte Carlo and Sampling.** A Monte Carlo error falls as
-`N^{−1/2}` in any dimension, so measuring a probability of `10⁻⁶` to 10 %
-takes `10⁸` trials. Samplers by inverse transform, rejection and
-Box–Muller come first. A run of `10⁶` noise samples sees no false alarm at
-all in 36.79 % of runs and reports `P̂_fa = 0` with a zero error bar.
-Importance sampling reaches 4.3 % precision from `10⁴` samples, where
-plain sampling would need `5.4 × 10⁴` times as many, and the best proposal
-is almost exactly the Chernoff tilt of Chapter 3. The integrated
-autocorrelation time `τ_int` turns `10⁵` draws of a correlated chain into
-about 5000 independent ones, and a 32-pulse clutter dwell into fewer than
-two.
+**[Chapter 4](04-monte-carlo.md), Monte Carlo and Sampling.** A Monte
+Carlo error falls as `N^{−1/2}` in any dimension, so measuring a
+probability of `10⁻⁶` to 10 % takes `10⁸` trials. Samplers by inverse
+transform, rejection and Box–Muller come first. A run of `10⁶` noise
+samples sees no false alarm at all in 36.79 % of runs and reports
+`P̂_fa = 0` with a zero error bar. Importance sampling reaches 4.3 %
+precision from `10⁴` samples, where plain sampling would need `5.4 × 10⁴`
+times as many, and the best proposal is almost exactly the Chernoff tilt
+of [Chapter 3](03-limit-theorems.md). The integrated autocorrelation time
+`τ_int` turns `10⁵` draws of a correlated chain into about 5000
+independent ones, and a 32-pulse clutter dwell into fewer than two.
 
 **[Chapter 5](05-order-statistics.md), Descriptive Statistics, Order
 Statistics and the Empirical Distribution.** The thermal-light Fano factor
@@ -325,40 +339,41 @@ and a background with 1 % of contaminating clutter passes a
 Kolmogorov–Smirnov test while multiplying the false alarms at `10⁻⁶` by
 2513.
 
-**Chapter 6, Point Estimation and Maximum Likelihood.** An estimator is
-judged by its bias, variance and mean squared error, and the unbiased
-variance estimate is not the one with the smallest error. The method of
-moments loses almost nothing to maximum likelihood for Rayleigh clutter
-(efficiency 0.915) and little for Weibull (0.889), but keeps only 0.083 in
-K-distributed clutter. For the qubit, linear inversion is unbiased and
-returns an unphysical density matrix about half the time (0.5189 at 1000
-shots per axis); the maximum-likelihood state stays in the Bloch ball and
-has the smaller mean squared error, `1.727/N` against `2/N`.
+**[Chapter 6](06-maximum-likelihood.md), Point Estimation and Maximum
+Likelihood.** An estimator is judged by its bias, variance and mean
+squared error, and the unbiased variance estimate is not the one with the
+smallest error. The method of moments loses almost nothing to maximum
+likelihood for Rayleigh clutter (efficiency 0.915) and little for Weibull
+(0.889), but keeps only 0.083 in K-distributed clutter. For the qubit,
+linear inversion is unbiased and returns an unphysical density matrix
+about half the time (0.5189 at 1000 shots per axis); the
+maximum-likelihood state stays in the Bloch ball and has the smaller mean
+squared error, `1.727/N` against `2/N`.
 
-**Chapter 7, Fisher Information and the Cramér–Rao Bound.** The Cramér–Rao
-bound turns the Fisher information into the smallest variance an unbiased
-estimator can have. Each `z` shot carries exactly one unit about the
-qubit's polar angle, so 1000 shots fix it to no better than 0.0316 rad,
-and the maximum-likelihood estimate's mean squared error is only 0.16 %
-above that bound. At 20 dB the chirp locates a target to 5.13 m inside a
-150 m resolution cell. Below a threshold SNR, outliers take over: at 13.18
-dB the mean squared delay error is 36 to 39 times the bound. Ten qubits in
-a GHZ state estimate a phase `√10` times better than ten independent ones,
-the Heisenberg limit against the standard quantum limit, but only inside a
-window where the answer is already known.
+**[Chapter 7](07-cramer-rao.md), Fisher Information and the Cramér–Rao
+Bound.** The Cramér–Rao bound turns the Fisher information into the
+smallest variance an unbiased estimator can have. Each `z` shot carries
+exactly one unit about the qubit's polar angle, so 1000 shots fix it to no
+better than 0.0316 rad, and the maximum-likelihood estimate's mean squared
+error is only 0.16 % above that bound. At 20 dB the chirp locates a target
+to 5.13 m inside a 150 m resolution cell. Below a threshold SNR, outliers
+take over: at 13.18 dB the mean squared delay error is 36 to 39 times the
+bound. Ten qubits in a GHZ state estimate a phase `√10` times better than
+ten independent ones, the Heisenberg limit against the standard quantum
+limit, but only inside a window where the answer is already known.
 
-**Chapter 8, Hypothesis Testing and Detection.** The Neyman–Pearson lemma
-(Neyman and Pearson 1933) says the likelihood-ratio test spends a
-false-alarm budget best; for a target of unknown phase it thresholds the
-power at 13.8155, whatever the SNR. An ROC area of 0.956 for a Swerling 1
-target sounds excellent and hides a `P_d` of 0.53 where the radar
-operates. With unknown noise power the generalized likelihood ratio test
-is exactly cell-averaging CFAR, whose ignorance costs 2.01 dB. A Bell test
-with 1000 trials gives `Ŝ = 2.481 ± 0.099`; the naive analysis calls this
-4.86 standard deviations, while a test valid for every local model, memory
-included, claims only `p ≤ 9.5 × 10⁻⁴`. Scanning a 32,000-cell
-range–Doppler map turns a local five-sigma excess into a global 2.36
-sigma.
+**[Chapter 8](08-detection.md), Hypothesis Testing and Detection.** The
+Neyman–Pearson lemma (Neyman and Pearson 1933) says the likelihood-ratio
+test spends a false-alarm budget best; for a target of unknown phase it
+thresholds the power at 13.8155, whatever the SNR. An ROC area of 0.956
+for a Swerling 1 target sounds excellent and hides a `P_d` of 0.53 where
+the radar operates. With unknown noise power the generalized likelihood
+ratio test is exactly cell-averaging CFAR, whose ignorance costs 2.01 dB.
+A Bell test with 1000 trials gives `Ŝ = 2.481 ± 0.099`; the naive analysis
+calls this 4.86 standard deviations, while a test valid for every local
+model, memory included, claims only `p ≤ 9.5 × 10⁻⁴`. Scanning a
+32,000-cell range–Doppler map turns a local five-sigma excess into a
+global 2.36 sigma.
 
 **[Chapter 9](09-confidence-intervals.md), Confidence Intervals and
 Resampling.** Coverage is a property of a procedure, and it can often be
@@ -385,68 +400,74 @@ textbook acceptance rate of 0.44. But the frequency's alias at
 visits it reports perfect convergence, and only a second chain started
 there exposes a Gelman–Rubin statistic near 7000.
 
-**Chapter 11, Least Squares, Model Fitting and Spectral Estimation.** The
-Gauss–Markov theorem makes least squares the best linear unbiased
-estimator. A parabola fitted to an antenna pattern passes its χ² test in
-most experiments while biasing the beamwidth by 3.2 standard deviations.
-The binomial fit of the Rabi scan is iteratively reweighted least squares;
-an unweighted fit keeps only 82 % of the information on the frequency. The
-periodogram's variance does not shrink with more data; Bartlett and Welch
-averaging does, and a Hann window pulls the clutter leakage at 250 Hz from
-24.4 dB above the noise to below it.
+**[Chapter 11](11-least-squares-spectra.md), Least Squares, Model Fitting
+and Spectral Estimation.** The Gauss–Markov theorem makes least squares
+the best linear unbiased estimator. A parabola fitted to an antenna
+pattern passes its χ² test in most experiments while biasing the beamwidth
+by 3.2 standard deviations. The binomial fit of the Rabi scan is
+iteratively reweighted least squares; an unweighted fit keeps only 82 % of
+the information on the frequency. The periodogram's variance does not
+shrink with more data; Bartlett and Welch averaging does, and a Hann
+window pulls the clutter leakage at 250 Hz from 24.4 dB above the noise to
+below it.
 
-**Chapter 12, Sequential Inference: The Kalman Filter and Sequential
-Tests.** Yesterday's posterior is today's prior, and for a linear Gaussian
-model the recursion is the Kalman filter: it turns the aircraft's 50 m
-range measurements into a 21.3 m track, exactly as conditioning the whole
-102-dimensional joint Gaussian would. Tuned with process noise a hundred
-times too small, it claims 12.4 m and delivers 60.6 m. Wald's sequential
-probability ratio test decides whether the qubit is the one prepared in
-33.4 or 36.1 shots on average, under half the 80 shots of the best
-fixed-sample test, while a fixed test checked after every shot rejects a
-true null 13.4 % of the time within 1000 shots instead of 1 %.
+**[Chapter 12](12-kalman-sequential.md), Sequential Inference: The Kalman
+Filter and Sequential Tests.** Yesterday's posterior is today's prior, and
+for a linear Gaussian model the recursion is the Kalman filter: it turns
+the aircraft's 50 m range measurements into a 21.3 m track, exactly as
+conditioning the whole 102-dimensional joint Gaussian would. Tuned with
+process noise a hundred times too small, it claims 12.4 m and delivers
+60.6 m. Wald's sequential probability ratio test decides whether the qubit
+is the one prepared in 33.4 or 36.1 shots on average, under half the 80
+shots of the best fixed-sample test, while a fixed test checked after
+every shot rejects a true null 13.4 % of the time within 1000 shots
+instead of 1 %.
 
 ## Where intuition fails
 
 Each chapter has a result that contradicts a natural expectation, worth
 knowing in advance.
 
-- **Chapter 1: an unmeasured outcome is not an event.** Summing over the
-  unobserved `x` outcome predicts `P(z = +) = ½` for every state; Born's
-  rule says 0.75 for the running qubit. The difference, 0.25, is
-  interference: quantum mechanics is a family of probability spaces, one
-  per measurement context. And an excellent detector's alarm is a coin
-  toss when targets are as rare as false alarms.
-- **Chapter 2: the mean is not the distribution.** Thermal and coherent
-  light of the same mean differ by a factor 10.9 in empty windows, and a
-  Rayleigh threshold in Weibull clutter of the same mean power lets
-  through 284 times the designed false alarms. The tail decides.
-- **Chapter 3: the central limit theorem is about the middle.** Its error
-  is small in absolute terms and enormous relative to `10⁻⁶`, for any
-  number of pulses a radar would integrate. And a ratio of noisy
-  quantities may have no mean, so averaging it gains nothing.
-- **Chapter 4: a simulation can be confidently wrong.** Zero hits give an
-  estimate of zero with a standard error of zero, and an
-  importance-sampling proposal with too light a tail has infinite variance
-  yet prints a finite error bar.
+- **[Chapter 1](01-probability-born-rule.md): an unmeasured outcome is not
+  an event.** Summing over the unobserved `x` outcome predicts
+  `P(z = +) = ½` for every state; Born's rule says 0.75 for the running
+  qubit. The difference, 0.25, is interference: quantum mechanics is a
+  family of probability spaces, one per measurement context. And an
+  excellent detector's alarm is a coin toss when targets are as rare as
+  false alarms.
+- **[Chapter 2](02-counting-noise.md): the mean is not the distribution.**
+  Thermal and coherent light of the same mean differ by a factor 10.9 in
+  empty windows, and a Rayleigh threshold in Weibull clutter of the same
+  mean power lets through 284 times the designed false alarms. The tail
+  decides.
+- **[Chapter 3](03-limit-theorems.md): the central limit theorem is about
+  the middle.** Its error is small in absolute terms and enormous relative
+  to `10⁻⁶`, for any number of pulses a radar would integrate. And a ratio
+  of noisy quantities may have no mean, so averaging it gains nothing.
+- **[Chapter 4](04-monte-carlo.md): a simulation can be confidently
+  wrong.** Zero hits give an estimate of zero with a standard error of
+  zero, and an importance-sampling proposal with too light a tail has
+  infinite variance yet prints a finite error bar.
 - **[Chapter 5](05-order-statistics.md): a goodness-of-fit test checks the
   bulk, not the threshold.** Contamination that moves the distribution
   function by at most 0.0070 is invisible in the bulk and decisive at
   `10⁻⁶`. A density estimate at the edge of its support is off by a factor
   two.
-- **Chapter 6: unbiased is not correct.** The unbiased estimate of a qubit
-  often returns a density matrix with a negative eigenvalue; the
-  constrained estimate is biased toward the centre of the Bloch ball and
-  has the smaller error. The variance estimator with the smallest error
-  divides by `n + 1`.
-- **Chapter 7: the bound is local.** The Cramér–Rao bound is the curvature
-  of the likelihood at the truth, and the estimator searches the whole
-  window. An ideal rectangular pulse has a zero bound, and a real
-  receiver's bound depends on its sample rate. Accuracy is not resolution.
-- **Chapter 8: a p-value is not the probability that the null is true.**
-  Trusting the Gaussian tail and independent trials, a Bell test claims a
-  p-value a thousand times smaller than one valid for every local model,
-  and scanning many cells makes a local excess look rarer than it is.
+- **[Chapter 6](06-maximum-likelihood.md): unbiased is not correct.** The
+  unbiased estimate of a qubit often returns a density matrix with a
+  negative eigenvalue; the constrained estimate is biased toward the
+  centre of the Bloch ball and has the smaller error. The variance
+  estimator with the smallest error divides by `n + 1`.
+- **[Chapter 7](07-cramer-rao.md): the bound is local.** The Cramér–Rao
+  bound is the curvature of the likelihood at the truth, and the estimator
+  searches the whole window. An ideal rectangular pulse has a zero bound,
+  and a real receiver's bound depends on its sample rate. Accuracy is not
+  resolution.
+- **[Chapter 8](08-detection.md): a p-value is not the probability that
+  the null is true.** Trusting the Gaussian tail and independent trials, a
+  Bell test claims a p-value a thousand times smaller than one valid for
+  every local model, and scanning many cells makes a local excess look
+  rarer than it is.
 - **[Chapter 9](09-confidence-intervals.md): coverage is not monotone, and
   resampling is not magic.** One more shot can cost the Wald interval
   almost fifteen points of coverage, and the bootstrap's interval for the
@@ -455,13 +476,14 @@ knowing in advance.
   never visits.** Aliased Rabi frequencies have identical likelihoods, and
   only the prior separates them. Convergence diagnostics can prove
   non-convergence, never convergence.
-- **Chapter 11: a passing χ² test does not mean a right model.** A
-  systematic misfit can hide in the noise while it biases the parameters,
-  weights taken from the data bias a fit, and more data do not make a
-  periodogram less noisy.
-- **Chapter 12: a filter's covariance is not an error bar, and peeking is
-  not free.** `P` is computed from the model, not the data, and a
-  fixed-sample test checked after every shot loses its size.
+- **[Chapter 11](11-least-squares-spectra.md): a passing χ² test does not
+  mean a right model.** A systematic misfit can hide in the noise while it
+  biases the parameters, weights taken from the data bias a fit, and more
+  data do not make a periodogram less noisy.
+- **[Chapter 12](12-kalman-sequential.md): a filter's covariance is not an
+  error bar, and peeking is not free.** `P` is computed from the model,
+  not the data, and a fixed-sample test checked after every shot loses its
+  size.
 
 ## Dependencies between chapters
 
@@ -484,14 +506,18 @@ light dependence, one section or one comparison.
 | 11 Least squares and spectra | 6, 7, (2), (3), (4), (10) | (12) |
 | 12 Sequential inference | 6, 8, 10, (7), (9) | (none) |
 
-Chapter 1 and Chapter 2 are the foundation, used everywhere, and Chapter 6
-and Chapter 7 the core of estimation under every later chapter. A reader
-in a hurry to estimate and test can read Chapter 3 to [Chapter
-5](05-order-statistics.md) lightly, but the tail of Chapter 3 and the rare
-events of Chapter 4 are where the radar's `P_fa = 10⁻⁶` is honestly
-computed. One dependence runs forward: Chapter 4 tests its Box–Muller
-samples with the Kolmogorov–Smirnov distance and its band, which [Chapter
-5](05-order-statistics.md) derives; Chapter 4 uses only the result.
+[Chapter 1](01-probability-born-rule.md) and [Chapter
+2](02-counting-noise.md) are the foundation, used everywhere, and [Chapter
+6](06-maximum-likelihood.md) and [Chapter 7](07-cramer-rao.md) the core of
+estimation under every later chapter. A reader in a hurry to estimate and
+test can read [Chapter 3](03-limit-theorems.md) to [Chapter
+5](05-order-statistics.md) lightly, but the tail of [Chapter
+3](03-limit-theorems.md) and the rare events of [Chapter
+4](04-monte-carlo.md) are where the radar's `P_fa = 10⁻⁶` is honestly
+computed. One dependence runs forward: [Chapter 4](04-monte-carlo.md)
+tests its Box–Muller samples with the Kolmogorov–Smirnov distance and its
+band, which [Chapter 5](05-order-statistics.md) derives; [Chapter
+4](04-monte-carlo.md) uses only the result.
 
 Some reading paths follow.
 
@@ -515,18 +541,21 @@ engineering degree, and no statistics.
 
 - **Calculus**, including multivariable: polar coordinates and the
   Jacobian of a change of variables, which turns I/Q noise into an
-  envelope and a phase in Chapter 1; Taylor expansion, for the delta
-  method and every asymptotic argument; the gamma function.
+  envelope and a phase in [Chapter 1](01-probability-born-rule.md); Taylor
+  expansion, for the delta method and every asymptotic argument; the gamma
+  function.
 - **Linear algebra**: inverses, eigenvalues, covariance matrices,
-  projections and quadratic forms, for the Fisher matrices of Chapter 6
-  and Chapter 7, the least squares of Chapter 11 and the Kalman filter of
-  Chapter 12.
+  projections and quadratic forms, for the Fisher matrices of [Chapter
+  6](06-maximum-likelihood.md) and [Chapter 7](07-cramer-rao.md), the
+  least squares of [Chapter 11](11-least-squares-spectra.md) and the
+  Kalman filter of [Chapter 12](12-kalman-sequential.md).
 - **Complex numbers**: `e^{iθ} = cos θ + i sin θ`, modulus and phase. A
   radar sample is a complex number, and a qubit's amplitudes are too.
 - **Fourier transforms** at the level of a signals course: the transform
   and its inverse, Parseval's theorem, the discrete transform and the FFT.
-  The delay and Doppler bounds of Chapter 7 and the spectra of Chapter 11
-  are built from them.
+  The delay and Doppler bounds of [Chapter 7](07-cramer-rao.md) and the
+  spectra of [Chapter 11](11-least-squares-spectra.md) are built from
+  them.
 - **Python with NumPy**: functions, classes, arrays and vectorized
   arithmetic. SciPy is introduced where it is first used.
 
@@ -603,12 +632,13 @@ abstract base classes that every chapter shares:
 | `IntervalMethod` | `interval(data, level)` | Wald, Wilson, Clopper–Pearson, profile likelihood, bootstrap, credible intervals |
 
 One block of functions and classes per chapter follows, from
-`born_probability` and `Rayleigh` in Chapter 1 to `KalmanFilter1D` and
-`SPRT` in Chapter 12. Each concrete law, estimator, test and interval is a
-subclass, defined once and reused by every chapter that needs it, so a
-coverage calculation written for one `IntervalMethod` works for all of
-them. The `Test` interface and the radar's optimal detector show the style
-(docstrings omitted):
+`born_probability` and `Rayleigh` in [Chapter
+1](01-probability-born-rule.md) to `KalmanFilter1D` and `SPRT` in [Chapter
+12](12-kalman-sequential.md). Each concrete law, estimator, test and
+interval is a subclass, defined once and reused by every chapter that
+needs it, so a coverage calculation written for one `IntervalMethod` works
+for all of them. The `Test` interface and the radar's optimal detector
+show the style (docstrings omitted):
 
 ```python
 class Test(ABC):
@@ -635,13 +665,14 @@ class SquareLawDetector(Test):
 
 A test is three things: a statistic computed from the data, a threshold
 chosen for a false-alarm probability, and a decision that compares them.
-The square-law detector of Chapter 8 thresholds the power `|z|²` at
-`−ln P_fa` times the known noise power, 13.8155 for `10⁻⁶` and unit noise.
-The cell-averaging CFAR, which does not know the noise power, divides the
-cell under test by the mean of its reference cells and thresholds the
-ratio at `α = N(P_fa^{−1/N} − 1)`, 21.94 for 16 cells. `decide` takes one
-data set at a time, one cell or one CFAR window; the sequential test of
-Chapter 12 overrides it with its sequential rule.
+The square-law detector of [Chapter 8](08-detection.md) thresholds the
+power `|z|²` at `−ln P_fa` times the known noise power, 13.8155 for `10⁻⁶`
+and unit noise. The cell-averaging CFAR, which does not know the noise
+power, divides the cell under test by the mean of its reference cells and
+thresholds the ratio at `α = N(P_fa^{−1/N} − 1)`, 21.94 for 16 cells.
+`decide` takes one data set at a time, one cell or one CFAR window; the
+sequential test of [Chapter 12](12-kalman-sequential.md) overrides it with
+its sequential rule.
 
 ### The notebooks
 
@@ -732,18 +763,19 @@ simulation cannot vouch for itself.
 
 **Expect the occasional outlier, and do not hide it.** Among hundreds of
 checks a few land near the edge by chance. The course records one: a
-coefficient variance in Chapter 11 sits 3.2 standard errors above a
-formula that is exact for a linear model, while other seeds scatter around
-zero. The remedy is to know that the formula is exact, to set the
-tolerance for the number of checks made, and never to change the seed
-until the number looks better.
+coefficient variance in [Chapter 11](11-least-squares-spectra.md) sits 3.2
+standard errors above a formula that is exact for a linear model, while
+other seeds scatter around zero. The remedy is to know that the formula is
+exact, to set the tolerance for the number of checks made, and never to
+change the seed until the number looks better.
 
 **Explain every discrepancy.** Albersheim's formula gives 13.115 dB where
-the Marcum `Q` function gives 13.183 dB (Chapter 8), because it is a fit,
-stated to 0.2 dB. The maximum-likelihood estimate of a Rayleigh scale has
-a variance just below the Cramér–Rao bound at `n = 100` (Chapter 6), which
-is allowed because it is slightly biased. Each such explanation is tested
-by a number rather than accepted because it sounds right.
+the Marcum `Q` function gives 13.183 dB ([Chapter 8](08-detection.md)),
+because it is a fit, stated to 0.2 dB. The maximum-likelihood estimate of
+a Rayleigh scale has a variance just below the Cramér–Rao bound at
+`n = 100` ([Chapter 6](06-maximum-likelihood.md)), which is allowed
+because it is slightly biased. Each such explanation is tested by a number
+rather than accepted because it sounds right.
 
 ## Notation and conventions
 
