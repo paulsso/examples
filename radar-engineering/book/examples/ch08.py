@@ -69,11 +69,11 @@ example("8.2", "First-order and exact two-way Doppler")
 print("v (m/s)      2v/lambda (Hz)   exact f((c+v)/(c-v) - 1) (Hz)   relative difference")
 for v in (30.0, 300.0, 7500.0):
     first = float(radar.doppler_shift(v, F0))
-    exact = F0 * (C + v) / (C - v) - F0
+    exact = F0 * 2 * v / (C - v)          # f((c + v)/(c - v) - 1) without the cancellation
     rel = (exact - first) / first
     print(f"{v:7.0f}   {first:15.4f}   {exact:29.4f}   {rel:.4e}")
     beta = v / C
-    CHECK_CLOSE(rel, beta / (1 - beta), 1e-6, f"relative difference = beta/(1 - beta) at {v} m/s")
+    CHECK_CLOSE(rel / (beta / (1 - beta)), 1.0, 1e-6, f"relative difference = beta/(1 - beta) at {v} m/s")
     CHECK(rel < 3e-5, "first-order Doppler is good to 3e-5 even at orbital speed")
 
 example("8.3", "Doppler within one pulse and from pulse to pulse")

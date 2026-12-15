@@ -36,8 +36,8 @@ the surfaces in colour.
 
 This sub chapter defines the ambiguity function from the matched filter,
 fixes the conventions, and proves the properties that hold for every
-waveform. The catalogue of particular waveforms follows in [Sections 7.2](#72-the-simple-pulse-and-the-chirp)
-and [7.3](#73-phase-codes-and-pulse-trains).
+waveform. The catalogue of particular waveforms follows in [§7.2](#72-the-simple-pulse-and-the-chirp)
+and [§7.3](#73-phase-codes-and-pulse-trains).
 
 ### 7.1.1 The Matched Filter Meets a Moving Target
 
@@ -47,7 +47,7 @@ function asks what it answers when a slightly different pulse arrives.
 #### A Filter Built for One Echo, Fed Another
 
 Work at complex baseband, as the whole course does. The transmitted
-signal is the real passband waveform `Re{s(t) e^{i2πf₀t}}`, where `f₀` is
+signal is the real passband waveform `√2 Re{s(t) e^{i2πf₀t}}`, where `f₀` is
 the carrier and `s(t)` the complex envelope. A target at range `R(t)`
 returns the envelope delayed by `2R/c` and multiplied by the carrier phase
 `e^{−i4πR(t)/λ}`. If the target closes at radial speed `v` (so
@@ -115,7 +115,7 @@ about reading it:
 - **Decibels.** `|χ|` is an amplitude, like a voltage, so the loss in dB is
   `20 log₁₀(|χ|/E) = 10 log₁₀(|χ|²/E²)`, ten times the logarithm of a
   power ratio. The output noise does not depend on the signal, so
-  `|χ(τ, f)|²/E²` is also the fraction of the peak SNR `2E/N₀` of [§5.1.2](05-matched-filter.md#512-the-cauchyschwarz-bound) that survives the mismatch: it is an SNR
+  `|χ(τ, f)|²/E²` is also the fraction of the matched filter's peak SNR (`E/N₀` at complex baseband, [§5.1.2](05-matched-filter.md#512-the-cauchyschwarz-bound)) that survives the mismatch: it is an SNR
   loss for a single pulse, at the output peak.
 - **The `sinc`.** `sinc x = sin(πx)/(πx)`, as NumPy's `np.sinc`.
 - **Conventions differ.** Levanon and Mozeson (2004), among others, write
@@ -597,7 +597,7 @@ zero-delay cut of a 1 us pulse: sampled kernel D(f) vs sinc(fT); relative excess
 The program checks `D/sinc − 1` against the exact `x/sin x − 1`; the
 leading term `(πf dt)²/6` misses only the next term, `7x⁴/360`.
 Quartering the sample rate multiplies the excess by 16. At 128 MHz the excess at `2.5/T` is `6.3×10⁻⁴` of a
-sidelobe of height 0.127, about `8×10⁻⁵`: the `9.6×10⁻⁵T` of Example 7.8.
+sidelobe of height 0.127, about `8×10⁻⁵`. Example 7.8's `9.6×10⁻⁵T` has the same origin, in the row `τ = T/2`, whose wider sinc puts `f = 3/T` on a sidelobe.
 
 #### Resolution Constants
 
@@ -1054,7 +1054,7 @@ with a Barker 13 code of 1 μs chips see `f_d = 1/(2T)`? And an S-band
 
 </details>
 
-**Exercise 7.20.** A designer wants 130 μs of pulse energy from a Barker
+**Exercise 7.20.** A designer wants a 130 μs pulse from a Barker
 13 code at 10 GHz and uses 10 μs chips. What range resolution does the
 code give, and at what radial velocity do its sidelobes rise to within
 3 dB of the peak?
@@ -1207,8 +1207,7 @@ central one?
 At `1/((N − 1)T_r) = 1/(7 × 5 μs) = 28.57 kHz`, against 25 kHz for the
 central spike. At delay `T_r` only 7 pulse pairs overlap, so the
 coherent sum spans a time `7T_r` instead of `8T_r`; a shorter
-observation resolves frequency more coarsely. The program finds
-`|χ(T_r, 28.57 kHz)| < 10⁻¹²E`.
+observation resolves frequency more coarsely.
 
 </details>
 
@@ -1219,7 +1218,7 @@ theorem into a design rule.
 
 ### 7.4.1 Four Waveforms, One Volume
 
-Every surface in [Sections 7.2](#72-the-simple-pulse-and-the-chirp) and [7.3](#73-phase-codes-and-pulse-trains) looked different. The theorem says
+Every surface in [§7.2](#72-the-simple-pulse-and-the-chirp) and [§7.3](#73-phase-codes-and-pulse-trains) looked different. The theorem says
 they all hold the same amount.
 
 #### Every Volume Is E²
@@ -1395,8 +1394,8 @@ chirp's ridge is harmless.
 
 **Example 7.25** (Range–Doppler coupling across four radars). The range
 shift of the ridge against the range resolution `c/(2B)`. The SAR's
-Doppler is the edge of its beam, `±v/L = ±1.5 kHz` for a 5 m antenna on a
-satellite at 7.5 km/s ([§12.3.1](12-fmcw-sar.md#1231-real-and-synthetic-apertures)):
+Doppler is the edge of its beam, `±v/D = ±1.5 kHz` for a `D = 5 m` antenna on a
+satellite at 7.5 km/s ([§12.3.2](12-fmcw-sar.md#1232-azimuth-compression)):
 
 ```text
 --- Example 7.25: Range-Doppler coupling across four radars
@@ -1407,7 +1406,7 @@ satellite at 7.5 km/s ([§12.3.1](12-fmcw-sar.md#1231-real-and-synthetic-apertur
   X-band fire control          45.365    68.0000     14.9896   4.536
 ```
 
-- **S-band surveillance.** The ridge shifts sparse targets by a third of
+- **S-band surveillance.** The ridge shifts sparse targets by 30 % of
   a cell; a Doppler-tolerant chirp is right, its bias corrected by an
   up–down pair or the tracker.
 - **77 GHz automotive.** Three quarters of a range bin; FMCW processing
