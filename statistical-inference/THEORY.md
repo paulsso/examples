@@ -25,7 +25,11 @@ notebooks in [`notebooks/`](notebooks/) import:
 make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
 ```
 
-<!-- SCORECARD -->
+```text
+=============================================
+ theory scorecard: 573 / 573 checks passed
+=============================================
+```
 
 Platform for every number: x86-64 Linux, Python 3.13, NumPy 2.x, SciPy 1.15+.
 Every random number comes from a seeded `numpy.random.default_rng`. Monte
@@ -1824,7 +1828,7 @@ distribution is a sum over the binomial, so no Monte Carlo is needed:
 --- 7.1 qubit polar angle from z-basis shots (theta = pi/3, N = 1000)
   Fisher information per shot: closed form 1, central difference 1.00000000
   [PASS] I(theta) per shot = 1 (numerical (dp/dθ)²/(p(1−p))): got 1, expected 1 (tol 1e-07)
-  [PASS] ref_BornAngleMLE.fisher(θ, N) = N
+  [PASS] BornAngleMLE.fisher(θ, N) = N
   CRB sd = 1/sqrt(N) = 0.03162 rad; exact sd of the MLE (sum over the binomial) = 0.03165 rad, bias = -2.9e-04 rad, MSE/CRB = 1.0016
   [PASS] exact MSE of θ̂ within 1% of the CRB 1/N
   [PASS] p̂ = k/N is efficient: Var = p(1−p)/N exactly: got 0.0001875, expected 0.0001875 (tol 1e-15)
@@ -1893,7 +1897,7 @@ The table runs 3000 trials per row, from below to above threshold:
   [PASS] 5 dB/pulse: MSE/CRB = 1 (3 s.e.): got 1, expected 1 (tol 0.077)
   [PASS] below threshold (≤ −10 dB/pulse): MSE > 100 × CRB, > 50% outliers
   [PASS] no outliers at 0 and 5 dB/pulse
-  [PASS] ref_ToneFrequencyMLE.fit on one noiseless record returns 230 Hz to 1e-9
+  [PASS] ToneFrequencyMLE.fit on one noiseless record returns 230 Hz to 1e-9
 ```
 
 Between −5 and 0 dB per pulse (10 and 15 dB in total), the outlier rate
