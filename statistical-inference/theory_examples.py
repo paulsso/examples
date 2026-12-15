@@ -1605,13 +1605,742 @@ def chapter_6():
         check_close("4. P(k = 500) vs Stirling sqrt(2/(pi N))", p500, math.sqrt(2 / (math.pi * 1000)), 2e-5)
 
 def chapter_7():
-    print("--- 7 (to be written)")
+        # Chapter 7 — Fisher information and the Cramér–Rao bound.
+        # Reference implementations (ref_*) of the statkit names the chapter uses;
+        # the course's versions are checked against these once statkit has them.
+        from scipy import stats
+
+        class ref_BornAngleMLE(course.Estimator):
+            """Polar angle θ of a qubit from k "up" results in n z-basis shots, p = cos²(θ/2)."""
+
+            def fit(self, data):
+                k, n = data
+                return 2.0 * np.arccos(np.sqrt(np.asarray(k) / n))
+
+            def fisher(self, theta, n):
+                return float(n)          # (dp/dθ)² / (p(1 − p)) = 1 for every θ in (0, π)
+
+        def ref_rect_pulse(duration, fs):
+            return np.ones(int(round(duration * fs)), dtype=complex)
+
+        def ref_lfm_chirp(bandwidth, duration, fs):
+            n = int(round(duration * fs))
+            t = (np.arange(n) - (n - 1) / 2) / fs
+            return np.exp(1j * np.pi * (bandwidth / duration) * t**2)
+
+        def ref_rms_bandwidth(s, fs, nfft=255):
+            """rms bandwidth about the spectral centroid of the band-limited pulse s (Hz)."""
+            w = np.abs(np.fft.fft(s, nfft)) ** 2
+            f = np.fft.fftfreq(nfft, 1 / fs)
+            fbar = np.sum(f * w) / np.sum(w)
+            return float(np.sqrt(np.sum((f - fbar) ** 2 * w) / np.sum(w)))
+
+        def ref_crb_time_delay(beta_rms, snr):
+            """Variance bound (s²) for a delay, unknown amplitude and phase; snr = E/σ² (matched-filter output)."""
+            return 1.0 / (8 * math.pi**2 * beta_rms**2 * snr)
+
+        def ref_crb_frequency(n, snr, dt):
+            """Variance bound (Hz²) for the frequency of a complex tone, n samples, per-sample snr = A²/σ²."""
+            return 3.0 / (2 * math.pi**2 * dt**2 * snr * n * (n * n - 1))
+
+        def _newton_peak(g, w, x, iters=4):
+            # maximize |C(x)|², C(x) = Σ g e^{w x} (rows of g are independent problems)
+            for _ in range(iters):
+                e = np.exp(w * x[:, None])
+                c0, c1, c2 = (g * e).sum(1), (g * w * e).sum(1), (g * w * w * e).sum(1)
+                x = x - np.real(np.conj(c0) * c1) / (np.abs(c1) ** 2 + np.real(np.conj(c0) * c2))
+            return x
+
+        def ref_time_delay_mle(x, s, fs, upsample=4):
+            """Delay (s) of the replica s in each row of x (FFT grid of len(x[0]) points; s at lag 0)."""
+            x = np.atleast_2d(x)
+            nfft = x.shape[1]
+            g = np.fft.fft(x, axis=1) * np.conj(np.fft.fft(s, nfft)) / nfft
+            big = upsample * nfft
+            k = np.rint(np.fft.fftfreq(nfft) * nfft).astype(int)
+            padded = np.zeros((x.shape[0], big), dtype=complex)
+            padded[:, k % big] = g
+            j = np.argmax(np.abs(np.fft.ifft(padded, axis=1)), axis=1)
+            lag = (j / big + 0.5) % 1.0 - 0.5                    # in units of the window
+            return _newton_peak(g, 2j * np.pi * np.fft.fftfreq(nfft, 1 / fs), lag * nfft / fs)
+
+        def ref_tone_frequency_mle(x, dt, upsample=16):
+            """Frequency (Hz) of a complex tone in each row of x: the periodogram peak, refined."""
+            x = np.atleast_2d(x)
+            n = x.shape[1]
+            j = np.argmax(np.abs(np.fft.fft(x, upsample * n, axis=1)), axis=1)
+            return _newton_peak(x, -2j * np.pi * np.arange(n) * dt, np.fft.fftfreq(upsample * n, dt)[j])
+
+        class ref_ToneFrequencyMLE(course.Estimator):
+            def __init__(self, dt, snr):
+                self.dt, self.snr = dt, snr
+
+            def fit(self, data):
+                return float(ref_tone_frequency_mle(data, self.dt)[0])
+
+            def fisher(self, theta, n):
+                return 1.0 / ref_crb_frequency(n, self.snr, self.dt)
+
+        def ref_phase_fisher(n_qubits, state="product"):
+            """Classical Fisher information about φ per repetition, at the optimal working point."""
+            return float(n_qubits if state == "product" else n_qubits**2)
+
+        def bernoulli_fisher(p_of, theta, h=1e-6):
+            # second method: (dp/dθ)²/(p(1−p)) with a central difference
+            p, dp = p_of(theta), (p_of(theta + h) - p_of(theta - h)) / (2 * h)
+            return dp * dp / (p * (1 - p))
+
+        def binomial_moments(n, p, estimate):
+            # exact E and MSE of estimate(k) under Binomial(n, p): sums over the pmf
+            k = np.arange(n + 1)
+            pmf = stats.binom.pmf(k, n, p)
+            e = estimate(k)
+            return float(np.sum(pmf * e)), pmf, e
+
+        # --- (a) the running qubit: θ = π/3 from N = 1000 z-basis shots
+        print("--- 7.1 qubit polar angle from z-basis shots (theta = pi/3, N = 1000)")
+        th, n_shots = math.pi / 3, 1000
+        est = ref_BornAngleMLE()
+        i_num = bernoulli_fisher(lambda t: math.cos(t / 2) ** 2, th)
+        print(f"  Fisher information per shot: closed form 1, central difference {i_num:.8f}")
+        check_close("I(theta) per shot = 1 (numerical (dp/dθ)²/(p(1−p)))", i_num, 1.0, 1e-7, 6)
+        check("ref_BornAngleMLE.fisher(θ, N) = N", est.fisher(th, n_shots) == n_shots)
+        mean_t, pmf, e = binomial_moments(n_shots, 0.75, lambda k: est.fit((k, n_shots)))
+        mse_t = float(np.sum(pmf * (e - th) ** 2))
+        print(f"  CRB sd = 1/sqrt(N) = {1 / math.sqrt(n_shots):.5f} rad; exact sd of the MLE (sum over the binomial) "
+              f"= {math.sqrt(mse_t):.5f} rad, bias = {mean_t - th:+.1e} rad, MSE/CRB = {mse_t * n_shots:.4f}")
+        check("exact MSE of θ̂ within 1% of the CRB 1/N", abs(mse_t * n_shots - 1) < 0.01)
+        p_hat_var = float(np.sum(pmf * (np.arange(n_shots + 1) / n_shots - 0.75) ** 2))
+        check_close("p̂ = k/N is efficient: Var = p(1−p)/N exactly", p_hat_var, 0.75 * 0.25 / n_shots, 1e-15)
+
+        # --- (b) time-delay CRB: rectangular pulse vs LFM chirp
+        print("--- 7.2 time delay: rectangular pulse vs LFM chirp (tau = 10 us, B = 1 MHz, fs = 4 MHz, 255-point grid)")
+        fs, tau, bw, nfft = 4e6, 10e-6, 1e6, 255
+        rect, chirp = ref_rect_pulse(tau, fs), ref_lfm_chirp(bw, tau, fs)
+
+        def beta_sinc(s, fs_):
+            # second method: ∫|s'|² dt of the sinc interpolant, from -R''(m) = (π²/3, 2(−1)^m/m²)
+            m = np.subtract.outer(np.arange(len(s)), np.arange(len(s)))
+            kern = np.where(m == 0, math.pi**2 / 3, 2.0 * (-1.0) ** m / np.where(m == 0, 1, m) ** 2)
+            return fs_ / (2 * math.pi) * math.sqrt(np.real(np.conj(s) @ kern @ s) / np.vdot(s, s).real)
+
+        b_rect, b_chirp = ref_rms_bandwidth(rect, fs, nfft), ref_rms_bandwidth(chirp, fs, nfft)
+        b_rect8 = ref_rms_bandwidth(ref_rect_pulse(tau, 2 * fs), 2 * fs, 2 * nfft + 1)
+        b_edge = math.sqrt(fs * math.log(2) / (math.pi**2 * tau))
+        print(f"  beta_rms: rectangular {b_rect / 1e3:.2f} kHz (sqrt(fs ln2/(pi^2 tau)) = {b_edge / 1e3:.2f} kHz); "
+              f"at fs = 8 MHz {b_rect8 / 1e3:.2f} kHz")
+        print(f"  beta_rms: chirp {b_chirp / 1e3:.2f} kHz; sqrt(beta_chirp^2 - beta_rect^2) = "
+              f"{math.sqrt(b_chirp**2 - b_rect**2) / 1e3:.2f} kHz vs B/sqrt(12) = {bw / math.sqrt(12) / 1e3:.2f} kHz")
+        check_close("rect β (FFT grid) = β of the sinc interpolant (time domain), relative",
+                    b_rect / beta_sinc(rect, fs), 1.0, 1e-5, 6)
+        check_close("chirp β (FFT grid) = β of the sinc interpolant (time domain), relative",
+                    b_chirp / beta_sinc(chirp, fs), 1.0, 1e-5, 6)
+        check("rect β within 0.1% of the edge formula sqrt(fs ln2/(π²τ))", abs(b_rect / b_edge - 1) < 1e-3)
+        check("rect β grows as sqrt(fs): ratio at 8 and 4 MHz within 0.1% of sqrt 2",
+              abs(b_rect8 / b_rect / math.sqrt(2) - 1) < 1e-3)
+        check("chirp: β² − β_rect² within 3% of the FM term B²/12",
+              abs(math.sqrt(b_chirp**2 - b_rect**2) / (bw / math.sqrt(12)) - 1) < 0.03)
+
+        rng = np.random.default_rng(701)
+        trials, tau0 = 2000, 0.3 / fs
+        f_grid = np.fft.fftfreq(nfft, 1 / fs)
+        se_ratio = math.sqrt(2 / trials)
+        print(f"  global delay MLE, {trials} trials per cell (seed 701), true delay 0.3 samples; "
+              f"CRB sd and MSE/CRB (3 s.e. of MSE/CRB = {3 * se_ratio:.3f}):")
+        print("    SNR (dB)    rect: CRB sd    MSE/CRB     chirp: CRB sd    MSE/CRB")
+        ratios = {}
+        for snr_db in (13.18, 20.0, 30.0):
+            snr = 10 ** (snr_db / 10)
+            row = []
+            for name, s in (("rect", rect), ("chirp", chirp)):
+                s_pad = np.zeros(nfft, dtype=complex)
+                s_pad[: len(s)] = s
+                shifted = np.fft.ifft(np.fft.fft(s_pad) * np.exp(-2j * np.pi * f_grid * tau0))
+                amp = math.sqrt(snr / np.vdot(s_pad, s_pad).real) * np.exp(2j * np.pi * rng.random(trials))
+                noise = (rng.standard_normal((trials, nfft)) + 1j * rng.standard_normal((trials, nfft))) / math.sqrt(2)
+                x = amp[:, None] * shifted[None, :] + noise
+                err = ref_time_delay_mle(x, s_pad, fs) - tau0
+                crb = ref_crb_time_delay(ref_rms_bandwidth(s_pad, fs, nfft), snr)
+                ratios[name, snr_db] = float(np.mean(err**2) / crb)
+                row.append(f"{math.sqrt(crb) * 1e9:8.1f} ns  {ratios[name, snr_db]:9.2f}")
+            print(f"    {snr_db:7.2f}     {row[0]}        {row[1]}")
+        check("13.18 dB: both global MLEs have outliers, MSE > 10 × CRB",
+              ratios["rect", 13.18] > 10 and ratios["chirp", 13.18] > 10)
+        check("20 dB: the rectangular pulse is still above its bound (MSE > 1.5 × CRB)", ratios["rect", 20.0] > 1.5)
+        check_close("20 dB: chirp MSE/CRB = 1 (3 s.e.)", ratios["chirp", 20.0], 1.0, 3 * se_ratio, 3)
+        check_close("30 dB: rect MSE/CRB = 1 (3 s.e.)", ratios["rect", 30.0], 1.0, 3 * se_ratio, 3)
+        check_close("30 dB: chirp MSE/CRB = 1 (3 s.e.)", ratios["chirp", 30.0], 1.0, 3 * se_ratio, 3)
+        sig_r = 3e8 / 2 * math.sqrt(ref_crb_time_delay(b_chirp, 100.0))
+        print(f"  chirp at 20 dB: range accuracy c sigma_tau/2 = {sig_r:.2f} m (range resolution c/2B = 150 m)")
+        check_close("range sd = (c/2)/(2π β sqrt(2 SNR))", sig_r, 1.5e8 / (2 * math.pi * b_chirp * math.sqrt(200)), 1e-9)
+
+        # --- (c) Doppler: single-tone frequency over 32 pulses, PRF 1 kHz
+        print("--- 7.3 Doppler: tone frequency from 32 pulses at PRF 1 kHz (f_d = 230 Hz), seed 702")
+        rng = np.random.default_rng(702)
+        n_p, t_p, f_d, trials = 32, 1e-3, 230.0, 3000
+        se_ratio = math.sqrt(2 / trials)
+        print("    SNR/pulse  total SNR   CRB sd     rms error   MSE/CRB   errors > 1 bin (31.25 Hz)")
+        mse_ratio, outl, rms_err = {}, {}, {}
+        for snr_db in (-20.0, -15.0, -10.0, -5.0, -2.5, 0.0, 5.0):
+            snr = 10 ** (snr_db / 10)
+            tone = np.exp(2j * np.pi * f_d * np.arange(n_p) * t_p)
+            amp = math.sqrt(snr) * np.exp(2j * np.pi * rng.random(trials))
+            noise = (rng.standard_normal((trials, n_p)) + 1j * rng.standard_normal((trials, n_p))) / math.sqrt(2)
+            err = (ref_tone_frequency_mle(amp[:, None] * tone + noise, t_p) - f_d + 500.0) % 1000.0 - 500.0
+            crb = ref_crb_frequency(n_p, snr, t_p)
+            mse_ratio[snr_db] = float(np.mean(err**2) / crb)
+            rms_err[snr_db] = float(np.sqrt(np.mean(err**2)))
+            outl[snr_db] = float(np.mean(np.abs(err) > 1 / (n_p * t_p)))
+            print(f"    {snr_db:6.1f} dB  {snr_db + 10 * math.log10(n_p):6.1f} dB  {math.sqrt(crb):6.2f} Hz  "
+                  f"{math.sqrt(np.mean(err**2)):7.1f} Hz  {mse_ratio[snr_db]:8.1f}   {100 * outl[snr_db]:5.1f} %")
+        print(f"  a uniform guess over the PRF band has rms error PRF/sqrt(12) = {1 / t_p / math.sqrt(12):.1f} Hz")
+        check("−20 dB/pulse: rms error within 5% of PRF/√12", abs(rms_err[-20.0] * math.sqrt(12) * t_p - 1) < 0.05)
+        est_f = ref_ToneFrequencyMLE(t_p, 1.0)
+        check_close("Rife–Boorstyn CRB = 1/(8π² T_rms² N SNR), T_rms² = T²(N²−1)/12",
+                    1 / est_f.fisher(f_d, n_p), 1 / (8 * math.pi**2 * t_p**2 * (n_p**2 - 1) / 12 * n_p), 1e-12)
+        check_close("0 dB/pulse: MSE/CRB = 1 (3 s.e.)", mse_ratio[0.0], 1.0, 3 * se_ratio, 3)
+        check_close("5 dB/pulse: MSE/CRB = 1 (3 s.e.)", mse_ratio[5.0], 1.0, 3 * se_ratio, 3)
+        check("below threshold (≤ −10 dB/pulse): MSE > 100 × CRB, > 50% outliers",
+              all(mse_ratio[s] > 100 and outl[s] > 0.5 for s in (-20.0, -15.0, -10.0)))
+        check("no outliers at 0 and 5 dB/pulse", outl[0.0] == 0.0 and outl[5.0] == 0.0)
+        check("ref_ToneFrequencyMLE.fit on one noiseless record returns 230 Hz to 1e-9",
+              abs(est_f.fit(np.exp(2j * np.pi * f_d * np.arange(n_p) * t_p)) - f_d) < 1e-9)
+
+        # --- (d) phase estimation: standard quantum limit vs Heisenberg limit
+        print("--- 7.4 phase estimation with N = 10 qubits, nu = 100 repetitions (exact binomial sums)")
+        nq, nu, phi = 10, 100, 0.05
+        _, pmf_p, e_p = binomial_moments(nq * nu, (1 - math.sin(phi)) / 2, lambda k: np.arcsin(1 - 2 * k / (nq * nu)))
+        _, pmf_g, e_g = binomial_moments(nu, (1 - math.sin(nq * phi)) / 2, lambda k: np.arcsin(1 - 2 * k / nu) / nq)
+        rmse_p = math.sqrt(np.sum(pmf_p * (e_p - phi) ** 2))
+        rmse_g = math.sqrt(np.sum(pmf_g * (e_g - phi) ** 2))
+        crb_p = 1 / math.sqrt(nu * ref_phase_fisher(nq, "product"))
+        crb_g = 1 / math.sqrt(nu * ref_phase_fisher(nq, "ghz"))
+        print(f"  product state: CRB 1/sqrt(N nu) = {crb_p:.5f} rad, MLE rms error {rmse_p:.5f} rad")
+        print(f"  GHZ state:     CRB 1/(N sqrt nu) = {crb_g:.5f} rad, MLE rms error {rmse_g:.5f} rad; "
+              f"gain {rmse_p / rmse_g:.3f} (sqrt N = {math.sqrt(nq):.3f})")
+        i_ghz = bernoulli_fisher(lambda f: (1 - math.sin(nq * f)) / 2, phi)
+        check_close("GHZ: Fisher information per repetition = N² (numerical)", i_ghz, nq**2, 1e-5, 6)
+        check_close("product: Fisher information per qubit = 1 (numerical)",
+                    bernoulli_fisher(lambda f: (1 - math.sin(f)) / 2, phi), 1.0, 1e-7, 6)
+        check("product MLE within 2% of its CRB", abs(rmse_p / crb_p - 1) < 0.02)
+        check("GHZ MLE within 2% of its CRB", abs(rmse_g / crb_g - 1) < 0.02)
+        phi_far = 0.2
+        p_far = (1 - math.sin(nq * phi_far)) / 2          # noiseless outcome probability
+        wrapped = math.asin(1 - 2 * p_far) / nq             # what the GHZ estimator returns
+        print(f"  GHZ ambiguity: true phi = {phi_far} (N phi = {nq * phi_far:.1f} > pi/2); the noiseless estimate is "
+              f"{wrapped:.4f} rad = (pi - N phi)/N")
+        check_close("GHZ estimate folds to (π − Nφ)/N", wrapped, (math.pi - nq * phi_far) / nq, 1e-12)
+
+        exercise_answers()
+        i_x = bernoulli_fisher(lambda t: (1 + math.cos(t - math.pi / 2)) / 2, th)
+        i_y = 0.0     # p = 1/2 for every θ: dp/dθ = 0
+        print(f"  1. per-shot Fisher information about theta: x axis {i_x:.6f}, y axis {i_y:.1f}")
+        check_close("1. any axis in the xz plane gives I = 1", i_x, 1.0, 1e-7, 6)
+        gap_db = 20 * math.log10(b_chirp / b_rect)
+        print(f"  2. rect pulse needs 20 log10(beta_chirp/beta_rect) = {gap_db:.2f} dB more SNR: {20 + gap_db:.2f} dB")
+        check_close("2. SNR gap from the CRB ratio (dB)", 20 + gap_db,
+                    10 * math.log10(ref_crb_time_delay(b_rect, 1) / ref_crb_time_delay(b_chirp, 100)), 1e-9)
+        rng = np.random.default_rng(704)
+        snr_x = 10 ** ((20 + gap_db) / 10)
+        s_pad = np.zeros(nfft, dtype=complex)
+        s_pad[: len(rect)] = rect
+        shifted = np.fft.ifft(np.fft.fft(s_pad) * np.exp(-2j * np.pi * f_grid * tau0))
+        amp = math.sqrt(snr_x / np.vdot(s_pad, s_pad).real) * np.exp(2j * np.pi * rng.random(trials))
+        noise = (rng.standard_normal((trials, nfft)) + 1j * rng.standard_normal((trials, nfft))) / math.sqrt(2)
+        err = ref_time_delay_mle(amp[:, None] * shifted[None, :] + noise, s_pad, fs) - tau0
+        ratio_x = float(np.mean(err**2) / ref_crb_time_delay(b_rect, snr_x))
+        print(f"     rect MLE at {20 + gap_db:.2f} dB, {trials} trials (seed 704): MSE/CRB = {ratio_x:.2f}")
+        check("2. the rect MLE is nearly efficient there: 1 ≤ MSE/CRB < 1.2", 1.0 <= ratio_x < 1.2)
+        sig_v = 0.1 * math.sqrt(ref_crb_frequency(32, 1.0, 1e-3)) / 2
+        print(f"  3. 32 pulses at 0 dB/pulse: sigma_f = {math.sqrt(ref_crb_frequency(32, 1.0, 1e-3)):.3f} Hz, "
+              f"sigma_v = lambda sigma_f/2 = {sig_v:.4f} m/s")
+        check_close("3. σ_v from the Rife–Boorstyn bound", sig_v, 0.05 * math.sqrt(6 / (4 * math.pi**2 * 1e-6 * 32 * 1023)), 1e-12)
+        ratio_q = ref_phase_fisher(100, "ghz") / ref_phase_fisher(100, "product")
+        print(f"  4. a 100-qubit GHZ state is worth {ratio_q:.0f} product-state repetitions of 100 qubits")
+        check_close("4. N²/N = N for N = 100", ratio_q, 100.0, 0)
+        var16 = stats.gamma(16, scale=1 / 16).var()       # the mean of 16 Exp(1) cells is Gamma(16, 1/16)
+        print(f"  5. noise power from 16 cells: CRB relative sd 1/sqrt(16) = {1 / math.sqrt(16):.2f}; "
+              f"sd of the sample mean (Gamma(16, 1/16)) = {math.sqrt(var16):.2f}")
+        check_close("5. the 16-cell mean attains the CRB μ²/n", var16, 1 / 16, 1e-15)
 
 def chapter_8():
-    print("--- 8 (to be written)")
+        # Chapter 8 — Hypothesis testing and detection.
+        # Reference implementations (ref_*) of the statkit names the chapter uses.
+        from scipy import integrate, optimize, stats
+
+        def ref_marcum_q(a, b):
+            """First-order Marcum Q function Q₁(a, b) = P(noncentral χ²₂(a²) > b²)."""
+            return stats.ncx2.sf(np.square(b), 2, np.square(a))
+
+        def ref_required_snr_db(p_d, p_fa):
+            """Single-pulse SNR (dB) of a steady target for p_d at p_fa, square-law detector, noise power 1."""
+            t = -math.log(p_fa)
+            return 10 * math.log10(optimize.brentq(lambda s: ref_marcum_q(math.sqrt(2 * s), math.sqrt(2 * t)) - p_d,
+                                                   1e-3, 1e4, xtol=1e-14, rtol=1e-14))
+
+        def ref_albersheim_snr_db(p_d, p_fa, n=1):
+            a, b = math.log(0.62 / p_fa), math.log(p_d / (1 - p_d))
+            return -5 * math.log10(n) + (6.2 + 4.54 / math.sqrt(n + 0.44)) * math.log10(a + 0.12 * a * b + 1.7 * b)
+
+        class ref_SquareLawDetector(course.Test):
+            """Neyman–Pearson test for a target of unknown phase in complex noise of power `noise`."""
+
+            def __init__(self, noise=1.0):
+                self.noise = noise
+
+            def statistic(self, data):
+                return np.abs(data) ** 2
+
+            def threshold(self, p_fa):
+                return -self.noise * math.log(p_fa)
+
+        def ref_ca_cfar_alpha(n_ref, p_fa):
+            return n_ref * (p_fa ** (-1.0 / n_ref) - 1.0)
+
+        class ref_CACFAR(course.Test):
+            """Cell-averaging CFAR = the GLRT for an exponential cell under test with unknown noise power."""
+
+            def __init__(self, n_ref):
+                self.n_ref = n_ref
+
+            def statistic(self, data):
+                cut, ref = data                      # cut: (...,), ref: (..., n_ref)
+                return np.asarray(cut) / np.mean(ref, axis=-1)
+
+            def threshold(self, p_fa):
+                return ref_ca_cfar_alpha(self.n_ref, p_fa)
+
+        class ref_CHSHTest(course.Test):
+            """Bell test robust to memory: X = 4 c·AB per trial (settings drawn uniformly), Hoeffding threshold."""
+            SIGNS = np.array([1.0, -1.0, 1.0, 1.0])  # (a,b), (a,b'), (a',b), (a',b')
+
+            def __init__(self, n_trials):
+                self.n = n_trials
+
+            def statistic(self, data):
+                pair, product = data
+                return float(np.mean(4 * self.SIGNS[pair] * product))
+
+            def threshold(self, p_fa):
+                return 2.0 + math.sqrt(32 * math.log(1 / p_fa) / self.n)
+
+            def p_value(self, data):
+                t = self.statistic(data) - 2.0
+                return 1.0 if t <= 0 else math.exp(-self.n * t * t / 32)
+
+        def ref_look_elsewhere(p_local, m):
+            """Global p-value of the most significant of m independent tests."""
+            return -math.expm1(m * math.log1p(-p_local))
+
+        # --- (a) the Neyman–Pearson threshold and the steady target
+        print("--- 8.1 square-law detection in unit-power complex noise, P_fa = 1e-6")
+        det = ref_SquareLawDetector()
+        t_6 = det.threshold(1e-6)
+        print(f"  threshold T = ln(1e6) = {t_6:.4f} (noise power 1)")
+        check_close("P_fa = exp(−T)", math.exp(-t_6), 1e-6, 1e-20)
+        rice = lambda r, a: r * 2 * np.exp(-(r * r + a * a)) * np.i0(2 * r * a)  # envelope pdf, σ² = 1/2 per quadrature
+        a_test, b_test = 3.0, 4.0
+        q_quad = integrate.quad(rice, b_test / math.sqrt(2), 20, args=(a_test / math.sqrt(2),), epsabs=1e-13)[0]
+        check_close("Marcum Q₁(3, 4) = ∫ Rice pdf above the threshold", float(ref_marcum_q(a_test, b_test)), q_quad, 1e-10)
+        snr_req = ref_required_snr_db(0.9, 1e-6)
+        s_lin = 10 ** (snr_req / 10)
+        alb = ref_albersheim_snr_db(0.9, 1e-6)
+        print(f"  P_d = 0.9 needs SNR = {snr_req:.3f} dB (Marcum); Albersheim {alb:.3f} dB")
+        check_close("P_d = Q₁(√(2 SNR), √(2T)) = 0.9 at that SNR",
+                    float(ref_marcum_q(math.sqrt(2 * s_lin), math.sqrt(2 * t_6))), 0.9, 1e-10)
+        check_close("required SNR = radar course's required_snr_db(0.9, 1e-6) = 13.183 dB", snr_req, 13.183, 1e-3)
+        check("Albersheim within its stated 0.2 dB", abs(alb - snr_req) < 0.2)
+
+        rng = np.random.default_rng(801)
+        m = 20000
+        noise = (rng.standard_normal(m) + 1j * rng.standard_normal(m)) / math.sqrt(2)
+        phase = np.exp(2j * np.pi * rng.random(m))
+        pd0_mc = float(np.mean(det.statistic(math.sqrt(s_lin) * phase + noise) > t_6))
+        sw1_amp = (rng.standard_normal(m) + 1j * rng.standard_normal(m)) * math.sqrt(s_lin / 2)  # E|a|² = SNR
+        noise = (rng.standard_normal(m) + 1j * rng.standard_normal(m)) / math.sqrt(2)
+        pd1_mc = float(np.mean(det.statistic(sw1_amp + noise) > t_6))
+        pd1 = 1e-6 ** (1 / (1 + s_lin))
+        se0, se1 = math.sqrt(0.09 / m), math.sqrt(pd1 * (1 - pd1) / m)
+        print(f"  Monte Carlo, {m} trials at {snr_req:.2f} dB (seed 801): steady P_d = {pd0_mc:.4f}; "
+              f"Swerling 1 P_d = {pd1_mc:.4f} (closed form P_fa^(1/(1+SNR)) = {pd1:.4f})")
+        check_close("steady target: Monte Carlo P_d = 0.9 (3 s.e.)", pd0_mc, 0.9, 3 * se0, 4)
+        check_close("Swerling 1: Monte Carlo P_d = P_fa^(1/(1+SNR)) (3 s.e.)", pd1_mc, pd1, 3 * se1, 4)
+        s1_req = math.log(1e-6) / math.log(0.9) - 1
+        pd_avg = integrate.quad(lambda s: ref_marcum_q(math.sqrt(2 * s), math.sqrt(2 * t_6)) * math.exp(-s / s1_req) / s1_req,
+                                0, 60 * s1_req, epsabs=1e-12, limit=200)[0]
+        print(f"  Swerling 1 needs {10 * math.log10(s1_req):.2f} dB for P_d = 0.9: fluctuation loss "
+              f"{10 * math.log10(s1_req) - snr_req:.2f} dB")
+        check_close("Swerling 1 at that SNR: Marcum P_d averaged over the exponential SNR = 0.9", pd_avg, 0.9, 1e-8)
+
+        # --- (b) ROC area: a misleading figure of merit for radar
+        print(f"--- 8.2 area under the ROC curve at SNR = {snr_req:.2f} dB")
+        auc0 = 1 - 0.5 * math.exp(-s_lin / 2)
+        auc1 = (1 + s_lin) / (2 + s_lin)
+        auc0_int = integrate.quad(lambda t: ref_marcum_q(math.sqrt(2 * s_lin), math.sqrt(2 * t)) * math.exp(-t),
+                                  0, 80, epsabs=1e-13, limit=200)[0]
+        rng = np.random.default_rng(802)
+        m = 200000
+        x0 = rng.exponential(1.0, m)
+        z1 = math.sqrt(s_lin) + (rng.standard_normal(m) + 1j * rng.standard_normal(m)) / math.sqrt(2)
+        x1 = rng.exponential(1 + s_lin, m)
+        mw1 = float(np.mean(x1 > x0))
+        mw0 = float(np.mean(np.abs(z1) ** 2 > x0))
+        print(f"  steady:     AUC = 1 - exp(-SNR/2)/2 = {auc0:.6f}   P_d at 1e-6 = 0.9000")
+        print(f"  Swerling 1: AUC = (1+SNR)/(2+SNR)   = {auc1:.4f}     P_d at 1e-6 = {pd1:.4f}")
+        print(f"  Mann-Whitney P(X1 > X0), {m} pairs (seed 802): steady {mw0:.5f}, Swerling 1 {mw1:.4f}")
+        check_close("steady AUC: ∫ P_d dP_fa (quadrature) = closed form", auc0_int, auc0, 1e-9)
+        check_close("Swerling 1 AUC: Mann–Whitney (3 s.e.)", mw1, auc1, 3 * math.sqrt(auc1 * (1 - auc1) / m), 4)
+        check_close("steady AUC: Mann–Whitney (3 s.e.)", mw0, auc0, 3 * math.sqrt(auc0 * (1 - auc0) / m) + 1e-6, 6)
+
+        # --- (c) what a detection means: the base rate
+        prior = 1e-6
+        post = 0.9 * prior / (0.9 * prior + 1e-6 * (1 - prior))
+        print(f"--- 8.3 P(target | alarm) with P_d = 0.9, P_fa = 1e-6 and a prior of {prior:g} per cell: {post:.4f}")
+        check_close("Bayes: 0.9/(0.9 + (1 − π)) with π = P_fa", post, 0.9 / (0.9 + 1 - prior), 1e-12)
+
+        # --- (d) unknown noise power: the GLRT is CA-CFAR
+        print("--- 8.4 CA-CFAR, N = 16 reference cells (the GLRT for unknown noise power)")
+        cfar = ref_CACFAR(16)
+        alpha6 = cfar.threshold(1e-6)
+        print(f"  alpha(1e-6) = 16 (P_fa^(-1/16) - 1) = {alpha6:.4f}  (known noise: ln 1e6 = {t_6:.4f})")
+        check_close("(1 + α/N)^(−N) = 1e-6", (1 + alpha6 / 16) ** -16, 1e-6, 1e-18)
+        rng = np.random.default_rng(803)
+        m = 200000
+        sigma2 = 10 ** (rng.uniform(-2, 2, m))               # the noise power varies by 40 dB from cell to cell
+        cut = sigma2 * rng.exponential(1.0, m)
+        refs = sigma2[:, None] * rng.exponential(1.0, (m, 16))
+        pfa3 = float(np.mean(cfar.statistic((cut, refs)) > cfar.threshold(1e-3)))
+        z = rng.gamma(16, 1.0, 100000)
+        pfa6 = np.exp(-alpha6 * z / 16)
+        print(f"  direct Monte Carlo, {m} cells with noise power spread over 40 dB (seed 803): P_fa = {pfa3:.5f} (design 1e-3)")
+        print(f"  conditional Monte Carlo E[exp(-alpha Z/N)], 1e5 gamma draws: P_fa = {pfa6.mean():.3e} (design 1e-6)")
+        check_close("CA-CFAR P_fa = 1e-3 whatever the noise power (3 s.e.)", pfa3, 1e-3, 3 * math.sqrt(1e-3 / m), 5)
+        check_close("conditional MC P_fa = 1e-6 (3 s.e.)", float(pfa6.mean()), 1e-6,
+                    3 * float(pfa6.std()) / math.sqrt(len(pfa6)), 4)
+        s_cfar = (1e-6 ** (-1 / 16) - 1) / (0.9 ** (-1 / 16) - 1) - 1
+        print(f"  Swerling 1, P_d = 0.9: CA-CFAR needs {10 * math.log10(s_cfar):.2f} dB, known noise "
+              f"{10 * math.log10(s1_req):.2f} dB: CFAR loss {10 * math.log10(s_cfar / s1_req):.2f} dB")
+        check_close("CA-CFAR P_d = (1 + α/(N(1+S)))^(−N) = 0.9 at that SNR",
+                    (1 + alpha6 / (16 * (1 + s_cfar))) ** -16, 0.9, 1e-12)
+
+        # --- (e) the significance of a CHSH violation
+        print("--- 8.5 CHSH test: singlet with visibility V = 0.9, 1000 trials, settings drawn at random (seed 804)")
+        vis, n_t = 0.9, 1000
+        e_true = vis / math.sqrt(2)                          # each signed correlation c_ij E_ij
+        s_true = 4 * e_true
+
+        def chsh_run(rng, n):
+            pair = rng.integers(0, 4, n)
+            prod = np.where(rng.random(n) < (1 + ref_CHSHTest.SIGNS[pair] * e_true) / 2, 1.0, -1.0)
+            return pair, prod
+
+        def s_naive(pair, prod):
+            e = np.array([prod[pair == k].mean() for k in range(4)])
+            nk = np.array([(pair == k).sum() for k in range(4)])
+            return float(ref_CHSHTest.SIGNS @ e), float(math.sqrt(np.sum((1 - e * e) / nk)))
+
+        rng = np.random.default_rng(804)
+        data = chsh_run(rng, n_t)
+        s_hat, se_hat = s_naive(*data)
+        z_naive = (s_hat - 2) / se_hat
+        test = ref_CHSHTest(n_t)
+        print(f"  S_hat = {s_hat:.3f} +- {se_hat:.3f} (2 sqrt2 V = {s_true:.3f}); naive z = {z_naive:.2f}, "
+              f"Gaussian p = {stats.norm.sf(z_naive):.1e}")
+        print(f"  memory-robust statistic X_bar = {test.statistic(data):.3f}; Hoeffding p <= {test.p_value(data):.1e}; "
+              f"threshold at p = 1e-3: {test.threshold(1e-3):.3f}, at 5 sigma (2.87e-7): {test.threshold(2.87e-7):.3f}")
+        reps = np.array([s_naive(*chsh_run(rng, n_t))[0] for _ in range(2000)])
+        se_formula = math.sqrt(16 * (1 - e_true**2) / n_t)
+        print(f"  2000 repeated experiments: mean S_hat = {reps.mean():.3f}, sd = {reps.std():.4f} "
+              f"(sqrt(16 (1 - V^2/2)/n) = {se_formula:.4f})")
+        check_close("mean Ŝ = 2√2 V (3 s.e.)", float(reps.mean()), s_true, 3 * se_formula / math.sqrt(2000), 4)
+        check_close("sd of Ŝ = √(16(1 − V²/2)/n) (3 s.e. of an sd, plus 1% for random n_ij)", float(reps.std()),
+                    se_formula, 3 * se_formula / math.sqrt(4000) + 0.01 * se_formula, 4)
+        check("same data: the Hoeffding p-value is over 1000 times the Gaussian one",
+              test.p_value(data) > 1000 * stats.norm.sf(z_naive))
+        check("decide(p_fa = 1e-3) rejects local realism; decide(p_fa = 2.87e-7) does not",
+              test.decide(data, 1e-3) and not test.decide(data, 2.87e-7))
+        k_max = math.floor(n_t * (1 - test.threshold(1e-3) / 4) / 2)
+        p_local = stats.binom.cdf(k_max, n_t, 0.25)
+        print(f"  local strategy A = B = +1 (S = 2): exact P(X_bar > {test.threshold(1e-3):.3f}) = {p_local:.1e} <= 1e-3")
+        check("Hoeffding threshold is valid for a local model at the bound (exact binomial)", p_local <= 1e-3)
+
+        # --- (f) the look-elsewhere effect
+        print("--- 8.6 look-elsewhere: a 32 Doppler x 1000 range-cell map (32000 tests)")
+        m_cells = 32000
+        p_any = ref_look_elsewhere(1e-6, m_cells)
+        p5 = stats.norm.sf(5)
+        g5 = ref_look_elsewhere(p5, m_cells)
+        print(f"  P(at least one false alarm per dwell) at P_fa = 1e-6: {p_any:.4f}")
+        print(f"  a local 5-sigma excess (p = {p5:.3e}) has global p = {g5:.4f} = {stats.norm.isf(g5):.2f} sigma")
+        check_close("1 − (1 − p)^m vs Poisson 1 − e^(−mp) (to O(p))", p_any, -math.expm1(-m_cells * 1e-6), 1e-6)
+        check("Bonferroni m·p bounds the global p from above", g5 <= m_cells * p5 and p_any <= m_cells * 1e-6)
+
+        exercise_answers()
+        d = stats.norm.isf(1e-6) + stats.norm.isf(0.1)
+        snr_coh = 10 * math.log10(d * d / 2)
+        print(f"  2. known phase: d = Q^-1(1e-6) + Q^-1(0.1) = {d:.4f}, SNR = d^2/2 = {snr_coh:.2f} dB; "
+              f"unknown phase costs {snr_req - snr_coh:.2f} dB")
+        check_close("2. P_d of the coherent test at that SNR", stats.norm.sf(stats.norm.isf(1e-6) - math.sqrt(2 * 10 ** (snr_coh / 10))),
+                    0.9, 1e-12)
+        n_need = math.ceil(32 * math.log(1 / 2.87e-7) / (s_true - 2) ** 2)
+        print(f"  3. trials for a Hoeffding p <= 2.87e-7 at S = {s_true:.3f}: n >= {n_need}")
+        check("3. exp(−n t²/32) crosses 2.87e-7 between n − 1 and n",
+              math.exp(-n_need * (s_true - 2) ** 2 / 32) <= 2.87e-7 < math.exp(-(n_need - 1) * (s_true - 2) ** 2 / 32))
+        n_naive = math.ceil((5 * math.sqrt(16 * (1 - e_true**2)) / (s_true - 2)) ** 2)
+        print(f"     the naive z = (S - 2)/sqrt(16 (1 - V^2/2)/n) reaches 5 at n = {n_naive}")
+        check("3. naive z crosses 5 between n − 1 and n",
+              (s_true - 2) / math.sqrt(16 * (1 - e_true**2) / (n_naive - 1)) < 5 <= (s_true - 2) / math.sqrt(16 * (1 - e_true**2) / n_naive))
+        post4 = 0.9e-5 / (0.9e-5 + 1e-6 * (1 - 1e-5))
+        print(f"  4. prior 1e-5 per cell: P(target | alarm) = {post4:.4f}")
+        check_close("4. Bayes", post4, 0.9 / (0.9 + 0.1 * (1 - 1e-5)), 1e-12)
+        p_cell = -math.expm1(math.log1p(-0.01) / m_cells)
+        print(f"  5. P(any false alarm per dwell) = 0.01 over 32000 cells: P_fa = {p_cell:.3e}, threshold "
+              f"{-math.log(p_cell):.2f} (+{10 * math.log10(-math.log(p_cell) / t_6):.2f} dB over ln 1e6)")
+        check_close("5. look-elsewhere inverted", ref_look_elsewhere(p_cell, m_cells), 0.01, 1e-12)
 
 def chapter_9():
-    print("--- 9 (to be written)")
+        # Chapter 9 — Confidence intervals and resampling.
+        # Reference implementations (ref_*) of the statkit names the chapter uses. The binomial
+        # interval classes take data = (k, n) and work elementwise on arrays of k.
+        from scipy import stats
+
+        def z_of(level):
+            return stats.norm.isf((1 - level) / 2)
+
+        class ref_WaldInterval(course.IntervalMethod):
+            def interval(self, data, level=0.95):
+                k, n = data
+                p = np.asarray(k) / n
+                h = z_of(level) * np.sqrt(p * (1 - p) / n)
+                return p - h, p + h
+
+        class ref_WilsonInterval(course.IntervalMethod):
+            def interval(self, data, level=0.95):
+                k, n = data
+                p, z = np.asarray(k) / n, z_of(level)
+                centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+                h = z / (1 + z * z / n) * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+                return centre - h, centre + h
+
+        class ref_ClopperPearsonInterval(course.IntervalMethod):
+            def interval(self, data, level=0.95):
+                k, n = data
+                k, a = np.asarray(k), (1 - level) / 2
+                with np.errstate(invalid="ignore"):
+                    lo = np.where(k == 0, 0.0, stats.beta.ppf(a, k, n - k + 1))
+                    hi = np.where(k == n, 1.0, stats.beta.ppf(1 - a, k + 1, n - k))
+                return lo, hi
+
+        def ref_binomial_coverage(method, n, p, level=0.95):
+            """Exact coverage: the binomial probability of the k whose interval contains p (p may be an array)."""
+            k = np.arange(n + 1)
+            lo, hi = method.interval((k, n), level)
+            p = np.atleast_1d(p)[:, None]
+            pmf = stats.binom.pmf(k[None, :], n, p)
+            return np.sum(pmf * ((lo <= p) & (p <= hi)), axis=1)
+
+        class ref_ExponentialMeanInterval(course.IntervalMethod):
+            """Exact pivot for exponential data (noise power): 2 n x̄ / μ ~ χ²(2n)."""
+
+            def interval(self, data, level=0.95):
+                x = np.asarray(data)
+                n, a = x.shape[-1], (1 - level) / 2
+                s = 2 * np.sum(x, axis=-1)
+                return s / stats.chi2.isf(a, 2 * n), s / stats.chi2.ppf(a, 2 * n)
+
+        class ref_OnOffProfileInterval(course.IntervalMethod):
+            """Profile-likelihood interval for a signal rate s ≥ 0: n_on ~ Poisson(s + b), n_off ~ Poisson(τ b)."""
+
+            def __init__(self, tau):
+                self.tau = tau
+
+            def b_hat(self, s, n_on, n_off):        # root of n_on/(s + b) + n_off/b = 1 + τ
+                t1 = 1 + self.tau
+                bq = t1 * s - n_on - n_off
+                return (-bq + np.sqrt(bq * bq + 4 * t1 * n_off * s)) / (2 * t1)
+
+            def profile(self, s, n_on, n_off):
+                b = self.b_hat(s, n_on, n_off)
+                mu, mo = s + b, self.tau * b
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    return (np.where(n_on > 0, n_on * np.log(np.maximum(mu, 1e-300)), 0.0) - mu
+                            + np.where(n_off > 0, n_off * np.log(np.maximum(mo, 1e-300)), 0.0) - mo)
+
+            def interval(self, data, level=0.95):
+                n_on, n_off = (np.asarray(v, dtype=float) for v in data)
+                cut = stats.chi2.ppf(level, 1) / 2
+                s_hat = np.maximum(n_on - n_off / self.tau, 0.0)
+                top = self.profile(s_hat, n_on, n_off)
+                inside = lambda s: cut - (top - self.profile(s, n_on, n_off))
+
+                def bisect(f, lo, hi):              # f(lo) > 0 ≥ f(hi) or the reverse, elementwise
+                    sign = np.sign(f(lo))
+                    for _ in range(60):
+                        mid = 0.5 * (lo + hi)
+                        move = np.sign(f(mid)) == sign
+                        lo, hi = np.where(move, mid, lo), np.where(move, hi, mid)
+                    return 0.5 * (lo + hi)
+
+                zero = np.zeros_like(s_hat)
+                lower = np.where(inside(zero) >= 0, 0.0, bisect(inside, zero, s_hat))
+                upper = bisect(inside, s_hat, s_hat + 60.0)
+                return lower, upper
+
+        class ref_BootstrapInterval(course.IntervalMethod):
+            """Percentile bootstrap of the mean (or of `stat`), vectorized over leading axes."""
+
+            def __init__(self, rng, n_boot=1000, stat=np.mean):
+                self.rng, self.n_boot, self.stat = rng, n_boot, stat
+
+            def interval(self, data, level=0.95):
+                x = np.asarray(data)
+                idx = self.rng.integers(0, x.shape[-1], x.shape[:-1] + (self.n_boot, x.shape[-1]))
+                reps = self.stat(np.take_along_axis(x[..., None, :], idx, axis=-1), axis=-1)
+                a = (1 - level) / 2
+                return np.quantile(reps, a, axis=-1), np.quantile(reps, 1 - a, axis=-1)
+
+        wald, wilson, cp = ref_WaldInterval(), ref_WilsonInterval(), ref_ClopperPearsonInterval()
+
+        # --- (a) a pivot: the noise power from N = 16 CFAR reference cells
+        print("--- 9.1 exact pivot: noise power from 16 exponential reference cells, 2 n xbar / mu ~ chi2(32)")
+        f_lo, f_hi = 32 / stats.chi2.isf(0.025, 32), 32 / stats.chi2.ppf(0.025, 32)
+        print(f"  95% interval = xbar x [{f_lo:.4f}, {f_hi:.4f}] = xbar {10 * math.log10(f_lo):+.2f} dB to "
+              f"{10 * math.log10(f_hi):+.2f} dB")
+        check_close("lower factor: P(χ²₃₂ > 32/f_lo) = 0.025", stats.chi2.sf(32 / f_lo, 32), 0.025, 1e-12)
+        check_close("upper factor via the gamma law of x̄: P(x̄ < 1/f_hi) = 0.025", stats.gamma.cdf(1 / f_hi, 16, scale=1 / 16),
+                    0.025, 1e-12)
+
+        rng = np.random.default_rng(901)
+        m_sets = 1000
+        x = rng.exponential(1.0, (m_sets, 16))
+        lo, hi = ref_ExponentialMeanInterval().interval(x)
+        cov_pivot = float(np.mean((lo <= 1) & (1 <= hi)))
+        xbar = x.mean(axis=1)
+        wl = z_of(0.95) * xbar / 4
+        cov_wald = float(np.mean((xbar - wl <= 1) & (1 <= xbar + wl)))
+        blo, bhi = ref_BootstrapInterval(rng, 1000).interval(x)
+        cov_boot = float(np.mean((blo <= 1) & (1 <= bhi)))
+        se_cov = math.sqrt(0.95 * 0.05 / m_sets)
+        print(f"  coverage over {m_sets} data sets (seed 901; s.e. {se_cov:.4f}): pivot {cov_pivot:.3f}, "
+              f"Wald xbar(1 +- 1.96/4) {cov_wald:.3f}, percentile bootstrap (1000 resamples) {cov_boot:.3f}")
+        print(f"  bootstrap misses: mu below the interval {np.mean(1 < blo):.3f}, above it {np.mean(1 > bhi):.3f}")
+        check_close("pivot coverage = 0.95 (3 s.e.)", cov_pivot, 0.95, 3 * se_cov, 3)
+        check("percentile bootstrap undercovers: coverage < 0.95 − 3 s.e.", cov_boot < 0.95 - 3 * se_cov)
+        check("bootstrap misses mostly on the high side (skewed data)", np.mean(1 > bhi) > 3 * np.mean(1 < blo))
+
+        # --- (b) a proportion: Wald, Wilson and Clopper–Pearson, exact coverage
+        print("--- 9.2 binomial intervals for the spin-up fraction along x, p_x = 0.9330127")
+        p_x = (1 + math.sqrt(3) / 2) / 2
+        rng = np.random.default_rng(902)
+        k = int(rng.binomial(1000, p_x))
+        for name, meth in (("Wald", wald), ("Wilson", wilson), ("Clopper-Pearson", cp)):
+            lo, hi = meth.interval((k, 1000))
+            print(f"  k = {k} of 1000 (seed 902), {name:16s} [{float(lo):.4f}, {float(hi):.4f}]")
+        wl_lo, wl_hi = wilson.interval((k, 1000))
+        z = z_of(0.95)
+        check("Wilson ends solve |k/n − p| = z √(p(1−p)/n) (score-test inversion)",
+              all(abs(abs(k / 1000 - p) - z * math.sqrt(p * (1 - p) / 1000)) < 1e-12 for p in (float(wl_lo), float(wl_hi))))
+        cp_lo, cp_hi = cp.interval((k, 1000))
+        check_close("Clopper–Pearson upper end: P(Bin(n, p_hi) ≤ k) = 0.025", stats.binom.cdf(k, 1000, float(cp_hi)), 0.025, 1e-10)
+        check_close("Clopper–Pearson lower end: P(Bin(n, p_lo) ≥ k) = 0.025", stats.binom.sf(k - 1, 1000, float(cp_lo)), 0.025, 1e-10)
+        print("  exact coverage at p_x:      n     Wald    Wilson   Clopper-Pearson")
+        cov = {}
+        for n in (20, 43, 44, 50, 1000):
+            cov[n] = [float(ref_binomial_coverage(mt, n, p_x)[0]) for mt in (wald, wilson, cp)]
+            print(f"                          {n:5d}   {cov[n][0]:.4f}   {cov[n][1]:.4f}   {cov[n][2]:.4f}")
+        l43, h43 = wald.interval((43, 44))
+        pm43 = stats.binom.pmf(43, 44, p_x)
+        print(f"  n = 44, k = 43 (probability {pm43:.3f}): Wald [{float(l43):.5f}, {float(h43):.5f}] just misses p_x = {p_x:.5f}")
+        check("k = 43 of 44 is excluded by Wald and holds the lost coverage (> 0.14)", float(l43) > p_x and pm43 > 0.14)
+        p_grid = np.linspace(0.001, 0.999, 999)
+        mins = [float(ref_binomial_coverage(mt, 50, p_grid).min()) for mt in (wald, wilson, cp)]
+        print(f"  n = 50, minimum coverage over p in [0.001, 0.999]: Wald {mins[0]:.4f}, Wilson {mins[1]:.4f}, "
+              f"Clopper-Pearson {mins[2]:.4f}")
+        k20 = np.arange(21)
+        lo20, hi20 = wald.interval((k20, 20))
+        pm20 = stats.binom.pmf(k20, 20, p_x)
+        check_close("coverage by a second method (loop over k), Wald n = 20",
+                    sum(pm20[i] for i in range(21) if lo20[i] <= p_x <= hi20[i]), cov[20][0], 1e-14)
+        check("Wald: one more shot (43 → 44) drops its coverage by more than 10 points", cov[43][0] - cov[44][0] > 0.10)
+        check("Clopper–Pearson never below 0.95 (n = 50, 999 values of p)", mins[2] >= 0.95)
+        check("n = 1000: all three within 1 point of 0.95", all(abs(c - 0.95) < 0.01 for c in cov[1000]))
+
+        # --- (c) zero events: verifying a false-alarm probability
+        n_cells = 10**6
+        w0 = wald.interval((0, n_cells))
+        s0 = wilson.interval((0, n_cells))
+        c0 = cp.interval((0, n_cells))
+        print(f"--- 9.3 no false alarm in {n_cells} noise cells: Wald [{float(w0[0]):.0f}, {float(w0[1]):.0f}], "
+              f"Wilson upper {float(s0[1]):.3e}, Clopper-Pearson upper {float(c0[1]):.3e}")
+        check_close("Clopper–Pearson upper for k = 0 is 1 − 0.025^(1/n)", float(c0[1]), -math.expm1(math.log(0.025) / n_cells), 1e-16)
+        check_close("... ≈ ln(40)/n (to O(1/n))", float(c0[1]) * n_cells, math.log(40), 2e-5, 6)
+
+        # --- (d) a nuisance parameter: photon counts over a dark-count background
+        print("--- 9.4 signal photons s over dark counts b: n_on ~ Poisson(s + b), n_off ~ Poisson(5 b); s = 4, b = 1")
+        prof = ref_OnOffProfileInterval(5.0)
+        rng = np.random.default_rng(903)
+        n_on, n_off = int(rng.poisson(5.0)), int(rng.poisson(5.0))
+        lo, hi = prof.interval((n_on, n_off))
+        s_hat = n_on - n_off / 5
+        w_h = z * math.sqrt(n_on + n_off / 25)
+        print(f"  data (seed 903): n_on = {n_on}, n_off = {n_off}; s_hat = {s_hat:.1f}; profile [{float(lo):.3f}, "
+              f"{float(hi):.3f}]; Wald [{s_hat - w_h:.3f}, {s_hat + w_h:.3f}]")
+        check_close("profile end: 2(ℓ_p(ŝ) − ℓ_p(s_hi)) = χ²₁(0.95)",
+                    float(2 * (prof.profile(np.array(s_hat), n_on, n_off) - prof.profile(hi, n_on, n_off))),
+                    stats.chi2.ppf(0.95, 1), 1e-9)
+        b_test = float(prof.b_hat(np.array(2.5), n_on, n_off))
+        check_close("b̂(s) solves ∂ℓ/∂b = 0", n_on / (2.5 + b_test) + n_off / b_test, 6.0, 1e-12)
+        grid = np.arange(80.0)
+        g_on, g_off = (a.ravel() for a in np.meshgrid(grid, grid, indexing="ij"))
+        p_lo, p_hi = prof.interval((g_on, g_off))
+        sh = g_on - g_off / 5
+        wh = z * np.sqrt(g_on + g_off / 25)
+        print("  exact coverage (sum over n_on, n_off < 80):   s     profile   Wald")
+        cov_on = {}
+        for s_true in (1.0, 4.0, 10.0):
+            pmf = stats.poisson.pmf(g_on, s_true + 1.0) * stats.poisson.pmf(g_off, 5.0)
+            cov_on[s_true] = (float(np.sum(pmf * ((p_lo <= s_true) & (s_true <= p_hi)))),
+                              float(np.sum(pmf * ((sh - wh <= s_true) & (s_true <= sh + wh)))))
+            print(f"                                             {s_true:4.1f}    {cov_on[s_true][0]:.4f}    "
+                  f"{cov_on[s_true][1]:.4f}")
+        check("grid holds all but 1e-12 of the probability",
+              1 - np.sum(stats.poisson.pmf(g_on, 11.0) * stats.poisson.pmf(g_off, 5.0)) < 1e-12)
+        check("profile within 1.5 points of 0.95 for s = 4 and 10", all(abs(cov_on[s][0] - 0.95) < 0.015 for s in (4.0, 10.0)))
+        check("Wald undercovers by more than 2 points at s = 1 and 4", all(cov_on[s][1] < 0.93 for s in (1.0, 4.0)))
+
+        # --- (e) when the bootstrap fails: the sample maximum
+        print("--- 9.5 bootstrap of the maximum of 50 Uniform(0, theta) draws (seed 904)")
+        rng = np.random.default_rng(904)
+        u = rng.uniform(0, 1, 50)
+        bmax = u[rng.integers(0, 50, (20000, 50))].max(axis=1)
+        p_atom = 1 - (1 - 1 / 50) ** 50
+        frac = float(np.mean(bmax == u.max()))
+        print(f"  P(bootstrap max = sample max): {frac:.4f} over 20000 resamples; 1 - (1 - 1/n)^n = {p_atom:.4f}")
+        check_close("bootstrap atom at the sample maximum (3 s.e.)", frac, p_atom, 3 * math.sqrt(p_atom * (1 - p_atom) / 20000), 4)
+        uu = rng.uniform(0, 1, (2000, 50))
+        mx = uu.max(axis=1)
+        b_lo, b_hi = ref_BootstrapInterval(rng, 500, np.max).interval(uu)
+        piv = ((mx <= 1) & (1 <= mx / 0.025 ** (1 / 50)) & (mx / 0.975 ** (1 / 50) <= 1))
+        cov_piv = float(np.mean(piv))
+        print(f"  coverage of theta = 1 over 2000 data sets: percentile bootstrap {np.mean((b_lo <= 1) & (1 <= b_hi)):.3f}; "
+              f"pivot [M/0.975^(1/n), M/0.025^(1/n)] {cov_piv:.3f}")
+        check("percentile bootstrap interval never contains θ (both ends ≤ the sample max < θ)",
+              not np.any((b_lo <= 1) & (1 <= b_hi)))
+        check_close("pivot coverage = 0.95 (3 s.e.)", cov_piv, 0.95, 3 * math.sqrt(0.95 * 0.05 / 2000), 3)
+
+        exercise_answers()
+        n3 = math.ceil(math.log(0.05) / math.log1p(-1e-6))
+        print(f"  1. alarm-free cells to show P_fa < 1e-6 at 95% (one-sided): {n3} (rule of three: 3/1e-6)")
+        check("1. (1 − 1e-6)^n ≤ 0.05 first at that n", (1 - 1e-6) ** n3 <= 0.05 < (1 - 1e-6) ** (n3 - 1))
+        n_db = next(n for n in range(16, 2000) if 2 * n / stats.chi2.ppf(0.025, 2 * n) <= 10 ** 0.1)
+        print(f"  3. reference cells for an upper 95% factor within +1 dB: N = {n_db}; lower factor then "
+              f"{10 * math.log10(2 * n_db / stats.chi2.isf(0.025, 2 * n_db)):+.2f} dB")
+        check("3. N − 1 cells are not enough", 2 * (n_db - 1) / stats.chi2.ppf(0.025, 2 * (n_db - 1)) > 10 ** 0.1)
+        print(f"  4. P(bootstrap max = max) -> 1 - 1/e = {1 - math.exp(-1):.4f}; at n = 50 it is {p_atom:.4f}")
+        check_close("4. limit of 1 − (1 − 1/n)^n at n = 10⁶", 1 - (1 - 1e-6) ** 10**6, 1 - math.exp(-1), 1e-6)
+        cut_b = stats.chi2.ppf(0.90, 1)
+        print(f"  5. boundary at s = 0: 2 delta l ~ (chi2_0 + chi2_1)/2, 95% cut chi2_1(0.90) = {cut_b:.3f} (not 3.841)")
+        check_close("5. P(½χ²₀ + ½χ²₁ > c) = 0.05 at c = χ²₁(0.90)", 0.5 * stats.chi2.sf(cut_b, 1), 0.05, 1e-12)
 
 # ---------------------------------------------------------------------------
 # Chapter 10 reference code (to be replaced by statkit's versions; see THEORY.md §10)

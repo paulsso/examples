@@ -1721,19 +1721,787 @@ assert abs(np.linalg.norm(sk.bloch_mle([930, 524, 769], 1000)) - 1) < 1e-9
 
 ## Chapter 7 — Fisher Information and the Cramér–Rao Bound
 
-<!-- chapter 7 -->
+### Theory
+
+**Score and information.** For a family of densities `p(x; θ)` the
+*score* `u = ∂ ln p/∂θ` has mean zero (differentiate `∫p dx = 1` under the
+integral), and its variance is the Fisher information (Fisher 1925)
+
+    I(θ) = E[u²] = −E[∂² ln p/∂θ²].
+
+Information adds over independent observations, `I_n = n I₁`, and it
+transforms like a squared derivative under a change of parameter:
+`I_η = I_θ (dθ/dη)²`. For a Bernoulli outcome with `P(1) = p(θ)` it is
+`p′²/(p(1 − p))`.
+
+**The bound.** Let `T` be any estimator with `E T = ψ(θ)`. Differentiating
+`E T` under the integral gives `cov(T, u) = ψ′(θ)`, and the
+Cauchy–Schwarz inequality gives
+
+    var T ≥ ψ′(θ)² / I_n(θ),     and for an unbiased T:   var T ≥ 1/(n I₁(θ)),
+
+the Cramér–Rao bound (Rao 1945; Cramér 1946). Equality needs
+`u ∝ T − ψ(θ)`, which holds only when `T` is the natural statistic of an
+exponential family. An estimator that attains the bound is *efficient*.
+The maximum-likelihood estimator of
+[§6](#chapter-6--point-estimation-and-maximum-likelihood) attains it only
+as `n → ∞`. For a vector parameter, `Cov T ⪰ I⁻¹` in the matrix sense, and
+the bound on one component is `[I⁻¹]₁₁ ≥ 1/I₁₁`: an unknown nuisance
+parameter can only cost information, never add it.
+
+**The qubit.** The running state has Bloch vector at `θ = π/3`, and a
+`z`-basis shot gives "up" with probability `p = cos²(θ/2)`
+([quantum-mechanics, Chapter 8](../quantum-mechanics/THEORY.md#chapter-8--spin-one-half)).
+Then `p′ = −sin θ/2` and `p(1 − p) = sin²θ/4`, so
+
+    I(θ) = 1   per shot, for every θ in (0, π).
+
+Each shot is worth one unit of information about the angle, and
+`δθ ≥ 1/√N`. With `N = 1000` this is 0.0316 rad.
+
+**Delay and Doppler.** At complex baseband the echo is
+`x_k = a s(t_k − τ) + n_k`, with circular noise of power `σ²`. For real
+parameters the Fisher matrix of a Gaussian mean `μ(θ)` is
+`(2/σ²) Re Σ ∂μ*/∂θ_i ∂μ/∂θ_j`. The amplitude decouples from the delay.
+The unknown phase couples to it through the spectral centroid `f̄`, and
+eliminating it (a Schur complement of the 3 × 3 matrix) leaves
+
+    var τ̂ ≥ 1/(8π² β² SNR),     β² = ∫(f − f̄)²|S(f)|² df / ∫|S(f)|² df,
+
+where `SNR = |a|²E/σ²` is the matched-filter output SNR of
+[radar-engineering, Chapter 5](../radar-engineering/THEORY.md#chapter-5--the-matched-filter)
+and `β` the rms bandwidth about `f̄`. Written as `σ_τ ≥ 1/(2πβ√(2 SNR))`,
+it is the classical radar formula with `SNR = E/N₀` (Skolnik 2001). The
+roles of time and frequency swap for Doppler: `var f̂ ≥ 1/(8π² T_rms² SNR)` with `T_rms` the rms
+duration. For `N` equally spaced samples of a tone, `T_rms² = T²(N² − 1)/12`
+and `SNR = N·SNR₁`, which gives the bound of Rife and Boorstyn (1974):
+
+    var f̂ ≥ 3 / (2π² T² SNR₁ N(N² − 1)).
+
+Accuracy is not resolution. The chirp resolves two targets
+`c/(2B) = 150 m` apart, but it locates one to a few metres. Resolution is a
+property of the waveform; accuracy improves as `1/√SNR`.
+
+**Where intuition fails: infinite bandwidth, and the threshold.** The
+spectrum of an ideal rectangular pulse is a `sinc`, and `∫f² sinc²(fτ) df`
+diverges, so its `β` is infinite and its bound is zero. A real receiver is
+band-limited. For the pulse sampled at `f_s` and interpolated by `sinc`, the
+derivative energy sits in the two edges, and summing `−R″(m)` of the
+interpolation kernel gives `β² ≈ f_s ln 2/(π²τ)`. The bound now improves
+with the sample rate, through edges that carry almost none of the pulse's
+energy. A linear FM chirp adds `B²/12` from its frequency sweep, which is
+energy-bearing.
+
+The second failure is that the bound is *local*. It is the curvature of the
+log-likelihood at the true value. The maximum-likelihood estimate is a
+*global* search over the whole delay window or Doppler band. When a noise
+peak somewhere else beats the true peak, the error is of the order of the
+search width, not of `1/√I`. Below a threshold SNR such outliers dominate,
+and the mean-squared error leaves the bound by orders of magnitude (Rife
+and Boorstyn 1974). Global bounds such as Ziv and Zakai's (1969) follow it
+there; the Cramér–Rao bound does not.
+
+**Phase estimation and the quantum limits.** Let each of `N` qubits pick up
+a phase, `(|0⟩ + e^{iφ}|1⟩)/√2`, and measure it in a basis rotated so that
+`p = (1 − sin φ)/2`. Each qubit gives `I = 1`. With `ν` repetitions,
+`δφ ≥ 1/√(νN)`: the *standard quantum limit*, the `1/√N` of shot noise. A
+GHZ state `(|0…0⟩ + e^{iNφ}|1…1⟩)/√2` accumulates the phase `N` times
+faster. A parity measurement gives `p = (1 − sin Nφ)/2`, so `I = N²` per
+repetition and `δφ ≥ 1/(N√ν)`: the *Heisenberg limit*. The quantum
+Cramér–Rao bound (Helstrom 1976; Braunstein and Caves 1994) explains the
+scaling. For a pure state and the generator `G = Σσ_z/2`, the quantum
+Fisher information is `4 Var G`: `N` for the product state and `N²` for
+GHZ. No measurement does better. The gain is local too. The GHZ phase is
+only defined modulo `2π/N`, so `φ` must already be known to within
+`±π/(2N)`.
+
+### Worked example
+
+First the qubit. `BornAngleMLE` estimates `θ̂ = 2 arccos √(k/N)`. Its exact
+distribution is a sum over the binomial, so no Monte Carlo is needed:
+
+```text
+--- 7.1 qubit polar angle from z-basis shots (theta = pi/3, N = 1000)
+  Fisher information per shot: closed form 1, central difference 1.00000000
+  [PASS] I(theta) per shot = 1 (numerical (dp/dθ)²/(p(1−p))): got 1, expected 1 (tol 1e-07)
+  [PASS] ref_BornAngleMLE.fisher(θ, N) = N
+  CRB sd = 1/sqrt(N) = 0.03162 rad; exact sd of the MLE (sum over the binomial) = 0.03165 rad, bias = -2.9e-04 rad, MSE/CRB = 1.0016
+  [PASS] exact MSE of θ̂ within 1% of the CRB 1/N
+  [PASS] p̂ = k/N is efficient: Var = p(1−p)/N exactly: got 0.0001875, expected 0.0001875 (tol 1e-15)
+```
+
+The bias is `−0.0003` rad and the mean-squared error 0.16 % above `1/N`. The
+estimator is efficient to the accuracy anyone would care about. Then the
+two pulses of the running delay example, sampled at 4 MHz on a 255-point
+grid. `rms_bandwidth` computes `β` from the FFT. A second method sums the
+`sinc` kernel in the time domain. The global delay MLE (`time_delay_mle`:
+correlate, take the peak on a ×4 grid, refine by Newton's method) is run on
+2000 noisy echoes of unknown phase per cell, and its mean-squared error is
+compared with `crb_time_delay`:
+
+```text
+--- 7.2 time delay: rectangular pulse vs LFM chirp (tau = 10 us, B = 1 MHz, fs = 4 MHz, 255-point grid)
+  beta_rms: rectangular 167.59 kHz (sqrt(fs ln2/(pi^2 tau)) = 167.61 kHz); at fs = 8 MHz 237.03 kHz
+  beta_rms: chirp 328.87 kHz; sqrt(beta_chirp^2 - beta_rect^2) = 282.97 kHz vs B/sqrt(12) = 288.68 kHz
+  [PASS] rect β (FFT grid) = β of the sinc interpolant (time domain), relative: got 1, expected 1 (tol 1e-05)
+  [PASS] chirp β (FFT grid) = β of the sinc interpolant (time domain), relative: got 1, expected 1 (tol 1e-05)
+  [PASS] rect β within 0.1% of the edge formula sqrt(fs ln2/(π²τ))
+  [PASS] rect β grows as sqrt(fs): ratio at 8 and 4 MHz within 0.1% of sqrt 2
+  [PASS] chirp: β² − β_rect² within 3% of the FM term B²/12
+  global delay MLE, 2000 trials per cell (seed 701), true delay 0.3 samples; CRB sd and MSE/CRB (3 s.e. of MSE/CRB = 0.095):
+    SNR (dB)    rect: CRB sd    MSE/CRB     chirp: CRB sd    MSE/CRB
+      13.18        147.3 ns      35.68            75.0 ns      39.04
+      20.00         67.2 ns       3.20            34.2 ns       1.09
+      30.00         21.2 ns       1.08            10.8 ns       1.02
+  [PASS] 13.18 dB: both global MLEs have outliers, MSE > 10 × CRB
+  [PASS] 20 dB: the rectangular pulse is still above its bound (MSE > 1.5 × CRB)
+  [PASS] 20 dB: chirp MSE/CRB = 1 (3 s.e.): got 1.09, expected 1 (tol 0.095)
+  [PASS] 30 dB: rect MSE/CRB = 1 (3 s.e.): got 1.08, expected 1 (tol 0.095)
+  [PASS] 30 dB: chirp MSE/CRB = 1 (3 s.e.): got 1.02, expected 1 (tol 0.095)
+  chirp at 20 dB: range accuracy c sigma_tau/2 = 5.13 m (range resolution c/2B = 150 m)
+  [PASS] range sd = (c/2)/(2π β sqrt(2 SNR)): got 5.132935797, expected 5.132935797 (tol 1e-09)
+```
+
+The rectangular pulse's 167.6 kHz agrees with `√(f_s ln 2/(π²τ))` and grows
+by `√2` at 8 MHz. The chirp's sweep adds 283 kHz in quadrature, 2 % short
+of `B/√12` because its spectrum is not quite flat. At the detection SNR of
+[§8](#chapter-8--hypothesis-testing-and-detection), 13.18 dB, both
+estimators are below threshold, with mean-squared errors 36 and 39 times the
+bound. The chirp reaches its bound by 20 dB. The rectangular pulse's
+mean-squared error is still 3.2 times its bound there, and it reaches the
+bound only near 30 dB: its edge information needs high SNR. At 20 dB the
+chirp locates the target to 5.13 m within a 150 m resolution cell.
+
+Doppler is single-tone frequency estimation over the 32 pulses of a dwell
+(PRF 1 kHz). `tone_frequency_mle` finds the periodogram peak and refines it.
+The table runs 3000 trials per row, from below to above threshold:
+
+```text
+--- 7.3 Doppler: tone frequency from 32 pulses at PRF 1 kHz (f_d = 230 Hz), seed 702
+    SNR/pulse  total SNR   CRB sd     rms error   MSE/CRB   errors > 1 bin (31.25 Hz)
+     -20.0 dB    -4.9 dB   21.55 Hz    280.2 Hz     169.1    90.4 %
+     -15.0 dB     0.1 dB   12.12 Hz    274.7 Hz     513.9    83.7 %
+     -10.0 dB     5.1 dB    6.81 Hz    215.4 Hz     999.3    54.0 %
+      -5.0 dB    10.1 dB    3.83 Hz     72.6 Hz     359.1     6.5 %
+      -2.5 dB    12.6 dB    2.87 Hz      8.7 Hz       9.2     0.1 %
+       0.0 dB    15.1 dB    2.15 Hz      2.2 Hz       1.0     0.0 %
+       5.0 dB    20.1 dB    1.21 Hz      1.2 Hz       1.0     0.0 %
+  a uniform guess over the PRF band has rms error PRF/sqrt(12) = 288.7 Hz
+  [PASS] −20 dB/pulse: rms error within 5% of PRF/√12
+  [PASS] Rife–Boorstyn CRB = 1/(8π² T_rms² N SNR), T_rms² = T²(N²−1)/12: got 4.642649544, expected 4.642649544 (tol 1e-12)
+  [PASS] 0 dB/pulse: MSE/CRB = 1 (3 s.e.): got 1.05, expected 1 (tol 0.077)
+  [PASS] 5 dB/pulse: MSE/CRB = 1 (3 s.e.): got 1, expected 1 (tol 0.077)
+  [PASS] below threshold (≤ −10 dB/pulse): MSE > 100 × CRB, > 50% outliers
+  [PASS] no outliers at 0 and 5 dB/pulse
+  [PASS] ref_ToneFrequencyMLE.fit on one noiseless record returns 230 Hz to 1e-9
+```
+
+Between −5 and 0 dB per pulse (10 and 15 dB in total), the outlier rate
+falls from 6.5 % to zero, and `MSE/CRB` falls from 359 to 1.0. Below
+threshold the rms error approaches `PRF/√12 = 288.7 Hz`, the error of a
+uniform guess. Last, phase estimation with `N = 10` qubits and `ν = 100`
+repetitions, again by exact sums:
+
+```text
+--- 7.4 phase estimation with N = 10 qubits, nu = 100 repetitions (exact binomial sums)
+  product state: CRB 1/sqrt(N nu) = 0.03162 rad, MLE rms error 0.03164 rad
+  GHZ state:     CRB 1/(N sqrt nu) = 0.01000 rad, MLE rms error 0.01008 rad; gain 3.139 (sqrt N = 3.162)
+  [PASS] GHZ: Fisher information per repetition = N² (numerical): got 100, expected 100 (tol 1e-05)
+  [PASS] product: Fisher information per qubit = 1 (numerical): got 1, expected 1 (tol 1e-07)
+  [PASS] product MLE within 2% of its CRB
+  [PASS] GHZ MLE within 2% of its CRB
+  GHZ ambiguity: true phi = 0.2 (N phi = 2.0 > pi/2); the noiseless estimate is 0.1142 rad = (pi - N phi)/N
+  [PASS] GHZ estimate folds to (π − Nφ)/N: got 0.1141592654, expected 0.1141592654 (tol 1e-12)
+```
+
+The GHZ state reaches its bound to 1 %, a gain of 3.14 against `√10 = 3.16`.
+Outside `|Nφ| < π/2` it returns a confident wrong answer, 0.114 rad for a
+true 0.2 rad, without any warning in the data.
+
+### Exercises
+
+1. Show that a shot along any axis in the `xz` plane carries exactly one
+   unit of information about `θ`, and that a `y`-basis shot carries none.
+2. How much more SNR does the rectangular pulse need to match the chirp's
+   delay bound at 20 dB? Would its MLE attain that bound there?
+3. What velocity accuracy does a dwell of 32 pulses at 0 dB per pulse give
+   at `λ = 0.1 m`?
+4. A 100-qubit GHZ state is worth how many repetitions of 100 independent
+   qubits?
+5. A CFAR estimates the noise power from 16 exponential reference cells
+   ([§8](#chapter-8--hypothesis-testing-and-detection)). Find the Fisher
+   information for the mean `μ`, the bound on the relative error, and an
+   estimator that attains it.
+
+<details><summary>Answers and hints</summary>
+
+1. Along an axis at angle `α` in the `xz` plane, `p = (1 + cos(θ − α))/2`,
+   and the same algebra as for `z` gives `I = 1`. Along `y`, `p = 1/2` for
+   every `θ`, so `I = 0`. To learn `θ`, measure in the plane in which it
+   turns.
+2. `20 log₁₀(β_chirp/β_rect) = 5.86 dB`, so 25.86 dB. Nearly: a Monte
+   Carlo run there gives `MSE/CRB = 1.09`. Between 20 dB (3.2) and 30 dB
+   (1.08) the rectangular pulse crosses its threshold, so the 5.86 dB is
+   only just enough.
+3. `σ_f = 2.155 Hz`, so `σ_v = λσ_f/2 = 0.108 m/s`.
+4. `N²/N = N = 100` repetitions, if decoherence acts on neither.
+5. `ln p = −ln μ − x/μ`, so `I₁ = 1/μ²` and `δμ/μ ≥ 1/√16 = 0.25`. The
+   sample mean is the natural statistic of the exponential family: it is
+   efficient, with `Var x̄ = μ²/16` exactly.
+
+```text
+  --- exercise answers
+  1. per-shot Fisher information about theta: x axis 1.000000, y axis 0.0
+  [PASS] 1. any axis in the xz plane gives I = 1: got 1, expected 1 (tol 1e-07)
+  2. rect pulse needs 20 log10(beta_chirp/beta_rect) = 5.86 dB more SNR: 25.86 dB
+  [PASS] 2. SNR gap from the CRB ratio (dB): got 25.85572881, expected 25.85572881 (tol 1e-09)
+     rect MLE at 25.86 dB, 3000 trials (seed 704): MSE/CRB = 1.09
+  [PASS] 2. the rect MLE is nearly efficient there: 1 ≤ MSE/CRB < 1.2
+  3. 32 pulses at 0 dB/pulse: sigma_f = 2.155 Hz, sigma_v = lambda sigma_f/2 = 0.1077 m/s
+  [PASS] 3. σ_v from the Rife–Boorstyn bound: got 0.1077340422, expected 0.1077340422 (tol 1e-12)
+  4. a 100-qubit GHZ state is worth 100 product-state repetitions of 100 qubits
+  [PASS] 4. N²/N = N for N = 100: got 100, expected 100 (tol 0)
+  5. noise power from 16 cells: CRB relative sd 1/sqrt(16) = 0.25; sd of the sample mean (Gamma(16, 1/16)) = 0.25
+  [PASS] 5. the 16-cell mean attains the CRB μ²/n: got 0.0625, expected 0.0625 (tol 1e-15)
+```
+</details>
+
+### Test sketch
+
+```python
+est = sk.BornAngleMLE()
+assert est.fisher(np.pi / 3, 1000) == 1000
+assert abs(est.fit((750, 1000)) - np.pi / 3) < 1e-12
+rect, chirp = sk.rect_pulse(10e-6, 4e6), sk.lfm_chirp(1e6, 10e-6, 4e6)
+b_r, b_c = sk.rms_bandwidth(rect, 4e6, 255), sk.rms_bandwidth(chirp, 4e6, 255)
+assert abs(b_r / np.sqrt(4e6 * np.log(2) / (np.pi**2 * 10e-6)) - 1) < 1e-3
+assert abs(np.sqrt(b_c**2 - b_r**2) / (1e6 / np.sqrt(12)) - 1) < 0.03
+assert abs(sk.crb_time_delay(b_c, 100.0) - 1 / (8 * np.pi**2 * b_c**2 * 100)) < 1e-30
+assert abs(sk.crb_frequency(32, 1.0, 1e-3) - 4.642649544) < 1e-8
+tone = np.exp(2j * np.pi * 230.0 * np.arange(32) * 1e-3)
+assert abs(sk.tone_frequency_mle(tone[None, :], 1e-3)[0] - 230.0) < 1e-9
+s_pad = np.zeros(255, complex); s_pad[:40] = chirp
+assert abs(sk.time_delay_mle(s_pad[None, :], s_pad, 4e6)[0]) < 1e-12
+assert sk.phase_fisher(10, "ghz") == 100 and sk.phase_fisher(10, "product") == 10
+```
 
 ---
 
 ## Chapter 8 — Hypothesis Testing and Detection
 
-<!-- chapter 8 -->
+### Theory
+
+**Tests, size and power.** A test decides between a null hypothesis `H₀`
+(noise only; local realism) and an alternative `H₁` (a target; quantum
+correlations) by a rule `φ(x) ∈ {0, 1}`. Its *size*
+`α = P₀(φ = 1)` is the radar's false-alarm probability `P_fa`, and its
+*power* `P₁(φ = 1)` is the detection probability `P_d`. The two error types
+trade against each other. The *receiver operating characteristic* (ROC) is
+the curve of `P_d` against `P_fa` as the threshold moves.
+
+**The Neyman–Pearson lemma.** For simple hypotheses with densities `p₀` and
+`p₁`, the likelihood-ratio test `Λ(x) = p₁(x)/p₀(x) > η`, with `η` set so
+that its size is `α`, is the most powerful test of size `α` (Neyman and
+Pearson 1933). The proof takes one line. For any test `φ` of size at most
+`α`, the integrand of `∫(φ_NP − φ)(p₁ − ηp₀) dx` is non-negative
+everywhere, so `P_d(φ_NP) − P_d(φ) ≥ η(α − α_φ) ≥ 0`. Any increasing
+function of `Λ` gives the same test, which is why detectors threshold a
+sufficient statistic rather than `Λ` itself. For discrete data, `Λ` jumps,
+and an exact size `α` needs a randomized decision at the boundary.
+
+**Radar detection.** The running receiver sees `z = A e^{iϑ} + n`, with
+unit noise power and an unknown, uniform phase `ϑ`. Averaging the density
+over `ϑ` gives `Λ = e^{−SNR} I₀(2√SNR |z|)`, increasing in `|z|`
+([radar-engineering, Chapter 4](../radar-engineering/THEORY.md#chapter-4--noise-and-detection)).
+The best test thresholds the power `|z|²`, which is Exponential(1) under
+`H₀`
+([§2](#chapter-2--the-distributions-of-counting-and-noise)):
+
+    T = −ln P_fa = 13.8155 for P_fa = 10⁻⁶,      P_d = Q₁(√(2 SNR), √(2T)),
+
+with `Q₁` the Marcum Q function. The threshold does not depend on the SNR.
+The test is therefore *uniformly* most powerful over all SNRs, which is why
+a radar can set it before it knows what is out there. A Swerling 1 target
+([radar-engineering, Chapter 3](../radar-engineering/THEORY.md#chapter-3--targets-and-radar-cross-section))
+makes `|z|²` exponential with mean `1 + SNR`, and `P_d = P_fa^{1/(1+SNR)}`.
+
+**p-values, ROC area and base rates.** The *p-value* of an observed
+statistic `t` is `P₀(T ≥ t)`. Under `H₀` it is uniform on `(0, 1)` for a
+continuous statistic, and "reject when `p ≤ α`" is the size-`α` test. It is
+not the probability that `H₀` is true. With a prior probability `π` of a
+target in a cell, Bayes' rule
+([§10](#chapter-10--bayesian-inference)) gives
+
+    P(target | alarm) = P_d π / (P_d π + P_fa (1 − π)).
+
+The area under the ROC curve equals `P(X₁ > X₀)` for independent draws
+under the two hypotheses (the Mann–Whitney statistic). For the square-law
+detector both cases have closed forms, `1 − ½e^{−SNR/2}` for a steady
+target and `(1 + SNR)/(2 + SNR)` for Swerling 1.
+
+**Composite hypotheses: the GLRT and CFAR.** When `H₀` leaves a parameter
+free, such as the noise power `σ²`, there is in general no uniformly most
+powerful test. The generalized likelihood ratio (GLR) replaces each
+unknown by its maximum-likelihood estimate under each hypothesis. Take a
+cell under test `x` and `N` reference cells `y_i`, all exponential, with
+`x` having mean `σ²(1 + S)`. The GLR is `(1 + r)^{N+1}/r` with
+`r = x/Σy_i`, increasing for `x > Σy_i/N`. The GLRT is therefore exactly
+cell-averaging CFAR, `x > α Σy_i/N`, with
+`α = N(P_fa^{−1/N} − 1) = 21.94` for `N = 16`
+([radar-engineering, Chapter 9](../radar-engineering/THEORY.md#chapter-9--cfar-detection-and-clutter)).
+The statistic is scale-invariant, so its size does not depend on `σ²`.
+Wilks's theorem ([§9](#chapter-9--confidence-intervals-and-resampling))
+gives the GLR's large-sample `χ²` law when no such exact result exists.
+
+**The significance of a Bell violation.** Local realism bounds the CHSH
+combination by `|S| ≤ 2`, and the singlet reaches `2√2`
+([quantum-mechanics, Chapter 12](../quantum-mechanics/THEORY.md#chapter-12--identical-particles-entanglement-and-bells-theorem)).
+`H₀` is composite: it contains every local model. The naive analysis
+estimates the four correlations, propagates `Var Ê = (1 − E²)/n_ij`, and
+quotes `z = (Ŝ − 2)/SE`. That analysis assumes independent, identically
+distributed trials, and it trusts the Gaussian tail at five standard
+deviations, where [§3](#chapter-3--limit-theorems) showed the central limit
+theorem is weakest. A local model may use the history of earlier settings
+and outcomes. The robust analysis draws the setting pair afresh and at
+random on every trial and scores `X_k = 4c_{ij}A_kB_k`, with
+`c = (+1, −1, +1, +1)`. Under any local model, memory included,
+`E[X_k | past] ≤ 2`, and `X_k ∈ [−4, 4]`. The Azuma–Hoeffding inequality
+(Hoeffding 1963) then bounds the p-value with no distributional assumption:
+
+    P(X̄ ≥ 2 + t) ≤ exp(−n t²/32).
+
+Loophole-free experiments analyse their data in this spirit (Hensen et al.
+2015).
+
+**Where intuition fails: looking elsewhere.** A threshold chosen for one
+test is applied to many. The most significant of `m` independent tests has
+global p-value `1 − (1 − p)^m ≤ m p` (Bonferroni). Radar engineers have
+always faced this. They specify `P_fa` per cell, but what the operator sees
+is the false-alarm *rate*, `P_fa` times the cells tested per second. A
+particle physicist who quotes a "local" significance after scanning a mass
+range must apply the same trials factor (Gross and Vitells 2010).
+
+### Worked example
+
+The threshold, the Marcum Q function (checked against a quadrature of the
+Rice density), the SNR required for `P_d = 0.9` (solved with `marcum_q`,
+and compared with `albersheim_snr_db`), and Monte Carlo detection of steady
+and Swerling 1 targets with `SquareLawDetector`:
+
+```text
+--- 8.1 square-law detection in unit-power complex noise, P_fa = 1e-6
+  threshold T = ln(1e6) = 13.8155 (noise power 1)
+  [PASS] P_fa = exp(−T): got 1e-06, expected 1e-06 (tol 1e-20)
+  [PASS] Marcum Q₁(3, 4) = ∫ Rice pdf above the threshold: got 0.1965121894, expected 0.1965121894 (tol 1e-10)
+  P_d = 0.9 needs SNR = 13.183 dB (Marcum); Albersheim 13.115 dB
+  [PASS] P_d = Q₁(√(2 SNR), √(2T)) = 0.9 at that SNR: got 0.9, expected 0.9 (tol 1e-10)
+  [PASS] required SNR = radar course's required_snr_db(0.9, 1e-6) = 13.183 dB: got 13.18349006, expected 13.183 (tol 0.001)
+  [PASS] Albersheim within its stated 0.2 dB
+  Monte Carlo, 20000 trials at 13.18 dB (seed 801): steady P_d = 0.9001; Swerling 1 P_d = 0.5348 (closed form P_fa^(1/(1+SNR)) = 0.5308)
+  [PASS] steady target: Monte Carlo P_d = 0.9 (3 s.e.): got 0.9001, expected 0.9 (tol 0.0064)
+  [PASS] Swerling 1: Monte Carlo P_d = P_fa^(1/(1+SNR)) (3 s.e.): got 0.5348, expected 0.5308 (tol 0.011)
+  Swerling 1 needs 21.14 dB for P_d = 0.9: fluctuation loss 7.96 dB
+  [PASS] Swerling 1 at that SNR: Marcum P_d averaged over the exponential SNR = 0.9: got 0.9, expected 0.9 (tol 1e-08)
+```
+
+The required SNR is 13.183 dB, as in the radar course, and Albersheim's fit
+is 0.07 dB low. At that SNR a fluctuating target is found only 53 % of the
+time. Reaching 0.9 against Swerling 1 needs 21.14 dB, a fluctuation loss of
+7.96 dB. The ROC area at 13.18 dB:
+
+```text
+--- 8.2 area under the ROC curve at SNR = 13.18 dB
+  steady:     AUC = 1 - exp(-SNR/2)/2 = 0.999985   P_d at 1e-6 = 0.9000
+  Swerling 1: AUC = (1+SNR)/(2+SNR)   = 0.9562     P_d at 1e-6 = 0.5308
+  Mann-Whitney P(X1 > X0), 200000 pairs (seed 802): steady 0.99999, Swerling 1 0.9553
+  [PASS] steady AUC: ∫ P_d dP_fa (quadrature) = closed form: got 0.9999848875, expected 0.9999848875 (tol 1e-09)
+  [PASS] Swerling 1 AUC: Mann–Whitney (3 s.e.): got 0.9553, expected 0.9562 (tol 0.0014)
+  [PASS] steady AUC: Mann–Whitney (3 s.e.): got 0.999985, expected 0.999985 (tol 2.7e-05)
+```
+
+Both areas are close to 1, and an AUC of 0.956 sounds excellent. But the
+area weights every `P_fa` in `(0, 1)` equally, so it is decided by
+false-alarm probabilities that no radar uses. At `P_fa = 10⁻⁶` the two targets differ by `P_d = 0.90` against
+0.53. The base rate makes a related point:
+
+```text
+--- 8.3 P(target | alarm) with P_d = 0.9, P_fa = 1e-6 and a prior of 1e-06 per cell: 0.4737
+  [PASS] Bayes: 0.9/(0.9 + (1 − π)) with π = P_fa: got 0.4736844598, expected 0.4736844598 (tol 1e-12)
+```
+
+If targets are as rare per cell as false alarms, fewer than half of the
+alarms are targets, even with a perfect `P_d = 0.9` detector. Then the
+GLRT for unknown noise power. `CACFAR`'s false-alarm rate is checked
+directly at `10⁻³`, on cells whose noise power ranges over 40 dB, and at
+`10⁻⁶` by conditional Monte Carlo
+([§4](#chapter-4--monte-carlo-and-sampling)):
+
+```text
+--- 8.4 CA-CFAR, N = 16 reference cells (the GLRT for unknown noise power)
+  alpha(1e-6) = 16 (P_fa^(-1/16) - 1) = 21.9420  (known noise: ln 1e6 = 13.8155)
+  [PASS] (1 + α/N)^(−N) = 1e-6: got 1e-06, expected 1e-06 (tol 1e-18)
+  direct Monte Carlo, 200000 cells with noise power spread over 40 dB (seed 803): P_fa = 0.00097 (design 1e-3)
+  conditional Monte Carlo E[exp(-alpha Z/N)], 1e5 gamma draws: P_fa = 1.054e-06 (design 1e-6)
+  [PASS] CA-CFAR P_fa = 1e-3 whatever the noise power (3 s.e.): got 0.000975, expected 0.001 (tol 0.00021)
+  [PASS] conditional MC P_fa = 1e-6 (3 s.e.): got 1.054e-06, expected 1e-06 (tol 2.3e-07)
+  Swerling 1, P_d = 0.9: CA-CFAR needs 23.15 dB, known noise 21.14 dB: CFAR loss 2.01 dB
+  [PASS] CA-CFAR P_d = (1 + α/(N(1+S)))^(−N) = 0.9 at that SNR: got 0.9, expected 0.9 (tol 1e-12)
+```
+
+Not knowing the noise level costs 2.01 dB for a Swerling 1 target at
+`P_d = 0.9`. Last, the Bell test, with a singlet of visibility `V = 0.9`
+(`S = 2√2V = 2.546`) and 1000 trials, analysed both ways with `CHSHTest`,
+and the look-elsewhere factor of a range–Doppler map:
+
+```text
+--- 8.5 CHSH test: singlet with visibility V = 0.9, 1000 trials, settings drawn at random (seed 804)
+  S_hat = 2.481 +- 0.099 (2 sqrt2 V = 2.546); naive z = 4.86, Gaussian p = 5.8e-07
+  memory-robust statistic X_bar = 2.472; Hoeffding p <= 9.5e-04; threshold at p = 1e-3: 2.470, at 5 sigma (2.87e-7): 2.694
+  2000 repeated experiments: mean S_hat = 2.545, sd = 0.0981 (sqrt(16 (1 - V^2/2)/n) = 0.0976)
+  [PASS] mean Ŝ = 2√2 V (3 s.e.): got 2.545, expected 2.546 (tol 0.0065)
+  [PASS] sd of Ŝ = √(16(1 − V²/2)/n) (3 s.e. of an sd, plus 1% for random n_ij): got 0.09808, expected 0.09757 (tol 0.0056)
+  [PASS] same data: the Hoeffding p-value is over 1000 times the Gaussian one
+  [PASS] decide(p_fa = 1e-3) rejects local realism; decide(p_fa = 2.87e-7) does not
+  local strategy A = B = +1 (S = 2): exact P(X_bar > 2.470) = 5.6e-06 <= 1e-3
+  [PASS] Hoeffding threshold is valid for a local model at the bound (exact binomial)
+--- 8.6 look-elsewhere: a 32 Doppler x 1000 range-cell map (32000 tests)
+  P(at least one false alarm per dwell) at P_fa = 1e-6: 0.0315
+  a local 5-sigma excess (p = 2.867e-07) has global p = 0.0091 = 2.36 sigma
+  [PASS] 1 − (1 − p)^m vs Poisson 1 − e^(−mp) (to O(p)): got 0.03149343342, expected 0.03149341792 (tol 1e-06)
+  [PASS] Bonferroni m·p bounds the global p from above
+```
+
+The run gives `Ŝ = 2.481 ± 0.099`. The naive analysis calls this
+4.86 standard deviations, `p = 5.8 × 10⁻⁷`. The memory-robust test, on the
+same trials, can claim only `p ≤ 9.5 × 10⁻⁴`, three orders of magnitude
+weaker, and it would need `X̄ > 2.694` for a five-sigma claim. For any one
+local model the bound is conservative: the deterministic strategy
+`A = B = +1`, which sits exactly at `S = 2`, crosses the `10⁻³` threshold
+with probability only `5.6 × 10⁻⁶`. But the bound holds for every local
+model at once, memory included, and the naive p-value is a guarantee for
+none of them. The 2000 repeated
+experiments confirm the naive standard error, 0.0976. That error is right;
+the Gaussian tail and the independence assumption are what fail. A 32 × 1000
+range–Doppler map at `P_fa = 10⁻⁶` raises a false alarm in 3.15 % of
+dwells. A "five-sigma" cell found by scanning it is a 2.36-sigma result.
+
+### Exercises
+
+1. Derive the GLR for a cell under test and `N` reference cells, all
+   exponential, with unknown noise power and unknown `S ≥ 0`. Show that the
+   GLRT is CA-CFAR.
+2. If the target's phase were known, the optimal test would threshold
+   `Re(z e^{−iϑ})`. What SNR gives `P_d = 0.9` at `P_fa = 10⁻⁶`, and what
+   does not knowing the phase cost?
+3. How many trials does the Hoeffding test need to reach
+   `p ≤ 2.87 × 10⁻⁷` (five sigma) if `S = 2√2 × 0.9` exactly?
+4. Repeat the base-rate calculation with a prior of `10⁻⁵` per cell.
+5. What `P_fa` per cell keeps the chance of any false alarm in a
+   32,000-cell dwell at 1 %? How much does the threshold rise?
+
+<details><summary>Answers and hints</summary>
+
+1. Under `H₀`, `σ̂² = (x + Z)/(N + 1)` with `Z = Σy_i`. Under `H₁`,
+   `σ̂² = Z/N` and `σ̂²(1 + Ŝ) = x` when `x > Z/N`. The ratio of maximized
+   likelihoods is a constant times `(1 + r)^{N+1}/r` with `r = x/Z`. Its
+   logarithmic derivative `(N + 1)/(1 + r) − 1/r` is positive exactly when
+   `Nr > 1`, so the GLRT thresholds `r`.
+2. `Re(z e^{−iϑ}) ~ N(A, ½)`, so `d = √(2 SNR)` must equal
+   `Q⁻¹(10⁻⁶) + Q⁻¹(0.1) = 6.035`: SNR = 12.60 dB. The unknown phase costs
+   0.58 dB.
+3. `n ≥ 32 ln(1/p)/(S − 2)² = 1620` trials. The naive analysis would claim
+   five sigma after about 800.
+4. `P(target | alarm) = 0.9000`. The answer depends on the prior as much
+   as on the detector.
+5. `P_fa = 1 − 0.99^{1/32000} = 3.141 × 10⁻⁷`. The threshold rises from
+   13.82 to 14.97, by 0.35 dB.
+
+```text
+  --- exercise answers
+  2. known phase: d = Q^-1(1e-6) + Q^-1(0.1) = 6.0350, SNR = d^2/2 = 12.60 dB; unknown phase costs 0.58 dB
+  [PASS] 2. P_d of the coherent test at that SNR: got 0.9, expected 0.9 (tol 1e-12)
+  3. trials for a Hoeffding p <= 2.87e-7 at S = 2.546: n >= 1620
+  [PASS] 3. exp(−n t²/32) crosses 2.87e-7 between n − 1 and n
+     the naive z = (S - 2)/sqrt(16 (1 - V^2/2)/n) reaches 5 at n = 800
+  [PASS] 3. naive z crosses 5 between n − 1 and n
+  4. prior 1e-5 per cell: P(target | alarm) = 0.9000
+  [PASS] 4. Bayes: got 0.9000009, expected 0.9000009 (tol 1e-12)
+  5. P(any false alarm per dwell) = 0.01 over 32000 cells: P_fa = 3.141e-07, threshold 14.97 (+0.35 dB over ln 1e6)
+  [PASS] 5. look-elsewhere inverted: got 0.01, expected 0.01 (tol 1e-12)
+```
+</details>
+
+### Test sketch
+
+```python
+t = sk.SquareLawDetector().threshold(1e-6)
+assert abs(t - np.log(1e6)) < 1e-12
+s = sk.required_snr_db(0.9, 1e-6)
+assert abs(s - 13.183) < 1e-3 and abs(sk.albersheim_snr_db(0.9, 1e-6) - s) < 0.2
+assert abs(sk.marcum_q(np.sqrt(2 * 10 ** (s / 10)), np.sqrt(2 * t)) - 0.9) < 1e-10
+assert abs(sk.ca_cfar_alpha(16, 1e-6) - 21.942) < 1e-3
+cfar = sk.CACFAR(16)
+assert cfar.decide((30.0, np.ones(16)), 1e-6) and not cfar.decide((20.0, np.ones(16)), 1e-6)
+rng = np.random.default_rng(5)
+y = rng.exponential(1.0, (100_000, 17)) * 10 ** rng.uniform(-2, 2, (100_000, 1))
+pfa = np.mean(cfar.statistic((y[:, 0], y[:, 1:])) > cfar.threshold(1e-2))
+assert abs(pfa - 1e-2) < 3 * np.sqrt(1e-2 / 100_000)
+chsh = sk.CHSHTest(1000)
+assert abs(chsh.threshold(1e-3) - (2 + np.sqrt(32 * np.log(1e3) / 1000))) < 1e-12
+assert chsh.statistic((np.array([0, 1, 2, 3]), np.array([1.0, -1.0, 1.0, 1.0]))) == 4.0
+assert abs(sk.look_elsewhere(1e-6, 32000) - 0.0314934) < 1e-6
+```
 
 ---
 
 ## Chapter 9 — Confidence Intervals and Resampling
 
-<!-- chapter 9 -->
+### Theory
+
+**Coverage.** A confidence interval `C(X)` at level `1 − α` is a random
+interval with
+
+    P_θ(θ ∈ C(X)) ≥ 1 − α     for every θ
+
+(Neyman 1937). The interval is random and `θ` is fixed. A statement about
+the probability of `θ` given the data is a credible interval
+([§10](#chapter-10--bayesian-inference)). Coverage is a property of the
+*method*, a function of the unknown `θ`, and it can be computed exactly
+whenever the data's distribution can be summed or integrated.
+
+**Pivots.** A pivot is a function of data and parameter whose distribution
+is known whatever the parameter. For Gaussian data it is
+`(x̄ − μ)/(σ/√n)`, or Student's `t` when `σ` is estimated. For the
+exponential noise power of the running radar, `2Σx_i/μ` is `χ²` with `2n`
+degrees of freedom
+([§2](#chapter-2--the-distributions-of-counting-and-noise)). Hence an exact
+interval:
+
+    μ ∈ [2n x̄/χ²_{2n}(1 − α/2),  2n x̄/χ²_{2n}(α/2)].
+
+A CA-CFAR's 16 reference cells
+([§8](#chapter-8--hypothesis-testing-and-detection)) pin the noise level
+only to `x̄ × [0.647, 1.750]`, from −1.89 dB to +2.43 dB. That spread is the
+CFAR loss seen from the estimation side.
+
+**Proportions.** A spin-up fraction, or a `P_d` estimated by Monte Carlo,
+is a binomial `k` out of `n`. Three intervals are in use:
+
+- *Wald*: `p̂ ± z√(p̂(1 − p̂)/n)`. It inverts the Gaussian test with the
+  variance evaluated at `p̂`.
+- *Wilson* (1927): it inverts the score test `|p̂ − p| ≤ z√(p(1 − p)/n)`
+  with the variance at the hypothesized `p`. Solving the quadratic gives
+  the centre `(p̂ + z²/2n)/(1 + z²/n)`, pulled towards ½.
+- *Clopper–Pearson* (1934): it inverts the exact binomial tails. Its ends
+  are Beta quantiles, `B(α/2; k, n − k + 1)` and `B(1 − α/2; k + 1, n − k)`,
+  and its coverage is at least `1 − α` for every `p`.
+
+The exact coverage is a finite sum,
+`C(p) = Σ_k b(k; n, p) 1[p ∈ C(k)]`, so no Monte Carlo is needed. Because
+`k` is discrete, `C(p)` is a sawtooth in both `p` and `n` (Brown, Cai and
+DasGupta 2001). For `k = 0` the Wald interval is `[0, 0]`. Clopper–Pearson
+gives the upper end `1 − (α/2)^{1/n} ≈ ln(2/α)/n = 3.69/n`. The one-sided
+95 % version gives `3/n`, the "rule of three".
+
+**Profile likelihood.** Let a parameter of interest `ψ` come with a
+nuisance `λ`. The profile log-likelihood `ℓ_p(ψ) = max_λ ℓ(ψ, λ)` is treated
+as a likelihood for `ψ` alone. By Wilks's theorem (Wilks 1938),
+`2[ℓ_p(ψ̂) − ℓ_p(ψ)]` tends to `χ²₁` when `ψ` is the true value, so
+
+    C = {ψ : 2[ℓ_p(ψ̂) − ℓ_p(ψ)] ≤ χ²₁(1 − α) = 3.841}.
+
+Unlike the Wald interval `ψ̂ ± z·se`, it follows the likelihood's
+asymmetry, does not change under reparametrization, and respects
+boundaries. The running photon counter makes the case. Signal photons
+`s` (mean 4.0 per window) arrive over dark counts `b`, so
+`n_on ~ Poisson(s + b)`, and a shuttered measurement five windows long gives
+`n_off ~ Poisson(5b)`. For fixed `s`, `∂ℓ/∂b = 0` is a quadratic in `b`, so
+the profile is in closed form (Rolke, López and Conrad 2005). At the
+boundary `s = 0`, Wilks's `χ²₁` becomes the mixture `½χ²₀ + ½χ²₁`
+(Chernoff 1954).
+
+**The bootstrap.** Efron's (1979) bootstrap estimates the sampling
+distribution of a statistic `θ̂ = t(F̂_n)` by resampling `n` points with
+replacement from the data. This replaces the unknown `F` by the empirical
+distribution of [§5](#chapter-5--descriptive-statistics-order-statistics-and-the-empirical-distribution).
+The *percentile interval* is the `α/2` and `1 − α/2` quantiles of the
+resampled `θ̂*`. It is right to first order for smooth statistics. The
+bias-corrected (BCa) and bootstrap-`t` intervals are right to second order
+(Efron and Tibshirani 1993).
+
+**Where intuition fails.** Three ways. First, the Wald interval's
+coverage is not monotone in `n`: one more shot can lose almost fifteen
+points of coverage. Second, the bootstrap fails for the sample maximum.
+Resampling reproduces the observed maximum with probability
+`1 − (1 − 1/n)^n`, which tends to `1 − 1/e = 0.632`. That atom has no counterpart in the true
+sampling distribution, whose limit is continuous (Bickel and Freedman
+1981). The percentile interval for the end point `θ` of a uniform
+distribution lies entirely below the sample maximum, which lies below `θ`,
+so its coverage is exactly zero. Third, for small skewed samples, such as
+16 exponential cells, the percentile interval is too short on the long
+side.
+
+### Worked example
+
+The pivot for the noise power of 16 reference cells, with its exact
+factors checked two ways. Then the coverage of three intervals over 1000
+seeded data sets: the pivot (`ExponentialMeanInterval`), Wald, and a
+percentile bootstrap with 1000 resamples (`BootstrapInterval`):
+
+```text
+--- 9.1 exact pivot: noise power from 16 exponential reference cells, 2 n xbar / mu ~ chi2(32)
+  95% interval = xbar x [0.6467, 1.7495] = xbar -1.89 dB to +2.43 dB
+  [PASS] lower factor: P(χ²₃₂ > 32/f_lo) = 0.025: got 0.025, expected 0.025 (tol 1e-12)
+  [PASS] upper factor via the gamma law of x̄: P(x̄ < 1/f_hi) = 0.025: got 0.025, expected 0.025 (tol 1e-12)
+  coverage over 1000 data sets (seed 901; s.e. 0.0069): pivot 0.954, Wald xbar(1 +- 1.96/4) 0.925, percentile bootstrap (1000 resamples) 0.909
+  bootstrap misses: mu below the interval 0.013, above it 0.078
+  [PASS] pivot coverage = 0.95 (3 s.e.): got 0.954, expected 0.95 (tol 0.021)
+  [PASS] percentile bootstrap undercovers: coverage < 0.95 − 3 s.e.
+  [PASS] bootstrap misses mostly on the high side (skewed data)
+```
+
+The pivot covers 95.4 %, within one standard error of 0.95. Wald covers
+92.5 % and the bootstrap only 90.9 %. The bootstrap misses on the high
+side six times as often as on the low side. A skewed sample is short of
+the large values that would stretch the resampled means upwards. Then the
+spin-up fraction along `x` of the running qubit, `p_x = 0.9330`, with
+`WaldInterval`, `WilsonInterval` and `ClopperPearsonInterval`, and their
+exact coverage from `binomial_coverage`:
+
+```text
+--- 9.2 binomial intervals for the spin-up fraction along x, p_x = 0.9330127
+  k = 940 of 1000 (seed 902), Wald             [0.9253, 0.9547]
+  k = 940 of 1000 (seed 902), Wilson           [0.9235, 0.9531]
+  k = 940 of 1000 (seed 902), Clopper-Pearson  [0.9234, 0.9539]
+  [PASS] Wilson ends solve |k/n − p| = z √(p(1−p)/n) (score-test inversion)
+  [PASS] Clopper–Pearson upper end: P(Bin(n, p_hi) ≤ k) = 0.025: got 0.025, expected 0.025 (tol 1e-10)
+  [PASS] Clopper–Pearson lower end: P(Bin(n, p_lo) ≥ k) = 0.025: got 0.025, expected 0.025 (tol 1e-10)
+  exact coverage at p_x:      n     Wald    Wilson   Clopper-Pearson
+                             20   0.7486   0.9589   0.9911
+                             43   0.9422   0.9768   0.9768
+                             44   0.7950   0.9740   0.9918
+                             50   0.8512   0.9520   0.9826
+                           1000   0.9438   0.9505   0.9572
+  n = 44, k = 43 (probability 0.149): Wald [0.93324, 1.02131] just misses p_x = 0.93301
+  [PASS] k = 43 of 44 is excluded by Wald and holds the lost coverage (> 0.14)
+  n = 50, minimum coverage over p in [0.001, 0.999]: Wald 0.0488, Wilson 0.8605, Clopper-Pearson 0.9527
+  [PASS] coverage by a second method (loop over k), Wald n = 20: got 0.7485669978, expected 0.7485669978 (tol 1e-14)
+  [PASS] Wald: one more shot (43 → 44) drops its coverage by more than 10 points
+  [PASS] Clopper–Pearson never below 0.95 (n = 50, 999 values of p)
+  [PASS] n = 1000: all three within 1 point of 0.95
+```
+
+At `n = 1000` the three intervals differ in the third decimal and all
+cover within a point of 0.95. At `n = 44` Wald covers 79.5 %, against
+94.2 % at `n = 43`. The likely outcome `k = 43` (probability 0.149) now
+has an interval whose lower end, 0.93324, lies just above
+`p_x = 0.93301`. Wald's worst case over `p` at `n = 50` is 4.9 %, Wilson's
+86.1 %, and Clopper–Pearson never falls below 95 %. The edge of the sample
+space is also where a false-alarm rate is verified:
+
+```text
+--- 9.3 no false alarm in 1000000 noise cells: Wald [0, 0], Wilson upper 3.841e-06, Clopper-Pearson upper 3.689e-06
+  [PASS] Clopper–Pearson upper for k = 0 is 1 − 0.025^(1/n): got 3.68887265e-06, expected 3.68887265e-06 (tol 1e-16)
+  [PASS] ... ≈ ln(40)/n (to O(1/n)): got 3.68887, expected 3.68888 (tol 2e-05)
+```
+
+A million alarm-free cells do not show `P_fa ≤ 10⁻⁶`. The 95 % upper limit
+is `3.69 × 10⁻⁶`. Then the photon counter, with `OnOffProfileInterval`.
+Its coverage is summed exactly over all `(n_on, n_off)` below 80:
+
+```text
+--- 9.4 signal photons s over dark counts b: n_on ~ Poisson(s + b), n_off ~ Poisson(5 b); s = 4, b = 1
+  data (seed 903): n_on = 6, n_off = 6; s_hat = 4.8; profile [0.977, 11.015]; Wald [-0.096, 9.696]
+  [PASS] profile end: 2(ℓ_p(ŝ) − ℓ_p(s_hi)) = χ²₁(0.95): got 3.841458821, expected 3.841458821 (tol 1e-09)
+  [PASS] b̂(s) solves ∂ℓ/∂b = 0: got 6, expected 6 (tol 1e-12)
+  exact coverage (sum over n_on, n_off < 80):   s     profile   Wald
+                                              1.0    0.9781    0.8613
+                                              4.0    0.9413    0.9072
+                                             10.0    0.9451    0.9307
+  [PASS] grid holds all but 1e-12 of the probability
+  [PASS] profile within 1.5 points of 0.95 for s = 4 and 10
+  [PASS] Wald undercovers by more than 2 points at s = 1 and 4
+```
+
+On this draw the Wald interval reaches below zero, where no rate can be.
+The profile interval is asymmetric, `4.8` minus 3.8 plus 6.2. Its coverage
+stays within 1.5 points of 0.95 for `s = 4` and 10. For a weak signal,
+`s = 1`, it over-covers (97.8 %), while Wald falls to 86.1 %. Last, the
+bootstrap's failure for a maximum:
+
+```text
+--- 9.5 bootstrap of the maximum of 50 Uniform(0, theta) draws (seed 904)
+  P(bootstrap max = sample max): 0.6386 over 20000 resamples; 1 - (1 - 1/n)^n = 0.6358
+  [PASS] bootstrap atom at the sample maximum (3 s.e.): got 0.6386, expected 0.6358 (tol 0.01)
+  coverage of theta = 1 over 2000 data sets: percentile bootstrap 0.000; pivot [M/0.975^(1/n), M/0.025^(1/n)] 0.946
+  [PASS] percentile bootstrap interval never contains θ (both ends ≤ the sample max < θ)
+  [PASS] pivot coverage = 0.95 (3 s.e.): got 0.946, expected 0.95 (tol 0.015)
+```
+
+The bootstrap reproduces the sample maximum in 63.9 % of resamples,
+against 63.6 % predicted. Its percentile interval for `θ` never covers
+the truth. The exact pivot, `max/θ ~ Beta(n, 1)`, covers 94.6 %.
+
+### Exercises
+
+1. How many noise cells, all free of false alarms, show at 95 %
+   confidence (one-sided) that `P_fa < 10⁻⁶`?
+2. Derive the Wilson interval by solving `|p̂ − p| = z√(p(1 − p)/n)` for
+   `p`, and show that its centre lies between `p̂` and ½.
+3. How many CFAR reference cells bring the upper 95 % factor of the
+   noise-power pivot within +1 dB?
+4. Show that `P(max* = max) = 1 − (1 − 1/n)^n` for a bootstrap resample of
+   `n` distinct values, and find its limit.
+5. At the boundary `s = 0`, `2Δℓ` follows `½χ²₀ + ½χ²₁`. Where should the
+   95 % cut be?
+
+<details><summary>Answers and hints</summary>
+
+1. Solve `(1 − 10⁻⁶)^n ≤ 0.05`: `n = 2,995,731`, the rule of three's
+   `3 × 10⁶`.
+2. Squaring gives `(1 + z²/n)p² − (2p̂ + z²/n)p + p̂² = 0`. The centre
+   `(p̂ + z²/2n)/(1 + z²/n)` is a weighted mean of `p̂` and ½, with weights
+   `n` and `z²`.
+3. `N = 82`. The lower factor is then −0.89 dB. The spread in dB
+   shrinks as `1/√N`: 2.3 times narrower for five times the cells.
+4. The maximum is missed only if all `n` draws avoid it, with probability
+   `(1 − 1/n)^n → 1/e`. The limit is `1 − 1/e = 0.6321`.
+5. Half the probability sits at zero, so `P(2Δℓ > c) = ½P(χ²₁ > c) = 0.05`
+   gives `c = χ²₁(0.90) = 2.706`.
+
+```text
+  --- exercise answers
+  1. alarm-free cells to show P_fa < 1e-6 at 95% (one-sided): 2995731 (rule of three: 3/1e-6)
+  [PASS] 1. (1 − 1e-6)^n ≤ 0.05 first at that n
+  3. reference cells for an upper 95% factor within +1 dB: N = 82; lower factor then -0.89 dB
+  [PASS] 3. N − 1 cells are not enough
+  4. P(bootstrap max = max) -> 1 - 1/e = 0.6321; at n = 50 it is 0.6358
+  [PASS] 4. limit of 1 − (1 − 1/n)^n at n = 10⁶: got 0.6321207428, expected 0.6321205588 (tol 1e-06)
+  5. boundary at s = 0: 2 delta l ~ (chi2_0 + chi2_1)/2, 95% cut chi2_1(0.90) = 2.706 (not 3.841)
+  [PASS] 5. P(½χ²₀ + ½χ²₁ > c) = 0.05 at c = χ²₁(0.90): got 0.05, expected 0.05 (tol 1e-12)
+```
+</details>
+
+### Test sketch
+
+```python
+w, s, c = sk.WaldInterval(), sk.WilsonInterval(), sk.ClopperPearsonInterval()
+p_x = (1 + np.sqrt(3) / 2) / 2
+assert abs(sk.binomial_coverage(w, 44, p_x)[0] - 0.7950) < 1e-4
+assert sk.binomial_coverage(c, 50, np.linspace(0.001, 0.999, 999)).min() >= 0.95
+lo, hi = s.interval((940, 1000))
+assert all(abs(abs(0.94 - p) - 1.959964 * np.sqrt(p * (1 - p) / 1000)) < 1e-6 for p in (lo, hi))
+assert abs(c.interval((0, 10**6))[1] - (1 - 0.025 ** 1e-6)) < 1e-15
+lo, hi = sk.ExponentialMeanInterval().interval(np.ones(16))
+assert abs(lo - 0.6467) < 1e-4 and abs(hi - 1.7495) < 1e-4
+on_off = sk.OnOffProfileInterval(5.0)
+lo, hi = on_off.interval((6, 6))
+assert abs(lo - 0.977) < 1e-3 and abs(hi - 11.015) < 1e-3
+rng = np.random.default_rng(9)
+u = rng.uniform(0, 1, 50)
+lo, hi = sk.BootstrapInterval(rng, 2000, np.max).interval(u)
+assert hi <= u.max() < 1.0
+```
 
 ---
 
@@ -2549,6 +3317,7 @@ assert sprt.run([1] * 12) == (1, 12)       # 12 ups: 12 ln 1.5 = 4.866 > ln 99
 ## Further reading
 
 - A. C. Aitken, "On least squares and linear combination of observations", *Proc. R. Soc. Edinburgh* 55, 42–48 (1935).
+- B. Hensen et al., "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres", *Nature* 526, 682–686 (2015).
 - P. Armitage, C. K. McPherson and B. C. Rowe, "Repeated significance tests on accumulating data", *J. R. Stat. Soc. A* 132, 235–244 (1969).
 - K. S. Shanmugan and P. Balaban, "A modified Monte-Carlo simulation technique for the evaluation of error rate in digital communication systems", *IEEE Transactions on Communications* 28, 1916–1924 (1980).
 - Y. Bar-Shalom, X. R. Li and T. Kirubarajan, *Estimation with Applications to Tracking and Navigation*, Wiley, 2001.
@@ -2556,30 +3325,40 @@ assert sprt.run([1] * 12) == (1, 12)       # 12 ups: 12 ln 1.5 = 4.866 > ln 99
 - A. C. Berry, "The accuracy of the Gaussian approximation to the sum of independent variates", *Transactions of the American Mathematical Society* 49, 122–136 (1941).
 - D. Blackwell, "Conditional expectation and unbiased sequential estimation", *Annals of Mathematical Statistics* 18, 105–110 (1947).
 - R. Blume-Kohout, "Optimal, reliable estimation of quantum states", *New J. Phys.* 12, 043034 (2010).
+- D. C. Rife and R. R. Boorstyn, "Single-tone parameter estimation from discrete-time observations", *IEEE Transactions on Information Theory* 20, 591–598 (1974).
 - M. Born, "Zur Quantenmechanik der Stoßvorgänge", *Zeitschrift für Physik* 37, 863–867 (1926).
 - L. D. Brown, T. T. Cai and A. DasGupta, "Interval estimation for a binomial proportion", *Statistical Science* 16, 101–133 (2001).
 - L. Le Cam, "An approximation theorem for the Poisson binomial distribution", *Pacific Journal of Mathematics* 10, 1181–1197 (1960).
 - E. L. Lehmann and G. Casella, *Theory of Point Estimation*, 2nd ed., Springer, 1998.
 - C. P. Robert and G. Casella, *Monte Carlo Statistical Methods*, 2nd ed., Springer, 2004.
+- S. L. Braunstein and C. M. Caves, "Statistical distance and the geometry of quantum states", *Phys. Rev. Lett.* 72, 3439–3443 (1994).
 - H. Chernoff, "A measure of asymptotic efficiency for tests of a hypothesis based on the sum of observations", *Annals of Mathematical Statistics* 23, 493–507 (1952).
+- H. Chernoff, "On the distribution of the likelihood ratio", *Annals of Mathematical Statistics* 25, 573–578 (1954).
 - S. Baker and R. D. Cousins, "Clarification of the use of chi-square and likelihood functions in fits to histograms", *Nucl. Instrum. Methods Phys. Res.* 221, 437–442 (1984).
+- H. Cramér, *Mathematical Methods of Statistics*, Princeton University Press, 1946.
 - L. Devroye, *Non-Uniform Random Variate Generation*, Springer, 1986.
 - A. Dvoretzky, J. Kiefer and J. Wolfowitz, "Asymptotic minimax character of the sample distribution function and of the classical multinomial estimator", *Annals of Mathematical Statistics* 27, 642–669 (1956).
+- B. Efron, "Bootstrap methods: another look at the jackknife", *Annals of Statistics* 7, 1–26 (1979).
 - C.-G. Esseen, "On the Liapounoff limit of error in the theory of probability", *Arkiv för Matematik, Astronomi och Fysik* 28A, 1–19 (1942).
 - C.-G. Esseen, "A moment inequality with an application to the central limit theorem", *Skandinavisk Aktuarietidskrift* 39, 160–170 (1956).
 - W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. 1, 3rd ed., Wiley, 1968; Vol. 2, 2nd ed., Wiley, 1971.
 - R. A. Fisher, "On the interpretation of χ² from contingency tables, and the calculation of P", *J. R. Stat. Soc.* 85, 87–94 (1922).
 - R. A. Fisher, "On the mathematical foundations of theoretical statistics", *Philosophical Transactions of the Royal Society A* 222, 309–368 (1922).
+- R. A. Fisher, "Theory of statistical estimation", *Proceedings of the Cambridge Philosophical Society* 22, 700–725 (1925).
+- P. J. Bickel and D. A. Freedman, "Some asymptotic theory for the bootstrap", *Annals of Statistics* 9, 1196–1217 (1981).
 - C. F. Gauss, *Theoria combinationis observationum erroribus minimis obnoxiae*, Dieterich, 1823.
 - A. Gelman, J. B. Carlin, H. S. Stern, D. B. Dunson, A. Vehtari and D. B. Rubin, *Bayesian Data Analysis*, 3rd ed., CRC Press, 2013.
 - A. Gelman, G. O. Roberts and W. R. Gilks, "Efficient Metropolis jumping rules", in *Bayesian Statistics 5*, Oxford University Press, 599–607 (1996).
 - F. J. Harris, "On the use of windows for harmonic analysis with the discrete Fourier transform", *Proc. IEEE* 66, 51–83 (1978).
 - W. K. Hastings, "Monte Carlo sampling methods using Markov chains and their applications", *Biometrika* 57, 97–109 (1970).
+- C. W. Helstrom, *Quantum Detection and Estimation Theory*, Academic Press, 1976.
 - W. Hoeffding, "Probability inequalities for sums of bounded random variables", *Journal of the American Statistical Association* 58, 13–30 (1963).
 - Z. Hradil, "Quantum-state estimation", *Physical Review A* 55, R1561–R1564 (1997).
 - D. F. V. James, P. G. Kwiat, W. J. Munro and A. G. White, "Measurement of qubits", *Physical Review A* 64, 052312 (2001).
 - H. Jeffreys, "An invariant form for the prior probability in estimation problems", *Proc. R. Soc. Lond. A* 186, 453–461 (1946).
 - R. E. Kalman, "A new approach to linear filtering and prediction problems", *J. Basic Eng.* 82, 35–45 (1960).
+- S. M. Kay, *Fundamentals of Statistical Signal Processing, Volume I: Estimation Theory*, Prentice Hall, 1993.
+- S. M. Kay, *Fundamentals of Statistical Signal Processing, Volume II: Detection Theory*, Prentice Hall, 1998.
 - A. N. Kolmogorov, *Grundbegriffe der Wahrscheinlichkeitsrechnung*, Springer, 1933. English translation: *Foundations of the Theory of Probability*, 2nd ed., Chelsea, 1956.
 - A. N. Kolmogorov, "Sulla determinazione empirica di una legge di distribuzione", *Giornale dell'Istituto Italiano degli Attuari* 4, 83–91 (1933).
 - D. V. Lindley, "A statistical paradox", *Biometrika* 44, 187–192 (1957).
@@ -2593,14 +3372,19 @@ assert sprt.run([1] * 12) == (1, 12)       # 12 ups: 12 ln 1.5 = 4.866 > ln 99
 - H. A. David and H. N. Nagaraja, *Order Statistics*, 3rd ed., Wiley, 2003.
 - J. von Neumann, *Mathematical Foundations of Quantum Mechanics*, Princeton University Press, 1955 (German original, Springer, 1932).
 - J. von Neumann, "Various techniques used in connection with random digits", *National Bureau of Standards Applied Mathematics Series* 12, 36–38 (1951).
+- J. Neyman, "Outline of a theory of statistical estimation based on the classical theory of probability", *Philosophical Transactions of the Royal Society A* 236, 333–380 (1937).
 - E. Parzen, "On estimation of a probability density function and mode", *Annals of Mathematical Statistics* 33, 1065–1076 (1962).
 - K. Pearson, "On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling", *Philosophical Magazine* 50, 157–175 (1900).
 - K. Pearson, "Contributions to the mathematical theory of evolution", *Philosophical Transactions of the Royal Society A* 185, 71–110 (1894).
+- C. J. Clopper and E. S. Pearson, "The use of confidence or fiducial limits illustrated in the case of the binomial", *Biometrika* 26, 404–413 (1934).
+- J. Neyman and E. S. Pearson, "On the problem of the most efficient tests of statistical hypotheses", *Philosophical Transactions of the Royal Society A* 231, 289–337 (1933).
 - R. R. Bahadur and R. Ranga Rao, "On deviations of the sample mean", *Annals of Mathematical Statistics* 31, 1015–1027 (1960).
 - C. R. Rao, "Information and the accuracy attainable in the estimation of statistical parameters", *Bulletin of the Calcutta Mathematical Society* 37, 81–91 (1945).
 - S. O. Rice, "Mathematical analysis of random noise", *Bell System Technical Journal* 23, 282–332 (1944); 24, 46–156 (1945).
 - M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., McGraw-Hill, 2014.
 - H. Rohling, "Radar CFAR thresholding in clutter and multiple target situations", *IEEE Transactions on Aerospace and Electronic Systems* 19, 608–621 (1983).
+- W. A. Rolke, A. M. López and J. Conrad, "Limits and confidence intervals in the presence of nuisance parameters", *Nuclear Instruments and Methods in Physics Research A* 551, 493–503 (2005).
+- E. L. Lehmann and J. P. Romano, *Testing Statistical Hypotheses*, 3rd ed., Springer, 2005.
 - P. J. Huber and E. M. Ronchetti, *Robust Statistics*, 2nd ed., Wiley, 2009.
 - M. Rosenblatt, "Remarks on some nonparametric estimates of a density function", *Annals of Mathematical Statistics* 27, 832–837 (1956).
 - A. Gelman and D. B. Rubin, "Inference from iterative simulation using multiple sequences", *Statistical Science* 7, 457–472 (1992).
@@ -2609,13 +3393,18 @@ assert sprt.run([1] * 12) == (1, 12)       # 12 ups: 12 ln 1.5 = 4.866 > ln 99
 - A. Schuster, "On the investigation of hidden periodicities with application to a supposed 26 day period of meteorological phenomena", *Terrestrial Magnetism* 3, 13–41 (1898).
 - I. G. Shevtsova, "On the absolute constants in the Berry–Esseen type inequalities for identically distributed summands", arXiv:1111.6554 (2011).
 - B. W. Silverman, *Density Estimation for Statistics and Data Analysis*, Chapman and Hall, 1986.
-- N. Madras and A. D. Sokal, "The pivot algorithm: a highly efficient Monte Carlo method for the self-avoiding walk", *J. Stat. Phys.* 50, 109–186 (1988).
+- M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
 - N. Madras and A. D. Sokal, "The pivot algorithm: a highly efficient Monte Carlo method for the self-avoiding walk", *Journal of Statistical Physics* 50, 109–186 (1988).
 - P. Swerling, "Probability of detection for fluctuating targets", *IRE Transactions on Information Theory* 6, 269–308 (1960).
+- B. Efron and R. J. Tibshirani, *An Introduction to the Bootstrap*, Chapman & Hall, 1993.
+- E. Gross and O. Vitells, "Trial factors for the look elsewhere effect in high energy physics", *European Physical Journal C* 70, 525–530 (2010).
 - A. Wald, "Sequential tests of statistical hypotheses", *Ann. Math. Statist.* 16, 117–186 (1945).
 - K. D. Ward, R. J. A. Tough and S. Watts, *Sea Clutter: Scattering, the K Distribution and Radar Performance*, 2nd ed., IET, 2013.
 - J. A. Nelder and R. W. M. Wedderburn, "Generalized linear models", *J. R. Stat. Soc. A* 135, 370–384 (1972).
 - P. D. Welch, "The use of fast Fourier transform for the estimation of power spectra: a method based on time averaging over short, modified periodograms", *IEEE Trans. Audio Electroacoust.* 15, 70–73 (1967).
+- S. S. Wilks, "The large-sample distribution of the likelihood ratio for testing composite hypotheses", *Annals of Mathematical Statistics* 9, 60–62 (1938).
+- E. B. Wilson, "Probable inference, the law of succession, and statistical inference", *Journal of the American Statistical Association* 22, 209–212 (1927).
 - L. Mandel and E. Wolf, *Optical Coherence and Quantum Optics*, Cambridge University Press, 1995.
 - A. Wald and J. Wolfowitz, "Optimum character of the sequential probability ratio test", *Ann. Math. Statist.* 19, 326–339 (1948).
+- J. Ziv and M. Zakai, "Some lower bounds on signal parameter estimation", *IEEE Transactions on Information Theory* 15, 386–391 (1969).
 - A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer, 1998.
