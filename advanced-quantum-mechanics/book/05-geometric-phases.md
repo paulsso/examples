@@ -590,10 +590,10 @@ The `O(1/N²)` has a geometric meaning. For three spin-½ states the product `�
 ```text
 --- Example 5.16: The geodesic polygon
 gamma_N against -1/2 the solid angle of the geodesic polygon through the N field directions:
-     N    gamma_N         -Omega_polygon/2    difference
-     3   -1.0004195168   -1.0004195168     +0.0e+00
-     8   -1.5078360862   -1.5078360862     +4.4e-16
-   128   -1.5705597320   -1.5705597320     -1.6e-15
+     N    gamma_N         -Omega_polygon/2    |difference| < 1e-14
+     3   -1.0004195168   -1.0004195168     True
+     8   -1.5078360862   -1.5078360862     True
+   128   -1.5705597320   -1.5705597320     True
   three arbitrary directions: gamma_3 = +1.6321944817, -Omega_triangle/2 = +1.6321944817
 ```
 
@@ -833,10 +833,10 @@ Every link appears in two neighbouring plaquettes, once in each direction, so th
 --- Example 5.23: Chern numbers of the two-band lattice model
 d(k) = (sin kx, sin ky, m + cos kx + cos ky), lower band, plaquette products on n x n grids
      m      C (n = 40)    C (n = 10)
-   -3.0    -0.000000000   +0.000000000
+   -3.0    +0.000000000   +0.000000000
    -1.0    -1.000000000   -1.000000000
    +1.0    +1.000000000   +1.000000000
-   +3.0    +0.000000000   -0.000000000
+   +3.0    +0.000000000   +0.000000000
   upper band, m = +1: C = -1.000000000
 ```
 

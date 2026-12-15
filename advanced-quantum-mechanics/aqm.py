@@ -144,9 +144,11 @@ def ensemble_density_matrix(probabilities, states):
 
 
 def is_density_matrix(rho, tol=1e-12):
-    """True if ρ is Hermitian, has trace 1 and no eigenvalue below −tol."""
+    """True if ρ is Hermitian (|ρ − ρ†| ≤ tol elementwise, an absolute
+    tolerance: NumPy's default relative tolerance is switched off), has
+    trace 1 and no eigenvalue below −tol."""
     rho = np.asarray(rho)
-    hermitian = np.allclose(rho, dagger(rho), atol=tol)
+    hermitian = np.allclose(rho, dagger(rho), rtol=0.0, atol=tol)
     unit_trace = abs(np.trace(rho) - 1) <= tol
     positive = np.min(linalg.eigvalsh((rho + dagger(rho)) / 2)) >= -tol
     return bool(hermitian and unit_trace and positive)
@@ -653,7 +655,9 @@ def berry_phase_bargmann(states):
 def berry_phase_cone(theta, n_points, j=0.5):
     """Discrete Berry phase (radians) of the spin-j coherent state |j, m = j⟩
     carried once around the cone of half-angle θ (n_points equally spaced
-    azimuths). The adiabatic limit is −jΩ, Ω = 2π(1 − cos θ)."""
+    azimuths). The adiabatic limit is −jΩ, Ω = 2π(1 − cos θ), modulo 2π:
+    the value is returned in (−π, π], so spin 1 on the equator gives 0 and
+    spin 3/2 at θ = π/3 gives +π/2."""
     phis = 2 * np.pi * np.arange(n_points) / n_points
     return berry_phase_bargmann(spin_coherent_state(j, theta, phis))
 
@@ -742,7 +746,10 @@ def radial_phase_shifts(potential, k, l_max, r_max=30.0, n_points=10000, mass=1.
     number k, from Numerov integration of u'' = [l(l+1)/r² + 2mV/ħ² − k²]u on
     (0, r_max], all l at once, matched to Riccati–Bessel functions at two
     radii near r_max (where V must be negligible). `potential` is a
-    vectorized function of r. Returns δ_l reduced to (−π/2, π/2]."""
+    vectorized function of r. Returns δ_l reduced to (−π/2, π/2]. Numerov
+    is fourth order in the step h for a smooth V; across a discontinuity
+    (a step potential such as the square well) the error is only second
+    order, still ~1e-7 at h = 0.002."""
     r, h = np.linspace(0.0, r_max, n_points + 1, retstep=True)
     ls = np.arange(l_max + 1)
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -967,15 +974,17 @@ def gamow_exponent(z1, z2, q_mev, radius_fm, mass_mev):
 def alpha_decay_log10_half_life(z_daughter, a_daughter, q_mev, r0_fm=1.2):
     """Gamow-model log₁₀(t½ / s) of an alpha emitter: an alpha particle hitting
     the barrier at the rate v/(2R), each time tunneling with probability
-    e^{−2G}. R = r0 (A_d^{1/3} + 4^{1/3}) fm (touching spheres); masses
-    A × 931.494 MeV; nonrelativistic v. A one-parameter model, good to an
-    order of magnitude or two."""
+    e^{−2G}, so t½ = ln 2 · (2R/v) e^{2G} and
+    log₁₀ t½ = [ln(ln 2) − ln(v/2R) + 2G]/ln 10. R = r0 (A_d^{1/3} + 4^{1/3})
+    fm (touching spheres); masses A × 931.494 MeV; nonrelativistic v. A
+    one-parameter model: for six emitters from Th-232 to Po-214 it is within
+    half a decade of experiment except for Po-210 (N = 126), 1.6 decades off."""
     m_u = 931.494
     mu = 4 * a_daughter * m_u / (4 + a_daughter)
     radius = r0_fm * (a_daughter ** (1 / 3) + 4 ** (1 / 3))
     v = C_LIGHT * np.sqrt(2 * q_mev / mu) * 1e15                  # fm/s
     two_g = gamow_exponent(2, z_daughter, q_mev, radius, mu)
-    return (np.log(2) - np.log(v / (2 * radius)) + two_g) / np.log(10)
+    return (np.log(np.log(2)) - np.log(v / (2 * radius)) + two_g) / np.log(10)
 
 
 # ============================================================================
@@ -1069,8 +1078,17 @@ def euclidean_transfer_matrix(potential, x, dtau, mass=1.0, hbar=1.0):
 def transfer_matrix_spectrum(potential, dtau, length=16.0, n_points=301, k=None, mass=1.0, hbar=1.0):
     """Eigenvalues (descending) of the Euclidean transfer matrix on the core's
     centered grid of n_points in [−length/2, length/2], and the energies
-    E_n = −(ħ/Δτ) ln λ_n they imply. Returns (lambdas, energies)."""
-    x, _ = grid(n_points, length)
+    E_n = −(ħ/Δτ) ln λ_n they imply. Returns (lambdas, energies). The
+    kinetic Gaussian of T has width √(ħΔτ/m); the grid spacing h must
+    resolve it (rule of thumb h ≲ √(ħΔτ/m)/2), or the rectangle rule fails
+    and −(ħ/Δτ) ln λ amplifies the error into O(1) energies (Δτ = 0.001 on
+    the default grid would give E₀ = −1.27 for the oscillator). Raises
+    ValueError when √(ħΔτ/m) < h."""
+    x, h = grid(n_points, length)
+    width = np.sqrt(hbar * dtau / mass)
+    if width < h:
+        raise ValueError(f"the kernel width sqrt(hbar dtau/m) = {width:.4g} is below the grid spacing "
+                         f"h = {h:.4g}: refine the grid (n_points) or increase dtau")
     lam = linalg.eigvalsh(euclidean_transfer_matrix(potential, x, dtau, mass, hbar))[::-1]
     if k is not None:
         lam = lam[:k]
@@ -1610,8 +1628,12 @@ def dirac_landau_levels(m, qb, n_fock=80):
     α_x π_x + α_y π_y + βm in a uniform field along z, with
     π_x = √(qB/2)(a + a†), π_y = i√(qB/2)(a† − a), [π_x, π_y] = i qB,
     on a Fock space truncated to n_fock levels. Each eigenvector lives on two
-    adjacent Fock states; those that touch the top level are truncation
-    artifacts and are dropped. Exact: √(m² + 2n qB), n = 0 once, n ≥ 1 twice."""
+    adjacent Fock states; those with most of their weight on the top level
+    are dropped. That removes the one truncation artifact, at E = m (built
+    on the top state, whose partner is missing), and with it one of the two
+    exact eigenvectors of the highest level n = n_fock − 1, so that level
+    appears once. The kept levels are exact: √(m² + 2n qB), n = 0 once,
+    1 ≤ n < n_fock − 1 twice."""
     a = cavity_annihilation(n_fock)
     px = np.sqrt(qb / 2) * (a + dagger(a))
     py = 1j * np.sqrt(qb / 2) * (dagger(a) - a)

@@ -18,6 +18,18 @@ def sig(x, n=8):
     return float(f"{x:.{n}g}")
 
 
+def first_version_transfer_matrix_spectrum(potential, dtau, length=16.0, n_points=301, k=None, mass=1.0, hbar=1.0):
+    """The course's first version of aqm.transfer_matrix_spectrum, verbatim:
+    it accepted any dtau. aqm.py now raises ValueError when the kernel width
+    sqrt(hbar dtau/m) is below the grid spacing (Exercise 8.19)."""
+    x, _ = aqm.grid(n_points, length)
+    lam = linalg.eigvalsh(aqm.euclidean_transfer_matrix(potential, x, dtau, mass, hbar))[::-1]
+    if k is not None:
+        lam = lam[:k]
+    with np.errstate(divide="ignore", invalid="ignore"):   # round-off eigenvalues ≤ 0 give nan
+        return lam, -hbar * np.log(lam) / dtau
+
+
 def harmonic(x):
     return 0.5 * np.asarray(x, dtype=float) ** 2
 
@@ -597,8 +609,13 @@ zb = 1 / (2 * math.sinh(0.05))
 print(f"8.17: beta = 0.1: Z = {zb:.5f}, classical 1/beta = 10, (1/beta)(1 - beta^2/24) = {10 * (1 - 0.01 / 24):.5f}")
 CHECK_CLOSE(zb, 9.99583, 5e-6, "Z(0.1)")
 CHECK_CLOSE(10 * (1 - 0.01 / 24), zb, 1e-5, "first quantum correction")
-# 8.20 grid failure at small dtau
-_, e_small = aqm.transfer_matrix_spectrum(harmonic, 0.001, k=1)
+# 8.19 grid failure at small dtau (the first version of the course function; the current one raises)
+_, e_small = first_version_transfer_matrix_spectrum(harmonic, 0.001, k=1)
+try:
+    aqm.transfer_matrix_spectrum(harmonic, 0.001, k=1)
+    CHECK(False, "aqm.transfer_matrix_spectrum raises at dtau = 0.001")
+except ValueError:
+    CHECK(True, "aqm.transfer_matrix_spectrum raises at dtau = 0.001")
 lat_small = math.acosh(1 + 0.001**2 / 2) / (2 * 0.001)
 print(f"8.19: dtau = 0.001 on the 301-point grid: E_0 = {e_small[0]:.6f}, lattice closed form {lat_small:.6f}")
 CHECK(abs(e_small[0] - lat_small) > 1e-3, "the grid fails when sqrt(dtau) ~ h")

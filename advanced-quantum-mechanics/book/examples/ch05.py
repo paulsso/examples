@@ -380,12 +380,12 @@ CHECK_CLOSE(errs[-2] / errs[-1], 4.0, 0.01, "O(1/N^2): ratio 4")
 
 example("5.16", "The geodesic polygon")
 print("gamma_N against -1/2 the solid angle of the geodesic polygon through the N field directions:")
-print("     N    gamma_N         -Omega_polygon/2    difference")
+print("     N    gamma_N         -Omega_polygon/2    |difference| < 1e-14")
 for n in (3, 8, 128):
     g = aqm.berry_phase_cone(PI / 3, n)
     pts = [unit(PI / 3, 2 * PI * k / n) for k in range(n)]
     om = sum(triangle_solid_angle(np.array([0, 0, 1.0]), pts[k], pts[(k + 1) % n]) for k in range(n))
-    print(f"  {n:4d}   {g:+.10f}   {-om / 2:+.10f}     {g + om / 2:+.1e}")
+    print(f"  {n:4d}   {g:+.10f}   {-om / 2:+.10f}     {abs(g + om / 2) < 1e-14}")
     CHECK_CLOSE(g, -om / 2, 1e-12, f"N = {n}: gamma_N = -Omega_polygon/2")
 a, b, c = unit(0.3, 0.1), unit(1.2, 2.0), unit(2.0, -1.0)
 tri = np.array([aqm.spin_half_along(0.3, 0.1), aqm.spin_half_along(1.2, 2.0), aqm.spin_half_along(2.0, -1.0)])
@@ -531,7 +531,7 @@ for m in (-3.0, -1.0, 1.0, 3.0):
     c40 = aqm.chern_number_lattice(qwz(m), n_k=40)
     c10 = aqm.chern_number_lattice(qwz(m), n_k=10)
     cherns[m] = c40
-    print(f"  {m:+5.1f}    {c40 + 0.0:+.9f}   {c10 + 0.0:+.9f}")
+    print(f"  {m:+5.1f}    {round(c40, 9) + 0.0:+.9f}   {round(c10, 9) + 0.0:+.9f}")
     CHECK(abs(c40 - round(c40)) < 1e-9 and abs(c10 - c40) < 1e-9, "integer, grid independent")
 CHECK(round(cherns[1.0]) == 1 and round(cherns[-1.0]) == -1, "C = +-1 for m = +-1")
 CHECK(round(cherns[3.0]) == 0 and round(cherns[-3.0]) == 0, "C = 0 for |m| = 3")

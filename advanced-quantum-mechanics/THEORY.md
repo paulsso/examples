@@ -218,9 +218,10 @@ reproduces it.
 1. `|r| = 0.5`, so `Tr ρ² = (1 + 0.25)/2 = 0.625`. The eigenvalues are
    `(1 ± 0.5)/2 = 0.75, 0.25`, and
    `S = −0.75 ln 0.75 − 0.25 ln 0.25 = 0.5623351` nats.
-2. `⟨a|b⟩ = (√3/2)² − (1/2)² = 1/2`. In
-   `½(|a⟩⟨a| + |b⟩⟨b|)` the cross terms `±(√3/4)(|0⟩⟨1| + |1⟩⟨0|)`
-   cancel. What remains is `(3/4)|0⟩⟨0| + (1/4)|1⟩⟨1|`.
+2. `⟨a|b⟩ = (√3/2)² − (1/2)² = 1/2`. The cross terms of the two
+   projectors, `±(√3/4)(|0⟩⟨1| + |1⟩⟨0|)`, enter the mixture
+   `½(|a⟩⟨a| + |b⟩⟨b|)` as `±√3/8` and cancel. What remains is
+   `(3/4)|0⟩⟨0| + (1/4)|1⟩⟨1|`.
 3. The coefficient matrix is `c = [[1, 1], [1, 0]]/√3`. Then
    `ρ_A = c c† = [[2, 1], [1, 1]]/3`, with eigenvalues
    `λ = (3 ± √5)/6 = 0.872678, 0.127322`. These are `φ²/3` and
@@ -281,8 +282,9 @@ connected continuously to the identity is a square, and the square of
 either kind is unitary, so all continuous symmetries are unitary. Only
 discrete ones can be antiunitary, and time reversal is.
 
-**Generators.** By Stone's theorem a one-parameter group of unitaries has
-the form `U(s) = exp(−isG/ħ)` with a Hermitian generator `G`.
+**Generators.** By Stone's theorem a strongly continuous one-parameter
+group of unitaries has the form `U(s) = exp(−isG/ħ)` with a self-adjoint
+generator `G`.
 Translations `T(a) = exp(−i a·p/ħ)` shift `x → x + a`, and rotations are
 `R(n, θ) = exp(−iθ n·J/ħ)`. The composition law of rotations forces
 `[J_i, J_j] = iħ ε_ijk J_k`, the algebra of the first course's
@@ -443,7 +445,9 @@ the matrix `U`. That orthogonality is Kramers' theorem in its barest form.
    `|−1⟩ → |1⟩`. Then `(|1⟩ + |−1⟩)/√2`, `i|0⟩` and `i(|1⟩ − |−1⟩)/√2`
    are invariant (the `i` is needed: `K` turns `i|0⟩` into `−i|0⟩`, and
    `U` turns that back into `+i|0⟩`). Up to
-   phases these are the Cartesian states `|x⟩, |y⟩, |z⟩`. That is why real
+   phases these are, in the order listed, the Cartesian states
+   `|y⟩, |z⟩, |x⟩` (with Condon–Shortley phases, `|x⟩ ∝ |−1⟩ − |1⟩` and
+   `|y⟩ ∝ |1⟩ + |−1⟩`). That is why real
    `p_x, p_y, p_z` orbitals exist, and why spinless T-invariant Hamiltonians
    can be taken real.
 </details>
@@ -543,8 +547,11 @@ and factors:
   universal.
 - **The normalization of the reduced matrix element.** The convention here
   divides by `√(2J′+1)` of the bra and gives `⟨J‖J‖J⟩ = √(J(J+1)(2J+1))`.
-  Sakurai and Napolitano (2011) divide by `√(2J+1)` of the ket. Edmonds
-  (1957) adds a phase `(−1)^{J′−M′}` and writes a 3j symbol.
+  Sakurai and Napolitano (2011) divide by `√(2J+1)` of the ket, which
+  differs from the convention here by `√((2J+1)/(2J′+1))` off the
+  diagonal. Edmonds (1957) writes a phase `(−1)^{J′−M′}` and a 3j symbol,
+  which looks different but defines the same reduced matrix element as
+  here (its total phase `(−1)^{2J+2J′}` is `+1`).
 
 Each choice is self-consistent. Mixing a coefficient table from one book
 with reduced matrix elements from another gives wrong signs in
@@ -585,8 +592,9 @@ Wigner-Eckart for L on (l=1) x (s=1/2): <J'||L||J> = (1.5,1.5) +2.581989, (1.5,0
   [PASS] <0.5||L||0.5> = (L.J/J(J+1)) sqrt(J(J+1)(2J+1)): got 1.632993162, expected 1.632993162 (tol 1e-12)
 ```
 
-In each `(J′, J)` block, all 12 to 48 matrix elements (three components
-`q`) collapse to a single number.
+In each `(J′, J)` block, the allowed matrix elements (4 to 10 of the 12
+to 48 entries over the three components `q`; the rest vanish by the
+selection rules) collapse to a single number.
 The diagonal ones match the projection theorem: `(2/3)√15 = 2.581989` for
 `J = 3/2` and `(4/3)√(3/2) = 1.632993` for `J = ½`. The two off-diagonal
 blocks differ only in sign, as hermiticity of `L` requires in this
@@ -720,7 +728,7 @@ predicts `P = |V|²t²`, which passes 1 even though the exact
 - **a continuum.** The sum over final states must be smooth on the scale
   of the line width `~1/t`. A discrete spectrum with spacing `δ` looks
   continuous only before the Heisenberg time `2πħ/δ`.
-- **intermediate times.** For `t ≲ ħ/W`, with `W` the width of the band
+- **short times.** For `t ≲ ħ/B`, with `B` the width of the band
   that couples, the decay is quadratic, `1 − P ≈ Σ_f |V_fi|² t²/ħ²`,
   not linear. This is the regime of the quantum Zeno effect of
   [Chapter 10](#chapter-10--open-quantum-systems-and-decoherence).
@@ -776,23 +784,26 @@ With weak, detuned driving, first order is off by 0.4%.
 At a π-pulse it predicts a probability of `π²/4 = 2.47`.
 
 Second, the golden rule. A level at `E = 0` couples with `V = 0.03` to
-801 levels spaced `δ = 0.025`. The band has width `W = Nδ ≈ 20` and
+801 levels spaced `δ = 0.025`. The band has width `B = Nδ ≈ 20` and
 density `ρ = 1/δ = 40`. All times come from one diagonalization:
 
 ```text
 ladder: 801 levels, spacing 0.025, V = 0.03: golden rule 2 pi V^2 rho = 0.226195, fitted decay rate (t in [2, 20]) 0.227836 (+0.73%)
-  finite-band correction Gamma/(1 - 4V^2/(delta W)) = 0.227833
+  finite-band correction Gamma/(1 - 4V^2/(delta B)) = 0.227833; fit intercept ln Z^2 = 0.0145, -2 ln(1 - 4V^2/(delta B)) = 0.0144
   [PASS] fitted rate vs golden rule (relative): got 1.007255443, expected 1 (tol 0.01)
   [PASS] fitted rate vs band-corrected golden rule (relative): got 1.000012258, expected 1 (tol 0.0002)
   t = 0.05: 1 - P = 0.001789, quadratic N V^2 t^2 = 0.001802, golden rule Gamma t = 0.011310
   [PASS] short times are quadratic, not exponential: got 0.001788696045, expected 0.00180225 (tol 3e-05)
 ```
 
-The decay is exponential at the golden-rule rate to 0.7%. Even that 0.7%
-is understood. The levels missing beyond the band edges `±W/2` change the
-self-energy `Σ(E) = Σ_k V²/(E − E_k)` near `E = 0` by `+4V²E/(δW)`. This
-rescales `Γ` by `1/(1 − 4V²/(δW))`, and the corrected rate matches the fit
-to `1.2 × 10⁻⁵`. At `t = 0.05 = 1/W` the loss is the quadratic
+The decay is exponential at the golden-rule rate to 0.7%, and lies above
+`e^{−Γt}` by the residue `Z² = e^{0.0144} = 1.0145`, because the decay
+starts quadratically and loses less at first. Both are understood. The
+levels missing beyond the band edges `±B/2` change the
+self-energy `Σ(E) = Σ_k V²/(E − E_k)` near `E = 0` by `+4V²E/(δB)`. This
+rescales `Γ` by `1/(1 − c)`, `c = 4V²/(δB)`, and the corrected rate matches
+the fit to `1.2 × 10⁻⁵`; the residue is `Z² = 1/(1 − c)²`, `ln Z² = 0.0144`,
+against the fit's intercept 0.0145. At `t = 0.05 = 1/B` the loss is the quadratic
 `NV²t²`, six times smaller than the linear `Γt`: there is no rate yet.
 
 Third and fourth, the sudden limit and the 2p lifetime, each by
@@ -1221,8 +1232,9 @@ The flux the target removes from the beam is the interference of the
 forward scattered wave with the incident one. The Born amplitude is real,
 so it violates the theorem at order `V²`. The second Born term repairs it.
 
-**Low energy and the scattering length.** Since `δ_l ∝ k^{2l+1}`, the s
-wave dominates as `k → 0`. Writing `δ₀ → −ka` defines the scattering length
+**Low energy and the scattering length.** For a potential that falls
+faster than any power of `r` (a square well, a Yukawa), `δ_l ∝ k^{2l+1}`
+as `k → 0`, so the s wave dominates. Writing `δ₀ → −ka` defines the scattering length
 `a`, and then `σ → 4πa²`. For an attractive square well of depth
 `V₀ = ħ²K₀²/(2m)` and radius `R`, matching at `R` gives
 `tan(kR + δ₀) = (k/k′) tan(k′R)`, with `k′² = k² + K₀²`, and
@@ -1347,7 +1359,9 @@ like `(ka)^{−2/3}`, the scale of the penumbra.
    well outside the gold nucleus, so the potential the alphas see is pure
    Coulomb. Using `f_B = −2mg/(ħ²(μ² + q²))` with `m = m_α`, `ħc = 197.33 MeV fm`
    and `μ = 10⁻⁶ fm⁻¹` gives `|f_B|² = 517.628 fm²`, matching Rutherford to
-   `10⁻⁴`.
+   `10⁻⁴`. These numbers treat gold as fixed; with the reduced mass
+   (`0.98 m_α`) and the centre-of-mass energy, 4.90 MeV, they change by
+   about 2%.
 2. Use `q² = 2k²(1 − cos θ)`, so `dΩ = 2π d(cos θ) = (π/k²) dq²`. Then
    `σ_B = (π/k²)(2mg/ħ²)² ∫₀^{4k²} dq²/(μ² + q²)²`
    `= 16πm²g²/(ħ⁴μ²(μ² + 4k²))`. For `g = −0.1` and `μ = k = 1`,
@@ -1558,8 +1572,8 @@ The instanton result approaches the exact one as `S₀` grows, at the rate
 its `71/(72S₀)` correction predicts. At `a = 2` the energy `ħω/2` equals the
 barrier top `a²/8`, so there is no forbidden region and the naive WKB
 formula does not apply (`double_well_splitting_wkb` raises). From `a = 3`
-on it is closer than the instanton result, but only because its prefactor
-error offsets part of that correction. Its ratio to the instanton result tends to `√(e/π)`, so for
+on, at the sampled `a`, it is closer than the instanton result, but only
+because its prefactor error offsets part of that correction. Its ratio to the instanton result tends to `√(e/π)`, so for
 deep barriers it is 7% too small. Last, alpha decay in MeV
 and fm. The radius is `R = 1.2(A_d^{1/3} + 4^{1/3})` fm, and the half-lives
 and `Q` values are measured ones:
@@ -1567,22 +1581,26 @@ and `Q` values are measured ones:
 ```text
 alpha decay, R = 1.2 (A_d^(1/3) + 4^(1/3)) fm, assault rate v/(2R):
   nucleus   Q/MeV   Z_d/sqrt(Q)   2G/ln10   log10 t1/2: model   measured
-  Th-232    4.082     43.556      38.70        +18.11         +17.65
-  U-238     4.270     43.554      38.21        +17.62         +17.15
+  Th-232    4.082     43.556      38.70        +17.65         +17.65
+  U-238     4.270     43.554      38.21        +17.16         +17.15
   [PASS] U-238: 2G closed form = Gauss-Legendre barrier integral: got 87.975343, expected 87.97534266 (tol 1e-06)
-  Ra-226    4.871     38.966      31.60        +10.97         +10.70
-  Po-210    5.407     35.264      26.58         +5.93          +7.08
-  Rn-222    5.590     35.528      26.42         +5.76          +5.52
-  Po-214    7.833     29.299      16.94         -3.80          -3.78
-  measured half-lives span 21.4 decades; model - measured within -1.15 .. +0.47
-  [PASS] one Gamow factor spans 21 decades of half-life to within 1.2 decades
+  Ra-226    4.871     38.966      31.60        +10.51         +10.70
+  Po-210    5.407     35.264      26.58         +5.47          +7.08
+  Rn-222    5.590     35.528      26.42         +5.30          +5.52
+  Po-214    7.833     29.299      16.94         -4.26          -3.78
+  measured half-lives span 21.4 decades; model - measured within -1.61 .. +0.01
+  without Po-210 (N = 126): |model - measured| <= 0.47
+  [PASS] one Gamow factor spans 21 decades of half-life: five within 0.5 decade, Po-210 within 1.7
 ```
 
 The six half-lives range from 164 µs to 1.4 × 10¹⁰ years, and one
-formula with no fitted parameter follows them to within 1.2 decades.
-Po-210 and Po-214, the same element, differ in `Q` by 45% and in half-life
-by eleven decades: the exponential sensitivity that puzzled experimenters
-before Gamow.
+formula with no fitted parameter follows five of them to within half a
+decade, Th-232 and U-238 almost exactly. The outlier is Po-210, which lives
+1.6 decades longer than predicted: it has exactly 126 neutrons, a closed
+shell, and the model's assumption that an alpha particle is preformed with
+probability one fails there. Po-210 and Po-214, the same element, differ in
+`Q` by 45% and in half-life by eleven decades: the exponential sensitivity
+that puzzled experimenters before Gamow.
 
 ### Exercises
 
@@ -2068,8 +2086,9 @@ The weak-field slopes are `g_J m_j`: ±2, ±2/3 for `2p₃/₂` and ±1/3 for
 The bare formula, 1421.16 MHz, equals the Fermi contact energy
 evaluated in SI (`μ₀`, `μ_B`, `μ_N`, `a₀`).
 The reduced mass and `a_e` bring it to 1420.485 MHz, 56 ppm above the
-measured 1420.405751768 MHz. The remainder is recoil, QED and the
-proton's finite size.
+measured 1420.405751768 MHz. The remainder is a sum of smaller effects
+that partly cancel: the relativistic Breit correction (`+79.9 ppm` for
+1s, the largest), higher-order QED, recoil and the proton's finite size.
 
 ### Exercises
 
@@ -2123,9 +2142,13 @@ proton's finite size.
 5. The radial integral is `∫R₂₀R₂₁r³dr = −3√3 a₀` and the angular factor
    is `1/√3`, so `⟨2s|z|2p₀⟩ = −3a₀`. The degenerate pair
    `(2s ± 2p₀)/√2` shifts by `∓3eℰa₀`, which is 3.8386 GHz each way at
-   `10⁵ V/m`. The linear formula needs `3eℰa₀` much larger than the
-   1.058 GHz Lamb splitting. The two are equal at `2.76×10⁴ V/m`; below
-   that the `2s₁/₂`–`2p₁/₂` gap wins and the shift turns quadratic.
+   `10⁵ V/m`. The linear formula assumes the Stark coupling dominates the
+   fine structure as well as the Lamb shift. In the fine-structure basis
+   the `2s₁/₂`–`2p₁/₂` coupling is `√3 eℰa₀`: `3eℰa₀` equals the
+   1.058 GHz Lamb splitting at `2.76×10⁴ V/m`, below which the shift is
+   quadratic; from there up to `2.85×10⁵ V/m`, where `3eℰa₀` reaches the
+   10.95 GHz fine structure, the pair splits as `±√3 eℰa₀`; only above
+   that does the full `±3eℰa₀` return.
 6. *Dalgarno–Lewis:*
    `α_d = −2⟨ψ₀|zψ₁⟩ = (2/3)⟨r² + r³/2⟩ = (2/3)(3 + 15/4) = 9/2`.
    *Pseudo-spectrum:* the `l = 1` radial Hamiltonian on 2000 points in a
@@ -2348,11 +2371,13 @@ rate, while the energy decays at `γ` regardless.
    entanglement is allowed. (This is also the Peres test for
    entanglement.)
 3. With `L = σ₋` only, `dρ₀₁/dt = −(γ/2)ρ₀₁`, so `T₂ = 2T₁`. The fit
-   gives 2.000000. For a general qubit generator, positivity of ρ
-   requires `|ρ₀₁|² ≤ ρ₀₀ρ₁₁` at all times. If coherences decayed slower
-   than `Γ/2`, an initial `|+⟩` would violate this as the populations
-   relax. Formally, every Lindblad term adds a nonnegative amount to the
-   coherence decay rate.
+   gives 2.000000. For a qubit relaxing to a pure ground state,
+   positivity of ρ requires `|ρ₀₁|² ≤ ρ₀₀ρ₁₁`; at late times, when the
+   populations of an initial `|+⟩` have nearly relaxed, this fails unless
+   the coherence decays at least as fast as `Γ/2`. For a phase-covariant
+   generator (jumps `σ₋`, `σ₊` and dephasing `σ_z`) every Lindblad term
+   adds a nonnegative amount to `1/T₂ − 1/(2T₁)`, so `T₂ ≤ 2T₁`; a `σ_x`
+   jump, which leaves `r_x` undamped, is not of this form.
 4. `ρ₁₁ = (Ω²/4)/(Ω²/2 + ¼) → ½`. At `Ω = 1000` it is
    `0.49999975 = 0.500000` to six digits. At `Ω = Γ` the peak is `1/3`,
    and half of it is reached at `Δ² = (Ω²/2 + Γ²/4)`, i.e.
@@ -2455,6 +2480,10 @@ compose to a rotation by `2θ` in the plane spanned by `|s⟩` and the
 marked states. After `k` iterations
 
     p_k = sin²((2k + 1)θ),   k_opt = ⌊π/(4θ)⌋ ≈ (π/4)√(N/M).
+
+`p_k` is largest when `(2k + 1)θ` is closest to `π/2`, that is, when `k` is
+the nearest integer to `π/(4θ) − ½`, which is `⌊π/(4θ)⌋` (for
+non-half-integer `π/(4θ)`).
 
 For `N = 1024` and `M = 1` this gives 25 iterations instead of about 512
 classical queries. The `√N` scaling is optimal (Grover 1997; Bennett
@@ -2601,7 +2630,8 @@ convention `e^{+2πijk/N}`.
    consistent with a balanced `f`, so a deterministic classical
    algorithm needs `4 + 1 = 5` queries.
 7. For `N = 4`, `θ = π/6` and `(2·1 + 1)θ = π/2`, so `p = 1.000000`.
-   For `M = 4`, `sin θ = 1/16`, so `k_opt = ⌊π/(4·0.0625407)⌋ = 12` and
+   For `M = 4`, `sin θ = 1/16`, so `θ = 0.0625408` and
+   `k_opt = ⌊π/(4·0.0625408)⌋ = ⌊12.56⌋ = 12`, with
    `p = sin²(25θ) = 0.999947`. With `M` marked items the iteration count
    falls as `√(N/M)`.
 8. The amplitudes `Σ_k e^{2πi·4k·y/16}/8` vanish unless `y` is a

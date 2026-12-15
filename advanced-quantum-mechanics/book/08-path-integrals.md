@@ -687,11 +687,11 @@ spacing E_1 - E_0 = 0.989866: even, but below 1
 
 #### Exercises
 
-**Exercise 8.19.** The 301-point grid has `h = 0.053`. Run `transfer_matrix_spectrum` at `Δτ = 0.001`. What goes wrong, and why?
+**Exercise 8.19.** The 301-point grid has `h = 0.053`. The course's first version of `transfer_matrix_spectrum` accepted any `Δτ`; the program keeps a copy. Run it at `Δτ = 0.001`. What goes wrong, and why?
 
 <details><summary>Answer</summary>
 
-The program finds `E₀ = −1.27` instead of `0.5000`. The Gaussian `e^{−(x_i − x_j)²/(2Δτ)}` has width `√Δτ = 0.032`, smaller than `h`, so the rectangle rule no longer integrates it: its relative error is of order `e^{−2π²Δτ/h²} ≈ 9 × 10⁻⁴`, and dividing `ln λ` by the tiny `Δτ` amplifies that into an `O(1)` error in the energy. The rule of thumb is `h ≲ √Δτ/2`: refining in time requires refining in space.
+The first version finds `E₀ = −1.27` instead of `0.5000`. The Gaussian `e^{−(x_i − x_j)²/(2Δτ)}` has width `√Δτ = 0.032`, smaller than `h`, so the rectangle rule no longer integrates it: its relative error is of order `e^{−2π²Δτ/h²} ≈ 9 × 10⁻⁴`, and dividing `ln λ` by the tiny `Δτ` amplifies that into an `O(1)` error in the energy. The rule of thumb is `h ≲ √Δτ/2`: refining in time requires refining in space. The module's `transfer_matrix_spectrum` now raises a `ValueError` when `√(ħΔτ/m)` falls below `h`.
 
 </details>
 
