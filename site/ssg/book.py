@@ -52,6 +52,11 @@ _FURTHER_READING = re.compile(_SECTION.format("further-reading"), re.S | re.I)
 _LINK = re.compile(r'<a href="(xref|url|site|plain|missing):([^"]*)"[^>]*>(.*?)</a>', re.S)
 _CHAPTER = re.compile(r"^(?:Chapter\s+)?(\d+)\s*[.:—–-]+\s*(.+)$", re.S)
 _YEAR = re.compile(r"\b(1[6-9]\d\d|20[0-3]\d)\b")
+_YEAR_END = re.compile(r"\b(1[6-9]\d\d|20[0-3]\d)\b\)?\s*(?:[.;)]|$)")
+# Bare-name citation guards (see Bibliography.autocite).
+_YEAR_AFTER = re.compile(r"\s*[(,]?\s*(1[5-9]\d\d|20[0-3]\d)\b")
+_EPONYM_TERMS = re.compile(r"\s+(?:rate|criterion|interval|sampling|range|frequency)\b")
+_COMPOUND_NEXT = re.compile(r"[–‐-]([A-Z][\w'’]+)")
 _TAG = re.compile(r"(<[^>]+>)")
 # Surnames that are also everyday words: cited only next to their year.
 _COMMON_WORDS = {"Little", "Young", "Long", "Hall", "Bell", "Rice", "Gray", "White", "Green",
@@ -112,7 +117,10 @@ class Bibliography:
     def add_work(self, entry_html: str, group: str) -> BibEntry | None:
         entry = BibEntry(len(self.entries) + 1, entry_html.strip(), group)
         entry.surnames = parse_surnames(entry.html)
-        m = _YEAR.search(strip_tags(entry.html))
+        # The first year that ends a citation ("…, 2000." / "…, 1975; R. E. Tarjan …"),
+        # not a volume number such as "Lecture Notes in Computer Science 1766, …".
+        text = strip_tags(entry.html)
+        m = _YEAR_END.search(text) or _YEAR.search(text)
         entry.year = m.group(1) if m else ""
         keys = work_keys(entry)
         for key in keys:  # the same work listed again (e.g. by two chapters, worded differently)
@@ -154,28 +162,70 @@ class Bibliography:
 
     # -- citing authors mentioned in the prose ---------------------------------
     def autocite(self, fragment: str) -> str:
-        """Cite each referenced work at its first mention in `fragment` (a chapter)."""
+        """Cite each referenced work at its first mention in `fragment` (a chapter).
+
+        A work is cited where its first author appears with its year ("Onsager
+        (1944)", "Bender and Wu (1969)", "Bar-Shalom et al. 2001"), or, for a
+        surname only one entry has, at the bare name ("Onsager's solution").
+        A bare name is not a citation of that entry when the text gives another
+        year ("Finn and Johnson (1968)" is not Johnson 1928), when it names an
+        eponymous quantity ("the Nyquist rate"), or when it opens a compound
+        name that the entry is not about ("Sherman–Morrison", "Klein–Gordon").
+        Entries that share a first author and a year are told apart by which
+        co-authors the text names."""
         firsts = [e.surnames[0] for e in self.entries if e.surnames]
         unique = {s for s in firsts if firsts.count(s) == 1}
-        patterns = []
+        dated: list[tuple[BibEntry, re.Pattern]] = []
+        bare: list[tuple[BibEntry, re.Pattern]] = []
         for e in self.entries:
             if not e.surnames:
                 continue
             s = re.escape(e.surnames[0])
             if e.year:  # "Ghia, Ghia & Shin (1982)", "Onsager's exact solution (1944)"
-                patterns.append((e, re.compile(rf"\b{s}\b[^.;<>\[\]]{{0,80}}?\b{e.year}\b\)?")))
+                dated.append((e, re.compile(rf"\b{s}\b(?:et al\.|[^.;<>\[\]]){{0,80}}?\b{e.year}\b\)?")))
             if e.surnames[0] in unique and e.surnames[0] not in _COMMON_WORDS and len(e.surnames[0]) >= 4:
-                patterns.append((e, re.compile(rf"\b{s}(?:['’]s)?\b")))
+                bare.append((e, re.compile(rf"\b{s}(?:['’]s)?\b")))
         cited: set[int] = set()
 
+        def coauthor_score(e: BibEntry, span: str) -> int:
+            return sum(1 if o in span else -1 for o in e.surnames[1:])
+
+        def bare_ok(e: BibEntry, after: str) -> bool:
+            y = _YEAR_AFTER.match(after)
+            if y and y.group(1) != e.year:
+                return False
+            if _EPONYM_TERMS.match(after):
+                return False
+            c = _COMPOUND_NEXT.match(after)
+            if c:  # "Crank–Nicolson" names this entry; "Lotka–Volterra" two entries
+                return c.group(1) in e.surnames or (len(e.surnames) == 1 and c.group(1) in unique)
+            return True
+
         def fn(text: str) -> str:
-            for e, pat in patterns:
-                if e.n in cited:
+            at: dict[int, list[BibEntry]] = {}  # insertion point -> entries cited there
+            spans: dict[tuple[int, int], list[BibEntry]] = {}
+            for e, pat in dated:
+                if e.n not in cited:
+                    for m in pat.finditer(text):
+                        spans.setdefault(m.span(), []).append(e)
+            claimed: set[int] = set()
+            for (a, b), entries in sorted(spans.items()):
+                best = max(coauthor_score(e, text[a:b]) for e in entries)
+                for e in entries:
+                    if e.n not in claimed and coauthor_score(e, text[a:b]) == best:
+                        claimed.add(e.n)
+                        at.setdefault(b, []).append(e)
+            for e, pat in bare:
+                if e.n in cited or e.n in claimed:
                     continue
-                m = pat.search(text)
-                if m:
-                    cited.add(e.n)
-                    text = text[: m.end()] + " " + self.cite(e) + text[m.end():]
+                for m in pat.finditer(text):
+                    if bare_ok(e, text[m.end():]):
+                        claimed.add(e.n)
+                        at.setdefault(m.end(), []).append(e)
+                        break
+            cited.update(claimed)
+            for pos in sorted(at, reverse=True):
+                text = text[:pos] + "\u00a0" + self.cite(*at[pos]) + text[pos:]
             return text
 
         skip = frozenset({"code", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "var", "summary"})

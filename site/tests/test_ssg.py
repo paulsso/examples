@@ -313,6 +313,47 @@ class BookTests(unittest.TestCase):
         self.assertIn("<code>Kahan</code> in code", out)
         self.assertIn("Kahan's\u00a0<span class=\"cite\">[2]</span> summation", out)
 
+    def test_autocite_does_not_cite_the_wrong_work(self):
+        bib = book_mod.Bibliography()
+        bib.add_work("J. B. Johnson, <em>Thermal agitation of electricity in conductors</em>, Physical Review, 1928.", "")
+        bib.add_work("H. M. Finn and R. S. Johnson, <em>Adaptive detection mode</em>, RCA Review, 1968.", "")
+        bib.add_work("S. Sherman, <em>Monopulse Principles and Techniques</em>, Artech House, 1984.", "")
+        bib.add_work("H. Nyquist, <em>Thermal agitation of electric charge in conductors</em>, Physical Review, 1928.", "")
+        bib.add_work("O. Klein and Y. Nishina, <em>\u00dcber die Streuung von Strahlung</em>, Zeitschrift f\u00fcr Physik, 1929.", "")
+        bib.add_work("M. Aizenman and H. Duminil-Copin, <em>Marginal triviality</em>, Annals of Mathematics, 2021.", "")
+        out = bib.autocite("<p>CFAR (Finn and Johnson 1968) uses the Sherman\u2013Morrison formula below the "
+                           "Nyquist rate; the Klein\u2013Gordon equation; Aizenman (1981) proved it.</p>")
+        self.assertIn("Finn and Johnson 1968)\u00a0<span class=\"cite\">[2]</span>", out)
+        self.assertNotIn("[1]", out)  # Johnson 1928 is not "Finn and Johnson 1968"
+        self.assertNotIn("[3]", out)  # Sherman's book is not the Sherman\u2013Morrison formula
+        self.assertNotIn("[4]", out)  # nor is the Nyquist rate Nyquist's noise paper
+        self.assertNotIn("[5]", out)  # Klein\u2013Nishina is not Klein\u2013Gordon
+        self.assertNotIn("[6]", out)  # a 2021 paper is not "Aizenman (1981)"
+        out = bib.autocite("<p>Johnson (1928) measured it; Klein\u2013Nishina scattering; Lotka\u2013Volterra.</p>")
+        self.assertIn("Johnson (1928)\u00a0<span class=\"cite\">[1]</span>", out)
+        self.assertIn("Klein\u00a0<span class=\"cite\">[5]</span>\u2013Nishina", out)
+
+    def test_autocite_tells_same_name_and_year_apart_by_coauthors(self):
+        bib = book_mod.Bibliography()
+        bib.add_work("H. B. Nielsen and M. Ninomiya, <em>Absence of neutrinos on a lattice</em>, Nuclear Physics B, 1981.", "")
+        bib.add_work("N. K. Nielsen, <em>Asymptotic freedom as a spin effect</em>, American Journal of Physics, 1981.", "")
+        bib.add_work("Y. Bar-Shalom, X. R. Li and T. Kirubarajan, <em>Estimation</em>, Wiley, 2001.", "")
+        bib.add_work("Y. Bar-Shalom and E. Tse, <em>Tracking in a cluttered environment</em>, Automatica, 1975.", "")
+        out = bib.autocite("<p>Nielsen and Ninomiya (1981) proved it.</p>")
+        self.assertIn("(1981)\u00a0<span class=\"cite\">[1]</span>", out)
+        out = bib.autocite("<p>A spin picture (Nielsen 1981) helps.</p>")
+        self.assertIn("1981)\u00a0<span class=\"cite\">[2]</span>", out)
+        out = bib.autocite("<p>IMM filters (Bar-Shalom et al. 2001) switch.</p>")
+        self.assertIn("2001)\u00a0<span class=\"cite\">[3]</span>", out)
+        self.assertNotIn("[4]", out)
+
+    def test_bibliography_year_is_not_a_volume_number(self):
+        bib = book_mod.Bibliography()
+        e = bib.add_work("D. Abrahams, <em>Exception-Safety</em>, Lecture Notes in Computer Science 1766, Springer, 2000.", "")
+        self.assertEqual(e.year, "2000")
+        e = bib.add_work('R. E. Tarjan, "Set union", <em>JACM</em>, 1975; R. E. Tarjan and J. van Leeuwen, 1984.', "")
+        self.assertEqual(e.year, "1975")
+
     def test_file_names_become_book_parts(self):
         self.assertEqual(book_mod.name_files("<p>DOCUMENTATION.md explains what; see <code>README.md</code>.</p>"),
                          "<p>Appendix B explains what; see Appendix A.</p>")

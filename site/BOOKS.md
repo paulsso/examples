@@ -99,9 +99,14 @@ Rules (`site/book_check.py` enforces each one):
   indented blocks (four spaces).
 - **Further reading.** An optional `## Further reading` list at the end of
   each chapter, in the same "Initials Surname, *Title*, Publisher, Year."
-  form as `THEORY.md`. The PDF merges these with `THEORY.md`'s list into
-  one numbered bibliography. Authors named in the text with their year,
-  such as "Onsager (1944)", are cited automatically.
+  form as `THEORY.md`. The PDF merges the chapters' lists into one numbered
+  bibliography (`THEORY.md`'s list is used only by courses without book
+  chapters). Authors named in the text with their year, such as "Onsager
+  (1944)", "Bender and Wu (1969)" or "Bar-Shalom et al. (2001)", are cited
+  automatically, so list every work the text names that way. A bare name
+  is cited only when one entry has that first author, and not when the text
+  gives another year, names an eponymous quantity ("the Nyquist rate") or
+  a compound name the entry is not about ("Sherman–Morrison").
 
 ## Verification: every number is checked
 
