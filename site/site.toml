@@ -23,6 +23,7 @@ courses = [
   { dir = "python-audio",          short = "Audio processing",      lang = "Python" },
   { dir = "analog-synthesis",      short = "Analog synthesis",      lang = "Python · SPICE" },
   { dir = "radar-engineering",     short = "Radar engineering",     lang = "Python · Jupyter" },
+  { dir = "statistical-inference", short = "Statistics",            lang = "Python · Jupyter" },
 ]
 
 [[tracks]]

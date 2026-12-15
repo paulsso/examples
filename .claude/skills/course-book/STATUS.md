@@ -1,6 +1,6 @@
 # Where the course-book work stands
 
-Last updated when this skill was added (December 2026).
+Last updated December 2026, after the quantum and radar books and the course fixes (#29, #31, #32).
 
 ## Finished books (merged to `main`)
 
@@ -9,6 +9,11 @@ Last updated when this skill was added (December 2026).
 | computational-physics | 12 + Introduction | 149,565 | 305 | 67 findings, 66 accepted | #16 |
 | c-programming | 12 + Introduction | 150,386 | 370 | 52 findings, all accepted | #17 |
 | cpp-game-engine | 15 + Introduction | 157,795 | 374 | 88 findings, all accepted (6 formatting nits optional) | #18, #19 |
+| quantum-mechanics | 12 + Introduction | 149,296 | 331 | three readers, cross-reviewed | #25 |
+| advanced-quantum-mechanics | 12 + Introduction | 148,929 | 324 | three readers, cross-reviewed | #26 |
+| quantum-field-theory | 12 + Introduction | 149,221 | 327 | three readers, cross-reviewed | #27 |
+| quantum-field-dynamics | 12 + Introduction | 149,139 | 325 | three readers, cross-reviewed | #28 |
+| radar-engineering | 12 + Introduction | 149,500 | 324 | 100 findings, 95 accepted | #30, #32 |
 
 PR #18 also fixed the PDF bibliography for every book:
 - With book chapters, THEORY.md's reading list no longer feeds the bibliography.
@@ -46,11 +51,7 @@ which course to do next before starting.**
 | rust-embedded | 15 | Rust (Cargo) | needs a Rust helper; chapter programs as examples/binaries |
 | kubernetes-web | 12 | YAML/shell/Go (Makefile) | "example programs" must be checkable offline: no cluster in the sandbox |
 | kubernetes-devsecops | 12 | YAML/shell (Makefile) | same offline constraint |
-| quantum-mechanics | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `qm.py` is the material, not a main program; examples can import it |
-| advanced-quantum-mechanics | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `aqm.py` is the material, not a main program; examples can import it |
-| quantum-field-theory | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `qft.py` is the material, not a main program; examples can import it |
-| quantum-field-dynamics | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `qfd.py` is the material, not a main program; examples can import it |
-| radar-engineering | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `radar.py` is the material; examples can import it |
+| statistical-inference | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `statkit.py` is the material; examples can import it; examples draw on the quantum-mechanics and radar-engineering books |
 
 Count the chapters again when you start, from THEORY.md's chapter headings;
 the format varies between courses.
