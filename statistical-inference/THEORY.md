@@ -1748,8 +1748,9 @@ the Cramér–Rao bound (Rao 1945; Cramér 1946). Equality needs
 `u ∝ T − ψ(θ)`, which holds only when `T` is the natural statistic of an
 exponential family. An estimator that attains the bound is *efficient*.
 The maximum-likelihood estimator of
-[§6](#chapter-6--point-estimation-and-maximum-likelihood) attains it only
-as `n → ∞`. For a vector parameter, `Cov T ⪰ I⁻¹` in the matrix sense, and
+[§6](#chapter-6--point-estimation-and-maximum-likelihood) attains it
+exactly when an efficient estimator exists (it then is that estimator, as
+`k/N` is for `p`), and otherwise only as `n → ∞`. For a vector parameter, `Cov T ⪰ I⁻¹` in the matrix sense, and
 the bound on one component is `[I⁻¹]₁₁ ≥ 1/I₁₁`: an unknown nuisance
 parameter can only cost information, never add it.
 
@@ -1816,7 +1817,8 @@ Cramér–Rao bound (Helstrom 1976; Braunstein and Caves 1994) explains the
 scaling. For a pure state and the generator `G = Σσ_z/2`, the quantum
 Fisher information is `4 Var G`: `N` for the product state and `N²` for
 GHZ. No measurement does better. The gain is local too. The GHZ phase is
-only defined modulo `2π/N`, so `φ` must already be known to within
+only defined modulo `2π/N`, and the parity readout `(1 − sin Nφ)/2`
+cannot tell `Nφ` from `π − Nφ`, so `φ` must already be known to within
 `±π/(2N)`.
 
 ### Worked example
@@ -1872,8 +1874,9 @@ of `B/√12` because its spectrum is not quite flat. At the detection SNR of
 [§8](#chapter-8--hypothesis-testing-and-detection), 13.18 dB, both
 estimators are below threshold, with mean-squared errors 36 and 39 times the
 bound. The chirp reaches its bound by 20 dB. The rectangular pulse's
-mean-squared error is still 3.2 times its bound there, and it reaches the
-bound only near 30 dB: its edge information needs high SNR. At 20 dB the
+mean-squared error is still 3.2 times its bound there, and it comes within
+10 % of the bound only by about 26 dB (Exercise 2): its edge information
+needs high SNR. At 20 dB the
 chirp locates the target to 5.13 m within a 150 m resolution cell.
 
 Doppler is single-tone frequency estimation over the 32 pulses of a dwell
@@ -2134,7 +2137,7 @@ false-alarm probabilities that no radar uses. At `P_fa = 10⁻⁶` the two targe
 ```
 
 If targets are as rare per cell as false alarms, fewer than half of the
-alarms are targets, even with a perfect `P_d = 0.9` detector. Then the
+alarms are targets, even with a detector of `P_d = 0.9`. Then the
 GLRT for unknown noise power. `CACFAR`'s false-alarm rate is checked
 directly at `10⁻³`, on cells whose noise power ranges over 40 dB, and at
 `10⁻⁶` by conditional Monte Carlo
@@ -2564,15 +2567,17 @@ along `z`, `p = cos²(θ/2)` with Bloch polar angle `θ`, and
 `dp = −½ sin θ dθ` turns `Beta(½, ½)` into the *uniform* density in `θ`. A
 uniform prior on `p`, by contrast, is uniform in `cos θ`: it is the
 rotation-invariant (Haar) measure on the Bloch sphere. For a Poisson mean,
-`I = 1/λ` and the prior is `λ^(−1/2)`, an improper `Gamma(½, 0)` that
-becomes proper after one count.
+`I = 1/λ` and the prior is `λ^(−1/2)`, an improper `Gamma(½, 0)` whose
+posterior `Gamma(½ + S, n)` is proper after a single counting window, even
+one with no counts.
 
 **Credible is not confidence.** A 95% credible interval contains `θ` with
 posterior probability 0.95 given *these* data. A 95% confidence interval
 ([Chapter 9](#chapter-9--confidence-intervals-and-resampling)) is produced
 by a procedure that covers the fixed `θ` in 95% of repeated experiments. By
 the Bernstein–von Mises theorem the posterior approaches
-`N(θ̂, I(θ̂)⁻¹)` for regular models, so at large `n` the two intervals
+`N(θ̂, I_n(θ̂)⁻¹)` for regular models, with `I_n = n I(θ)` the information
+of the whole sample, so at large `n` the two intervals
 coincide to `O(1/n)`. At small `n` they differ, and the frequentist
 coverage of a credible interval can fall below its nominal level for
 particular `θ` (Brown, Cai & DasGupta 2001).
@@ -2819,9 +2824,10 @@ without bias. Fitting `p` parameters removes `p` degrees of freedom; Fisher
 model is *wrong*, with true means `μ` outside the column space, the misfit
 enters as a noncentrality, `χ²_min ~ χ²(n − p, λ)` with
 `λ = ‖(1 − H)μ‖²/σ²`. Since `λ ∝ 1/σ²`, a systematic model error can hide
-in the noise while it biases the parameters. For counts, Pearson's
-`X² = Σ(k_i − n p̂_i)²/(n p̂_i(1 − p̂_i))` at the MLE is asymptotically
-`χ²(n − p)` in the same way.
+in the noise while it biases the parameters. For `m` binomial
+counts `k_i` of `n` shots each, Pearson's
+`X² = Σᵢ(k_i − n p̂_i)²/(n p̂_i(1 − p̂_i))` at the MLE is asymptotically
+`χ²(m − p)` in the same way.
 
 **Nonlinear fits are reweighted linear ones.** The binomial likelihood of a
 Rabi scan, `k_i ~ Bin(n, p_i(θ))`, has the score equations
@@ -2832,7 +2838,8 @@ These are the normal equations of weighted least squares with weights
 `n/(p_i(1 − p_i))` taken **from the model**. Gauss–Newton steps with the
 weights recomputed at each iterate (iteratively reweighted least squares,
 the Fisher scoring of generalized linear models, Nelder & Wedderburn 1972)
-therefore converge to the MLE. At convergence `(JᵀWJ)⁻¹` is the inverse
+therefore have the MLE as their fixed point; started near it (or with step
+halving), they converge to it. At convergence `(JᵀWJ)⁻¹` is the inverse
 Fisher information of [Chapter 7](#chapter-7--fisher-information-and-the-cramérrao-bound).
 `fit_rabi` does this.
 
@@ -3122,14 +3129,15 @@ hypotheses `H₀: f₀` and `H₁: f₁` with as few samples as possible, Wald
 It stops at `S_n ≥ a = ln((1 − β)/α)` (accept `H₁`) or at
 `S_n ≤ b = ln(β/(1 − α))` (accept `H₀`). The thresholds come from Wald's
 inequalities: the achieved errors satisfy `α′ ≤ α/(1 − β)` and
-`α′ + β′ ≤ α + β`. Since `S_n` overshoots the boundary, the achieved
-errors are below nominal. Wald's identity `E[S_N] = E[N]·E[z]` gives the
+`α′ + β′ ≤ α + β`. Because `S_n` overshoots the boundary, the
+achieved errors are usually below nominal (here 0.0082 and 0.0077), though
+only the two inequalities are guaranteed. Wald's identity `E[S_N] = E[N]·E[z]` gives the
 average sample number when overshoot is neglected,
 
     E₀[N] ≈ [(1 − α) b + α a]/E₀[z],      E₁[N] ≈ [β b + (1 − β) a]/E₁[z],
 
 an underestimate. Wald & Wolfowitz (1948) proved the SPRT optimal: no test
-with error rates at most `(α, β)` has a smaller expected sample size under
+with error rates at most the SPRT's achieved `(α′, β′)` has a smaller expected sample size under
 `H₀` or under `H₁`. Between the hypotheses it can be slow, because `E[z]`
 there is near zero. For the qubit, `H₁` is the prepared state (`p_z = 0.75`)
 and `H₀` a failed preparation (`p = ½`). Each "up" adds `ln 1.5` to `S_n`
@@ -3163,15 +3171,16 @@ The aircraft of the running data set (seed 1201), tracked for 100 scans.
 The filter starts from a cue, a prior with standard deviations of 500 m and
 50 m/s whose mean is itself drawn from that prior around the truth, so
 the consistency tests hold from the first scan.
-The filter's estimate at scan 100 matches the conditioning of the full
-202-dimensional joint Gaussian to `10⁻⁶ m`, and its `P` has reached the
+The filter's estimate at scan 100 matches the conditioning of the
+102-dimensional joint Gaussian of the final state and the 100 measurements
+to `10⁻⁶ m`, and its `P` has reached the
 DARE solution. The steady gains are `α = 0.181` and `β = 0.018`, so the
 filter turns 50 m measurements into a 21.3 m track:
 
 ```text
   aircraft: x0 = (50 km, -150 m/s), T = 1 s, sigma_r = 50 m, q = 1 m^2/s^3, 100 scans (seed 1201)
   prior mean (50579.6 m, -182.26 m/s), sd (500 m, 50 m/s); after scan 100: estimate (35673.4 m, -143.45 m/s), truth (35717.0 m, -139.84 m/s)
-  batch conditioning of the 202-dimensional joint Gaussian: (35673.4 m, -143.45 m/s)
+  batch conditioning of the 102-dimensional joint Gaussian (x_100, z_1..z_100): (35673.4 m, -143.45 m/s)
   [PASS] Kalman position at scan 100 = batch posterior mean (1e-6 m): got 35673.4073748, expected 35673.4073748 (tol 1e-06)
   [PASS] Kalman velocity at scan 100 = batch posterior mean (1e-8 m/s): got -143.454038973, expected -143.454038973 (tol 1e-08)
   [PASS] Kalman P at scan 100 = batch posterior covariance (1e-9 relative)
@@ -3291,7 +3300,7 @@ leaves it 53% of the time.
   1. prior sd 500 m, one 50 m measurement: posterior sd 49.752 m
   [PASS] 1. Kalman update = 1/(1/500^2 + 1/50^2): got 2475.247525, expected 2475.247525 (tol 1e-06)
   2. alpha = beta = 0.001: E0[z] = -0.1438, a = -b = ln 999 = 6.907; Wald E0[N] = 47.92, E1[N] = 52.69 (alpha = beta = 0.01: 31.31, 34.43)
-  [PASS] 2. E0[N] = ((1 - a) ln(b/(1 - a)) + a ln((1 - b)/a))/E0[z]: got 47.92054792, expected 47.92054792 (tol 1e-10)
+  [PASS] 2. E0[N] = ((1 - alpha) ln(beta/(1 - alpha)) + alpha ln((1 - beta)/alpha))/E0[z]: got 47.92054792, expected 47.92054792 (tol 1e-10)
   4. 95 % band for the 100-scan time-averaged NIS: [0.7422, 1.2956]; normal approximation 1 -+ 1.96 sqrt(2/100) = [0.7228, 1.2772]
   [PASS] 4. upper edge vs the normal approximation (0.02): got 1.296, expected 1.277 (tol 0.02)
   5. checked after every shot up to 100: P(reject) = 0.0796

@@ -3501,7 +3501,7 @@ def chapter_12():
     gain = np.linalg.solve(czz, cxz.T).T
     xb = means[-1] + gain @ (zs - zm)
     pb = covs[-1] - gain @ cxz.T
-    print(f"  batch conditioning of the 202-dimensional joint Gaussian: ({xb[0]:.1f} m, {xb[1]:.2f} m/s)")
+    print(f"  batch conditioning of the 102-dimensional joint Gaussian (x_100, z_1..z_100): ({xb[0]:.1f} m, {xb[1]:.2f} m/s)")
     check_close("Kalman position at scan 100 = batch posterior mean (1e-6 m)", float(xh[-1, 0]), float(xb[0]), 1e-6, 12)
     check_close("Kalman velocity at scan 100 = batch posterior mean (1e-8 m/s)", float(xh[-1, 1]), float(xb[1]), 1e-8, 12)
     check("Kalman P at scan 100 = batch posterior covariance (1e-9 relative)",
@@ -3685,7 +3685,7 @@ def chapter_12():
     print(f"  2. alpha = beta = 0.001: E0[z] = {ez0:.4f}, a = -b = ln 999 = {sp3.upper:.3f}; Wald E0[N] = "
           f"{sp3.wald_asn(0.5):.2f}, E1[N] = {sp3.wald_asn(0.75):.2f} (alpha = beta = 0.01: {sp.wald_asn(0.5):.2f}, "
           f"{sp.wald_asn(0.75):.2f})")
-    check_close("2. E0[N] = ((1 - a) ln(b/(1 - a)) + a ln((1 - b)/a))/E0[z]", sp3.wald_asn(0.5),
+    check_close("2. E0[N] = ((1 - alpha) ln(beta/(1 - alpha)) + alpha ln((1 - beta)/alpha))/E0[z]", sp3.wald_asn(0.5),
                 (0.999 * math.log(0.001 / 0.999) + 0.001 * math.log(0.999 / 0.001)) / ez0, 1e-10)
     # 4. the NIS band for one run of 100 scans, against the normal approximation
     print(f"  4. 95 % band for the 100-scan time-averaged NIS: [{lo1:.4f}, {hi1:.4f}]; "
