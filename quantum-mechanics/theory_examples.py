@@ -920,9 +920,9 @@ def chapter_9():
               + "   exact " + "  ".join(f"{2 * nr + l + 1.5:.1f}" for nr in range(3)))
         exact = np.array([2 * nr + l + 1.5 for nr in range(3)])
         check(f"l = {l}: E = 2 n_r + l + 3/2 to 1e-4 (h = {h:.5f})", np.abs(w - exact).max() < 1e-4)
-    gap = abs(levels[0][1] - levels[2][0])
+    gap = levels[0][1] - levels[2][0]
     print(f"  accidental degeneracy N = 2: E(n_r=1, l=0) - E(n_r=0, l=2) = {gap:.1e}")
-    check("l = 0 and l = 2 agree at E = 7/2 to the O(h^2) discretization error", gap < 1e-4)
+    check("l = 0 and l = 2 agree at E = 7/2 to the O(h^2) discretization error", abs(gap) < 1e-4)
 
     # --- where intuition fails: the vector-model cone and Delta L_x -----------
     print("vector model: L can never point along z")

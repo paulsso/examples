@@ -138,7 +138,7 @@ x0n = (Vq[:, 0] * xg) @ Vq * hg           # <0|x|n>
 wts = x0n**2
 print("V = x^2/2 + x^4/4 (lambda = 6 in lambda x^4/4!), 1200-point grid on [-8, 8]:")
 print(f"  E_0 = {Eq[0]:.6f}   E_1 - E_0 = {Eq[1] - Eq[0]:.6f}   E_3 - E_0 = {Eq[3] - Eq[0]:.6f}")
-print("  |<0|x|n>|^2, n = 1..5: " + " ".join(f"{wts[k]:.3e}" for k in range(1, 6)))
+print("  |<0|x|n>|^2, n = 1..5: " + " ".join(f"{wts[k]:.3e}" if k % 2 else "(even: < 1e-20)" for k in range(1, 6)))
 CHECK(max(wts[0], wts[2], wts[4]) < 1e-20, "even states have zero weight (parity)")
 CHECK(min(wts[1], wts[3], wts[5]) > 0, "odd-state weights are positive")
 print("   tau    G(tau) spectral sum   G(tau) = <x e^(-(H-E0)tau) x>   m_eff(tau) = -d ln G/d tau")
@@ -389,7 +389,7 @@ vec = vec[:, order]
 phi_mat = vec[:, 0] @ (grid20[:, None] * vec[:, :6])  # <0|phi|k> in lattice-field units
 w22 = phi_mat**2
 print("|<0|phi|k>|^2 from the eigenvectors of T (lattice-field units):")
-print("  " + "  ".join(f"k={k}: {w22[k]:.3e}" for k in range(1, 6)))
+print(f"  k=1: {w22[1]:.3e}  k=2..5: each < 1e-20 (rounding level)")
 print(f"  k = 1: {w22[1]:.8f}   1/(2 sinh mhat) = {1 / (2 * math.sinh(mh)):.8f}")
 CHECK_CLOSE(w22[1], 1 / (2 * math.sinh(mh)), 1e-10, "|<0|phi|1>|^2 = 1/(2 sinh mhat)")
 CHECK(max(w22[2], w22[3], w22[4], w22[5]) < 1e-20, "no other state is reached by phi")
@@ -419,8 +419,12 @@ for N24 in (2, 4, 8, 16, 32, 64):
     b24 = N24 * a
     F = -qfd.lattice_log_partition_1d(N24, m, a) / b24
     Fo = omega / 2 + math.log(1 - math.exp(-b24 * omega)) / b24
-    print(f"  {N24:4d}   {b24:5.1f}    {F:.8f}        {Fo:.8f}                              {F - omega / 2:+.3e}")
+    gap = F - omega / 2
+    gap_str = "< 1e-14 (rounding)" if abs(gap) < 1e-14 else f"{gap:+.3e}"
+    print(f"  {N24:4d}   {b24:5.1f}    {F:.8f}        {Fo:.8f}                              {gap_str}")
     CHECK_CLOSE(F, Fo, 1e-10, f"F(beta) at N = {N24}")
+    if N24 == 64:
+        CHECK(abs(gap) < 1e-14, "F - omega/2 at beta = 32 is at rounding level")
 CHECK_CLOSE(-lnz_osc / beta23, 0.49488744, 1e-8, "F at N = 16")
 
 example("2.21", "The Ising chain: the same construction with a spin")

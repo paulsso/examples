@@ -88,8 +88,11 @@ units. The interval `x·x` of a spacelike event is negative.
 ### `boost_matrix(rapidity, direction=(1, 0, 0))`
 
 The 4 × 4 pure boost `Λ^μ_ν` with rapidity `η` (`v = tanh η`, `γ = cosh η`)
-along a unit vector, acting on contravariant components. Collinear boosts
-compose by adding rapidities: `B(ln 2)B(ln 3) = B(ln 6)`, which is
+along a unit vector, acting on contravariant components. Applied to a
+particle at rest it sets it moving with velocity `+v n` (active reading); as
+a change of frame it gives `t′ = γ(t + v n·x)`, the coordinates of an observer
+moving with velocity `−v n` (passive reading; the notebook's "one event, many
+frames" plot uses it this way). Collinear boosts compose by adding rapidities: `B(ln 2)B(ln 3) = B(ln 6)`, which is
 `v = 0.6` and `0.8` composing to `35/37`.
 
 ### `rotation_matrix(angle, axis=(0, 0, 1))`
@@ -269,8 +272,9 @@ Subtracting `2L/(πa²) − 1/(2a)` and multiplying by `L` gives −0.1308999 at
 ### `casimir_lattice_closed_form(n, a=1.0)`
 
 The same sum in closed form, `(1/(2a))[cot(πa/(4L)) − 1]`, which expands as
-`2L/(πa²) − 1/(2a) − π/(24L) − π³a²/(5760L³) + …`. Agrees with the eigenvalue
-sum to `10⁻⁹`.
+`2L/(πa²) − 1/(2a) − π/(24L) − π³a²/(5760L³) − π⁵a⁴/(967680L⁵) − …` (at
+`L ≈ 10a` the last term is still needed for `10⁻⁹`). Agrees with the
+eigenvalue sum to `10⁻⁹`.
 
 ### `casimir_cutoff_energy(length, eps)`
 
@@ -336,7 +340,9 @@ is left out). Vectorized. At `(2, 1)`: `0.02662075225 i`.
 
 The closed-form Green's function of one field mode,
 `G(t) = ∫dk₀/(2π) e^{−ik₀t} G̃(k₀)`, at finite `ε`: `kind="feynman"` gives
-`e^{−iω′|t|}/(2ω′)` with `ω′ = √(ω² − iε)`; `"retarded"` gives
+`e^{−iω′|t|}/(2ω′)` with `ω′² = ω² − iε` and the root chosen with `Im ω′ ≤ 0`
+(the principal root for `ε > 0`, minus it for `ε < 0`, where the same formula
+then gives the decaying anti-Feynman function `−G_F(t)*`); `"retarded"` gives
 `−iθ(t)e^{−εt} sin(ωt)/ω`; `"advanced"` gives `+iθ(−t)e^{εt} sin(ωt)/ω`.
 `ε` has units of `ω²` for the Feynman case and of `ω` otherwise. At `ω = 1`,
 `ε = 0.1`, `t = ±2`: Feynman `−0.1681953 − 0.4188412i`; retarded at `t = 2` and
@@ -348,7 +354,9 @@ advanced at `t = −2`: `−0.7444698i`. The Feynman poles sit at
 The same Green's function by numerical `k₀`-integration along the real axis,
 with no contour: QUADPACK on a finite interval with the near-poles flagged,
 plus the tails by Fourier quadrature. `t` must be a float. Agrees with the
-closed forms to `10⁻⁹`.
+closed forms to `10⁻⁹` for `|ε| ≥ 10⁻³`; below that the peaks at `±ω` are too
+narrow for the quadrature and the result is wrong (at `t = 1`, `ε = 10⁻⁴`:
+`Im −0.58` instead of `−0.42`), so the function issues a `RuntimeWarning`.
 
 Theory: [THEORY.md, Chapter 4](THEORY.md#chapter-4--causality-propagators-and-the-feynman-iε).
 
@@ -395,7 +403,8 @@ Optimal truncation of the asymptotic series: the order `n*` of the smallest
 term `|c_nλⁿ|` (`n ≥ 1`), that term, and the partial sum `S_{n*−1}` that stops
 just before it. Returns `(n_star, smallest_term, partial_sum)`. At `λ = 0.1`:
 `n* = 15 = 3/(2λ)`, smallest term `4.425 × 10⁻⁸`, within 0.7% of the
-large-order estimate `e^{−3/(2λ)}/√(πn*)`. At `λ = 1` the best one can do is
+large-order estimate `e^{−3/(2λ)}/√(πn*)`; the returned `S₁₄` is off by
+`2.25 × 10⁻⁸`, and `S₁₅` is marginally better (`2.18 × 10⁻⁸`). At `λ = 1` the best one can do is
 the first-order term, off by 0.044 (4.8%).
 
 ### `phi4_wick_diagrams(n_vertices, n_external)`
@@ -456,8 +465,9 @@ A Monte Carlo estimate of the six-dimensional phase-space integral in a frame
 where the pair moves along z with the given rapidity. The δ³ sets
 `p₂ = P − p₁`; the energy δ becomes a box of half-width `eps·√s`; `p₁` is drawn
 uniformly (seeded) in a box around the shell. Returns `(estimate, standard
-error)`. At rapidities 0 and 1 the estimates agree with `|p*|/(4π√s)` within
-the statistical error of 0.4%.
+error)`. With `seed=5` (THEORY.md's run; the default is `seed=1`), at
+rapidities 0 and 1 the estimates agree with `|p*|/(4π√s)` within the
+statistical error of 0.4%.
 
 ### `mandelstam_invariants(p1, p2, p3, p4)`
 
@@ -518,9 +528,11 @@ it, `Tr γ^μγ^νγ^ργ^σγ⁵ = −4iε^{μνρσ}` (`ε^{0123} = +1`).
 
 `p̸ = γ^μp_μ = p⁰γ⁰ − p·γ` for a four-vector `p`.
 
-### `dirac_bar(psi)`
+### `dirac_bar(psi, representation="dirac")`
 
-The Dirac adjoint `ψ̄ = ψ†γ⁰` (Dirac representation) as a row vector.
+The Dirac adjoint `ψ̄ = ψ†γ⁰` as a row vector, with `γ⁰` in the given
+representation (`"dirac"` or `"weyl"`), which must be the one the spinor is
+written in.
 
 ### `dirac_spinor_u(p3, m, s)`
 
@@ -875,8 +887,9 @@ apart, 1.8 parts per billion.
 
 The soft-photon radiator `β = (2α/π)[ln(s/m²) − 1]` of an `e⁺e⁻` (by default)
 initial state at CM energy `sqrt_s` (GeV): the soft-photon spectrum is
-`dP ≈ β dω/ω`. `β = 0.0877` at `√s = 10.58 GeV`, so about one event in five
-(0.202) radiates a photon with `1% < ω/E < 10%`.
+`dP ≈ β dω/ω`. `β = 0.0877` at `√s = 10.58 GeV`, so at first order about one
+event in five (`β ln 10 = 0.202`) radiates a photon with `1% < ω/E < 10%`;
+resumming soft emissions (`βx^{β−1}dx`) gives `0.1^β − 0.01^β = 0.149`.
 
 Theory: [THEORY.md, Chapter 11](THEORY.md#chapter-11--radiative-corrections-loops-regularization-and-running-α).
 
@@ -905,7 +918,8 @@ last axis of `phi`; `μ` in mass units, `λ` dimensionless, `V` in mass⁴.
 
 Minimizes the O(n) potential with BFGS from a seeded random start and
 returns the minimizing n-vector. Its length is the vev `v = μ/√λ`
-(2.82842712 for `μ = 2`, `λ = 0.5`); its direction is an accident of the start.
+(2.82842712 for `μ = 2`, `λ = 0.5`); its direction is exactly the start's,
+because the gradient of `V` is radial and BFGS stays on that ray.
 
 ### `hessian_fd(func, x0, h=1e-4)`
 

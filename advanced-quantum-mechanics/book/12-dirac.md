@@ -259,7 +259,7 @@ Could it be 2? The quantum mechanics book showed (its §8.2.2) that `{a·σ, b·
 
 ```text
 --- Example 12.7: No 2x2 matrices will do
-20 random pairs: max |{a.sigma, b.sigma} - 2(a.b) I| = 8.9e-16
+20 random pairs: max |{a.sigma, b.sigma} - 2(a.b) I| < 2e-15: True
 2x2 matrices anticommuting with sigma_x, sigma_y, sigma_z: dimension 0
 4x4 matrices anticommuting with alpha_x, alpha_y, alpha_z: dimension 2 (beta is one)
 trace of alpha_i and beta: 0 0 0 0

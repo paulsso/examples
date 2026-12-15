@@ -871,11 +871,11 @@ The matrix must be `[[ε/2, V], [V*, −ε/2]]` to be Hermitian. The eigenvalues
 
 ### 7.4.3 Eigenvectors Have No Phase
 
-Eigenvectors returned by a library carry an arbitrary phase, and code that forgets it fails in confusing ways.
+Library eigenvectors carry an arbitrary phase, and code that forgets it fails in confusing ways.
 
 #### Eigenvectors Are Rays
 
-If `H|v⟩ = E|v⟩`, then also `H(e^{iφ}|v⟩) = E(e^{iφ}|v⟩)` for any real `φ`. The eigenvalue equation fixes a ray, not a vector, as the Born rule did in [§7.1.1](#711-states-as-vectors). A solver returns one member of the ray by a convention of its own, which can differ between `eig` and `eigh`, LAPACK builds or library versions, and a test comparing raw eigenvectors can fail after an upgrade for no physical reason. Compare phase-independent quantities instead: overlaps `|⟨u|v⟩|`, projectors `|v⟩⟨v|` and expectation values. The axis of a spinning wheel is well defined, but nothing says which spoke points up.
+If `H|v⟩ = E|v⟩`, then also `H(e^{iφ}|v⟩) = E(e^{iφ}|v⟩)` for any real `φ`. The eigenvalue equation fixes a ray, not a vector, as the Born rule did in [§7.1.1](#711-states-as-vectors). A solver returns one member of the ray by a convention of its own, which can differ between `eig` and `eigh`, LAPACK builds or library versions, and a test on raw eigenvectors can fail after an upgrade for no physical reason. Compare phase-independent quantities instead: overlaps `|⟨u|v⟩|`, projectors `|v⟩⟨v|` and expectation values. The axis of a spinning wheel is well defined, but nothing says which spoke points up.
 
 **Example 7.24** (Eigenvectors are rays: an arbitrary phase changes nothing physical). The program multiplies the eigenvectors of the test matrix by the phases `e^{ik/2}`, `k = 0, …, 5`, and compares `eigh` with `numpy.linalg.eig` through gauge-invariant quantities:
 
@@ -887,20 +887,22 @@ scipy eigh vs numpy eig: |<v_eigh|v_eig>| = 1 for every column to 1e-12: True
 projectors |v><v| agree to 1e-12 (gauge invariant): True
 ```
 
-The phased vectors are good eigenvectors, yet differ from the originals by more than 1 in some entries. The two solvers return the same rays and projectors. On the platform used for this book their raw columns differ, so a test that compared them directly would fail. On another platform they might happen to agree, which is no better: the agreement would be an accident of convention.
+The phased vectors are good eigenvectors, yet differ from the originals by more than 1 in some entries. Both solvers return the same rays and projectors. On the platform used for this book their raw columns differ, so a direct comparison would fail. On another platform they might agree, which is no better: an accident of convention.
 
 #### Fixing the Gauge
 
-To plot eigenfunctions with consistent signs or compare columns directly, one fixes the **gauge**, a rule that picks one member of each ray. `fix_eigenvector_gauge` multiplies each column by the phase that makes its largest component real and positive:
+To plot eigenfunctions with consistent signs or compare columns directly, one fixes the **gauge**: a rule picking one member of each ray. `fix_eigenvector_gauge` multiplies each column by the phase that makes its largest component real and positive:
 
 ```python
 v = np.array(vectors, dtype=complex)
-idx = np.argmax(np.abs(v) - 1e-9 * np.arange(v.shape[0])[:, None], axis=0)
+mag = np.abs(v)
+scale = np.maximum(mag.max(axis=0), np.finfo(float).tiny)
+idx = np.argmax(mag / scale - 1e-9 * np.arange(v.shape[0])[:, None], axis=0)
 pivots = v[idx, np.arange(v.shape[1])]
 return v * (np.abs(pivots) / pivots)
 ```
 
-The factor `|p|/p` turns the pivot `p` onto the positive real axis. The term `−10⁻⁹ × index` breaks ties in favour of the first component. The largest component is used because the first may be zero (Exercise 7.25).
+The factor `|p|/p` turns the pivot `p` onto the positive real axis. The term `−10⁻⁹ × index` breaks ties in favour of the first component, on magnitudes scaled by the column's largest, so the norm does not matter. The largest component is used because the first may be zero (Exercise 7.25).
 
 **Example 7.25** (Fixing the gauge). After gauge fixing, the `eigh` vectors, the `eig` vectors and the phased copies of Example 7.24 all agree:
 
@@ -911,11 +913,11 @@ largest component of each column: 0.5832 0.6541 0.5245 0.5642 0.5913 0.5637  (al
 sigma_x (tie broken toward the first component): (0.7071, -0.7071), (0.7071, +0.7071); eigh = eig: True
 ```
 
-For `σ_x` both components have magnitude `1/√2`, and the tie rule makes the first positive. The weakness of any gauge rule: when two components are nearly equal in size, a tiny change in the matrix can switch the pivot and the phase of the whole column. Gauge-invariant comparisons have no such weakness.
+For `σ_x` both components have magnitude `1/√2`, and the tie rule makes the first positive. The weakness of any gauge rule: when two components are nearly equal in size, a tiny change in the matrix can switch the pivot and with it the phase of the whole column. Gauge-invariant comparisons have none.
 
 #### Degenerate Eigenvalues
 
-If `|u⟩` and `|w⟩` share the eigenvalue `E`, so does every combination, and a solver may return any orthonormal pair in the eigenspace. Only the eigenspace is defined, with its projector `P = |u⟩⟨u| + |w⟩⟨w|`, the same for every orthonormal basis of it. For a round table, any two perpendicular diameters are principal axes of inertia; only their plane is determined.
+If `|u⟩` and `|w⟩` share the eigenvalue `E`, so does every combination, and a solver may return any orthonormal pair in the eigenspace. Only the eigenspace is defined, with its projector `P = |u⟩⟨u| + |w⟩⟨w|`, the same for every orthonormal basis. For a round table any two perpendicular diameters are principal axes of inertia; only their plane is determined.
 
 **Example 7.26** (A degenerate eigenvalue: only the projector is defined). The program builds `H = Q diag(1, 1, 2, 3, 4, 5) Q†` with a random unitary `Q`, takes the two `eigh` eigenvectors of `E = 1`, and replaces them by a rotated and phased pair:
 
@@ -927,11 +929,11 @@ a rotated basis of the E = 1 eigenspace: still eigenvectors (max |Hv - v| < 1e-1
   projector onto the eigenspace agrees to 1e-13: True;  its trace = 2.000000
 ```
 
-The rotated pair is a valid set of eigenvectors, and no phase convention can make it agree with the original, because a rotation mixes the magnitudes. The projector agrees, and its trace is the degeneracy, 2. In a degenerate problem, compare projectors.
+The rotated pair are valid eigenvectors, and no phase convention can make it agree with the original: a rotation mixes the magnitudes. The projector agrees, with trace 2, the degeneracy. In a degenerate problem, compare projectors.
 
 #### Exercises
 
-**Exercise 7.24.** You are writing a regression test for a function that returns the eigenvectors of a Hamiltonian. List three comparisons that are safe across library versions, and one that is not.
+**Exercise 7.24.** For a regression test of a function that returns the eigenvectors of a Hamiltonian, list three comparisons that are safe across library versions and one that is not.
 
 <details><summary>Answer</summary>
 
@@ -943,7 +945,7 @@ Safe: `|⟨u_n|v_n⟩| = 1` for non-degenerate levels; the projectors `|v_n⟩�
 
 <details><summary>Answer</summary>
 
-The largest component is `0.8i`, and multiplying by `|0.8i|/(0.8i) = −i` gives `(0, −0.6i, 0.8)`. The first component is zero, so it has no phase to fix, and the factor `|p|/p` would be `0/0`.
+The largest component is `0.8i`, and multiplying by `|0.8i|/(0.8i) = −i` gives `(0, −0.6i, 0.8)`. The first component is zero: it has no phase to fix, and `|p|/p` would be `0/0`.
 
 </details>
 

@@ -255,17 +255,21 @@ CHECK_CLOSE(80 * twist[80], 2 * math.pi**2 * VEV**2, 1e-3, "n E tends to 2 pi^2 
 example("12.12", "A tilted hat: pseudo-Goldstone bosons")
 eps = 0.1
 tilt = lambda p: qft.mexican_hat_potential(p, MU, LAM) - eps * p[..., -1]
-res = optimize.minimize(tilt, np.array([0.3, -0.2, 0.1, 1.0]), method="BFGS", options={"gtol": 1e-12})
+tilt_grad = lambda p: (-MU**2 + LAM * np.dot(p, p)) * p - eps * np.eye(4)[-1]
+# With the analytic gradient BFGS reaches |grad| < 1e-12; the softest curvature there is the
+# pion m^2 = eps/v = 0.035, so the vacuum is within 1e-12/0.035 ~ 3e-11 of the true minimum.
+res = optimize.minimize(tilt, np.array([0.3, -0.2, 0.1, 1.0]), jac=tilt_grad, method="BFGS", options={"gtol": 1e-12})
 v_t = res.x
+CHECK(np.max(np.abs(tilt_grad(v_t))) < 1e-12, "BFGS converged: |grad V| < 1e-12")
 roots = np.roots([LAM, 0.0, -MU**2, -eps])
 v_cubic = max(r.real for r in roots if abs(r.imag) < 1e-12)
 m2_t = np.linalg.eigvalsh(qft.hessian_fd(tilt, v_t))
 print(f"O(4), mu = {MU}, lambda = {LAM}, tilt -eps phi_4 with eps = {eps}")
-print(f"vacuum (0, 0, 0, {v_t[3]:.6f}) (first three below 1e-6: {bool(np.max(np.abs(v_t[:3])) < 1e-6)}); root of lambda v^3 - mu^2 v = eps: {v_cubic:.6f}")
+print(f"vacuum (0, 0, 0, {v_t[3]:.6f}) (first three below 1e-8: {bool(np.max(np.abs(v_t[:3])) < 1e-8)}); root of lambda v^3 - mu^2 v = eps: {v_cubic:.6f}")
 print(f"m^2: {m2_t[0]:.6f}, {m2_t[1]:.6f}, {m2_t[2]:.6f} (eps/v = {eps / v_cubic:.6f}); "
       f"{m2_t[3]:.6f} (3 lambda v^2 - mu^2 = {3 * LAM * v_cubic**2 - MU**2:.6f})")
 CHECK_CLOSE(v_t[3], v_cubic, 1e-7, "tilted vacuum on the phi_4 axis at the cubic root")
-CHECK(np.max(np.abs(v_t[:3])) < 1e-6, "tilt picks the direction")
+CHECK(np.max(np.abs(v_t[:3])) < 1e-8, "tilt picks the direction")
 for k in range(3):
     CHECK_CLOSE(m2_t[k], eps / v_cubic, 1e-6, "pseudo-Goldstone m^2 = eps/v")
 CHECK_CLOSE(m2_t[3], 3 * LAM * v_cubic**2 - MU**2, 1e-6, "radial mode m^2 = 3 lambda v^2 - mu^2")

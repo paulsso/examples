@@ -972,9 +972,9 @@ Every entry agrees to `10⁻⁹`. On the real axis there is no contour: where th
 
 Flip the sign of `ε` in Feynman's prescription. Now the pole at `+ω` is above the axis and the one at `−ω` below, and closing the contours gives the *anti-Feynman* function, `G(t) = −e^{iω̄′|t|}/(2ω̄′) = −G_F(t)*`, where `ω̄′ = √(ω² + i|ε|)` is the complex conjugate of the `ω′` of positive `ε`, and `G_F` is taken at `+|ε|`. It is minus the anti-time-ordered product: positive frequencies now run backward. The `iε` is the arrow; reversing it reverses time.
 
-A warning about the closed form. `mode_propagator(t, omega, eps, "feynman")` returns `e^{−iω′|t|}/(2ω′)` with `ω′ = √(ω² − iε)`, the principal square root. For `ε > 0` that root has `Im ω′ < 0` and the formula is the integral. For `ε < 0` the principal root has `Im ω′ > 0`, and the same formula grows like `e^{|Im ω′||t|}`. It no longer equals any contour integral. The general rule is to take the root of `ω′² = ω² − iε` whose imaginary part is negative; for `ε < 0` that is `−ω̄′`, and `e^{−iω′|t|}/(2ω′)` with this root is the anti-Feynman function.
+A warning about the closed form. The course's first version of `mode_propagator(t, omega, eps, "feynman")` returned `e^{−iω′|t|}/(2ω′)` with `ω′ = √(ω² − iε)`, the principal square root. For `ε > 0` that root has `Im ω′ < 0` and the formula is the integral. For `ε < 0` the principal root has `Im ω′ > 0`, and the same formula grows like `e^{|Im ω′||t|}`. It no longer equals any contour integral. The general rule is to take the root of `ω′² = ω² − iε` whose imaginary part is negative; for `ε < 0` that is `−ω̄′`, and `e^{−iω′|t|}/(2ω′)` with this root is the anti-Feynman function. The module's `qft.py` now applies this rule. The program keeps the first version as `first_version_mode_propagator`, so that the example can show what the principal root does.
 
-**Example 4.29** (The sign of ε picks the arrow of time). With `ε = −0.1`:
+**Example 4.29** (The sign of ε picks the arrow of time). With `ε = −0.1`; the last column is the first version of the closed form:
 
 ```text
 --- Example 4.29: The sign of eps picks the arrow of time
@@ -983,7 +983,7 @@ Feynman form with eps = -0.1, omega = 1: real-axis integral, -conj G_F(+0.1), mo
   t = -2.0:  +0.1681953 -0.4188412i   +0.1681953 -0.4188412i   -0.2552546 -0.4884719i
 ```
 
-The real-axis integral, which knows nothing about roots, gives the anti-Feynman value `−G_F(t)*`. The closed form evaluated blindly at `ε < 0` gives a different, growing function. So making `ε` negative in `mode_propagator`, as the notebook invites, shows the growing branch rather than the backward-running propagator; `mode_propagator_numeric` is the reliable guide.
+The real-axis integral, which knows nothing about roots, gives the anti-Feynman value `−G_F(t)*`. The first version's closed form, evaluated blindly at `ε < 0`, gives a different, growing function. So making `ε` negative in that version, as the notebook invites, showed the growing branch rather than the backward-running propagator; the module's `mode_propagator` now picks the `Im ω′ < 0` root and agrees with `mode_propagator_numeric` for both signs, as the program checks.
 
 #### Exercises
 
@@ -1007,7 +1007,7 @@ For `t > 0`, `⟨0|x(t)x(0)|0⟩* = ⟨0|x(0)x(t)|0⟩`, which is the anti-time-
 
 <details><summary>Answer</summary>
 
-The principal root is `ω̄′ = 1.0012461 + 0.0499378i`; the one with negative imaginary part is `w = −ω̄′`. Then `e^{−iw·2}/(2w) = −e^{2iω̄′}/(2ω̄′) = 0.1681953 − 0.4188412i`, as the program confirms. Choosing the sign by `Im w < 0` makes one formula correct for both signs of `ε`.
+The principal root is `ω̄′ = 1.0012461 + 0.0499378i`; the one with negative imaginary part is `w = −ω̄′`. Then `e^{−iw·2}/(2w) = −e^{2iω̄′}/(2ω̄′) = 0.1681953 − 0.4188412i`, as the program confirms. Choosing the sign by `Im w < 0` makes one formula correct for both signs of `ε`, which is what `qft.mode_propagator` does.
 
 </details>
 

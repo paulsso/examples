@@ -464,12 +464,14 @@ def chapter_4():
     p_all = course.survival_probability(h, psi0, np.concatenate([t, [0.05], tt]))   # one diagonalization
     p, p_short, pr = p_all[:t.size], p_all[t.size], p_all[t.size + 1:]
     fit = t >= 2
-    gamma_fit = -np.polyfit(t[fit], np.log(p[fit]), 1)[0]
+    slope_fit, intercept_fit = np.polyfit(t[fit], np.log(p[fit]), 1)
+    gamma_fit = -slope_fit
     c_edge = 2 * vc**2 / (delta**2 * ((n_lev - 1) / 2 + 0.5))     # finite-band renormalization
     gamma_band = gamma / (1 - c_edge)
     print(f"ladder: {n_lev} levels, spacing {delta}, V = {vc}: golden rule 2 pi V^2 rho = {gamma:.6f}, "
           f"fitted decay rate (t in [2, 20]) {gamma_fit:.6f} ({100 * (gamma_fit / gamma - 1):+.2f}%)")
-    print(f"  finite-band correction Gamma/(1 - 4V^2/(delta W)) = {gamma_band:.6f}")
+    print(f"  finite-band correction Gamma/(1 - 4V^2/(delta B)) = {gamma_band:.6f}; "
+          f"fit intercept ln Z^2 = {intercept_fit:.4f}, -2 ln(1 - 4V^2/(delta B)) = {-2 * math.log(1 - c_edge):.4f}")
     check_close("fitted rate vs golden rule (relative)", gamma_fit / gamma, 1.0, 0.01)
     check_close("fitted rate vs band-corrected golden rule (relative)", gamma_fit / gamma_band, 1.0, 2e-4)
     print(f"  t = 0.05: 1 - P = {1 - p_short:.6f}, quadratic N V^2 t^2 = {n_lev * vc**2 * 0.05**2:.6f}, "
@@ -924,8 +926,10 @@ def chapter_7():
     span = max(measured) - min(measured)
     print(f"  measured half-lives span {span:.1f} decades; model - measured within "
           f"{min(gaps):+.2f} .. {max(gaps):+.2f}")
-    check("one Gamow factor spans 21 decades of half-life to within 1.2 decades",
-          span > 21 and max(abs(g) for g in gaps) < 1.2)
+    others = [abs(g) for (nm, *_), g in zip(emitters, gaps) if nm != "Po-210"]
+    print(f"  without Po-210 (N = 126): |model - measured| <= {max(others):.2f}")
+    check("one Gamow factor spans 21 decades of half-life: five within 0.5 decade, Po-210 within 1.7",
+          span > 21 and max(others) < 0.5 and abs(gaps[3]) < 1.7)
 
     exercise_answers()
     # 1. where WKB fails near a linear turning point (hbar = m = F = 1)

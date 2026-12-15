@@ -517,7 +517,7 @@ sz_exp = [aqm.expectation(jz, wz[:, k]).real for k in range(3)]
 print("  eigenvectors (m = 1, 0, -1) and <S_z>:")
 for k in range(3):
     v = wz[:, k] * np.sign(np.real(wz[np.argmax(np.abs(wz[:, k])), k]))
-    print(f"    E = {ez[k]:.6f}: {fmt_list(np.real(v))}  <S_z> = {sz_exp[k] + 0.0:+.6f}")
+    print(f"    E = {ez[k]:.6f}: {fmt_list(np.real(v))}  <S_z> = {round(sz_exp[k] + 0.0, 6) + 0.0:+.6f}")
 CHECK(max(abs(s) for s in sz_exp) < 1e-14, "every level has <S_z> = 0 (quenched)")
 CHECK_CLOSE(abs(wz[0, 1]), 1 / R2, 1e-12, "D - E level is (|1> - |-1>)/sqrt2")
 ez0 = np.linalg.eigvalsh(d_ * jz @ jz)

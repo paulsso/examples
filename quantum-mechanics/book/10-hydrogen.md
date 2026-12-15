@@ -439,7 +439,7 @@ Oscillator level `N = 2n_r + l` holds `l = N, N − 2, …` (one parity only), `
 
 </details>
 
-**Exercise 10.14.** The notebook suggests the screened (Yukawa) potential `−e^{−r/3}/r`. Run `radial_levels_log` for `l = 0` and `l = 1`. How many bound states are there? And with screening length 3.5?
+**Exercise 10.14.** Take the screened (Yukawa) potential `−e^{−r/3}/r` and run `radial_levels_log` for `l = 0` and `l = 1`. How many bound states are there? And with screening length 3.5? (The notebook's "Try this" uses screening length 10, which binds the `n = 2` and `n = 3` shells and shows them split.)
 
 <details><summary>Answer</summary>
 

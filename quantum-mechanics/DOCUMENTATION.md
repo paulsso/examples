@@ -167,7 +167,9 @@ numbers for `np.fft`. Returns `(x, dx, k)`. The worked example uses
 
 The normalized Gaussian `(2πσ₀²)^{−1/4} exp(−(x − x₀)²/(4σ₀²) + ik₀x)`.
 `σ₀` is the standard deviation of `|ψ|²`, and `k₀` the mean wave number
-(1/length). A real packet (`k0=0`) has `⟨p⟩ = 0` and carries no current.
+(1/length). A real packet (`k0=0`) has `⟨p⟩ = 0` and carries no current
+at `t = 0`; once evolved it acquires a chirp and a current odd in `x`,
+outward on both sides (max `|j| = 0.0417` at `t = 5`), with zero total.
 
 ### `free_gaussian_exact(x, t, sigma0, k0=0.0, x0=0.0, mass=1.0, hbar=1.0)`
 
@@ -383,14 +385,15 @@ neglected tail is below `10⁻³⁰`, and `⟨n⟩ = Var n = 4`.
 
 The coherent state in position space, the ground state displaced to
 `(x₀, p₀) = √2(Re α, Im α)`. Under the oscillator `|α⟩ → |αe^{−it}⟩`, so
-`⟨x⟩(t) = √2α cos t` and `Δx·Δp = ½` at all times. On the `h = 0.05` grid,
+`⟨x⟩(t) = √2|α| cos(t − arg α)` (`√2α cos t` for real `α`) and
+`Δx·Δp = ½` at all times. On the `h = 0.05` grid,
 evolved with the core's `evolve`, the packet arrives at −2.828387 after
 `t = π` (exact `−2√2`), with its width intact.
 
 ### `fd_oscillator_levels(n_points, length, k=4)`
 
 The lowest `k` eigenvalues of the finite-difference `H = p²/2 + x²/2` on
-`[−L/2, L/2]`. Returns `(energies, h)`. On `[−10, 10]`:
+`[−L/2, L/2]`, solved in tridiagonal form. Returns `(energies, h)`. On `[−10, 10]`:
 `E₀ = 0.49968730` at `h = 0.1` and 0.49992186 at `h = 0.05`. The errors fall
 by 4.00–4.01 when `h` halves, and follow `−h²(2n² + 2n + 1)/32` to within
 0.3%.
@@ -440,7 +443,11 @@ the `sinh²` form below the top, the `sin²` form above it, and
 `(R, T)` for any piecewise-constant potential: `edges` are the `M`
 interfaces and `potentials` the `M + 1` region values. It starts from an
 outgoing wave on the right and matches `ψ` and `ψ′` leftwards, `O(M)` work.
-The energy must differ from every `V_j`. Nothing in the algorithm enforces
+Each region's waves are referred to its own left edge, so only layer
+widths enter the exponentials: the barrier `[800, 801]` at `E = 0.5` gives
+the same `T = 0.419974` as `[0, 1]` (the first version used absolute
+positions and overflowed to `nan` there). The energy must differ from
+every `V_j`. Nothing in the algorithm enforces
 `R + T = 1`, which makes that a test: an 11-layer random stack (seed 1) at
 `E = 0.8` gives `R = 0.134389`, `T = 0.865611`. It agrees with
 `barrier_transmission` to `10⁻¹²`. A 6000-step staircase of
@@ -515,10 +522,12 @@ vectorized. For `±ε/2` and `V = 0.3` the minimum gap is 0.6 = `2|V|` at
 ### `fix_eigenvector_gauge(vectors)`
 
 Multiplies each column by the phase that makes its largest component real
-and positive. After this, `eigh` and `eig` eigenvectors of the same matrix
-agree column by column to `10⁻¹²`; before it, only gauge-invariant
-quantities (`|⟨u|v⟩|`, projectors) do. It does not help inside a
-degenerate eigenspace.
+and positive; a tie, to `10⁻⁹` of the column's largest magnitude whatever
+its norm, goes to the earlier component. After this, `eigh` and `eig`
+eigenvectors of the same matrix agree column by column to `10⁻¹²`; before
+it, only gauge-invariant quantities (`|⟨u|v⟩|`, projectors) do. It does
+not help inside a degenerate eigenspace, and any gauge rule can flip when
+two components are nearly equal in size.
 
 Theory: [THEORY.md, Chapter 7](THEORY.md#chapter-7--dirac-notation-and-two-level-systems).
 
@@ -638,8 +647,9 @@ The barrier `l(l + 1)ħ²/(2mr²)` of the radial equation; vectorized over
 ### `radial_levels_uniform(potential, l, r_max, n, k=5, mass=1.0, hbar=1.0)`
 
 The lowest `k` levels of `−ħ²u″/(2m) + [V + l(l + 1)ħ²/(2mr²)]u = Eu` with
-`u(0) = u(r_max) = 0`, on `n` uniform interior points, with the core's
-`fd_hamiltonian` solved by `eigh_tridiagonal`. `potential` is a callable.
+`u(0) = u(r_max) = 0`, on `n` uniform interior points, with the
+three-point stencil of the core's `fd_hamiltonian` in tridiagonal form
+(`_fd_lowest_levels`, `eigh_tridiagonal`). `potential` is a callable.
 Returns `(energies, eigenvectors, r, h)`. For the 3D oscillator
 (`r_max = 10`, `n = 1500`) it gives 1.499993, 3.499965, 5.499915 for
 `l = 0`, against `2n_r + l + 3/2`. On the Coulomb problem it shows the cusp
@@ -822,7 +832,8 @@ The self-consistent Hartree energy of a two-electron atom in hartree, which
 for the 1s² ground state is the Hartree–Fock energy. Each electron moves in
 `−Z/r` plus the Hartree potential of the other; `E = 2ε − J`. Returns
 `(E_total, ε, iterations)`. The grid error is `O(dx²)`: Richardson's
-extrapolation from 4,000 and 8,000 points gives −2.8616800 hartree, with
+extrapolation from 4,000 and 8,000 intervals (`n = 3999` and `7999`
+points) gives −2.8616800 hartree, with
 `ε_1s = −0.91796`. That is the Clementi–Roetti limit to `10⁻⁸`. The exact
 nonrelativistic −2.903724 hartree lies 0.04204 hartree (1.144 eV) lower:
 the correlation energy.
@@ -924,7 +935,8 @@ these, has `|S| ≤ 2`.
 
 Bob's reduced density matrix when Alice measures along `θ` and does not
 report the result, `Σ_± Tr_A[(P_± ⊗ 1)ρ(P_± ⊗ 1)]`. Returns
-`(ρ_B, [p₊, p₋], [ρ_B|₊, ρ_B|₋])`. For the singlet, `p± = 0.5`, Bob's
+`(ρ_B, [p₊, p₋], [ρ_B|₊, ρ_B|₋])`; an outcome of probability 0 gets the
+zero matrix as its conditional state. For the singlet, `p± = 0.5`, Bob's
 conditional `⟨σ_z⟩` is `∓cos θ`, and `ρ_B = 𝟙/2` to `10⁻¹⁴` for every
 `θ`: no signaling.
 

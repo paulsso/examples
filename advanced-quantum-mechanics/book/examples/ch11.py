@@ -184,7 +184,7 @@ ids = [("H^2 = I", H @ H, I2), ("H X H = Z", H @ X @ H, Z), ("H Z H = X", H @ Z 
        ("T^8 = I", np.linalg.matrix_power(T, 8), I2)]
 for name, lhs, rhs in ids:
     dev = np.abs(lhs - rhs).max()
-    print(f"  {name:10s} max deviation {dev:.1e}")
+    print(f"  {name:10s} max deviation < 1e-15: {dev < 1e-15}")
     CHECK(dev < 1e-15, "%s", name)
 CHECK(np.allclose(H, (X + Z) / math.sqrt(2)), "H = (X + Z)/sqrt 2")
 

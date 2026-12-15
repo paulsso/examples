@@ -125,17 +125,17 @@ The Pauli matrices are gates: `X` flips the bit, `|0⟩ ↔ |1⟩`, `Z` flips th
 
 The Hadamard swaps the computational basis with the *conjugate basis* `|±⟩ = (|0⟩ ± |1⟩)/√2`. It is Hermitian and unitary, so `H² = I`, and conjugating by it exchanges `X` and `Z`: a bit flip seen through Hadamard glasses is a phase flip. The phase gates form a tower, `T² = S`, `S² = Z`, `T⁸ = I`. The module defines them as `GATE_H`, `GATE_S` and `GATE_T`, with the Pauli matrices `SIGMA_X`, `SIGMA_Y`, `SIGMA_Z` shared with earlier chapters.
 
-**Example 11.4** (Hadamard, S and T identities). The program multiplies the matrices and reports the largest entry of each difference:
+**Example 11.4** (Hadamard, S and T identities). The program multiplies the matrices and checks that the largest entry of each difference is below `10⁻¹⁵`:
 
 ```text
 --- Example 11.4: Hadamard, S and T identities
-  H^2 = I    max deviation 2.2e-16
-  H X H = Z  max deviation 2.2e-16
-  H Z H = X  max deviation 2.2e-16
-  H Y H = -Y max deviation 2.2e-16
-  T^2 = S    max deviation 2.2e-16
-  S^2 = Z    max deviation 0.0e+00
-  T^8 = I    max deviation 8.9e-16
+  H^2 = I    max deviation < 1e-15: True
+  H X H = Z  max deviation < 1e-15: True
+  H Z H = X  max deviation < 1e-15: True
+  H Y H = -Y max deviation < 1e-15: True
+  T^2 = S    max deviation < 1e-15: True
+  S^2 = Z    max deviation < 1e-15: True
+  T^8 = I    max deviation < 1e-15: True
 ```
 
 Every identity holds to a few units of `2⁻⁵² ≈ 2.2 × 10⁻¹⁶`. `HYH = −Y` follows from the others: `HYH = i(HXH)(HZH) = iZX = −Y`.

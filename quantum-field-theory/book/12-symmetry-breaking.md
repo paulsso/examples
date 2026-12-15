@@ -396,7 +396,7 @@ proportional to the symmetry breaking: the tree-level form of the Gell-Mann–Oa
 ```text
 --- Example 12.12: A tilted hat: pseudo-Goldstone bosons
 O(4), mu = 2.0, lambda = 0.5, tilt -eps phi_4 with eps = 0.1
-vacuum (0, 0, 0, 2.840845) (first three below 1e-6: True); root of lambda v^3 - mu^2 v = eps: 2.840845
+vacuum (0, 0, 0, 2.840845) (first three below 1e-8: True); root of lambda v^3 - mu^2 v = eps: 2.840845
 m^2: 0.035201, 0.035201, 0.035201 (eps/v = 0.035201); 8.105602 (3 lambda v^2 - mu^2 = 8.105602)
 ```
 

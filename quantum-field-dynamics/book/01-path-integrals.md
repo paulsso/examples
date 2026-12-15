@@ -294,7 +294,7 @@ The determinant by cofactors is `2(1.5 − 0.09) − 0.5(0.5) = 2.57`, the produ
 
 A quadratic form `xᵀBx` with a non-symmetric `B` is the same function as `xᵀSx` with the symmetric part `S = (B + Bᵀ)/2`, because the antisymmetric part `(B − Bᵀ)/2` gives `Σ_ij x_i x_j (b_ij − b_ji)/2 = 0`: each term cancels against its transpose. Ordinary numbers commute, so `x_i x_j = x_j x_i`, and an antisymmetric matrix is invisible to them. This technicality becomes the first visible difference between bosons and fermions in [§1.4.2](#142-determinants-propagators-and-pfaffians), where the variables anticommute and the antisymmetric part is no longer invisible.
 
-**Example 1.8** (Only the symmetric part of A counts). For the non-symmetric `B = [[2, 1], [0, 1.5]]` the grid sum is compared with the closed form for its symmetric part:
+**Example 1.8** (Only the symmetric part of A counts). For the non-symmetric `B = [[2, 1], [0, 1.5]]` the program runs the course's first version of the grid sum, which accepted any matrix (`first_version_gaussian_integral_grid` in `ch01.py`, copied verbatim), and compares it with the closed form for the symmetric part:
 
 ```text
 --- Example 1.8: Only the symmetric part of A counts
@@ -304,7 +304,7 @@ B = [[2, 1], [0, 1.5]] (not symmetric), J = (0.3, -0.2)
   det B = 3.0000, det (B + B^T)/2 = 2.7500
 ```
 
-The integral is `(2π)(det S)^{−1/2}e^{…}` with `det S = 2.75`, not `det B = 3`. A formula written with `det B` would be off by a factor `√(2.75/3) = 0.957`, about 4%. The module's `gaussian_integral_closed` refuses a non-symmetric matrix for this reason, with a `ValueError`; the grid sum accepts any matrix and silently symmetrizes it.
+The integral is `(2π)(det S)^{−1/2}e^{…}` with `det S = 2.75`, not `det B = 3`. A formula written with `det B` would be off by a factor `√(2.75/3) = 0.957`, about 4%. The module's `gaussian_integral_closed` refuses a non-symmetric matrix for this reason, with a `ValueError`. Its first version of the grid sum accepted any matrix and silently symmetrized it; `qfd.py` now has the fix, and `gaussian_integral_grid` raises the same `ValueError`, which the program checks.
 
 #### Exercises
 

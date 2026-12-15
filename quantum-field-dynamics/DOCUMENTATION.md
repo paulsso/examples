@@ -80,7 +80,10 @@ to the trapezoid rule here, since the endpoints are negligible) on a
 tensor-product grid of `points` nodes per axis on
 [−half_width, half_width]^N (fine for N ≤ 3).
 Returns `(Z, mean, second)` with `mean[i] = ⟨x_i⟩` and
-`second[i, j] = ⟨x_i x_j⟩` under the normalized weight. On the 61³ grid it
+`second[i, j] = ⟨x_i x_j⟩` under the normalized weight. A must be
+symmetric (`ValueError` otherwise, like `gaussian_integral_closed`):
+xᵀAx sees only (A + Aᵀ)/2, so a non-symmetric A would silently be
+integrated as its symmetric part. On the 61³ grid it
 reproduces 12.21475627, ⟨x⟩ = A⁻¹J and the covariance A⁻¹ to 10⁻¹⁰.
 
 ### `gaussian_moment_grid(a_matrix, powers, half_width=10.0, points=61)`
@@ -661,7 +664,12 @@ Tr(λᵃλᵇ) = 2δᵃᵇ.
 The fundamental generators of SU(N), shape (N² − 1, N, N): the
 generalized Gell-Mann matrices divided by 2, Tr(TᵃTᵇ) = ½δᵃᵇ (σ/2 for
 N = 2). Order: for each pair j < k the symmetric then the antisymmetric
-matrix, then the N − 1 diagonal ones.
+matrix, then the N − 1 diagonal ones. This is not the standard Gell-Mann
+order: `sun_generators(3)` is `gell_mann_matrices()/2` permuted as
+(λ¹, λ², λ⁴, λ⁵, λ⁶, λ⁷, λ³, λ⁸)/2, so traces, Casimirs and Σ(f^{abc})²
+agree but individual f^{abc} entries carry different labels. For the
+textbook f¹²³ = 1, f⁴⁵⁸ = √3/2 feed `gell_mann_matrices()/2` to
+`structure_constants`.
 
 ### `structure_constants(generators)`
 
@@ -770,7 +778,8 @@ above the top mass.
 
 α_s(Q) by integrating the `loops`-loop β function (1 … 4) in ln μ² with
 DOP853, changing n_f at the thresholds with α_s continuous there (exact at
-one loop; the neglected higher-loop matching steps are about 0.08% at m_b
+one loop; the neglected matching step at three loops and beyond, of
+relative size (11/72)(α_s/π)² at μ = m_q(m_q), is about 0.08% at m_b
 and 0.2% at m_c).
 Scalar or array Q in GeV. From α_s(M_Z) = 0.118:
 
@@ -786,10 +795,13 @@ more than 10% low.
 
 ### `qed_inverse_alpha_leptonic(q)`
 
-One-loop 1/α(Q) with only the three charged leptons running from the
-on-shell α(0): 1/α − (2/3π)Σ_ℓ ln(Q/m_ℓ) above each lepton mass. It falls
-from 137.036 to 132.200 at M_Z, with slope −2/π per unit ln Q, against
-QCD's +23/(6π) for 1/α_s with five flavours. Vectorized.
+Leading-logarithmic one-loop 1/α(Q) with only the three charged leptons
+running from the on-shell α(0): 1/α − (2/3π)Σ_ℓ ln(Q/m_ℓ) above each
+lepton mass. It falls from 137.036 to 132.200 at M_Z, with slope −2/π per
+unit ln Q, against QCD's +23/(6π) for 1/α_s with five flavours. The full
+one-loop lepton loops, with their non-logarithmic terms, give 132.73; the
+hadronic vacuum polarization (not computable perturbatively; taken from
+data) supplies the remaining ≈ 3.8 down to the measured 128.9. Vectorized.
 
 Theory: [THEORY.md, Chapter 10](THEORY.md#chapter-10--asymptotic-freedom-and-running-in-qcd).
 
@@ -815,8 +827,10 @@ PrimEx-II width 7.80 eV (± 0.12 eV).
 ### `pi0_two_photon_width(n_c=3, f_pi=F_PI_MEV, m_pi=M_PI0_MEV, alpha=ALPHA)`
 
 Γ(π⁰ → γγ) = (α²m_π³/64π³f_π²)[n_c(Q_u² − Q_d²)]² in eV, with
-n_c(Q_u² − Q_d²) = n_c/3. N_c = 3 gives 7.7796 eV, inside the measurement;
-N_c = 1 gives 0.8644 eV, excluded by the factor 9. With f_π = 130.2/√2 MeV:
+n_c(Q_u² − Q_d²) = n_c/3 for the current ūγγ⁵u − d̄γγ⁵d (n_c/6 with τ³/2;
+same rate). N_c = 3 gives 7.7796 eV, inside the measurement;
+N_c = 1 gives 0.8644 eV, excluded by the factor 9, with the measured quark
+charges 2/3 and −1/3 held fixed. With f_π = 130.2/√2 MeV:
 7.7855 eV. Vectorized in n_c.
 
 ### `SM_GENERATION`
@@ -831,7 +845,10 @@ The gauge-anomaly coefficients in exact `Fraction`s: `'U1^3'` (ΣY³),
 `'grav^2 U1'` (ΣY), `'SU3^2 U1'`, `'SU2^2 U1'`, `'SU3^3'`, and
 `'SU2 Witten'`, the number of doublets. For one generation every sum
 vanishes and there are 4 doublets. Quarks give ΣY³ = −3/4 and leptons +3/4.
-For other N_c, ΣY³ = (3 − N_c)/4 and SU(2)²U(1) = (N_c − 3)/6. A
+For other N_c with the measured hypercharges, ΣY³ = (3 − N_c)/4 and
+SU(2)²U(1) = (N_c − 3)/6; with hypercharges re-chosen for each N_c every
+perturbative sum can vanish, and only the Witten count (N_c + 1 doublets,
+so N_c odd) still constrains N_c. A
 right-handed neutrino (Y = 0) changes nothing.
 
 ### `double_well_parameters(action)`
@@ -929,7 +946,10 @@ per chain. With L = 8, 3000 sweeps, seed 7: ⟨cos θ_p⟩ = 0.44615 ± 0.00200,
 0.69759 ± 0.00156, 0.86453 ± 0.00079 at β = 1, 2, 4 (binned errors), all
 within 1.3 binned standard errors of the exact values (β = 1 and 2 within
 0.2). τ_int of Q² grows from 0.8 to 33.3
-sweeps between β = 1 and 4, while the plaquette's stays below 2.
+sweeps between β = 1 and 4, while the plaquette's stays below 2. At β = 4
+this run under-samples topology: Q changes only 53 times and ⟨Q²⟩ = 0.221
+against the exact 0.482, although the plaquette passes; 15,000 sweeps
+(same seed) give ⟨Q²⟩ = 0.476 ± 0.042 and τ_int(Q²) = 34.9.
 
 ### `ising_exact_enumeration(L, T)`
 
@@ -955,7 +975,9 @@ In sweeps. 1.201 for the 4×4 Ising energy at T_c.
 The standard error of the mean from blocks of 2^k samples,
 k = 0 … levels − 1 (k = 0 is the naive error). Blocks never straddle
 chains. The error rises with k and plateaus at ≈ σ√(2τ_int/N): for the
-Ising run, binned/naive = 1.512 against √(2τ_int) = 1.550.
+Ising run, binned/naive = 1.512 against √(2τ_int) = 1.550. By default
+`levels = ⌊log₂ n⌋ − 5`, so the blocking stops while 64–128 blocks per
+chain remain (fewer would make the estimate itself too noisy).
 
 ### `phi4_lattice_action(phi, m2, lam)`
 

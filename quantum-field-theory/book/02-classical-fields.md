@@ -185,7 +185,7 @@ rule:
 --- Example 2.2: The first variation vanishes on solutions
 phi = cos(omega t - k x), k = 1.5, omega = sqrt(k^2 + M^2); Lagrangian mass m = 1
     M     dS (gradient form)     (M^2 - m^2) * int eta phi
-  1.0     -0.0000000000          +0.0000000000
+  1.0     +0.0000000000          +0.0000000000
   1.2     +0.2701543819          +0.2701543819
 ```
 

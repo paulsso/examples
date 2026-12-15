@@ -79,7 +79,9 @@ and `{(√3|0⟩ ± |1⟩)/2}` with weights ½ each both give `diag(3/4, 1/4)`.
 
 ### `is_density_matrix(rho, tol=1e-12)`
 
-True if `ρ` is Hermitian, has unit trace and no eigenvalue below `−tol`.
+True if `ρ` is Hermitian (`|ρ − ρ†| ≤ tol` elementwise, an absolute
+tolerance with no relative part), has unit trace and no eigenvalue below
+`−tol`.
 
 ### `purity(rho)`
 
@@ -438,7 +440,9 @@ vectorized.
 ### `berry_phase_cone(theta, n_points, j=0.5)`
 
 The discrete Berry phase of the spin-`j` coherent state carried around the
-cone of half-angle `θ`. Its limit is `−jΩ`, `Ω = 2π(1 − cos θ)`. For
+cone of half-angle `θ`. Its limit is `−jΩ`, `Ω = 2π(1 − cos θ)`, modulo
+2π: the value is returned in `(−π, π]`, so spin 1 on the equator gives 0
+and spin 3/2 at `θ = π/3` gives `+π/2`. For
 spin ½ at `θ = π/3` it is −1.57055973 with 128 points, against `−π/2`, and
 the error falls as `1/N²` (ratio 4.002 from 64 to 128 points).
 
@@ -493,6 +497,9 @@ potential, from Numerov integration of the radial equation for all `l` at
 once, matched to Riccati–Bessel functions at two radii near `r_max`.
 `potential` is a vectorized function of `r`. For a square well with
 `K₀R = 1` at `kR = 1` it gives `δ₀ = 0.3511300` and `δ₁ = 0.0218660`.
+Numerov is fourth order in the step for a smooth potential; across a
+step (the square well) it is only second order, still `~10⁻⁷` at
+`h = 0.002`.
 
 ### `hard_sphere_phase_shifts(ka, l_max)`
 
@@ -615,9 +622,10 @@ For U-238 (`Z = 2, 90`, `Q = 4.270 MeV`) it is 87.975343.
 
 Gamow's model of `log₁₀(t½/s)`: an alpha particle hits the barrier `v/(2R)`
 times a second and tunnels with probability `e^{−2G}`, with
-`R = r₀(A_d^{1/3} + 4^{1/3})` fm. For six emitters from Th-232 to Po-214,
-whose measured half-lives span 21 decades, it is within 1.2 decades of
-experiment.
+`R = r₀(A_d^{1/3} + 4^{1/3})` fm, so `log₁₀ t½ = [ln(ln 2) − ln(v/2R) + 2G]/ln 10`.
+For six emitters from Th-232 to Po-214, whose measured half-lives span
+21 decades, it is within half a decade of experiment for five; Po-210
+(`N = 126`, a closed shell) lives 1.6 decades longer than predicted.
 
 Theory: [THEORY.md, Chapter 7](THEORY.md#chapter-7--the-wkb-approximation-and-semiclassical-physics).
 
@@ -679,7 +687,11 @@ on the uniform grid `x`, so that `Tr Tᴺ ≈ Tr e^{−NΔτH/ħ}`.
 The eigenvalues of the transfer matrix in descending order, and the
 energies `E_n = −(ħ/Δτ) ln λ_n`. For the oscillator `E₀(Δτ)` equals
 `arccosh(1 + Δτ²/2)/(2Δτ)`: 0.4997919007 at `Δτ = 0.1` and 0.49493 at
-`Δτ = 0.5` (Exercise 5).
+`Δτ = 0.5` (Exercise 5). The grid must resolve the kinetic Gaussian of
+width `√(ħΔτ/m)` (rule of thumb `h ≲ √(ħΔτ/m)/2`); the function raises
+`ValueError` when `√(ħΔτ/m)` is below the spacing `h`, where the
+rectangle rule fails and `−(ħ/Δτ) ln λ` turns its error into `O(1)`
+energies (`Δτ = 0.001` on the default grid would give `E₀ = −1.27`).
 
 ### `transfer_matrix_partition_function(potential, beta, n_slices, length=16.0, n_points=301, mass=1.0, hbar=1.0)`
 
@@ -755,7 +767,11 @@ level moves by 2.7992 GHz in 0.1 T (Exercise 3).
 ### `hydrogen_z_matrix_element(n1, l1, n2, l2, Z=1)`
 
 `⟨n₁ l₁ 0|z|n₂ l₂ 0⟩` in `a₀`, for `l₂ = l₁ ± 1`. `⟨2s|z|2p₀⟩ = −3`, which
-splits `n = 2` by `±3eℰa₀`, 3.8386 GHz each way at `10⁵ V/m` (Exercise 5).
+splits the degenerate `2s`, `2p₀` pair by `±3eℰa₀`, 3.8386 GHz each way at
+`10⁵ V/m`. With the Lamb shift and fine structure included, the
+`2s₁/₂`–`2p₁/₂` pair splits as `±√3 eℰa₀` between `2.76 × 10⁴` and
+`2.85 × 10⁵ V/m`, and the full `±3eℰa₀` returns only above the 10.95 GHz
+fine structure (Exercise 5).
 
 ### `polarizability_1s_pseudospectrum(n_grid=2000, r_max=30.0)`
 
@@ -1021,8 +1037,11 @@ function returns `R = 1`, `T = 0`, the limit from either side.
 ### `dirac_landau_levels(m, qb, n_fock=80)`
 
 The positive levels of `α_xπ_x + α_yπ_y + βm` in a uniform field, on a
-Fock space truncated to `n_fock` levels (states touching the top are
-dropped). They are `√(m² + 2n qB)`, `n = 0` once and every other `n` twice:
+Fock space truncated to `n_fock` levels. Eigenvectors with most of their
+weight on the top Fock level are dropped: the one truncation artefact at
+`E = m`, and with it one of the two exact eigenvectors of the highest
+level `n = n_fock − 1`, which therefore appears once. The kept levels are
+exact, `√(m² + 2n qB)`, `n = 0` once and every other `n` twice:
 for `m = 1`, `qB = 0.1`, 1.00000000, 1.09544512 (twice), 1.18321596
 (twice), …
 

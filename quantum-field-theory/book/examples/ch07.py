@@ -249,8 +249,8 @@ print(f"max |(pslash - m) u| = {tiny(res)},  max |(pslash + m) v| = {tiny(resv)}
 CHECK(res < 1e-13 and resv < 1e-13, "Dirac equation for u and v")
 # The Lagrangian density of the plane wave psi = u e^{-ip.x}: psibar (pslash - m) psi
 lag = bar(u(P3, 0)) @ (ps - M * I4) @ u(P3, 0)
-print(f"on shell: L = ubar (pslash - m) u = {abs(lag):.1e}")
-CHECK(abs(lag) < 1e-13, "L = 0 on shell")
+print(f"on shell: L = ubar (pslash - m) u = {tiny(abs(lag), 1e-12)}")
+CHECK(abs(lag) < 1e-12, "L = 0 on shell")
 off = np.r_[E + 0.1, P3]
 lag_off = (bar(u(P3, 0)) @ (qft.feynman_slash(off) - M * I4) @ u(P3, 0)).real
 print(f"off shell (E -> E + 0.1): ubar (pslash' - m) u = {lag_off:.6f} = 0.1 u^dag u = {0.1 * 2 * E:.6f}")

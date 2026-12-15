@@ -446,11 +446,13 @@ def chapter_5():
     errors = np.abs(sums - z)
     check("error falls from N = 1 to 15, then grows past N = 25",
           errors[15] < errors[10] < errors[5] < errors[1] and errors[30] > errors[25] > errors[20] > errors[15])
-    n_star, smallest, _ = course.phi4_optimal_truncation(lam)
+    n_star, smallest, s_before = course.phi4_optimal_truncation(lam)
     best = int(np.argmin(errors))
     estimate = math.exp(-n_star) / math.sqrt(math.pi * n_star)
     print(f"  smallest term at n* = {n_star}: {smallest:.3e}; large-order estimate e^(-3/(2 lam))/sqrt(pi n*) = {estimate:.3e}")
-    print(f"  best partial sum N = {best}: error {errors[best]:.2e}")
+    print(f"  phi4_optimal_truncation returns S_(n*-1) = S_{n_star - 1}: error {abs(s_before - z):.2e};"
+          f"  best partial sum N = {best}: error {errors[best]:.2e}")
+    check("S_(n*-1) is the partial sum before the smallest term", abs(s_before - sums[n_star - 1]) < 1e-15)
     check(f"n* = 3/(2 lam) = {round(3 / (2 * lam))}", n_star == round(3 / (2 * lam)))
     check_close("smallest term / large-order estimate", smallest / estimate, 1.0, 0.02)
     check("optimal-truncation error is below the smallest term", errors[best] < smallest)
@@ -1092,7 +1094,9 @@ def chapter_11():
     beta_eik = alpha / (4 * np.pi**2) * 2 * np.pi * ang
     check_close("ex 4: (2 alpha/pi)(ln(s/m_e^2) - 1) vs angular integral of the eikonal factor", r8(beta), r8(beta_eik), 1e-7)
     frac = beta * np.log(10.0)
-    print(f"  4. fraction with 1% < omega/E < 10%: beta ln 10 = {frac:.3f}   (arithmetic, not a check)")
+    resummed = 0.1**beta - 0.01**beta                       # all-orders soft resummation, beta x^(beta-1) dx
+    print(f"  4. fraction with 1% < omega/E < 10%: beta ln 10 = {frac:.3f} at first order; "
+          f"resummed 0.1^beta - 0.01^beta = {resummed:.3f}   (arithmetic, not a check)")
 
 def chapter_12():
     from scipy import constants as sc

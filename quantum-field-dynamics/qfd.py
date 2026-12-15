@@ -150,10 +150,16 @@ def gaussian_integral_grid(a_matrix, source=None, half_width=10.0, points=61):
     node, equivalent to the trapezoid rule here, since the endpoints are
     negligible) on a tensor-product grid of `points` nodes per axis on
     [−half_width, half_width]^N (dimensionless; fine for N ≤ 3). Returns (Z, mean, second) where
-    mean[i] = ⟨x_i⟩ and second[i, j] = ⟨x_i x_j⟩ under the normalized weight."""
+    mean[i] = ⟨x_i⟩ and second[i, j] = ⟨x_i x_j⟩ under the normalized weight.
+    A must be symmetric (ValueError otherwise, as in gaussian_integral_closed):
+    xᵀAx sees only the symmetric part of A, so a non-symmetric A would be
+    silently replaced by (A + Aᵀ)/2, and det A would not be the determinant
+    of the kernel actually integrated."""
     a = np.asarray(a_matrix, dtype=float)
     n = a.shape[0]
     j = np.zeros(n) if source is None else np.asarray(source, dtype=float)
+    if not np.allclose(a, a.T):
+        raise ValueError("A must be symmetric: x^T A x sees only (A + A^T)/2")
     axis = np.linspace(-half_width, half_width, points)
     h = axis[1] - axis[0]
     xs = np.stack(np.meshgrid(*([axis] * n), indexing="ij"), axis=-1).reshape(-1, n)
@@ -1033,7 +1039,11 @@ def double_well_one_loop_action_0d(phi, n):
 
 def gell_mann_matrices():
     """The eight Gell-Mann matrices λ¹…λ⁸ of SU(3), shape (8, 3, 3), in the
-    standard order, normalized Tr(λᵃλᵇ) = 2δᵃᵇ. Dimensionless."""
+    standard order (λ¹, λ², λ³ Pauli in the (1, 2) block; λ⁴, λ⁵ in the (1, 3)
+    block; λ⁶, λ⁷ in the (2, 3) block; λ⁸ diagonal), normalized
+    Tr(λᵃλᵇ) = 2δᵃᵇ. Note: sun_generators(3) spans the same algebra as
+    gell_mann_matrices()/2 but orders the generators differently, so the
+    individual f^{abc} labels differ between the two. Dimensionless."""
     lam = np.zeros((8, 3, 3), dtype=complex)
     lam[0][0, 1] = lam[0][1, 0] = 1
     lam[1][0, 1], lam[1][1, 0] = -1j, 1j
@@ -1050,8 +1060,13 @@ def sun_generators(n):
     """Generators Tᵃ (a = 1…N²−1) of the fundamental representation of SU(N),
     shape (N²−1, N, N): the generalized Gell-Mann matrices divided by 2, so
     Tr(TᵃTᵇ) = ½δᵃᵇ. For N = 2 they are σ/2. Order: for each pair j < k the
-    symmetric then the antisymmetric matrix, then the N−1 diagonal ones.
-    Dimensionless."""
+    symmetric then the antisymmetric matrix (pairs in the order (1,2), (1,3),
+    …, (2,3), …), then the N−1 diagonal ones. This is NOT the standard
+    Gell-Mann order for N = 3: sun_generators(3) is gell_mann_matrices()/2
+    permuted as (λ¹, λ², λ⁴, λ⁵, λ⁶, λ⁷, λ³, λ⁸)/2, so traces, Casimirs and the
+    norm of f^{abc} agree but individual f^{abc} entries are labelled
+    differently. Use gell_mann_matrices()/2 for the textbook f^{123} = 1,
+    f^{458} = √3/2. Dimensionless."""
     gens = []
     for j in range(n):
         for k in range(j + 1, n):
@@ -1521,7 +1536,10 @@ def binning_errors(series, levels=None):
     k = 0 … levels−1 (k = 0 is the naive error, which assumes independent
     samples). `series` is one chain or (chains, n); blocks never straddle
     chains, and blocks from all chains are pooled. The error rises with k and
-    plateaus at the true error ≈ σ√(2τ_int/N) once blocks outlast τ_int."""
+    plateaus at the true error ≈ σ√(2τ_int/N) once blocks outlast τ_int. By
+    default levels = ⌊log₂ n⌋ − 5, so the last level still has between 64
+    and 128 blocks per chain (fewer would make the error estimate itself too
+    noisy); pass `levels` to override."""
     x = np.atleast_2d(np.asarray(series, dtype=float))
     if levels is None:
         levels = int(np.log2(x.shape[1])) - 5

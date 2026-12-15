@@ -520,10 +520,9 @@ def coherent_wavefunction(alpha, x):
 def fd_oscillator_levels(n_points, length, k=4):
     """Lowest k eigenvalues of the finite-difference H = p²/2 + x²/2 on
     n_points interior points of the box [−L/2, L/2] (oscillator units).
-    Returns (energies, h)."""
+    Returns (energies, h). Solved in tridiagonal form (_fd_lowest_levels)."""
     x, h = grid(n_points, length)
-    w, _ = eigenstates(fd_hamiltonian(x**2 / 2, h), k=k)
-    return w, h
+    return _fd_lowest_levels(x**2 / 2, h, k), h
 
 
 # ============================================================================
@@ -574,18 +573,22 @@ def barrier_transmission(energy, v0, width, mass=1.0, hbar=1.0):
 def transfer_matrix_scattering(energy, edges, potentials, mass=1.0, hbar=1.0):
     """(R, T) for a piecewise-constant potential by transfer matrices.
     edges: the M interface positions x₁ < … < x_M; potentials: the M + 1 region
-    values V₀ (x < x₁), …, V_M (x > x_M). Matches ψ and ψ′ at every edge.
-    The energy must differ from every V_j. Scalar energy; units as passed."""
+    values V₀ (x < x₁), …, V_M (x > x_M). Matches ψ and ψ′ at every edge. The
+    waves of each region, e^{±ik_j (x − x_ref)}, are referred to the region's
+    own left edge (the right edge for the leftmost region), so only layer
+    widths enter the exponentials and a forbidden layer far from the origin
+    cannot overflow. The energy must differ from every V_j. Scalar energy;
+    units as passed."""
     edges = np.asarray(edges, dtype=float)
     k = _scattering_wavenumber(energy, np.asarray(potentials, dtype=float), mass, hbar)
 
     a, b = 1.0 + 0j, 0.0j                     # outgoing wave only on the right
     for j in range(len(edges) - 1, -1, -1):   # walk the matching leftwards
-        x, kl, kr = edges[j], k[j], k[j + 1]
-        psi = a * np.exp(1j * kr * x) + b * np.exp(-1j * kr * x)            # ψ at the edge
-        dpsi = 1j * kr * (a * np.exp(1j * kr * x) - b * np.exp(-1j * kr * x))  # ψ′ at the edge
-        a = 0.5 * (psi + dpsi / (1j * kl)) * np.exp(-1j * kl * x)           # invert the 2×2
-        b = 0.5 * (psi - dpsi / (1j * kl)) * np.exp(1j * kl * x)            # matching matrix
+        kl, kr = k[j], k[j + 1]
+        d = edges[j] - edges[j - 1] if j > 0 else 0.0   # left layer's width
+        psi, dpsi = a + b, 1j * kr * (a - b)            # ψ, ψ′ at the edge
+        a = 0.5 * (psi + dpsi / (1j * kl)) * np.exp(-1j * kl * d)   # invert the 2×2
+        b = 0.5 * (psi - dpsi / (1j * kl)) * np.exp(1j * kl * d)    # matching matrix
     a_in, b_out = a, b
     r = abs(b_out / a_in) ** 2
     t = (k[-1].real / k[0].real) * abs(1 / a_in) ** 2 if k[-1].real > 0 else 0.0
@@ -648,10 +651,14 @@ def two_level_energies(e1, e2, coupling):
 
 def fix_eigenvector_gauge(vectors):
     """Fix the arbitrary phase of each eigenvector (column): multiply it by the
-    phase that makes its largest-magnitude component real and positive.
-    Two solvers' outputs can then be compared column by column."""
+    phase that makes its largest-magnitude component real and positive; a tie
+    (to 10⁻⁹ of the column's largest magnitude, whatever its norm) goes to the
+    earlier component. Two solvers' outputs can then be compared column by
+    column, if no two components are nearly equal in size."""
     v = np.array(vectors, dtype=complex)
-    idx = np.argmax(np.abs(v) - 1e-9 * np.arange(v.shape[0])[:, None], axis=0)
+    mag = np.abs(v)
+    scale = np.maximum(mag.max(axis=0), np.finfo(float).tiny)
+    idx = np.argmax(mag / scale - 1e-9 * np.arange(v.shape[0])[:, None], axis=0)
     pivots = v[idx, np.arange(v.shape[1])]
     return v * (np.abs(pivots) / pivots)
 
@@ -774,8 +781,9 @@ def centrifugal_potential(l, r, mass=1.0, hbar=1.0):
 def radial_levels_uniform(potential, l, r_max, n, k=5, mass=1.0, hbar=1.0):
     """Lowest k energies of the radial equation for u(r) = r R(r),
         −ħ²/(2m) u″ + [V(r) + l(l+1)ħ²/(2mr²)] u = E u,  u(0) = u(r_max) = 0,
-    on n uniform interior points of (0, r_max) with the core's
-    fd_hamiltonian (second order). `potential` is a callable V(r). Units of
+    on n uniform interior points of (0, r_max) with the three-point stencil of
+    the core's fd_hamiltonian, in its tridiagonal form (_fd_lowest_levels,
+    second order). `potential` is a callable V(r). Units of
     ħ and m (default ħ = m = 1). Returns (energies, eigenvectors, r, h)."""
     r, h = grid(n, r_max, centered=False)
     v = potential(r) + centrifugal_potential(l, r, mass, hbar)
@@ -1135,7 +1143,8 @@ def bob_state_after_alice_measures(state, theta):
     angle θ (x–z plane) and the result is not communicated: Σ_± Tr_A[(P_± ⊗ 1)
     ρ (P_± ⊗ 1)], P_± = (1 ± n·σ)/2. Also returns the two outcome
     probabilities and Bob's two conditional states, as (ρ_B, [p₊, p₋],
-    [ρ_B|₊, ρ_B|₋])."""
+    [ρ_B|₊, ρ_B|₋]). An outcome of probability 0 (below 10⁻¹⁵) has no
+    conditional state; it gets the zero matrix and contributes nothing."""
     state = np.asarray(state)
     rho = np.outer(state, state.conj()) if state.ndim == 1 else state
     probs, conds = [], []
@@ -1144,5 +1153,5 @@ def bob_state_after_alice_measures(state, theta):
         branch = partial_trace(proj @ rho @ proj, (2, 2), keep=[1])
         p = np.trace(branch).real
         probs.append(p)
-        conds.append(branch / p)
+        conds.append(branch / p if p > 1e-15 else np.zeros_like(branch))
     return sum(p * c for p, c in zip(probs, conds)), probs, conds

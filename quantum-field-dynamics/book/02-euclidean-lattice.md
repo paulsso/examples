@@ -146,7 +146,7 @@ This formula carries three facts. Every weight `|⟨0|x|n⟩|²` is non-negative
 --- Example 2.4: A Schwinger function is a sum of decaying exponentials
 V = x^2/2 + x^4/4 (lambda = 6 in lambda x^4/4!), 1200-point grid on [-8, 8]:
   E_0 = 0.620916   E_1 - E_0 = 1.404982   E_3 - E_0 = 4.936186
-  |<0|x|n>|^2, n = 1..5: 3.544e-01 7.483e-30 4.057e-04 1.279e-30 5.101e-07
+  |<0|x|n>|^2, n = 1..5: 3.544e-01 (even: < 1e-20) 4.057e-04 (even: < 1e-20) 5.101e-07
    tau    G(tau) spectral sum   G(tau) = <x e^(-(H-E0)tau) x>   m_eff(tau) = -d ln G/d tau
    0.0   0.35483139          0.35483139                    1.40903
    0.5   0.17559880          0.17559880                    1.40567
@@ -682,7 +682,7 @@ where `|0⟩` is the eigenvector of the largest eigenvalue and `φ` acts as mult
 ```text
 --- Example 2.18: One state in the phi channel
 |<0|phi|k>|^2 from the eigenvectors of T (lattice-field units):
-  k=1: 9.701e-01  k=2: 4.226e-31  k=3: 1.216e-31  k=4: 2.417e-31  k=5: 1.138e-32
+  k=1: 9.701e-01  k=2..5: each < 1e-20 (rounding level)
   k = 1: 0.97014250   1/(2 sinh mhat) = 0.97014250
   physical units: a |<0|phi|1>|^2 = 0.48507125 = G(0) of Example 2.11
 ```
@@ -744,7 +744,7 @@ free energy F = -ln Z/beta, m = 1, a = 0.5, omega/2 = 0.49493292:
      8     4.0    0.49011853        0.49011853                              -4.814e-03
     16     8.0    0.49488744        0.49488744                              -4.548e-05
     32    16.0    0.49493291        0.49493291                              -8.272e-09
-    64    32.0    0.49493292        0.49493292                              -4.441e-16
+    64    32.0    0.49493292        0.49493292                              < 1e-14 (rounding)
 ```
 
 By `β = 8` the free energy is within `5 × 10⁻⁵` of `ω/2`, and by `β = 32` at rounding level: the approach is `F − ω/2 ≈ −e^{−βω}/β`, at the rate of the gap. The vacuum energy obtained this way is what the effective potential of [Chapter 8](08-effective-potential.md) generalizes to a field held at a fixed value.
