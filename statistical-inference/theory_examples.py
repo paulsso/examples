@@ -1140,7 +1140,7 @@ def chapter_4():
         exercise_answers()
         up3 = -math.log(0.05) / 1e6
         print(f"  1. no crossing in 1e6 trials: 95 % upper limit -ln(0.05)/N = {up3:.4e}")
-        check_close("1. (1 - p_up)^N = 0.05 solved exactly", up3, 1 - 0.05 ** (1e-6), 1e-11)
+        check_close("1. (1 - p)^N = 0.05 solved exactly", up3, 1 - 0.05 ** (1e-6), 1e-11)
         m_cauchy = math.sqrt(2 * math.pi / math.e)
         m_num = -optimize.minimize_scalar(lambda x: -stats.norm.pdf(x) / stats.cauchy.pdf(x), bounds=(0, 3),
                                           method="bounded", options={"xatol": 1e-12}).fun

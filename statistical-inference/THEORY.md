@@ -81,7 +81,7 @@ import statkit as sk
 ### Theory
 
 **Kolmogorov's axioms.** A probability space is a triple `(Ω, 𝓕, P)`: a
-sample space `Ω`, a σ-algebra `𝓕` of events (closed under complement and
+sample space `Ω`, a σ-algebra `𝓕` of events (containing `Ω`, closed under complement and
 countable union), and a measure `P` with `P(A) ≥ 0`, `P(Ω) = 1` and
 `P(∪Aᵢ) = Σ P(Aᵢ)` for disjoint events (Kolmogorov 1933). Everything else
 is derived: `P(Aᶜ) = 1 − P(A)`, inclusion–exclusion, and continuity along
@@ -374,7 +374,7 @@ Any classical field gives a Poisson count *conditional on* its intensity
 
     Var n = E(Var(n | I)) + Var(E(n | I)) = E n + η² Var I ≥ E n,
 
-for detection efficiency `η` (Mandel's formula). The Fano factor
+for detection efficiency `η` (Mandel's formula; Mandel 1959). The Fano factor
 `F = Var n/E n` is at least 1 for every classical source, and Mandel's
 `Q = F − 1` (Mandel 1979) is negative only for nonclassical light. A
 single thermal mode is a circular Gaussian field, the same law as receiver
@@ -444,7 +444,7 @@ empty windows and 13.2 in windows of 10 or more. A Rayleigh threshold
 applied to Weibull clutter of the same mean power lets through 284 times
 the designed false alarms. A Swerling 1 target with the mean SNR that gives
 a steady target `P_d = 0.9` is detected only 53 % of the time. In each case
-the first two moments are matched or nearly so, and the tail decides.
+only the mean is matched, and the tail decides.
 
 ### Worked example
 
@@ -641,7 +641,7 @@ assert abs(sk.m_of_n_probability(0.9, 2, 3) - 0.972) < 1e-15
 
 ### Theory
 
-**Laws of large numbers.** Let `X₁, X₂, …` be independent with mean `μ`
+**Laws of large numbers.** Let `X₁, X₂, …` be independent and identically distributed with mean `μ`
 and variance `σ²`, and `X̄_N` their average. Chebyshev's inequality gives
 the weak law in one line:
 
@@ -698,8 +698,9 @@ deviation `σ_θ = a` per sample here, and
     P(S_N ≥ Na) ≈ e^{−N I(a)} / (θ* σ_θ √(2πN)) = e^{−N I(a)} / ((a − 1)√(2πN)).
 
 A threshold chosen from the Chernoff bound is safe, never too low, and
-costs only a fraction of a dB. The Bahadur–Rao form is accurate to a few
-per cent.
+costs about 1 dB for a single pulse and a fraction of a dB once ten or
+more pulses are integrated. The Bahadur–Rao form is accurate to 17 % for a
+single pulse and to 7 % or better from ten pulses on.
 
 **Where the CLT fails (2): no mean.** The ratio of two independent
 zero-mean Gaussians is Cauchy. In particular `Q/I = tan φ` for receiver
@@ -803,7 +804,7 @@ alarms, and at `N = 100` still 13.9 times, while the CLT's distance has
 fallen to 0.013. The Chernoff threshold is 0.52 dB too high at `N = 10`
 and 0.20 dB at `N = 100`, a cost a radar can carry, and it is never too
 low. Bahadur–Rao is within 7 % of the
-exact tail. Its error shrinks slowly here because a fixed `P_fa` pulls
+exact tail for `N = 10` and `N = 100` (17 % for a single pulse). Its error shrinks slowly here because a fixed `P_fa` pulls
 `a = T/N` toward 1 as `N` grows.
 
 Last, 2000 averages of 1000 values of `Q/I` from simulated noise
@@ -984,8 +985,9 @@ move. Its `ρ(t) = ρ^t` gives `τ_int = (1 + ρ)/(2(1 − ρ))`, which is 9.5 a
 noise samples crosses a `10⁻⁶` threshold a Poisson(1) number of times. In
 `e^{−1} = 36.79 %` of runs it sees none and reports `P̂_fa = 0`, with plug-in
 standard error `√(p̂(1 − p̂)/N) = 0`: confidently wrong. Zero hits bound `p`
-only by `3/N` at 95 % (the rule of three). (ii) A proposal lighter-tailed
-than the integrand has infinite variance (`s < ½` here) but still returns
+only by `3/N` at 95 % (the rule of three). (ii) A proposal whose tail
+is too light, so that `p²/q` is not integrable over the event, has infinite
+variance (here `s ≤ ½`, a tail lighter than `e^{−2x}`) but still returns
 finite numbers and a finite sample standard error. The error bar cannot
 reveal the problem; only the closed form, or the tail of the weights, can.
 (iii) Correlated samples are fewer than they look. Clutter with a Gaussian
@@ -1164,7 +1166,7 @@ Averaging must run over range cells or over dwells, not over pulses.
 ```text
   --- exercise answers
   1. no crossing in 1e6 trials: 95 % upper limit -ln(0.05)/N = 2.9957e-06
-  [PASS] 1. (1 - p_up)^N = 0.05 solved exactly: got 2.995732274e-06, expected 2.995727786e-06 (tol 1e-11)
+  [PASS] 1. (1 - p)^N = 0.05 solved exactly: got 2.995732274e-06, expected 2.995727786e-06 (tol 1e-11)
   2. normal from Cauchy proposals: M = sqrt(2 pi/e) = 1.5203, acceptance 0.6577
   [PASS] 2. M vs numerical max of phi/Cauchy (attained at x = 1): got 1.5203469, expected 1.5203469 (tol 1e-09)
   [PASS] 2. Monte Carlo acceptance (3 s.e.): got 0.6554, expected 0.657745 (tol 0.0045)
@@ -1258,10 +1260,10 @@ Massart's (1990) tight constant, bounds the whole curve:
 
     P(sup_x |F_n(x) − F(x)| > ε) ≤ 2 e^{−2nε²}     ⇒     ε = √(ln(2/a)/(2n))
 
-is a distribution-free simultaneous band at level `1 − a`. Its half-width is
-0.0429 at `n = 1000`. The Kolmogorov–Smirnov statistic
-`D_n = sup|F_n − F|` has a null distribution that does not depend on `F`
-(Kolmogorov 1933). The bootstrap of
+is a distribution-free simultaneous band at level `1 − a`. Its half-width at 95 %
+(`a = 0.05`) is 0.0429 for `n = 1000`. The Kolmogorov–Smirnov statistic
+`D_n = sup|F_n − F|` has a null distribution that does not depend on `F`, provided `F` is
+continuous (Kolmogorov 1933). The bootstrap of
 [§9](#chapter-9--confidence-intervals-and-resampling) samples from `F_n`.
 
 **Kernel density estimates.** `f̂_h(x) = (nh)^{−1} Σ K((x − Xᵢ)/h)`
@@ -1547,8 +1549,9 @@ examples here contradict it. Linear inversion is unbiased, and for the
 running state (`|r| = 1`) it returns an unphysical density matrix, with a
 negative "probability", about half the time: exactly 0.5189 at
 `N = 1000`. For a pure state along a measured axis it does so almost
-always. The constrained MLE is biased inward, toward the sphere, and has
-the smaller MSE. Among clutter estimators, the method of moments looks
+always. The constrained MLE is biased inward (it never leaves the ball,
+so on average it lies inside the sphere on which the true state sits), and
+it has the smaller MSE. Among clutter estimators, the method of moments looks
 harmless for Rayleigh (efficiency 0.915). In spiky K clutter its efficiency is 0.083, and in short windows its moment ratio falls below one, so
 that `ν̂` comes out negative or infinite.
 
@@ -3330,94 +3333,94 @@ assert sprt.run([1] * 12) == (1, 12)       # 12 ups: 12 ln 1.5 = 4.866 > ln 99
 ## Further reading
 
 - A. C. Aitken, "On least squares and linear combination of observations", *Proc. R. Soc. Edinburgh* 55, 42–48 (1935).
-- B. Hensen et al., "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres", *Nature* 526, 682–686 (2015).
 - P. Armitage, C. K. McPherson and B. C. Rowe, "Repeated significance tests on accumulating data", *J. R. Stat. Soc. A* 132, 235–244 (1969).
-- K. S. Shanmugan and P. Balaban, "A modified Monte-Carlo simulation technique for the evaluation of error rate in digital communication systems", *IEEE Transactions on Communications* 28, 1916–1924 (1980).
+- R. R. Bahadur and R. Ranga Rao, "On deviations of the sample mean", *Annals of Mathematical Statistics* 31, 1015–1027 (1960).
+- S. Baker and R. D. Cousins, "Clarification of the use of chi-square and likelihood functions in fits to histograms", *Nucl. Instrum. Methods Phys. Res.* 221, 437–442 (1984).
 - Y. Bar-Shalom, X. R. Li and T. Kirubarajan, *Estimation with Applications to Tracking and Navigation*, Wiley, 2001.
 - M. S. Bartlett, "Smoothing periodograms from time-series with continuous spectra", *Nature* 161, 686–687 (1948).
 - A. C. Berry, "The accuracy of the Gaussian approximation to the sum of independent variates", *Transactions of the American Mathematical Society* 49, 122–136 (1941).
+- P. J. Bickel and D. A. Freedman, "Some asymptotic theory for the bootstrap", *Annals of Statistics* 9, 1196–1217 (1981).
 - D. Blackwell, "Conditional expectation and unbiased sequential estimation", *Annals of Mathematical Statistics* 18, 105–110 (1947).
 - R. Blume-Kohout, "Optimal, reliable estimation of quantum states", *New J. Phys.* 12, 043034 (2010).
-- D. C. Rife and R. R. Boorstyn, "Single-tone parameter estimation from discrete-time observations", *IEEE Transactions on Information Theory* 20, 591–598 (1974).
 - M. Born, "Zur Quantenmechanik der Stoßvorgänge", *Zeitschrift für Physik* 37, 863–867 (1926).
-- L. D. Brown, T. T. Cai and A. DasGupta, "Interval estimation for a binomial proportion", *Statistical Science* 16, 101–133 (2001).
-- L. Le Cam, "An approximation theorem for the Poisson binomial distribution", *Pacific Journal of Mathematics* 10, 1181–1197 (1960).
-- E. L. Lehmann and G. Casella, *Theory of Point Estimation*, 2nd ed., Springer, 1998.
-- C. P. Robert and G. Casella, *Monte Carlo Statistical Methods*, 2nd ed., Springer, 2004.
+- G. E. P. Box and M. E. Muller, "A note on the generation of random normal deviates", *Annals of Mathematical Statistics* 29, 610–611 (1958).
 - S. L. Braunstein and C. M. Caves, "Statistical distance and the geometry of quantum states", *Phys. Rev. Lett.* 72, 3439–3443 (1994).
+- L. D. Brown, T. T. Cai and A. DasGupta, "Interval estimation for a binomial proportion", *Statistical Science* 16, 101–133 (2001).
 - H. Chernoff, "A measure of asymptotic efficiency for tests of a hypothesis based on the sum of observations", *Annals of Mathematical Statistics* 23, 493–507 (1952).
 - H. Chernoff, "On the distribution of the likelihood ratio", *Annals of Mathematical Statistics* 25, 573–578 (1954).
-- S. Baker and R. D. Cousins, "Clarification of the use of chi-square and likelihood functions in fits to histograms", *Nucl. Instrum. Methods Phys. Res.* 221, 437–442 (1984).
+- C. J. Clopper and E. S. Pearson, "The use of confidence or fiducial limits illustrated in the case of the binomial", *Biometrika* 26, 404–413 (1934).
 - H. Cramér, *Mathematical Methods of Statistics*, Princeton University Press, 1946.
+- H. A. David and H. N. Nagaraja, *Order Statistics*, 3rd ed., Wiley, 2003.
+- A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer, 1998.
 - L. Devroye, *Non-Uniform Random Variate Generation*, Springer, 1986.
 - A. Dvoretzky, J. Kiefer and J. Wolfowitz, "Asymptotic minimax character of the sample distribution function and of the classical multinomial estimator", *Annals of Mathematical Statistics* 27, 642–669 (1956).
 - B. Efron, "Bootstrap methods: another look at the jackknife", *Annals of Statistics* 7, 1–26 (1979).
+- B. Efron and R. J. Tibshirani, *An Introduction to the Bootstrap*, Chapman & Hall, 1993.
 - C.-G. Esseen, "On the Liapounoff limit of error in the theory of probability", *Arkiv för Matematik, Astronomi och Fysik* 28A, 1–19 (1942).
 - C.-G. Esseen, "A moment inequality with an application to the central limit theorem", *Skandinavisk Aktuarietidskrift* 39, 160–170 (1956).
 - W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. 1, 3rd ed., Wiley, 1968; Vol. 2, 2nd ed., Wiley, 1971.
 - R. A. Fisher, "On the interpretation of χ² from contingency tables, and the calculation of P", *J. R. Stat. Soc.* 85, 87–94 (1922).
 - R. A. Fisher, "On the mathematical foundations of theoretical statistics", *Philosophical Transactions of the Royal Society A* 222, 309–368 (1922).
 - R. A. Fisher, "Theory of statistical estimation", *Proceedings of the Cambridge Philosophical Society* 22, 700–725 (1925).
-- P. J. Bickel and D. A. Freedman, "Some asymptotic theory for the bootstrap", *Annals of Statistics* 9, 1196–1217 (1981).
 - C. F. Gauss, *Theoria combinationis observationum erroribus minimis obnoxiae*, Dieterich, 1823.
-- A. Gelman, J. B. Carlin, H. S. Stern, D. B. Dunson, A. Vehtari and D. B. Rubin, *Bayesian Data Analysis*, 3rd ed., CRC Press, 2013.
+- A. Gelman and D. B. Rubin, "Inference from iterative simulation using multiple sequences", *Statistical Science* 7, 457–472 (1992).
 - A. Gelman, G. O. Roberts and W. R. Gilks, "Efficient Metropolis jumping rules", in *Bayesian Statistics 5*, Oxford University Press, 599–607 (1996).
+- A. Gelman, J. B. Carlin, H. S. Stern, D. B. Dunson, A. Vehtari and D. B. Rubin, *Bayesian Data Analysis*, 3rd ed., CRC Press, 2013.
+- E. Gross and O. Vitells, "Trial factors for the look elsewhere effect in high energy physics", *European Physical Journal C* 70, 525–530 (2010).
 - F. J. Harris, "On the use of windows for harmonic analysis with the discrete Fourier transform", *Proc. IEEE* 66, 51–83 (1978).
 - W. K. Hastings, "Monte Carlo sampling methods using Markov chains and their applications", *Biometrika* 57, 97–109 (1970).
 - C. W. Helstrom, *Quantum Detection and Estimation Theory*, Academic Press, 1976.
+- B. Hensen et al., "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres", *Nature* 526, 682–686 (2015).
 - W. Hoeffding, "Probability inequalities for sums of bounded random variables", *Journal of the American Statistical Association* 58, 13–30 (1963).
 - Z. Hradil, "Quantum-state estimation", *Physical Review A* 55, R1561–R1564 (1997).
+- P. J. Huber and E. M. Ronchetti, *Robust Statistics*, 2nd ed., Wiley, 2009.
 - D. F. V. James, P. G. Kwiat, W. J. Munro and A. G. White, "Measurement of qubits", *Physical Review A* 64, 052312 (2001).
 - H. Jeffreys, "An invariant form for the prior probability in estimation problems", *Proc. R. Soc. Lond. A* 186, 453–461 (1946).
+- H. Kahn and A. W. Marshall, "Methods of reducing sample size in Monte Carlo computations", *Journal of the Operations Research Society of America* 1, 263–278 (1953).
 - R. E. Kalman, "A new approach to linear filtering and prediction problems", *J. Basic Eng.* 82, 35–45 (1960).
 - S. M. Kay, *Fundamentals of Statistical Signal Processing, Volume I: Estimation Theory*, Prentice Hall, 1993.
 - S. M. Kay, *Fundamentals of Statistical Signal Processing, Volume II: Detection Theory*, Prentice Hall, 1998.
-- A. N. Kolmogorov, *Grundbegriffe der Wahrscheinlichkeitsrechnung*, Springer, 1933. English translation: *Foundations of the Theory of Probability*, 2nd ed., Chelsea, 1956.
 - A. N. Kolmogorov, "Sulla determinazione empirica di una legge di distribuzione", *Giornale dell'Istituto Italiano degli Attuari* 4, 83–91 (1933).
+- A. N. Kolmogorov, *Grundbegriffe der Wahrscheinlichkeitsrechnung*, Springer, 1933. English translation: *Foundations of the Theory of Probability*, 2nd ed., Chelsea, 1956.
+- L. Le Cam, "An approximation theorem for the Poisson binomial distribution", *Pacific Journal of Mathematics* 10, 1181–1197 (1960).
+- E. L. Lehmann and H. Scheffé, "Completeness, similar regions, and unbiased estimation: Part I", *Sankhyā* 10, 305–340 (1950).
+- E. L. Lehmann and G. Casella, *Theory of Point Estimation*, 2nd ed., Springer, 1998.
+- E. L. Lehmann and J. P. Romano, *Testing Statistical Hypotheses*, 3rd ed., Springer, 2005.
 - D. V. Lindley, "A statistical paradox", *Biometrika* 44, 187–192 (1957).
 - R. Loudon, *The Quantum Theory of Light*, 3rd ed., Oxford University Press, 2000.
-- L. Mandel, "Sub-Poissonian photon statistics in resonance fluorescence", *Optics Letters* 4, 205–207 (1979).
+- N. Madras and A. D. Sokal, "The pivot algorithm: a highly efficient Monte Carlo method for the self-avoiding walk", *Journal of Statistical Physics* 50, 109–186 (1988).
 - L. Mandel, "Fluctuations of photon beams: the distribution of the photo-electrons", *Proc. Phys. Soc.* 74, 233–243 (1959).
-- H. Kahn and A. W. Marshall, "Methods of reducing sample size in Monte Carlo computations", *Journal of the Operations Research Society of America* 1, 263–278 (1953).
+- L. Mandel, "Sub-Poissonian photon statistics in resonance fluorescence", *Optics Letters* 4, 205–207 (1979).
+- L. Mandel and E. Wolf, *Optical Coherence and Quantum Optics*, Cambridge University Press, 1995.
 - P. Massart, "The tight constant in the Dvoretzky–Kiefer–Wolfowitz inequality", *Annals of Probability* 18, 1269–1283 (1990).
 - N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller and E. Teller, "Equation of state calculations by fast computing machines", *J. Chem. Phys.* 21, 1087–1092 (1953).
-- G. E. P. Box and M. E. Muller, "A note on the generation of random normal deviates", *Annals of Mathematical Statistics* 29, 610–611 (1958).
-- H. A. David and H. N. Nagaraja, *Order Statistics*, 3rd ed., Wiley, 2003.
-- J. von Neumann, *Mathematical Foundations of Quantum Mechanics*, Princeton University Press, 1955 (German original, Springer, 1932).
-- J. von Neumann, "Various techniques used in connection with random digits", *National Bureau of Standards Applied Mathematics Series* 12, 36–38 (1951).
+- J. A. Nelder and R. W. M. Wedderburn, "Generalized linear models", *J. R. Stat. Soc. A* 135, 370–384 (1972).
+- J. Neyman and E. S. Pearson, "On the problem of the most efficient tests of statistical hypotheses", *Philosophical Transactions of the Royal Society A* 231, 289–337 (1933).
 - J. Neyman, "Outline of a theory of statistical estimation based on the classical theory of probability", *Philosophical Transactions of the Royal Society A* 236, 333–380 (1937).
 - E. Parzen, "On estimation of a probability density function and mode", *Annals of Mathematical Statistics* 33, 1065–1076 (1962).
-- K. Pearson, "On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling", *Philosophical Magazine* 50, 157–175 (1900).
 - K. Pearson, "Contributions to the mathematical theory of evolution", *Philosophical Transactions of the Royal Society A* 185, 71–110 (1894).
-- C. J. Clopper and E. S. Pearson, "The use of confidence or fiducial limits illustrated in the case of the binomial", *Biometrika* 26, 404–413 (1934).
-- J. Neyman and E. S. Pearson, "On the problem of the most efficient tests of statistical hypotheses", *Philosophical Transactions of the Royal Society A* 231, 289–337 (1933).
-- R. R. Bahadur and R. Ranga Rao, "On deviations of the sample mean", *Annals of Mathematical Statistics* 31, 1015–1027 (1960).
+- K. Pearson, "On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling", *Philosophical Magazine* 50, 157–175 (1900).
 - C. R. Rao, "Information and the accuracy attainable in the estimation of statistical parameters", *Bulletin of the Calcutta Mathematical Society* 37, 81–91 (1945).
+- A. Rényi, "On the theory of order statistics", *Acta Mathematica Academiae Scientiarum Hungaricae* 4, 191–231 (1953).
 - S. O. Rice, "Mathematical analysis of random noise", *Bell System Technical Journal* 23, 282–332 (1944); 24, 46–156 (1945).
 - M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed., McGraw-Hill, 2014.
+- D. C. Rife and R. R. Boorstyn, "Single-tone parameter estimation from discrete-time observations", *IEEE Transactions on Information Theory* 20, 591–598 (1974).
+- C. P. Robert and G. Casella, *Monte Carlo Statistical Methods*, 2nd ed., Springer, 2004.
 - H. Rohling, "Radar CFAR thresholding in clutter and multiple target situations", *IEEE Transactions on Aerospace and Electronic Systems* 19, 608–621 (1983).
 - W. A. Rolke, A. M. López and J. Conrad, "Limits and confidence intervals in the presence of nuisance parameters", *Nuclear Instruments and Methods in Physics Research A* 551, 493–503 (2005).
-- E. L. Lehmann and J. P. Romano, *Testing Statistical Hypotheses*, 3rd ed., Springer, 2005.
-- P. J. Huber and E. M. Ronchetti, *Robust Statistics*, 2nd ed., Wiley, 2009.
 - M. Rosenblatt, "Remarks on some nonparametric estimates of a density function", *Annals of Mathematical Statistics* 27, 832–837 (1956).
-- A. Gelman and D. B. Rubin, "Inference from iterative simulation using multiple sequences", *Statistical Science* 7, 457–472 (1992).
-- A. Rényi, "On the theory of order statistics", *Acta Mathematica Academiae Scientiarum Hungaricae* 4, 191–231 (1953).
-- E. L. Lehmann and H. Scheffé, "Completeness, similar regions, and unbiased estimation: Part I", *Sankhyā* 10, 305–340 (1950).
 - A. Schuster, "On the investigation of hidden periodicities with application to a supposed 26 day period of meteorological phenomena", *Terrestrial Magnetism* 3, 13–41 (1898).
+- K. S. Shanmugan and P. Balaban, "A modified Monte-Carlo simulation technique for the evaluation of error rate in digital communication systems", *IEEE Transactions on Communications* 28, 1916–1924 (1980).
 - I. G. Shevtsova, "On the absolute constants in the Berry–Esseen type inequalities for identically distributed summands", arXiv:1111.6554 (2011).
 - B. W. Silverman, *Density Estimation for Statistics and Data Analysis*, Chapman and Hall, 1986.
 - M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill, 2001.
-- N. Madras and A. D. Sokal, "The pivot algorithm: a highly efficient Monte Carlo method for the self-avoiding walk", *Journal of Statistical Physics* 50, 109–186 (1988).
 - P. Swerling, "Probability of detection for fluctuating targets", *IRE Transactions on Information Theory* 6, 269–308 (1960).
-- B. Efron and R. J. Tibshirani, *An Introduction to the Bootstrap*, Chapman & Hall, 1993.
-- E. Gross and O. Vitells, "Trial factors for the look elsewhere effect in high energy physics", *European Physical Journal C* 70, 525–530 (2010).
+- J. von Neumann, *Mathematical Foundations of Quantum Mechanics*, Princeton University Press, 1955 (German original, Springer, 1932).
+- J. von Neumann, "Various techniques used in connection with random digits", *National Bureau of Standards Applied Mathematics Series* 12, 36–38 (1951).
 - A. Wald, "Sequential tests of statistical hypotheses", *Ann. Math. Statist.* 16, 117–186 (1945).
+- A. Wald and J. Wolfowitz, "Optimum character of the sequential probability ratio test", *Ann. Math. Statist.* 19, 326–339 (1948).
 - K. D. Ward, R. J. A. Tough and S. Watts, *Sea Clutter: Scattering, the K Distribution and Radar Performance*, 2nd ed., IET, 2013.
-- J. A. Nelder and R. W. M. Wedderburn, "Generalized linear models", *J. R. Stat. Soc. A* 135, 370–384 (1972).
 - P. D. Welch, "The use of fast Fourier transform for the estimation of power spectra: a method based on time averaging over short, modified periodograms", *IEEE Trans. Audio Electroacoust.* 15, 70–73 (1967).
 - S. S. Wilks, "The large-sample distribution of the likelihood ratio for testing composite hypotheses", *Annals of Mathematical Statistics* 9, 60–62 (1938).
 - E. B. Wilson, "Probable inference, the law of succession, and statistical inference", *Journal of the American Statistical Association* 22, 209–212 (1927).
-- L. Mandel and E. Wolf, *Optical Coherence and Quantum Optics*, Cambridge University Press, 1995.
-- A. Wald and J. Wolfowitz, "Optimum character of the sequential probability ratio test", *Ann. Math. Statist.* 19, 326–339 (1948).
 - J. Ziv and M. Zakai, "Some lower bounds on signal parameter estimation", *IEEE Transactions on Information Theory* 15, 386–391 (1969).
-- A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer, 1998.
