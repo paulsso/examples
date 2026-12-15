@@ -31,6 +31,7 @@ failure, so the theory is tested as well as the code.
 | [advanced-quantum-mechanics](advanced-quantum-mechanics/) | Python, Jupyter | 12 | Kramers degeneracy, Clebsch–Gordan, the golden rule, Berry phase −Ω/2, partial waves, WKB, path integrals, Lindblad decoherence, Grover, Dirac hydrogen |
 | [quantum-field-theory](quantum-field-theory/) | Python, Jupyter | 12 | the 1D Casimir −π/24L, asymptotic perturbation series, e⁺e⁻ → μ⁺μ⁻ at 86.8 nb/s, Klein–Nishina, running α, Schwinger's α/2π, the Higgs mechanism |
 | [quantum-field-dynamics](quantum-field-dynamics/) | Python, Jupyter | 12 | Gaussian and Grassmann integrals, lattice propagators, β = 3λ²/16π², Wilson–Fisher ε-expansion, Coleman–Weinberg, asymptotic freedom, π⁰ → γγ, lattice Monte Carlo |
+| [statistical-inference](statistical-inference/) | Python, Jupyter | 12 | Born's rule as a distribution, Swerling targets as χ², Berry–Esseen and the P_fa = 10⁻⁶ tail, importance sampling, qubit tomography by MLE, Cramér–Rao and the Heisenberg limit, Neyman–Pearson and CHSH significance, Wilson vs Wald, the Kalman filter's NIS test, SPRT |
 | [rust-embedded](rust-embedded/) | Rust | 15 | type-state, SPSC Acquire/Release, CRC over GF(2), fixed-point biquad and CORDIC |
 
 Related courses cross-reference each other. Examples: analog-synthesis ↔
@@ -39,7 +40,8 @@ digital and radar form),
 computational-physics ↔ python-fluids (integrators, spectral methods),
 c-programming → c-cpp-patterns → cpp-game-engine, and the quantum sequence
 quantum-mechanics → advanced-quantum-mechanics → quantum-field-theory →
-quantum-field-dynamics.
+quantum-field-dynamics; statistical-inference draws its examples from
+quantum-mechanics and radar-engineering.
 
 ## Running
 
