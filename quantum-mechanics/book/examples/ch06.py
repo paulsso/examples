@@ -510,11 +510,31 @@ t_left = qm.transfer_matrix_scattering(E, xe, np.r_[0.0, v0 / np.cosh(al * xe[:-
 t_mid1500 = sech2_staircase(E, v0, al, 1500)
 print(f"6.14 1500 steps sampled at left ends: relative error {t_left / sech2_exact(E, v0, al) - 1:+.3e} (midpoints {t_mid1500 / sech2_exact(E, v0, al) - 1:+.3e})")
 CHECK_CLOSE(t_left / t_mid1500, 1.0, 1e-9, "a shifted staircase transmits the same")
-# 6.15: exponentials at absolute positions overflow far from the origin
+# 6.15: the course's first version evaluated the exponentials at absolute positions and overflowed far
+# from the origin (verbatim copy; qm.py now refers each region's waves to its own left edge)
+def first_version_transfer_matrix_scattering(energy, edges, potentials, mass=1.0, hbar=1.0):
+    edges = np.asarray(edges, dtype=float)
+    k = qm._scattering_wavenumber(energy, np.asarray(potentials, dtype=float), mass, hbar)
+
+    a, b = 1.0 + 0j, 0.0j                     # outgoing wave only on the right
+    for j in range(len(edges) - 1, -1, -1):   # walk the matching leftwards
+        x, kl, kr = edges[j], k[j], k[j + 1]
+        psi = a * np.exp(1j * kr * x) + b * np.exp(-1j * kr * x)            # ψ at the edge
+        dpsi = 1j * kr * (a * np.exp(1j * kr * x) - b * np.exp(-1j * kr * x))  # ψ′ at the edge
+        a = 0.5 * (psi + dpsi / (1j * kl)) * np.exp(-1j * kl * x)           # invert the 2×2
+        b = 0.5 * (psi - dpsi / (1j * kl)) * np.exp(1j * kl * x)            # matching matrix
+    a_in, b_out = a, b
+    r = abs(b_out / a_in) ** 2
+    t = (k[-1].real / k[0].real) * abs(1 / a_in) ** 2 if k[-1].real > 0 else 0.0
+    return float(r), float(t)
+
+
 with np.errstate(all="ignore"):
-    far = [qm.transfer_matrix_scattering(0.5, [x0, x0 + 1.0], [0.0, 1.0, 0.0])[1] for x0 in (0.0, 400.0, 800.0)]
+    far = [first_version_transfer_matrix_scattering(0.5, [x0, x0 + 1.0], [0.0, 1.0, 0.0])[1] for x0 in (0.0, 400.0, 800.0)]
 print(f"6.15 barrier [x0, x0 + 1], E = 0.5: T = {far[0]:.8f} (x0 = 0), {far[1]:.8f} (x0 = 400), {far[2]} (x0 = 800)")
 CHECK(abs(far[1] - far[0]) < 1e-10 and math.isnan(far[2]), "translation invariance holds until e^(kappa x) overflows")
+fixed = [qm.transfer_matrix_scattering(0.5, [x0, x0 + 1.0], [0.0, 1.0, 0.0])[1] for x0 in (0.0, 400.0, 800.0)]
+CHECK(max(abs(f - far[0]) for f in fixed) < 1e-10, "the module's current version is translation invariant at x0 = 800")
 # 6.16: sech^2 WKB exponent integral check at E = 0.3
 xs = np.linspace(-30.0, 30.0, 600001)
 t_w3 = qm.wkb_transmission(0.3, xs, 1.0 / np.cosh(0.5 * xs) ** 2)

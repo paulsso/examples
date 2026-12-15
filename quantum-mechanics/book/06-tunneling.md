@@ -607,14 +607,14 @@ The heart of `transfer_matrix_scattering(energy, edges, potentials)` is this loo
 ```python
 a, b = 1.0 + 0j, 0.0j                     # outgoing wave only on the right
 for j in range(len(edges) - 1, -1, -1):   # walk the matching leftwards
-    x, kl, kr = edges[j], k[j], k[j + 1]
-    psi = a * np.exp(1j * kr * x) + b * np.exp(-1j * kr * x)            # ψ at the edge
-    dpsi = 1j * kr * (a * np.exp(1j * kr * x) - b * np.exp(-1j * kr * x))  # ψ′ at the edge
-    a = 0.5 * (psi + dpsi / (1j * kl)) * np.exp(-1j * kl * x)           # invert the 2×2
-    b = 0.5 * (psi - dpsi / (1j * kl)) * np.exp(1j * kl * x)            # matching matrix
+    kl, kr = k[j], k[j + 1]
+    d = edges[j] - edges[j - 1] if j > 0 else 0.0   # left layer's width
+    psi, dpsi = a + b, 1j * kr * (a - b)            # ψ, ψ′ at the edge
+    a = 0.5 * (psi + dpsi / (1j * kl)) * np.exp(-1j * kl * d)   # invert the 2×2
+    b = 0.5 * (psi - dpsi / (1j * kl)) * np.exp(1j * kl * d)    # matching matrix
 ```
 
-The work is `O(M)` for `M` edges. Starting on the transmitted side, where only one wave of known form is present, makes this an initial-value problem, and it is the stable direction: under a barrier the wave grows toward the incident side, so walking leftwards follows the dominant exponential instead of trying to pick out a small decaying one, the inverted-pendulum problem that the computational-physics book, §11.3, describes for shooting. The module requires `E ≠ V_j` in every region, because at `k_j = 0` the two exponentials coincide and the division by `ik_l` fails; Exercise 6.9 approaches that point instead.
+Each region's waves are referred to its own left edge, so only layer widths `d` enter the exponentials (Exercise 6.15 shows why). The work is `O(M)` for `M` edges. Starting on the transmitted side, where only one wave is present, makes this an initial-value problem, and it is the stable direction: under a barrier the wave grows toward the incident side, so walking leftwards follows the dominant exponential instead of picking out a small decaying one, the inverted-pendulum problem of shooting (computational-physics book, §11.3). The module requires `E ≠ V_j` in every region: at `k_j = 0` the two exponentials coincide and the division by `ik_l` fails (Exercise 6.9 approaches that point).
 
 **Example 6.18** (Transfer matrix against the closed form). For the barrier `V₀ = 1`, `a = 1` the transfer matrix has two edges, `[0, 1]`, and three regions, `[0, 1, 0]`. Below and above the top it should reproduce `barrier_transmission`:
 
@@ -637,7 +637,7 @@ The two agree to `10⁻¹²` at all six energies, with the middle `k` imaginary 
 
 A second law gives a second test. For a real potential the transmission is the same from either side, even when the potential is lopsided and the outer regions have different heights. This **reciprocity** follows from the constancy of the Wronskian `ψ₁ψ₂′ − ψ₁′ψ₂` of any two solutions at the same energy, applied to the left- and right-incident solutions.
 
-**Example 6.19** (A random staircase). The program draws 12 edges with gaps uniform in `[0.2, 1]` and 11 inner potentials uniform in `[−1, 2]` (seed 1), with `V = 0` on the left and `0.3` on the right, and sends in a wave at `E = 0.8` from each side. The reversed stack is the mirror image `x → −x`:
+**Example 6.19** (A random staircase). The program draws 12 edges with gaps uniform in `[0.2, 1]` and 11 inner potentials uniform in `[−1, 2]` (seed 1), with `V = 0` on the left and `0.3` on the right, and sends in `E = 0.8` from each side. The reversed stack is the mirror image `x → −x`:
 
 ```text
 --- Example 6.19: A random staircase
@@ -647,11 +647,11 @@ E = 0.8 from the right: R = 0.134389, T = 0.865611
 layers with V > E (forbidden): 2
 ```
 
-Two layers are classically forbidden, yet 87% of the particles get through, and with the flux factor for the different outer heights `R + T = 1` to round-off. From the right the transmission is the same to all digits, as reciprocity requires.
+Two layers are classically forbidden, yet 87% get through, and with the flux factor for the different outer heights `R + T = 1` to round-off. From the right `T` is the same to all digits, as reciprocity requires.
 
 #### Smooth Potentials as Staircases
 
-Any potential can be replaced by a staircase: cut the line into `N` cells of width `h` and give each cell the potential at its midpoint, at a cost linear in `N`. Like the midpoint rule for an integral, the midpoint staircase should have an error of order `h²`, falling by four each time `N` doubles. A smooth barrier with an exact solution provides the test. For `V(x) = V₀ sech²(αx)`, a bump of height `V₀` and width of order `1/α`, Landau and Lifshitz (1977) give, in model units,
+Any potential can be replaced by a staircase: cut the line into `N` cells of width `h` and give each cell the potential at its midpoint, at a cost linear in `N`. Like the midpoint rule for an integral, it should have an error of order `h²`, falling by four each time `N` doubles. A smooth barrier with an exact solution is the test. For `V(x) = V₀ sech²(αx)`, a bump of height `V₀` and width of order `1/α`, Landau and Lifshitz (1977) give, in model units,
 
     T = sinh²(πk/α) / ( sinh²(πk/α) + cosh²(πs) ),     s = √(2V₀/α² − ¼),
 
@@ -669,7 +669,7 @@ V0 sech^2(x/2), E = 0.5: exact T = 7.208327e-03
    6000   7.208357e-03    +4.268e-06       4.000
 ```
 
-The error ratio is 4.000, second-order convergence, and 6000 steps reproduce the exact `T` to `4×10⁻⁶`. Since the error law is known, Richardson extrapolation cancels the `h²` term: `(4T₆₀₀₀ − T₃₀₀₀)/3` is good to `2×10⁻¹⁰`. The same `O(h²)` law governs the finite-difference levels of the computational-physics book, §11.2.
+The error ratio is 4.000, second-order convergence, and 6000 steps reproduce the exact `T` to `4×10⁻⁶`. Richardson extrapolation cancels the known `h²` term: `(4T₆₀₀₀ − T₃₀₀₀)/3` is good to `2×10⁻¹⁰`. The same `O(h²)` law governs the finite-difference levels of the computational-physics book, §11.2.
 
 #### Exercises
 
@@ -681,11 +681,11 @@ The left-end staircase of `V(x)` is the midpoint staircase of the shifted potent
 
 </details>
 
-**Exercise 6.15.** Move the barrier `[0, 1]` to `[x₀, x₀ + 1]` and compute `T` at `E = 0.5` for `x₀ = 0, 400, 800`. Explain what you see and how to avoid it.
+**Exercise 6.15.** The course's first version of `transfer_matrix_scattering` (`first_version_transfer_matrix_scattering` in the program) measured every `x` from the origin. With it, move the barrier `[0, 1]` to `[x₀, x₀ + 1]` and compute `T` at `E = 0.5` for `x₀ = 0, 400, 800`. Explain what you see and how to avoid it.
 
 <details><summary>Answer</summary>
 
-`T = 0.41997434` for `x₀ = 0` and `400`, as translation invariance requires, but `nan` for `x₀ = 800`. The module evaluates `e^{±ik_j x}` at the absolute edge positions. In the barrier `k = i`, so it computes `e^{±x}`, and `e^{800}` exceeds the largest double, about `e^{709}`. The physics is unchanged; only the representation overflows. Shift the coordinates so the structure sits near `x = 0`, or write the solution in each region relative to the region's own left edge.
+`T = 0.41997434` for `x₀ = 0` and `400`, as translation invariance requires, but `nan` for `x₀ = 800`. In the barrier `k = i`, so the first version computes `e^{±x}`, and `e^{800}` exceeds the largest double, about `e^{709}`. The physics is unchanged; only the representation overflows. Shift the coordinates so the structure sits near `x = 0`, or refer each region's solution to its own left edge, as `qm.py` now does.
 
 </details>
 

@@ -84,7 +84,8 @@ give a mode density per unit volume and frequency
 Each mode is a harmonic oscillator. Classical statistical mechanics gives
 every oscillator mean energy `k_B T` (equipartition), so the spectral
 energy density is `u_ν = 8πν² k_B T/c³`. The radiance leaving a small hole,
-`B_ν = c u_ν/(4π)`, is the Rayleigh–Jeans law (Rayleigh 1900):
+`B_ν = c u_ν/(4π)`, is the Rayleigh–Jeans law (Rayleigh 1900, with the
+prefactor corrected by Jeans 1905):
 
     B_ν^RJ = 2ν² k_B T / c².
 
@@ -615,10 +616,13 @@ energy of the same finite-difference operator. `momentum_spread_fft` sums
 
 The finite-difference product converges to `√(π²/12 − 1/2)` at second
 order. The momentum-space sum converges only at *first* order: on the
-grid, the `p⁻²` tail of `p²|φ|²` beyond the Nyquist momentum `πħ/h` is
-aliased back into the zone near its edge, where `p²` is largest. The
-error is `∝ h`, and positive. Spectral accuracy needs a smooth function,
-and the box state has corners at the walls.
+grid, the `p⁻²` tail of `φ` beyond the Nyquist momentum `πħ/h` is
+aliased back into the zone near its edge, where `p²` is largest, and
+because `1/h` is an integer the aliased copies add coherently (the same
+`1 + e^{−ip}` factor each), raising the zone-edge density by `π⁴/16`.
+The leading error is `⟨p²⟩_FFT − π² = (π²/3)(4 ln 2 − 1) h ≈ 5.83 h`:
+`∝ h`, and positive. Spectral accuracy needs a smooth function, and the
+box state has corners at the walls.
 
 Last, the commutator on a grid of 199 points with `h = 0.1`. The trace
 of `[X, P]` vanishes. For a Gaussian the expectation of `[X, P]` is
@@ -744,14 +748,18 @@ never feel the delta. The finite-well result agrees in the limit. For
 For a smooth potential the eigenvalues therefore converge as `h²`. Their
 error ratio tends to 4 when `h` halves, and Richardson's extrapolation
 `(4E(h/2) − E(h))/3` removes the leading term (Richardson 1911). The
-discretization is not variational. For the free box the lattice
-eigenvalues lie *below* the exact ones, as
+discretization is not variational: its errors take either sign. For the
+free box the lattice eigenvalues lie *below* the exact ones, as
 [computational-physics](../computational-physics/THEORY.md#chapter-11--quantum-stationary-states)
 shows. A step potential needs care. If a grid point sits on the edge
 `x = a` and simply takes one side's value, the effective width of the
 well is uncertain by `O(h)`, and so is the energy. Giving that point the
 average `−V₀/2` (the default of `finite_well_potential`) restores
-second order.
+second order, but the averaged edge samples `∫V|ψ|²dx` by the trapezoid
+rule, which overestimates the potential energy. For the finite well of
+the test sketch below the negative kinetic error wins for the three
+upper levels (lattice values below the exact ones) and the positive edge
+error for the three lower ones (lattice values above).
 
 **Where intuition fails.** The grid lives in a box with Dirichlet walls,
 which force `ψ = 0` at `±L/2`. A bound state's tail `e^{−κ|x|}` has to
@@ -873,8 +881,9 @@ energy:
 3. `a = 0.5 nm`, so `z₀ = 8.1004` and there are 6 states.
 4. The first odd root needs `−z cot z` to reach `√(z₀² − z²)` before
    `z = z₀`, and `−z cot z ≤ 0` for `z ≤ π/2`. In 3D a weak attraction
-   need not bind, which is why the deuteron, which barely binds, has no
-   excited states.
+   need not bind: binding needs `z₀ > π/2`, and a second s state
+   `z₀ > 3π/2`. The deuteron's well is only just above the first
+   threshold, which is why it has no excited states.
 </details>
 
 ### Test sketch
@@ -1031,7 +1040,7 @@ Finally, the finite-difference levels on `[−10, 10]` at `h = 0.1` and
 ```text
   FD levels on [−10, 10]:   h = 0.1         h = 0.05       ratio   predicted error at h = 0.1
     E_0:  0.49968730   0.49992186   4.002   -0.000313 (actual -0.000313)
-  [PASS] E_0 error ratio when h halves (→ 4): got 4.001879114, expected 4 (tol 0.01)
+  [PASS] E_0 error ratio when h halves (→ 4): got 4.001879115, expected 4 (tol 0.01)
   [PASS] E_0(h=0.1) − (n + 1/2) = −h²(2n² + 2n + 1)/32: got -0.0003126956797, expected -0.0003125 (tol 9.4e-07)
     E_1:  1.49843574   1.49960927   4.003   -0.001563 (actual -0.001564)
   [PASS] E_1 error ratio when h halves (→ 4): got 4.003387291, expected 4 (tol 0.01)
@@ -1348,7 +1357,8 @@ is an independent route. The eigenvalue algorithms themselves are in
 [computational-physics, Chapter 2](../computational-physics/THEORY.md#chapter-2--linear-algebra-axb-and-eigenvalues).
 
 **The driven two-level system.** Two levels `|g⟩`, `|e⟩` separated by
-`ħω₀` and driven by a field at `ω`, with coupling `ħΩ` (the Rabi frequency
+`ħω₀` and driven by a field at `ω`: the lab-frame coupling is
+`ħΩ cos ωt (|g⟩⟨e| + |e⟩⟨g|)`, with amplitude `ħΩ` (the Rabi frequency
 `Ω`), detuning `Δ = ω − ω₀`. In the frame rotating with the field, and
 dropping the terms that oscillate at `2ω` (the rotating-wave approximation,
 good for `Ω, |Δ| ≪ ω`),
@@ -1369,7 +1379,7 @@ Off resonance the oscillation is faster, at the generalized Rabi frequency
 
 **Avoided crossings.** For `H(ε) = [[ε/2, V], [V, −ε/2]]` the uncoupled
 ("diabatic") levels `±ε/2` cross at `ε = 0`, but the eigenvalues
-`±√(ε²/4 + V²)` never meet: the gap `√(ε² + 4V²)` has its minimum `2|V|`
+`±√(ε²/4 + |V|²)` never meet: the gap `√(ε² + 4|V|²)` has its minimum `2|V|`
 at the crossing, and far from it the eigenvectors return to the bare
 states. This is level repulsion. For a real symmetric matrix a true crossing
 needs two conditions, `ε = 0` and `V = 0`, so it is not generic when only
@@ -1719,7 +1729,8 @@ Half-integer `j` occurs only for spin. SciPy provides the harmonics as
 `scipy.special.sph_harm_y(l, m, θ, φ)`: degree first, then the polar
 angle `θ`. The older `sph_harm(m, l, φ, θ)` swapped both pairs. It is gone
 from SciPy 1.17, but code ported from it with the old argument order
-still runs and silently returns a different function. The course wraps the
+still runs and silently returns a different function (or zero, when the
+swapped `m` exceeds `l`: `l = 1, m = 3` does not exist). The course wraps the
 new call as `spherical_harmonic(l, m, θ, φ)`.
 
 **Separation in three dimensions.** For a central potential `V(r)` the
@@ -1788,7 +1799,8 @@ Next come the functions. The overlap matrix of all 25 harmonics with
 trapezoid rule in `φ`. Both rules are exact here: `n` Gauss points
 integrate polynomials of degree `2n − 1`, and `N` equally spaced points
 integrate `e^{ikφ}` exactly for `|k| < N`. So 6 × 10 points give the
-identity to round-off. Applying the differential `L₊` to `Y_2^0` by
+identity to round-off (5 × 9 is the minimum: degree 8 in `cos θ`,
+`|k| ≤ 8`). Applying the differential `L₊` to `Y_2^0` by
 central differences gives `√6 Y_2^1`, the matrix element
 `⟨2, 1|J₊|2, 0⟩` of the abstract algebra, including the Condon–Shortley
 sign:
@@ -1817,7 +1829,7 @@ agree up to the discretization error:
   [PASS] l = 1: E = 2 n_r + l + 3/2 to 1e-4 (h = 0.00666)
   l = 2: 3.499993  5.499968  7.499922   exact 3.5  5.5  7.5
   [PASS] l = 2: E = 2 n_r + l + 3/2 to 1e-4 (h = 0.00666)
-  accidental degeneracy N = 2: E(n_r=1, l=0) - E(n_r=0, l=2) = 2.8e-05
+  accidental degeneracy N = 2: E(n_r=1, l=0) - E(n_r=0, l=2) = -2.8e-05
   [PASS] l = 0 and l = 2 agree at E = 7/2 to the O(h^2) discretization error
 ```
 
@@ -1907,11 +1919,12 @@ nodes. Hence
     E_n = −Z²/(2n²) hartree = −13.605693 eV · Z²/n²,
 
 independent of `l`. With `l = 0 … n − 1` and `2l + 1` values of `m`
-each, the degeneracy is `n²` (`2n²` with spin). Among potentials that
-vanish at infinity, the `l`-degeneracy is special to `1/r` (a conserved
-Runge–Lenz vector); the isotropic oscillator of
-[Chapter 9](#chapter-9--angular-momentum-in-three-dimensions) is the other
-exception. Screening in alkali atoms splits the `l`-degeneracy. The
+each, the degeneracy is `n²` (`2n²` with spin). The `l`-degeneracy is a
+hidden symmetry special to `1/r` (a conserved Runge–Lenz vector) and to
+the isotropic oscillator of
+[Chapter 9](#chapter-9--angular-momentum-in-three-dimensions), the two
+potentials whose classical bound orbits all close (Bertrand's theorem).
+Screening in alkali atoms splits the `l`-degeneracy. The
 normalized radial functions are
 
     R_nl(r) = √((2Z/n)³ (n − l − 1)!/(2n (n + l)!)) e^{−ρ/2} ρ^l L_{n−l−1}^{2l+1}(ρ),      ρ = 2Zr/n,
@@ -1947,9 +1960,12 @@ Substituting `u = √r χ(x)` gives
 
 the core's three-point stencil in `x`, but as a generalized eigenproblem
 `Aχ = EBχ` with `B = diag(r²)`. One trap remains: the obvious reduction
-`B^{−1/2} A B^{−1/2}` has entries near `1/(dx² r_min²) ≈ 10²¹`, and a
-symmetric eigensolver's absolute error is about `ε‖M‖`, so its eigenvalues
-are garbage. `radial_levels_log` instead solves the shift-inverted problem
+`B^{−1/2} A B^{−1/2}` has entries near `1/(dx² r_min²) ≈ 3 × 10²⁰`, and a
+symmetric eigensolver is allowed an absolute error of about `ε‖M‖`: the
+bisection and MRRR solvers (`stebz`, `stemr`) return garbage, off by
+more than a hartree, while the QL/QR iteration (`sterf`, `stev`, dense
+`eigh`) happens to get the levels right because the matrix is graded.
+`radial_levels_log` instead solves the shift-inverted problem
 `(A − σB)⁻¹B` with `σ` below the spectrum. The huge entries are then only
 factored, in the positive definite `A − σB`, and the wanted levels are the
 largest eigenvalues `1/(E − σ)`. The inner boundary `u(r_min) = 0` is a
@@ -2062,27 +2078,27 @@ log-grid radial solver, r in [1e-8, 200] a0: E_nl + 1/(2n^2) (hartree)
   [PASS] 4s: radial nodes = n - l - 1 = 3
   [PASS] 4s: Richardson E - 2 r_min/n^3 = -1/(2n^2) to 1e-11 hartree: got -0.0312499999942, expected -0.03125 (tol 1e-11)
   [PASS] l = 0: error ratio for dx -> dx/2, wall shift removed (second order: 4): got 4.00001, expected 4 (tol 0.01)
-  2p: dx = 0.00593: -2.518e-07   dx/2: -6.295e-08   ratio 4.000   Richardson +3.59e-13   nodes 0
+  2p: dx = 0.00593: -2.518e-07   dx/2: -6.295e-08   ratio 4.000   Richardson +3.60e-13   nodes 0
   [PASS] 2p: radial nodes = n - l - 1 = 0
   [PASS] 2p: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.125, expected -0.125 (tol 1e-11)
   3p: dx = 0.00593: -4.273e-07   dx/2: -1.068e-07   ratio 4.000   Richardson +1.50e-12   nodes 1
   [PASS] 3p: radial nodes = n - l - 1 = 1
   [PASS] 3p: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0555555555541, expected -0.0555555555556 (tol 1e-11)
-  4p: dx = 0.00593: -5.351e-07   dx/2: -1.338e-07   ratio 4.000   Richardson +3.56e-12   nodes 2
+  4p: dx = 0.00593: -5.351e-07   dx/2: -1.338e-07   ratio 4.000   Richardson +3.57e-12   nodes 2
   [PASS] 4p: radial nodes = n - l - 1 = 2
   [PASS] 4p: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0312499999964, expected -0.03125 (tol 1e-11)
   [PASS] l = 1: error ratio for dx -> dx/2, wall shift removed (second order: 4): got 4.000017, expected 4 (tol 0.01)
-  3d: dx = 0.00593: -1.153e-07   dx/2: -2.883e-08   ratio 4.000   Richardson +2.21e-13   nodes 0
+  3d: dx = 0.00593: -1.153e-07   dx/2: -2.883e-08   ratio 4.000   Richardson +2.20e-13   nodes 0
   [PASS] 3d: radial nodes = n - l - 1 = 0
   [PASS] 3d: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0555555555553, expected -0.0555555555556 (tol 1e-11)
   4d: dx = 0.00593: -2.661e-07   dx/2: -6.653e-08   ratio 4.000   Richardson +1.23e-12   nodes 1
   [PASS] 4d: radial nodes = n - l - 1 = 1
   [PASS] 4d: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0312499999988, expected -0.03125 (tol 1e-11)
   [PASS] l = 2: error ratio for dx -> dx/2, wall shift removed (second order: 4): got 4.000023, expected 4 (tol 0.01)
-  4f: dx = 0.00593: -6.581e-08   dx/2: -1.645e-08   ratio 4.000   Richardson +1.59e-13   nodes 0
+  4f: dx = 0.00593: -6.581e-08   dx/2: -1.645e-08   ratio 4.000   Richardson +1.62e-13   nodes 0
   [PASS] 4f: radial nodes = n - l - 1 = 0
   [PASS] 4f: Richardson E = -1/(2n^2) to 1e-11 hartree: got -0.0312499999998, expected -0.03125 (tol 1e-11)
-  [PASS] l = 3: error ratio for dx -> dx/2, wall shift removed (second order: 4): got 4.000029, expected 4 (tol 0.01)
+  [PASS] l = 3: error ratio for dx -> dx/2, wall shift removed (second order: 4): got 4.00003, expected 4 (tol 0.01)
   [PASS] 1s residual after Richardson = wall shift 2 r_min = 2e-8 hartree: got 2.000076e-08, expected 2e-08 (tol 2e-10)
   n = 1: degeneracy from the computed levels (sum of 2l + 1) = 1
   [PASS] n = 1: degeneracy n^2 = 1
@@ -2168,7 +2184,8 @@ Projecting onto `⟨n⁰|` kills the left side and gives
 
     E⁽¹⁾ = ⟨n⁰|V|n⁰⟩,      E⁽²⁾ = Σ_{m≠n} |⟨m⁰|V|n⁰⟩|² / (E_n⁰ − E_m⁰).
 
-Second order always lowers the ground state. In a basis where `H₀` is
+Second order always lowers the ground state, or leaves it unchanged if
+`V` couples it to nothing. In a basis where `H₀` is
 diagonal the recursion runs to any order (`rayleigh_schrodinger_series`).
 
 **The anharmonic oscillator.** Take `H = p²/2 + x²/2 + λx⁴` (`ħ = m = ω = 1`).
@@ -2199,7 +2216,8 @@ element in the `n = 2` block, `⟨2s|z|2p₀⟩ = −3a₀`. The level splits in
 because 2s and 2p are degenerate, by the `l`-degeneracy of
 [Chapter 10](#chapter-10--the-hydrogen-atom). The new states
 `(2s ± 2p₀)/√2` have permanent dipole moments. A non-degenerate ground
-state has no linear Stark effect: its shift starts at `F²`.
+state of a Hamiltonian with inversion symmetry has definite parity and
+no linear Stark effect: its shift starts at `F²`.
 
 **The variational principle.** For any normalized `|φ⟩`,
 `⟨φ|H|φ⟩ ≥ E₀`. Expanding `φ = Σ c_n|n⟩` gives
@@ -2224,8 +2242,9 @@ energy is `ζ²`, the nuclear attraction `−2Zζ`, and the repulsion
 `ζ = Z` is first-order perturbation theory in `1/r₁₂`:
 `−Z² + 5Z/8 = −2.75 hartree = −74.83 eV`. The optimum `27/16 < 2`
 expresses screening by the other electron.
-If the orbital may take any radial shape, the best product state is the
-Hartree–Fock solution, `−2.86168 hartree`. Each electron then moves in
+If the orbital may take any radial shape, the best product of one
+orbital shared by both electrons is the Hartree–Fock solution,
+`−2.86168 hartree`. Each electron then moves in
 `−Z/r` plus the electrostatic potential of the other's charge cloud,
 solved self-consistently (`helium_hartree`, on the log grid of Chapter 10).
 The remaining `−0.0420 hartree` (−1.14 eV) to the exact nonrelativistic
@@ -2400,8 +2419,10 @@ assert abs(qm.helium_variational_energy(27 / 16) + (27 / 16) ** 2) < 1e-15
 
 **Exchange symmetry.** Identical particles cannot be labelled, so the
 Hamiltonian commutes with the exchange operator,
-`P₁₂ ψ(x₁, x₂) = ψ(x₂, x₁)`. Since `P₁₂² = 1`, its eigenvalues are `±1`.
-Nature uses only the two extremes. States of identical **bosons**
+`P₁₂ ψ(x₁, x₂) = ψ(x₂, x₁)`, and the exchange symmetry of a state is
+conserved. Since `P₁₂² = 1`, its eigenvalues are `±1`. That physical
+states are eigenstates of `P₁₂` at all is the symmetrization postulate,
+and nature uses both eigenvalues. States of identical **bosons**
 (integer spin) are symmetric, and states of identical **fermions**
 (half-integer spin) are antisymmetric. This spin–statistics connection is
 a theorem of relativistic quantum field theory (Pauli 1940;
@@ -2413,8 +2434,9 @@ For two particles in orbitals `a ≠ b`,
 For `N` fermions the antisymmetrized product is the **Slater determinant**
 `det[φ_i(x_j)]/√N!`. A determinant vanishes when two rows are equal, so no
 two fermions can share an orbital. That is Pauli exclusion. It also
-vanishes when two columns are equal, so two fermions are never found at
-the same point.
+vanishes when two columns are equal, so two fermions in the same spin
+state are never found at the same point (opposite spins may coincide:
+"point" includes every label of the orbital).
 
 **The exchange "force".** Expanding `|ψ_±|²` gives
 
@@ -2581,7 +2603,9 @@ no signaling: Bob's state after Alice measures along theta (outcome unknown to B
 <details><summary>Answers</summary>
 
 1. All three cases give `L²(1/6 − 5/(9π²)) = 0.110377 L²`. Since
-   `⟨1|x|3⟩ = 0`, there is no exchange term.
+   `⟨1|x|3⟩ = 0`, there is no exchange term. Only this second moment
+   coincides; the distributions differ, the fermion density still
+   vanishing on the diagonal.
 2. `S = H₂(cos²t) = −cos²t log₂cos²t − sin²t log₂sin²t`. At `t = π/8` it is
    0.600876 bits, at `t = π/4` 1 bit.
 3. `E(θ) = −1 + 2θ/π` for `0 ≤ θ ≤ π`: linear where quantum mechanics has
@@ -2638,6 +2662,7 @@ assert np.allclose(rho_b, np.eye(2) / 2, atol=1e-14)
 - E. H. Kennard, "Zur Quantenmechanik einfacher Bewegungstypen", *Zeitschrift für Physik* 44, 326–352 (1927).
 - L. D. Landau and E. M. Lifshitz, *Quantum Mechanics: Non-Relativistic Theory*, 3rd ed., Pergamon Press, 1977.
 - Lord Rayleigh, "Remarks upon the law of complete radiation", *Philosophical Magazine* 49, 539–540 (1900).
+- J. H. Jeans, "On the partition of energy between matter and æther", *Philosophical Magazine* 10, 91–98 (1905).
 - R. A. Millikan, "A direct photoelectric determination of Planck's 'h'", *Physical Review* 7, 355–388 (1916).
 - D. C. Morton, "Atomic data for resonance absorption lines. II. Wavelengths longward of the Lyman limit for heavy elements", *Astrophys. J. Suppl. Ser.* 130, 403–436 (2000).
 - W. Pauli, "Zur Quantenmechanik des magnetischen Elektrons", *Zeitschrift für Physik* 43, 601–623 (1927).
