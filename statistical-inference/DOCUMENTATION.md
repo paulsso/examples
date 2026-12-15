@@ -1141,8 +1141,8 @@ the Joseph-form covariance update, which keeps `P` symmetric and positive
 semidefinite for any gain, and returns the innovation and its covariance
 `(ν, S)`; `fit(zs)` predicts and updates for each measurement and returns
 `(states, covariances, NIS)`, one per measurement. On the aircraft it
-matches the conditioning of the full 202-dimensional joint Gaussian to
-`10⁻⁶ m`, and its `P` reaches the steady state (`scipy.linalg.solve_discrete_are`):
+matches the conditioning of the 102-dimensional joint Gaussian of the
+final state and the 100 measurements to `10⁻⁶ m`, and its `P` reaches the steady state (`scipy.linalg.solve_discrete_are`):
 gains `α = 0.1813`, `β = 0.0181`, filtered standard deviation 21.29 m.
 A prior of 500 m meeting one 50 m measurement leaves 49.752 m. FilterPy's
 `KalmanFilter` is the usual production class.
