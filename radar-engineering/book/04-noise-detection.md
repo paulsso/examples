@@ -156,7 +156,7 @@ decibel of receiver noise is fought over.
 
 <details><summary>Answer</summary>
 
-`−173.98 + 60 + 3 = −110.98 dBm`, the first row of Example 4.2. Chapter 1's
+`−173.98 + 60 + 3 = −110.98 dBm`, the first row of Example 4.2. [Chapter 1](01-radar-equation.md)'s
 dB budget ([§1.3.3](01-radar-equation.md#133-the-link-budget-in-decibels)) splits it into the lines `−kT` (+203.98 dB, from dBW/Hz), `−B`
 and `−F`.
 
@@ -499,10 +499,10 @@ The signal at the antenna oscillates near the carrier frequency `f_c`,
 but its information is in its slowly varying amplitude and phase. Write
 the real bandpass signal as
 
-    x(t) = Re{ z(t) e^{i2πf_c t} } = I(t) cos(2πf_c t) − Q(t) sin(2πf_c t),
+    x(t) = √2 Re{ z(t) e^{i2πf_c t} } = √2 [I(t) cos(2πf_c t) − Q(t) sin(2πf_c t)],
 
 with the *complex envelope* `z = I + iQ`, recovered by mixing `x(t)` with
-`2cos(2πf_c t)` and `−2sin(2πf_c t)` and low-pass filtering: the
+`√2 cos(2πf_c t)` and `−√2 sin(2πf_c t)` and low-pass filtering: the
 *in-phase* and *quadrature* channels. The sign convention, that of
 `radar.py`, is the carrier `e^{+i2πf_c t}`: an echo from range `R` has
 phase `−4πR/λ`, so a closing target's phase increases with time and its
@@ -518,8 +518,8 @@ because noise has no preferred phase. Its power is
 
 **In this chapter `σ²` is the variance of each quadrature**, as in the
 module's detection functions: the noise power is `2σ²` and thresholds
-such as 5.257σ are in units of the per-quadrature `σ`. Chapters 5 and 9,
-like many texts, write `σ²` for the *total* power of a complex sample,
+such as 5.257σ are in units of the per-quadrature `σ`. [Chapter 5](05-matched-filter.md#511-signal-noise-and-a-linear-filter)
+and [Chapter 9](09-cfar-clutter.md), like many texts, write `σ²` for the *total* power of a complex sample,
 twice ours. The module's `complex_noise(shape, power, rng)` also takes
 the total power, so our `σ² = 1` is `power=2`.
 
@@ -659,7 +659,7 @@ cells contain targets?
 
 `√(2 ln 2)/√(π/2) = 0.9394`. The median is unaffected by a minority of
 large values, so a few target cells do not raise it, while they pull
-the mean up. [Chapter 9](09-cfar-clutter.md) builds on this idea with ordered-statistic CFAR.
+the mean up. [Chapter 9](09-cfar-clutter.md) builds on this idea with order-statistic CFAR.
 
 </details>
 
@@ -1475,8 +1475,7 @@ differently. Albersheim fitted the *linear* detector `Σ r_m`, while the
 module computes the square-law detector `Σ r_m²`, which has the closed
 forms above. The linear detector's sum has no closed-form density, but
 its density is the `N`-fold convolution of the Rice density, which the
-program computes by FFT on a fine grid (a direct numerical method, as in
-THEORY.md's worked example).
+program computes by FFT on a fine grid, a direct numerical method.
 
 **Example 4.28** (Linear against square-law detection). The program
 compares the two detectors and Albersheim's formula at `N = 1` and

@@ -36,7 +36,7 @@ taper and read off its beamwidth, nulls, sidelobes and efficiency, and
 predict where a target near the sea will fade and how much range the
 atmosphere costs. The patterns return in [Chapter 10](10-phased-arrays.md), where an array of
 elements makes the Fourier transform a discrete one, and the taper loss
-returns in Chapter 6 as the cost of a window on a compressed pulse. The
+returns in [Chapter 6](06-pulse-compression.md#632-the-price-of-a-taper) as the cost of a window on a compressed pulse. The
 notebook `notebooks/ch02-antennas-propagation.ipynb` draws every pattern
 and coverage diagram that this text describes in words.
 
@@ -275,7 +275,7 @@ Every antenna, large or small, collects exactly `λ²` when its effective
 area is summed over all directions. A dish spends that budget on a narrow
 cone; a dipole spreads it over most of the sky. Now use
 reciprocity, `A_e(θ, φ) = c G(θ, φ)`, and the fact that
-`∫ G dΩ = 4π e_r`, which is 4π for a lossless antenna (§2.1.1). Then
+`∫ G dΩ = 4π e_r`, which is 4π for a lossless antenna ([§2.1.1](#211-directivity-and-gain)). Then
 `c · 4π = λ²`, and `A_e = Gλ²/(4π)`.
 
 In terms of the beam solid angle, `∫ A_e dΩ = A_e,max Ω_A = λ²`, so
@@ -288,7 +288,7 @@ extent of the aperture and that of its pattern, the same mathematics as
 `Δx Δp ≥ ħ/2` in the quantum mechanics book, §3.3.
 
 **Example 2.4** (The Airy beam collects λ² over the sky). The pattern of a
-uniformly lit circular aperture is derived in §2.2.2. It is
+uniformly lit circular aperture is derived in [§2.2.2](#222-the-circular-aperture). It is
 `E = 2J₁(x)/x`, with `x = π(D/λ) sin θ`. For a large dish the beam is
 narrow, so `sin θ ≈ θ`, and the solid angle element near the axis is
 `dΩ ≈ 2π θ dθ`. Changing variables to `x`,
@@ -318,7 +318,7 @@ towards the rim (a *taper efficiency*, the subject of
 [§2.3.2](#232-what-a-taper-costs)); some of the feed's power misses the
 reflector altogether (*spillover*); the feed and its struts block part of
 the aperture (*blockage*); and the surface is not a perfect paraboloid
-(*surface error*, also in §2.3.2). The product of these factors is
+(*surface error*, also in [§2.3.2](#232-what-a-taper-costs)). The product of these factors is
 typically between about one half and three quarters.
 Since the gain of a fixed aperture is `G = 4πηA/λ²`, the efficiency
 enters the radar equation twice, as `η²`.
@@ -341,7 +341,7 @@ how large a 25 dBi antenna must be at 77 GHz:
 
 At 10 GHz the same dish gains `20 log₁₀(10/3) = 10.46 dB` and its beam
 shrinks from 1.852° to 0.556° (the beamwidth formula `1.029 λ/D` comes in
-§2.2.2). At 77 GHz a 25 dBi antenna fits in a square two centimetres on a
+[§2.2.2](#222-the-circular-aperture)). At 77 GHz a 25 dBi antenna fits in a square two centimetres on a
 side, which is why an automotive radar hides behind a bumper. Which
 frequency is "better" depends on what is held fixed. At fixed aperture
 area the radar equation becomes `P_t A_e² σ/(4π λ² R⁴ k T₀ B F L)`, and
@@ -375,8 +375,8 @@ metal.
 
 </details>
 
-**Exercise 2.6.** Keep the 3.181 m dish of Example 2.3 and move Chapter
-1's radar from 3 GHz to 6 GHz, with everything else unchanged. Show that
+**Exercise 2.6.** Keep the 3.181 m dish of Example 2.3 and move
+[Chapter 1](01-radar-equation.md)'s radar from 3 GHz to 6 GHz, with everything else unchanged. Show that
 the single-pulse SNR rises by 6.02 dB, and check it with
 `radar.radar_equation_snr`.
 
@@ -650,7 +650,7 @@ the weights, and the factor `ρ` of the area element is folded into them.
 
 **Example 2.9** (The Hankel transform against the Airy pattern). Compare
 the module's quadrature with `2J₁(x)/x` and, for the parabolic taper
-`1 − ρ²` of §2.3.1, with its closed form `8J₂(x)/x²`, and watch the error as
+`1 − ρ²` of [§2.3.1](#231-tapered-illuminations), with its closed form `8J₂(x)/x²`, and watch the error as
 the number of nodes falls:
 
 ```text
@@ -706,7 +706,7 @@ line explains why. Seen from a direction in the plane `φ = 0`, every
 strip of the disc perpendicular to that plane contributes with one phase,
 so the disc acts like a line aperture illuminated by the length of each
 strip: the chord `√(1 − 4ξ²)`, a semicircle. A uniform disc is a *tapered*
-line, and a taper widens the beam and lowers the sidelobes (§2.3.1). This
+line, and a taper widens the beam and lowers the sidelobes ([§2.3.1](#231-tapered-illuminations)). This
 is the projection-slice theorem of tomography: one cut through a
 two-dimensional transform is the one-dimensional transform of the
 projection. (The error, 1.4 × 10⁻⁷, is the midpoint rule slowed by the
@@ -885,7 +885,7 @@ does not reach zero at the edges, its distant sidelobes decay only as
 A reflector's feed horn cannot illuminate the dish uniformly: its pattern
 falls off towards the rim. A common model of that fall-off is the
 parabolic taper `w(ρ) = 1 − ρ²`, which is 1 at the centre and 0 at the
-rim. The Hankel transform of §2.2.2 gives a closed form for it, by the
+rim. The Hankel transform of [§2.2.2](#222-the-circular-aperture) gives a closed form for it, by the
 Bessel identity `∫₀¹ (1 − ρ²) J₀(xρ) ρ dρ = 2J₂(x)/x²`. With `∫₀¹ (1 − ρ²) ρ dρ = 1/4`
 for the normalization,
 
@@ -988,7 +988,7 @@ taper costs gain. Turning the edges down lowers the coherent on-axis
 field faster than the total power.
 
 The same ratio appears in any coherent sum of weighted samples in
-noise. In pulse compression (Chapter 6) the receiver weights the samples
+noise. In pulse compression ([Chapter 6](06-pulse-compression.md#63-weighting-no-free-lunch)) the receiver weights the samples
 of a pulse by a window `w` before summing; the signal adds as `Σ w`, the
 noise power as `Σ w²`, and the SNR loss is `|Σ w|²/(N Σ w²)`, the discrete
 form of `η_t`. The course computes both with one function,
@@ -997,7 +997,7 @@ goes.
 
 **Example 2.15** (Taper efficiency, and what Hamming costs). Tabulate the
 three line tapers, compare Hamming with uniform, and compute the SNR loss
-of a 4000-sample Hamming window from Chapter 6's
+of a 4000-sample Hamming window from [Chapter 6](06-pulse-compression.md#632-the-price-of-a-taper)'s
 `radar.window_snr_loss_db(radar.compression_taper("hamming", 4000))`:
 
 ```text
@@ -1052,7 +1052,7 @@ and the gain is
     G = 4π/Ω_A = 4π η A/λ².
 
 This is `G = 4πA_e/λ²` with `A_e = ηA`, derived without thermodynamics:
-for apertures, the reciprocity relation of §2.1.2 is Parseval's theorem
+for apertures, the reciprocity relation of [§2.1.2](#212-effective-aperture-and-reciprocity) is Parseval's theorem
 in disguise, and the beam's equivalent width grows by exactly the factor
 the gain loses. The python-audio course, Chapter 8, calls the
 same quantity the *equivalent noise bandwidth* (ENBW) of a window,
@@ -1341,9 +1341,9 @@ with the exact two-ray factor and compare with the formula:
 
 At the last lobe peak the slope is the free-space −40 dB per decade; by
 the line of sight it is −72, and far out it approaches −80. Beyond its
-12 dB peak at 13.3 km the sea skimmer's echo falls twice as fast as the
-radar equation predicts, so the free-space detection range is an
-overestimate. The small-angle form is 0.7 % high at 100 km, the factor
+12 dB peak at 13.3 km the sea skimmer's echo falls ever faster than the
+radar equation predicts, approaching twice as fast, so the free-space
+detection range is an overestimate. The small-angle form is 0.7 % high at 100 km, the factor
 `1 − x²/6`.
 
 #### Lobes in Elevation
@@ -1420,8 +1420,8 @@ it can dominate the budget.
 
 The loss is described by the one-way *specific attenuation* `α` in dB/km.
 Over a two-way path of length `R` the loss is `2αR` dB, and it multiplies
-the radar equation's loss factor `L`. Unlike every other loss of Chapter
-1, it grows with range. The course's `radar.two_way_atmospheric_loss_db`
+the radar equation's loss factor `L`. Unlike every other loss of
+[Chapter 1](01-radar-equation.md#132-noise-and-the-signal-to-noise-ratio), it grows with range. The course's `radar.two_way_atmospheric_loss_db`
 computes `2αR`.
 
 **Example 2.23** (Two-way atmospheric losses). Three illustrative cases,

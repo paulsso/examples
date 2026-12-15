@@ -393,7 +393,7 @@ CHECK_CLOSE(10 * math.log10(0.01), -20.0, 1e-12, "0.01 m^2 = -20 dBsm")
 for name, v, want in conv:
     print(f"  {name:32s} {v:+9.2f}")
     CHECK_CLOSE(v, want, 1e-4, name)
-CHECK_CLOSE(float(radar.dbm_to_watts(-82.98)), 5.0350e-12, 1e-3, "-82.98 dBm = 5.04 pW")
+CHECK_CLOSE(float(radar.dbm_to_watts(-82.98)), 5.0350e-12, 1e-4 * 5.0350e-12, "-82.98 dBm = 5.04 pW")
 print(f"  and back: -82.98 dBm = {float(radar.dbm_to_watts(-82.98)):.3e} W, "
       f"21.99 dB = a power ratio of {float(radar.from_db10(21.99)):.1f}")
 CHECK_CLOSE(float(radar.from_db10(21.99)), 158.1, 1e-3, "21.99 dB = 158.1")

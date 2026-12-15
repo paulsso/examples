@@ -255,16 +255,17 @@ The samples are complex, and why matters for every later chapter. The
 transmitted signal is a carrier at `f_c` shaped by a slowly varying
 **complex envelope** `s(t)`:
 
-    x(t) = Re{ s(t) e^{i2πf_c t} }.
+    x(t) = √2 Re{ s(t) e^{i2πf_c t} },
 
-For the plain pulse `s(t)` is 1 during the pulse and 0 otherwise. The
-receiver multiplies the incoming signal by `2e^{−i2πf_c t}` and low-pass
+where the `√2` makes `|s|²` the power averaged over a carrier cycle. For
+the plain pulse `s(t)` is 1 during the pulse and 0 otherwise. The
+receiver multiplies the incoming signal by `√2 e^{−i2πf_c t}` and low-pass
 filters it, which removes the carrier and keeps the envelope. This is
 **complex baseband**, the representation of every signal in this book and
 in `radar.py`: complex samples at a rate set by the bandwidth of `s`, not
 by the carrier. For the echo from range `R`, delayed by `τ = 2R/c`,
 
-    x(t − τ) = Re{ s(t − τ) e^{−i2πf_c τ} e^{i2πf_c t} },
+    x(t − τ) = √2 Re{ s(t − τ) e^{−i2πf_c τ} e^{i2πf_c t} },
 
 so its baseband version is
 
@@ -281,8 +282,8 @@ by pulse.
 
 **Example 1.5** (Complex baseband: the echo's phase is `−4πR/λ`). Check
 the convention with a real passband simulation: sample a 1 μs echo
-`cos(2πf_c(t − 2R/c))` at 64 samples per carrier cycle, multiply by
-`2e^{−i2πf_c t}`, and average over the pulse's 3000 whole cycles, which
+`√2 cos(2πf_c(t − 2R/c))` at 64 samples per carrier cycle, multiply by
+`√2 e^{−i2πf_c t}`, and average over the pulse's 3000 whole cycles, which
 removes the `2f_c` term as the low-pass filter would. Then move the
 target out by `λ/8` and `λ/4`:
 
@@ -622,8 +623,9 @@ output midway?
 
 <details><summary>Answer</summary>
 
-Between the peaks the triangles now have equal slopes of opposite sign, so
-the sum falls linearly from `+d` to `−d` and is zero midway; around each
+Between the peaks the falling triangle and the negated rising one now have
+the same slope, −1, so the sum falls linearly from `+d` to `−d` and is
+zero midway; around each
 peak it is `±d`. The largest output is `d = 5`, half a single echo's 10.
 The pair looks resolved although closer than `cτ/2`, with each echo 6 dB
 weaker than alone. The in-phase case defines resolution.
@@ -1042,7 +1044,7 @@ The module's `radar_equation_snr` evaluates the formula:
     return signal / noise
 ```
 
-Gain, noise figure and losses go in in dB, as datasheets quote them; the
+Gain, noise figure and losses are passed in dB, as datasheets quote them; the
 result is a linear power ratio. Every argument may be an array.
 
 **Example 1.19** (The single-pulse SNR from its pieces). Divide the
@@ -1159,8 +1161,8 @@ is a pure ratio. The module's `radar_link_budget` returns these rows as
 
 The column adds to 21.99 dB, agreeing with the linear formula to nine
 digits. Two giants dominate, the range term at −200 dB and the noise
-density at +203.98 dB; the rest are corrections of tens of decibels (the
-notebook draws the column as a waterfall). A new target or range changes
+density at +203.98 dB; the rest are corrections of tens of decibels. A
+new target or range changes
 one line, and the SNR by that many decibels. A 0.01 m² target (−20 dBsm) gives 1.99 dB at 100 km.
 
 #### The Energy Form and Long Waveforms
@@ -1280,8 +1282,7 @@ vectorized call, checking each value against
   a one-way (R^-2) link would pay 6.02 dB per doubling
 ```
 
-Between 10 and 1000 km the SNR spans 80 dB, a factor of `10⁸`; the
-notebook plots the line with the 13.2 dB requirement crossing it.
+Between 10 and 1000 km the SNR spans 80 dB, a factor of `10⁸`.
 
 #### The Maximum Detection Range
 
@@ -1371,8 +1372,8 @@ sixteen times the power doubles it. The antenna does better because its
 gain enters squared, `R_max ∝ G^{1/2}`: doubling the dish's area adds 41 %,
 doubling its diameter doubles the range. Lowering the noise figure by
 2 dB is worth 58 % more transmitter power, and a target ten times smaller
-is seen at 56 % of the range. A factor of ten in any parameter
-changes the range by only 1.78.
+is seen at 56 % of the range. A factor of ten in any parameter that
+enters the equation once changes the range by only 1.78.
 
 **Example 1.25** (What each change buys). Recompute `R_max` for 13.2 dB
 with one parameter changed at a time, checking each ratio against the
@@ -1514,8 +1515,9 @@ losses lumped into `L`. Later chapters relax each assumption:
 
 **Example 1.28** (What the single-pulse equation leaves out). Compute
 `R_max` with 10 and 100 pulses integrated coherently, and with a one-way
-attenuation of 0.01 dB/km, which has no closed form and which the
-module's `max_detection_range_attenuated` ([Chapter 2](02-antennas-propagation.md)) solves; the program
+attenuation of 0.01 dB/km, which the module's
+`max_detection_range_attenuated` solves by root finding (for constant
+attenuation [Chapter 2](02-antennas-propagation.md#243-atmospheric-attenuation) also gives a closed form); the program
 checks it by bisection:
 
 ```text
@@ -1562,7 +1564,7 @@ even a weak jammer is effective at long range.
 - M. I. Skolnik, *Introduction to Radar Systems*, 3rd ed., McGraw-Hill,
   2001.
 - M. A. Richards, J. A. Scheer and W. A. Holm (eds.), *Principles of
-  Modern Radar: Basic Principles*, SciTech Publishing, 2010.
+  Modern Radar: Basic Principles*, SciTech, 2010.
 - M. A. Richards, *Fundamentals of Radar Signal Processing*, 2nd ed.,
   McGraw-Hill, 2014.
 - B. R. Mahafza, *Radar Systems Analysis and Design Using MATLAB*, 3rd
