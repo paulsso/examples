@@ -230,7 +230,9 @@ attenuation `α` in dB/km.
 ### `max_detection_range_attenuated(snr_required_db, one_way_db_per_km, peak_power, gain_db, frequency, rcs, bandwidth, noise_figure_db=0.0, losses_db=0.0, temperature=T0)`
 
 The maximum range in metres with the atmospheric loss added, the root of
-`SNR(R) − 2αR = SNR_req` (no closed form). At `α = 0.01 dB/km`, Chapter
+`SNR(R) − 2αR = SNR_req`, found with `brentq` (for constant `α` it is also
+`W(cR_f)/c`, with Lambert's `W`, `c = α ln 10/20` per km and `R_f` the
+free-space range). At `α = 0.01 dB/km`, Chapter
 1's 165.89 km falls to 141.03 km, a two-way loss of 2.82 dB.
 
 Theory: [THEORY.md, Chapter 2](THEORY.md#chapter-2--antennas-and-propagation).
@@ -403,7 +405,7 @@ amplitude (√W, so `|s|²` is power in W).
 A Monte Carlo estimate of the output SNR (linear) of the filter matched to
 `waveform`, sampled at the peak, with circular noise of `noise_power` per
 sample. Returns `(snr, standard error)`. The closed form is `E/σ²`
-(`E = Σ|s|²`), the discrete `2E/N₀`: 64, or 18.06 dB, for every pulse of
+(`E = Σ|s|²`), the discrete `E/N₀`: 64, or 18.06 dB, for every pulse of
 energy 64, and `10 log₁₀ 13` = 11.14 dB for a 13-chip code.
 
 ### `filter_efficiency(pulse, impulse_response)`
@@ -535,7 +537,8 @@ phasor) held for `samples_per_chip` samples.
 `χ(τ, f) = ∫ s(t) s*(t − τ) e^{i2πft} dt` on every lag `m/fs` and
 `n_doppler` Doppler frequencies (fftshifted), scaled so that `|χ(0, 0)| = E`
 in J at 1 Ω. Returns `(delays in s, dopplers in Hz, χ[delay, doppler])`.
-Choose `n_doppler` so that the frequencies you need fall on the grid: the
+`n_doppler` must be at least the signal length `N` (else `ValueError`: the
+Doppler FFT would truncate each lag product). Choose `n_doppler` so that the frequencies you need fall on the grid: the
 default (the next power of two ≥ 2N) generally misses multiples of a pulse
 train's PRF, so make `fs/n_doppler` divide the PRF. For the pulse train of 8 pulses of
 1 μs every 5 μs: `|χ(mT_r, 0)|/E = (N − |m|)/N`, and `|χ(0, n·PRF)|/E` =
@@ -605,7 +608,10 @@ spectrum of standard deviation `σ_f` Hz.
 
 The improvement factor `Σw²/(wᵀRw)` (linear) against Gaussian clutter. For
 `σ_f = 10 Hz` at a 1 kHz PRF: 27.05 dB (two pulses) and 51.10 dB (three);
-for 20 Hz, 21.04 and 39.10 dB.
+for 20 Hz, 21.04 and 39.10 dB. For narrow clutter `wᵀRw` is summed as a
+series in `a = 2π²σ_f²/PRF²` (12a² − 20a³ + … for three pulses), since
+the direct sum cancels below its rounding error: at `σ_f = 0.01 Hz` three
+pulses give 171.08 dB.
 
 ### `gaussian_clutter(n_pulses, n_realizations, sigma_f, prf, power=1.0, rng=None)`
 
@@ -675,7 +681,7 @@ probability `Π_{i<k} (N − i)/(N − i + α)`, the `α` for a given `P_fa`
 A sliding-window threshold for a line of square-law samples: `n_guard`
 guard cells and `n_ref/2` reference cells on each side, `α` times their
 mean (CA, `k=None`) or their `k`-th smallest (OS). Cells without a full
-window get NaN. On about 2²¹ noise cells at `P_fa = 10⁻³` it gives
+window get NaN. On 2²¹ noise cells (2,097,132 with a full window) at `P_fa = 10⁻³` it gives
 1.0271 × 10⁻³.
 
 ### `area_clutter_rcs(sigma0, range_m, az_beamwidth, pulse_width, grazing=0.0)`
@@ -799,7 +805,8 @@ Theory: [THEORY.md, Chapter 10](THEORY.md#chapter-10--phased-arrays-and-beamform
 The notebook [notebooks/ch11-tracking.ipynb](notebooks/ch11-tracking.ipynb)
 watches the Kalman gain converge to `α = 0.36`, `β = 0.08`, plots Kalata's
 `α(Λ)` and `β(Λ)` with the Benedict–Bordner rule, and checks the filter's
-covariance and NEES against a seeded Monte Carlo of 2000 trajectories. It
+covariance and NEES against a seeded Monte Carlo of 2000 trajectories over
+60 steps (THEORY.md's worked example runs 4,000 over 100 steps). It
 tracks a target through a 5 m/s² turn with `Λ = 0.1` and `Λ = 0.01`, with
 the 99 % chi-square gate on the innovations. The last cell plots the lag
 against `Λ` and prints the M-of-N confirmation probabilities.
@@ -879,11 +886,13 @@ The beat frequency `2RB/(cT)` in Hz: 2.6060 MHz at 5 m for 4 GHz in
 `c/(2B)` in metres, the `pulse_range_resolution` of a compressed pulse of
 width `1/B`: 3.747 cm (3.75 cm) for 4 GHz.
 
-### `fmcw_max_velocity(carrier, chirp_period)`, `fmcw_velocity_resolution(carrier, chirp_period, n_chirps)`
+### `fmcw_max_velocity(carrier, bandwidth, chirp_period)`, `fmcw_velocity_resolution(carrier, bandwidth, chirp_period, n_chirps)`
 
-The unambiguous range rate `±λ/(4T_r)` and the resolution `λ/(2NT_r)` in
-m/s: ±16.223 m/s and 0.2535 m/s for 128 chirps every 60 μs at 77 GHz. A
-25 m/s target folds to −7.445 m/s.
+The unambiguous range rate `±λ_c/(4T_r)` and the resolution `λ_c/(2NT_r)`
+in m/s, with the sweep-centre wavelength `λ_c = c/(f_c + B/2)` (after the
+range FFT the chirp-to-chirp phase follows the centre of the sweep):
+±15.812 m/s and 0.2471 m/s for 128 chirps every 60 μs sweeping 77–81 GHz.
+A 25 m/s target folds to −6.624 m/s on the map's axis.
 
 ### `fmcw_chirp_sequence(ranges, rates, carrier, bandwidth, chirp_time, n_samples, n_chirps, chirp_period, amplitudes=None)`
 
@@ -895,8 +904,9 @@ migration and range–Doppler coupling are included.
 ### `fmcw_range_doppler_map(beat)`
 
 The range–Doppler map: FFT over fast time, then over chirps with zero range
-rate in the centre row. The example's targets appear at 5.022 m,
-+2.028 m/s and 12.291 m, −4.563 m/s.
+rate in the centre row; row `i` is the range rate `(i − N/2)Δv`, with `Δv`
+from `fmcw_velocity_resolution`. The example's targets appear at 5.022 m,
++1.976 m/s and 12.291 m, −4.447 m/s.
 
 ### `sar_aperture_length(wavelength_m, range_m, antenna_length)`, `sar_doppler_bandwidth(speed, antenna_length)`, `sar_azimuth_resolution(antenna_length)`, `sar_range_migration(wavelength_m, range_m, antenna_length)`
 
@@ -904,7 +914,10 @@ The synthetic aperture `λR/D`, the Doppler bandwidth `2v/D`, the azimuth
 resolution `D/2` (independent of range and wavelength) and the range
 migration `√(R² + (L/2)²) − R`. At L band (λ = 0.2398 m), 100 m/s and
 3 km with `D = 2 m`: 359.8 m, 100.0 Hz, 1 m and 5.388 m; with `D = 4 m`,
-179.9 m, 50.0 Hz, 2 m and 1.348 m. A C-band satellite (5.66 cm, 10 m,
+179.9 m, 50.0 Hz, 2 m and 1.348 m. `L` and the migration use the
+small-angle beam `λ/D`; `sar_raw_data`'s flat beam (`|sin φ| ≤ λ/(2D)`)
+illuminates exactly `2R tan φ`, 360.40 m with 5.407 m of migration for
+`D = 2 m`. A C-band satellite (5.66 cm, 10 m,
 850 km) has `L` = 4.81 km and 3.40 m of migration.
 
 ### `sar_lfm_replica(pulse_bw, pulse_width, fs)`

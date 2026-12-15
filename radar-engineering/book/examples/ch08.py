@@ -20,6 +20,17 @@ def db10(x):
     return 10.0 * math.log10(x)
 
 
+def first_version_mti_improvement_factor(n_pulses, sigma_f, prf):
+    """The course's first version of radar.mti_improvement_factor, copied
+    verbatim (module functions called through radar.): it forms wᵀRw
+    directly, which cancels catastrophically for very narrow clutter
+    (Exercise 8.10). radar.py now sums that case as a series."""
+    w = radar.mti_weights(n_pulses)
+    lag = (np.arange(n_pulses)[:, None] - np.arange(n_pulses)[None, :]) / prf
+    r = radar.gaussian_clutter_correlation(lag, sigma_f)
+    return float(np.sum(w ** 2) / (w @ r @ w))
+
+
 def db20(x):
     return 20.0 * math.log10(abs(x))
 
@@ -346,14 +357,29 @@ for n in (2, 3):
     a20 = db10(approx[n] / (4 if n == 2 else 16))
     print(f"ex 8.9: sigma_f = 20 Hz, {n}-pulse: I = {i20:.2f} dB exact, {a20:.2f} dB formula")
     CHECK_CLOSE(i20, a20, 0.1, "ex 8.9")
-i_bad = radar.mti_improvement_factor(3, 0.01, prf)
+with np.errstate(divide="ignore"):
+    i_bad = first_version_mti_improvement_factor(3, 0.01, prf)
 a_s = 2 * math.pi ** 2 * 0.01 ** 2 / prf ** 2
 series = sum((-a_s) ** k * (2 * 4 ** k - 8) / math.factorial(k) for k in range(2, 12))
-print(f"ex 8.10: sigma_f = 0.01 Hz: module I3 = {db10(i_bad):.2f} dB, formula {db10(prf ** 4 / (8 * math.pi ** 4 * 1e-8)):.2f} dB, "
-      f"series w'Rw = {series:.3e} (12 a^2 = {12 * a_s ** 2:.3e}, a = {a_s:.2e}) -> I3 = {db10(6 / series):.2f} dB")
-CHECK(db10(prf ** 4 / (8 * math.pi ** 4 * 1e-8)) - db10(i_bad) > 10, "ex 8.10: cancellation error > 10 dB")
+step = 2.0 ** -53                # spacing of the doubles just below 1: the quantum of w'Rw in the first version
+q_bad = (radar.mti_weights(3) @ radar.gaussian_clutter_correlation(
+    (np.arange(3)[:, None] - np.arange(3)[None, :]) / prf, 0.01) @ radar.mti_weights(3))
+# Its digits are rounding noise and differ between machines, so only machine-independent facts are printed:
+# w'Rw is a whole number of steps, the true value is less than half a step, so I3 is at least
+# db10(12 a^2 / step) = 3.76 dB off (infinite or negative when w'Rw rounds to zero or below).
+off_db = abs(db10(i_bad) - db10(6 / series)) if 0 < i_bad < math.inf else math.inf
+min_off = db10(step / (12 * a_s ** 2))
+print(f"ex 8.10: sigma_f = 0.01 Hz: formula {db10(prf ** 4 / (8 * math.pi ** 4 * 1e-8)):.2f} dB, "
+      f"series w'Rw = {series:.3e} (12 a^2 = {12 * a_s ** 2:.3e}, a = {a_s:.2e}) -> I3 = {db10(6 / series):.2f} dB; "
+      f"module now {db10(radar.mti_improvement_factor(3, 0.01, prf)):.2f} dB")
+print(f"ex 8.10: first version's w'Rw a whole number of steps 2^-53 = {step:.2e}: {float(q_bad / step).is_integer()}; "
+      f"true w'Rw = {12 * a_s ** 2 / step:.2f} step, so the first version is at least {min_off:.2f} dB off "
+      f"(more than 3 dB: {off_db > 3})")
 CHECK_CLOSE(db10(6 / series), 171.08, 0.005 / 171.08, "ex 8.10: series gives 171.08 dB")
-CHECK_CLOSE(db10(i_bad), 159.55, 0.005 / 159.55, "ex 8.10: module gives 159.55 dB (rounding)")
+CHECK_CLOSE(db10(radar.mti_improvement_factor(3, 0.01, prf)), 171.08, 0.005 / 171.08, "ex 8.10: module now gives 171.08 dB")
+CHECK(float(q_bad / step).is_integer() and 12 * a_s ** 2 < step / 2, "ex 8.10: first version's w'Rw is quantized "
+      "in steps of 2^-53, the true value is below half a step")
+CHECK(off_db > 3, "ex 8.10: first version more than 3 dB from the true 171.08 dB (rounding noise)")
 sf_s = 2 * 0.15 / (C / 3e9)
 i2s = radar.mti_improvement_factor(2, sf_s, prf)
 print(f"ex 8.11: 3 GHz, sigma_v = 0.15 m/s: sigma_f = {sf_s:.3f} Hz; I2 = {db10(i2s):.2f} dB "

@@ -1456,14 +1456,16 @@ def chapter_12():
     fc, bw, tc, ns, nch, tr = 77e9, 4e9, 51.2e-6, 512, 128, 60e-6
     lam = float(course.wavelength(fc))
     dr = float(course.fmcw_range_resolution(bw))
-    vmax = float(course.fmcw_max_velocity(fc, tr))
-    dv = float(course.fmcw_velocity_resolution(fc, tr, nch))
+    lam_c = float(course.wavelength(fc + bw / 2))        # sweep-centre wavelength (79 GHz)
+    vmax = float(course.fmcw_max_velocity(fc, bw, tr))
+    dv = float(course.fmcw_velocity_resolution(fc, bw, tr, nch))
     fs = ns / tc
     print(f"  FMCW 77 GHz (lambda = {lam * 1e3:.3f} mm), B = 4 GHz in {tc * 1e6:.1f} us, {ns} complex samples "
           f"at {fs / 1e6:.0f} MHz, {nch} chirps every {tr * 1e6:.0f} us")
     fb5 = float(course.fmcw_beat_frequency(5.0, bw, tc))
     print(f"    range resolution c/(2B) = {dr * 100:.3f} cm; beat frequency at 5 m = {fb5 / 1e6:.4f} MHz")
-    print(f"    max range rate lambda/(4 T_r) = +-{vmax:.3f} m/s, resolution lambda/(2 N T_r) = {dv:.4f} m/s")
+    print(f"    max range rate lambda_c/(4 T_r) = +-{vmax:.3f} m/s, resolution lambda_c/(2 N T_r) = {dv:.4f} m/s "
+          f"(sweep-centre lambda_c = c/(f_c + B/2) = {lam_c * 1e3:.3f} mm)")
     check_close("range bin from sampling, c fs/(2 k N_s), = c/(2B)", course.C_LIGHT * fs / (2 * (bw / tc) * ns),
                 dr, 1e-15)
     check_close("c/(2B) at 4 GHz = 3.75 cm (to 0.01 cm)", dr, 0.0375, 1e-4)
@@ -1471,9 +1473,10 @@ def chapter_12():
     one = course.fmcw_chirp_sequence([5.0], [0.0], fc, bw, tc, ns, 1, tr)[0]
     f_meas = np.angle(np.sum(one[1:] * np.conj(one[:-1]))) / (2 * math.pi) * fs
     check_close("beat frequency at 5 m vs phase slope of the simulated beat signal", fb5, f_meas, 1e-3)
-    check_close("chirp-to-chirp phase at v_max: 4 pi v_max T_r/lambda = pi", 4 * math.pi * vmax * tr / lam,
+    check_close("chirp-to-chirp phase at v_max: 4 pi v_max T_r/lambda_c = pi", 4 * math.pi * vmax * tr / lam_c,
                 math.pi, 1e-12)
-    check_close("Doppler bin of the slow-time FFT, 1/(N T_r), = 2 dv/lambda", 1 / (nch * tr), 2 * dv / lam, 1e-9)
+    check_close("Doppler bin of the slow-time FFT, 1/(N T_r), = 2 dv/lambda_c", 1 / (nch * tr), 2 * dv / lam_c,
+                1e-9)
     print(f"    range-Doppler coupling: range bin 1/T = {1 / tc / 1e3:.2f} kHz; Doppler 2v/lambda "
           + ", ".join(f"{2 * vv / lam / 1e3:.2f} kHz = {2 * vv / lam * tc:.2f} bin" for vv in (2.0, 4.5, vmax))
           + " (v = 2, 4.5 m/s, v_max)")
@@ -1516,6 +1519,9 @@ def chapter_12():
         check_close(f"D = {dd:.0f}: v/B_d = D/2", v / course.sar_doppler_bandwidth(v, dd),
                     course.sar_azimuth_resolution(dd), 1e-12)
         lit = np.any(course.sar_raw_data(tg[:1], fc_s, v, prf, m_az, dd, br, tau, fs_s, r_near, 260) != 0, axis=1)
+        l_flat = 2 * 3000.0 * math.tan(math.asin(lam_s / (2 * dd)))       # the simulation's flat beam, exactly
+        print(f"           flat beam |sin phi| <= lambda/2D: 2R tan(phi) = {l_flat:.2f} m, "
+              f"migration {math.hypot(3000.0, l_flat / 2) - 3000.0:.3f} m")
         check_close(f"D = {dd:.0f}: L vs illuminated pulses x v/PRF in the simulation (1 m)",
                     ll, lit.sum() * v / prf, 1.0)
 
@@ -1553,15 +1559,20 @@ def chapter_12():
     _, img_nc = res[(2.0, False)]
     loss = 20 * math.log10(np.abs(img_nc).max() / np.abs(img2).max())
     az_nc = course.impulse_response_width(img_nc[:, int(np.argmax(np.abs(img_nc[ia])))]) * v / prf
-    print(f"  without RCMC (D = 2 m, migration {course.sar_range_migration(lam_s, 3000.0, 2.0) / drg:.1f} range bins): peak {loss:.2f} dB, azimuth IRW {az_nc:.3f} m")
+    print(f"  without RCMC (D = 2 m, migration {course.sar_range_migration(lam_s, 3000.0, 2.0) / drg:.1f} range samples): peak {loss:.2f} dB, azimuth IRW {az_nc:.3f} m")
     check("skipping RCMC loses more than 3 dB of peak and widens the azimuth response", loss < -3 and az_nc > 1.0)
 
     exercise_answers()
     fold = (25.0 + vmax) % (2 * vmax) - vmax
-    phase = (4 * math.pi * 25.0 * tr / lam + math.pi) % (2 * math.pi) - math.pi
-    print(f"  1. 25 m/s with v_max = {vmax:.3f} m/s appears at {fold:+.3f} m/s")
-    check_close("1. folded rate from the chirp-to-chirp phase 4 pi v T_r/lambda (mod 2 pi)", fold,
-                phase * lam / (4 * math.pi * tr), 1e-9)
+    phase = (4 * math.pi * 25.0 * tr / lam_c + math.pi) % (2 * math.pi) - math.pi
+    up = 8                                               # zero-padded map: peak to a fraction of a bin
+    b25 = course.fmcw_chirp_sequence([5.0], [25.0], fc, bw, tc, ns, nch, tr)
+    m25 = np.abs(np.fft.fftshift(np.fft.fft(np.fft.fft(b25, ns * up, axis=1), nch * up, axis=0), axes=0))
+    v25 = (np.unravel_index(np.argmax(m25), m25.shape)[0] - nch * up // 2) / up * dv
+    print(f"  1. 25 m/s with v_max = {vmax:.3f} m/s appears at {fold:+.3f} m/s; simulated map peak {v25:+.3f} m/s")
+    check_close("1. folded rate from the chirp-to-chirp phase 4 pi v T_r/lambda_c (mod 2 pi)", fold,
+                phase * lam_c / (4 * math.pi * tr), 1e-9)
+    check_close("1. simulated map peak within one bin of the fold", v25, fold, dv)
     lc, dc, rc_ = 0.0566, 10.0, 850e3
     lsat = course.sar_aperture_length(lc, rc_, dc)
     msat = float(course.sar_range_migration(lc, rc_, dc))

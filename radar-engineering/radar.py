@@ -834,15 +834,19 @@ def ambiguity_function(signal, sample_rate, n_doppler=None):
     frequencies f = k·fs/n_doppler (fftshifted, −fs/2 ≤ f < fs/2).
 
     For each lag the product s[n] s*[n − m] is Fourier transformed over n; the
-    sum is scaled by dt = 1/fs, so |χ(0, 0)| = E = Σ|s|² dt (J at 1 Ω). Use
-    n_doppler ≥ N (default: the next power of two ≥ 2N) for the full Doppler
-    period. The default grid spacing fs/n_doppler need not divide a pulse
+    sum is scaled by dt = 1/fs, so |χ(0, 0)| = E = Σ|s|² dt (J at 1 Ω).
+    n_doppler must be ≥ N (default: the next power of two ≥ 2N), so that the
+    Doppler FFT keeps every sample of each lag product; a smaller n_doppler
+    raises ValueError. The default grid spacing fs/n_doppler need not divide a pulse
     train's PRF, so to sample the Doppler cuts at multiples of the PRF choose
     n_doppler with fs/n_doppler a divisor of the PRF. Returns (delays in s,
     dopplers in Hz, χ[delay, doppler])."""
     s = np.asarray(signal, dtype=complex)
     n = len(s)
     n_doppler = 1 << (2 * n - 1).bit_length() if n_doppler is None else n_doppler
+    if n_doppler < n:
+        raise ValueError(f"n_doppler = {n_doppler} is shorter than the signal ({n} samples): the Doppler "
+                         f"FFT would truncate each lag product; use n_doppler >= {n}")
     lags = np.arange(-(n - 1), n)
     prod = np.zeros((len(lags), n), dtype=complex)
     for row, m in enumerate(lags):
@@ -937,11 +941,30 @@ def mti_improvement_factor(n_pulses, sigma_f, prf):
     """MTI improvement factor (linear) of the binomial canceller against
     Gaussian-spectrum clutter: I = (Σw²)/(wᵀ R w), the signal gain averaged
     over all target Dopplers divided by the clutter power gain, with
-    R_jl = ρ((j − l)/PRF)."""
+    R_jl = ρ((j − l)/PRF).
+
+    With d = n_pulses − 1 and a = 2π²σ_f²/PRF², wᵀRw = Σ_m c_m e^{−a m²},
+    c_m = Σ_j w_j w_{j+m}. For narrow clutter (a d² ≤ 4) the direct sum
+    cancels catastrophically (for 3 pulses at σ_f = 0.01 Hz and 1 kHz it is
+    below the rounding error of its terms), so it is summed instead as the
+    series Σ_{k≥d} (−a)^k/k! Σ_m c_m m^{2k}, whose integer moments vanish
+    for k < d: 12a² − 20a³ + … for 3 pulses (I = 171.08 dB in that case)."""
     w = mti_weights(n_pulses)
-    lag = (np.arange(n_pulses)[:, None] - np.arange(n_pulses)[None, :]) / prf
-    r = gaussian_clutter_correlation(lag, sigma_f)
-    return float(np.sum(w ** 2) / (w @ r @ w))
+    d = n_pulses - 1
+    a = 2.0 * math.pi ** 2 * sigma_f ** 2 / prf ** 2
+    if d >= 1 and a * d * d <= 4.0:
+        c = {m: (-1) ** m * math.comb(2 * d, d + m) for m in range(-d, d + 1)}
+        quad, k = 0.0, d
+        while k < d + 200:
+            term = (-1) ** k * (sum(cm * m ** (2 * k) for m, cm in c.items()) / math.factorial(k)) * a ** k
+            quad += term
+            if abs(term) <= 1e-17 * abs(quad):
+                break
+            k += 1
+    else:
+        lag = (np.arange(n_pulses)[:, None] - np.arange(n_pulses)[None, :]) / prf
+        quad = w @ gaussian_clutter_correlation(lag, sigma_f) @ w
+    return float(np.sum(w ** 2) / quad)
 
 
 def gaussian_clutter(n_pulses, n_realizations, sigma_f, prf, power=1.0, rng=None):
@@ -1434,15 +1457,21 @@ def fmcw_range_resolution(bandwidth):
     return pulse_range_resolution(1.0 / np.asarray(bandwidth, dtype=float))
 
 
-def fmcw_max_velocity(carrier, chirp_period):
-    """Maximum unambiguous range rate (m/s), ±λ/(4 T_r), of a chirp sequence
-    with carrier frequency (Hz) and chirp repetition period T_r (s)."""
-    return wavelength(carrier) / (4.0 * chirp_period)
+def fmcw_max_velocity(carrier, bandwidth, chirp_period):
+    """Maximum unambiguous range rate (m/s), ±λ_c/(4 T_r), of a chirp sequence
+    sweeping bandwidth (Hz) up from carrier (Hz), one chirp every T_r (s).
+    λ_c = c/(f_c + B/2) is the sweep-centre wavelength: after the range FFT
+    the chirp-to-chirp phase of a target follows the centre of the sweep, not
+    its start (±15.812 m/s for 77–81 GHz and T_r = 60 μs)."""
+    return wavelength(carrier + bandwidth / 2.0) / (4.0 * chirp_period)
 
 
-def fmcw_velocity_resolution(carrier, chirp_period, n_chirps):
-    """Range-rate resolution (m/s) λ/(2 N T_r) of N chirps every T_r (s)."""
-    return wavelength(carrier) / (2.0 * n_chirps * chirp_period)
+def fmcw_velocity_resolution(carrier, bandwidth, chirp_period, n_chirps):
+    """Range-rate resolution (m/s) λ_c/(2 N T_r) of N chirps every T_r (s),
+    with the sweep-centre wavelength λ_c = c/(f_c + B/2) of a chirp sweeping
+    bandwidth (Hz) up from carrier (Hz); the spacing of the rows of
+    fmcw_range_doppler_map."""
+    return wavelength(carrier + bandwidth / 2.0) / (2.0 * n_chirps * chirp_period)
 
 
 def fmcw_chirp_sequence(ranges, rates, carrier, bandwidth, chirp_time, n_samples, n_chirps,
@@ -1468,13 +1497,16 @@ def fmcw_chirp_sequence(ranges, rates, carrier, bandwidth, chirp_time, n_samples
 def fmcw_range_doppler_map(beat):
     """Range–Doppler map of a chirp sequence (rows = chirps, columns = fast-time
     samples): FFT over fast time (range bins), then over slow time with the
-    zero range rate moved to the centre row. Returns the complex map."""
+    zero range rate moved to the centre row. Returns the complex map; row i
+    is the range rate (i − N/2)·Δv, with Δv from fmcw_velocity_resolution
+    (sweep-centre wavelength) and N the number of chirps."""
     return np.fft.fftshift(np.fft.fft(np.fft.fft(beat, axis=1), axis=0), axes=0)
 
 
 def sar_aperture_length(wavelength_m, range_m, antenna_length):
     """Synthetic aperture length (m) λR/D: the along-track distance over which a
-    point at range R stays in a real beam of width λ/D."""
+    point at range R stays in a real beam of width λ/D (small angle; the flat
+    beam of sar_raw_data, |sin φ| ≤ λ/(2D), illuminates exactly 2R tan φ)."""
     return wavelength_m * range_m / antenna_length
 
 
@@ -1492,7 +1524,8 @@ def sar_azimuth_resolution(antenna_length):
 
 def sar_range_migration(wavelength_m, range_m, antenna_length):
     """Range migration (m) across the synthetic aperture:
-    √(R² + (L/2)²) − R ≈ L²/(8R), L = λR/D."""
+    √(R² + (L/2)²) − R ≈ L²/(8R), with the small-angle L = λR/D of
+    sar_aperture_length."""
     half = sar_aperture_length(wavelength_m, range_m, antenna_length) / 2.0
     return np.sqrt(range_m ** 2 + half ** 2) - range_m
 

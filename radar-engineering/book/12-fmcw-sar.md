@@ -305,7 +305,7 @@ The second FFT over `N` chirps has bins `1/(NT_r)` apart in slow-time frequency,
 
 in range rate. As with range, the resolution is the reciprocal of the observation time, now the frame time `NT_r`: two velocities can be told apart if their phases drift apart by one full turn during the frame.
 
-**Example 12.10** (The velocity axis of the chirp sequence). `radar.fmcw_max_velocity` and `radar.fmcw_velocity_resolution` give:
+**Example 12.10** (The velocity axis of the chirp sequence). The course's first versions of `fmcw_max_velocity` and `fmcw_velocity_resolution`, which use the carrier wavelength (`ch12.py` keeps them as `first_version_fmcw_max_velocity` and `first_version_fmcw_velocity_resolution`), give:
 
 ```text
 --- Example 12.10: The velocity axis of the chirp sequence
@@ -314,7 +314,7 @@ slow-time sample rate 1/T_r = 16.6667 kHz; Doppler bin 1/(N T_r) = 130.2083 Hz
 phase per chirp at v_max = 1.000000 pi rad; 128 bins x dv = 32.445 m/s = 2 v_max
 ```
 
-With the 77 GHz start wavelength, which the course's first version of this axis used, the span is ±16.2 m/s; the chirp-to-chirp phase actually follows the 79 GHz sweep centre ([§12.2.2](#1222-coupling-and-migration)), so the true span is ±15.81 m/s (±57 km/h). The bins are a quarter of a metre per second. Neither depends on the sweep bandwidth: the span is set by the wavelength and the chirp period, the resolution by the wavelength and the frame time. A motorway radar that must see 70 m/s of closing speed needs a shorter chirp period (Exercise 12.11) or a way to resolve the folding.
+With the 77 GHz start wavelength, which the course's first version of this axis used, the span is ±16.2 m/s; the chirp-to-chirp phase actually follows the 79 GHz sweep centre ([§12.2.2](#1222-coupling-and-migration)), so the true span is ±15.81 m/s (±57 km/h). `radar.py`'s two functions now take the bandwidth and use that centre wavelength: ±15.812 m/s and bins of 0.2471 m/s. The bins are a quarter of a metre per second. The bandwidth enters only through that wavelength: the span is set by the wavelength and the chirp period, the resolution by the wavelength and the frame time. A motorway radar that must see 70 m/s of closing speed needs a shorter chirp period (Exercise 12.11) or a way to resolve the folding.
 
 #### The Range–Doppler Map
 
@@ -327,7 +327,7 @@ def fmcw_range_doppler_map(beat):
 
 The two FFTs commute. The result is the range–Doppler map of [§8.3.3](08-doppler-processing.md#833-reading-a-rangedoppler-map), which a CFAR detector ([Chapter 9](09-cfar-clutter.md)) scans for targets and a tracker ([Chapter 11](11-tracking.md)) follows from frame to frame.
 
-**Example 12.11** (The range–Doppler map of two targets). The worked example simulates two targets with `fmcw_chirp_sequence`, which uses the exact delay `2(R + ṙt)/c` at every sample: one at 5 m receding at 2 m/s with amplitude 1, one at 12.3 m approaching at 4.5 m/s with amplitude 0.5. The program finds the two strongest peaks and compares them with the truth at mid-frame:
+**Example 12.11** (The range–Doppler map of two targets). The worked example simulates two targets with `fmcw_chirp_sequence`, which uses the exact delay `2(R + ṙt)/c` at every sample: one at 5 m receding at 2 m/s with amplitude 1, one at 12.3 m approaching at 4.5 m/s with amplitude 0.5. The program finds the two strongest peaks and compares them with the truth at mid-frame, with rates on Example 12.10's first-version axis:
 
 ```text
 --- Example 12.11: The range-Doppler map of two targets
@@ -344,7 +344,7 @@ Both targets land within one bin of the truth, 3.75 cm in range and 0.25 m/s in 
 
 <details><summary>Answer</summary>
 
-The phase per chirp, `4πṙT_r/λ`, folds modulo 2π, so with the carrier wavelength the target appears at `25 − 2 × 16.223 = −7.445 m/s`. [§12.2.2](#1222-coupling-and-migration) refines this: the map's phase per chirp follows the centre of the sweep, 79 GHz, so on the map's axis the fold is near `25 × 79/77 − 32.445 = −6.796 m/s`; the simulated peak is at −6.939 m/s, the rest being the tilt from 19 cm of range walk. Either way a fast receding car shows up as a slower approaching one; real sensors use chirp sequences of two periods, as [§8.4.1](08-doppler-processing.md#841-residues-and-the-chinese-remainder-theorem) used two PRFs.
+The phase per chirp, `4πṙT_r/λ`, folds modulo 2π, so with the carrier wavelength the target appears at `25 − 2 × 16.223 = −7.445 m/s`. [§12.2.2](#1222-coupling-and-migration) refines this: the map's phase per chirp follows the centre of the sweep, 79 GHz, so on the first version's axis the fold is near `25 × 79/77 − 32.445 = −6.796 m/s`; the simulated peak is at −6.939 m/s, the rest being the tilt from 19 cm of range walk. On `radar.py`'s centre-wavelength axis the fold is `25 − 2 × 15.812 = −6.624 m/s` and the peak −6.763 m/s. Either way a fast receding car shows up as a slower approaching one; real sensors use chirp sequences of two periods, as [§8.4.1](08-doppler-processing.md#841-residues-and-the-chinese-remainder-theorem) used two PRFs.
 
 </details>
 
@@ -424,7 +424,7 @@ Within a bin of walk the loss is about a decibel; at two bins it is nearly 5 dB.
 
 #### Which Wavelength?
 
-`fmcw_max_velocity` uses the carrier wavelength. But the carrier phase at fast time `t` is `2π(f_c + kt)τ`, so the phase advance per chirp grows across the chirp, from `4πṙT_r f_c/c` at the first sample to `4πṙT_r(f_c + B)/c` at the last. The range FFT sums the samples, and its phase follows the *centre* of the sweep, `f_c + B/2`.
+The course's first version of `fmcw_max_velocity` used the carrier wavelength. But the carrier phase at fast time `t` is `2π(f_c + kt)τ`, so the phase advance per chirp grows across the chirp, from `4πṙT_r f_c/c` at the first sample to `4πṙT_r(f_c + B)/c` at the last. The range FFT sums the samples, and its phase follows the *centre* of the sweep, `f_c + B/2`.
 
 **Example 12.15** (Which wavelength sets the velocity scale). For `ṙ = 2 m/s`, the program measures the chirp-to-chirp phase at the first and last sample and at the target's range bin after the range FFT:
 
@@ -435,7 +435,7 @@ rate read with lambda(77 GHz): 2.0517 m/s; ratio to truth 1.02583; (f_c + B/2)/f
 unambiguous rate with the centre wavelength lambda(79 GHz)/(4 T_r) = +-15.812 m/s
 ```
 
-The phase grows by 5 % across the chirp, and after the range FFT a velocity axis built with the 77 GHz wavelength reads 2.6 % high, the ratio 79/77. For the example's targets that is less than a bin, which is why the course's map shows them in the right place, but the true unambiguous interval is ±15.81 m/s, not ±16.22 m/s. Radars with a large `B/f_c` must use the centre wavelength.
+The phase grows by 5 % across the chirp, and after the range FFT a velocity axis built with the 77 GHz wavelength reads 2.6 % high, the ratio 79/77. For the example's targets that is less than a bin, which is why the first version's axis still shows them in the right place (on `radar.py`'s centre-wavelength axis Example 12.11's rates read +1.976 and −4.447 m/s), but the true unambiguous interval is ±15.81 m/s, not ±16.22 m/s. Radars with a large `B/f_c` must use the centre wavelength, as `radar.py` now does.
 
 #### Exercises
 

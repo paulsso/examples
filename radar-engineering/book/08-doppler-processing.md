@@ -870,20 +870,26 @@ them with the exact values.
 
 </details>
 
-**Exercise 8.10.** Evaluate `radar.mti_improvement_factor(3, 0.01, 1e3)`
+**Exercise 8.10.** The course's first version of `mti_improvement_factor`
+formed `wᵀRw` directly (`ch08.py` keeps it as
+`first_version_mti_improvement_factor`). Evaluate it for `(3, 0.01, 1e3)`
 and compare it with `PRF⁴/(8π⁴σ_f⁴)`. Explain the disagreement, and
 evaluate `wᵀRw` in a way that avoids it.
 
 <details><summary>Answer</summary>
 
-The module returns 159.55 dB against the formula's 171.08 dB. With
+The formula gives 171.08 dB; the first version misses it by more than
+3 dB, by digits that differ from machine to machine. With
 `a = 2π²σ_f²/PRF² ≈ 2×10⁻⁹`, the true `wᵀRw = 12a² ≈ 4.7×10⁻¹⁷` is
 smaller than the rounding error of the terms 6, `8ρ₁` and `2ρ₂`, about
 `6 × 1.1×10⁻¹⁶`: the subtraction cancels catastrophically (the
-computational-physics book, §1.2.1). Expanding the exponentials before
+computational-physics book, §1.2.1). The computed `wᵀRw` is a whole
+number of steps `2⁻⁵³ ≈ 1.1×10⁻¹⁶`, while the truth is 0.42 of a step,
+so the result is at least 3.76 dB off, or even zero or negative. Expanding the exponentials before
 subtracting gives the series
 `6 − 8e^{−a} + 2e^{−4a} = Σ_{k≥2} (−a)^k (2·4^k − 8)/k! = 12a² − 20a³ + …`,
-which has no cancellation and returns 171.08 dB. Real cancellers are
+which has no cancellation and returns 171.08 dB; `radar.py` now sums
+this series for narrow clutter. Real cancellers are
 limited far below this by equipment instability, but the lesson stands.
 
 </details>

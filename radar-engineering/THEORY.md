@@ -25,7 +25,7 @@ make theory     # runs theory_examples.py: NumPy and SciPy only, no Jupyter
 
 ```text
 =============================================
- theory scorecard: 295 / 295 checks passed
+ theory scorecard: 296 / 296 checks passed
 =============================================
 ```
 
@@ -42,6 +42,15 @@ resolution, Doppler and array processing separate targets in velocity and
 angle, CFAR keeps the false-alarm rate constant, and tracking and SAR turn
 detections into trajectories and images. The module simulates each stage at
 complex baseband and checks it against the closed form.
+
+**Conventions.** Two signs and one symbol change meaning between chapters.
+Chapter 8 counts radial velocity positive when the target closes, so an
+approaching target has a positive Doppler shift `2v/λ`. Chapter 12's FMCW
+code (`fmcw_chirp_sequence`, mixing `tx·rx*`) counts range rate positive
+when the target recedes, so its approaching target has the rate −4.5 m/s.
+In Chapter 4, `σ²` is the variance of each quadrature, and the complex
+noise power is `2σ²`; in Chapters 5 and 9, as in `complex_noise`, `σ²` is
+the total power of a complex noise sample.
 
 ## Table of Contents
 
@@ -136,8 +145,8 @@ The fourth root is brutal. Doubling the range costs 12.04 dB, a factor 16
 in power, where a one-way link would pay 6.02 dB. Every factor in the
 bracket enters as its fourth root. Doubling a dish's diameter quadruples
 `G` and `G²` grows by 16, so the dish alone doubles the range.
-`SNR_min` comes from detection theory. A steady target needs about 13.2 dB
-for a 90 % probability of detection at a false-alarm probability of 10⁻⁶
+`SNR_min` comes from detection theory. A steady target needs 13.18 dB,
+rounded to 13.2 dB below, for a 90 % probability of detection at a false-alarm probability of 10⁻⁶
 ([Chapter 4](#chapter-4--noise-and-detection)).
 
 **Where intuition fails.** First, the echo falls as `R⁻⁴`, not `R⁻²`, so
@@ -353,8 +362,11 @@ elevation, the lowest lobe points at `λ/(4h_r)` above the horizon.
 
 **Atmospheric attenuation.** Oxygen, water vapour and rain absorb energy.
 A one-way specific attenuation `α` (dB/km) adds a two-way loss `2αR` (dB) to
-`L`. Since the loss grows with `R`, the maximum range has no closed form and
-is found numerically (Skolnik 2001).
+`L`. Since the loss grows with `R`, the maximum range solves
+`40 log₁₀(R_f/R) = 2αR` (`R` in km), with `R_f` the free-space range. For
+constant `α` the root is `R = W(cR_f)/c`, with Lambert's `W` and
+`c = α ln 10/20` per km; the course finds it numerically, which also
+works when `α` varies along the path (Skolnik 2001).
 
 **Where intuition fails.** A ground-based radar does not see low targets
 uniformly. A sea skimmer at constant height flies through nulls, where no
@@ -1003,14 +1015,17 @@ and the mismatch loss is `−10 log₁₀ η`. Take a rectangular pulse of lengt
 `τ` and a single-pole RC low-pass. Here `B` is the two-sided (bandpass)
 3-dB width, so the baseband cutoff is `B/2` and `RC = 1/(πB)`. The output
 peaks at the end of the pulse at `1 − e^{−x}`, with `x = τ/RC = πBτ`, while
-`∫h² = 1/(2RC)`. This gives
+`∫h² = 1/(2RC)` for the unit-gain `h = e^{−t/RC}/RC` (the module drops the
+`1/RC`, which cancels in `η`). This gives
 
     η_RC = 2(1 − e^{−x})²/x,   maximal where 2x e^{−x} = 1 − e^{−x}.
 
 The root is `x = 1.2564`, so `Bτ = 0.400` and the loss is 0.89 dB. A
 narrower filter never lets the output rise to the pulse's full height. A
 wider one admits more noise. A brick-wall low-pass of cutoff `B/2` gives
-`η = (2/π)² Si(πBτ/2)²/(Bτ)`, with `Si` the sine integral. Its optimum is
+`η = (2/π)² Si(πBτ/2)²/(Bτ)`, with `Si` the sine integral. This is the
+output at the pulse centre, which is the maximum only for `Bτ < 2.86`;
+wider filters overshoot near the pulse edges. Its optimum is
 `Bτ = 1.371`, with a loss of 0.84 dB. These are the classic `Bτ ≈ 0.4` and
 `Bτ ≈ 1.37` rules for choosing an IF bandwidth (Skolnik 2001).
 
@@ -1219,8 +1234,12 @@ instead mix the echo with a replica of the chirp (dechirp on receive):
 
 a tone at `−kτ`. Range has become frequency, and an FFT gives the range
 profile. A tone lasting `T` is resolved to `1/T`, which is `c/(2kT) = c/(2B)`
-in range: the full resolution. The ADC needs only the beat bandwidth
-`k·2ΔR/c`. The `iπkτ²` term is the residual video phase, and the echo's
+in range: the full resolution. The beats span only `k·2ΔR/c`. With the
+reference at the window's near edge (delays measured from it), every beat
+is negative, from 0 to `−k·2ΔR/c`, so a complex ADC at that rate needs a
+filter or oscillator offset centred on the beats, or else twice the rate;
+a reference timed to the window centre puts the beats within
+`±kΔR/c`. The `iπkτ²` term is the residual video phase, and the echo's
 partial overlap with the reference shortens the tones at the window edges.
 FMCW radar ([Chapter 12](#chapter-12--fmcw-radar-and-synthetic-aperture-radar))
 is this idea run continuously.
@@ -1298,9 +1317,13 @@ although the ADC runs at 1/40 of the chirp bandwidth.
 2. `f_d = 2v/λ = 40.03 kHz`. The delay error is `f_d/k = 80.06 ns`, a range
    error of 12.00 m. The simulated compression of this `BT = 200` chirp puts
    the peak 79.92 ns early (11.98 m). The 0.2 % gap is the finite-`BT`
-   shape of the ridge.
+   shape of the ridge: the `T − |τ|` factor pulls the peak back toward zero
+   delay by about `3/(π²B²T)`.
 3. `k·2ΔR/c = 1.0007 MHz`. The program's dechirped echo from 300 m has
-   exactly this frequency.
+   exactly this frequency. With the reference at the near edge the beats
+   run from 0 to −1.0007 MHz, so a complex ADC at about 1 MHz needs its
+   filter centred on −0.5 MHz (or an offset oscillator); behind a symmetric
+   low-pass it must sample at 2 MHz.
 4. Hann loses `10 log₁₀ 1.5 = 1.76 dB` and Hamming 1.34 dB. Hamming keeps a
    pedestal of 0.08 at its ends. It is closer to the uniform (matched)
    weighting, so it loses less. Its first sidelobe is cancelled by design,
@@ -1370,7 +1393,9 @@ property 4, the chirp's surface is the same ridge sheared along `f = −kτ`:
 
 Its zero-Doppler cut is narrow (`1/B`, [Chapter 6](#chapter-6--pulse-compression-with-linear-fm)).
 A Doppler-shifted echo slides along the ridge, which is the range–Doppler
-coupling `Δτ = −f_d/k`. **Phase codes** cut the pulse into chips of
+coupling `Δτ = −f_d/k`: the ridge position at a fixed delay. Along a fixed
+Doppler the `T − |τ|` factor pulls the output peak toward zero delay by
+about `3/(π²B²T)`. **Phase codes** cut the pulse into chips of
 length `t_c` with phases `φ_n`. The binary Barker codes have aperiodic
 autocorrelation sidelobes of magnitude at most 1 against a peak of `N`, so
 the 13-chip code reaches `20 log₁₀(1/13) = −22.28 dB` with a compression
@@ -1546,8 +1571,8 @@ with gain −1, and its square. Their nulls sit at every multiple of the PRF, wh
 blind speeds. Real clutter moves: wind sways trees, and the antenna scans.
 A Gaussian clutter spectrum of standard deviation `σ_f` has the
 pulse-to-pulse correlation `ρ(τ) = exp(−2π²σ_f²τ²)`. The **improvement
-factor**, the signal-to-clutter gain averaged over all target Dopplers, is,
-for weights `w`,
+factor**, the signal power gain averaged over all target Dopplers divided
+by the clutter power gain, is, for weights `w`,
 
     I = Σ w_j² / (wᵀ R w),   R_jl = ρ((j − l)/PRF).
 
@@ -1657,7 +1682,8 @@ staggered PRFs 7 and 8 kHz, v = 600 m/s: f_d = 40.0277 kHz, seen as 5.0277 and 0
 
 With PRFs of 7 and 8 kHz, each one alone has its first blind speed at
 104.9 or 119.9 m/s. Together they are unambiguous up to 56 kHz, or
-839.4 m/s, and they have no common blind speed below that.
+839.4 m/s, for a closing target (the residues taken in `[0, PRF)`), and
+they have no common blind speed below that.
 
 ### Exercises
 
@@ -1942,7 +1968,8 @@ often closer to `cos^{1.5} θ`.
 
 **Where intuition fails: grating lobes.** The pattern is periodic in `ψ`
 with period 2π, because the array samples the aperture every `d`. Wherever
-`ψ = 2πm` the array factor equals 1, and a full copy of the main beam
+`ψ = 2πm` the array factor has magnitude 1 (with the module's centred phase
+reference it is −1 at odd `m` for even `N`), and a full copy of the main beam
 appears at
 
     sin θ_g = sin θ₀ + mλ/d,   m = ±1, ±2, …
@@ -2026,7 +2053,8 @@ FFT of the weights.
   [PASS] tapering widens the beam and loses SNR
 ```
 
-The rule is good to 0.3 % at 30° and 2.4 % narrow at 60°, where the beam
+The rule is good to 0.3 % at 30° and 2.3 % narrow at 60° (the exact beam
+is 2.4 % wider than the rule), where the beam
 has become asymmetric. The −13.26 dB sidelobe is a large-`N` limit. Sixteen
 elements give −13.15 dB. The Taylor taper meets its −30 dB design for a
 26.6 % wider beam and 0.68 dB of SNR.
@@ -2151,7 +2179,8 @@ dimensionless):
 
 The older Benedict–Bordner (1962) choice `β = α²/(2 − α)` agrees with the
 Kalman relation to third order in `α` and differs by `α⁴/32` at small `α`.
-In the steady state the filtered position variance is `P₁₁ = α σ_v²`.
+At every step the filtered position variance is `P₁₁ = K₁σ_v²`, with `K₁`
+the position gain, so in the steady state `P₁₁ = α σ_v²`.
 
 **Gating and association.** A detection `z` is a candidate for a track if its
 squared Mahalanobis distance `d² = νᵀS⁻¹ν` lies inside a gate. For the true
@@ -2312,12 +2341,17 @@ This is the stretch processing of
 cheap ADC can deliver centimetre resolution.
 
 **Chirp sequences.** Repeat the chirp every `T_r` and stack `N` of them. A
-target with range rate `v` advances the phase `2π f_c τ` by `4πvT_r/λ` per
+target with range rate `v` (positive receding) advances the phase `2π f_c τ` by `4πvT_r/λ` per
 chirp. A second FFT, across chirps, therefore measures Doppler exactly as
 the slow-time FFT of
 [Chapter 8](#chapter-8--doppler-processing). The range–Doppler map has
 
-    |v| < v_max = λ/(4T_r),     Δv = λ/(2N T_r).
+    |v| < v_max = λ_c/(4T_r),     Δv = λ_c/(2N T_r),
+
+with `λ_c = c/(f_c + B/2)` the wavelength at the centre of the sweep: the
+phase advance at fast time `t` is `4πvT_r(f_c + kt)/c`, and after the range
+FFT the chirp-to-chirp phase follows its mean over the chirp, not its value
+at the start.
 
 Faster targets fold back into the interval. The beat also carries the
 Doppler shift `2v/λ` (range–Doppler coupling). Against range bins `1/T` =
@@ -2360,7 +2394,8 @@ Together they bound the antenna area from below.
 
 **Range migration and the range–Doppler algorithm.** Across the aperture
 the range changes by `√(R₀² + (L/2)²) − R₀ ≈ L²/(8R₀)`. That is 5.4 m in
-the L-band example, 4.3 range bins of 1.25 m. The echo of one
+the L-band example, 4.3 range samples of 1.25 m, or 3.6 resolution cells
+of `c/(2B)` = 1.5 m. The echo of one
 point therefore follows a curve through the data. The range–Doppler
 algorithm (Cumming and Wong 2005) exploits the fact that, after an FFT over
 slow time, every target at the same `R₀` follows the same curve:
@@ -2389,27 +2424,27 @@ impulse-response widths (IRW) by FFT interpolation and compares them with
 ```text
   FMCW 77 GHz (lambda = 3.893 mm), B = 4 GHz in 51.2 us, 512 complex samples at 10 MHz, 128 chirps every 60 us
     range resolution c/(2B) = 3.747 cm; beat frequency at 5 m = 2.6060 MHz
-    max range rate lambda/(4 T_r) = +-16.223 m/s, resolution lambda/(2 N T_r) = 0.2535 m/s
+    max range rate lambda_c/(4 T_r) = +-15.812 m/s, resolution lambda_c/(2 N T_r) = 0.2471 m/s (sweep-centre lambda_c = c/(f_c + B/2) = 3.795 mm)
   [PASS] range bin from sampling, c fs/(2 k N_s), = c/(2B): got 0.03747405725, expected 0.03747405725 (tol 1e-15)
   [PASS] c/(2B) at 4 GHz = 3.75 cm (to 0.01 cm): got 0.03747405725, expected 0.0375 (tol 0.0001)
   [PASS] lambda = 299792458/77e9 m: got 0.003893408545, expected 0.003893408545 (tol 1e-15)
   [PASS] beat frequency at 5 m vs phase slope of the simulated beat signal: got 2605969.494, expected 2605969.494 (tol 0.001)
-  [PASS] chirp-to-chirp phase at v_max: 4 pi v_max T_r/lambda = pi: got 3.141592654, expected 3.141592654 (tol 1e-12)
-  [PASS] Doppler bin of the slow-time FFT, 1/(N T_r), = 2 dv/lambda: got 130.2083333, expected 130.2083333 (tol 1e-09)
-    range-Doppler coupling: range bin 1/T = 19.53 kHz; Doppler 2v/lambda 1.03 kHz = 0.05 bin, 2.31 kHz = 0.12 bin, 8.33 kHz = 0.43 bin (v = 2, 4.5 m/s, v_max)
-  [PASS] beat shift at v_max, simulated = Doppler 2v/lambda + range walk in the chirp 2vB/c (0.1 %): got 8765.106203, expected 8766.233766 (tol 8.8)
+  [PASS] chirp-to-chirp phase at v_max: 4 pi v_max T_r/lambda_c = pi: got 3.141592654, expected 3.141592654 (tol 1e-12)
+  [PASS] Doppler bin of the slow-time FFT, 1/(N T_r), = 2 dv/lambda_c: got 130.2083333, expected 130.2083333 (tol 1e-09)
+    range-Doppler coupling: range bin 1/T = 19.53 kHz; Doppler 2v/lambda 1.03 kHz = 0.05 bin, 2.31 kHz = 0.12 bin, 8.12 kHz = 0.42 bin (v = 2, 4.5 m/s, v_max)
+  [PASS] beat shift at v_max, simulated = Doppler 2v/lambda + range walk in the chirp 2vB/c (0.1 %): got 8543.204781, expected 8544.303797 (tol 8.5)
     range-Doppler map peaks:  range (m)   range rate (m/s)    truth (mid-frame)
-                                5.022       +2.028          5.008 m, +2.0 m/s
+                                5.022       +1.976          5.008 m, +2.0 m/s
   [PASS] target at 5.0 m, +2.0 m/s found within one range and one Doppler bin
-                               12.291       -4.563          12.283 m, -4.5 m/s
+                               12.291       -4.447          12.283 m, -4.5 m/s
   [PASS] target at 12.3 m, -4.5 m/s found within one range and one Doppler bin
 ```
 
 Both FMCW targets land within a bin of their mid-frame range and range
-rate. The bins are 3.75 cm and 0.25 m/s, and the ±16.2 m/s Doppler span,
-`λ/(4T_r)`, is set by the carrier wavelength and the 60 μs chirp period,
-not by the sweep bandwidth. The range–Doppler coupling moves the example
-targets by 0.05 and 0.12 of a range bin, and a target at `v_max` by 0.43;
+rate. The bins are 3.75 cm and 0.25 m/s, and the ±15.8 m/s Doppler span,
+`λ_c/(4T_r)`, is set by the sweep-centre wavelength and the 60 μs chirp
+period; the bandwidth enters only through `λ_c`. The range–Doppler coupling moves the example
+targets by 0.05 and 0.12 of a range bin, and a target at `v_max` by 0.42;
 the simulated beat of that target also carries `2vB/c` of range walk within
 the chirp.
 
@@ -2419,10 +2454,12 @@ the chirp.
      2 m       359.8 m       100.0 Hz   1.0 m   0.886 m     5.388 m
   [PASS] D = 2: migration vs L^2/(8R): got 5.387693199, expected 5.392531072 (tol 0.011)
   [PASS] D = 2: v/B_d = D/2: got 1, expected 1 (tol 1e-12)
+           flat beam |sin phi| <= lambda/2D: 2R tan(phi) = 360.40 m, migration 5.407 m
   [PASS] D = 2: L vs illuminated pulses x v/PRF in the simulation (1 m): got 359.7509496, expected 360.5 (tol 1)
      4 m       179.9 m        50.0 Hz   2.0 m   1.772 m     1.348 m
   [PASS] D = 4: migration vs L^2/(8R): got 1.347829994, expected 1.348132768 (tol 0.0027)
   [PASS] D = 4: v/B_d = D/2: got 2, expected 2 (tol 1e-12)
+           flat beam |sin phi| <= lambda/2D: 2R tan(phi) = 179.96 m, migration 1.349 m
   [PASS] D = 4: L vs illuminated pulses x v/PRF in the simulation (1 m): got 179.8754748, expected 179.5 (tol 1)
   [PASS] sar_range_compress of one line = fft_correlate (first 300 lags): got 2.966207603e-14, expected 0 (tol 1e-09)
   image (D = 2 m):  target         peak pixel (x, R)        azimuth IRW   range IRW
@@ -2440,7 +2477,7 @@ the chirp.
   [PASS]   range IRW vs 0.886 c/(2B) = 1.328 m (2 %): got 1.338597981, expected 1.328080589 (tol 0.027)
   D = 4 m: azimuth IRW 1.773 m (0.886 D/2 = 1.772 m): the larger antenna blurs
   [PASS] D = 4 m azimuth IRW vs 0.886 D/2 (2 %): got 1.773093449, expected 1.772 (tol 0.035)
-  without RCMC (D = 2 m, migration 4.3 range bins): peak -8.24 dB, azimuth IRW 1.197 m
+  without RCMC (D = 2 m, migration 4.3 range samples): peak -8.24 dB, azimuth IRW 1.197 m
   [PASS] skipping RCMC loses more than 3 dB of peak and widens the azimuth response
 ```
 
@@ -2448,8 +2485,11 @@ All three SAR targets come out at their own pixels. At three ranges they
 have the same azimuth width, 0.886 to 0.888 m: azimuth resolution does not
 depend on range.
 Doubling the antenna to 4 m doubles the width to 1.773 m. Skipping RCMC
-leaves the energy spread over 4.3 range cells, and the peak falls by
-8.24 dB.
+leaves the energy spread over 4.3 range samples (3.6 resolution cells), and the peak falls by
+8.24 dB. The formulas `L = λR₀/D` and `L²/(8R₀)` take the beam's small-angle
+width; the simulation's beam, flat out to `|sin φ| = λ/(2D)`, illuminates
+exactly `2R₀ tan φ`, so its aperture and migration are 360.40 m and
+5.407 m instead of 359.8 m and 5.388 m.
 
 ### Exercises
 
@@ -2464,8 +2504,10 @@ leaves the energy spread over 4.3 range cells, and the peak falls by
 
 <details><summary>Answers</summary>
 
-1. The phase per chirp, `4πvT_r/λ`, folds modulo 2π, so the target appears
-   at `25 − 2 × 16.223 = −7.445 m/s`.
+1. The phase per chirp at the target's range bin, `4πvT_r/λ_c`, folds
+   modulo 2π, so on the map's axis the target appears at
+   `25 − 2 × 15.812 = −6.624 m/s`. The simulated map puts the peak at
+   −6.763 m/s, within a bin; the rest is the tilt from 19 cm of range walk.
 2. `L = 4.81 km`, `δ_az = 5 m` and `L²/(8R₀) = 3.40 m`. The migration is
    comparable to a range cell of a few metres, so RCMC is needed.
 3. The beat must stay below the sampling rate:
@@ -2475,8 +2517,9 @@ leaves the energy spread over 4.3 range cells, and the peak falls by
 
 ```text
   --- exercise answers
-  1. 25 m/s with v_max = 16.223 m/s appears at -7.445 m/s
-  [PASS] 1. folded rate from the chirp-to-chirp phase 4 pi v T_r/lambda (mod 2 pi): got -7.445071212, expected -7.445071212 (tol 1e-09)
+  1. 25 m/s with v_max = 15.812 m/s appears at -6.624 m/s; simulated map peak -6.763 m/s
+  [PASS] 1. folded rate from the chirp-to-chirp phase 4 pi v T_r/lambda_c (mod 2 pi): got -6.623677004, expected -6.623677004 (tol 1e-09)
+  [PASS] 1. simulated map peak within one bin of the fold: got -6.763266859, expected -6.623677004 (tol 0.25)
   2. lambda = 5.66 cm, D = 10 m, R = 850 km: L = 4.81 km, resolution 5 m, migration 3.40 m
   [PASS] 2. migration vs L^2/(8R): got 3.403775685, expected 3.4037825 (tol 0.001)
   3. max range with 10 MHz complex sampling: 19.187 m

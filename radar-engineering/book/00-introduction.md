@@ -549,7 +549,7 @@ program, `theory_examples.py`, computes and checks all of them through
 
 ```text
 =============================================
- theory scorecard: 295 / 295 checks passed
+ theory scorecard: 296 / 296 checks passed
 =============================================
 ```
 

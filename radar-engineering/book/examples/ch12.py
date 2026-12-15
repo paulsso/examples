@@ -11,14 +11,30 @@ import radar
 
 C = radar.C_LIGHT
 
+
+
+# --- The course's first versions of the velocity axis (radar.py now uses the sweep-centre wavelength)
+def first_version_fmcw_max_velocity(carrier, chirp_period):
+    """Maximum unambiguous range rate (m/s), ±λ/(4 T_r), of a chirp sequence
+    with carrier frequency (Hz) and chirp repetition period T_r (s)."""
+    return radar.wavelength(carrier) / (4.0 * chirp_period)
+
+
+def first_version_fmcw_velocity_resolution(carrier, chirp_period, n_chirps):
+    """Range-rate resolution (m/s) λ/(2 N T_r) of N chirps every T_r (s)."""
+    return radar.wavelength(carrier) / (2.0 * n_chirps * chirp_period)
+
+
 # --- The 77 GHz chirp sequence of the worked example ---------------------------------
 FC, BW, TC, NS, NCH, TR = 77e9, 4e9, 51.2e-6, 512, 128, 60e-6
 LAM = float(radar.wavelength(FC))
 FS = NS / TC
 K = BW / TC
 DR = float(radar.fmcw_range_resolution(BW))
-VMAX = float(radar.fmcw_max_velocity(FC, TR))
-DV = float(radar.fmcw_velocity_resolution(FC, TR, NCH))
+VMAX = float(first_version_fmcw_max_velocity(FC, TR))          # carrier wavelength (first version)
+DV = float(first_version_fmcw_velocity_resolution(FC, TR, NCH))
+VMAX_C = float(radar.fmcw_max_velocity(FC, BW, TR))            # sweep-centre wavelength (radar.py now)
+DV_C = float(radar.fmcw_velocity_resolution(FC, BW, TR, NCH))
 
 # --- The L-band strip map of the worked example ---------------------------------------
 FC_S, V, PRF, BR, TAU, FS_S = 1.25e9, 100.0, 200.0, 100e6, 2e-6, 120e6
@@ -224,6 +240,11 @@ v_true = float(radar.wavelength(FC + BW / 2)) / (4 * TR)
 print(f"with the sweep-centre wavelength ({(FC + BW / 2) / 1e9:.0f} GHz) the true span is +-{v_true:.2f} m/s = +-{v_true * 3.6:.0f} km/h")
 CHECK_CLOSE(v_true, 15.81, 0.005, "true unambiguous span +-15.81 m/s")
 CHECK_CLOSE(v_true * 3.6, 57, 0.5, "+-57 km/h")
+print(f"radar.py now (centre wavelength): v_max = +-{VMAX_C:.3f} m/s, dv = {DV_C:.4f} m/s")
+CHECK_CLOSE(VMAX_C, v_true, 1e-12, "radar.fmcw_max_velocity uses the centre wavelength")
+CHECK_ABS(VMAX_C, 15.812, 0.0005, "radar.py v_max = 15.812 m/s")
+CHECK_ABS(DV_C, 0.2471, 0.00005, "radar.py dv = 0.2471 m/s")
+CHECK_CLOSE(NCH * DV_C, 2 * VMAX_C, 1e-12, "radar.py: N dv = 2 v_max")
 
 example("12.11", "The range-Doppler map of two targets")
 truth = ((5.0, 2.0, 1.0), (12.3, -4.5, 0.5))
@@ -241,6 +262,10 @@ for (ir, iv, pw), (r0, v0, a0) in zip(found, truth):
     r_mid = r0 + v0 * NCH * TR / 2
     print(f"       ({ir:3d}, {iv:+3d})          {ir * DR:7.3f}     {iv * DV:+7.3f}      {r_mid:.3f} m, {v0:+.1f} m/s")
     CHECK(abs(ir * DR - r_mid) <= DR and abs(iv * DV - v0) <= DV, "target within one range and one rate bin")
+print("on radar.py's centre-wavelength axis the rates read "
+      + " and ".join(f"{iv * DV_C:+.3f}" for _, iv, _ in found) + " m/s")
+for (ir, iv, pw), (r0, v0, a0) in zip(found, truth):
+    CHECK(abs(iv * DV_C - v0) < abs(iv * DV - v0), "the centre-wavelength axis is closer to the truth")
 
 # --- 12.2.2 ---------------------------------------------------------------------------
 
@@ -628,15 +653,20 @@ print(f"12.10 25 m/s with v_max = {VMAX:.3f} m/s: carrier phase folds to {fold:+
 CHECK_CLOSE(fold, phase * LAM / (4 * math.pi * TR), 1e-9, "fold from the chirp-to-chirp phase")
 CHECK_ABS(fold, -7.445, 0.001, "fold -7.445")
 CHECK(abs(rate25 - fold_c) < 0.2 and abs(rate25 - fold) > 0.4, "simulated peak near the centre-frequency fold")
+fold_new = (25.0 + VMAX_C) % (2 * VMAX_C) - VMAX_C
+rate25_new = (iv25 - NCH * up // 2) / up * DV_C
+print(f"12.10 on radar.py's centre-wavelength axis: fold {fold_new:+.3f} m/s, simulated peak {rate25_new:+.3f} m/s")
+CHECK_CLOSE(fold_new, fold_c * FC / f_mid, 1e-12, "the centre-wavelength fold is the 79/77-scaled one")
+CHECK(abs(rate25_new - fold_new) < DV_C, "simulated peak within a bin of the centre-wavelength fold")
 
 # 12.11: chirp period for +-50 m/s
 tr50 = LAM / (4 * 50.0)
 print(f"12.11 v_max = 50 m/s needs T_r = {tr50 * 1e6:.2f} us; 512 samples in a {0.85 * tr50 * 1e6:.2f} us sweep "
       f"need fs = {NS / (0.85 * tr50) / 1e6:.1f} MHz")
-CHECK_CLOSE(float(radar.fmcw_max_velocity(FC, tr50)), 50.0, 1e-12, "T_r for 50 m/s")
+CHECK_CLOSE(float(first_version_fmcw_max_velocity(FC, tr50)), 50.0, 1e-12, "T_r for 50 m/s")
 
 # 12.12: velocity resolution with 256 chirps
-dv256 = float(radar.fmcw_velocity_resolution(FC, TR, 256))
+dv256 = float(first_version_fmcw_velocity_resolution(FC, TR, 256))
 print(f"12.12 256 chirps: dv = {dv256:.4f} m/s, frame {256 * TR * 1e3:.2f} ms")
 CHECK_CLOSE(dv256, DV / 2, 1e-12, "doubling N halves dv")
 
