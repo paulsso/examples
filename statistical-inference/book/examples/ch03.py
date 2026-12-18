@@ -68,6 +68,7 @@ for n in (10, 100, 1000):
     print(f"  {n:4d}   {frac.mean():.5f}         {sd_obs:.5f}       {sd_pred:.5f}")
     CHECK_CLOSE(frac.mean(), p_z, 3 * sd_pred / math.sqrt(M), f"N = {n}: mean fraction within 3 s.e. of p")
     CHECK_CLOSE(sd_obs, sd_pred, 3 * sd_pred * math.sqrt((kurt + 2) / (4 * M)), f"N = {n}: sd within 3 s.e. of sqrt(pq/N)")
+    CHECK_CLOSE(sd_obs, sd_pred, 2 * sd_pred * math.sqrt((kurt + 2) / (4 * M)), f"N = {n}: sd within 2 s.e. (the text's claim)")
 CHECK_CLOSE(1000 * math.sqrt(p_z * (1 - p_z) / 1000), 13.693064, 1e-6, "sd of K at N = 1000 is 13.693")
 print(f"K = 750 +- {math.sqrt(1000 * p_z * (1 - p_z)):.3f} counts at N = 1000")
 
@@ -498,6 +499,9 @@ CHECK_CLOSE(q3, 1.0, 3 * se_q, "upper quartile +1 within 3 s.e.")
 CHECK_CLOSE(float(np.mean(np.abs(t) < 1)), 0.5, 3 * math.sqrt(0.25 / t.size), "P(|Q/I| < 1) = 1/2 within 3 s.e.")
 p10 = 1 - 2 / math.pi * math.atan(10)
 CHECK_CLOSE(float(np.mean(np.abs(t) > 10)), p10, mc_tol(p10, t.size), "P(|Q/I| > 10) within 3 s.e.")
+for val, ref, se_ in ((q1, -1.0, se_q), (q3, 1.0, se_q), (float(np.mean(np.abs(t) < 1)), 0.5, math.sqrt(0.25 / t.size)),
+                     (float(np.mean(np.abs(t) > 10)), p10, math.sqrt(p10 * (1 - p10) / t.size))):
+    CHECK_CLOSE(val, ref, 2 * se_, "Example 3.25: within 2 s.e. (the text's claim)")
 CHECK_CLOSE(stats.cauchy.cdf(1) - stats.cauchy.cdf(-1), 0.5, 1e-15, "Cauchy P(|X| < 1) = 1/2")
 
 example("3.26", "Averaging does not narrow the Cauchy law")
@@ -509,6 +513,7 @@ for nm in (1, 10, 100, 1000):
     v = t[:, :nm].mean(axis=1)
     print(f"    {nm:4d}    {iqr(v):.3f}              {3 * se_iqr:.3f}")
     CHECK_CLOSE(iqr(v), 2.0, 3 * se_iqr, f"N = {nm}: IQR of means = 2 within 3 s.e.")
+    CHECK_CLOSE(iqr(v), 2.0, 2 * se_iqr, f"N = {nm}: IQR of means = 2 within 2 s.e. (the text's claim)")
 CHECK_CLOSE(iqr(t.mean(axis=1)), 2.00906, 1e-5, "IQR of the means of 1000 = 2.009")
 
 example("3.27", "One value moves the mean")
@@ -534,6 +539,7 @@ print(f"  IQR of the medians {iqr(medians):.4f}  (normal, sd pi/(2 sqrt N): {iqr
 print(f"  sd of the medians  {sd_med:.4f}  (pi/(2 sqrt N) = {s_med:.5f})")
 print(f"  IQR of the means / IQR of the medians = {iqr(t.mean(axis=1)) / iqr(medians):.0f}")
 CHECK_CLOSE(iqr(medians), iqr_med, 3 * se_iqr_med, "IQR of medians within 3 s.e.")
+CHECK_CLOSE(iqr(medians), iqr_med, 2 * se_iqr_med, "IQR of medians within 2 s.e. (the text's claim)")
 CHECK_CLOSE(sd_med, s_med, 3 * s_med / math.sqrt(2 * (reps - 1)), "sd of medians within 3 s.e. of pi/(2 sqrt N)")
 CHECK_CLOSE(s_med, 1 / (2 * (1 / math.pi) * math.sqrt(nn)), 1e-15, "1/(2 f(0) sqrt N) with f(0) = 1/pi")
 
@@ -550,6 +556,7 @@ print(f"  variance of the sample mean: observed {vm:.5f}; exact {exact_v:.5f}; i
 print(f"  inflation N Var = {n_ar * vm:.2f}; 2 tau_int = (1 + rho)/(1 - rho) = {2 * tau:.0f};"
       f" effective sample size N/(2 tau_int) = {n_ar / (2 * tau):.1f}")
 CHECK_CLOSE(vm, exact_v, 3 * exact_v * math.sqrt(2 / (chains - 1)), "Var(mean) within 3 s.e. of the exact finite-N value")
+CHECK_CLOSE(vm, exact_v, 2 * exact_v * math.sqrt(2 / (chains - 1)), "Var(mean) within 2 s.e. (the text's claim)")
 CHECK_CLOSE(exact_v * n_ar, 2 * tau, 0.01 * 2 * tau, "N Var -> 2 tau_int = 19 (to 1 %)")
 CHECK_CLOSE(float(x.var()), 1.0, 0.02, "stationary unit variance")
 

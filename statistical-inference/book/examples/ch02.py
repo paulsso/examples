@@ -468,10 +468,10 @@ CHECK_CLOSE(fl, leak, se_tol(leak, nw), "Rayleigh-threshold exceedance within 3 
 
 # =============================================================================
 example("2.24", "M-of-N confirmation is a binomial tail")
-print("    per-scan p             2-of-3        3-of-5")
+print(f"    {'per-scan p':22s}  {'2-of-3':>10s}  {'3-of-5':>10s}")
 for label, pp in (("target, P_d = 0.9", 0.9), ("Swerling 1 at 13.18 dB", pds[1]), ("noise, P_fa = 1e-3", 1e-3)):
     p23, p35 = statkit.m_of_n_probability(pp, 2, 3), statkit.m_of_n_probability(pp, 3, 5)
-    print(f"    {label:22s}  {p23:.6g}    {p35:.6g}")
+    print(f"    {label:22s}  {p23:>10.4g}  {p35:>10.4g}")
     CHECK_CLOSE(p23, 3 * pp**2 - 2 * pp**3, 1e-15, f"{label}: 2-of-3 = 3p^2 - 2p^3")
     CHECK_CLOSE(p35, float(stats.binom.sf(2, 5, pp)), 1e-15, f"{label}: 3-of-5 = binom.sf(2, 5, p)")
 print(f"    small-p approximations: C(3,2) p^2 = {3e-6:.3g}, C(5,3) p^3 = {10e-9:.3g}")
@@ -597,6 +597,7 @@ p35n, p45n, p45t = (statkit.m_of_n_probability(1e-3, 3, 5), statkit.m_of_n_proba
 print(f"ex2.28: noise passes 3-of-5 with {p35n:.4e}, 4-of-5 with {p45n:.4e}; target (0.9) passes 4-of-5 with {p45t:.5f}")
 CHECK_CLOSE(p45t, 5 * 0.9**4 * 0.1 + 0.9**5, 1e-15, "ex2.28 4-of-5 at 0.9")
 CHECK(p35n > 1e-9 > p45n, "ex2.28 3-of-5 > 1e-9 > 4-of-5")
+CHECK(9.5e-9 < p35n < 1.05e-8, "ex2.28 3-of-5 is ten times the 1e-9 target")
 # Ex 2.29: 3-of-5 fixed point
 CHECK_CLOSE(statkit.m_of_n_probability(0.5, 3, 5), 0.5, 1e-15, "ex2.29 3-of-5 at 1/2")
 print(f"ex2.29: 3-of-5 at p = 0.5: {statkit.m_of_n_probability(0.5, 3, 5):.3f}; at 0.6: {statkit.m_of_n_probability(0.6, 3, 5):.5f}")

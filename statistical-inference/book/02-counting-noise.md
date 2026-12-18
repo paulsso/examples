@@ -392,7 +392,7 @@ physical meaning, measured by one number.
 
 #### Poisson Photon Counts
 
-The quantum mechanics book (§5.3.1) shows that a coherent state `|α⟩`
+The quantum mechanics book, §5.3.1, shows that a coherent state `|α⟩`
 has photon-number probabilities `P(n) = e^{−|α|²}|α|^{2n}/n!`, a Poisson
 law with mean `μ = |α|²`. The rare-events argument of
 [§2.1.2](#212-the-poisson-limit) explains why without quantum mechanics:
@@ -1217,7 +1217,7 @@ E exp(-0.05 y): simulated 0.42576, (1 + s)/(1 + a s)^2 = 0.42580
 ```
 
 All three routes give 0.626972, and the simulated transform agrees within
-three standard errors. The power is a Gamma(2) law 91 % of the time, a quantitative form of "one dominant scatterer". Case 3 needs 17.30 dB for 0.9, a fluctuation loss of 4.11 dB,
+three standard errors. At this SNR the power is a Gamma(2) law 91 % of the time; the exponential share `1/a` shrinks as the SNR grows. Case 3 needs 17.30 dB for 0.9, a fluctuation loss of 4.11 dB,
 because its fades are shallower.
 
 #### Simulating the Three Targets
@@ -1241,7 +1241,7 @@ case (seed 202) at 13.18 dB:
     3     chi-square(4)      0.626972          0.6281        0.0032
 ```
 
-Each estimate is within three standard errors of its closed form. At one mean SNR the three targets are detected 90 %, 63 % and 53 % of the time; only the law of the SNR differs.
+Each estimate is within three standard errors of its closed form. At one mean SNR the steady, Swerling 3 and Swerling 1 targets are detected 90 %, 63 % and 53 % of the time; only the law of the SNR differs.
 
 #### Exercises
 
@@ -1280,7 +1280,8 @@ in unit circular noise has Laplace transform `e^{−sS/(1+s)}/(1 + s)`.
 `E e^{−sx²} = e^{−sm²/(1+s)}/√(1 + s)`; the product over the two
 quadratures, with `m² = S` and 0, is the result. (b) `a = 11.4068`, so
 the weights are `1/a = 0.0877` and `0.9123`; the exponential component,
-which carries the deep fades, has weight `≈ 2/S̄`.
+which carries the deep fades, has weight `1/a`, about `2/S̄` at high
+SNR.
 
 </details>
 
@@ -1293,7 +1294,7 @@ Sea and land clutter at low grazing angles is spiky: a few cells hold strong ech
 The *Weibull law* of the clutter amplitude is
 `P(A > a) = e^{−(a/b)^c}`, with *shape* `c` and *scale* `b`; `c = 2` is
 Rayleigh, and the course's spiky clutter has `c = 1.5` (the radar
-engineering book, §9.4.2). The power has
+engineering book, §9.4.2, introduces the law with `c = 1`). The power has
 
     P(A² > t) = e^{−(t/b²)^{c/2}},
 
@@ -1420,10 +1421,10 @@ applies 2-of-3 and 3-of-5 to a steady target with `P_d = 0.9`, a Swerling
 
 ```text
 --- Example 2.24: M-of-N confirmation is a binomial tail
-    per-scan p             2-of-3        3-of-5
-    target, P_d = 0.9       0.972    0.99144
-    Swerling 1 at 13.18 dB  0.546164    0.557632
-    noise, P_fa = 1e-3      2.998e-06    9.98501e-09
+    per-scan p                  2-of-3      3-of-5
+    target, P_d = 0.9            0.972      0.9914
+    Swerling 1 at 13.18 dB      0.5462      0.5576
+    noise, P_fa = 1e-3       2.998e-06   9.985e-09
     small-p approximations: C(3,2) p^2 = 3e-06, C(5,3) p^3 = 1e-08
 ```
 
@@ -1470,7 +1471,7 @@ What does a target with `P_d = 0.9` get?
 
 <details><summary>Answer</summary>
 
-3-of-5 passes noise with `C(5, 3)p³ ≈ 9.985 × 10⁻⁹`, just too much; 4-of-5
+3-of-5 passes noise with `C(5, 3)p³ ≈ 9.985 × 10⁻⁹`, ten times too much; 4-of-5
 gives `4.996 × 10⁻¹²`. The target passes 4-of-5 with
 `5p⁴q + p⁵ = 0.91854`: another factor 2000 against false tracks costs the
 target 7 % against 3-of-5.

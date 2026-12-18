@@ -912,8 +912,9 @@ sector (rad)        fraction   P(|z| > 1 | sector)
 theory: 1/8 = 0.1250 and e^-1 = 0.3679 in every sector
 ```
 
-Each sector holds an eighth of the samples within the standard error
-0.0003, and in each `P(|z| > 1 | sector)` is `e⁻¹` within 0.0014. With
+Each sector holds an eighth of the samples, and in each
+`P(|z| > 1 | sector)` is `e⁻¹`, within three standard errors (0.0003 and
+0.0014). With
 sixteen comparisons the program allows four standard errors each, since one
 honest number in sixteen beyond three is not rare.
 
@@ -1017,7 +1018,7 @@ squared standard Gaussians, is chi-square with two degrees of freedom.
   ln 1e4         0.000095               0.000100
 ```
 
-Every tail matches `e^{−x}` within its binomial standard error
+Every tail matches `e^{−x}` within two binomial standard errors
 `√(p(1 − p)/n)`. The relative error grows as the probability shrinks: at
 `10⁻²` the frequency is good to 1 %, at `10⁻⁴` it rests on 95 samples and
 is good to 10 %.
@@ -1253,8 +1254,9 @@ far outside the ball is 1.022, and how often does the inversion leave it?
 0.0274 (`z`), 0.0158 (`x`), 0.0316 (`y`), and `sd(|r̂|) ≈ √(0.75 · 0.0158² +
 0.25 · 0.0274²) = 0.0194`: 1.022 is about one standard deviation out. To
 first order `|r̂|` scatters symmetrically about 1, so half the estimates
-leave the ball, and the squared `y` error tips it further; 100,000
-simulated experiments (seed 107) give `P(|r̂| > 1) = 0.522`.
+leave the ball, and the squared `y` error tips it further. Summing over
+the three binomial laws gives exactly `P(|r̂| > 1) = 0.5189` (as in
+Example 6.26); 100,000 simulated experiments (seed 107) give 0.522.
 
 </details>
 
@@ -1366,7 +1368,7 @@ outcomes, and 20,000 random mixtures of them (seed 106):
 singlet, a = 0, a' = pi/2, b = pi/4, b' = 3pi/4 (x-z plane):
   E(a, b) = -0.707107  E(a, b') = +0.707107  E(a', b) = -0.707107  E(a', b') = -0.707107
   S = E(a,b) - E(a,b') + E(a',b) + E(a',b') = -2.828427   (2 sqrt 2 = 2.828427)
-16 deterministic assignments (A, A', B, B'): S takes only [-2, 2]
+16 deterministic assignments (A, A', B, B'): S takes only the values -2 and +2
 20000 random mixtures of them (seed 106): max |S| = 1.6857
 ```
 

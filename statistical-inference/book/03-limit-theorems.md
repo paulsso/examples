@@ -102,8 +102,8 @@ K = 750 +- 13.693 counts at N = 1000
 ```
 
 Each tenfold increase in `N` shrinks the scatter by `√10`, and the
-observed standard deviations agree with the formula within their own
-sampling error. At `N = 1000` the count is `750 ± 13.69`, a number every
+observed standard deviations agree with the formula within two of their
+standard errors. At `N = 1000` the count is `750 ± 13.69`, a number every
 later qubit example uses.
 
 #### Markov's and Chebyshev's Inequalities
@@ -1396,7 +1396,7 @@ unit-variance quadratures):
 ```
 
 The quartiles are ±1, half the values lie in `(−1, 1)`, and 6.3 % lie
-beyond ±10, all within their standard errors. The largest of the two
+beyond ±10, all within two standard errors. The largest of the two
 million values is 2.4 million.
 
 #### The Average of Cauchy Variables
@@ -1426,8 +1426,8 @@ IQR of 2000 sample means of the first N values of each row (one Cauchy variable:
     1000    2.009              0.211
 ```
 
-Averages of 1, 10, 100 and 1000 values all have an IQR of 2 within its
-sampling error. A thousand-fold average of `Q/I` is as uncertain as a
+Averages of 1, 10, 100 and 1000 values all have an IQR of 2 within two
+standard errors. A thousand-fold average of `Q/I` is as uncertain as a
 single value.
 
 #### One Value Moves the Mean
@@ -1450,8 +1450,8 @@ rows whose largest |Q/I| exceeds N = 1000, moving the mean by more than 1: 0.470
 
 In 47 % of the rows one value shifts the average by more than 1, the
 half-width of the Cauchy law's central half. In a finite-variance average
-the largest term grows only like `√(2 ln N)` standard deviations while
-the sum grows like `N`, so no single term matters. A committee that
+the largest term grows more slowly than `√N` (like `√(2 ln N)` standard
+deviations for Gaussian terms) while the sum grows like `N`, so no single term matters. A committee that
 averages its members' votes works well until one member can shout
 arbitrarily loudly.
 
@@ -1527,7 +1527,7 @@ values of `Q/I`:
 ```
 
 The medians scatter with the predicted standard deviation, and their IQR
-agrees with the Gaussian's within its standard error; the averages of the
+agrees with the Gaussian's within two standard errors; the averages of the
 same rows were 31 times more spread. The median of a thousand values pins
 the centre to ±0.05, where the mean pins it to nothing.
 
@@ -1560,8 +1560,8 @@ AR(1), rho = 0.9, unit variance; 2000 chains of 1000 (seed 316)
 ```
 
 The means are 19 times more variable than the i.i.d. formula says (18.8 at
-`N = 1000` from the finite sum; the observed 19.7 agrees within its
-sampling error). A thousand correlated samples carry the information of 53
+`N = 1000` from the finite sum; the observed 19.7 agrees within two
+standard errors). A thousand correlated samples carry the information of 53
 independent ones, and an error bar `σ/√N` would be 4.4 times too small.
 [§4.4](04-monte-carlo.md#44-correlated-samples) estimates `τ_int` from the
 data; the quantum field dynamics book, §12.3.2, and the
@@ -1572,7 +1572,7 @@ The table collects what each result needs.
 
 | Result | Needs (beyond i.i.d.) | Gives | Fails for |
 |---|---|---|---|
-| weak law | `σ² < ∞` | convergence in probability | Cauchy |
+| weak law | a finite mean | convergence in probability | Cauchy |
 | strong law | a finite mean | convergence with probability 1 | Cauchy |
 | Hoeffding | values in `[0, 1]` | `2e^{−2Nε²}` | pulse powers |
 | CLT | `σ² < ∞` | Gaussian scatter `σ/√N` | Cauchy; `10⁻⁶` tails |

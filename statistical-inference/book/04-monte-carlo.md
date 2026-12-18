@@ -327,8 +327,9 @@ For the noise power, `F(x) = 1 − e^{−x}` gives `X = −ln(1 − U)`. The env
 is the square root of the power, so the same uniform gives
 `A = σ√(−2 ln(1 − U))` with `σ² = ½`, the Rayleigh inverse transform. In
 `statkit`, `inverse_transform(ppf, rng, n)` returns `ppf(rng.random(n))`,
-and every distribution class has a `ppf` (percent-point function, the
-statisticians' name for `F⁻¹`).
+and the continuous laws `Rayleigh`, `Exponential`, `Weibull`, `Gamma` and
+`Beta` each have a `ppf` (percent-point function, the statisticians' name
+for `F⁻¹`).
 
 **Example 4.6** (Noise power and envelope from one set of uniforms). The
 program draws `10⁵` uniforms (seed 401) and passes the same array through
@@ -410,7 +411,8 @@ Mean and tail lie within three standard errors of `bΓ(1 + 1/c)` and
 `e^{−3^{1.5}}`, and the shape-2 Weibull equals the Rayleigh envelope draw by
 draw: one law under two names. The tail shows why radar engineers fear
 spiky clutter: for noise `P(A > 3) = e^{−9} = 1.2 × 10⁻⁴`, for this clutter
-45 times more, and a threshold set for noise drowns in clutter false
+45 times more (its mean power is 1.19; at equal mean power, 22 times
+more), and a threshold set for noise drowns in clutter false
 alarms.
 
 **Example 4.9** (Born outcomes by discrete inverse transform). The running
@@ -1098,8 +1100,8 @@ When the correlations die out within a few lags and `N` is large,
 The *integrated autocorrelation time* `τ_int` measures, in steps, how long
 the series remembers; the *effective sample size* ESS is the number of
 independent draws that would give the same error bar. The course's
-convention, shared with the computational-physics book (§10.4.1) and the
-quantum field dynamics book (§12.3.2), puts the ½ inside `τ_int`, so that
+convention, shared with the computational-physics book, §10.4.1, and the
+quantum field dynamics book, §12.3.2, puts the ½ inside `τ_int`, so that
 independent draws have `τ_int = ½` and `ESS = N`. Other software uses
 `τ = 1 + 2Σρ(k)`, twice ours, with `ESS = N/τ`: the same ESS under another name.
 
@@ -1296,14 +1298,14 @@ the rule's choice:
     200          8.974                9.500
    1000         10.542                9.500
   10000          9.638                9.500
-smallest W >= 6 tau_int(W): W = 60, tau_int = 9.91 +- 0.47 (exact 9.50)
+smallest W >= 6 tau_int(W): W = 60, tau_int = 9.91 +- 0.49 (exact 9.50)
 effective sample size N/(2 tau_int) = 5046 of 100000 (exact N/19 = 5263)
 ```
 
 For small `W` both columns climb towards 9.5, and the gap to 9.5 is the
 truncation bias: 3.1 at `W = 10`, 0.1 at `W = 40`. For large `W` the estimate
 wanders, 8.97 at `W = 200` and 10.54 at `W = 1000`: noise with nothing left to
-gain. The rule stops at `W = 60` with `τ_int = 9.91 ± 0.47`, within one
+gain. The rule stops at `W = 60` with `τ_int = 9.91 ± 0.49`, within one
 standard error of 9.5. The chain of `10⁵` is worth 5046 independent draws.
 
 #### Two Checks: Many Chains and Binning

@@ -395,10 +395,10 @@ and a confidence interval agree to `2.4 × 10⁻⁴`; after 10 "up" results in
 10 shots they part, and the Jeffreys interval covers only 92.4 % of
 experiments. A Rabi frequency's posterior width, 0.920 kHz, matches the
 Cramér–Rao bound, and Metropolis–Hastings chains reproduce it at the
-textbook acceptance rate of 0.44. But the frequency's alias at
-`10 MHz − f` holds exactly half the posterior mass; a chain that never
-visits it reports perfect convergence, and only a second chain started
-there exposes a Gelman–Rubin statistic near 7000.
+textbook acceptance rate of 0.44. But if the prior allows frequencies up
+to 10 MHz, the alias at `10 MHz − f` holds exactly half the posterior
+mass; a chain that never visits it reports perfect convergence, and only a
+second chain started there exposes a Gelman–Rubin statistic near 7000.
 
 **[Chapter 11](11-least-squares-spectra.md), Least Squares, Model Fitting
 and Spectral Estimation.** The Gauss–Markov theorem makes least squares
@@ -451,8 +451,8 @@ knowing in advance.
 - **[Chapter 5](05-order-statistics.md): a goodness-of-fit test checks the
   bulk, not the threshold.** Contamination that moves the distribution
   function by at most 0.0070 is invisible in the bulk and decisive at
-  `10⁻⁶`. A density estimate at the edge of its support is off by a factor
-  two.
+  `10⁻⁶`. A density estimate at the edge of its support is off by more than a
+  factor two.
 - **[Chapter 6](06-maximum-likelihood.md): unbiased is not correct.** The
   unbiased estimate of a qubit often returns a density matrix with a
   negative eigenvalue; the constrained estimate is biased toward the
@@ -494,17 +494,17 @@ light dependence, one section or one comparison.
 | Chapter | Uses | Used by |
 |---|---|---|
 | 1 Probability and Born's rule | (none) | all |
-| 2 Counting and noise | 1 | 3, 4, 5, 6, 8, 9, 10, 11, (7), (12) |
-| 3 Limit theorems | 1, 2 | 4, 5, 8, 9, (6), (7), (11) |
-| 4 Monte Carlo | 1, 2, 3, (5) | 9, 10, (8), (11) |
-| 5 Order statistics and the ECDF | 1, 2, 3, (4) | 8, 9, (6) |
-| 6 Maximum likelihood | 1, 2, (3), (5) | 7, 9, 10, 11, 12 |
-| 7 Fisher information | 6, (2), (3) | 10, 11, 12, (8) |
-| 8 Testing and detection | 1, 2, 5, (3), (4), (6), (7) | 9, 12, (10) |
+| 2 Counting and noise | 1 | 3, 4, 5, 6, 8, 9, 10, (7), (11), (12) |
+| 3 Limit theorems | 1, 2 | 4, 5, 9, (6), (7), (8), (11) |
+| 4 Monte Carlo | 1, 2, 3, (5) | 10, (5), (8), (9), (11) |
+| 5 Order statistics and the ECDF | 1, 2, 3, (4) | 8, (4), (6), (9), (11) |
+| 6 Maximum likelihood | 1, 2, (3), (5) | 7, 9, 10, 11, 12, (8) |
+| 7 Fisher information | 6, (2), (3) | 10, 11, (8), (12) |
+| 8 Testing and detection | 1, 2, 5, (3), (4), (6), (7) | 9, 12, (10), (11) |
 | 9 Intervals and resampling | 2, 3, 6, 8, (4), (5) | 10, (11), (12) |
-| 10 Bayesian inference | 1, 2, 4, 6, 7, 9 | 12, (11) |
-| 11 Least squares and spectra | 6, 7, (2), (3), (4), (10) | (12) |
-| 12 Sequential inference | 6, 8, 10, (7), (9) | (none) |
+| 10 Bayesian inference | 1, 2, 4, 6, 7, 9, (8) | 12, (11) |
+| 11 Least squares and spectra | 6, 7, (2), (3), (4), (5), (8), (9), (10) | (12) |
+| 12 Sequential inference | 6, 8, 10, (2), (7), (9), (11) | (none) |
 
 [Chapter 1](01-probability-born-rule.md) and [Chapter
 2](02-counting-noise.md) are the foundation, used everywhere, and [Chapter
@@ -875,7 +875,7 @@ meanings, kept apart by context.
 | Symbol | Meanings (chapters) |
 |---|---|
 | `I` | in-phase noise (1, 4); photon or clutter intensity (2, 6); Fisher information (6 on); the Chernoff rate `I(a)` (3); the periodogram `I(f)` (11) |
-| `Q` | quadrature noise (1, 3, 4); the Gaussian tail `1 − Φ` (5, 8); the Marcum function `Q₁` (2, 8); the regularized incomplete gamma function (2, 3); Mandel's `Q` (2); the process-noise covariance (12) |
+| `Q` | quadrature noise (1, 3, 4); the Gaussian tail `1 − Φ` (3, 5, 8); the Marcum function `Q₁` (2, 8); the regularized incomplete gamma function (2, 3); Mandel's `Q` (2); the process-noise covariance (12) |
 | `ρ` | a density matrix (1, 6); an autocorrelation (4, 10, 11); the third absolute moment of Berry–Esseen (3) |
 | `α`, `β` | test error rates (8, 12); the CFAR multiplier `α` (5, 8); prior shape and rate (10); tracking gains (12); the rms bandwidth `β` (7); regression coefficients `β` (11) |
 | `ν` | the Rice amplitude (2); the K-clutter shape (6); repetitions (7); the Kalman innovation (12) |
@@ -917,9 +917,9 @@ have been otherwise, and the question of how likely it was.
 - A. N. Kolmogorov, *Grundbegriffe der Wahrscheinlichkeitsrechnung*,
   Springer, 1933. English translation: *Foundations of the Theory of
   Probability*, 2nd ed., Chelsea, 1956.
-- J. Neyman and E. S. Pearson, "On the problem of the most efficient tests
-  of statistical hypotheses", *Philosophical Transactions of the Royal
-  Society A* 231, 289–337 (1933).
+- J. Neyman and E. S. Pearson, *On the problem of the most efficient tests
+  of statistical hypotheses*, Philosophical Transactions of the Royal
+  Society A, 1933.
 - W. Feller, *An Introduction to Probability Theory and Its Applications*,
   Vol. I, 3rd ed., Wiley, 1968.
 - G. Casella and R. L. Berger, *Statistical Inference*, 2nd ed., Duxbury,

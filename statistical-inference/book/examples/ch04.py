@@ -481,7 +481,7 @@ for wv in (5, 10, 20, 40, w_sel, 200, 1000, 10_000):
     ex_w = 0.5 + rho * (1 - rho**wv) / (1 - rho)
     print(f"  {wv:5d}       {cums[wv - 1]:8.3f}             {ex_w:8.3f}")
     CHECK_CLOSE(ex_w, 0.5 + sum(rho**k for k in range(1, wv + 1)), 1e-9, f"W = {wv}: truncated sum")
-se_tau = tau_exact * math.sqrt(2 * (2 * w_sel + 1) / n)
+se_tau = tau_hat * math.sqrt(2 * (2 * w_sel + 1) / n)  # Madras-Sokal error of the estimate itself
 ess = statkit.effective_sample_size(chain)
 print(f"smallest W >= 6 tau_int(W): W = {w_sel}, tau_int = {tau_hat:.2f} +- {se_tau:.2f} (exact {tau_exact:.2f})")
 print(f"effective sample size N/(2 tau_int) = {ess:.0f} of {n} (exact N/19 = {n / (2 * tau_exact):.0f})")
@@ -680,5 +680,15 @@ for sf in (10.0, 50.0):
 d430 = 100 / ess_c
 print(f"4.26 dwells for 10 % on the clutter power: 100/ESS = {d430:.1f}, so {math.ceil(d430)}; independent pulses: {math.ceil(100 / n_p)}")
 CHECK(math.ceil(d430) == 64, "Ex 4.26")
+# note after Example 4.8: the clutter's mean power is Gamma(1 + 2/c), not 1
+pw_c = math.gamma(1 + 2 / 1.5)
+b_eq = pw_c ** -0.5
+ratio_raw = math.exp(-3 ** 1.5) / math.exp(-9)
+ratio_eq = math.exp(-(3 / b_eq) ** 1.5) / math.exp(-9)
+print(f"4.8 note: mean power of the c = 1.5, b = 1 clutter Gamma(1 + 2/c) = {pw_c:.2f}; P(A > 3) / e^-9 = {ratio_raw:.0f},"
+      f" and {ratio_eq:.0f} at unit mean power (b = {b_eq:.4f})")
+CHECK_CLOSE(pw_c, 1.19, 0.005, "Weibull c = 1.5, b = 1 mean power 1.19")
+CHECK_CLOSE(ratio_raw, 45, 0.5, "tail ratio 45 at b = 1")
+CHECK_CLOSE(ratio_eq, 22, 0.5, "tail ratio about 22 at unit mean power")
 
 sys.exit(book_finish(4))
