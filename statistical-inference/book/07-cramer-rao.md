@@ -1,7 +1,7 @@
 # Chapter 7 — Fisher Information and the Cramér–Rao Bound
 
 [Chapter 6](06-maximum-likelihood.md) built estimators: the mean of a noise power, the
-maximum-likelihood scale of a Rayleigh envelope, the polar angle of a
+maximum-likelihood scale of a Rayleigh envelope, the Bloch vector of a
 qubit from its up-counts. Comparing them leaves the question every
 experimenter eventually asks: is there a better estimator still, or have
 I squeezed the data dry? A radar engineer asks it of a range: is 5 m the
@@ -16,7 +16,7 @@ inverse bounds the variance of every unbiased estimator: the
 *Cramér–Rao bound*. If the likelihood is a landscape and the
 maximum-likelihood estimate its summit, the Fisher information is the
 sharpness of the peak, and the bound is a speed limit set by the data that
-no processor, however clever, can break.
+no processor can break.
 
 After the chapter you can compute the Fisher information of a
 measurement, state the bound for one parameter or several and say what an
@@ -36,8 +36,7 @@ matrix as its covariance.
 
 Before bounding anything we need to say how much a measurement tells us
 about a parameter. This sub chapter defines the score and its variance,
-the Fisher information, and shows how the information adds over
-observations and transforms when the parameter is renamed.
+the Fisher information, and how it adds and transforms.
 
 ### 7.1.1 The Score and Its Variance
 
@@ -115,7 +114,8 @@ mechanics book, §8.3.2), and
     ℓ(θ) = k ln cos²(θ/2) + (N − k) ln sin²(θ/2).
 
 Its maximum is `θ̂ = 2 arccos √(k/N)`, the estimate of
-`statkit.BornAngleMLE` (Chapter 6). Near the summit a Taylor expansion
+`statkit.BornAngleMLE`, [Chapter 6](06-maximum-likelihood.md)'s `k/N` carried to
+the angle. Near the summit a Taylor expansion
 gives a parabola,
 
     ℓ(θ) ≈ ℓ(θ̂) − ½ J (θ − θ̂)²,    J = −ℓ″(θ̂),
@@ -128,8 +128,7 @@ the qubit, `−ℓ″ = k/(2cos²(θ/2)) + (N − k)/(2 sin²(θ/2))`, and at `�
 where `cos²(θ̂/2) = k/N`, this is `N/2 + N/2 = N` whatever the data.
 
 **Example 7.2** (The likelihood landscape of 1000 shots). The running
-qubit has its Bloch vector at `θ = π/3` in the `xz` plane, so
-`p = 0.75`. The program draws one data set of `N = 1000` shots (seed 712)
+qubit has `θ = π/3`, so `p = 0.75`. The program draws one data set of `N = 1000` shots (seed 712)
 and measures the landscape by finite differences:
 
 ```text
@@ -201,7 +200,7 @@ Information belongs to the experiment *and* to the coordinate in which
 the answer is written. It transforms like an inverse squared length:
 stretch the axis by 10 and the information falls by 100, while the bound
 on the standard deviation, `1/√I`, grows by 10, as a standard deviation
-must when its units change. This is the delta method of Chapter 6 run
+must when its units change. This is the delta method of [Chapter 6](06-maximum-likelihood.md) run
 backwards. In decibels, for example, `L = 10 log₁₀ μ` turns the
 exponential's `1/μ²` into `(ln 10/10)²` per cell, the same at every noise
 level: sixteen CFAR reference cells cannot fix a noise floor to better
@@ -308,9 +307,9 @@ count.
 
 ## 7.2 The Cramér–Rao Bound
 
-With the information in hand, the bound takes three lines: a covariance,
-an inequality and a division. This sub chapter derives it, finds the
-estimators that attain it, and extends it to several parameters.
+The bound takes three lines: a covariance, an inequality and a
+division. This sub chapter derives it, finds the
+estimators attaining it, and extends it to several parameters.
 
 ### 7.2.1 Deriving the Bound
 
@@ -398,7 +397,7 @@ minimum MSE at c = n/(n+1): 0.05882 = mu^2/(n+1), 5.9 % below the unbiased bound
 
 The mean-squared error `c²/16 + (c − 1)²` is smallest at `c = 16/17`,
 where it is `μ²/(n + 1)`, 5.9 % below the unbiased bound: the same `n + 1`
-that made Chapter 6's best Gaussian variance estimator divide by `n + 1`.
+that made [Chapter 6](06-maximum-likelihood.md)'s best Gaussian variance estimator divide by `n + 1`.
 Shrinking to `c = 0.8` overshoots; the bias then costs more than the
 variance saves.
 
@@ -445,7 +444,7 @@ estimator attains the bound exactly when, for every data set,
     ln p(x; θ) = A(θ) T(x) − B(θ) + h(x),    A′ = 1/a,  B′ = ψ/a.
 
 This is an *exponential family* with `T` as its natural sufficient
-statistic (Chapter 6 met sufficiency). An exactly efficient estimator
+statistic ([Chapter 6](06-maximum-likelihood.md) met sufficiency). An exactly efficient estimator
 exists only in such a family, and then only for one quantity, the mean
 `ψ = E T` of the natural statistic. Bernoulli, binomial, Poisson,
 exponential and Gaussian models are exponential families, so the fraction
@@ -477,7 +476,7 @@ equation `u(θ̂) = 0` has the solution `θ̂ = T`: maximum likelihood finds
 the efficient estimator whenever there is one, as `k/N` is for `p`. When
 there is none, the maximum-likelihood estimator still attains the bound
 as `n → ∞`, where it is approximately normal with variance `1/(nI)`
-(Chapter 6). For the angle, `θ̂ = g(k/N)` with `g(p) = 2 arccos √p`, and
+([Chapter 6](06-maximum-likelihood.md)). For the angle, `θ̂ = g(k/N)` with `g(p) = 2 arccos √p`, and
 the delta method gives the variance `g′(p)² p(1 − p)/N`. With
 `g′(p) = −1/√(p(1 − p))` this is exactly `1/N`: the transformation rule of
 [§7.1.2](#712-adding-and-transforming-information) and the delta method
@@ -546,7 +545,7 @@ noise estimate from 16 cells is uncertain by 25 %, about 1.1 dB.
 </details>
 
 **Exercise 7.8.** The moment estimator of a Rayleigh scale is
-`σ̂ = ā √(2/π)` (Chapter 6). Show that its efficiency is
+`σ̂ = ā √(2/π)` ([Chapter 6](06-maximum-likelihood.md)). Show that its efficiency is
 `1/(4(4/π − 1)) = 0.915`.
 
 <details><summary>Answer</summary>
@@ -554,7 +553,7 @@ noise estimate from 16 cells is uncertain by 25 %, about 1.1 dB.
 `Var a = (2 − π/2)σ²`, so `n Var σ̂ = (2/π)(2 − π/2)σ² = (4/π − 1)σ² =
 0.2732σ²`. The bound is `σ²/4` (Exercise 7.2), so the efficiency is
 `(1/4)/(4/π − 1) = 0.915`. Matching the first moment wastes under 9 % of
-the information in Rayleigh noise, though Chapter 6 shows the idea
+the information in Rayleigh noise, though [Chapter 6](06-maximum-likelihood.md) shows the idea
 collapsing in spiky K clutter.
 
 </details>
@@ -580,7 +579,7 @@ every vector `a`. The proof repeats the scalar one. Unbiasedness gives
 `cov(T_i, u_j) = δ_ij`, so `cov(aᵀT, bᵀu) = aᵀb`; Cauchy–Schwarz gives
 `(aᵀb)² ≤ Var(aᵀT) · bᵀI_n b`, and the choice `b = I_n⁻¹a` finishes it.
 
-**Example 7.10** (The Fisher matrix of Weibull clutter). Chapter 6 fitted
+**Example 7.10** (The Fisher matrix of Weibull clutter). [Chapter 6](06-maximum-likelihood.md) fitted
 a Weibull law of shape `c` and scale `b` to clutter and quoted
 `I_cc = [(1 − γ)² + π²/6]/c²`, `I_cb = −(1 − γ)/b`, `I_bb = (c/b)²`, with
 `γ` Euler's constant. The program integrates the products of the scores
@@ -648,20 +647,20 @@ mean stays `σ²/n`.
 
 </details>
 
-**Exercise 7.10.** In the tomography of Chapter 6, `N` shots along each
+**Exercise 7.10.** In the tomography of [Chapter 6](06-maximum-likelihood.md), `N` shots along each
 of `x`, `y`, `z` give `kᵢ ~ Bin(N, (1 + rᵢ)/2)`. Show that the Fisher
 matrix for `r` is diagonal with entries `N/(1 − rᵢ²)`, evaluate it per
 shot at the running state `r = (sin π/3, 0, cos π/3)`, and compare
-`N tr I⁻¹` with Chapter 6's `N · MSE` of linear inversion.
+`N tr I⁻¹` with the `N · MSE` of linear inversion there.
 
 <details><summary>Answer</summary>
 
 Each axis is a binomial in its own `rᵢ`, so the matrix is diagonal, and
 the Bernoulli formula with `p = (1 + rᵢ)/2`, `p′ = ½` gives `1/(1 − rᵢ²)`
 per shot: 4, 1 and 1.333 at the running state. Then
-`N tr I⁻¹ = Σ(1 − rᵢ²) = 2`, exactly Chapter 6's `N · MSE`: linear
+`N tr I⁻¹ = Σ(1 − rᵢ²) = 2`, exactly that `N · MSE`: linear
 inversion is unbiased and efficient. Yet it leaves the Bloch ball about
-half the time, and the constrained estimator of Chapter 6 beats its error
+half the time, and the constrained estimator beats its error
 only by being biased toward the centre of the ball, as Example 7.6
 allows.
 
@@ -734,7 +733,7 @@ With the phase known, `f̄²` would stay in the bound. At radio frequency
 `f̄` is the carrier, gigahertz instead of megahertz, and a known carrier
 phase would locate a target to a fraction of a wavelength. A radar never
 knows it: the phase turns through a cycle for every half wavelength of
-range (the radar engineering book, §5.1.2). Section 7.4 returns to this:
+range (the radar engineering book, §5.1.2). [§7.4.3](#743-the-gain-is-local) returns to this:
 a phase is precise only modulo a cycle.
 
 **Example 7.12** (The 3 × 3 matrix of delay, phase and amplitude). The
@@ -822,7 +821,7 @@ any pulse that starts and ends at zero.
 `I_τa = −(2a/σ²) Re ∫ s′* s dt`, and `2 Re(s* s′) = d|s|²/dt`, whose
 integral is `|s|²` at the end minus at the start: zero. Scaling an echo
 and sliding it are orthogonal changes. Example 7.12 finds
-`|I_τa|/√(I_ττ I_aa) ~ 10⁻¹⁴`.
+`|I_τa|/√(I_ττ I_aa) < 10⁻¹⁰`.
 
 </details>
 
@@ -1092,7 +1091,7 @@ stays constant, and the total SNR stays above the threshold of
 
 ## 7.4 Where the Bound Fails, and Where Quantum Mechanics Moves It
 
-The Cramér–Rao bound is the curvature of the log-likelihood at the true
+The bound is the curvature of the log-likelihood at the true
 value and knows nothing about the rest of the landscape. Two consequences
 follow: estimators that search a wide window fall off the bound below a
 threshold SNR, and entangled states that beat the quantum shot-noise

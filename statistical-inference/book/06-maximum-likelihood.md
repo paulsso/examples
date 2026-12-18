@@ -410,7 +410,7 @@ course's laws:
 The first six belong to the *exponential family*, densities of the form
 `h(x) exp(η(θ)·T(x) − A(θ))`, for which a sum of a fixed function of each
 observation is sufficient and its size does not grow with `n`. The Weibull
-law with unknown shape and the K law are not in the family; their only
+law with unknown shape and the K law are not in the family; their minimal
 sufficient statistic is the sample up to order (the order statistics of
 [§5.3](05-order-statistics.md#53-order-statistics)). That is why their fits in
 [§6.4](#64-clutter-and-qubits-when-the-choice-matters) need numerical
@@ -1112,7 +1112,7 @@ profile equation g(c) = sum x^c ln x/sum x^c - 1/c - mean ln x:
   g(1.0) = -0.4982  g(1.3) = -0.1658  g(1.6) = +0.0666  g(2.0) = +0.2923
 ```
 
-The two maximum-likelihood fits agree to the fourth decimal, and the
+The two maximum-likelihood fits agree within 10⁻⁴, and the
 profile function changes sign between 1.3 and 1.6, rising throughout. On
 this data set the moment estimate is the closer one (1.4998 against
 1.5043): with an efficiency near 0.9 the two trade places often, and only
@@ -1156,7 +1156,9 @@ mean c_hat: MLE 1.5058, MoM 1.5073; asymptotic efficiency of MoM 0.889
 Closed form and quadrature agree to every printed digit. The simulated
 standard deviations agree with the asymptotic ones within their sampling
 error (400 data sets fix a standard deviation to about 3.5 %), and both
-estimators are unbiased within theirs. For a moderately spiky Weibull the
+means sit above 1.5, by 2.2 and 2.6 standard errors: the shape estimators
+carry a small upward bias of order `1/n`, a few thousandths at `n = 500`,
+as large as the sampling error here. For a moderately spiky Weibull the
 moment estimator keeps 89 % efficiency. The notebook plots the 400 pairs
 of estimates.
 
@@ -1167,7 +1169,7 @@ parameter*, needed to describe the data but not wanted for itself. Not
 knowing it costs precision. With `b` known, `n Var ĉ = 1/I_cc`; with `b`
 estimated,
 
-    [I⁻¹]_cc = 1/(I_cc (1 − ρ²)),     ρ = I_cb/√(I_cc I_bb).
+    [I⁻¹]_cc = 1/(I_cc (1 − ρ²)),     ρ = −I_cb/√(I_cc I_bb).
 
 The likelihood landscape is a ridge running diagonally across the
 `(c, b)` plane. Knowing `b` cuts across the ridge, where it is narrow; not
@@ -1312,7 +1314,7 @@ asymptotic sd at n = 1000: MLE 0.0704, MoM 0.2449; errors in those sd: MLE +2.07
 log-likelihood: at the MLE -804.315, at the MoM estimate -806.863, at the truth -805.993
 ```
 
-The two forms of the information agree to four decimals. The MLE's
+The two forms of the information agree within 10⁻⁴. The MLE's
 `n Var ν̂` is 4.962, the moment estimator's 60: an efficiency of 0.083.
 For the same precision the moment estimator needs 12.1 times the cells,
 which is twelve times the time on target or a sea patch twelve times
@@ -1445,7 +1447,7 @@ ball.
 
 The *maximum-likelihood state* maximizes `ℓ(r)` over the ball only (Hradil
 1997; James et al. 2001). If `r̂_LI` lies inside, it is the answer. If not,
-the concave log-likelihood increases along every path toward `r̂_LI`, so
+the concave log-likelihood increases along every straight line toward `r̂_LI`, so
 the constrained maximum lies on the sphere. `statkit.bloch_mle` then
 searches the sphere in polar angles with Nelder–Mead, starting from the
 radial projection `r̂/|r̂|`. The result is a pure state, whose direction is
@@ -1506,7 +1508,7 @@ cloud around a point on the sphere has half its mass outside to first
 order, and the sphere's curvature tips the balance outward (Exercise 6.30).
 Its mean squared error matches the exact `2/N`. The constrained MLE has
 `1.727/N`, 12 % less, on the same data, and it is biased: the mean of the
-500 MLEs has length 0.992, inside the sphere where the truth sits, while
+500 MLEs has length 0.992, inside the sphere on which the truth sits, while
 linear inversion's mean is on it within its error.
 
 This is the chapter's lesson in its sharpest form. The unbiased estimator

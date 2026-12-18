@@ -159,6 +159,7 @@ print(f"2000 experiments of 1000 windows each (seed 509):")
 print(f"  coherent: mean Fano {fc.mean():.4f}, sd {fc.std(ddof=1):.4f} (sqrt(2/n) = {se_coh:.4f})")
 print(f"  thermal:  mean Fano {ft.mean():.4f}, sd {ft.std(ddof=1):.4f} (sqrt(120/n) = {se_th:.4f})")
 CHECK_CLOSE(fc.std(ddof=1), se_coh, sd_tol(se_coh, 2000), "coherent Fano sd (3 s.e.)")
+CHECK(abs(fc.std(ddof=1) / se_coh - 1) < 0.003, "coherent Fano scatter within 0.3 % (prose)")
 kurt_t = float(np.mean((ft - ft.mean()) ** 4) / ft.var() ** 2)
 CHECK_CLOSE(ft.std(ddof=1), se_th, 3 * se_th * math.sqrt((kurt_t - 1) / (4 * 2000)), "thermal Fano sd (3 s.e.)")
 CHECK_CLOSE(fc.mean(), 1.0, 3 * se_coh / math.sqrt(2000) + 2 / N, "coherent mean Fano near 1")
@@ -195,6 +196,7 @@ print(f"s.e. 1/(2 f(m) sqrt(n)) with f(ln 2) = 1/2: {1 / math.sqrt(N):.4f}")
 print(f"2000 replicates (seed 502): mean of the median {med_reps.mean():.4f}, sd {med_reps.std(ddof=1):.4f}")
 CHECK_CLOSE(med, LN2, 3 / math.sqrt(N), "median = ln 2 (3 s.e.)")
 CHECK_CLOSE(med_reps.std(ddof=1), 1 / math.sqrt(N), sd_tol(1 / math.sqrt(N), R), "sd of the median (3 s.e.)")
+CHECK_CLOSE(med_reps.std(ddof=1), 1 / math.sqrt(N), sd_tol(1 / math.sqrt(N), R, 2.0), "sd of the median within 2 s.e. (prose)")
 CHECK_CLOSE(med_reps.mean(), LN2, 3 / math.sqrt(N * R) + 1 / N, "mean of the median near ln 2")
 CHECK_CLOSE(float(statkit.Exponential(1).pdf(LN2)), 0.5, 1e-15, "f(ln 2) = 1/2")
 
@@ -412,15 +414,18 @@ c_os = np.exp(-alpha * wis[:, 11])
 # exact: E e^{-a X} = 1 - a * integral of e^{-a t} P(X > t) dt
 pfa_os_exact = 1 - alpha * integrate.quad(lambda t: math.exp(-alpha * t) * os_surv_with_interferer(t, 12, 15, nI),
                                           0, np.inf, limit=200, epsabs=1e-16, epsrel=1e-12)[0]                       # conditional P_fa of each interferer window
-c_ca = np.exp(-alpha_ca * w_int.mean(axis=1))
+se_os = c_os.std(ddof=1) / math.sqrt(NW)
+lap = integrate.quad(lambda t: math.exp(-alpha_ca * t) * stats.gamma.pdf(t, 15, scale=1 / 16), 0, np.inf, epsabs=1e-20)[0]
+pfa_ca_quad = lap / (1 + alpha_ca * nI / 16)              # quadrature over the 15 clean cells' gamma law
+# exact relative variance of one conditional-MC term exp(-a Z/16) for CA: second moment over squared mean, minus 1
+relvar_ca = ((1 + alpha_ca / 16) ** 2 / (1 + 2 * alpha_ca / 16)) ** 15 * (1 + alpha_ca * nI / 16) ** 2 / (1 + 2 * alpha_ca * nI / 16) - 1
 print(f"noise-only cell under test, one 25 dB interferer in the 16-cell window, design P_fa = 1e-6:")
 print(f"  OS-CFAR: exact {pfa_os_exact:.3e}; strong-interferer limit {pfa_os_strong:.3e} (the 12th of 15 clean cells);"
-      f" conditional Monte Carlo {c_os.mean():.3e}")
-print(f"  CA-CFAR: (1 + a/16)^-15 (1 + a(1 + I)/16)^-1 = {pfa_ca_int:.3e}; conditional Monte Carlo {c_ca.mean():.3e}")
+      f" conditional Monte Carlo {c_os.mean():.3e} +- {se_os:.1e}")
+print(f"  CA-CFAR: (1 + a/16)^-15 (1 + a(1 + I)/16)^-1 = {pfa_ca_int:.3e}; quadrature over the 15 clean cells {pfa_ca_quad:.3e}")
 print(f"  OS tolerates N - k = 4 interferers; a 5th becomes x_(12)")
 CHECK_CLOSE(pfa_os_strong, statkit.OSCFAR(15, 12).pfa(alpha), 1e-15, "15-cell product = OSCFAR(15, 12).pfa")
-lap = integrate.quad(lambda t: math.exp(-alpha_ca * t) * stats.gamma.pdf(t, 15, scale=1 / 16), 0, np.inf, epsabs=1e-20)[0]
-CHECK_CLOSE(pfa_ca_int, lap / (1 + alpha_ca * nI / 16), 1e-12, "CA with interferer: gamma integral")
+CHECK_CLOSE(pfa_ca_int, pfa_ca_quad, 1e-12, "CA with interferer: gamma integral")
 CHECK(pfa_os_strong < 1e-6 and pfa_ca_int < 1e-6, "an interferer lowers P_fa (masking)")
 CHECK(pfa_os_strong > 0.3e-6, "OS P_fa stays within a factor of about 3 of the design")
 CHECK_CLOSE(c_os.mean(), pfa_os_exact, 3 * c_os.std(ddof=1) / math.sqrt(NW), "OS conditional MC (3 s.e.)")
@@ -428,7 +433,8 @@ CHECK(pfa_os_strong < pfa_os_exact < 1.01 * pfa_os_strong, "exact OS P_fa within
 pfa_os_check = 1 - alpha * integrate.quad(lambda t: math.exp(-alpha * t) * os_surv_with_interferer(t, 12, 15, 1.0),
                                           0, np.inf, limit=200, epsabs=1e-16, epsrel=1e-12)[0]
 CHECK_CLOSE(pfa_os_check, 1e-6, 1e-12, "survival-integral route gives 1e-6 for a 16th noise cell")
-CHECK_CLOSE(c_ca.mean(), pfa_ca_int, 3 * c_ca.std(ddof=1) / math.sqrt(NW), "CA conditional MC")
+CHECK(0.5 < math.sqrt(relvar_ca / NW) < 2, "CA conditional MC over the windows: exact s.e. about the value itself")
+CHECK(abs(c_os.mean() - pfa_os_exact) < se_os, "OS conditional MC within one s.e. of the exact value")
 
 # =============================================================================
 # 5.4 The empirical distribution function and density estimates
@@ -539,7 +545,7 @@ fhat = statkit.kde(x, [0.0, 1.0], h)
 print(f"Gaussian reference: R(K) = 1/(2 sqrt pi) = {rk:.6f}, R(phi'') = 3/(8 sqrt pi) = {rf2:.6f}")
 print(f"  AMISE optimum h = c sigma n^(-1/5): numerical c = {c_opt:.4f}, (4/3)^(1/5) = {(4 / 3) ** 0.2:.4f}")
 print(f"noise sample (seed 501): Silverman h = 1.06 s n^(-1/5) = {h:.4f}")
-print(f"at x = 1: f = {math.exp(-1):.4f}, E f_hat = {mean_kde(1.0):.4f} (f(1 + h^2/2) = {math.exp(-1) * (1 + h * h / 2):.4f}), KDE {fhat[1]:.4f}")
+print(f"at x = 1: f = {math.exp(-1):.4f}, E f_hat = {mean_kde(1.0):.4f} (f(1)(1 + h^2/2) = {math.exp(-1) * (1 + h * h / 2):.4f}), KDE {fhat[1]:.4f}")
 print(f"  s.e. sqrt(f R(K)/(n h)) = {math.sqrt(math.exp(-1) * rk / (N * h)):.4f}")
 CHECK_CLOSE(rf2, 3 / (8 * math.sqrt(math.pi)), 1e-10, "R(phi'') = 3/(8 sqrt pi)")
 CHECK_CLOSE(c_opt, (4 / 3) ** 0.2, 1e-6, "AMISE constant")
@@ -636,6 +642,7 @@ CHECK(n_var == 8 * n_mean and n_gauss == 20001, "Ex 5.3")
 n_db = math.ceil((10 / math.log(10) / 0.1) ** 2)
 print(f"5.4  0.1 dB s.e.: n = (4.343/0.1)^2 -> {n_db} cells")
 CHECK(n_db == 1887 and 10 / math.log(10) / math.sqrt(n_db) <= 0.1, "Ex 5.4")
+CHECK(round((10 / math.log(10) / 0.1) ** 2, 1) == 1886.1 and round(10 / math.log(10) * 10, 3) == 43.429, "Ex 5.4: (43.429)^2 = 1886.1")
 # 5.5
 print(f"5.5  thermal Fano to +-0.1: n = 120/0.01 = {120 / 0.1 ** 2:.0f} windows; coherent: {2 / 0.1 ** 2:.0f}")
 CHECK_CLOSE(120 / 0.1 ** 2, 12000, 1e-12, "Ex 5.5")

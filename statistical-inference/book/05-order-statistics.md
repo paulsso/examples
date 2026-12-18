@@ -270,8 +270,8 @@ coherent state (a laser) gives Poisson counts, with `F = 1`; single-mode
 thermal light gives Bose–Einstein counts, with `F = 1 + μ`; and nonclassical
 light can give `F < 1`. The Bose–Einstein law is the geometric distribution
 `P(k) = μᵏ/(1 + μ)^{k+1}`, the photon-number distribution of one mode whose
-mean occupation `μ` the quantum mechanics book derives from Planck's
-oscillator (§1.1.2). The estimate is `F̂ = s²/x̄`, the module's
+mean occupation `μ` the quantum mechanics book, §1.1.2, derives from
+Planck's oscillator. The estimate is `F̂ = s²/x̄`, the module's
 `fano_factor`:
 
 ```python
@@ -357,7 +357,7 @@ Bose-Einstein, mean 4: k2 = 20, k3 = 180, k4 = 2420
   thermal:  mean Fano 4.9920, sd 0.3545 (sqrt(120/n) = 0.3464)
 ```
 
-The coherent scatter matches to three digits. The thermal scatter is 2 %
+The coherent scatter matches within 0.3 %. The thermal scatter is 2 %
 above the delta method's value, within the replicates' uncertainty, which
 is larger here than for a Gaussian statistic because `F̂` of thermal light
 is itself skewed; the program measures that uncertainty from the kurtosis
@@ -372,7 +372,7 @@ uncertain by 0.1 dB (one standard error)?
 
 <details><summary>Answer</summary>
 
-`4.343/√n = 0.1`, so `n = (43.43)² = 1886.3`, rounded up to 1887 cells.
+`4.343/√n = 0.1`, so `n = (43.429)² = 1886.1`, rounded up to 1887 cells.
 
 </details>
 
@@ -430,8 +430,8 @@ itself, half of them: its breakdown point is ½, the largest possible
 
 Judged sports are the familiar picture. A panel of judges scores a dive; if
 the score is the average, one bribed judge can buy any result. If it is the
-median, the briber must buy half the panel. The radar engineering book
-(§9.3.3) uses the same picture for the order-statistic CFAR.
+median, the briber must buy half the panel. The radar engineering book,
+§9.3.3, uses the same picture for the order-statistic CFAR.
 
 **Example 5.7** (Breakdown: moving cells to `10⁶`). The program sorts the
 seed-501 noise sample and replaces its largest `m` values by `10⁶`, a crude
@@ -496,7 +496,7 @@ s.e. 1/(2 f(m) sqrt(n)) with f(ln 2) = 1/2: 0.0316
 ```
 
 The seed-501 median is 0.71 standard errors high, and the replicate scatter
-is 2 % below the asymptotic value, within its own sampling error. The
+is 2 % below the asymptotic value, within two standard errors. The
 asymptotic formula holds well at `n = 1000`; for the 16-cell windows of a
 CFAR the exact small-sample law of [§5.3](#53-order-statistics) replaces it.
 
@@ -656,7 +656,7 @@ A robust estimate of the noise power needs about twice the cells for the
 same precision. That is an insurance premium: paid every day in clean
 noise, it buys immunity from the interferers of Example 5.7. For Gaussian
 data the median is cheaper insurance, at efficiency `2/π = 0.637`
-(Exercise 5.8). The radar engineering book (§9.3.3) measures the same trade in decibels of CFAR
+(Exercise 5.8). The radar engineering book, §9.3.3, measures the same trade in decibels of CFAR
 loss, and [§5.3.3](#533-order-statistic-cfar) derives it.
 
 **Example 5.11** (Three estimates of the noise power). Each estimator on
@@ -1045,7 +1045,7 @@ alpha(P_fa = 1e-6) = 20.9542 = 13.21 dB (CA-CFAR: 21.9420 = 13.41 dB)
 mean threshold alpha E x_(12) = 27.19; CA-CFAR alpha E mean = 21.94
 ```
 
-The multiplier agrees with the radar engineering book's 20.9542 (§9.3.3).
+The multiplier matches the radar engineering book, §9.3.3: 20.9542.
 It is slightly below CA's, but it multiplies `x_(12)`, which averages 1.30
 times the noise; the mean threshold is 27.19 against 21.94, 0.93 dB higher.
 
@@ -1147,16 +1147,18 @@ fall, because their noise estimates rise. For
 CA-CFAR the interferer contributes its own generating-function factor,
 `P_fa = (1 + α/16)^{−15}(1 + α · 317.2/16)^{−1}`. For OS-CFAR the strong
 limit is the product formula over 15 cells, and the exact value is
-`1 − α∫e^{−αt} P(X_(12) > t) dt`. The program checks all of them by
-conditional Monte Carlo over the interferer windows:
+`1 − α∫e^{−αt} P(X_(12) > t) dt`. The program checks OS-CFAR by
+conditional Monte Carlo and CA-CFAR by quadrature; for CA-CFAR the Monte
+Carlo error would be as large as the value, set by rare weak-interferer windows
+([§4.3.3](04-monte-carlo.md#433-importance-sampling-at-work-and-where-it-fails)):
 
 **Example 5.21** (Robustness and its price, in false alarms).
 
 ```text
 --- Example 5.21: Robustness and its price, in false alarms
 noise-only cell under test, one 25 dB interferer in the 16-cell window, design P_fa = 1e-6:
-  OS-CFAR: exact 3.727e-07; strong-interferer limit 3.702e-07 (the 12th of 15 clean cells); conditional Monte Carlo 3.528e-07
-  CA-CFAR: (1 + a/16)^-15 (1 + a(1 + I)/16)^-1 = 5.438e-09; conditional Monte Carlo 4.421e-09
+  OS-CFAR: exact 3.727e-07; strong-interferer limit 3.702e-07 (the 12th of 15 clean cells); conditional Monte Carlo 3.528e-07 +- 6.9e-08
+  CA-CFAR: (1 + a/16)^-15 (1 + a(1 + I)/16)^-1 = 5.438e-09; quadrature over the 15 clean cells 5.438e-09
   OS tolerates N - k = 4 interferers; a 5th becomes x_(12)
 ```
 
@@ -1164,7 +1166,7 @@ CA-CFAR's false-alarm rate collapses by a factor 184, a sign that its
 threshold is far too high and that a real target next to the interferer
 would be missed. OS-CFAR's falls by a factor 2.7 and stays usable. The
 price is paid in clean noise: a threshold 0.93 dB higher on average
-(Example 5.17), which the radar engineering book (§9.3.3) converts into
+(Example 5.17), which the radar engineering book, §9.3.3, converts into
 0.9 dB of extra CFAR loss. A larger `k` costs less in clean noise but
 tolerates fewer interferers; `k ≈ 3N/4` is the usual compromise.
 
@@ -1480,7 +1482,7 @@ expectation `e^{h²/2−x} Φ(x/h − h)` (the Gaussian kernel integrated agains
 Gaussian reference: R(K) = 1/(2 sqrt pi) = 0.282095, R(phi'') = 3/(8 sqrt pi) = 0.211571
   AMISE optimum h = c sigma n^(-1/5): numerical c = 1.0592, (4/3)^(1/5) = 1.0592
 noise sample (seed 501): Silverman h = 1.06 s n^(-1/5) = 0.2511
-at x = 1: f = 0.3679, E f_hat = 0.3796 (f(1 + h^2/2) = 0.3795), KDE 0.3938
+at x = 1: f = 0.3679, E f_hat = 0.3796 (f(1)(1 + h^2/2) = 0.3795), KDE 0.3938
   s.e. sqrt(f R(K)/(n h)) = 0.0203
 ```
 

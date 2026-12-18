@@ -424,6 +424,8 @@ CHECK_CLOSE(c_mle_all.std(ddof=1), math.sqrt(v_cf / NW), sd_tol(math.sqrt(v_cf /
 CHECK_CLOSE(c_mom_all.std(ddof=1), math.sqrt(v_mom_c / NW), sd_tol(math.sqrt(v_mom_c / NW), c_mom_all), "MoM sd")
 CHECK_CLOSE(c_mle_all.mean(), C0, 3 * se_mean(c_mle_all), "MLE mean")
 CHECK_CLOSE(c_mom_all.mean(), C0, 3 * se_mean(c_mom_all), "MoM mean")
+CHECK(round((c_mle_all.mean() - C0) / se_mean(c_mle_all), 1) == 2.2
+      and round((c_mom_all.mean() - C0) / se_mean(c_mom_all), 1) == 2.6, "means 2.2 and 2.6 s.e. above c (prose)")
 dRa = -(2 / C0**2) * statkit.weibull_moment_ratio(C0) * (special.digamma(1 + 2 / C0) - special.digamma(1 + 1 / C0))
 CHECK_CLOSE(dR, dRa, 1e-6, "dR/dc: finite difference vs digamma formula")
 

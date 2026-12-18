@@ -990,8 +990,9 @@ enters.
 
 A threshold needs the statistic's law under `H₀`. *Wilks's theorem*
 (Wilks 1938) gives a general answer: if the data are many independent
-observations, the true parameter is inside the null, and `H₁` frees `k`
-more parameters, then under `H₀`
+observations of a regular model, the true parameter is an interior
+point of the parameter space, and `H₁` frees `k` more parameters, then
+under `H₀`
 
     2 ln Λ_G → χ²_k
 
@@ -1368,8 +1369,8 @@ singlet averages 2.546. `CHSHTest`'s statistic is the average score `X̄`.
 #### Hoeffding's Inequality
 
 For a sum of steps confined to an interval of length 8 whose conditional
-means never exceed 2, the Azuma–Hoeffding inequality (Hoeffding 1963,
-extended to martingales) bounds the tail with no other assumption:
+means never exceed 2, the Azuma–Hoeffding inequality (Hoeffding 1963;
+extended to martingales by Azuma 1967) bounds the tail with no other assumption:
 
     P(X̄ ≥ 2 + t) ≤ exp(−2n t²/8²) = exp(−n t²/32).
 
@@ -1557,5 +1558,6 @@ this size a three-sigma "hint" is not even a hint.
 - S. S. Wilks, *The large-sample distribution of the likelihood ratio for testing composite hypotheses*, Annals of Mathematical Statistics, 1938.
 - H. Chernoff, *On the distribution of the likelihood ratio*, Annals of Mathematical Statistics, 1954.
 - W. Hoeffding, *Probability inequalities for sums of bounded random variables*, Journal of the American Statistical Association, 1963.
+- K. Azuma, *Weighted sums of certain dependent random variables*, Tôhoku Mathematical Journal, 1967.
 - B. Hensen et al., *Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres*, Nature, 2015.
 - E. Gross and O. Vitells, *Trial factors for the look elsewhere effect in high energy physics*, European Physical Journal C, 2010.
