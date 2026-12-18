@@ -14,6 +14,7 @@ Last updated December 2026, after the quantum and radar books and the course fix
 | quantum-field-theory | 12 + Introduction | 149,221 | 327 | three readers, cross-reviewed | #27 |
 | quantum-field-dynamics | 12 + Introduction | 149,139 | 325 | three readers, cross-reviewed | #28 |
 | radar-engineering | 12 + Introduction | 149,500 | 324 | 100 findings, 95 accepted | #30, #32 |
+| statistical-inference | 12 + Introduction | 157,000 | 330 | 88 findings, 86 accepted | this PR |
 
 PR #18 also fixed the PDF bibliography for every book:
 - With book chapters, THEORY.md's reading list no longer feeds the bibliography.
@@ -51,7 +52,6 @@ which course to do next before starting.**
 | rust-embedded | 15 | Rust (Cargo) | needs a Rust helper; chapter programs as examples/binaries |
 | kubernetes-web | 12 | YAML/shell/Go (Makefile) | "example programs" must be checkable offline: no cluster in the sandbox |
 | kubernetes-devsecops | 12 | YAML/shell (Makefile) | same offline constraint |
-| statistical-inference | 12 | Python + Jupyter notebooks (requirements.txt) | notebook course: the module `statkit.py` is the material; examples can import it; examples draw on the quantum-mechanics and radar-engineering books |
 
 Count the chapters again when you start, from THEORY.md's chapter headings;
 the format varies between courses.

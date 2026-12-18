@@ -3488,7 +3488,7 @@ def chapter_12():
     print("  aircraft: x0 = (50 km, -150 m/s), T = 1 s, sigma_r = 50 m, q = 1 m^2/s^3, 100 scans (seed 1201)")
     print(f"  prior mean ({m0[0]:.1f} m, {m0[1]:.2f} m/s), sd (500 m, 50 m/s); after scan 100: "
           f"estimate ({xh[-1, 0]:.1f} m, {xh[-1, 1]:.2f} m/s), truth ({xs_true[-1, 0]:.1f} m, {xs_true[-1, 1]:.2f} m/s)")
-    # batch: the joint Gaussian of (x_1..x_K, z_1..z_K), conditioned in one solve
+    # batch: the joint Gaussian of (x_K, z_1..z_K), conditioned in one solve
     covs, means = [], []
     m, P = m0.copy(), P0.copy()
     for _ in range(K):
