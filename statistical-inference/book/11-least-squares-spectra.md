@@ -26,9 +26,8 @@ covariances, read a χ² value for what it can and cannot say, fit binomial
 counts by iteratively reweighted least squares (the maximum-likelihood
 estimate of [Chapter 6](06-maximum-likelihood.md#632-maximum-likelihood), with the Fisher-information errors of [Chapter 7](07-cramer-rao.md)),
 and estimate a spectrum with a known variance and resolution. The tools are
-the `statkit` functions `linear_fit`, `rabi_model`, `rabi_jacobian`,
-`fit_rabi`, `pearson_chi2`, `periodogram`, `hann`, `welch_psd`,
-`gaussian_clutter_cov` and `expected_periodogram`. Every number is printed
+`statkit`'s `linear_fit`, `fit_rabi`, `pearson_chi2`, `periodogram`,
+`welch_psd` and their helpers. Every number is printed
 and checked by `book/examples/ch11.py`, and the notebook
 `notebooks/ch11-least-squares-spectra.ipynb` draws the figures described
 here in words. The Kalman filter of [Chapter 12](12-kalman-sequential.md) is least squares done one
@@ -200,7 +199,7 @@ and identifies it with maximum likelihood for Gaussian noise.
 
 Substituting the model, `β̂ = β + (XᵀX)⁻¹Xᵀε`: the truth plus a linear
 transformation `A = (XᵀX)⁻¹Xᵀ` of the noise. Since `E[ε] = 0`, `β̂` is
-*unbiased* (Chapter 6) for every `β`, and by `Cov(Aε) = A Cov(ε) Aᵀ`,
+*unbiased* ([Chapter 6](06-maximum-likelihood.md)) for every `β`, and by `Cov(Aε) = A Cov(ε) Aᵀ`,
 
     Cov β̂ = σ²(XᵀX)⁻¹XᵀX(XᵀX)⁻¹ = σ²(XᵀX)⁻¹.
 
@@ -223,9 +222,8 @@ mean c = [0.0001, 1.6968, -16.4989]
 corr(c0, c2): replicas -0.745, formula -0.746
 ```
 
-The means sit on the truth within their Monte Carlo errors, and the
-variances agree with `σ²(XᵀX)⁻¹` within the 2 % standard error of a
-variance from 4000 draws. The intercept and the curvature are
+The means sit on the truth, and the variances on `σ²(XᵀX)⁻¹`, within two
+standard errors (2.2 % for a variance from 4000 draws). The intercept and the curvature are
 anticorrelated at −0.75, the closed form `−Σu²/√(nΣu⁴)`: raising the
 curvature can be compensated by raising the peak. Quoting their errors as
 independent would misstate the error of anything that combines them, such
@@ -268,11 +266,11 @@ are positive: the theorem, checked.
 
 #### Least Squares as Maximum Likelihood
 
-If the noise is Gaussian, `ε ~ N(0, σ²1)`, the log-likelihood (Chapter 6)
+If the noise is Gaussian, `ε ~ N(0, σ²1)`, the log-likelihood ([Chapter 6](06-maximum-likelihood.md))
 is `ℓ = −n ln σ − ‖y − Xβ‖²/(2σ²) + const`. Its maximum over `β` is the
 least-squares estimate for any `σ`, and the MLE of the variance is
 `RSS/n`, with `RSS = ‖y − Xβ̂‖²`. The Fisher information for `β`
-(Chapter 7) is `XᵀX/σ²`, whose inverse is exactly the least-squares
+([Chapter 7](07-cramer-rao.md)) is `XᵀX/σ²`, whose inverse is exactly the least-squares
 covariance: with Gaussian errors least squares attains the Cramér–Rao
 bound at every `n`, one of the cases where an efficient estimator exists.
 The likelihood landscape of a linear Gaussian model is an exact
@@ -308,8 +306,8 @@ the 25-point design and for 100 points over the same span.
 Unbiasedness for every `β` forces `(A + C)X = 1`, hence `CX = 0`. Then
 `Cov β̃ = σ²(A + C)(A + C)ᵀ = σ²(AAᵀ + CCᵀ)`, because
 `ACᵀ = (XᵀX)⁻¹(CX)ᵀ = 0`, and `σ²AAᵀ = σ²(XᵀX)⁻¹`. The slope variance is
-`σ²/Σu² = 0.04/3.25 = 0.012308`; with 100 points it is 0.003267, four
-times smaller for four times the points.
+`σ²/Σu² = 0.04/3.25 = 0.012308`; with 100 points it is 0.003267, 3.77
+times smaller for four times the points (the span is fixed).
 
 </details>
 
@@ -464,7 +462,7 @@ correct-model replicas of Example 11.3 give 4000 values of `χ²_min`:
 
 ```text
 --- Example 11.8: chi2_min of a correct model is chi2(n - p)
-the 4000 correct-model replicas of Example 11.4: chi2_min mean 22.004, variance 44.98
+the 4000 correct-model replicas of Example 11.3: chi2_min mean 22.004, variance 44.98
 chi2(22): mean 22, variance 44; 95 % point 33.924, exceeded in 0.0558 of replicas
 trace(1 - H) = 22.000000
 ```
@@ -593,15 +591,15 @@ coefficients, since the truth is not a parabola. Their covariance is still
 `σ²(XᵀX)⁻¹`, since the covariance argument never used the mean. (The
 `var(c₁)` line sits 3.2 standard errors high; other seeds scatter around
 the exact formula, and a 4-standard-error tolerance absorbs such
-fluctuations.) The mean `χ²_min` is `22 + λ` within its error. The misfit
-residual is a smooth W: negative at boresight, positive on the shoulders,
+fluctuations.) The mean `χ²_min` is `22 + λ` within two standard errors. The misfit
+residual is a smooth M: negative at boresight, positive on the shoulders,
 negative at the edges. Even infinitely many measurements of this kind
 converge to a beamwidth of 0.8567, not 0.8859.
 
 #### Power of the Test and Bias of the Beamwidth
 
 The test rejects when `χ²_min` exceeds 33.92, the 95 % point of `χ²(22)`.
-Its *power* against this wrong model (Chapter 8) is
+Its *power* against this wrong model ([Chapter 8](08-detection.md)) is
 `P(χ²(22, 6.23) > 33.92)`.
 
 **Example 11.12** (A test with little power and a biased beamwidth). The
@@ -629,7 +627,7 @@ test always rejects and the bias is 13 standard deviations. The absolute
 bias, 0.029, is the same in every row; only our ability to see it changes.
 Passing a χ² test means "not detectably wrong at this noise level", never
 "right". The defences are physical (fit the right shape, Exercise 11.10)
-or a look at the *pattern* of residuals: twenty-five residuals tracing a W
+or a look at the *pattern* of residuals: twenty-five residuals tracing an M
 are a signature even when their sum of squares is unremarkable.
 
 #### Exercises
@@ -704,17 +702,17 @@ judging it against a wider law rejects too rarely and wastes power.
 
 **Example 11.14** (Fisher's correction of the degrees of freedom). The
 program applies `χ²(10)` to the qubit batches and `χ²(25)` to the antenna
-replicas of Example 11.8:
+replicas of Example 11.3:
 
 ```text
 --- Example 11.14: Fisher's correction of the degrees of freedom
 Pearson's count (dof = m = 10): critical value 18.307 instead of 16.919
   rejection rate of a correct model: 0.0335 over the 4000 experiments; exact P(chi2(9) > 18.307) = 0.0318
-antenna fit with dof 25 instead of 22: critical value 37.652, true size 0.0200; replicas of Example 11.9: 0.0245
+antenna fit with dof 25 instead of 22: critical value 37.652, true size 0.0200; replicas of Example 11.3: 0.0245
 ```
 
 The nominal 5 % test has true size 3.2 % for the batches and 2.0 % for
-the antenna (measured 3.4 % and 2.5 %, within Monte Carlo error).
+the antenna (measured 3.4 % and 2.5 %, 0.6 and 2.0 standard errors high).
 Miscounting one degree of freedom costs a third of the size; miscounting
 three, more than half. For the Rabi fit, with 3 parameters and 41 points,
 the count is 38.
@@ -730,7 +728,7 @@ to `X²`?
 At the 99 % point of `χ²(9)`, 21.67. A batch with `p = 0.75` expects 150
 ups; against a pooled `p̂ ≈ 0.795` its deviation is
 `−9/√(200·0.795·0.205) = −1.58` standard deviations, a contribution of
-2.49: far from enough. One drifted batch of 200 shots is beyond this test.
+2.49 (2.76 with the nine others' one-count shifts): far from enough. One drifted batch of 200 shots is beyond this test.
 
 </details>
 
@@ -782,11 +780,10 @@ Only the last is right. Pearson's tends to `√(E k²) = √(μ² + μ)`: raisin
 `μ` raises the assumed variance and lowers every term, so the fit inflates
 its own error bars to look better. Neyman's weights reward the counts that
 fluctuated *down* with the largest weights, and a zero count would get
-infinite weight without the `max(k, 1)` patch. Think of estimating a
-crowd's average height when each person also reports an uncertainty.
-Neyman trusts most the people who report small uncertainties, and here
-those are the short ones; Pearson picks one uncertainty for everybody and
-makes it large, so that nobody's height looks surprising.
+infinite weight without the `max(k, 1)` patch. In a crowd reporting
+heights with uncertainties, Neyman trusts most those reporting small
+uncertainties, here the short ones; Pearson gives everybody one large
+uncertainty, so that nobody's height looks surprising.
 
 **Example 11.15** (Three ways to fit a constant to photon counts). For
 20,000 Poisson(4) counts (seed 1103), the program computes the three
@@ -910,8 +907,8 @@ expected Fisher information (Exercise 11.15), and each step is Fisher's
 scoring step `θ ← θ + I(θ)⁻¹∂ℓ/∂θ`; Nelder and Wedderburn (1972) built
 generalized linear models on this identity. Two consequences follow. A
 fixed point (`δ = 0`) solves the score equation, so IRLS converges to the
-MLE of Chapter 6. And `(JᵀWJ)⁻¹` there is the inverse Fisher information,
-the Cramér–Rao covariance of Chapter 7. `fit_rabi` is a short loop:
+MLE of [Chapter 6](06-maximum-likelihood.md). And `(JᵀWJ)⁻¹` there is the inverse Fisher information,
+the Cramér–Rao covariance of [Chapter 7](07-cramer-rao.md). `fit_rabi` is a short loop:
 
 ```python
 for _ in range(iters):
@@ -926,8 +923,8 @@ for _ in range(iters):
 
 **Example 11.17** (IRLS converges to the binomial MLE). The program checks
 the Jacobian against finite differences, evaluates the weights, fits
-noise-free counts `k = nP(t)`, and then traces the iterations on the scan of
-seed 1104:
+noise-free counts `k = nP(t)`, and then traces the iterations on a second scan,
+seed 1104 ([Chapter 10](10-bayesian-inference.md) used seed 1003):
 
 ```text
 --- Example 11.17: IRLS converges to the binomial MLE
@@ -1068,10 +1065,10 @@ The spread of `f̂`, 0.00095 MHz, matches the Fisher 0.00094 within the
 0.00013 MHz above the truth, a seventh of one fit's error.
 The mean `X²` is 37.7 against 38, and a correct model fails the 5 % test
 in 4.75 % of scans. Our scan's 55.19 is exceeded by 3.75 % of them, in line
-with `p = 0.035`: the real scan is simply in the upper tail. This replica
+with `p = 0.035`: the real scan is in the upper tail. This replica
 check, a parametric version of the bootstrap of [Chapter 9](09-confidence-intervals.md#94-the-bootstrap), costs seconds and catches
-errors in weights, degrees of freedom and error formulas that no amount of
-staring at one fit reveals.
+errors in weights, degrees of freedom and error formulas that one fit cannot
+reveal.
 
 #### Exercises
 
@@ -1100,7 +1097,8 @@ would support a decay term.
 this large is expected in about one scan in twenty-seven; one p-value of
 0.035 is weak evidence. A decay rate fitted as a fourth parameter and found
 several standard errors from zero, a likelihood-ratio test between the
-nested models ([Chapter 8](08-detection.md)), or contrast that shrinks with `t` in repeated
+nested models ([Chapter 8](08-detection.md)), referred to Chernoff's mixture of 0 and
+`χ²₁` (the rate cannot be negative), or contrast that shrinks with `t` in repeated
 scans would be evidence.
 
 </details>
@@ -1141,7 +1139,7 @@ coefficient `X_k = Σ xₙe^{−i2πkn/N}` is a linear combination of Gaussians,
 hence circular complex Gaussian with `E|X_k|² = NP`; and different `k` are
 uncorrelated, because the DFT matrix over `√N` is unitary, hence
 independent. Each ordinate is the power of one complex Gaussian, which is
-exponential (Chapter 2):
+exponential ([Chapter 2](02-counting-noise.md)):
 
     I(f_k) ~ S · Exp(1),   independently for each k,
 
@@ -1167,7 +1165,7 @@ Exp(1): mean 1, variance 1, P(I > 3) = e^-3 = 0.0498
 At both lengths the mean and the variance are 1, and an ordinate exceeds
 three times the true level `e⁻³ = 5 %` of the time. Thirty-two times more
 data changed nothing. A noise-only Doppler bin is the square-law detector's
-exponential variable of Chapter 8: a one-bin threshold for `p_fa = 10⁻⁶`
+exponential variable of [Chapter 8](08-detection.md): a one-bin threshold for `p_fa = 10⁻⁶`
 sits at `S ln 10⁶ = 13.8 S`, 11.4 dB above the average level.
 
 #### Leakage: the Fejér Kernel and the Hann Window
@@ -1189,8 +1187,8 @@ as `1/δ⁶` (the python-audio course, Chapter 8, tabulates these windows).
 The price is a main lobe twice as wide and a lower peak.
 `expected_periodogram(cov, window)` computes `E[I_k] = e_kᴴ cov e_k/Σw²`,
 with `e_k = (wₙe^{−i2πkn/N})ₙ`, for any zero-mean complex Gaussian record;
-a tone of random phase has the rank-one covariance `aaᴴ`, a convenient
-probe of the kernel.
+a random-phase tone has the rank-one covariance `aaᴴ`, a probe of the
+kernel.
 
 **Example 11.22** (Leakage: the Fejér kernel and the Hann window). A unit
 tone halfway between bins 8 and 9 of a 32-point record, the worst case,
@@ -1259,8 +1257,8 @@ segments nearly double the benefit and overlapping further does not.
 Bartlett (1948) cut the record into `K` disjoint segments of length `L` and
 averaged their periodograms: for white noise, `K` independent `S·Exp(1)`
 values, so the variance is `S²/K`, at resolution `f_s/L`. At fixed record
-length `KL`, variance and resolution trade against each other, the polling
-of the law of large numbers ([Chapter 3](03-limit-theorems.md#311-averages-and-their-spread)) applied bin by bin. Welch (1967)
+length `KL`, variance and resolution trade against each other: the law of large
+numbers, the opinion poll of [Chapter 3](03-limit-theorems.md#311-averages-and-their-spread), applied bin by bin. Welch (1967)
 tapered each segment, which suppresses leakage but discounts the samples
 near the segment ends, and overlapped the segments so the next one uses
 what this one discards. Segments `j` hops of `D` apart are then correlated,
@@ -1272,7 +1270,7 @@ the square of the windows' overlap, because for circular Gaussians
 
     Var Î / S² = (1/K) [1 + 2 Σ_{j≥1} (1 − j/K) ρ(j)],
 
-the variance of a mean of autocorrelated samples from Chapter 4: Welch's
+the variance of a mean of autocorrelated samples from [Chapter 4](04-monte-carlo.md): Welch's
 segments are pundits who repeat a little of yesterday's opinion. For Hann
 at 50 % overlap the second window over the shared half is
 `sin²(π(n + L/2)/L) = cos²(πn/L)`, so
@@ -1381,8 +1379,7 @@ theorem the correlation is the Fourier transform of the spectrum, here
 unit noise. The bins are `1000/32 = 31.25 Hz` wide, so the clutter is a
 third of a bin wide and the periodogram shows only the window's kernel.
 Bin 8 is 250 Hz, `fλ/2 = 12.5 m/s` at `λ = 0.1 m`. The true clutter
-spectrum there, 25 standard deviations out, is zero for every practical
-purpose: any clutter power in that bin has leaked.
+spectrum there, 25 standard deviations out, is zero: any clutter power in that bin has leaked.
 
 **Example 11.25** (Clutter leakage into the 250 Hz bin). The program draws
 4000 gates of clutter plus noise (seed 1107) through the Cholesky factor of
@@ -1405,7 +1402,7 @@ The covariance matches the formula, and its expected periodogram averages
 to the clutter power over the 32 bins (Parseval). With the rectangular
 window the 250 Hz bin holds 24.4 dB of leakage, so a 12.5 m/s target must
 beat the clutter's sidelobe skirt, not the noise, and loses some 24 dB of
-sensitivity. The last line says it another way: the 53.9 dB peak seen
+sensitivity. In the last line, the 53.9 dB peak seen
 through the Fejér envelope eight bins out, −30.1 dB, lands within a dB of
 the exact value. With Hann the leakage falls to −14.3 dB, below the noise,
 and the bin reads 0.2 dB, for a cost of 1.1 dB in the peak bin. The gate
@@ -1440,7 +1437,7 @@ whatever the clutter's correlation. The middle 80 % of single gates spans
 13 dB. A relative standard deviation of one is `10 log₁₀ e ≈ 4.34 dB` for
 small fluctuations, so `K` gates fluctuate by about `4.34/√K` dB: a dB for
 16 gates, 0.07 dB for 4000. One gate's spectrum is a poor measurement; a
-clutter map built from many gates is a good one.
+clutter map of many gates is a good one.
 
 #### Exercises
 

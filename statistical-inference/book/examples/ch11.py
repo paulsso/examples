@@ -205,7 +205,7 @@ example("11.8", "chi2_min of a correct model is chi2(n - p)")
 chi_c = np.sum((ym - bm @ X.T) ** 2, axis=1) / SIG**2
 crit = stats.chi2.ppf(0.95, 22)
 rej_c = float(np.mean(chi_c > crit))
-print(f"the {reps} correct-model replicas of Example 11.4: chi2_min mean {chi_c.mean():.3f}, "
+print(f"the {reps} correct-model replicas of Example 11.3: chi2_min mean {chi_c.mean():.3f}, "
       f"variance {chi_c.var(ddof=1):.2f}")
 print(f"chi2(22): mean 22, variance 44; 95 % point {crit:.3f}, exceeded in {rej_c:.4f} of replicas")
 print(f"trace(1 - H) = {np.trace(np.eye(ND) - H):.6f}")
@@ -262,7 +262,7 @@ rmis = (np.eye(ND) - H) @ g
 print("noise-free residual (dB) at u = -0.6, -0.4, 0.05, 0.4, 0.6: "
       + ", ".join(f"{rmis[i]:+.3f}" for i in (0, 4, 13, 20, 24)))
 CHECK(rmis[0] < 0 and rmis[4] > 0 and rmis[13] < 0 and rmis[20] > 0 and rmis[24] < 0,
-      "misfit residual is W-shaped: - at the edges, + on the shoulders, - at the peak")
+      "misfit residual is M-shaped: - at the edges, + on the shoulders, - at the peak")
 print(f"{reps} noisy replicas (seed 1102):")
 print(f"  mean c = [{bmm[:, 0].mean():.4f}, {bmm[:, 1].mean():.4f}, {bmm[:, 2].mean():.4f}]")
 print(f"  var(c1) = {vc[1]:.6f} (Gauss-Markov {cov[1, 1]:.6f}), var(c2) = {vc[2]:.5f} ({cov[2, 2]:.5f})")
@@ -325,7 +325,7 @@ size25 = float(stats.chi2.sf(crit25, 22))
 print(f"Pearson's count (dof = m = 10): critical value {crit10:.3f} instead of {stats.chi2.ppf(0.95, 9):.3f}")
 print(f"  rejection rate of a correct model: {rej10:.4f} over the {reps} experiments; exact P(chi2(9) > {crit10:.3f}) = {size10:.4f}")
 print(f"antenna fit with dof 25 instead of 22: critical value {crit25:.3f}, true size {size25:.4f}; "
-      f"replicas of Example 11.9: {np.mean(chi_c > crit25):.4f}")
+      f"replicas of Example 11.3: {np.mean(chi_c > crit25):.4f}")
 CHECK_CLOSE(rej10, size10, 4 * bin_se(size10, reps), "rejection with wrong dof = chi2(9) tail (4 s.e.)")
 CHECK_CLOSE(float(np.mean(chi_c > crit25)), size25, 4 * bin_se(size25, reps), "antenna: wrong dof size (4 s.e.)")
 CHECK(size10 < 0.035 and size25 < 0.025, "too many dof make the test conservative")
@@ -728,6 +728,9 @@ print(f"11.3: var(slope) = sigma^2/sum u^2 = {SIG**2 / su2:.6f}; with n = 100 po
       f"{SIG**2 / float(np.sum(np.linspace(-0.6, 0.6, 100) ** 2)):.6f}")
 CHECK_CLOSE(SIG**2 / su2, 0.012308, 1e-6, "Ex 11.3: slope variance")
 CHECK_CLOSE(SIG**2 / float(np.sum(np.linspace(-0.6, 0.6, 100) ** 2)), 0.003267, 1e-6, "Ex 11.3: 100 points")
+r113 = float(np.sum(np.linspace(-0.6, 0.6, 100) ** 2)) / su2
+print(f"11.3: four times the points cut the slope variance by {r113:.2f} (the span is fixed)")
+CHECK_CLOSE(r113, 3.77, 0.005, "Ex 11.3: ratio 3.77, not 4")
 # 11.4: Laplace errors, mean against median
 lap = np.random.default_rng(1119).laplace(0.0, 1.0, (4000, 201))
 r_lap = float(lap.mean(axis=1).var(ddof=1) / np.median(lap, axis=1).var(ddof=1))
@@ -781,6 +784,19 @@ print(f"11.11: P(chi2(9) > 21.67) = {stats.chi2.sf(21.67, 9):.4f}; one drifted b
 CHECK_CLOSE(stats.chi2.sf(21.67, 9), 0.01, 2e-4, "Ex 11.11: 21.67 is the 1 % point of chi2(9)")
 CHECK_CLOSE(dev * dev, 2.49, 0.005, "Ex 11.11: contribution 2.49")
 CHECK_CLOSE((9 * 0.8 + 0.75) / 10, pp_, 1e-12, "Ex 11.11: pooled p with one drifted batch")
+lam11 = (dev * dev) + 9 * (160 - 200 * pp_) ** 2 / (200 * pp_ * (1 - pp_))
+print(f"11.11: with the nine others' shift of one count each, the expected increase is {lam11:.2f}")
+CHECK_CLOSE(lam11, 2.76, 0.005, "Ex 11.11: noncentrality 2.76 in all")
+# text: the Monte Carlo agreements of Examples 11.3, 11.11 and 11.14, in standard errors
+zm3 = max(abs(bm[:, i].mean() - c_true[i]) / math.sqrt(cgm[i, i] / reps) for i in range(3))
+zv3 = max(abs(cmc[i, i] - cgm[i, i]) / se_var(cgm[i, i], reps) for i in range(3))
+zc11 = (chim.mean() - 22 - lam) / math.sqrt(2 * (22 + 2 * lam) / reps)
+z14a = (rej10 - size10) / bin_se(size10, reps)
+z14b = (float(np.mean(chi_c > crit25)) - size25) / bin_se(size25, reps)
+print(f"text: Example 11.3 means within {zm3:.1f} s.e., variances within {zv3:.1f} s.e. ({100 * se_var(1.0, reps):.1f} % each); "
+      f"Example 11.11 mean chi2_min {zc11:+.1f} s.e.; Example 11.14 rejection rates {z14a:+.1f} and {z14b:+.1f} s.e.")
+CHECK(zm3 < 2 and zv3 < 2 and abs(zc11) < 2, "Examples 11.3 and 11.11 within two standard errors")
+CHECK(abs(z14a - 0.6) < 0.05 and abs(z14b - 2.0) < 0.05, "Example 11.14: 0.6 and 2.0 standard errors")
 # 11.13: Pearson bias (THEORY exercise 2)
 for m_ in (4.0, 100.0):
     print(f"11.13: mu = {m_:5.1f}: Pearson limit - mu = {math.sqrt(m_ * m_ + m_) - m_:.4f}")

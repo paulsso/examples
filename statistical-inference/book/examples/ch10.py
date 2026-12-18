@@ -748,8 +748,15 @@ print(f"10.21 random walk plus the jump f -> 10 MHz - f with probability 0.1 (se
       f"fraction above 5 MHz {frac26:.3f}")
 CHECK(abs(frac26 - 0.5) < 0.1, "Ex 10.21 the jump chain finds both modes")
 CHECK(jumps > 300, "Ex 10.21 every jump is accepted")
+se26 = math.sqrt(0.25 * 9 / 4000)        # the mode flips with probability 0.1 per step: rho(k) = 0.8^k, 2 tau_int = 9
+print(f"10.21 standard error of the fraction over 4000 draws: sqrt(0.25 x 9/4000) = {se26:.3f}; "
+      f"|fraction - 1/2| = {abs(frac26 - 0.5) / se26:.2f} standard errors")
+CHECK(abs(frac26 - 0.5) < 2 * se26, "Ex 10.21 fraction within two standard errors of 1/2")
 
 # numbers stated in the text of the examples (derived from the quoted outputs)
+d8 = means8[("Jeffreys Beta(1/2, 1/2)", 1000)] - means8[("uniform Beta(1, 1)", 1000)]
+print(f"text: Example 10.8 weak priors at n = 1000 differ by {d8:.2e}")
+CHECK(abs(d8) < 3e-4, "Example 10.8: weak priors agree to 3e-4")
 print(f"text: CA-CFAR threshold excess over ln 1e6 = {math.log(1e6):.4f}: "
       f"{10 * math.log10(alpha6 / math.log(1e6)):.2f} dB; N = 8, 1e-4: {10 * math.log10(al8 / math.log(1e4)):.2f} dB")
 CHECK_CLOSE(10 * math.log10(alpha6 / math.log(1e6)), 2.0, 0.05, "Example 10.13: 2.0 dB")

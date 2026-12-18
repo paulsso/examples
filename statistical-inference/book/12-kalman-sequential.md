@@ -413,7 +413,7 @@ the Fisher information:
 ```text
 --- Example 12.8: Posterior widths against the Fisher information
 posterior mean angles theta 1.0591 rad (true 1.0472), phi -0.0692 rad (true 0)
-Fisher information: I_theta = 600.0 (x and z shots, 1 each), I_phi = 225.0 (y shots, sin^2 theta = 0.75 each)
+total Fisher information: I_n(theta) = 600.0 (x and z shots, 1 each), I_n(phi) = 225.0 (y shots, sin^2 theta = 0.75 each)
 posterior sd: theta 0.0411 rad (1/sqrt(I_theta) = 0.0408), phi 0.0659 rad (1/sqrt(I_phi) = 0.0667)
 ```
 
@@ -531,8 +531,9 @@ Kalata's closed form for the discrete model, Lambda = sigma_w T^2/sigma_r = 0.02
 
 With matched velocity variances the gains differ by less than one part
 in two thousand. For this aircraft the random acceleration moves it only
-`σ_wT² = 1 m` per scan against a 50 m measurement error (Kalata's index
-`Λ = 0.02`), so the extra third of a square metre in `Q₁₁` is
+about half a metre per scan (`σ_wT²/2 = 0.5 m`) against a 50 m
+measurement error (Kalata's index `Λ = σ_wT²/σ_r = 0.02`), so the extra
+twelfth of a square metre in `Q₁₁` (0.333 against 0.250) is
 irrelevant; it matters more as `Λ` grows (Exercise 12.8).
 
 #### Exercises
@@ -687,9 +688,10 @@ and Striebel (1965)).
 <details><summary>Answer</summary>
 
 The smoothed estimate uses fifty more measurements, so it cannot be
-worse: 11.18 m against 21.29 m. It beats the `21.29/√2 = 15.1 m` of two
-independent equal estimates because the forward and backward errors in
-position are tied to velocity errors of opposite sign and partly cancel.
+worse: 11.18 m against 21.29 m. It beats the 15.8 m of combining the filtered 21.29 m with
+the backward prediction's 23.53 m as if they were scalars, because the
+forward and backward errors in position are tied to velocity errors of
+opposite sign and partly cancel.
 A tracker that must act now filters; a post-flight analysis smooths.
 
 </details>
@@ -1113,6 +1115,7 @@ as soon as the case is clear. `SPRT(p0, p1, alpha, beta)` stores the
 steps and thresholds, and `run(data)` walks the outcomes:
 
 ```python
+upper = self.upper if upper is None else upper
 s = 0.0
 for i, x in enumerate(data, 1):
     s += self.up if x else self.down
@@ -1169,6 +1172,7 @@ the law of `k` shot by shot, removing paths as they cross:
 new = np.zeros(n + 1)
 new[:-1] += prob * (1 - p)
 new[1:] += prob * p
+k = np.arange(n + 1)
 s = k * self.up + (n - k) * self.down
 hi, lo = s >= self.upper, s <= self.lower
 p_h1 += new[hi].sum()

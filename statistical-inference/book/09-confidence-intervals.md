@@ -228,7 +228,7 @@ pivot accounts for it, an effect that returns in the bootstrap ([§9.4.2](#942-c
 #### The Chi-Square Pivot for Noise Power
 
 The square-law power of a noise cell is exponential with mean `μ`, the
-noise power (the radar engineering book, §9.2.2). A cell-averaging CFAR
+noise power (the radar engineering book, §9.1.1). A cell-averaging CFAR
 estimates `μ` by the mean `x̄` of `n = 16` reference cells ([§8.3.2](08-detection.md#832-ca-cfar-as-the-glrt)). How
 well does it know `μ`?
 
@@ -267,9 +267,9 @@ ExponentialMeanInterval on 16 cells of power 1: [0.6467, 1.7495]
 ```
 
 Sixteen cells pin the noise power only to between 65 % and 175 % of their
-mean. That spread is the *CFAR loss* (the radar engineering book, §9.3.1)
-seen from the estimation side: a CFAR must survive a window that
-underestimates the noise by 2 dB, and a target must climb the same margin.
+mean. That spread is the root of the *CFAR loss* (the radar engineering
+book, §9.3.1): a CFAR must survive windows that underestimate the noise,
+so a target must climb a margin above the known-noise threshold.
 The interval is longer upwards because `χ²` is skewed: a sum of 16
 exponentials falls well short of its mean (all cells quiet) more easily
 than it overshoots by the same factor.
@@ -610,7 +610,7 @@ Clopper-Pearson [0.9234, 0.9539]
 widths: Wald 0.0294, Wilson 0.0296, Clopper-Pearson 0.0305
 ```
 
-At 1000 shots the three agree to the third decimal and differ in width by
+At 1000 shots the three agree to within 0.002 and differ in width by
 4 %. Clopper–Pearson is the widest: a guarantee against the worst case
 costs width in the typical case.
 
@@ -710,9 +710,9 @@ less than `α`, so the coverage exceeds `1 − α`.
 <details><summary>Answer</summary>
 
 `k = 0` gives `[0, 0]`, a miss, with probability `0.999^{50} = 0.951`.
-`k = 1` gives `[−0.019, 0.059]` and `k = 2` gives `[−0.014, 0.094]`, both
-covering; for `k ≥ 3` the lower end exceeds 0.001. The coverage is
-`P(K = 1) + P(K = 2) = 0.0488`.
+`k = 1` gives `[−0.019, 0.059]`, `k = 2` gives `[−0.014, 0.094]` and
+`k = 3` gives `[−0.006, 0.126]`, all covering; for `k ≥ 4` the lower end
+exceeds 0.001. The coverage is `P(1 ≤ K ≤ 3) = 0.0488`.
 
 </details>
 
@@ -795,7 +795,7 @@ times without failure has a failure rate probably below `3/n`, not zero.
 
 <details><summary>Answer</summary>
 
-Solve `(1 − 10⁻⁶)^n ≤ 0.05`: `n ≥ ln(0.05)/ln(1 − 10⁻⁶) = 2995730.2`, so
+Solve `(1 − 10⁻⁶)^n ≤ 0.05`: `n ≥ ln(0.05)/ln(1 − 10⁻⁶) = 2995730.8`, so
 `n = 2,995,731`, the rule of three's `3 × 10⁶`.
 
 </details>
@@ -835,11 +835,13 @@ approximately Gaussian with variance `1/I_n`, twice the drop,
 
 is the square of a standard Gaussian when `θ` is the truth, that is, `χ²₁`.
 Wilks (1938) proved this for the likelihood ratio in general: under
-regularity conditions (the true value inside the parameter space, a smooth
-likelihood, i.i.d. data), `2[ℓ(θ̂) − ℓ(θ)]` tends to `χ²₁` for one
-parameter; [§8.3.1](08-detection.md#831-nuisance-parameters-and-the-generalized-likelihood-ratio)
-used the same law to set the threshold of a generalized likelihood-ratio
-test. Inverting that test, the 95 % likelihood-ratio interval is
+regularity conditions (the true value an interior point of the parameter
+space, a smooth likelihood, i.i.d. data), `2[ℓ(θ̂) − ℓ(θ)]` tends to `χ²₁`
+for one parameter. [§8.3.1](08-detection.md#831-nuisance-parameters-and-the-generalized-likelihood-ratio)
+checked the law on the qubit test of `p = ½` and showed where it fails:
+for the CFAR's generalized likelihood ratio, with the true `S = 0` on the
+boundary, the exact size of `2 ln Λ > 3.84` is 0.0139, not 0.05.
+Inverting the likelihood-ratio test, the 95 % likelihood-ratio interval is
 
     C = {θ : 2[ℓ(θ̂) − ℓ(θ)] ≤ χ²₁(0.95) = 3.841},
 
@@ -1114,7 +1116,7 @@ at 95 % confidence, of a negative photon rate. The profile interval is the
 upper limit `[0, 1.921]`, exactly `3.841/2`: with `n_on = 0`,
 `b̂ = n_off/(1 + τ)` whatever `s` is, so `ℓ_p(s) = −s + const`. The
 interval turns smoothly from two-sided into an upper limit as the evidence
-weakens, the property that the "unified approach" of Feldman and Cousins,
+weakens, the property that the "unified approach" of Feldman and Cousins (1998),
 widely used in particle physics, builds on.
 
 #### Chernoff's Mixture at s = 0
@@ -1579,6 +1581,8 @@ at the edge.
 - W. A. Rolke, A. M. López and J. Conrad, *Limits and Confidence Intervals
   in the Presence of Nuisance Parameters*, Nuclear Instruments and Methods
   in Physics Research A, 2005.
+- G. J. Feldman and R. D. Cousins, *Unified Approach to the Classical
+  Statistical Analysis of Small Signals*, Physical Review D, 1998.
 - P. J. Bickel and D. A. Freedman, *Some Asymptotic Theory for the
   Bootstrap*, Annals of Statistics, 1981.
 - B. Efron, *Bootstrap Methods: Another Look at the Jackknife*, Annals of

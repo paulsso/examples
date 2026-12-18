@@ -195,7 +195,7 @@ th0 = math.pi / 3
 i_th = 300 * (bern_info(math.cos(th0) / 2, pr["x"]) + bern_info(-math.sin(th0) / 2, pr["z"]))
 i_ph = 300 * bern_info(math.sin(th0) / 2, pr["y"])
 print(f"posterior mean angles theta {th_m:.4f} rad (true {th0:.4f}), phi {ph_m:.4f} rad (true 0)")
-print(f"Fisher information: I_theta = {i_th:.1f} (x and z shots, 1 each), I_phi = {i_ph:.1f} (y shots, sin^2 theta = 0.75 each)")
+print(f"total Fisher information: I_n(theta) = {i_th:.1f} (x and z shots, 1 each), I_n(phi) = {i_ph:.1f} (y shots, sin^2 theta = 0.75 each)")
 print(f"posterior sd: theta {sd_t:.4f} rad (1/sqrt(I_theta) = {1 / math.sqrt(i_th):.4f}), "
       f"phi {sd_p:.4f} rad (1/sqrt(I_phi) = {1 / math.sqrt(i_ph):.4f})")
 CHECK_CLOSE(i_th, 600.0, 1e-9, "I_theta = 600")
@@ -775,6 +775,14 @@ for k in range(K - 2, i50 - 1, -1):
     Prts = ph[k] + Cs @ (Prts - Pp) @ Cs.T
 CHECK_CLOSE(ps50[0, 0], Prts[0, 0], 1e-8, "Ex 12.10 batch smoothed variance = RTS smoother")
 CHECK(ps50[0, 0] < ph[i50, 0, 0] / 2, "Ex 12.10 smoothing beats two independent estimates")
+pinf12 = steady(F, H, Q, R)[0]
+base12 = 1 / math.sqrt(1 / ph[i50, 0, 0] + 1 / pinf12[0, 0])
+print(f"12.10 scalar baseline: filtered {math.sqrt(ph[i50, 0, 0]):.2f} m with the backward prediction {math.sqrt(pinf12[0, 0]):.2f} m: {base12:.1f} m")
+CHECK_CLOSE(base12, 15.8, 0.05, "Ex 12.10 scalar baseline 15.8 m")
+CHECK(ps50[0, 0] < base12**2, "Ex 12.10 smoothing beats the scalar baseline")
+drift12 = math.sqrt(q / T) * T * T / 2
+print(f"text: one scan's drift under the discrete model sigma_w T^2/2 = {drift12:.2f} m")
+CHECK_CLOSE(drift12, 0.5, 1e-12, "Example 12.10 text: drift 0.5 m")
 # 12.11
 print(f"12.11 alpha sigma_r^2 = {alpha * sr**2:.2f} m^2")
 # 12.12

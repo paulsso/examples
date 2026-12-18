@@ -216,9 +216,9 @@ CHECK(float(l43) > P_X and pm43 > 0.14, "k = 43 of 44 excluded by Wald, probabil
 CHECK(abs(covn[44][0] + pm43 - covn[43][0]) < 0.005, "with k = 43 restored, n = 44 covers like n = 43")
 CHECK(covn[43][0] - covn[44][0] > 0.10, "drop of more than 10 points")
 CHECK(mins[2] >= 0.95, "Clopper-Pearson never below 0.95 on the grid")
-w001 = stats.binom.pmf(1, 50, 0.001) + stats.binom.pmf(2, 50, 0.001)   # k = 1, 2 cover 0.001; k = 0 gives [0, 0]
+w001 = sum(stats.binom.pmf(j, 50, 0.001) for j in (1, 2, 3))   # k = 1, 2, 3 cover 0.001; k = 0 gives [0, 0]
 CHECK_CLOSE(mins[0], float(statkit.binomial_coverage(wald, 50, 0.001)[0]), 1e-15, "Wald minimum at p = 0.001")
-CHECK(abs(mins[0] - w001) < 1e-4, "Wald minimum is P(k = 1 or 2) at p = 0.001")
+CHECK(abs(mins[0] - w001) < 1e-12, "Wald minimum is P(1 <= k <= 3) at p = 0.001")
 
 example("9.14", "A million noise cells without a false alarm")
 N6 = 10**6
@@ -517,7 +517,11 @@ print(f"9.10 Wilson upper for k = 0 of 50: {Z95**2 / (50 + Z95**2):.4f}; fine-gr
       f"Wilson lower end for k = 1: {w1lo:.5f}")
 CHECK_CLOSE(float(wilson.interval((0, 50))[1]), Z95**2 / (50 + Z95**2), 1e-14, "ex 9.10")
 CHECK(cfine.min() < 0.84 and fine[cfine.argmin()] < w1lo, "ex 9.10 dip below 0.84, just below the k = 1 lower end")
-print(f"9.12 Wald at p = 0.001, n = 50: P(k = 0) = {0.999 ** 50:.3f}; P(k = 1) + P(k = 2) = {w001:.4f}")
+l50, h50 = wald.interval((np.arange(5), 50))
+print(f"9.12 Wald at p = 0.001, n = 50: P(k = 0) = {0.999 ** 50:.3f}; intervals k = 1: [{float(l50[1]):.3f}, {float(h50[1]):.3f}], "
+      f"k = 2: [{float(l50[2]):.3f}, {float(h50[2]):.3f}], k = 3: [{float(l50[3]):.3f}, {float(h50[3]):.3f}], "
+      f"k = 4 lower end {float(l50[4]):.4f}; P(1 <= k <= 3) = {w001:.4f}, P(k = 1) = {stats.binom.pmf(1, 50, 0.001):.4f}")
+CHECK(l50[3] <= 0.001 <= h50[3] and l50[4] > 0.001, "ex 9.12 k = 3 still covers 0.001, k = 4 does not")
 CHECK_CLOSE(w001, 0.0488, 1e-4, "ex 9.12")
 k_n = np.arange(45)
 l99, h99 = wald.interval((k_n, 44), 0.99)
@@ -527,7 +531,8 @@ print(f"9.13 Wald at level 0.99: n = 43 {c99[43]:.4f}, n = 44 {c99[44]:.4f} (k =
 CHECK(l99[43] <= P_X <= h99[43], "ex 9.13 k = 43 of 44 covered at 99%")
 CHECK(c99[53] - c99[54] > 0.08 and max(c99.values()) < 0.99, "ex 9.13 the drop moves to 53 -> 54")
 n3 = math.ceil(math.log(0.05) / math.log1p(-1e-6))
-print(f"9.14 alarm-free cells to show P_fa < 1e-6 at 95% (one-sided): {n3}")
+print(f"9.14 alarm-free cells to show P_fa < 1e-6 at 95% (one-sided): ln(0.05)/ln(1 - 1e-6) = {math.log(0.05) / math.log1p(-1e-6):.1f}, so {n3}")
+CHECK_CLOSE(math.log(0.05) / math.log1p(-1e-6), 2995730.8, 0.05, "ex 9.14 ratio")
 CHECK(n3 == 2995731 and (1 - 1e-6) ** n3 <= 0.05 < (1 - 1e-6) ** (n3 - 1), "ex 9.14")
 print(f"9.15 one-sided 99% zero-event limit: -ln(0.01)/n = {-math.log(0.01):.4f}/n")
 CHECK_CLOSE(-math.log(0.01), 4.6052, 1e-4, "ex 9.15")

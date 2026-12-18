@@ -2,7 +2,7 @@
 
 Every chapter so far has treated a parameter as a fixed number that nature
 chose and keeps hidden. The data are random, the parameter is not, and every
-statement of Chapters 6 to 9 is about what the data would do if the
+statement of [Chapters 6](06-maximum-likelihood.md) to [9](09-confidence-intervals.md) is about what the data would do if the
 experiment were repeated: an estimator's variance, a test's false-alarm
 probability, an interval's coverage. This chapter takes the other road. It
 gives the unknown parameter a probability distribution that describes what
@@ -142,12 +142,12 @@ uniform prior, k = 9 of 10, grid of 2000 midpoints:
 
 With a uniform prior the posterior is proportional to the likelihood, so
 its peak (the **mode**) is the maximum-likelihood estimate `k/n = 0.9` of
-Chapter 6. The mean is pulled toward the centre, to `(k + 1)/(n + 2)`,
+[Chapter 6](06-maximum-likelihood.md#632-maximum-likelihood). The mean is pulled toward the centre, to `(k + 1)/(n + 2)`,
 Laplace's "rule of succession" ([§10.2.1](#1021-the-betabinomial-pair)).
 Ten shots locate `p_z` only to about ±0.1, and the probability that the
 coin favours "up" is `1 − 12/2048 = 0.994141` (Exercise 10.2 shows where
 such fractions come from). "`P(p_z > ½) = 0.994`" is a probability for the
-parameter, which the methods of Chapters 8 and 9 never give.
+parameter, which the methods of [Chapters 8](08-detection.md) and [9](09-confidence-intervals.md) never give.
 
 #### The Evidence and the Bayes Factor
 
@@ -424,7 +424,7 @@ quadrature of likelihood x prior: mean 0.750749, sd 0.013666, mass below 0.7235:
 The posterior mean is `(751 + ½)/(1000 + 1)`, and the credible interval
 contains the true 0.75. The quadrature agrees to ten digits: the arithmetic
 of pseudo-counts is exact. The width, 0.0137, is the `√(p(1 − p)/n)` of
-Chapter 6 in a new role: there the spread of an estimator over repeated
+[Chapter 6](06-maximum-likelihood.md#632-maximum-likelihood) in a new role: there the spread of an estimator over repeated
 experiments, here the spread of belief about `p` given this experiment.
 
 #### Updating Shot by Shot
@@ -492,7 +492,7 @@ spread of the three posterior means: 0.3273, 0.1470, 0.0226
 
 At ten shots the confident analyst still says 0.54 while the data say 0.9;
 at a hundred her prior still holds half the weight; at a thousand the three
-means agree to 0.02, and the two weak priors to `2 × 10⁻⁴`. A strong prior
+means agree to 0.02, and the two weak priors to `3 × 10⁻⁴`. A strong prior
 is not wrong in itself (had the qubit been near the equator, it would have
 helped), but when mistaken it is information the data must overcome.
 
@@ -806,7 +806,7 @@ slowly, as more cells are averaged.
 
 The prior is what critics of Bayesian inference attack first. What can an
 "uninformative" prior mean, and how do its credible intervals compare with
-the confidence intervals of Chapter 9?
+the confidence intervals of [Chapter 9](09-confidence-intervals.md)?
 
 ### 10.3.1 Jeffreys Priors
 
@@ -973,7 +973,7 @@ k = n = 10, 95 % two-sided intervals for p:
 The Jeffreys posterior puts 97.5 % of its mass above 0.783. Clopper–Pearson
 reaches down to 0.692, because it must cover *every* `p` in at least 95 %
 of experiments; Wilson lies between. Wald collapses to the point 1, its
-estimated variance being zero, the failure Chapter 9 diagnosed.
+estimated variance being zero, the failure [§9.2.1](09-confidence-intervals.md#921-the-wald-and-wilson-intervals) diagnosed.
 
 #### The Coverage of a Credible Interval
 
@@ -1011,7 +1011,7 @@ centred on the maximum-likelihood estimate with the variance of the
 Cramér–Rao bound of [§7.2.1](07-cramer-rao.md#721-deriving-the-bound): the **Bernstein–von Mises theorem**. The
 prior's pseudo-counts become a vanishing share, and the log-likelihood near
 its peak becomes a parabola whose curvature is the Fisher information. The
-confidence intervals of Chapter 9 rest on the same Gaussian, so the two
+confidence intervals of [Chapter 9](09-confidence-intervals.md) rest on the same Gaussian, so the two
 kinds of interval coincide to `O(1/n)`.
 
 **Example 10.19** (Bernstein–von Mises: the two schools converge). Jeffreys
@@ -1129,9 +1129,9 @@ mean -0.0188, variance 0.9902; tau_int 2.19, ESS 4576
 Monte Carlo s.e. of the mean: naive 1/sqrt(N) = 0.0071, honest 1/sqrt(ESS) = 0.0148
 ```
 
-The chain reproduces the mean and variance within their errors, but not
-the naive errors. Successive draws are correlated (a rejection repeats the
-previous value), so 20,000 draws carry the information of about 4,600
+The chain reproduces the mean and variance within two honest standard
+errors; the naive error is too small. Successive draws are correlated (a
+rejection repeats the previous value), so 20,000 draws carry the information of about 4,600
 independent ones, and the honest error of the mean is twice `1/√N`. The
 mean, −0.019, is 1.3 honest errors from zero; the naive error bar would
 call it a 2.6σ anomaly.
@@ -1308,9 +1308,10 @@ away, gives thousands.
 
 A qubit driven on resonance oscillates at the Rabi frequency (the quantum
 mechanics book, §7.4.1); with contrast `A` and offset `B`,
-`P_up(t) = A sin²(πft) + B` (`statkit.rabi_probability`). The running scan
+`P_up(t) = A sin²(πft) + B` (`statkit.rabi_probability`). This chapter's scan
 takes 200 shots at each of 41 times `t = 0.1k μs`, with `A = 0.95`,
-`B = 0.02` known and the true `f = 0.5 MHz` (seed 1003). The log-likelihood
+`B = 0.02` known and the true `f = 0.5 MHz` (seed 1003; [Chapter 11](11-least-squares-spectra.md) fits
+another, seed 1104). The log-likelihood
 of `f` is a sum of binomial terms, one per time.
 
 #### A Grid Posterior and the Laplace Approximation
@@ -1321,7 +1322,7 @@ behind the threshold effect of
 the whole prior range. The **Laplace approximation** then replaces the
 posterior near its peak by a Gaussian whose variance is the inverse of the
 *observed* information `−d² log L/df²` at the MAP; by Bernstein–von Mises it
-should be close to the Cramér–Rao bound of Chapter 7.
+should be close to the Cramér–Rao bound of [Chapter 7](07-cramer-rao.md#721-deriving-the-bound).
 
 **Example 10.24** (The Rabi frequency on a grid). A uniform prior on
 `[0, 5] MHz`, 50,001 grid frequencies, then a fine grid around the highest
@@ -1429,8 +1430,10 @@ physical mode.
 
 The map `f → 10 − f` is its own inverse, so the proposal is symmetric and
 the Metropolis ratio is `π(f′)/π(f) = 1`. The program (seed 1050, 5000
-steps) accepts 504 jumps and finds a fraction 0.470 of the draws above
-5 MHz, within its error of ½. The jump works because the symmetry is known;
+steps) accepts 504 jumps and finds a fraction 0.470 of the last 4000 draws
+above 5 MHz, within two standard errors of ½ (the mode flips with probability
+0.1 per step, so `2τ_int = 9` and the standard error is
+`√(0.25 · 9/4000) = 0.024`). The jump works because the symmetry is known;
 in general, finding the right move is the hard part.
 
 </details>
